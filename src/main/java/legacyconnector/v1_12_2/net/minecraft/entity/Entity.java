@@ -1370,7 +1370,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     private void mcc$writeLegacyName(NBTTagCompound tag, EntityNbtContext context) {
         var name = mcc$entity.getCustomName();
         if (name == null) return;
-        var plain = name.getString();
+        var plain = org.kylebeep.legacyconnector.core.LegacyText.of(name);
         if (!plain.isEmpty()) tag.setString("CustomName", plain);
         else if (context.previousName == null) tag.mcc$modern().remove("CustomName");
         else tag.mcc$modern().put("CustomName", context.previousName.copy());
@@ -1629,7 +1629,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
             String s = legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getEntityString(this);
             return legacyconnector.v1_12_2.net.minecraft.util.text.translation.I18n.translateToLocal("entity." + (s == null ? "generic" : s) + ".name");
         }
-        return mcc$entity.getName().getString();
+        return mcc$entity.hasCustomName() ? getCustomNameTag() : mcc$entity.getName().getString();
     }
 
     /** Phantom: the live set of the entity's scoreboard tags. */
@@ -2933,9 +2933,13 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     // ------------------------------------------------------------------ names and teams
 
     @Override
+    /** 1.12.2 drew this over the entity: {@link #getName}, which a mod may answer itself, in the team's prefix, suffix and colour. */
     public legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent getDisplayName() {
         var m = mcc$entity;
-        return new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(m == null ? getName() : m.getDisplayName().getString());
+        String name = m == null ? getName()
+                : org.kylebeep.legacyconnector.core.LegacyText.of(m instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122
+                        ? net.minecraft.world.scores.PlayerTeam.formatNameForTeam(m.getTeam(), net.minecraft.network.chat.Component.literal(getName())) : m.getDisplayName());
+        return new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(name);
     }
 
     public boolean hasCustomName() {
@@ -2944,11 +2948,11 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public String getCustomNameTag() {
         var m = mcc$entity;
-        return m == null || m.getCustomName() == null ? "" : m.getCustomName().getString();
+        return m == null ? "" : org.kylebeep.legacyconnector.core.LegacyText.name(m.getCustomName());
     }
 
     public void setCustomNameTag(String name) {
-        // the text it has already, which a mod reads without its colours and its language
+        // what it has already: the codes say a colour of the 16 only, and nothing of a language
         if (mcc$entity != null && mcc$entity.hasCustomName() && getCustomNameTag().equals(name)) return;
         if (mcc$entity != null) mcc$entity.setCustomName(name == null || name.isEmpty() ? null : net.minecraft.network.chat.Component.literal(name));
     }

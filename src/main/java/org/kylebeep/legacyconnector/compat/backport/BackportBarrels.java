@@ -165,7 +165,7 @@ public final class BackportBarrels {
         if (barrel.getCustomName() != null) {
             NBTTagCompound nbt = new NBTTagCompound();
             tile.writeToNBT(nbt);
-            nbt.setString("CustomName", barrel.getCustomName().getString());
+            nbt.setString("CustomName", org.kylebeep.legacyconnector.core.LegacyText.of(barrel.getCustomName()));
             tile.readFromNBT(nbt);
         }
         for (int i = 0; i < items.length; i++) if (!items[i].isEmpty()) inventory.setInventorySlotContents(i, ItemStack.mcc$wrap(items[i]));

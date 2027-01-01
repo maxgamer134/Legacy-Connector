@@ -41,7 +41,7 @@ public class TileEntityEnchantmentTable extends TileEntity {
         this.bookRotation = table.rot;
         this.bookRotationPrev = table.oRot;
         this.field_145924_q = table.tRot;
-        if (table.hasCustomName()) this.field_145922_s = table.getCustomName().getString();
+        if (table.hasCustomName()) this.field_145922_s = org.kylebeep.legacyconnector.core.LegacyText.of(table.getCustomName());
     }
 
     @Override
@@ -50,7 +50,7 @@ public class TileEntityEnchantmentTable extends TileEntity {
         if (!(be instanceof net.minecraft.world.level.block.entity.EnchantingTableBlockEntity table)) return;
         mcc$table = table;
         if (hasCustomInventoryName()) mcc$name();
-        else if (table.hasCustomName()) field_145922_s = table.getCustomName().getString();
+        else if (table.hasCustomName()) field_145922_s = org.kylebeep.legacyconnector.core.LegacyText.of(table.getCustomName());
     }
 
     /** The game's table has the name too: its screen shows it. */

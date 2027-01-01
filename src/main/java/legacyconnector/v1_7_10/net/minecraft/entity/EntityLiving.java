@@ -573,7 +573,7 @@ public abstract class EntityLiving extends EntityLivingBase {
             if (m == null) return;
             if (tag.hasKey("CustomName", 8) && !tag.getString("CustomName").isEmpty()) {
                 String name = mcc$savedName(tag); // the host does not understand a plain name with a space
-                if (m.getCustomName() == null || !m.getCustomName().getString().equals(name)) setCustomNameTag(name);
+                if (m.getCustomName() == null || !org.kylebeep.legacyconnector.core.LegacyText.says(m.getCustomName(), name)) setCustomNameTag(name);
             }
             if (tag.hasKey("Equipment", 9)) mcc$readEquipment(tag);
             if (tag.hasKey("DropChances", 9)) mcc$readChances(tag);
@@ -654,7 +654,7 @@ public abstract class EntityLiving extends EntityLivingBase {
         if (!tag.hasKey("HurtByTimestamp") && (tag.hasKey("HealF") || tag.hasKey("Equipment") || !name.startsWith("{") && !name.startsWith("\""))) return name;
         try {
             var text = Component.Serializer.fromJson(name, mcc$entity.registryAccess());
-            return text == null ? name : text.getString();
+            return text == null ? name : org.kylebeep.legacyconnector.core.LegacyText.of(text);
         } catch (RuntimeException e) {
             return name;
         }
@@ -665,13 +665,13 @@ public abstract class EntityLiving extends EntityLivingBase {
     }
 
     public void setCustomNameTag(String name) {
-        // the text it has already, which a mod reads without its colours and its language
+        // what it has already: the codes say a colour of the 16 only, and nothing of a language
         if (mcc$entity != null && mcc$entity.hasCustomName() && getCustomNameTag().equals(name)) return;
         if (mcc$entity != null) mcc$entity.setCustomName(name == null || name.isEmpty() ? null : Component.literal(name));
     }
 
     public String getCustomNameTag() {
-        return mcc$entity == null || mcc$entity.getCustomName() == null ? "" : mcc$entity.getCustomName().getString();
+        return mcc$entity == null ? "" : org.kylebeep.legacyconnector.core.LegacyText.name(mcc$entity.getCustomName());
     }
 
     public boolean hasCustomNameTag() {

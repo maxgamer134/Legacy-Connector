@@ -272,7 +272,7 @@ public class DataWatcher {
     }
 
     public String getWatchableObjectString(int id) {
-        if (id == 10 && living(id) && modern() instanceof net.minecraft.world.entity.Mob mob) return mob.getCustomName() == null ? "" : mob.getCustomName().getString();
+        if (id == 10 && living(id) && modern() instanceof net.minecraft.world.entity.Mob mob) return org.kylebeep.legacyconnector.core.LegacyText.name(mob.getCustomName());
         Object v = value(id);
         return v instanceof String s ? s : "";
     }
@@ -318,7 +318,7 @@ public class DataWatcher {
             // EntityLiving's own slots: 10 is the custom name, 11 whether it always renders (Witchery's coven witches write their generated
             // names with updateObject(10, name), and read them back through hasCustomNameTag)
             if (id == 10 && living(id) && value instanceof String str && m instanceof net.minecraft.world.entity.Mob) {
-                if (m.hasCustomName() && m.getCustomName().getString().equals(str)) return; // its colours are not in the text
+                if (m.hasCustomName() && org.kylebeep.legacyconnector.core.LegacyText.name(m.getCustomName()).equals(str)) return; // what it has already
                 m.setCustomName(str.isEmpty() ? null : net.minecraft.network.chat.Component.literal(str));
                 return;
             }

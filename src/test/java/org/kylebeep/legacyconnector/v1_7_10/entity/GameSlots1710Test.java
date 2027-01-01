@@ -331,7 +331,7 @@ class GameSlots1710Test {
         enderman.setCustomName(name);
         carrier.setCustomNameTag(carrier.getCustomNameTag());
         assertEquals(name, enderman.getCustomName());
-        carrier.getDataWatcher().updateObject(10, "Red");
+        carrier.getDataWatcher().updateObject(10, carrier.getDataWatcher().getWatchableObjectString(10));
         assertEquals(name, enderman.getCustomName());
         carrier.setCustomNameTag("Blue");
         assertEquals(Component.literal("Blue"), enderman.getCustomName());

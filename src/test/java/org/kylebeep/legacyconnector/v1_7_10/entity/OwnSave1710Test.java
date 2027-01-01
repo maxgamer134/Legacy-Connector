@@ -93,7 +93,7 @@ class OwnSave1710Test {
         mob.pig.setCustomName(net.minecraft.network.chat.Component.literal("Old Guard").withStyle(net.minecraft.ChatFormatting.RED));
         var tag = new NBTTagCompound();
         mob.writeToNBT(tag);
-        assertEquals("Old Guard", tag.getString("CustomName"));
+        assertEquals("\u00a7cOld Guard", tag.getString("CustomName"));
         tag.setString("CustomName", "New Guard");
         var back = Mob.make();
         back.readFromNBT(tag);

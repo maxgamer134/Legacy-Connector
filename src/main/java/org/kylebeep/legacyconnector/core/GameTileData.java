@@ -44,7 +44,7 @@ public final class GameTileData {
         if (old.contains("CustomName")) {
             var name = game instanceof Nameable n ? n.getCustomName() : null;
             if (name == null) old.remove("CustomName");
-            else old.putString("CustomName", name.getString());
+            else old.putString("CustomName", LegacyText.of(name));
         }
         return old;
     }

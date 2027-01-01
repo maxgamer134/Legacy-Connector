@@ -71,7 +71,7 @@ public final class PlayerCalls1710 implements PlayerCalls {
             }
             if (!(view instanceof IMerchant merchant)) return view instanceof IInventory inventory && chest(inventory);
             if (!own("displayGUIMerchant", IMerchant.class, String.class)) return false;
-            player.displayGUIMerchant(merchant, e.hasCustomName() ? e.getCustomName().getString() : "");
+            player.displayGUIMerchant(merchant, e.hasCustomName() ? org.kylebeep.legacyconnector.core.LegacyText.of(e.getCustomName()) : "");
             return true;
         }
         var pos = about instanceof BlockEntity b ? b.getBlockPos() : about instanceof net.minecraft.core.BlockPos p ? p : null;

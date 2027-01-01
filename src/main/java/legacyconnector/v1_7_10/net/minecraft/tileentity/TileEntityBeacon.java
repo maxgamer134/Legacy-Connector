@@ -36,7 +36,7 @@ public class TileEntityBeacon extends TileEntity implements IInventory {
     /** View of a vanilla beacon. */
     public TileEntityBeacon(BeaconBlockEntity beacon) {
         this.mcc$beacon = beacon;
-        if (beacon.getCustomName() != null) this.field_146008_p = beacon.getCustomName().getString();
+        if (beacon.getCustomName() != null) this.field_146008_p = org.kylebeep.legacyconnector.core.LegacyText.of(beacon.getCustomName());
     }
 
     @Override

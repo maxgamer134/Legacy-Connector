@@ -71,7 +71,7 @@ public class TileEntityEnchantmentTable extends TileEntity implements legacyconn
     /** The game's table has the name: its screen shows it. */
     @Override
     public void mcc$refresh() {
-        if (mcc$host instanceof net.minecraft.world.level.block.entity.EnchantingTableBlockEntity table) customName = table.getCustomName() == null ? null : table.getCustomName().getString();
+        if (mcc$host instanceof net.minecraft.world.level.block.entity.EnchantingTableBlockEntity table) customName = table.getCustomName() == null ? null : org.kylebeep.legacyconnector.core.LegacyText.of(table.getCustomName());
     }
 
     @Override
