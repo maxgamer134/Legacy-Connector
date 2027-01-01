@@ -1888,8 +1888,9 @@ public abstract class Jei1122Host {
             return legacy == null ? List.of() : tooltipOfOwn((legacyconnector.v1_12_2.mezz.jei.api.ingredients.IIngredientRenderer) slot.renderer, legacy, advanced);
         }
 
+        /** At least 1: a slot given a renderer of the mod's own has no capacity, and the modern JEI refuses a fluid slot without one. */
         public int capacity() {
-            return slot.capacity;
+            return Math.max(1, slot.capacity);
         }
 
         public boolean showsCapacity() {

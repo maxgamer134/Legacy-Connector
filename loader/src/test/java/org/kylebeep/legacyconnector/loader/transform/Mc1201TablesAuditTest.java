@@ -608,7 +608,10 @@ class Mc1201TablesAuditTest {
         List<ForwardStage> stages = ForwardStage.ALL;
         for (int si = 0; si < stages.size(); si++) {
         List<Map<String, String>> maps = new ArrayList<>();
-        for (ForwardStage later : stages.subList(si, stages.size())) maps.add(stageClassMap(later));
+        // the stages of 1.20.2 and later go straight to the host: no jar passes from one stage into one of them
+        for (ForwardStage later : stages.subList(si, stages.size())) {
+            if (later == stages.get(si) || !org.kylebeep.legacyconnector.loader.Mc120xJars.isRelease(later.source())) maps.add(stageClassMap(later));
+        }
         List<String[]> stageRows = new ArrayList<>();
         try (InputStream in = stages.get(si).open("mc-calls.tsv")) {
             if (in == null) continue;

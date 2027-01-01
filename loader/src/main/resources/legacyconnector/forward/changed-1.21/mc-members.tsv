@@ -1,0 +1,4 @@
+# Members renamed by 1.21 that the releases from 1.20.2 on still had under these names (format: forward/1.20.1/mc-members.tsv).
+net/minecraft/world/level/Level$ExplosionInteraction	BLOW	:*	TRIGGER
+net/neoforged/neoforge/common/util/BlockSnapshot	getCurrentBlock	*	getCurrentState
+net/neoforged/neoforge/event/level/BlockEvent$BlockToolModificationEvent	getToolAction	*	getItemAbility

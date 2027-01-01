@@ -1,0 +1,14 @@
+# Rows of the tables of this folder that describe a change Minecraft 1.20.2 had already made (the first columns of the row); the
+# stages of 1.20.2 and later leave them out.
+# classes that already had the shape 1.21.1 has (or that of 1.20.2): the stand-ins for their 1.20.1 forms are for older jars
+net/minecraft/advancements/Advancement	net/minecraft/advancements/AdvancementHolder
+net/minecraft/advancements/Advancement$Builder	net/minecraft/advancements/Advancement$Builder
+net/minecraft/advancements/critereon/MinMaxBounds$BoundsFactory	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMinMaxBounds$BoundsFactory
+net/minecraft/advancements/critereon/MinMaxBounds$BoundsFromReaderFactory	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMinMaxBounds$BoundsFromReaderFactory
+net/minecraft/advancements/critereon/StatePropertiesPredicate$PropertyMatcher	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPropertyMatcher1201
+net/minecraft/client/gui/components/ImageButton	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyImageButton
+net/minecraft/client/gui/screens/inventory/tooltip/ClientBundleTooltip$Texture	org/kylebeep/legacyconnector/v1_20_1/migrate/BundleTooltipTexture1201
+net/minecraft/client/renderer/texture/atlas/SpriteResourceLoader	net/minecraft/client/renderer/texture/atlas/SpriteSourceList
+net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer$Factory	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyCraftingFactory
+net/minecraft/world/entity/ai/goal/MeleeAttackGoal	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMeleeAttackGoal
+net/minecraft/world/entity/monster/Spider$SpiderAttackGoal	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacySpiderAttackGoal

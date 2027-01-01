@@ -198,7 +198,7 @@ public class NetworkEvent extends Event {
     }
 
     /** What a message handler gets: the direction, the sending player, the main-thread queue. Backed by NeoForge's payload context. */
-    public static class Context {
+    public static class Context implements INetworkDirection.Source {
         private final IPayloadContext delegate;
         private final NetworkDirection direction;
         /** The login index of the payload this context handles ({@link LoginExchange}), or -1. */

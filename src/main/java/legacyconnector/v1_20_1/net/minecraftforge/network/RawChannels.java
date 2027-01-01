@@ -87,6 +87,10 @@ public final class RawChannels {
         return new RawPacket(packet, data, index, channel);
     }
 
+    static ICustomPacket<Packet<?>> raw(Packet<?> packet, FriendlyByteBuf data, ResourceLocation channel) {
+        return new RawPacket(packet, data, 0, channel);
+    }
+
     /** What {@code buildPacket} returns: Forge mixed ICustomPacket into the vanilla payload packet; here it holds it ({@link #getThis}). */
     private record RawPacket(Packet<?> packet, FriendlyByteBuf data, int index, ResourceLocation name) implements ICustomPacket<Packet<?>> {
         @Override

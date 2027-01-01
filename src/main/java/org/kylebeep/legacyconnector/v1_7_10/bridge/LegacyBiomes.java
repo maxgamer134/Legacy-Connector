@@ -218,7 +218,7 @@ public final class LegacyBiomes {
                 if (!loc.startsWith("union:/") || end < 0) continue;
                 // "union:/C:/x.jar" on Windows, "union:/home/x.jar" elsewhere: only a drive letter loses the leading slash (it was stripped on
                 // every system, so on Linux and macOS the path was relative and no mod's biome classes were scanned)
-                String path = java.net.URLDecoder.decode(loc.substring("union:".length(), end + 4), java.nio.charset.StandardCharsets.UTF_8);
+                String path = org.kylebeep.legacyconnector.util.UrlPaths.decode(loc.substring("union:".length(), end + 4));
                 if (path.matches("^/[A-Za-z]:[/\\\\].*")) path = path.substring(1);
                 try (var zip = new java.util.zip.ZipFile(path)) {
                     var entries = zip.entries();

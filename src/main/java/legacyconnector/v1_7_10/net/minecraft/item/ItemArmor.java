@@ -27,11 +27,12 @@ public class ItemArmor extends legacyconnector.v1_7_10.net.minecraft.item.Item {
                 case LEGGINGS -> 2;
                 case BOOTS -> 3;
             };
-            defense = a.getDefense();
+            // a modern mod's broken armour (its material never made) must not stop the walk over the items, which ends the server
+            if (mcc$hasMaterial(a)) defense = a.getDefense();
         }
         this.armorType = type;
         this.damageReduceAmount = defense;
-        this.material = armor != null ? mcc$material(armor) : ArmorMaterial.IRON;
+        this.material = armor != null && mcc$hasMaterial(armor) ? mcc$material(armor) : ArmorMaterial.IRON;
         // 1.7.10's render index (armor texture prefix): cloth 0, chain 1, iron 2, diamond 3, gold 4
         this.renderIndex = switch (material) {
             case CLOTH -> 0;
@@ -40,6 +41,10 @@ public class ItemArmor extends legacyconnector.v1_7_10.net.minecraft.item.Item {
             case GOLD -> 4;
             default -> 2;
         };
+    }
+
+    private static boolean mcc$hasMaterial(net.minecraft.world.item.ArmorItem a) {
+        return a.getMaterial() != null && a.getMaterial().isBound();
     }
 
     private static ArmorMaterial mcc$material(net.minecraft.world.item.ArmorItem a) {

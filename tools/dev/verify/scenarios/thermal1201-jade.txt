@@ -1,0 +1,29 @@
+# KyleBeep/Legacy-Connector#383, Thermal 1.20.1: "Jade does not show items" and "the creative search bar appears stricter". A Redstone Furnace with iron ore in
+# it, looked at with Jade (CAP: what the client's own lookup answers, which decides whether Jade asks the server; JADE: what it was sent), then every Thermal
+# item searched by the second half of its name.
+# judge: -jade: Jade's box shows the ore in the furnace.
+mods: 1.20.1 cofh_core-1.20.1
+mods: 1.20.1 thermal_foundation
+mods: 1.20.1 thermal_expansion
+mods: . Jade-1.21.1-NeoForge
+failures: all
+wait 60
+cmd /gamemode survival @s
+cmd /time set noon
+cmd /fill -3 149 -3 3 149 4 minecraft:smooth_stone
+cmd /fill -3 150 -3 3 153 4 minecraft:air
+cmd /setblock 0 150 2 thermal:machine_furnace
+cmd /tp @s 0.5 150 0.5 0 29
+wait 20
+js lcC=Java.type('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler'); lcPos=new (Java.type('net.minecraft.core.BlockPos'))(0,150,2); lcInv=function(h){if(h===null)return 'none';var o='slots='+h.getSlots();for(var i=0;i<h.getSlots();i++){var s=h.getStackInSlot(i);if(!s.isEmpty())o+=' '+i+':'+s;}return o;}; lcPut=function(){var o='';server.executeBlocking(function(){var h=server.overworld().getCapability(lcC.BLOCK,lcPos,null);if(h===null){o='none';return;}var ore=new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').RAW_IRON,16);for(var i=0;i<h.getSlots()&&!ore.isEmpty();i++)ore=h.insertItem(i,ore,false);o=lcInv(h);});return o;}; "ok"
+expect ^PUT .*raw_iron :: 'PUT '+lcPut()
+wait 60
+expect ^CAP .*raw_iron|^CAP slots=\d :: 'CAP '+lcInv(mc.level.getCapability(lcC.BLOCK,lcPos,null))
+expect ^JADE .*item :: (function(){var d=Java.type('snownee.jade.impl.ObjectDataCenter').getServerData();return 'JADE '+(d===null?'nothing':String(d.getAsString()).substring(0,600));})()
+shot thermal1201-jade
+cmd /gamemode creative @s
+wait 10
+inv
+wait 60
+expect ^SEARCH items=[1-9]\d* missed=0 :: (function(){var tabs=Java.type('net.minecraft.world.item.CreativeModeTabs'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),tree=mc.getConnection().searchTrees().creativeNameSearch(),it=tabs.searchTab().getSearchTabDisplayItems().iterator(),n=0,m=[];while(it.hasNext()){var s=it.next();if(String(R.ITEM.getKey(s.getItem()).getNamespace())!=='thermal')continue;var name=String(s.getHoverName().getString()).toLowerCase(),q=name.substring(Math.floor(name.length/2)).trim();if(q.length<2)continue;n++;var found=tree.search(q),ok=false;for(var i=0;i<found.size();i++)if(found.get(i).getItem()===s.getItem()){ok=true;break;}if(!ok)m.push(name+'/'+q);}return 'SEARCH items='+n+' missed='+m.length+' '+m.slice(0,12).join(', ');})()
+close
