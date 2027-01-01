@@ -248,4 +248,13 @@ public interface Legacy1122BlockHostBase {
         Legacy1122BlockCore c = mcc$core();
         return c != null && c.opacityByPlace(state);
     }
+
+    default Integer experienceBefore(BlockState state, ServerLevel level, BlockPos pos, Player player) {
+        return mcc$core().experienceBefore(state, level, pos, player);
+    }
+
+    default boolean isOf(Object block) {
+        Legacy1122BlockCore c = mcc$core();
+        return c != null && c.isOf(block);
+    }
 }
