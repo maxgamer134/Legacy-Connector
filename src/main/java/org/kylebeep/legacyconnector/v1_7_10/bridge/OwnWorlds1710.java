@@ -35,7 +35,9 @@ public final class OwnWorlds1710 {
         Chunk chunk = chunk(world, x, z);
         if (chunk instanceof legacyconnector.v1_7_10.net.minecraft.world.chunk.EmptyChunk) return false;
         Block before = (flags & 1) != 0 ? chunk.getBlock(x & 15, y, z & 15) : null;
-        if (!chunk.func_150807_a(x & 15, y, z & 15, block, meta)) return false;
+        boolean changed = chunk.func_150807_a(x & 15, y, z & 15, block, meta);
+        world.updateAllLightTypes(x, y, z);
+        if (!changed) return false;
         world.markAndNotifyBlock(x, y, z, chunk, before, block, flags);
         return true;
     }

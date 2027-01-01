@@ -243,8 +243,8 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
      * (primed explosives: height / 2, drawn centred on posY by the original renderer) has posY above its bottom.
      */
     private double mcc$offsetShift() {
-        if (yOffset != 0 && mcc$entity != null && !(this instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase)
-                && mcc$hosted()) return yOffset;
+        if (yOffset != 0 && !(this instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase)
+                && (mcc$entity == null || mcc$hosted())) return yOffset;
         return 0;
     }
 
@@ -280,11 +280,108 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         if (e.mcc$entity != null) e.mcc$entity.blocksBuilding = value;
     }
 
-    /** A host given to the entity after its constructor ran. */
+    /** A host given to the entity after its constructor ran, in no world or in one a mod made itself: what the entity was until then goes along. */
     public final void mcc$hosted(net.minecraft.world.entity.Entity host) {
+        Runnable carried = mcc$carried();
+        byte flags = dataWatcher == null ? 0 : dataWatcher.getWatchableObjectByte(0);
         this.mcc$entity = host;
         if (mcc$preventSpawning) host.blocksBuilding = true;
+        if (mcc$uuid != null) host.setUUID(mcc$uuid);
+        if (mcc$local_width > 0.0F && mcc$host() != null) mcc$host().mcc$setSize(mcc$local_width, mcc$local_height);
+        mcc$bbLive = null; // it was the box of the fields; the next one asked for is the host's
+        host.moveTo(mcc$local_posX, mcc$local_posY - mcc$placeShift(), mcc$local_posZ, mcc$local_rotationYaw, mcc$local_rotationPitch);
+        host.setYHeadRot(mcc$local_rotationYaw);
+        if (Double.isFinite(mcc$local_motionX + mcc$local_motionY + mcc$local_motionZ)) host.setDeltaMovement(mcc$local_motionX, mcc$local_motionY, mcc$local_motionZ);
+        host.tickCount = mcc$local_ticksExisted;
+        host.setOnGround(mcc$local_onGround);
+        host.fallDistance = mcc$local_fallDistance;
+        if (mcc$local_fire != 0) host.setRemainingFireTicks(mcc$local_fire);
+        if (mcc$local_timeUntilPortal != 0) host.setPortalCooldown(mcc$local_timeUntilPortal);
+        if (mcc$local_noClip) host.noPhysics = true;
+        if (mcc$local_invulnerable) host.setInvulnerable(true);
+        if (mcc$local_stepHeight != 0.0F) mcc$set$stepHeight(this, mcc$local_stepHeight);
+        if (mcc$local_air != 300) mcc$writeAir(mcc$local_air);
+        if (mcc$local_hurtResistantTime != 0) host.invulnerableTime = mcc$local_hurtResistantTime;
+        if (mcc$customData != null) host.getPersistentData().merge(mcc$customData.mcc$modern());
+        if ((flags & ~1) != 0) dataWatcher.updateObject(0, flags); // not the flames: they follow the fire above
+        carried.run();
     }
+
+    /**
+     * Into a world a mod made itself. What the real world does not have (any more) goes on there without the game's entity, which would move, burn and fall
+     * in the real world still; all it knows comes along. An entity that is in the real world stays there, as 1.7.10 left it in both.
+     */
+    public final void mcc$toOwnWorld() {
+        var host = mcc$entity;
+        if (!mcc$hosted() || host.isAddedToLevel() || !mcc$knowsItself()) return;
+        World world = mcc$worldProxy != null ? mcc$worldProxy : mcc$world != null && mcc$world.mcc$ownWorld() ? mcc$world : mcc$get$worldObj(this);
+        double x = mcc$get$posX(this), y = mcc$get$posY(this), z = mcc$get$posZ(this);
+        double beforeX = mcc$get$prevPosX(this), beforeY = mcc$get$prevPosY(this), beforeZ = mcc$get$prevPosZ(this);
+        double lastX = mcc$get$lastTickPosX(this), lastY = mcc$get$lastTickPosY(this), lastZ = mcc$get$lastTickPosZ(this);
+        float beforeYaw = mcc$get$prevRotationYaw(this), beforePitch = mcc$get$prevRotationPitch(this);
+        float width = mcc$get$width(this), height = mcc$get$height(this), step = mcc$get$stepHeight(this);
+        int air = getAir();
+        byte flags = dataWatcher.getWatchableObjectByte(0);
+        var speed = host.getDeltaMovement();
+        mcc$uuid = host.getUUID();
+        mcc$local_ticksExisted = mcc$get$ticksExisted(this);
+        mcc$local_onGround = mcc$get$onGround(this);
+        mcc$local_fallDistance = mcc$get$fallDistance(this);
+        mcc$local_fire = mcc$get$fire(this);
+        mcc$local_hurtResistantTime = mcc$get$hurtResistantTime(this);
+        mcc$local_noClip = mcc$get$noClip(this);
+        mcc$local_timeUntilPortal = mcc$get$timeUntilPortal(this);
+        mcc$local_invulnerable = mcc$get$invulnerable(this);
+        mcc$local_isInWeb = mcc$get$isInWeb(this);
+        mcc$local_isDead = mcc$get$isDead(this);
+        mcc$local_rotationYaw = mcc$get$rotationYaw(this);
+        mcc$local_rotationPitch = mcc$get$rotationPitch(this);
+        if (!host.getPersistentData().isEmpty()) mcc$customData = new NBTTagCompound(host.getPersistentData().copy());
+        Runnable left = mcc$leaving();
+        dataWatcher.mcc$keep();
+        mcc$entity = null;
+        mcc$worldProxy = null;
+        mcc$worldOverride = null;
+        mcc$world = world;
+        mcc$bbLive = null;
+        mcc$local_width = width;
+        mcc$local_height = height;
+        mcc$local_stepHeight = step;
+        mcc$local_air = air;
+        mcc$local_motionX = speed.x;
+        mcc$local_motionY = speed.y;
+        mcc$local_motionZ = speed.z;
+        setPosition(x, y, z);
+        mcc$local_prevPosX = beforeX;
+        mcc$local_prevPosY = beforeY;
+        mcc$local_prevPosZ = beforeZ;
+        mcc$local_lastTickPosX = lastX;
+        mcc$local_lastTickPosY = lastY;
+        mcc$local_lastTickPosZ = lastZ;
+        mcc$local_prevRotationYaw = beforeYaw;
+        mcc$local_prevRotationPitch = beforePitch;
+        dataWatcher.updateObject(0, (byte) (flags & ~1));
+        left.run();
+    }
+
+    /** Whether nothing of it is known to the game's entity alone: a mod's plain entity, and every living one. An item or a shot keeps its entity of the game. */
+    boolean mcc$knowsItself() {
+        Class<?> own = getClass();
+        while (!own.getName().startsWith("legacyconnector.")) own = own.getSuperclass();
+        return own == Entity.class;
+    }
+
+    /** The way back of {@link #mcc$carried}: taken while the game's entity is there, run when it is gone. */
+    Runnable mcc$leaving() {
+        return () -> {};
+    }
+
+    /** Taken before the game's entity is there, run when it is: what a subclass kept itself goes over. */
+    Runnable mcc$carried() {
+        return () -> {};
+    }
+
+    private int mcc$local_air = 300;
 
     public boolean isImmuneToFire;
 
@@ -1848,6 +1945,9 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
             mcc$rememberPrev(x, y, z); // 1.7.10 set prevPos with the position here
         } else {
             setPosition(x, y + mcc$yShift(), z);
+            mcc$local_prevPosX = mcc$local_lastTickPosX = mcc$local_posX;
+            mcc$local_prevPosY = mcc$local_lastTickPosY = mcc$local_posY;
+            mcc$local_prevPosZ = mcc$local_lastTickPosZ = mcc$local_posZ;
             mcc$set$rotationYaw(this, yaw);
             mcc$set$rotationPitch(this, pitch);
         }
@@ -1861,8 +1961,13 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
             mcc$rememberPrev(x, feet, z);
         } else {
             setPosition(x, y, z);
+            mcc$local_prevPosX = mcc$local_posX;
+            mcc$local_prevPosY = mcc$local_posY;
+            mcc$local_prevPosZ = mcc$local_posZ;
             mcc$set$rotationYaw(this, yaw);
             mcc$set$rotationPitch(this, pitch);
+            mcc$set$prevRotationYaw(this, yaw);
+            mcc$set$prevRotationPitch(this, pitch);
         }
     }
 
@@ -2902,6 +3007,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         org.kylebeep.legacyconnector.core.entity.SavedKind.forget(tag.mcc$modern());
         if (mcc$entity == null || mcc$hosted()) { // a host's save already includes the legacy data
             if (mcc$entity == null) {
+                mcc$writeBase(tag);
                 mcc$saveExtended(tag);
                 mcc$callWrite(tag);
                 return;
@@ -2935,8 +3041,10 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     public void readFromNBT(NBTTagCompound saved) {
         NBTTagCompound tag = mcc$present(saved);
         if (mcc$entity == null) {
+            mcc$readBase(tag);
             mcc$loadExtended(tag);
             mcc$callRead(tag);
+            if (shouldSetPosAfterLoading()) setPosition(mcc$local_posX, mcc$local_posY, mcc$local_posZ);
             return;
         }
         // one that is being made reads them in the reading of its maker
@@ -2952,6 +3060,55 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
             if (reading != null && !reading.done()) EntityBridge.readSaved(this, mcc$entity);
         }
         if (!mcc$hosted()) mcc$callRead(tag);
+    }
+
+    /** What 1.7.10's Entity wrote for every entity, for one with nothing of the game behind it. */
+    private void mcc$writeBase(NBTTagCompound tag) {
+        tag.setTag("Pos", newDoubleNBTList(mcc$local_posX, mcc$local_posY, mcc$local_posZ));
+        tag.setTag("Motion", newDoubleNBTList(mcc$local_motionX, mcc$local_motionY, mcc$local_motionZ));
+        tag.setTag("Rotation", newFloatNBTList(mcc$local_rotationYaw, mcc$local_rotationPitch));
+        tag.setFloat("FallDistance", mcc$local_fallDistance);
+        tag.setShort("Fire", (short) mcc$local_fire);
+        tag.setShort("Air", (short) getAir());
+        tag.setBoolean("OnGround", mcc$local_onGround);
+        tag.setInteger("Dimension", mcc$local_dimension);
+        tag.setBoolean("Invulnerable", mcc$local_invulnerable);
+        tag.setInteger("PortalCooldown", mcc$local_timeUntilPortal);
+        var id = mcc$get$entityUniqueID(this);
+        tag.setLong("UUIDMost", id.getMostSignificantBits());
+        tag.setLong("UUIDLeast", id.getLeastSignificantBits());
+        if (mcc$customData != null) tag.setTag("ForgeData", mcc$customData);
+    }
+
+    private static double mcc$savedSpeed(double v) {
+        return Math.abs(v) > 10.0D ? 0.0D : v;
+    }
+
+    private void mcc$readBase(NBTTagCompound tag) {
+        var pos = tag.getTagList("Pos", 6);
+        var motion = tag.getTagList("Motion", 6);
+        var rotation = tag.getTagList("Rotation", 5);
+        mcc$local_motionX = mcc$savedSpeed(motion.getDoubleAt(0));
+        mcc$local_motionY = mcc$savedSpeed(motion.getDoubleAt(1));
+        mcc$local_motionZ = mcc$savedSpeed(motion.getDoubleAt(2));
+        double x = pos.getDoubleAt(0), y = pos.getDoubleAt(1), z = pos.getDoubleAt(2);
+        mcc$local_prevPosX = mcc$local_lastTickPosX = x;
+        mcc$local_prevPosY = mcc$local_lastTickPosY = y;
+        mcc$local_prevPosZ = mcc$local_lastTickPosZ = z;
+        mcc$local_rotationYaw = mcc$local_prevRotationYaw = rotation.getFloatAt(0);
+        mcc$local_rotationPitch = mcc$local_prevRotationPitch = rotation.getFloatAt(1);
+        mcc$local_fallDistance = tag.getFloat("FallDistance");
+        mcc$local_fire = tag.getShort("Fire");
+        setAir(tag.getShort("Air"));
+        mcc$local_onGround = tag.getBoolean("OnGround");
+        mcc$local_dimension = tag.getInteger("Dimension");
+        mcc$local_invulnerable = tag.getBoolean("Invulnerable");
+        mcc$local_timeUntilPortal = tag.getInteger("PortalCooldown");
+        if (tag.hasKey("UUIDMost", 4) && tag.hasKey("UUIDLeast", 4)) mcc$uuid = new UUID(tag.getLong("UUIDMost"), tag.getLong("UUIDLeast"));
+        if (tag.hasKey("PersistentIDMSB") && tag.hasKey("PersistentIDLSB")) mcc$uuid = new UUID(tag.getLong("PersistentIDMSB"), tag.getLong("PersistentIDLSB"));
+        setPosition(x, y, z);
+        setRotation(mcc$local_rotationYaw, mcc$local_rotationPitch);
+        if (tag.hasKey("ForgeData")) mcc$customData = tag.getCompoundTag("ForgeData");
     }
 
     /** While the present game asks whether to save this one: it saves a mount with its riders, 1.7.10 a rider with its mount. */
@@ -2994,7 +3151,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     }
 
     final int mcc$readAir() {
-        return mcc$entity != null ? org.kylebeep.legacyconnector.core.LandBreath.read(mcc$landBreath, mcc$entity) : 300;
+        return mcc$entity != null ? org.kylebeep.legacyconnector.core.LandBreath.read(mcc$landBreath, mcc$entity) : mcc$local_air;
     }
 
     public void setAir(int air) {
@@ -3003,6 +3160,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     }
 
     final void mcc$writeAir(int air) {
+        if (mcc$entity == null) mcc$local_air = air;
         if (mcc$entity != null) mcc$landBreath = org.kylebeep.legacyconnector.core.LandBreath.put(mcc$entity, air, () -> isInsideOfMaterial(legacyconnector.v1_7_10.net.minecraft.block.material.Material.water));
     }
 
@@ -3371,7 +3529,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     /** Saves this entity as a mount ("id" and its data); false when it is dead or has no name to be saved under. */
     public boolean writeMountToNBT(NBTTagCompound tag) {
         String id = getEntityString();
-        if (mcc$get$isDead(this) || mcc$entity == null || id == null) return false;
+        if (mcc$get$isDead(this) || id == null) return false;
         tag.setString("id", id);
         writeToNBT(tag);
         return true;

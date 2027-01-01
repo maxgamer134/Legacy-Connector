@@ -3258,6 +3258,11 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // 1.7.10 only marked the entity dead (a player also left the player list): portal code removes a player, sets isDead back to false and
         // places it in the other world (Caveworld's portals do), and the entity was still there. The modern player is removed by its
         // disconnect only, so for a player this does nothing; discarding it would end the transfer with a removed player.
+        if (mcc$level == null) {
+            if (!(entity.mcc$entity instanceof net.minecraft.world.entity.player.Player)) entity.setDead();
+            org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldEntities1710.playerLeft(this, entity);
+            return;
+        }
         if (entity.mcc$entity instanceof net.minecraft.world.entity.player.Player) return;
         entity.setDead();
     }
@@ -3859,6 +3864,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public List selectEntitiesWithinAABB(Class type, AxisAlignedBB box, legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector selector) {
         List<Object> out = new ArrayList<>();
         if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldEntities1710.ofType(this, type, box, selector);
+        if (lvl() == null) return out; // its server has stopped
         // only the query below knew the parts of multi-part entities
         var wanted = box.mcc$modern();
         var search = org.kylebeep.legacyconnector.core.EntityReach.search(wanted, MAX_ENTITY_RADIUS);
@@ -3877,6 +3883,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public List getEntitiesWithinAABBExcludingEntity(Entity except, AxisAlignedBB box) {
         List<Entity> out = new ArrayList<>();
         if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldEntities1710.excluding(this, except, box, null);
+        if (lvl() == null) return out; // its server has stopped
         var exceptModern = except == null ? null : except.mcc$entity();
         var wanted = box.mcc$modern();
         var search = org.kylebeep.legacyconnector.core.EntityReach.search(wanted, MAX_ENTITY_RADIUS);
@@ -4681,6 +4688,11 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             y1 = y2;
             y2 = t;
         }
+        if (mcc$level == null) { // a world of a mod's own
+            if (mcc$get$provider(this) != null && !mcc$get$provider(this).hasNoSky) for (int y = y1; y <= y2; y++) updateLightByType(EnumSkyBlock.Sky, x, y, z);
+            markBlockRangeForRenderUpdate(x, y1, z, x, y2, z);
+            return;
+        }
         var engine = lvl().getLightEngine();
         if (engine != null && !mcc$get$provider(this).hasNoSky) {
             for (int y = y1; y <= y2 && y - y1 < 512; y++) engine.checkBlock(pos(x, y, z));
@@ -5085,7 +5097,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public boolean updateLightByType(EnumSkyBlock type, int x, int y, int z) {
         LevelAccessor level = lvl();
         if (!doChunksNearChunkExist(x, y, z, 17)) return false;
-        if (level == null) return true; // no light spreads in a world of a mod's own
+        if (level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnLight1710.spread(this, type, x, y, z); // a world of a mod's own
         if (level instanceof Level live) org.kylebeep.legacyconnector.core.network.LightRecheck.check(live, pos(x, y, z));
         else if (level.getLightEngine() != null) level.getLightEngine().checkBlock(pos(x, y, z));
         return true;

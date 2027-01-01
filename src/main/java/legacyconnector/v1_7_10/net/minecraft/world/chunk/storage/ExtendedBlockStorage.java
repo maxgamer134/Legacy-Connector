@@ -144,7 +144,23 @@ public class ExtendedBlockStorage implements legacyconnector.v1_7_10.com.falsepa
         return chunk.getSavedLightValue(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky, x, yBase + y, z);
     }
 
+    /** The light of a mod's own world, for a section of a chunk there; null for any other. */
+    private org.kylebeep.legacyconnector.v1_7_10.bridge.OwnLight1710 mcc$ownWorldLight() {
+        return ownBlocks != null || chunk == null || yBase < 0 || yBase >= 256 ? null : chunk.mcc$ownLight();
+    }
+
+    /** Hands the light of a section a mod made itself to the chunk of its own world that takes the section. */
+    public void mcc$lightInto(org.kylebeep.legacyconnector.v1_7_10.bridge.OwnLight1710 light) {
+        if (ownBlocks == null) return;
+        if (mcc$ownSky == null) mcc$ownSky = getSkylightArray();
+        if (mcc$ownLight == null) mcc$ownLight = getBlocklightArray();
+        light.array(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky, yBase >> 4, mcc$ownSky);
+        light.array(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Block, yBase >> 4, mcc$ownLight);
+    }
+
     public void setExtSkylightValue(int x, int y, int z, int value) {
+        var own = mcc$ownWorldLight();
+        if (own != null) own.array(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky, yBase >> 4).set(x & 15, y & 15, z & 15, value);
         if (ownBlocks == null) return; // the world's light engine keeps it
         if (mcc$ownSky == null) mcc$ownSky = getSkylightArray();
         mcc$ownSky.set(x & 15, y & 15, z & 15, value);
@@ -158,6 +174,8 @@ public class ExtendedBlockStorage implements legacyconnector.v1_7_10.com.falsepa
     }
 
     public void setExtBlocklightValue(int x, int y, int z, int value) {
+        var own = mcc$ownWorldLight();
+        if (own != null) own.array(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Block, yBase >> 4).set(x & 15, y & 15, z & 15, value);
         if (ownBlocks == null) return;
         if (mcc$ownLight == null) mcc$ownLight = getBlocklightArray();
         mcc$ownLight.set(x & 15, y & 15, z & 15, value);
@@ -171,11 +189,15 @@ public class ExtendedBlockStorage implements legacyconnector.v1_7_10.com.falsepa
      * full light where the engine holds none (a section a mod built itself, or one above all terrain). Writes to it change nothing.
      */
     public legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray getSkylightArray() {
+        var own = mcc$ownWorldLight();
+        if (own != null) return own.array(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky, yBase >> 4);
         return mcc$ownSky != null ? mcc$ownSky : mcc$light(net.minecraft.world.level.LightLayer.SKY, 15);
     }
 
     /** A copy of the section's block light (see {@link #getSkylightArray}); dark where the engine holds none. */
     public legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray getBlocklightArray() {
+        var own = mcc$ownWorldLight();
+        if (own != null) return own.array(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Block, yBase >> 4);
         return mcc$ownLight != null ? mcc$ownLight : mcc$light(net.minecraft.world.level.LightLayer.BLOCK, 0);
     }
 
@@ -321,13 +343,17 @@ public class ExtendedBlockStorage implements legacyconnector.v1_7_10.com.falsepa
 
     /** Gives the section this block light: kept by a section a mod made itself, handed to the light engine for one of a world. */
     public void setBlocklightArray(legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray light) {
-        if (ownBlocks != null) mcc$ownLight = light;
+        var own = mcc$ownWorldLight();
+        if (own != null) own.array(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Block, yBase >> 4, light);
+        else if (ownBlocks != null) mcc$ownLight = light;
         else mcc$give(net.minecraft.world.level.LightLayer.BLOCK, light);
     }
 
     /** Gives the section this sky light (see {@link #setBlocklightArray}). */
     public void setSkylightArray(legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray light) {
-        if (ownBlocks != null) mcc$ownSky = light;
+        var own = mcc$ownWorldLight();
+        if (own != null) own.array(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky, yBase >> 4, light);
+        else if (ownBlocks != null) mcc$ownSky = light;
         else mcc$give(net.minecraft.world.level.LightLayer.SKY, light);
     }
 

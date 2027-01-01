@@ -14,6 +14,10 @@ public final class WorldLists1710 {
     private WorldLists1710() {}
 
     public static GameList<EntityPlayer> players(World w) {
+        if (w.mcc$ownWorld()) { // nothing of the game to ask: the list is the world's own
+            List<EntityPlayer> own = new ArrayList<>();
+            return new GameList<>(() -> own, () -> LevelMoves.tick(null));
+        }
         return new GameList<>(new Mirrored<>(() -> modernPlayers(w), p -> (EntityPlayer) EntityBridge.wrap(p), () -> LevelMoves.tick(w.mcc$levelObject())),
                 () -> LevelMoves.tick(w.mcc$levelObject()));
     }

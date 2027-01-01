@@ -62,6 +62,25 @@ public final class OwnWorld1710 {
         }
     }
 
+    /** With chunks, and the light update answered by the class: nothing spreads. */
+    public static final class Unlit extends World {
+        public int asked;
+
+        public Unlit() {
+            super(null, "Dummy", new WorldSettings(), new WorldProviderSurface(), null);
+        }
+
+        public IChunkProvider createChunkProvider() {
+            return new Chunks(this);
+        }
+
+        @Override
+        public boolean updateLightByType(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock type, int x, int y, int z) {
+            asked++;
+            return true;
+        }
+    }
+
     /** The commoner kind: it answers every block itself and has no chunks. */
     public static final class Fake extends World {
         public Fake() {
