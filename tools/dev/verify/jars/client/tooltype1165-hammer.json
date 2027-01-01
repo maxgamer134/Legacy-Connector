@@ -1,0 +1,5 @@
+{"suite": "tooltype1165-hammer",
+ "jars": [
+  {"line": ["1.16.5", "Pixelmon-1.16.5-9.1.13"], "file": "Pixelmon-1.16.5-9.1.13-universal.jar", "project": "59ZceYlU", "version": "CPLYWxEL", "size": 427522531, "sha1": "d2b89d8f26b802eee65ec5fb47bfc21ac1fd4e71", "sha512": "dbef90f01a13a133d277eadcbdfac6f48dca1f85b1b446c76c07c603f4e1208984685e19dfdfce0d015cda17af36bb4c9034118059f3f85135173427a50fa46f", "url": "https://cdn.modrinth.com/data/59ZceYlU/versions/CPLYWxEL/Pixelmon-1.16.5-9.1.13-universal.jar"}
+ ],
+ "missing": []}

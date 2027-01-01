@@ -162,6 +162,24 @@ class LegacyTool1165Test {
         assertEquals(1.0F, Harvest1165.speed(stack(digger, 1), Blocks.DIRT.defaultBlockState(), 1.0F), "a block the tags describe");
     }
 
+    /** 1.16's {@code PickaxeItem.canHarvestBlock}: a stone block that names another tool than a pickaxe still drops for any pickaxe, and is dug at its speed. */
+    @Test
+    void aPickaxeTakesAStoneBlockOfAModsOwnToolType() throws Exception {
+        var of = Harvest1165.harvestTool(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().requiresCorrectToolForDrops(), ToolType1165.get("mallet"));
+        org.kylebeep.legacyconnector.v1_19_2.migrate.Materials1192.setPropertiesMaterial(of, org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyMaterial1192.STONE);
+        var rock = made(BuiltInRegistries.BLOCK, () -> new Block(of)).defaultBlockState();
+        assertEquals(Boolean.TRUE, Harvest1165.stateHarvests(stack(Items.WOODEN_PICKAXE, 1), null, rock, false));
+        assertEquals(Boolean.FALSE, Harvest1165.stateHarvests(stack(Items.IRON_SHOVEL, 1), null, rock, false));
+        assertEquals(Tiers.IRON.getSpeed(), Harvest1165.speed(stack(Items.IRON_PICKAXE, 1), rock, 1.0F));
+        assertEquals(1.0F, Harvest1165.speed(stack(Items.IRON_SHOVEL, 1), rock, 1.0F));
+
+        var cloth = Harvest1165.harvestTool(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().requiresCorrectToolForDrops(), ToolType1165.get("mallet"));
+        org.kylebeep.legacyconnector.v1_19_2.migrate.Materials1192.setPropertiesMaterial(cloth, org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyMaterial1192.WOOL);
+        var wool = made(BuiltInRegistries.BLOCK, () -> new Block(cloth)).defaultBlockState();
+        assertEquals(Boolean.FALSE, Harvest1165.stateHarvests(stack(Items.IRON_PICKAXE, 1), null, wool, false));
+        assertEquals(null, Harvest1165.stateHarvests(stack(Items.IRON_PICKAXE, 1), null, Blocks.STONE.defaultBlockState(), true), "a block the tags describe");
+    }
+
     /** The level decides before the item is asked: an item whose own canHarvestBlock says no (or knows other blocks only) still gets the snow with its shovel type. */
     @Test
     void theLevelDecidesForTheGamesBlocksToo() throws Exception {

@@ -274,12 +274,12 @@ public final class Harvest1165 {
     }
 
     /**
-     * Forge's {@code ForgeHooks.canHarvestBlock} (the same from 1.14.4 to 1.16.5) for a block that {@link #answersByState}: the state's tool and level
+     * Forge's {@code ForgeHooks.canHarvestBlock} (the same from 1.14.4 to 1.16.5) for a block that {@link #answersByState} or names a tool type of a mod's own: its tool and level
      * against the stack's level for that tool. Without a tool, or when the stack has none of that type, the item decided: a pickaxe by the block's material,
      * the other diggers of the game refused. Null when the item is none of these: {@code now}, its own answer, stays.
      */
     static Boolean stateHarvests(ItemStack stack, Player player, BlockState state, boolean now) {
-        if (stack.isEmpty() || !state.requiresCorrectToolForDrops() || !answersByState(state.getBlock())) return null;
+        if (stack.isEmpty() || !state.requiresCorrectToolForDrops() || !answersByState(state.getBlock()) && !namesOwnType(state.getBlock())) return null;
         Item item = stack.getItem();
         ToolType1165 tool = getHarvestTool(state);
         if (tool != null) {
