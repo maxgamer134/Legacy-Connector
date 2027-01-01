@@ -1,0 +1,5 @@
+{"suite": "glint1710-without-jar",
+ "jars": [
+  {"line": ["1.7.10", "AIImprovements-1.7.10"], "file": "AIImprovements-1.7.10-0.0.1b8.jar", "project": "DSVgwcji", "version": "Nv6G28rf", "size": 34228, "sha1": "08175b6a601003ca9968d06ff50db59c13a010c3", "sha512": "2bf383e8cf705f94e8a1e65ac954d112a66ab3c4fe93a36468e07dcaa013ac2ed904e56a4abcefc2dd8a4ccd75a5075a407b0e146f67326d6d3fbe7e01d054f0", "url": "https://cdn.modrinth.com/data/DSVgwcji/versions/Nv6G28rf/AIImprovements-1.7.10-0.0.1b8.jar"}
+ ],
+ "missing": []}
