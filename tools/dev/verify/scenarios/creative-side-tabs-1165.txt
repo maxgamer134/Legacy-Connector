@@ -1,0 +1,61 @@
+# A 1.16.5 mod puts side tabs beside its own creative tab: Immersive Vehicles' CreativeScreenMixin hooks selectTab(ItemGroup) at its head and tail, mouseClicked and render.
+# The head hook keeps the pack of the chosen tab, a click on a side tab (from the left edge - 30 and the top + 4, 28 apart, 30 x 27) calls selectTab(ItemGroup.TABS[selectedTab])
+# and the tail hook leaves only the items of that side tab. The official pack has six: Aircraft, Ground Vehicles, Parts, Weapons, Blocks, Miscellaneous.
+# judge: all, aircraft, ground, reopened: a column of side tabs with icons to the left of the creative screen; the chosen one stands out and the items differ. building: no side tabs.
+failures: all
+mods: 1.16.5 Immersive-Vehicles-1.16.5-25.0.0
+mods: 1.16.5 MTS Official Pack-1.16.5-V30
+world: minecraft:flat
+wait 60
+cmd /gamemode creative
+cmd /tp @s 0.5 -60 0.5 0 0
+js lcS=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen'); lcL=Java.type('org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyCreativeModeTab1192'); lcB=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB; 'types'
+js lcPack=function(){for(var t of lcB)if(String(lcB.getKey(t)).indexOf('mts')>=0&&t.getDisplayName().getString()=='MTS Official Vehicle Pack')return t;return null;}; 'the tab '+lcB.getKey(lcPack())
+js lcPick=function(t){var r='';mc.executeBlocking(function(){try{var m=lcS.class.getDeclaredMethod('selectTab',Java.type('net.minecraft.world.item.CreativeModeTab').class);m.setAccessible(true);m.invoke(mc.screen,t);r='picked';}catch(x){r=String(x)+' '+(x.getCause?x.getCause():'');}});return r;}; 'pick'
+js lcNames=function(){var a=[];mc.executeBlocking(function(){var i=mc.screen.getMenu().items;for(var k=0;k<i.size();k++)a.push(i.get(k).getHoverName().getString());});return a;}; 'names'
+js lcClick=function(k){var r='';mc.executeBlocking(function(){try{var s=mc.screen;r='clicked '+s.mouseClicked(s.getGuiLeft()-15,s.getGuiTop()+4+28*k+13,0);}catch(x){r=String(x);}});return r;}; 'click'
+js lcPart=function(a,b){return a.length>0&&a.length<b.length&&a.every(function(n){return b.indexOf(n)>=0;});}; lcApart=function(a,b){return a.every(function(n){return b.indexOf(n)<0;});}; 'compare'
+inv
+wait 20
+expect ^picked$ :: lcPick(lcPack())
+wait 5
+js lcAll=lcNames(); 'all '+lcAll.length
+shot creative-side-tabs-all
+expect ^clicked true$ :: lcClick(0)
+wait 5
+js lcAir=lcNames(); 'aircraft '+lcAir.length
+shot creative-side-tabs-aircraft
+expect ^aircraft are a part of the pack true$ :: 'aircraft are a part of the pack '+lcPart(lcAir,lcAll)+(lcPart(lcAir,lcAll)?'':' ('+lcAir.length+' of '+lcAll.length+')')
+expect ^clicked true$ :: lcClick(1)
+wait 5
+js lcGround=lcNames(); 'ground '+lcGround.length
+expect ^ground vehicles are another part true$ :: 'ground vehicles are another part '+(lcPart(lcGround,lcAll)&&lcApart(lcGround,lcAir))
+shot creative-side-tabs-ground
+js lcPick(lcB.get(Java.type('net.minecraft.world.item.CreativeModeTabs').BUILDING_BLOCKS))
+wait 5
+shot creative-side-tabs-building
+expect ^building blocks true true$ :: 'building blocks '+(lcNames().indexOf('Oak Planks')>=0)+' '+(lcClick(0)!='clicked true'||lcNames().indexOf('Oak Planks')>=0)
+expect ^picked$ :: lcPick(lcPack())
+wait 5
+expect ^all again true$ :: 'all again '+(lcNames().length==lcAll.length)
+js mc.executeBlocking(function(){mc.setScreen(null);}); 'closed'
+wait 5
+reload
+wait 80
+inv
+wait 20
+expect ^picked$ :: lcPick(lcPack())
+wait 5
+js lcAll=lcNames(); 'all '+lcAll.length
+expect ^clicked true$ :: lcClick(0)
+wait 5
+js lcAir=lcNames(); 'aircraft '+lcAir.length
+shot creative-side-tabs-reopened
+expect ^reopened: aircraft are a part of the pack true$ :: 'reopened: aircraft are a part of the pack '+lcPart(lcAir,lcAll)+(lcPart(lcAir,lcAll)?'':' ('+lcAir.length+' of '+lcAll.length+')')
+expect ^clicked true$ :: lcClick(1)
+wait 5
+js lcGround=lcNames(); 'ground '+lcGround.length
+expect ^reopened: ground vehicles are another part true$ :: 'reopened: ground vehicles are another part '+(lcPart(lcGround,lcAll)&&lcApart(lcGround,lcAir))
+js mc.executeBlocking(function(){mc.setScreen(null);}); 'closed'
+wait 5
+logabsent (NoSuchMethodError|MixinApplyError|InvalidInjectionException|Mixin apply for mod \S+ failed)
