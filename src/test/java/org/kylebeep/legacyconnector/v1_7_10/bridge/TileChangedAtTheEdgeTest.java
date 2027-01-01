@@ -39,6 +39,7 @@ class TileChangedAtTheEdgeTest {
     /** Notes who changed beside it, as a comparator does. */
     private static final class Told extends Block {
         private List<BlockPos> by;
+        private BlockPos at;
 
         private Told() {
             super(null);
@@ -46,8 +47,13 @@ class TileChangedAtTheEdgeTest {
 
         @Override
         public void onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
-            assertEquals(EDGE.east(), pos);
+            assertEquals(at, pos);
             by.add(neighbor.immutable());
+        }
+
+        @Override
+        public boolean getWeakChanges(BlockState state, LevelReader level, BlockPos pos) {
+            return true;
         }
     }
 
@@ -71,11 +77,16 @@ class TileChangedAtTheEdgeTest {
                 return super.getOrDefault(key, other);
             }
         });
+        level.put(EDGE, Blocks.FURNACE.defaultBlockState());
+        comparator(EDGE.east());
+    }
+
+    private void comparator(BlockPos pos) throws Exception {
         var block = Allocated.of(Told.class);
         block.by = told;
+        block.at = pos;
         Allocated.set(block, BlockBehaviour.class, "properties", BlockBehaviour.Properties.of());
-        level.put(EDGE, Blocks.FURNACE.defaultBlockState());
-        level.put(EDGE.east(), new BlockState(block, new it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap<>(), null));
+        level.put(pos, new BlockState(block, new it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap<>(), null));
     }
 
     private BlockEntity host(BlockPos pos) {
@@ -194,6 +205,15 @@ class TileChangedAtTheEdgeTest {
         org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap((net.minecraft.world.level.Level) level).updateComparatorOutputLevel(
                 new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(EDGE.getX(), EDGE.getY(), EDGE.getZ()),
                 org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(Blocks.FURNACE.defaultBlockState()).getBlock());
+        toldOnceOnArrival();
+    }
+
+    /** The original told the comparator behind a solid block as well; here both stand in the chunk that is not there. */
+    @Test
+    void behindASolidBlock() throws Exception {
+        level.put(EDGE.east(), Blocks.STONE.defaultBlockState());
+        comparator(EDGE.east(2));
+        of1122(EDGE);
         toldOnceOnArrival();
     }
 

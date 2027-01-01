@@ -55,6 +55,12 @@ public abstract class TraceContext<H> implements CollisionContext {
         return hits == null ? null : hits.get(pos);
     }
 
+    /** A look from {@code eye} that the game says ended at {@code at}, a block further, so that it goes through what it met there; null without a direction. */
+    public static Vec3 through(Vec3 eye, Vec3 at) {
+        Vec3 way = at.subtract(eye);
+        return way.lengthSqr() < 1e-9 ? null : at.add(way.normalize());
+    }
+
     /** Where the line enters the cell, exactly on its face (the old walk set that coordinate to the face); its start when that lies in the cell. */
     public static Vec3 entry(BlockPos pos, Vec3 from, Vec3 to) {
         double[] a = {from.x, from.y, from.z}, d = {to.x - from.x, to.y - from.y, to.z - from.z};
