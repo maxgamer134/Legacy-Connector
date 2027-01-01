@@ -1,0 +1,37 @@
+# A client joins a dedicated server with Origins (1.20.1). The server sends the badges of the powers, each value in the form its codec writes, and the client has to
+# read them: without that the packet fails.
+# judge: the window to choose an origin with the badges beside the powers.
+mods: 1.20.1 origins-forge-1.20.1-1.10.0.9
+mods: 1.20.1 caelus-forge-3.2.0
+world: minecraft:flat
+server:
+failures: all
+connect
+wait 100
+expect ^in the world true$ :: 'in the world '+(mc.player!=null&&mc.level!=null&&mc.getConnection()!=null)
+serverexpect ^badges on the server [1-9]\d*$ :: (function(){var B=Java.type('io.github.apace100.origins.badge.BadgeManager'),R=Java.type('net.minecraft.resources.ResourceLocation'),n=0;['phantomize','launch_into_air','webbing','throw_ender_pearl','climbing','water_breathing'].forEach(function(p){n+=B.getPowerBadges(R.parse('origins:'+p)).size();});return 'badges on the server '+n.toFixed(0);})()
+expect within 30 ^badges here [1-9]\d* .*text.* :: (function(){var B=Java.type('io.github.apace100.origins.badge.BadgeManager'),R=Java.type('net.minecraft.resources.ResourceLocation'),n=0,t='';['phantomize','launch_into_air','webbing','throw_ender_pearl','climbing','water_breathing'].forEach(function(p){var l=B.getPowerBadges(R.parse('origins:'+p));n+=l.size();for(var i=0;i<l.size();i++)t+=' '+l.get(i);});return 'badges here '+n.toFixed(0)+t;})()
+# the window came while joining and was closed by the test; the mod opens it again when it is told to
+js Java.type('io.github.edwinmindcraft.origins.client.OriginsClient').AWAITING_DISPLAY.set(true)
+expect within 30 ^window .*origins\.screen\. :: 'window '+(mc.screen==null?'none':mc.screen.getClass().getName())
+shot origins-choose
+# A power that works through the stacks an entity holds: once a second each stack asks its holder for an experience level. The holder is written into the stack
+# by the handler that goes through all slots each tick; while it threw, the stack knew nobody and nothing happened.
+serverexpect ^pack written$ :: (function(){var d=server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').DATAPACK_DIR).resolve('held'),F=Java.type('java.nio.file.Files');F.createDirectories(d.resolve('data/held/powers'));F.writeString(d.resolve('pack.mcmeta'),'{"pack":{"pack_format":48,"description":"held"}}');F.writeString(d.resolve('data/held/powers/holder.json'),'{"type":"apoli:action_over_time","interval":20,"entity_action":{"type":"apoli:modify_inventory","item_action":{"type":"apoli:holder","entity_action":{"type":"apoli:add_xp","levels":1}}}}');server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'reload');return 'pack written';})()
+wait 200
+serverexpect ^without a stack 0$ :: (function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'power grant @a held:holder');return 'without a stack '+server.getPlayerList().getPlayers().get(0).experienceLevel.toFixed(0);})()
+wait 100
+serverexpect ^still 0$ :: (function(){var p=server.getPlayerList().getPlayers().get(0),l=p.experienceLevel;server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'give @a minecraft:stick');return 'still '+l.toFixed(0);})()
+wait 100
+serverexpect within 20 ^levels [1-9]\d*$ :: 'levels '+server.getPlayerList().getPlayers().get(0).experienceLevel.toFixed(0)
+shot origins-levels
+# nothing of the kind while the player was in
+logabsent SoftLinkException|Internal Exception|Network Protocol Error
+# and once more
+connect
+wait 100
+expect ^in the world true$ :: 'in the world '+(mc.player!=null&&mc.level!=null&&mc.getConnection()!=null)
+logabsent SoftLinkException|Network Protocol Error
+# leaving closes the line under the server's last messages; any other failure of the connection counts
+expect ^failures of the line besides leaving 0$ :: (function(){var n=0;String(java.nio.file.Files.readString(java.nio.file.Paths.get('logs','latest.log'))).split('\n').forEach(function(l){if(l.indexOf('Internal Exception')>=0&&l.indexOf('lost connection: Internal Exception: java.nio.channels.ClosedChannelException')<0)n++;});return 'failures of the line besides leaving '+n.toFixed(0);})()
+shot origins-again
