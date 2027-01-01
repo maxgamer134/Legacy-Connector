@@ -796,6 +796,7 @@
   ],
   "client": [
     "ClientPacketListenerModBaseMixin",
+    "FallbackResourceManagerPictureNotesMixin",
     "ClientLevelTellsMixin", "ClientSentSoundsMixin",
     "ClientLevelOldRemove1165Mixin",
     "ClientItemMinedMixin", "BlockFaceAsked1122Mixin",
