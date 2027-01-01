@@ -282,6 +282,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
 
     /** A host given to the entity after its constructor ran, in no world or in one a mod made itself: what the entity was until then goes along. */
     public final void mcc$hosted(net.minecraft.world.entity.Entity host) {
+        this.mcc$entity = null; // the host's constructor has joined the two; what it knew by itself is read first
         Runnable carried = mcc$carried();
         byte flags = dataWatcher == null ? 0 : dataWatcher.getWatchableObjectByte(0);
         this.mcc$entity = host;
@@ -523,9 +524,12 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     /** The tag of the layer's own save or load of this entity in progress: the modern entity writes and reads what the game's classes did. */
     private net.minecraft.nbt.CompoundTag mcc$ownTag;
 
-    /** Whether {@code tag} is that one; any other is a mod's, which called this entity's {@code writeEntityToNBT} or {@code readEntityFromNBT} itself. */
+    /**
+     * Whether {@code tag} is that one; any other is a mod's, which called this entity's {@code writeEntityToNBT} or {@code readEntityFromNBT} itself.
+     * Something without an entity of the game (in a world a mod made itself) has nobody else to write its keys.
+     */
     protected final boolean mcc$ownTag(NBTTagCompound tag) {
-        return mcc$ownTag != null && tag.mcc$modern() == mcc$ownTag;
+        return mcc$entity != null && mcc$ownTag != null && tag.mcc$modern() == mcc$ownTag;
     }
 
     /** Whether a class of the game leaves its keys out of {@code tag}: the modern entity a view stands for has written them; a mod's own mob has no other place for them. */
