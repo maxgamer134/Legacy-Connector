@@ -1,0 +1,27 @@
+# Ice and Fire (1.16.5): its villager profession, the scribe, is built from a point of interest the mod registers itself. A villager shut in with the mod's
+# lectern takes the job, and is the same scribe with the same offers after the world was left.
+failures: all
+mods: 1.16.5 iceandfire-2.1.12
+mods: 1.16.5 citadel-1.8.1
+world: minecraft:flat
+wait 40
+expect ^loaded true true$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();return 'loaded '+L.isLoaded('iceandfire')+' '+L.isLoaded('citadel');})()
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /time set 2000
+cmd /tp @s 2.5 -58 7.5 180 30
+cmd /fill 0 -60 2 4 -58 4 minecraft:glass
+cmd /fill 1 -60 3 3 -58 3 minecraft:air
+cmd /setblock 3 -60 3 iceandfire:lectern
+wait 20
+cmd /summon minecraft:villager 1.5 -60 3.5 {PersistenceRequired:1b,Invulnerable:1b,VillagerData:{profession:"minecraft:none",type:"minecraft:plains",level:1}}
+js sRead=function(){var o='not run';server.executeBlocking(function(){try{var A=Java.type('net.minecraft.world.phys.AABB'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),C=Java.type('net.minecraft.nbt.CompoundTag');var it=server.overworld().getEntities(null,new A(0,-61,2,5,-56,5)).iterator(),r=[];while(it.hasNext()){var e=it.next();if(String(R.ENTITY_TYPE.getKey(e.getType()))!='minecraft:villager')continue;var d=e.getVillagerData(),t=e.saveWithoutId(new C());r.push(String(R.VILLAGER_PROFESSION.getKey(d.getProfession()))+' '+d.getLevel()+' offers '+String(t.get('Offers')));}o='VILLAGER '+r.length+' '+r.join(' ; ');}catch(x){o='error '+x;}});return o;};'ready'
+expect within 120 ^VILLAGER 1 iceandfire:scribe 1 offers :: sRead()
+wait 40
+js sBefore=sRead();log.info(sBefore);'kept'
+shot iceandfire1165-scribe
+reload
+wait 60
+expect within 30 ^SAME true VILLAGER 1 iceandfire:scribe 1 offers :: (function(){var s=sRead();return 'SAME '+(s==sBefore)+' '+s;})()
+shot iceandfire1165-scribe-reopened

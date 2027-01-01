@@ -100,3 +100,22 @@ expect ^MOVING \d+ 0$ :: dOn(8, -1, 24,2)
 expect within 15 ^FRAMES 0,1 1,1 2,1 2,0 2,-1$ :: dSee(8, -1, 24)
 wait 20
 shot redpower147-frame-below-zero-positive-back
+# ---- save and reopen: all three contraptions stand where they were, then the deep one moves again (the height test on loaded frames)
+reload
+wait 60
+cmd /tp @s 9.5 -2 -12.5 0 0
+wait 40
+expect within 30 ^FRAMES 0,1 1,1 2,1 2,0 2,-1$ :: dSee(8, -1, -7)
+cmd /tp @s 9.5 -2 19.5 0 0
+wait 40
+expect within 30 ^FRAMES 0,1 1,1 2,1 2,0 2,-1$ :: dSee(8, -1, 24)
+cmd /tp @s 9.5 -21 -12.5 0 0
+wait 40
+expect within 30 ^FRAMES 0,1 1,1 2,1 2,0 2,-1$ :: dSee(8, -20, -7)
+shot redpower147-frame-below-zero-reopened
+expect ^OFF false$ :: dOff(8, -20, -7)
+wait 10
+expect ^MOVING \d+ 0$ :: dOn(8, -20, -7,0)
+expect within 15 ^FRAMES -1,1 0,1 1,1 1,0 1,-1$ :: dSee(8, -20, -7)
+wait 20
+shot redpower147-frame-below-zero-reopened-moved

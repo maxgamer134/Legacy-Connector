@@ -1,0 +1,21 @@
+# Ice and Fire (1.16.5): its stone statue sets its size after the game's constructor. It is made, and is loaded again with the same size and creature
+# after the world was left.
+failures: all
+mods: 1.16.5 iceandfire-2.1.12
+mods: 1.16.5 citadel-1.8.1
+world: minecraft:flat
+wait 40
+expect ^loaded true true$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();return 'loaded '+L.isLoaded('iceandfire')+' '+L.isLoaded('citadel');})()
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /gamerule doMobSpawning false
+cmd /tp @s 2.5 -60 0.5 0 10
+wait 20
+cmd /summon iceandfire:stone_statue 2.5 -60 4.5 {CrackAmount:0,StatueWidth:0.9f,StatueHeight:1.4f,StatueScale:1.0f,StatueEntityType:"minecraft:cow"}
+wait 40
+js tRead=function(){var o='not run';server.executeBlocking(function(){try{var A=Java.type('net.minecraft.world.phys.AABB'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),C=Java.type('net.minecraft.nbt.CompoundTag');var it=server.overworld().getEntities(null,new A(0,-61,2,5,-56,7)).iterator(),r=[];while(it.hasNext()){var e=it.next();if(String(R.ENTITY_TYPE.getKey(e.getType()))!='iceandfire:stone_statue')continue;var t=e.saveWithoutId(new C());r.push(String(t.getString('StatueEntityType'))+' '+t.getFloat('StatueWidth').toFixed(2)+' '+t.getFloat('StatueHeight').toFixed(2)+' '+t.getFloat('StatueScale').toFixed(2)+' box '+e.getBbWidth().toFixed(2)+'x'+e.getBbHeight().toFixed(2));}o='STATUE '+r.length+' '+r.join(' ; ');}catch(x){o='error '+x;}});log.info(o);return o;};'ready'
+expect ^STATUE 1 minecraft:cow 0\.90 1\.40 1\.00 box 0\.90x1\.40$ :: tRead()
+shot iceandfire1165-statue
+reload
+wait 60
+expect within 30 ^STATUE 1 minecraft:cow 0\.90 1\.40 1\.00 box 0\.90x1\.40$ :: tRead()
+shot iceandfire1165-statue-reopened
