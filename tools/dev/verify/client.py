@@ -135,6 +135,14 @@ class Scenario:
 PROP = re.compile(r"^legacyconnector\.[A-Za-z0-9_.]+=[A-Za-z0-9_.,:-]+$")
 
 
+def only_host(host):
+    """Java properties that leave a mod's own web requests one host: every other one goes to a closed port of this machine (header `web:`)."""
+    out = ["http.nonProxyHosts=localhost|127.*" + ("" if host == "none" else "|" + host)]
+    for scheme in ("http", "https"):
+        out += [scheme + ".proxyHost=127.0.0.1", scheme + ".proxyPort=9"]
+    return out
+
+
 def with_props(env, props):
     """The environment with the scenario's system properties. JAVA_TOOL_OPTIONS reaches the game however it is started (written launch, Gradle)."""
     if not props:
@@ -213,6 +221,11 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
             if not PROP.match(val):
                 raise ScenarioError("%s:%d: prop needs 'legacyconnector.<name>=<value>' (letters, digits and . , : _ - only)" % (name, no))
             props.append(val)
+        elif low.startswith("web:"):
+            val = line[4:].strip()
+            if not re.match(r"(none|[a-z0-9-]+(\.[a-z0-9-]+)+)$", val):
+                raise ScenarioError("%s:%d: web takes 'none' or the one host a mod may ask" % (name, no))
+            props.extend(only_host(val))
         elif low.startswith("failures:"):
             if low[9:].strip() != "all":
                 raise ScenarioError("%s:%d: failures takes only 'all'" % (name, no))

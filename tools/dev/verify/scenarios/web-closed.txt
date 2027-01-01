@@ -1,0 +1,7 @@
+# The header `web: none`: a mod's own web requests end at a closed port of this machine. Asked with a small mod and the address kept for examples,
+# before any mod that asks its author's server at each start is played with it.
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48
+world: minecraft:flat
+web: none
+wait 20
+expect ^WEB refused refused$ :: (function(){var o='';['http://example.com/','https://example.com/'].forEach(function(u){try{var c=Java.type('java.net.URI').create(u).toURL().openConnection();c.setConnectTimeout(5000);c.getResponseCode();o+=' ANSWERED';}catch(e){o+=/refused/i.test(String(e))?' refused':' '+e;}});return 'WEB'+o;})()

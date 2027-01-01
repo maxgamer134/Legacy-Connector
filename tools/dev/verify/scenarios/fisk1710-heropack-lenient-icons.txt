@@ -6,7 +6,10 @@
 # judge: heropack-lenient-icons: the four suit pieces in the first four slots and beside the player show coloured pictures, none is purple and black.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
 failures: all
+web: none
 wait 60
+expect ^WEB refused refused$ :: (function(){var o='';['http://example.com/','https://example.com/'].forEach(function(u){try{var c=Java.type('java.net.URI').create(u).toURL().openConnection();c.setConnectTimeout(5000);c.getResponseCode();o+=' ANSWERED';}catch(e){o+=/refused/i.test(String(e))?' refused':' '+e;}});return 'WEB'+o;})()
+expect ^REFUSED :: (function(){try{Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader().loadClass('com.fiskmods.heroes.marketplace.ApiKeys').getMethod('load').invoke(null);return 'ANSWERED';}catch(e){var t=e,o='';while(t!=null&&o.length<600){o+=String(t)+' | ';t=t.getCause?t.getCause():null;}return (/refused/i.test(o)?'REFUSED ':'OTHER ')+o;}})()
 cmd /time set noon
 cmd /gamemode survival @s
 cmd /fill -6 148 -6 6 148 6 minecraft:stone
