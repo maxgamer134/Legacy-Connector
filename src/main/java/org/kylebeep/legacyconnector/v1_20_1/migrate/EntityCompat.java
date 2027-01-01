@@ -203,7 +203,7 @@ public final class EntityCompat {
         }
         ServerLevel at = level;
         return stackHurt(stack, amount, player,
-                worn -> at == null ? worn : net.minecraft.world.item.enchantment.EnchantmentHelper.processDurabilityChange(at, stack, worn));
+                worn -> at == null ? worn : WearRandom1201.with(random, () -> net.minecraft.world.item.enchantment.EnchantmentHelper.processDurabilityChange(at, stack, worn)));
     }
 
     static boolean stackHurt(ItemStack stack, int amount, ServerPlayer player, java.util.function.IntUnaryOperator enchantments) {
