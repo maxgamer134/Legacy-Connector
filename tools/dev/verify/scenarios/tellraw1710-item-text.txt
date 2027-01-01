@@ -1,0 +1,34 @@
+# 1.7.10 writes an item into a text by its number, with the places written into its lists ({id:276s,Count:1b,tag:{display:{Lore:[0:"...",...). Mods put such a text into /tellraw (a quest's
+# reward, a list of prizes): in 1.7.10 the item's name stood in the chat and its tooltip showed name, enchantments and lore. The text is made by the old ItemStack itself, as a mod makes it.
+# judge: -tooltip: the line [Old Blade] in the chat at the lower left, beside the pointer the sword's tooltip with Sharpness III and the two lines of lore
+mods: 1.7.10 appliedenergistics2-rv3-beta-6
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js twL="legacyconnector.v1_7_10.net.minecraft."; twIS=Java.type("net.minecraft.world.item.ItemStack"); twSent=null; twText=""; "ready"
+# the old text of what the player holds, sent with /tellraw as the server's own command
+js twSay=function(){return R.onServer(function(p){twSent=p.getMainHandItem().copy();twText=String(Java.type(twL+"util.IChatComponent$Serializer").componentToJson(Java.type(twL+"item.ItemStack").mcc$wrap(twSent.copy()).func_151000_E()));try{return "sent to "+server.getCommands().getDispatcher().execute("tellraw @s "+twText,p.createCommandSourceStack().withPermission(4));}catch(e){return "refused "+e;}});}; "ready"
+# the newest line of the chat: its words and whether the item in its tooltip is the one that was held, with all its data
+js twGot=function(){return R.client(function(){var l=R.field(mc.gui.getChat(),"allMessages");if(l.size()==0)return "no line";var c=l.get(0).content(),h=c.getStyle().getHoverEvent(),s=h==null?null:h.getValue(Java.type("net.minecraft.network.chat.HoverEvent$Action").SHOW_ITEM);if(s==null)return c.getString()+" without an item";var i=s.getItemStack();return c.getString()+" "+R.id(i)+" "+i.getCount()+(twIS.isSameItemSameComponents(i,twSent)?" same":" other "+i.getComponentsPatch()+" / "+twSent.getComponentsPatch());});}; "ready"
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /item replace entity @s weapon.mainhand with minecraft:diamond_sword[custom_name='"Old Blade"',lore=['"first line"','"second line"'],enchantments={levels:{"minecraft:sharpness":3}},damage=100]
+wait 10
+expect ^sent to 1$ :: twSay()
+expect ^numbered$ :: /id:276s/.test(twText)&&/Lore:\[0:/.test(twText)?"numbered":twText
+wait 10
+expect ^\[Old Blade\] minecraft:diamond_sword 1 same$ :: twGot()
+js R.client(function(){mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.ChatScreen"))(""));return "chat";})
+wait 5
+js R.client(function(){var g=mc.getWindow().getGuiScale(),m=Java.type("net.minecraft.client.MouseHandler").class.getDeclaredMethod("onMove",java.lang.Long.TYPE,java.lang.Double.TYPE,java.lang.Double.TYPE);m.setAccessible(true);m.invoke(mc.mouseHandler,mc.getWindow().getWindow(),14*g,(mc.getWindow().getGuiScaledHeight()-45)*g);return "moved";})
+wait 5
+expect ^over the item$ :: R.client(function(){var s=mc.gui.getChat().getClickedComponentStyleAt(14,mc.getWindow().getGuiScaledHeight()-45);return s!=null&&s.getHoverEvent()!=null?"over the item":"over nothing";})
+shot tellraw1710-tooltip chat
+close
+# an item of the mod, whose number the layer gave it
+js twAe=R.onServer(function(p){var B=Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM;for(var i of B){if(/^appliedenergistics2:.*certus.*pick/.test(String(B.getKey(i)))){p.setItemInHand(Java.type("net.minecraft.world.InteractionHand").MAIN_HAND,new twIS(i,1));return String(B.getKey(i));}}return "none";}); twAe
+wait 10
+expect ^sent to 1$ :: twSay()
+wait 10
+expect ^item of the mod$ :: (function(){var t=twGot();return t.indexOf(" "+twAe+" 1 same")>0?"item of the mod":twAe+" / "+t;})()
+logabsent failed and was closed
