@@ -227,17 +227,6 @@ public class EntityPlayerSP extends AbstractClientPlayer {
         mcc$set$moveForward(this, movementInput.moveForward);
     }
 
-<<<<<<< ours
-=======
-    private boolean mcc$sneakRead;
-
-    /** 1.7.10 answered what {@link #movementInput} says: what a mod wrote there counts at once, not only when the game takes the keys over. */
-    @Override
-    public boolean isSneaking() {
-        if (movementInput != null && movementInput.sneak != mcc$sneakRead) return movementInput.sneak && !isPlayerSleeping();
-        return super.isSneaking();
-    }
-
     /**
      * The client player's own rule (1.7.10's {@code EntityPlayerSP}): 0.1 a tick towards the nearest side with room, and only when full blocks fill the whole
      * place it stands in. The game does this inside its own living update; a mod's player class that runs a copy of that calls it here (Galacticraft's
@@ -279,7 +268,6 @@ public class EntityPlayerSP extends AbstractClientPlayer {
         return true;
     }
 
->>>>>>> theirs
     /** Copies the modern keyboard input into {@link #movementInput}, which legacy code reads as plain fields. */
     public void mcc$syncInput() {
         if (mcc$player() instanceof net.minecraft.client.player.LocalPlayer local) GameInput.read(local, movementInput);

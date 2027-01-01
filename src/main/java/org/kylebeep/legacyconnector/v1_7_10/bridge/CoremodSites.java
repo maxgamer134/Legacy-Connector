@@ -1252,7 +1252,7 @@ public final class CoremodSites {
      * speeds below 0.005, the game now only those below 0.003. A gravity of 0.005 (a space station) gives 0.0049 a tick: dropped each time in the original, but
      * adding up to a fall of 0.24 now, which the next hit sends to the player.
      * Only the vertical speed: 1.7.10 had the limit on all three axes, but nothing pulls sideways tick after tick. A sideways speed between the two limits only
-     * runs out (0.91 a tick in the air: below 0.003 after five ticks, 0.02 blocks in all), it cannot add up.
+     * runs out (0.91 a tick in the air: below 0.003 after six ticks, 0.024 blocks in all), it cannot add up.
      */
     public static double keptFallSpeed(net.minecraft.world.entity.LivingEntity entity, double speed) {
         if (speed < 0.003 || speed >= 0.005 || !GRAVITY_LIVING.active()) return speed;
