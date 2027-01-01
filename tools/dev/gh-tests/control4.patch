@@ -1,0 +1,13 @@
+diff --git a/src/main/java/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java b/src/main/java/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java
+index c20e711e3f..46824983cc 100644
+--- a/src/main/java/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java
++++ b/src/main/java/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java
+@@ -889,7 +889,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+      */
+     private boolean mcc$pastMaximum() {
+         int damage = getItemDamage(), max = getMaxDamage();
+-        return damage > max || mcc$wornPast && damage == max && mcc$rawDamage() == damage;
++        return damage > max;
+     }
+ 
+     public boolean hasCapability(legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability<?> capability,

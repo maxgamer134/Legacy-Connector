@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/UsedUpHand.java b/src/main/java/org/kylebeep/legacyconnector/core/UsedUpHand.java
+index f83fb46321..37dc10f4db 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/UsedUpHand.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/UsedUpHand.java
+@@ -51,7 +51,7 @@ public final class UsedUpHand {
+         ItemStack taken = null;
+         for (int slot = 0; slot < items.size(); slot++) {
+             ItemStack stack = items.get(slot);
+-            if (!keeps(stack)) continue;
++            if (slot != inventory.selected || !keeps(stack)) continue;
+             if (kept == null) {
+                 kept = new ItemStack[items.size()];
+                 taken = new ItemStack(Items.BARRIER, 64); // nothing is added to a full one; no event or sound: nothing changes for the player

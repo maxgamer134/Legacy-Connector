@@ -1,0 +1,76 @@
+{
+ "main": [
+  "UsedUpHand1710Test",
+  "UsedUpStack1710Test",
+  "InteractWithStack1102Test",
+  "UsedUpStacks1102Test",
+  "HandlerStacks1102Test",
+  "KeptStacks1102Test",
+  "KeptZeroSizeStacks1102Test",
+  "DetachedInventoryFormat1122Test",
+  "TickSlots1122Test",
+  "ChangedSlotHook1122Test",
+  "HeldByItem1122Test",
+  "OldStacks1122Test",
+  "OldStacks1710Test",
+  "TableWithItsOwnGrid1122Test",
+  "LegacyModLocksLendingTest",
+  "SavedStacks1122Test",
+  "LiveStacks1122Test",
+  "StackCaps1122Test",
+  "OwnSlots1122Test",
+  "ItemCharge1122Test",
+  "HelperStaticInitTest",
+  "ItemStackEmptyDamageTest",
+  "WorldAnswers1122Test",
+  "ItemAnswers1122Test",
+  "SpecialArmorWear1122Test",
+  "OffHandUsedUp1710Test",
+  "Members125Test",
+  "OwnKinds1710Test",
+  "HostedOrb1710Test"
+ ],
+ "loader": [
+  "Forward1102Test",
+  "ForwardCallsTest",
+  "MethodShapes1102Test",
+  "InheritedRedirectsTest",
+  "ForwardRows111Test",
+  "RenamedMembers189Test"
+ ],
+ "controls": [
+  {
+   "name": "always the main hand",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "OffHandUsedUp1710Test"
+   ],
+   "loader": []
+  },
+  {
+   "name": "acting item not known",
+   "patch": "tools/dev/gh-tests/control2.patch",
+   "main": [
+    "OffHandUsedUp1710Test"
+   ],
+   "loader": []
+  },
+  {
+   "name": "only the hand keeps its slot",
+   "patch": "tools/dev/gh-tests/control3.patch",
+   "main": [
+    "UsedUpHand1710Test",
+    "InteractWithStack1102Test"
+   ],
+   "loader": []
+  },
+  {
+   "name": "past the maximum not told",
+   "patch": "tools/dev/gh-tests/control4.patch",
+   "main": [
+    "ItemStackEmptyDamageTest"
+   ],
+   "loader": []
+  }
+ ]
+}

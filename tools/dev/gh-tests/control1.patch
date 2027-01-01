@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/ActingHand.java b/src/main/java/org/kylebeep/legacyconnector/core/ActingHand.java
+index b519a3c5ee..0fba2c4caa 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/ActingHand.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/ActingHand.java
+@@ -35,6 +35,7 @@ public final class ActingHand {
+ 
+     /** The hand a mod means that empties the hand of {@code player}; {@code usedUp} is the stack it is about, null when the mod does not say. */
+     public static InteractionHand of(Player player, ItemStack usedUp) {
++        if (player != null) return InteractionHand.MAIN_HAND;
+         ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
+         if (usedUp != null && usedUp != ItemStack.EMPTY) {
+             if (main == usedUp) return InteractionHand.MAIN_HAND;

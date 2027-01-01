@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/ActingHand.java b/src/main/java/org/kylebeep/legacyconnector/core/ActingHand.java
+index b519a3c5ee..1198d89203 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/ActingHand.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/ActingHand.java
+@@ -43,6 +43,6 @@ public final class ActingHand {
+         boolean mainUsedUp = UsedUpHand.keeps(main);
+         if (mainUsedUp != UsedUpHand.keeps(off)) return mainUsedUp ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+         Acting now = NOW.get();
+-        return now != null && now.player() == player ? now.hand() : InteractionHand.MAIN_HAND;
++        return now != null && now.player() == null ? now.hand() : InteractionHand.MAIN_HAND;
+     }
+ }
