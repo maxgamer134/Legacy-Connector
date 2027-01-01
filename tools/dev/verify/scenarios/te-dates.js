@@ -193,6 +193,23 @@ var TE = (function () {
             return "STAND " + Object.keys(done).length + " " + Object.keys(done).map(function (k) { return done[k]; }).join(", ");
         });
     }
+    /** Zombies and skeletons of the game made as a 1.7.10 mod makes them (new, onSpawnWithEgg, spawnEntityInWorld), the first three with something on the head kept. */
+    function oldRow() {
+        return R.onServer(function (p) {
+            var base = "legacyconnector.v1_7_10.net.minecraft.", w = R.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(p).mcc$world(), kept = [];
+            for (var i = 0; i < 200 && kept.length < 3; i++) {
+                var e = new (R.type(base + "entity.monster." + (kept.length % 2 ? "EntitySkeleton" : "EntityZombie")))(w);
+                e.setPosition(-1.5 + 1.5 * kept.length, 149, 4);
+                e.onSpawnWithEgg(null);
+                var s = e.getEquipmentInSlot(4), m = e.mcc$entity;
+                if (!s || !/pumpkin/i.test(String(s.getItem().getUnlocalizedName())) || m.isBaby() || m.isPassenger()) continue;
+                w.spawnEntityInWorld(e);
+                m.setNoAi(true); m.setInvulnerable(true); m.setPersistenceRequired(); m.moveTo(-1.5 + 1.5 * kept.length, 149, 4, 180, 0); m.setYHeadRot(180); m.setYBodyRot(180);
+                kept.push(String(s.getItem().getUnlocalizedName()));
+            }
+            return "OLDROW " + kept.length + " " + kept.join(" ");
+        });
+    }
     /** What the chat was sent since the game started, from its log: the harness clears the chat itself after the login. */
     function said(re) {
         var F = Java.type("java.nio.file.Files"), out = [];
@@ -210,5 +227,5 @@ var TE = (function () {
     function winter() {
         return R.onServer(function (p) { return "WINTER " + R.type("thebetweenlands.common.world.event.EventWinter").isFroooosty(Bridge.wrap(p.serverLevel())) + " in " + p.serverLevel().dimension().location(); });
     }
-    return { today: today, spawned: spawned, stand: stand, show: row2, winter: winter, said: said, greetAgain: greetAgain, heads: heads, skeletons1710: skeletons1710, fluids: fluids, names: names, pits: pits, celeb: celeb, thread: thread, fireworks: fireworks, stars: stars, chat: chat, skeletons: skeletons, row: row, fog: fog, bar: bar, config: config };
+    return { today: today, spawned: spawned, stand: stand, show: row2, winter: winter, oldRow: oldRow, said: said, greetAgain: greetAgain, heads: heads, skeletons1710: skeletons1710, fluids: fluids, names: names, pits: pits, celeb: celeb, thread: thread, fireworks: fireworks, stars: stars, chat: chat, skeletons: skeletons, row: row, fog: fog, bar: bar, config: config };
 })();

@@ -54,5 +54,12 @@ shot christmas1201-manaweave
 cmd /tp @s -3.5 149 1 0 25
 wait 30
 shot christmas1201-keypad-chest
+cmd /kill @e[type=!player]
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /summon minecraft:creeper 0.5 149 3 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /tp @s 0.5 149 0.5 0 15
+wait 40
+shot christmas-creeper
 js TE.chat(/./)
 logabsent running the layer

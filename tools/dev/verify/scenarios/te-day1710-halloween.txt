@@ -27,6 +27,13 @@ cmd /fill -12 147 -12 12 148 12 minecraft:stone
 cmd /fill -12 149 -12 12 162 12 minecraft:air
 cmd /tp @s 0.5 149 0.5 0 15
 wait 20
+expect ^HEADS (?=.*litpumpkin\]:)(?=.*tile\.pumpkin\]:)(?=.*\[-\]) :: TE.heads("1.7.10","EntityZombie",400)
+expect ^HEADS (?=.*litpumpkin\]:)(?=.*tile\.pumpkin\]:)(?=.*\[-\]) :: TE.heads("1.7.10","EntitySkeleton",400)
+expect ^OLDROW 3 :: TE.oldRow()
+cmd /tp @s 0.5 149 0.5 0 5
+wait 30
+shot halloween1710-zombies
+cmd /kill @e[type=!player]
 expect ^SKELETONS (?=.*ump[^\]]*\]:)(?=.*\[-\]) :: TE.skeletons1710(400)
 expect ^Halloween$ :: R.type("dan200.computercraft.shared.util.HolidayUtil").getCurrentHoliday()
 expect ^true$ :: R.type("vazkii.botania.client.core.proxy.ClientProxy").dootDoot

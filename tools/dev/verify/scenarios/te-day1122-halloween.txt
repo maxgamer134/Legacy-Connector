@@ -37,6 +37,8 @@ expect ^false$ :: R.type("vazkii.botania.client.core.proxy.ClientProxy").jingleT
 expect ^true$ :: R.type("vazkii.botania.client.core.proxy.ClientProxy").dootDoot
 expect ^H31 true :: TE.celeb("H31")
 expect ^true$ :: R.type("com.lycanitesmobs.Utilities").isHalloween()
+expect ^HEADS (?=.*\[jack_o_lantern\]:)(?=.*\[pumpkin\]:)(?=.*\[-\]) :: TE.heads("1.12.2","EntityZombie",400)
+expect ^HEADS (?=.*\[jack_o_lantern\]:)(?=.*\[pumpkin\]:)(?=.*\[-\]) :: TE.heads("1.12.2","EntitySkeleton",400)
 cmd /difficulty normal
 cmd /setblock 2 149 3 minecraft:red_bed[part=foot,facing=east]
 cmd /setblock 3 149 3 minecraft:red_bed[part=head,facing=east]
@@ -53,7 +55,19 @@ useat 2 149 3
 wait 20
 expect ^CHAT [1-9].*cannot sleep on Halloween :: TE.chat(/sleep/)
 shot vampirism-bed chat
+# the ghost waits at y 3 by the world spawn: down to the ground, or it is farther away than monsters stay
+cmd /fill -6 -60 -6 6 -50 6 minecraft:air
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 20
 js R.onServer(function(){var H=new (R.type("de.teamlapen.vampirism.util.HalloweenSpecial"))(),T="legacyconnector.v1_12_2.net.minecraftforge.fml.common.gameevent.TickEvent",e=new (R.type(T+"$ServerTickEvent"))(R.type(T+"$Phase").END);for(var i=0;i<100;i++)H.onServerTick(e);return "its own count of 100 ticks again: the first one came while the world was peaceful"})
-expect within 60 ^KINDS .*dracula :: R.onServer(function(p){var o={};p.serverLevel().getAllEntities().forEach(function(e){o[String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(e.getType()))]=1;});return "KINDS "+Object.keys(o).join(" ").toLowerCase();})
+expect within 20 ^DRACULA (hides|stands) :: (function(){var r=null,e;server.overworld().getAllEntities().forEach(function(e){if(/dracula/.test(String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(e.getType()))))r=e;});return r===null?"DRACULA none":"DRACULA "+(e=r,r.isInvisible()?"hides":"stands")+" "+Math.round(r.getX())+" "+Math.round(r.getY())+" "+Math.round(r.getZ());})()
+expect within 120 ^DRACULA stands :: (function(){var r=null,e;server.overworld().getAllEntities().forEach(function(e){if(/dracula/.test(String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(e.getType()))))r=e;});return r===null?"DRACULA none":"DRACULA "+(e=r,r.isInvisible()?"hides":"stands")+" "+Math.round(r.getX())+" "+Math.round(r.getY())+" "+Math.round(r.getZ());})()
+cmd /tick freeze
+cmd /execute as @s at @s facing entity @e[type=vampirism:special_dracula_halloween,limit=1] eyes run tp @s ~ ~ ~ ~ ~
+cmd /effect give @s minecraft:night_vision infinite 0 true
+wait 10
+shot halloween-dracula
+cmd /tick unfreeze
+wait 20
 js TE.chat(/./)
 logabsent running the layer
