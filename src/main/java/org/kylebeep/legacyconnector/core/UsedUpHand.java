@@ -1,4 +1,4 @@
-package org.kylebeep.legacyconnector.v1_7_10.entity;
+package org.kylebeep.legacyconnector.core;
 
 import java.lang.ref.WeakReference;
 import java.util.function.Supplier;
@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * The stack in the hand that a mod has just counted down to 0. In 1.7.10 it held its slot until the click was over, so what the mod gave the player went
+ * The stack in the hand that a mod has just counted down to 0. Up to 1.10.2 it held its slot until the click was over, so what the mod gave the player went
  * beside it, and the mod then wrote the used-up stack back to the hand. Today the slot counts as free: the full vial went there and was written over.
  */
 public final class UsedUpHand {

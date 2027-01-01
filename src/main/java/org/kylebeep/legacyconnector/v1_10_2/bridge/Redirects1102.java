@@ -343,7 +343,9 @@ public final class Redirects1102 {
 
     /** {@code stack.stackSize = n}: 1.11 made the field private. */
     public static void setStackSize(ItemStack stack, int size) {
+        var live = size <= 0 ? stack.mcc$backing() : null;
         stack.setCount(size);
+        if (live != null) org.kylebeep.legacyconnector.core.UsedUpHand.usedUp(live); // since 1.11 its slot is free at once
     }
 
     public static ItemStack[] mainInventory(legacyconnector.v1_12_2.net.minecraft.entity.player.InventoryPlayer inv) {
