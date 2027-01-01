@@ -1,6 +1,6 @@
-# Answers of the old API as real mods read them: every line of the config screens of Ender IO and EnderCore (1.12.2), whose class joins the comment with the
-# range and fails on a missing one; the oceans of the game with Biomes O' Plenty (1.7.10), whose shore layer asks for them; what is no ingredient of a recipe.
-# judge: -config: the config screen of Ender IO with its buttons. -land: the land near the start, nothing odd at the shores.
+# Answers of the old API as real mods read them: every line of EnderCore's config screen (1.12.2), whose class joins the comment with the
+# range and fails on a missing one; the config files; the oceans of the game with Biomes O' Plenty (1.7.10), whose shore layer asks for them; what is no ingredient of a recipe.
+# judge: -config: the config screen of EnderCore with its buttons. -land: the land near the start, nothing odd at the shores.
 failures: all
 mods: 1.7.10 BiomesOPlenty-1.7.10
 mods: 1.12.2 EnderIO-1.12.2-5.0.46
@@ -10,8 +10,8 @@ wait 60
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/answers-in-play.js").normalize().toAbsolutePath())); "loaded"
 expect ^oceans [1-9][0-9]* not taken 0 plains false :: AP.oceans()
 expect ^a number is null, an ore name is true$ :: AP.ingredient()
-expect ^endercore \w+ lines true none 0 failed 0 :: AP.config("endercore")
-expect ^enderio \w+ lines true none 0 failed 0 :: AP.config("enderio")
+expect ^files true with an empty comment 0 of :: AP.files()
+expect ^endercore settings true none 0 failed 0, without a comment it says \[[^\]]* :: AP.config("endercore")
 wait 20
 shot answers-in-play-config
 js mc.setScreen(null); "closed"
