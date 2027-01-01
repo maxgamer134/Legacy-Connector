@@ -1966,6 +1966,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public int getChunksLowestHorizon(int x, int z) {
+        if (mcc$ownChunks != null && !isChunkLoaded(x >> 4, z >> 4, true)) return 0;
         Chunk c = getChunk(x >> 4, z >> 4);
         return c == null ? 0 : c.getLowestHeight();
     }
@@ -2017,7 +2018,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** As {@link #canSeeSky}, but below the sea level water (any liquid) does not hide the sky. */
     public boolean canBlockSeeSky(BlockPos pos) {
-        if (acc() == null) return false;
+        if (acc() == null && mcc$ownChunks == null) return false;
         if (pos.getY() >= getSeaLevel()) return canSeeSky(pos);
         BlockPos top = new BlockPos(pos.getX(), getSeaLevel(), pos.getZ());
         if (!canSeeSky(top)) return false;
@@ -2397,6 +2398,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** 1.12's {@code getLight(pos)} is {@code getLightSubtracted(pos, 0)}: no night darkening (plants test it, #326); the neighbour form is darkened. */
     public int getLight(BlockPos pos) {
+        if (mcc$ownChunks != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.OwnLight1122.plain(this, pos);
         if (acc() instanceof net.minecraft.server.level.WorldGenRegion) return mcc$unlit(modern(pos), null);
         return mcc$full() == null ? 15 : mcc$full().getRawBrightness(modern(pos), 0);
     }
@@ -2412,12 +2414,14 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public int getLight(BlockPos pos, boolean checkNeighbors) {
+        if (mcc$ownChunks != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.OwnLight1122.seen(this, pos, checkNeighbors);
         if (!checkNeighbors) return getLight(pos);
         return getLightFromNeighbors(pos);
     }
 
     /** The highest light of the block and (for slabs, stairs, farmland: blocks that use neighbour brightness) its neighbours. */
     public int getLightFromNeighbors(BlockPos pos) {
+        if (mcc$ownChunks != null) return getLight(pos, true);
         var p = modern(pos);
         boolean unlit = acc() instanceof net.minecraft.server.level.WorldGenRegion;
         if ((unlit || mcc$full() != null) && org.kylebeep.legacyconnector.v1_12_2.bridge.NeighborLight1122.asks(mcc$state(p))) {
@@ -2437,6 +2441,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public int getLightFor(EnumSkyBlock type, BlockPos pos) {
+        if (mcc$ownChunks != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.OwnLight1122.light(this, type, pos);
         // a kind added through EnumHelper.addSkyBlock is not stored: 1.12.2's chunks answered its default level
         if (!type.mcc$stored()) return type.defaultLightValue;
         if (acc() instanceof net.minecraft.server.level.WorldGenRegion) return mcc$unlit(modern(pos), type);
@@ -2444,6 +2449,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public int getLightFromNeighborsFor(EnumSkyBlock type, BlockPos pos) {
+        if (mcc$ownChunks != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.OwnLight1122.lightBeside(this, type, pos);
         if (!type.mcc$stored()) return type.defaultLightValue;
         var p = modern(pos);
         boolean unlit = acc() instanceof net.minecraft.server.level.WorldGenRegion;
@@ -2465,7 +2471,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** The modern light engine computes light itself; a written block light has it look at the block again ({@code LightRecheck.written}). */
     public void setLightFor(EnumSkyBlock type, BlockPos pos, int lightValue) {
-        if (type == EnumSkyBlock.BLOCK && pos != null && acc() instanceof Level live) org.kylebeep.legacyconnector.core.network.LightRecheck.written(live, modern(pos), lightValue);
+        if (mcc$ownChunks != null) org.kylebeep.legacyconnector.v1_12_2.bridge.OwnLight1122.put(this, type, pos, lightValue);
+        else         if (type == EnumSkyBlock.BLOCK && pos != null && acc() instanceof Level live) org.kylebeep.legacyconnector.core.network.LightRecheck.written(live, modern(pos), lightValue);
     }
 
     public void notifyLightSet(BlockPos pos) {
@@ -2474,10 +2481,12 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** Re-checks the light at a block (mods call it after a block or tile entity changes the light it gives): the modern light engine's check. */
     public boolean checkLight(BlockPos pos) {
+        if (mcc$ownChunks != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.OwnLight1122.check(this, pos);
         return checkLightFor(EnumSkyBlock.BLOCK, pos);
     }
 
     public boolean checkLightFor(EnumSkyBlock type, BlockPos pos) {
+        if (mcc$ownChunks != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.OwnLight1122.spread(this, type, pos);
         if (pos == null || acc() == null || !isAreaLoaded(pos, 16, false)) return false;
         var p = modern(pos);
         if (outsideRegion(p)) return false;
@@ -2511,12 +2520,16 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         w.setSkylightSubtracted(value);
     }
 
+    /** {@code skylightSubtracted} of a world no level of the game is behind. */
+    private int mcc$ownDarkness;
+
     public int getSkylightSubtracted() {
-        return mcc$full() == null ? 0 : mcc$full().getSkyDarken();
+        return mcc$full() == null ? mcc$ownDarkness : mcc$full().getSkyDarken();
     }
 
     /** Until the level works it out again next tick, as 1.12's did. */
     public void setSkylightSubtracted(int value) {
+        if (mcc$ownChunks != null) mcc$ownDarkness = value;
         org.kylebeep.legacyconnector.core.SkyDarken.set(mcc$full(), value);
     }
 
@@ -2585,6 +2598,9 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public void markBlocksDirtyVertical(int x, int z, int y1, int y2) {
+        if (mcc$ownChunks != null && mcc$get$provider(this) != null && mcc$get$provider(this).hasSkyLight()) {
+            for (int y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) checkLightFor(EnumSkyBlock.SKY, new BlockPos(x, y, z));
+        }
         markBlockRangeForRenderUpdate(x, Math.min(y1, y2), z, x, Math.max(y1, y2), z);
     }
 
