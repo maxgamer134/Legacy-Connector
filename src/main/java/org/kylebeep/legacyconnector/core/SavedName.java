@@ -41,9 +41,12 @@ public final class SavedName {
         return tag.contains(PRESENT, Tag.TAG_STRING);
     }
 
-    /** The tag as the present game reads it; the same one when {@link #old} did not write it. */
+    /**
+     * The tag as the present game reads it; the same one when {@link #old} did not write it. 1.7.10 itself saved an empty name for every mob without one,
+     * which the present game would report as broken text, mob by mob.
+     */
     public static CompoundTag present(CompoundTag tag, HolderLookup.Provider registries) {
-        if (!isOld(tag)) return tag;
+        if (!isOld(tag) && !(tag.contains(KEY, Tag.TAG_STRING) && tag.getString(KEY).isEmpty())) return tag;
         CompoundTag out = new CompoundTag();
         for (String key : tag.getAllKeys()) if (!key.equals(PRESENT) && !key.equals(KEY)) out.put(key, tag.get(key));
         Component name = name(tag, registries);

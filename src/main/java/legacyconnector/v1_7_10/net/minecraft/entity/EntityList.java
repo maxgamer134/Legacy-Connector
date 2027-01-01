@@ -162,6 +162,11 @@ public class EntityList {
 
     public static Entity createEntityFromNBT(NBTTagCompound tag, World world) {
         String id = tag.getString("id");
+        if (world != null && world.mcc$ownWorld()) { // nothing of today's game is made there: today's ids stand for the old classes
+            Entity own = mcc$create(stringToClassMapping.get(mcc$oldName(tag, id)), world);
+            if (own != null) own.readFromNBT(tag);
+            return own;
+        }
         // Entity.writeToNBTOptional/writeMountToNBT store the modern type id ("minecraft:zombie"), which is not a 1.7.10 name:
         // recreate the modern entity from the tag and hand out its legacy view (Morph copies mobs this way and got null).
         if (id.indexOf(':') >= 0) {
@@ -181,9 +186,34 @@ public class EntityList {
         return e;
     }
 
+    /** The name 1.7.10 had for what is saved under {@code id}: that one itself, the one noted with the tag, or that of the class today's entity is. */
+    private static String mcc$oldName(NBTTagCompound tag, String id) {
+        if (stringToClassMapping.containsKey(id)) return id;
+        String noted = org.kylebeep.legacyconnector.core.entity.SavedKind.name(tag.mcc$modern(), id);
+        if (noted != null) return noted;
+        var type = org.kylebeep.legacyconnector.core.entity.MobNames.type(id);
+        if (type != null) for (Class<?> cls : VANILLA) {
+            String name = classToStringMapping.get(cls);
+            if (legacyconnector.v1_7_10.net.minecraft.tileentity.MobSpawnerBaseLogic.typeFor(name) == type) return name;
+        }
+        return id;
+    }
+
+    /** The name of the entity's class; a view of one of the game's may be of a class below the game's own (a villager's). Null for none. */
+    private static String mcc$name(Entity entity) {
+        String name = classToStringMapping.get(entity.getClass());
+        if (name != null || entity.mcc$entity == null || entity.mcc$hosted()) return name;
+        for (Class<?> cls = entity.getClass().getSuperclass(); cls != null && cls != Entity.class; cls = cls.getSuperclass()) {
+            if (!VANILLA.contains(cls)) continue;
+            name = classToStringMapping.get(cls);
+            return legacyconnector.v1_7_10.net.minecraft.tileentity.MobSpawnerBaseLogic.typeFor(name) == entity.mcc$entity.getType() ? name : null;
+        }
+        return null;
+    }
+
     /** Notes in the tag of a saved mob what it is, where its old name says less (a husk, a stray, another mod's zombie). */
     static void mcc$noteKind(Entity entity, NBTTagCompound tag) {
-        String name = classToStringMapping.get(entity.getClass());
+        String name = mcc$name(entity);
         org.kylebeep.legacyconnector.core.entity.SavedKind.note(tag.mcc$modern(), name,
                 name == null ? null : legacyconnector.v1_7_10.net.minecraft.tileentity.MobSpawnerBaseLogic.typeFor(name), entity.mcc$entity.getType());
     }
@@ -221,7 +251,7 @@ public class EntityList {
     private static Entity mcc$create(Class<?> cls, World world) {
         // the game's classes that are views of a modern entity can be created (MFR's safari nets, spawners); for the others the present entity is made
         if (cls == null) return null;
-        if (mcc$onlyModern(cls)) {
+        if (mcc$onlyModern(cls) && (world == null || !world.mcc$ownWorld())) {
             NBTTagCompound tag = new NBTTagCompound();
             tag.setString("id", mcc$modernId(cls));
             return mcc$createModern(tag, world);
@@ -256,7 +286,7 @@ public class EntityList {
 
     public static String getEntityString(Entity entity) {
         if (entity == null) return null;
-        String name = classToStringMapping.get(entity.getClass());
+        String name = mcc$name(entity);
         if (name == null && entity.mcc$entity != null && !(entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer)) {
             // views of modern entities 1.7.10 had no class for
             name = org.kylebeep.legacyconnector.core.entity.MobNames.of(entity.mcc$entity.getType());

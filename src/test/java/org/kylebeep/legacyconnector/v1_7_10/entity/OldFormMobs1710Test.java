@@ -239,7 +239,8 @@ class OldFormMobs1710Test {
         var tag = caught(mob);
         org.kylebeep.legacyconnector.core.entity.SavedKind.forget(tag.mcc$modern());
         var written = tag.mcc$modern().getCompound("LegacyConnectorOld");
-        for (String key : new String[] {"Type", "OwnerUUID", "IsVillager"}) { // nor these keys of 1.7.10's
+        for (String key : new java.util.ArrayList<>(written.getAllKeys())) { // nor the old keys of a kind, only those every mob has
+            if (java.util.Set.of("HealF", "AttackTime", "Attributes", "ActiveEffects", "Equipment", "DropChances", "Leash", "Leashed").contains(key)) continue;
             tag.removeTag(key);
             written.remove(key);
         }
@@ -296,9 +297,13 @@ class OldFormMobs1710Test {
         var mob = made(new NBTTagCompound(net.minecraft.nbt.TagParser.parseTag(today)));
         var saved = new NBTTagCompound();
         assertTrue(mob.writeToNBTOptional(saved));
+        // writeToNBTOptional names it by today's id; most mods put the old name in themselves
+        var byId = EntityList.createEntityFromNBT(saved, new OwnWorld1710.Building());
+        assertNotNull(byId, today);
         saved.setString("id", EntityList.getEntityString(mob));
         var own = EntityList.createEntityFromNBT(saved, new OwnWorld1710.Building());
-        assertNotNull(own);
+        assertNotNull(own, saved.getString("id"));
+        assertSame(own.getClass(), byId.getClass());
         return back(own).mcc$entity;
     }
 
@@ -339,8 +344,39 @@ class OldFormMobs1710Test {
         var enderman = assertInstanceOf(net.minecraft.world.entity.monster.EnderMan.class, copied("{id:\"minecraft:enderman\",carriedBlockState:{Name:\"minecraft:grass_block\"}}"));
         assertTrue(enderman.getCarriedBlock() != null && enderman.getCarriedBlock().is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK));
         var villager = assertInstanceOf(net.minecraft.world.entity.npc.Villager.class,
-                copied("{id:\"minecraft:villager\",VillagerData:{profession:\"minecraft:librarian\",level:2,type:\"minecraft:plains\"}}"));
-        assertEquals(net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN, villager.getVillagerData().getProfession());
+                copied("{id:\"minecraft:villager\",VillagerData:{profession:\"minecraft:cleric\",level:1,type:\"minecraft:plains\"}}"));
+        assertEquals(net.minecraft.world.entity.npc.VillagerProfession.CLERIC, villager.getVillagerData().getProfession());
+    }
+
+    /** Every kind 1.7.10 had: the game's own one answers by the old name, and a mod's own world has it too. */
+    @Test
+    void everyKindHasItsNameAndIsInAModsOwnWorld() {
+        var wrong = new java.util.ArrayList<String>();
+        int seen = 0;
+        for (String name : new java.util.TreeSet<>(EntityList.func_151515_b())) {
+            var cls = (Class<?>) EntityList.stringToClassMapping.get(name);
+            if (!cls.getName().startsWith("legacyconnector.v1_7_10.net.minecraft.")) continue;
+            seen++;
+            var game = EntityList.createEntityByName(name, world);
+            if (game == null) wrong.add(name + ": none in the game's world");
+            else if (!name.equals(EntityList.getEntityString(game))) wrong.add(name + ": called " + EntityList.getEntityString(game));
+            var own = EntityList.createEntityByName(name, new OwnWorld1710.Building());
+            if (own == null) wrong.add(name + ": none in a mod's own world");
+            else if (own.mcc$entity != null) wrong.add(name + ": one of the game's in a mod's own world");
+        }
+        assertTrue(seen > 40, "kinds: " + seen);
+        assertEquals(java.util.List.of(), wrong);
+    }
+
+    @Test
+    void oneWithoutANameIsNotReportedAsBroken() {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("CustomName", "");
+        tag.putBoolean("CustomNameVisible", false);
+        var present = org.kylebeep.legacyconnector.core.SavedName.present(tag, world.mcc$fullLevel().registryAccess());
+        assertFalse(present.contains("CustomName"));
+        assertTrue(present.contains("CustomNameVisible"));
+        assertTrue(tag.contains("CustomName"), "the mod's own tag stays");
     }
 
     /** The old keys are beside today's for mods to read, and the game's own mob is made from today's. */

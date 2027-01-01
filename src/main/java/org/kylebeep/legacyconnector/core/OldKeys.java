@@ -17,6 +17,9 @@ public final class OldKeys {
     private static final String WRITTEN = "LegacyConnectorOld", KEPT = "LegacyConnectorKept";
     /** Beside the written keys, only when some effect has no old number: the place of each old entry among the present ones. */
     private static final String PLACES = "LegacyConnectorPlaces";
+    /** What every mob of the old game saved. */
+    private static final Set<String> OF_ALL = Set.of("HealF", "Health", "HurtTime", "DeathTime", "AttackTime", "AbsorptionAmount", "Attributes", "ActiveEffects",
+            "CanPickUpLoot", "PersistenceRequired", "Equipment", "DropChances", "CustomName", "CustomNameVisible", "Leashed", "Leash");
 
     /**
      * What the mob that reads the tag has in its main hand (as saved) and that item's drop chance: both share a present list with the off hand's. Each is
@@ -84,6 +87,17 @@ public final class OldKeys {
             if (attributes) out.put("HealF", tag.get("HealF")); // once more when the greatest health is known
         }
         return out;
+    }
+
+    /**
+     * For a mob without an entity of the game, which knows the old keys alone: {@code present}, made by {@link #present} from {@code tag}, gets back those of
+     * its kind (a donkey's {@code Type}). Health, gear, effects and attributes it reads from the present ones, which say more.
+     */
+    public static void keepOwn(CompoundTag tag, CompoundTag present) {
+        if (tag == present || !(tag.get(WRITTEN) instanceof CompoundTag written)) return;
+        for (String key : written.getAllKeys()) {
+            if (!key.equals(PLACES) && !OF_ALL.contains(key) && !present.contains(key) && same(written, tag, key)) present.put(key, written.get(key).copy());
+        }
     }
 
     /** Whether a mod changed one of them, or there is something the present game does not read. */
