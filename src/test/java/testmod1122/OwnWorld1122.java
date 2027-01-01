@@ -154,7 +154,7 @@ public final class OwnWorld1122 {
         }
 
         @Override
-        protected void entityInit() {}
+        public void entityInit() {}
 
         @Override
         public void onUpdate() {
@@ -179,12 +179,12 @@ public final class OwnWorld1122 {
         }
 
         @Override
-        protected void readEntityFromNBT(NBTTagCompound tag) {
+        public void readEntityFromNBT(NBTTagCompound tag) {
             note = tag.getInteger("note");
         }
 
         @Override
-        protected void writeEntityToNBT(NBTTagCompound tag) {
+        public void writeEntityToNBT(NBTTagCompound tag) {
             tag.setInteger("note", note);
         }
     }
