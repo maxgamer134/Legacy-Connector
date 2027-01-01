@@ -18,6 +18,7 @@ import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,6 +63,10 @@ class MadeEarlier1122Test {
     @SuppressWarnings("unchecked")
     void aRegion() throws Exception {
         level = BlocksLevel.of(new HashMap<>()).withServer();
+        var access = Allocated.of(LevelStorageSource.LevelStorageAccess.class);
+        Allocated.set(access, LevelStorageSource.LevelStorageAccess.class, "levelDirectory", new LevelStorageSource.LevelDirectory(folder));
+        Allocated.set(access, LevelStorageSource.LevelStorageAccess.class, "resources", new HashMap<>());
+        Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "storageSource", access);
         region = GenRegionForTests.readable().in(level);
         held(Set.of(), true);
         var made = SavedChunks.class.getDeclaredConstructor(File.class);
