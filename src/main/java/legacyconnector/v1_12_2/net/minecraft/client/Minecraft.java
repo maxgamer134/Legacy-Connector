@@ -729,7 +729,8 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
     public java.util.List<legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack> mcc$defaultResourcePacks() {
         return defaultResourcePacks;
     }
-    public final legacyconnector.v1_12_2.net.minecraft.client.resources.ResourcePackRepository resourcePackRepository =
+    /** Not final: mods put a list of their own here. */
+    public legacyconnector.v1_12_2.net.minecraft.client.resources.ResourcePackRepository resourcePackRepository =
             new legacyconnector.v1_12_2.net.minecraft.client.resources.ResourcePackRepository(fileResourcepacks,
                     new java.io.File(gameDir, "server-resource-packs"), null, metadataSerializer, null);
 
@@ -890,11 +891,21 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
             m.mcc$remove(MccPacks.hooked);
             m.mcc$remove(MccPacks.forced);
             for (var pack : defaultResourcePacks.stream().filter(java.util.Objects::nonNull).toList()) mcc$load(m, pack);
-            MccPacks.hooked = mcc$hooked(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.RESOURCE_PACKS);
+            var above = new java.util.ArrayList<>(mcc$chosenOfOwnList(resourcePackRepository));
+            above.addAll(mcc$hooked(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.RESOURCE_PACKS));
+            MccPacks.hooked = java.util.List.copyOf(above);
             for (var pack : MccPacks.hooked) mcc$load(m, pack);
             MccPacks.forced = mcc$hooked(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.RESOURCE_PACKS_FORCED);
             for (var pack : MccPacks.forced) mcc$load(m, pack);
         }
+    }
+
+    /** The packs chosen in a list a mod put in place of the game's; those of the game's own list the game serves itself. */
+    static java.util.List<legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack> mcc$chosenOfOwnList(
+            legacyconnector.v1_12_2.net.minecraft.client.resources.ResourcePackRepository list) {
+        if (list == null || !list.mcc$own()) return java.util.List.of();
+        return list.getRepositoryEntries().stream().map(legacyconnector.v1_12_2.net.minecraft.client.resources.ResourcePackRepository.Entry::getResourcePack)
+                .filter(java.util.Objects::nonNull).toList();
     }
 
     private static void mcc$load(legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager m, legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack pack) {

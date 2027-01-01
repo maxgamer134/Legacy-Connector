@@ -53,7 +53,7 @@ public class GuiKeyBindingList extends GuiListExtended {
 
     @Override
     protected int getScrollBarX() {
-        return super.getScrollBarX() + 15;
+        return super.getScrollBarX() + 35;
     }
 
     @Override

@@ -381,7 +381,7 @@ public final class ResourceCompat {
     }
 
     /**
-     * Where the translated jar keeps the original of a JSON file below {@code models/} or {@code blockstates/} that the game cannot read as it is, or
+     * Where the translated jar keeps the original of a JSON file below {@code models/}, {@code blockstates/} or {@code lang/} that the game cannot read as it is, or
      * null for any other name (the loader's {@code LegacyResourceConverter.RAW_ROOT}): a mod's own data, templates. A mod that reads its files from the
      * class path gets that original first, as through the 1.12.2 resource manager. The jar's own pack.mcmeta and pack.png are kept there too.
      */
@@ -389,16 +389,25 @@ public final class ResourceCompat {
         String path = name.startsWith("/") ? name.substring(1) : name;
         if (path.equals("pack.mcmeta") || path.equals("pack.png")) return "legacyconnector_raw/" + path;
         if (!name.endsWith(".json")) return null;
-        if (!path.startsWith("assets/") || !path.contains("/models/") && !path.contains("/blockstates/")) return null;
+        if (!path.startsWith("assets/") || !path.contains("/models/") && !path.contains("/blockstates/") && !path.contains("/lang/")) return null;
         return "legacyconnector_raw/" + org.kylebeep.legacyconnector.core.Ids.normalizePath(path);
     }
 
+    /** Whether the name is that of a picture the loader made a PNG of for the game ({@code LegacyResourceConverter.toPng}). */
+    public static boolean otherPicture(String name) {
+        int dot = name.lastIndexOf('.');
+        return dot >= 0 && switch (name.substring(dot + 1).toLowerCase(java.util.Locale.ROOT)) {
+            case "jpg", "jpeg", "gif", "bmp" -> true;
+            default -> false;
+        };
+    }
+
     /**
-     * Where the translated jar keeps a model, block state or .mcmeta file as the mod wrote it when the game's copy says something else (the loader's
+     * Where the translated jar keeps a model, block state, .mcmeta file or picture that is no PNG as the mod wrote it when the game's copy says something else (the loader's
      * {@code LegacyResourceConverter.WRITTEN_ROOT}), or null for any other name. Asked after {@link #original(String)}, which a file is never kept beside.
      */
     public static String written(String name) {
-        if (name.endsWith(".mcmeta")) {
+        if (name.endsWith(".mcmeta") || otherPicture(name)) {
             String path = name.startsWith("/") ? name.substring(1) : name;
             return path.startsWith("assets/") ? "legacyconnector_written/" + org.kylebeep.legacyconnector.core.Ids.normalizePath(path) : null;
         }

@@ -36,30 +36,35 @@ public class ConfigElement<T> implements IConfigElement<T> {
     }
 
     /**
-     * The config screen element of a {@link Config} class (EpicFight reads its custom weapon list through it): the class's category, or for an
-     * empty category the file's top-level categories under one element. The class is synced first if the mod has not done it yet.
+     * The config screen element of a {@link Config} class (EpicFight reads its custom weapon list through it), under the name of its file: the entries of
+     * the class's category, or for an empty category the file's top-level categories. A class the scan of the mod did not find is read from its file first.
      */
     public static IConfigElement from(Class<?> configClass) {
         Config annot = configClass.getAnnotation(Config.class);
-        if (annot == null) throw new RuntimeException(configClass + " is missing the @Config annotation");
+        if (annot == null) throw new RuntimeException(String.format("The class '%s' has no @Config annotation!", configClass.getName()));
         String name = annot.name().isEmpty() ? annot.modid() : annot.name();
-        Configuration config = ConfigManager.getConfiguration(annot.modid(), name);
-        if (config == null) {
+        Config.LangKey key = configClass.getAnnotation(Config.LangKey.class);
+        String langKey = key == null ? name : key.value();
+        if (!java.util.Arrays.asList(ConfigManager.getModConfigClasses(annot.modid())).contains(configClass)) {
             ConfigManager.mcc$register(configClass);
             ConfigManager.sync(annot.modid(), annot.type());
-            config = ConfigManager.getConfiguration(annot.modid(), name);
         }
-        if (config == null) return new legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.DummyConfigElement.DummyCategoryElement<>(name, name, new ArrayList<>());
-        if (annot.category().isEmpty()) {
-            List<IConfigElement> elements = new ArrayList<>();
-            for (String cat : config.getCategoryNames()) {
-                ConfigCategory category = config.getCategory(cat);
-                if (category.isChild()) continue;
-                elements.add(new ConfigElement<>(category));
-            }
-            return new legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.DummyConfigElement.DummyCategoryElement<>(name, name, elements);
+        Configuration config = ConfigManager.getConfiguration(annot.modid(), name);
+        if (!annot.category().isEmpty()) return mcc$element(name, langKey, config.getCategory(annot.category()));
+        List<IConfigElement> elements = new ArrayList<>();
+        for (String cat : config.getCategoryNames()) {
+            if (cat.isEmpty()) continue;
+            ConfigCategory category = config.getCategory(cat);
+            if (!category.isChild()) elements.add(mcc$element(category.getName(), category.getLanguagekey(), category));
         }
-        return new ConfigElement<>(config.getCategory(annot.category()));
+        return new legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.DummyConfigElement.DummyCategoryElement<>(name, langKey, elements);
+    }
+
+    private static IConfigElement mcc$element(String name, String langKey, ConfigCategory category) {
+        var element = new legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.DummyConfigElement.DummyCategoryElement<Object>(name, langKey, new ConfigElement<>(category).getChildElements());
+        element.setRequiresMcRestart(category.requiresMcRestart());
+        element.setRequiresWorldRestart(category.requiresWorldRestart());
+        return element;
     }
 
     /** The element of a property, typed by its value type (Boolean, Double, Integer, else String: one class after erasure). */

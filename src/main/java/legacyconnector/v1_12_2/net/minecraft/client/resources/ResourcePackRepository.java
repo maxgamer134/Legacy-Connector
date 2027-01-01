@@ -17,17 +17,54 @@ import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 /**
  * The resource packs the player can choose ({@code Minecraft.getResourcePackRepository()}), a view over the game's pack repository: the
  * entries are the game's packs, the active ones its selected packs, and choosing entries selects them and reloads the resources.
+ *
+ * <p>One a mod makes for a folder of its own keeps its own list, as 1.12.2's did: the packs of that folder.
  */
 public class ResourcePackRepository {
     public final IResourcePack rprDefaultResourcePack;
     public final MetadataSerializer rprMetadataSerializer;
     private final File dirResourcepacks;
+    /** The list of a mod's own folder ({@link #mcc$own}), null for the view of the game's. */
+    private final Own mcc$own;
+
+    /** The packs of a folder the game does not know. */
+    private static final class Own {
+        List<Entry> all = new ArrayList<>();
+        final List<Entry> chosen = new ArrayList<>();
+    }
 
     public ResourcePackRepository(File dirResourcepacks, File dirServerResourcepacks, IResourcePack defaultPack, MetadataSerializer serializer,
             legacyconnector.v1_12_2.net.minecraft.client.settings.GameSettings settings) {
         this.dirResourcepacks = dirResourcepacks;
         this.rprDefaultResourcePack = defaultPack;
         this.rprMetadataSerializer = serializer;
+        this.mcc$own = settings == null || mcc$gameFolder(dirResourcepacks) ? null : new Own(); // the layer's own one comes without settings
+        if (settings == null) return;
+        if (mcc$own != null && !dirResourcepacks.isDirectory() && !dirResourcepacks.mkdirs()) LOG.warn("Unable to create resourcepack folder: {}", dirResourcepacks);
+        updateRepositoryEntriesAll();
+        if (mcc$own == null) return;
+        List<String> names = legacyconnector.v1_12_2.net.minecraft.client.settings.GameSettings.mcc$get$resourcePacks(settings);
+        List<String> older = legacyconnector.v1_12_2.net.minecraft.client.settings.GameSettings.mcc$get$incompatibleResourcePacks(settings);
+        for (String name : new ArrayList<>(names)) {
+            for (Entry e : mcc$own.all) {
+                if (!e.getResourcePackName().equals(name)) continue;
+                if (e.getPackFormat() == 3 || older.contains(name)) mcc$own.chosen.add(e);
+                else LOG.warn("Resource pack {} is not chosen: it is made for another version", name);
+                break;
+            }
+        }
+    }
+
+    private static final org.apache.logging.log4j.Logger LOG = org.apache.logging.log4j.LogManager.getLogger("LegacyConnector/ResourcePacks");
+
+    private static boolean mcc$gameFolder(File dir) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        return mc != null && dir.getAbsoluteFile().toPath().normalize().equals(mc.getResourcePackDirectory().toAbsolutePath().normalize());
+    }
+
+    /** Whether the list is a mod's own, of a folder the game does not look into (not a 1.12 method). */
+    public boolean mcc$own() {
+        return mcc$own != null;
     }
 
     private static net.minecraft.server.packs.repository.PackRepository modern() {
@@ -40,7 +77,32 @@ public class ResourcePackRepository {
 
     /** Finds packs added to the folder since the last scan. */
     public void updateRepositoryEntriesAll() {
-        modern().reload();
+        if (mcc$own != null) mcc$look(mcc$own);
+        else modern().reload();
+    }
+
+    /** 1.12.2's own search: zip files and folders with a pack.mcmeta; a pack that was there keeps its entry, one that cannot be read is no entry. */
+    private void mcc$look(Own own) {
+        List<Entry> found = new ArrayList<>();
+        File[] files = dirResourcepacks.listFiles(f -> f.isFile() && f.getName().endsWith(".zip") || f.isDirectory() && new File(f, "pack.mcmeta").isFile());
+        if (files != null) for (File file : files) {
+            Entry e = new Entry(file);
+            int known = own.all.indexOf(e);
+            if (known >= 0) {
+                found.add(own.all.get(known));
+                continue;
+            }
+            try {
+                e.updateResourcePack();
+                found.add(e);
+            } catch (Exception broken) {
+                LOG.debug("{} is no resource pack", file, broken);
+            }
+        }
+        List<Entry> gone = new ArrayList<>(own.all);
+        gone.removeAll(found);
+        for (Entry e : gone) e.closeResourcePack();
+        own.all = found;
     }
 
     /** Packs of the player's folder: what 1.12.2 listed, each with its file. The game's own, the mods' and the server's packs are no entries. */
@@ -58,6 +120,7 @@ public class ResourcePackRepository {
 
     /** Every pack the player can choose. */
     public List<Entry> getRepositoryEntriesAll() {
+        if (mcc$own != null) return List.copyOf(mcc$own.all);
         List<Entry> out = new ArrayList<>();
         for (var pack : modern().getAvailablePacks()) if (mcc$listed(pack.getId())) out.add(new Entry(pack));
         return out;
@@ -65,6 +128,7 @@ public class ResourcePackRepository {
 
     /** The active packs, lowest priority first. */
     public List<Entry> getRepositoryEntries() {
+        if (mcc$own != null) return List.copyOf(mcc$own.chosen);
         List<Entry> out = new ArrayList<>();
         for (var pack : modern().getSelectedPacks()) if (mcc$listed(pack.getId())) out.add(new Entry(pack));
         return out;
@@ -72,6 +136,12 @@ public class ResourcePackRepository {
 
     /** Makes these the active packs (the game's required packs stay) and reloads the resources. */
     public void setRepositories(List<Entry> entries) {
+        if (mcc$own != null) { // served from the next reload on (Minecraft.refreshResources), which the caller asks for
+            List<Entry> chosen = List.copyOf(entries);
+            mcc$own.chosen.clear();
+            mcc$own.chosen.addAll(chosen);
+            return;
+        }
         modern().setSelected(mcc$selection(modern().getSelectedPacks().stream().map(net.minecraft.server.packs.repository.Pack::getId).toList(),
                 entries.stream().filter(e -> e.pack != null).map(e -> e.pack.getId()).toList()));
         var mc = net.minecraft.client.Minecraft.getInstance();
@@ -111,6 +181,10 @@ public class ResourcePackRepository {
     public class Entry {
         final net.minecraft.server.packs.repository.Pack pack;
         private IResourcePack resources;
+        /** The "pack" section of a pack the game does not know, once read. */
+        private legacyconnector.v1_12_2.net.minecraft.client.resources.data.PackMetadataSection about;
+        /** The pack's picture, once drawn. */
+        private ResourceLocation icon;
 
         Entry(net.minecraft.server.packs.repository.Pack pack) {
             this.pack = pack;
@@ -140,16 +214,33 @@ public class ResourcePackRepository {
             e.resources = value;
         }
 
-        /** Opens the pack (read its metadata and icon). */
-        public void updateResourcePack() {
+        /** Reads what the pack says about itself. */
+        public void updateResourcePack() throws IOException {
             getResourcePack();
+            if (pack != null) return;
+            about = resources.getPackMetadata(rprMetadataSerializer, "pack");
+            closeResourcePack();
         }
 
         public void bindTexturePackIcon(legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureManager textureManager) {
-            textureManager.bindTexture(new ResourceLocation("textures/misc/unknown_pack.png"));
+            if (icon == null) {
+                java.awt.image.BufferedImage picture = null;
+                try {
+                    picture = getResourcePack().getPackImage();
+                } catch (IOException | RuntimeException none) {
+                    // the sign of a pack without a picture, as 1.12.2 showed
+                }
+                icon = picture == null ? new ResourceLocation("textures/misc/unknown_pack.png") : textureManager.getDynamicTextureLocation("texturepackicon",
+                        new legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.DynamicTexture(picture));
+            }
+            textureManager.bindTexture(icon);
         }
 
         public void closeResourcePack() {
+            if (pack == null) {
+                if (resources instanceof java.io.Closeable open) org.apache.commons.io.IOUtils.closeQuietly(open); // it opens again when it is read
+                return;
+            }
             if (pack != null && resources instanceof ModernPack m) {
                 m.close();
                 resources = null;
@@ -168,13 +259,14 @@ public class ResourcePackRepository {
         }
 
         public String getTexturePackDescription() {
-            if (pack == null) return "";
+            if (pack == null) return about == null ? legacyconnector.v1_12_2.net.minecraft.util.text.TextFormatting.RED + "Invalid pack.mcmeta (or missing 'pack' section)"
+                    : about.getPackDescription().getFormattedText();
             return org.kylebeep.legacyconnector.v1_12_2.client.ClientGui1122.legacyText(pack.getDescription());
         }
 
         /** 1.12's pack format of the pack: 3 when it fits the game, otherwise older or newer. */
         public int getPackFormat() {
-            if (pack == null) return 3;
+            if (pack == null) return about == null ? 0 : about.getPackFormat();
             return switch (pack.getCompatibility()) {
                 case TOO_OLD -> 2;
                 case TOO_NEW -> 4;
@@ -184,17 +276,17 @@ public class ResourcePackRepository {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Entry e && (pack == null ? e.pack == null && e.resources == resources : e.pack != null && e.pack.getId().equals(pack.getId()));
+            return o instanceof Entry e && (pack == null ? e.pack == null && e.toString().equals(toString()) : e.pack != null && e.pack.getId().equals(pack.getId()));
         }
 
         @Override
         public int hashCode() {
-            return pack == null ? System.identityHashCode(resources) : pack.getId().hashCode();
+            return pack == null ? toString().hashCode() : pack.getId().hashCode();
         }
 
         @Override
         public String toString() {
-            return getResourcePackName();
+            return pack != null ? getResourcePackName() : getResourcePackName() + ":" + (resources instanceof FolderResourcePack ? "folder" : "zip");
         }
     }
 
