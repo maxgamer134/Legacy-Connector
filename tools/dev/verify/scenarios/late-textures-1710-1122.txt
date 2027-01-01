@@ -19,12 +19,12 @@ cmd /setworldspawn 0 64 -300
 wait 20
 js lcLast='';lcSame=0;lcSeen='';lcRest=function(){var n=''+Java.type('legacyconnector.v1_7_10.net.minecraft.init.Items').compass.getIconFromDamage(0).getIconName();lcSame=n==lcLast?lcSame+1:0;lcLast=n;return (lcSame>=12?'at rest ':'turning ')+n;}; 'needle'
 # the needle moves with the game's time, a step each time it is asked for: asked once a second until it stays for twelve answers (it swings past its place first)
-expect within 120 ^at rest compass_\d\d$ :: lcOn(lcRest)
-js lcSeen=lcLast;lcSame=0;lcLast=''; lcSeen
+expect within 120 ^at rest compass(_\d\d)?$ :: lcOn(lcRest)
+js lcPlace=function(n){return n=='compass'?0:parseInt(n.slice(-2),10);};lcSeen=lcLast;lcSame=0;lcLast=''; lcSeen
 cmd /tp @s ~ ~ ~ 180 0
 wait 20
-# half a turn is 16 of its 32 positions
-expect within 120 ^half a turn from compass_\d\d, at rest compass_\d\d$ :: lcOn(function(){var n=lcRest(),d=Math.abs(parseInt(lcLast.slice(-2),10)-parseInt(lcSeen.slice(-2),10));return (d>=15&&d<=17?'half a turn':'off by '+d)+' from '+lcSeen+', '+n;})
+# half a turn is 16 of its 32 positions; the first, compass_00 today, goes by 1.7.10's name of the whole icon, compass
+expect within 120 ^half a turn from compass(_\d\d)?, at rest compass(_\d\d)?$ :: lcOn(function(){var n=lcRest(),d=Math.abs(lcPlace(lcLast)-lcPlace(lcSeen));return (d>=15&&d<=17?'half a turn':'off by '+d)+' from '+lcSeen+', '+n;})
 js lcOn(function(){lcSkull=new (Java.type('legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySkull'))();lcSkull.func_145905_a(3,'jeb_');lcSkull12=new (Java.type('legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntitySkull'))();lcSkull12.setPlayerProfile(Java.type('org.kylebeep.legacyconnector.compat.jdk.GameProfileCompat').named('jeb_'));return 'set';})
 expect within 60 ^skulls true true$ :: lcOn(function(){return 'skulls '+lcSkull.mcc$drawnProfile().getProperties().containsKey('textures')+' '+lcSkull12.mcc$drawnProfile().getProperties().containsKey('textures');})
 js lcSkin=function(){var f=lcLate.getClass().getSuperclass().getDeclaredField('bufferedImage');f.setAccessible(true);var i=f.get(lcLate);return i==null?'skin none':'skin '+i.getWidth()+'x'+i.getHeight()+' opaque '+((i.getRGB(8,8)>>>24)==255);}; 'skin'
