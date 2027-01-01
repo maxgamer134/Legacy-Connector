@@ -5,7 +5,7 @@ world: minecraft:flat
 server:
 failures: all
 expect ^in the world true$ :: 'in the world '+(mc.player!=null&&mc.level!=null&&mc.getConnection()!=null)
-js oT=Java.type;oW=oT('io.github.edwinmindcraft.origins.client.OriginsClient');oA=oT('io.github.edwinmindcraft.origins.api.OriginsAPI');oM=oT('io.github.edwinmindcraft.calio.common.registry.CalioDynamicRegistryManager');oC=oT('io.github.edwinmindcraft.origins.api.capabilities.IOriginContainer');oS=function(){var r='not run';mc.executeBlocking(function(){try{var c=oC.get(mc.player),l=c.resolve();r='layers '+oA.getLayersRegistry().size()+' active '+oA.getActiveLayers().size()+' origins '+oA.getOriginsRegistry().size()+' powers '+oT('io.github.edwinmindcraft.apoli.api.ApoliAPI').getPowers().size()+' container '+c.isPresent()+(l.isPresent()?' all '+l.get().hasAllOrigins()+' has '+l.get().getOrigins():'')+' waiting '+oW.AWAITING_DISPLAY.get()+' asks the server side '+oM.isServerContext(mc.level.registryAccess())+' screen '+mc.screen;}catch(e){r='threw '+e;}});return r;};'ready'
+js oT=Java.type;oW=oT('io.github.edwinmindcraft.origins.client.OriginsClient');oA=oT('io.github.edwinmindcraft.origins.api.OriginsAPI');oM=oT('io.github.edwinmindcraft.calio.common.registry.CalioDynamicRegistryManager');oC=oT('io.github.edwinmindcraft.origins.api.capabilities.IOriginContainer');oS=function(){var r='not run';mc.executeBlocking(function(){try{var c=oC.get(mc.player),l=c.resolve();r='layers '+oA.getLayersRegistry().size()+' active '+oA.getActiveLayers().size()+' offered '+oA.getActiveLayers().get(0).value().origins(mc.player).size()+' origins '+oA.getOriginsRegistry().size()+' powers '+oT('io.github.edwinmindcraft.apoli.api.ApoliAPI').getPowers().size()+' container '+c.isPresent()+(l.isPresent()?' all '+l.get().hasAllOrigins()+' has '+l.get().getOrigins():'')+' waiting '+oW.AWAITING_DISPLAY.get()+' asks the server side '+oM.isServerContext(mc.level.registryAccess())+' screen '+mc.screen;}catch(e){r='threw '+e;}});return r;};'ready'
 expect ^layers :: oS()
 js oW.AWAITING_DISPLAY.set(true)
 expect within 30 ^window .*origins\.screen\. :: 'window '+(mc.screen==null?'none':mc.screen.getClass().getName())
@@ -21,4 +21,14 @@ js oW.AWAITING_DISPLAY.set(true)
 expect within 30 ^window .*origins\.screen\. :: 'window '+(mc.screen==null?'none':mc.screen.getClass().getName())
 expect ^layers :: oS()
 shot origins1201-enters-choose
+# twice more: now the window has to come by itself
+js mc.executeBlocking(function(){mc.setScreen(null);})
+connect
+expect within 60 ^window .*origins\.screen\. :: 'window '+(mc.screen==null?'none':mc.screen.getClass().getName())
+expect ^layers .* offered [1-9] :: oS()
+js mc.executeBlocking(function(){mc.setScreen(null);})
+connect
+expect within 60 ^window .*origins\.screen\. :: 'window '+(mc.screen==null?'none':mc.screen.getClass().getName())
+expect ^layers .* offered [1-9] :: oS()
+shot origins1201-enters-third
 logabsent could not be (read|handled) on the client
