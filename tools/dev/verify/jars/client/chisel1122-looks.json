@@ -1,0 +1,6 @@
+{"suite": "chisel1122-looks",
+ "jars": [
+  {"line": ["1.12.2", "CTM-MC1.12.2-1.0.2"], "file": "CTM-MC1.12.2-1.0.2.31.jar", "project": "curseforge", "version": "2915363", "size": 199045, "sha1": "892e0788531269bfa2f356e4e12825e19d4e5412", "sha512": "e15d82e8d4d6634aecb0e78d1e950893b4828b05002de3ed2ea35d6d91f2b1d3a1a9897239816a92e85219405431c2b41388a427eb3338b87f6b49726f2377d9", "url": "https://mediafilez.forgecdn.net/files/2915/363/CTM-MC1.12.2-1.0.2.31.jar"},
+  {"line": ["1.12.2", "Chisel-MC1.12.2-1.0.2"], "file": "Chisel-MC1.12.2-1.0.2.45.jar", "project": "curseforge", "version": "2915375", "size": 4755282, "sha1": "d378cee9195841ea78bb9800f543d718ef2c60ef", "sha512": "c8b7b9e25e9a37cd35c78382c9143801ae9aadc8e2a873c95fd9df22c97d5ddd6c3d4fe855e14575cbc0a7204064c891c4a9025e352008ce59abf7b46b6a77b9", "url": "https://mediafilez.forgecdn.net/files/2915/375/Chisel-MC1.12.2-1.0.2.45.jar"}
+ ],
+ "missing": []}
