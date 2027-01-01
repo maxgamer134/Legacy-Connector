@@ -1,8 +1,10 @@
-# 1.7.10: a plain boat a mod makes (Shadow World puts one into its quicksilver sea for a player who respawned there) is today's boat, goes bow first, and lies the same
+# 1.7.10: a plain boat a mod makes (the scene makes the two calls Shadow World makes for a player in its sea; that mod is on no public source) is today's boat, goes bow first, and lies the same
 # way wherever it is drawn: by the game, by a mod that has it drawn, made without a world, and by a boat renderer a mod registered. 1.7.10 had the bow at the yaw's side.
 # judge: -bow: the boat is on the water, its length left to right, the way it goes: to the gold blocks on the right (which end is the bow is measured, line BOW). -copies: three more
 # boats straight above it, all lengthwise left to right like it (the top one is 1.7.10's model). -things: from left to right a block of sand, a green splash potion, a blue wither skull, all three made without a world. -mod: the boat on the water is 1.7.10's model, still lengthwise.
-mods: 1.7.10 shadowworld-1.3.3
+world: minecraft:flat
+failures: all
+mods: 1.7.10 BrandonsCore-1.0.0.12
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /time set noon
@@ -12,8 +14,8 @@ js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.ge
 js mc.options.hideGui = true; "no hud"
 js OB.go()
 wait 100
-expect ^IN legacyconnector:dim_-?\d+$ :: OB.where()
-js OB.respawn()
+expect ^IN minecraft:overworld$ :: OB.where()
+expect ^PUT true$ :: OB.put()
 wait 60
 expect ^BOAT net\.minecraft\.world\.entity\.vehicle\.Boat seen as EntityBoat saved minecraft:boat on water$ :: OB.boat()
 js OB.row()
