@@ -468,6 +468,7 @@
     "EntityOldForgeDataMixin",
     "LivingTravelSideMixin",
     "EntityRiderControl1182Mixin",
+    "ResourceCloseable1182Mixin",
     "LivingRiderControl1182Mixin",
     "EntityLegacyDataMixin",
     "BlockEntityForgeCapsMixin",

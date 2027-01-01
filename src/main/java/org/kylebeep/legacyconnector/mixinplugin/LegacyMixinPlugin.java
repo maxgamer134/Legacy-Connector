@@ -207,6 +207,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         {"EnderDragonParts1132Mixin", "1.13.2"},
         {"EntityRiderControl1182Mixin", "1.18.2", "1.17.1", "1.16.5", "1.16.1", "1.15.2", "1.14.4", "1.13.2"},
         {"LivingRiderControl1182Mixin", "1.18.2", "1.17.1", "1.16.5", "1.16.1", "1.15.2", "1.14.4", "1.13.2"},
+        {"ResourceCloseable1182Mixin", "1.18.2", "1.17.1", "1.16.5", "1.16.1", "1.15.2", "1.14.4", "1.13.2"},
         {"BlockEntitySetPosition1144Mixin", "1.14.4", "1.13.2"},
         {"TemplateTurn1165Mixin", "1.16.5", "1.16.1", "1.15.2", "1.14.4", "1.13.2"},
         {"PlateSounds1192Mixin", "1.19.2", "1.18.2", "1.17.1", "1.16.5", "1.16.1", "1.15.2", "1.14.4", "1.13.2"},
