@@ -1,0 +1,28 @@
+# Crumbs of an empty stack (the last item was just used up): a 1.20.1 mod may make them and the server sends them; 1.21.1 threw while making them and again while writing them.
+# The player stays connected, crumbs of an apple still show, and the same holds after the world was left and opened again.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh crumbs1201-empty-stack
+failures: all
+mods: 1.20.1 cofh_core-1.20.1
+mods: 1.20.1 thermal_foundation
+mods: 1.20.1 thermal_expansion
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 40
+expect ^sent true$ :: (function(){var out='none';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.particles.ItemParticleOption'),T=Java.type('net.minecraft.core.particles.ParticleTypes'),S=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items');var L=server.overworld();var e=new P(T.ITEM,S.EMPTY);L.sendParticles(e,0.5,-58.5,3.5,20,0.3,0.3,0.3,0.02);L.sendParticles(new P(T.ITEM,new S(I.APPLE)),0.5,-58.5,2.5,60,0.4,0.3,0.1,0.02);out='sent '+e.getItem().isEmpty();}catch(x){out='error '+x;}});return out;})()
+wait 3
+shot crumbs1201-first
+wait 40
+expect ^connected$ :: (mc.level!=null&&mc.player!=null&&mc.getConnection()!=null)?'connected':'disconnected'
+expect ^0:05 00:05 75:00 01:15:00 64 minecraft$ :: (function(){var A=Java.type('org.kylebeep.legacyconnector.v1_19_2.migrate.PlainAnswers1192'),M=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.MiddleCompat');return A.formatTickDuration(100)+' '+M.formatTickDuration(100)+' '+A.formatTickDuration(90000)+' '+M.formatTickDuration(90000)+' '+A['clamp(int,int,int)'](3,64,4)+' '+A.namespace('');})()
+reload
+wait 60
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 20
+expect ^sent true$ :: (function(){var out='none';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.particles.ItemParticleOption'),T=Java.type('net.minecraft.core.particles.ParticleTypes'),S=Java.type('net.minecraft.world.item.ItemStack');var e=new P(T.ITEM,S.EMPTY);server.overworld().sendParticles(e,0.5,-58.5,3.5,20,0.3,0.3,0.3,0.02);out='sent '+e.getItem().isEmpty();}catch(x){out='error '+x;}});return out;})()
+wait 40
+expect ^connected$ :: (mc.level!=null&&mc.player!=null&&mc.getConnection()!=null)?'connected':'disconnected'
+logabsent Empty stacks are not allowed|Empty ItemStack not allowed|EncoderException|DecoderException
+logabsent Failed to save
+logabsent NoSuchMethodError

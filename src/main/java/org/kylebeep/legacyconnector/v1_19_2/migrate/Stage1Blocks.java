@@ -11,9 +11,16 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 public final class Stage1Blocks {
     private Stage1Blocks() {}
 
+    /** A sign takes its text before it has a level, as in a structure while the land is made; 1.20's own update asks the level. */
+    private static boolean change(SignBlockEntity sign, java.util.function.UnaryOperator<net.minecraft.world.level.block.entity.SignText> change) {
+        if (sign.getLevel() != null) return sign.updateText(change, true);
+        sign.frontText = change.apply(sign.frontText);
+        return true;
+    }
+
     /** {@code SignBlockEntity.setMessage(int, Component)}. */
     public static void setMessage(SignBlockEntity sign, int line, Component message) {
-        sign.updateText(text -> text.setMessage(line, message), true);
+        change(sign, text -> text.setMessage(line, message));
     }
 
     /** {@code SignBlockEntity.getMessage(int, boolean filtered)}. */
@@ -43,7 +50,7 @@ public final class Stage1Blocks {
     /** {@code SignBlockEntity.setColor(DyeColor)}: true when the color changed. */
     public static boolean setColor(SignBlockEntity sign, DyeColor color) {
         if (sign.getFrontText().getColor() == color) return false;
-        return sign.updateText(text -> text.setColor(color), true);
+        return change(sign, text -> text.setColor(color));
     }
 
     /** {@code SignBlockEntity.getColor()}. */
@@ -59,6 +66,6 @@ public final class Stage1Blocks {
     /** {@code SignBlockEntity.setHasGlowingText(boolean)}: true when it changed. */
     public static boolean setHasGlowingText(SignBlockEntity sign, boolean glowing) {
         if (sign.getFrontText().hasGlowingText() == glowing) return false;
-        return sign.updateText(text -> text.setHasGlowingText(glowing), true);
+        return change(sign, text -> text.setHasGlowingText(glowing));
     }
 }

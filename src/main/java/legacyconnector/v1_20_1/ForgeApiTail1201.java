@@ -152,7 +152,32 @@ public final class ForgeApiTail1201 {
     }
 
     public static net.minecraft.world.level.material.Fluid fluidGetRawFluid(net.neoforged.neoforge.fluids.FluidStack stack) {
-        return stack.getFluid();
+        return RawFluid.of(stack);
+    }
+
+    /** The fluid a stack was made with, which it keeps at an amount of 0; {@code getFluid()} answers none then. */
+    private static final class RawFluid {
+        private static final java.lang.invoke.MethodHandle FLUID;
+
+        static {
+            try {
+                java.lang.reflect.Field f = net.neoforged.neoforge.fluids.FluidStack.class.getDeclaredField("fluid");
+                org.kylebeep.legacyconnector.compat.jdk.ReflectionCompat.setAccessible(f, true);
+                FLUID = java.lang.invoke.MethodHandles.lookup().unreflectGetter(f);
+            } catch (ReflectiveOperationException e) {
+                throw new ExceptionInInitializerError(e);
+            }
+        }
+
+        static net.minecraft.world.level.material.Fluid of(net.neoforged.neoforge.fluids.FluidStack stack) {
+            net.minecraft.world.level.material.Fluid fluid;
+            try {
+                fluid = (net.minecraft.world.level.material.Fluid) FLUID.invokeExact(stack);
+            } catch (Throwable t) {
+                throw new IllegalStateException(t); // a field read does not throw
+            }
+            return fluid == null ? net.minecraft.world.level.material.Fluids.EMPTY : fluid; // the one empty stack has none
+        }
     }
 
     /**

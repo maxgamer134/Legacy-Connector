@@ -1028,16 +1028,6 @@ public final class Misc1165 {
         return parts[0] == null || parts[0].isEmpty() ? "minecraft" : parts[0];
     }
 
-    /** The same for {@code new ResourceLocation(namespace, path)}, which went the same way. */
-    public static String namespace(String namespace) {
-        return namespace == null || namespace.isEmpty() ? "minecraft" : namespace;
-    }
-
-    /** 1.16's {@code Mth.clamp} of whole numbers: with a lower bound above the upper one, a value below the lower one becomes the lower one. */
-    public static int clamp(int value, int min, int max) {
-        return value < min ? min : Math.min(value, max);
-    }
-
     public static String rlPath(String[] parts) {
         return parts[1];
     }
