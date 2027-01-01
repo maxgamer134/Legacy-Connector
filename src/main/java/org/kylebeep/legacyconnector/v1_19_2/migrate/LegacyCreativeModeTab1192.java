@@ -292,6 +292,38 @@ public abstract class LegacyCreativeModeTab1192 implements LegacyItemGroupExtens
         }
     }
 
+    /** A modern mod's tab as old code sees it ({@link Tabs1192#legacyOf}). */
+    static final class Hosted extends LegacyCreativeModeTab1192 {
+        private final ResourceKey<CreativeModeTab> key;
+        private final CreativeModeTab tab;
+
+        Hosted(ResourceKey<CreativeModeTab> key, CreativeModeTab tab) {
+            super(-1, key.location().getNamespace() + "." + key.location().getPath(), true);
+            this.key = key;
+            this.tab = tab;
+        }
+
+        @Override
+        public Component getDisplayName() {
+            return tab.getDisplayName();
+        }
+
+        @Override
+        public ItemStack makeIcon() {
+            return tab.getIconItem();
+        }
+
+        @Override
+        public ResourceKey<CreativeModeTab> modernKey() {
+            return key;
+        }
+
+        @Override
+        public void fillItemList(NonNullList<ItemStack> items) {
+            Tabs1192.addModernItems(key, items);
+        }
+    }
+
     /** One of the vanilla constants. */
     static final class Vanilla extends LegacyCreativeModeTab1192 {
         private final ResourceKey<CreativeModeTab> key;
