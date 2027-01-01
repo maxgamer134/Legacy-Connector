@@ -28,10 +28,14 @@ import net.neoforged.neoforge.network.payload.SplitPacketPayload;
  * a mod put between the two get it as an {@code FMLProxyPacket}, or as the game's own payload packet when no mod registered the channel at this end, on
  * the network's thread, and may keep it. A message that came in parts they get once, whole, as from Forge 1.12.2's. What they pass on goes the usual way.
  * Every other message going by is today's, so a handler typed for the old packet classes passes it on too.
+ *
+ * <p>A handler put before {@code fml:packet_handler} gets the same message as the game's own payload packet, whoever registered the channel: Forge's
+ * handler, which made the {@code FMLProxyPacket}, came after it. A packet of a mod's own class that reaches the game's end is handled there by the packet
+ * itself, as the old game did with every packet.
  */
 public final class FmlPipeline {
     public static final String NAME = "fml:packet_handler";
-    private static final String GAME = "packet_handler", BACK = "legacyconnector:packet_handler";
+    private static final String GAME = "packet_handler", BACK = "legacyconnector:packet_handler", PAYLOADS = "legacyconnector:payloads";
 
     private FmlPipeline() {}
 
@@ -39,6 +43,12 @@ public final class FmlPipeline {
     public interface Form {
         /** Null when the version has no packet for it (larger than its payload packet takes). */
         Object packet(Channel channel, boolean toClient, String name, byte[] data);
+
+        /** The game's own payload packet, whoever registered the channel; null when the message is larger than it takes. */
+        Object payloadPacket(boolean toClient, String name, byte[] data);
+
+        /** Lets a packet of this version do its work at the game's end, on the thread that version did it on. False for anything else. */
+        boolean process(Connection connection, Object packet);
 
         /** What is left to read in a packet of this version, or null for anything else. */
         byte[] data(Object packet);
@@ -76,7 +86,9 @@ public final class FmlPipeline {
         var pipeline = channel.pipeline();
         synchronized (pipeline) {
             if (pipeline.get(NAME) == null && pipeline.get(GAME) != null) {
-                pipeline.addBefore(GAME, NAME, new Forth());
+                Forth payloads = new Forth(null);
+                pipeline.addBefore(GAME, PAYLOADS, payloads);
+                pipeline.addBefore(GAME, NAME, new Forth(payloads));
             }
         }
     }
@@ -88,12 +100,20 @@ public final class FmlPipeline {
         /** By identity; a packet that a handler keeps is forgotten with it. */
         private final Map<Object, Sent> sent = new MapMaker().weakKeys().makeMap();
 
+        /** The one that stands before the handlers in front of {@link #NAME}; null in that one itself. */
+        private final Forth payloads;
+
+        Forth(Forth payloads) {
+            this.payloads = payloads;
+        }
+
         /** The parts of a mods' channel message so far, null outside one. */
         private List<Object> parts;
         private long size;
 
         @Override
         public void channelRead(ChannelHandlerContext ctx, Object message) throws Exception {
+            if (payloads != null) message = original(payloads.sent, message);
             if (message instanceof ClientboundCustomPayloadPacket c && c.payload() instanceof SplitPacketPayload part) {
                 part(ctx, message, part.payload());
                 return;
@@ -162,7 +182,9 @@ public final class FmlPipeline {
         private void pass(ChannelHandlerContext ctx, Object message) {
             var payload = message instanceof ClientboundCustomPayloadPacket c ? c.payload() : message instanceof ServerboundCustomPayloadPacket s ? s.payload() : null;
             Object packet = payload instanceof LegacyPayload p ? packet(ctx, message, p) : null;
-            ctx.fireChannelRead(packet == null ? message : packet);
+            if (packet != null) ctx.fireChannelRead(packet);
+            else if (payloads == null || message instanceof Packet<?> || between(ctx.pipeline())) ctx.fireChannelRead(message);
+            else toGame(ctx, message);
         }
 
         private Object packet(ChannelHandlerContext ctx, Object message, LegacyPayload payload) {
@@ -174,26 +196,31 @@ public final class FmlPipeline {
                 data[0] = (byte) payload.discriminator();
                 System.arraycopy(payload.data(), 0, data, 1, payload.data().length);
             }
-            Object packet = family.form.packet(ctx.channel(), message instanceof ClientboundCustomPayloadPacket, payload.channel(), data);
+            boolean toClient = message instanceof ClientboundCustomPayloadPacket;
+            Object packet = payloads == null ? family.form.payloadPacket(toClient, payload.channel(), data) : family.form.packet(ctx.channel(), toClient, payload.channel(), data);
             if (packet == null) return null;
             sent.put(packet, new Sent(message, payload, data));
             return packet;
         }
 
-        /** Whether a mod's handler stands between this one and the game's; {@link Back} is the last of them then, wherever the mod put its own. */
+        /**
+         * Whether a mod's handler stands between this one and the next of the layer's or the game's. Before the game's, {@link Back} is the last of them
+         * then, wherever the mod put its own.
+         */
         private boolean between(ChannelPipeline pipeline) {
+            String end = payloads == null ? NAME : GAME;
             boolean after = false, others = false;
             Object last = null;
             for (var e : pipeline) {
                 if (e.getValue() == this) {
                     after = true;
                 } else if (after) {
-                    if (e.getKey().equals(GAME)) break;
+                    if (e.getKey().equals(end)) break;
                     last = e.getValue();
                     others |= !(last instanceof Back);
                 }
             }
-            if (others && !(last instanceof Back)) {
+            if (payloads != null && others && !(last instanceof Back)) {
                 if (pipeline.get(BACK) != null) pipeline.remove(BACK);
                 pipeline.addBefore(GAME, BACK, new Back(sent));
             }
@@ -211,26 +238,36 @@ public final class FmlPipeline {
 
         @Override
         public void channelRead(ChannelHandlerContext ctx, Object message) {
-            ctx.fireChannelRead(message(message));
+            toGame(ctx, original(sent, message));
         }
+    }
 
-        private Object message(Object packet) {
-            Sent was = sent.remove(packet);
-            for (Family family : FAMILIES.values()) {
-                byte[] data = family.form.data(packet);
-                if (data == null) continue;
-                if (was != null && Arrays.equals(was.data, data)) return was.message;
-                // a mod read from it, wrote to it or passes on one of its own
-                LegacyPayload now;
-                if (was == null) now = family.form.payload(packet);
-                else if (!FAMILIES.get(was.payload.version()).discriminated) now = new LegacyPayload(was.payload.version(), was.payload.channel(), 0, data);
-                else if (data.length == 0) return was.message;
-                else now = new LegacyPayload(was.payload.version(), was.payload.channel(), data[0] == (byte) was.payload.discriminator() ? was.payload.discriminator() : data[0] & 255,
-                            Arrays.copyOfRange(data, 1, data.length));
-                boolean toClient = was == null ? family.form.toClient(packet) : was.message instanceof ClientboundCustomPayloadPacket;
-                return toClient ? new ClientboundCustomPayloadPacket(now) : new ServerboundCustomPayloadPacket(now);
-            }
-            return packet;
+    /** Today's message for a packet that a mod's handlers passed on: the one it was made from, or a new one when they changed it or made it themselves. */
+    private static Object original(Map<Object, Sent> sent, Object packet) {
+        if (packet instanceof Packet<?>) return packet;
+        Sent was = sent.remove(packet);
+        for (Family family : FAMILIES.values()) {
+            byte[] data = family.form.data(packet);
+            if (data == null) continue;
+            if (was != null && Arrays.equals(was.data, data)) return was.message;
+            // a mod read from it, wrote to it or passes on one of its own
+            LegacyPayload now;
+            if (was == null) now = family.form.payload(packet);
+            else if (!FAMILIES.get(was.payload.version()).discriminated) now = new LegacyPayload(was.payload.version(), was.payload.channel(), 0, data);
+            else if (data.length == 0) return was.message;
+            else now = new LegacyPayload(was.payload.version(), was.payload.channel(), data[0] == (byte) was.payload.discriminator() ? was.payload.discriminator() : data[0] & 255,
+                        Arrays.copyOfRange(data, 1, data.length));
+            boolean toClient = was == null ? family.form.toClient(packet) : was.message instanceof ClientboundCustomPayloadPacket;
+            return toClient ? new ClientboundCustomPayloadPacket(now) : new ServerboundCustomPayloadPacket(now);
         }
+        return packet;
+    }
+
+    /** What the game's handler gets. It knows no packet of a mod's own class; the old game's let every packet do its work itself. */
+    private static void toGame(ChannelHandlerContext ctx, Object message) {
+        if (!(message instanceof Packet<?>) && ctx.pipeline().get(GAME) instanceof Connection connection) {
+            for (Family family : FAMILIES.values()) if (family.form.process(connection, message)) return;
+        }
+        ctx.fireChannelRead(message);
     }
 }

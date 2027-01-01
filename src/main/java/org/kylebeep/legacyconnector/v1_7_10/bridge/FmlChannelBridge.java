@@ -38,17 +38,41 @@ public final class FmlChannelBridge {
     static final org.kylebeep.legacyconnector.core.network.FmlPipeline.Form FORM = new org.kylebeep.legacyconnector.core.network.FmlPipeline.Form() {
         @Override
         public Object packet(io.netty.channel.Channel channel, boolean toClient, String name, byte[] data) {
-            if (!has(name) && !NetworkBridge.has(name)) {
-                try {
-                    return toClient ? new legacyconnector.v1_7_10.net.minecraft.network.play.server.S3FPacketCustomPayload(name, data.clone()) : new legacyconnector.v1_7_10.net.minecraft.network.play.client.C17PacketCustomPayload(name, data.clone());
-                } catch (IllegalArgumentException tooLong) {
-                    return null;
-                }
-            }
+            if (!has(name) && !NetworkBridge.has(name)) return payloadPacket(toClient, name, data);
             FMLProxyPacket packet = new FMLProxyPacket(org.kylebeep.legacyconnector.core.network.LegacyBuffers.wrap(data), name);
             packet.setTarget(toClient ? Side.CLIENT : Side.SERVER);
             packet.setDispatcher(channel.attr(legacyconnector.v1_7_10.cpw.mods.fml.common.network.handshake.NetworkDispatcher.FML_DISPATCHER).get());
             return packet;
+        }
+
+        @Override
+        public Object payloadPacket(boolean toClient, String name, byte[] data) {
+            try {
+                return toClient ? new legacyconnector.v1_7_10.net.minecraft.network.play.server.S3FPacketCustomPayload(name, data.clone()) : new legacyconnector.v1_7_10.net.minecraft.network.play.client.C17PacketCustomPayload(name, data.clone());
+            } catch (IllegalArgumentException tooLong) {
+                return null;
+            }
+        }
+
+        /** NetworkManager.channelRead0: a packet with priority does its work at once, any other in the game's next round. */
+        @Override
+        public boolean process(net.minecraft.network.Connection connection, Object packet) {
+            if (!(packet instanceof legacyconnector.v1_7_10.net.minecraft.network.Packet legacy)) return false;
+            if (!connection.isConnected()) return true;
+            Runnable work = () -> {
+                var handler = legacyconnector.v1_7_10.net.minecraft.network.NetworkManager.mcc$of(connection).getNetHandler();
+                if (handler == null) return;
+                try {
+                    legacy.processPacket(handler);
+                } catch (RuntimeException | LinkageError e) {
+                    if (org.kylebeep.legacyconnector.core.network.PacketFailures.failed(org.kylebeep.legacyconnector.core.network.PacketFailures.Step.HANDLE, null, legacy.getClass(), "none", e))
+                        LOG.error("Legacy packet {} failed to do its work", legacy.getClass().getName(), e);
+                }
+            };
+            if (legacy.hasPriority()) work.run();
+            else net.neoforged.neoforge.common.util.LogicalSidedProvider.WORKQUEUE.get(connection.getReceiving() == net.minecraft.network.protocol.PacketFlow.CLIENTBOUND
+                    ? net.neoforged.fml.LogicalSide.CLIENT : net.neoforged.fml.LogicalSide.SERVER).execute(work);
+            return true;
         }
 
         @Override

@@ -219,6 +219,114 @@ class FmlPipelineTest {
         assertArrayEquals(new byte[] {1, 5, 6, 7}, ((LegacyPayload) ((ClientboundCustomPayloadPacket) game.get(0)).payload()).data());
     }
 
+    /** Forge's handler makes its packet out of the game's, so one that stands before it sees the game's, registered channel or not. */
+    @Test
+    void aHandlerBeforeForgesGetsTheGamesPacket() {
+        List<Object> before = new ArrayList<>(), after = new ArrayList<>();
+        channel.pipeline().addBefore(FmlPipeline.NAME, "first", new ChannelInboundHandlerAdapter() {
+            @Override
+            public void channelRead(ChannelHandlerContext ctx, Object message) {
+                before.add(message);
+                if (message instanceof legacyconnector.v1_7_10.net.minecraft.network.play.client.C17PacketCustomPayload c && c.getData()[0] == 1) return;
+                ctx.fireChannelRead(message);
+            }
+        });
+        var kept = new ServerboundCustomPayloadPacket(new LegacyPayload("1.7.10-fml", "nobody's", 0, new byte[] {1, 5}));
+        var passed = new ServerboundCustomPayloadPacket(new LegacyPayload("1.7.10-fml", "nobody's", 0, new byte[] {2, 5}));
+        channel.writeInbound(kept, passed);
+        assertEquals(2, before.size());
+        assertEquals("nobody's", ((legacyconnector.v1_7_10.net.minecraft.network.play.client.C17PacketCustomPayload) before.get(0)).getChannel());
+        assertEquals(List.of(passed), game);
+
+        channel.pipeline().addBefore("packet_handler", "second", new ChannelInboundHandlerAdapter() {
+            @Override
+            public void channelRead(ChannelHandlerContext ctx, Object message) {
+                after.add(message);
+                ctx.fireChannelRead(message);
+            }
+        });
+        before.clear();
+        game.clear();
+        var older = message("1.7.10-fml", 0, 2, 6);
+        var newer = message("1.12.2-fml", 0, 3, 6);
+        channel.writeInbound(older, newer);
+        assertArrayEquals(new byte[] {2, 6}, ((legacyconnector.v1_7_10.net.minecraft.network.play.server.S3FPacketCustomPayload) before.get(0)).func_149168_d());
+        assertEquals("chat", ((legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketCustomPayload) before.get(1)).getChannelName());
+        assertTrue(after.get(0) instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.network.internal.FMLProxyPacket);
+        assertTrue(after.get(1) instanceof legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.internal.FMLProxyPacket);
+        assertEquals(2, game.size());
+        assertSame(older, game.get(0));
+        assertSame(newer, game.get(1));
+    }
+
+    private static final List<String> WORK = new ArrayList<>();
+
+    private static final class Own1710 extends legacyconnector.v1_7_10.net.minecraft.network.Packet {
+        @Override
+        public boolean hasPriority() {
+            return true;
+        }
+
+        @Override
+        public void processPacket(legacyconnector.v1_7_10.net.minecraft.network.INetHandler handler) {
+            WORK.add("1.7.10 " + (handler != null));
+        }
+    }
+
+    private static final class Own1122 implements legacyconnector.v1_12_2.net.minecraft.network.Packet<legacyconnector.v1_12_2.net.minecraft.network.INetHandler> {
+        @Override
+        public void readPacketData(legacyconnector.v1_12_2.net.minecraft.network.PacketBuffer buf) {}
+
+        @Override
+        public void writePacketData(legacyconnector.v1_12_2.net.minecraft.network.PacketBuffer buf) {}
+
+        @Override
+        public void processPacket(legacyconnector.v1_12_2.net.minecraft.network.INetHandler handler) {
+            WORK.add("1.12.2");
+            throw legacyconnector.v1_12_2.net.minecraft.network.ThreadQuickExitException.INSTANCE;
+        }
+    }
+
+    /** A mod reads its message and passes on a packet of its own class; the game lets it do its work, with or without another handler in between. */
+    @Test
+    void aPacketOfAModsOwnClassDoesItsWorkAtTheGamesEnd() {
+        WORK.clear();
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND) {
+            @Override
+            public boolean isConnected() {
+                return true;
+            }
+
+            @Override
+            public void channelRead(ChannelHandlerContext ctx, Object message) {
+                game.add(message);
+            }
+
+            @Override
+            public void channelActive(ChannelHandlerContext ctx) {}
+        };
+        channel.pipeline().replace("packet_handler", "packet_handler", connection);
+        legacyconnector.v1_7_10.net.minecraft.network.NetworkManager.mcc$of(connection).setNetHandler(new legacyconnector.v1_7_10.net.minecraft.network.INetHandler() {});
+        channel.pipeline().addBefore(FmlPipeline.NAME, "mod", new ChannelInboundHandlerAdapter() {
+            @Override
+            public void channelRead(ChannelHandlerContext ctx, Object message) {
+                if (message instanceof legacyconnector.v1_7_10.net.minecraft.network.play.client.C17PacketCustomPayload) ctx.fireChannelRead(new Own1710());
+                else if (message instanceof legacyconnector.v1_12_2.net.minecraft.network.play.client.CPacketCustomPayload) ctx.fireChannelRead(new Own1122());
+                else ctx.fireChannelRead(message);
+            }
+        });
+        Object older = new ServerboundCustomPayloadPacket(new LegacyPayload("1.7.10-fml", "nobody's", 0, new byte[] {1}));
+        Object newer = new ServerboundCustomPayloadPacket(new LegacyPayload("1.12.2-fml", "nobody's", 0, new byte[] {1}));
+        channel.writeInbound(older, newer, "anything");
+        assertEquals(List.of("1.7.10 true", "1.12.2"), WORK);
+        assertEquals(List.of("anything"), game);
+
+        channel.pipeline().addBefore("packet_handler", "other", new ChannelInboundHandlerAdapter());
+        channel.writeInbound(older, newer);
+        assertEquals(List.of("1.7.10 true", "1.12.2", "1.7.10 true", "1.12.2"), WORK);
+        assertEquals(List.of("anything"), game);
+    }
+
     @Test
     void withoutAModsHandlerNothingIsMade() {
         var message = message("1.7.10-fml", 0, 1);

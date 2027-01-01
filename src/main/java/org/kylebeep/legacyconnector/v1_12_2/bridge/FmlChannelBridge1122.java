@@ -41,18 +41,38 @@ public final class FmlChannelBridge1122 {
     static final org.kylebeep.legacyconnector.core.network.FmlPipeline.Form FORM = new org.kylebeep.legacyconnector.core.network.FmlPipeline.Form() {
         @Override
         public Object packet(io.netty.channel.Channel channel, boolean toClient, String name, byte[] data) {
-            var buffer = new legacyconnector.v1_12_2.net.minecraft.network.PacketBuffer(org.kylebeep.legacyconnector.core.network.LegacyBuffers.wrap(data));
-            if (!legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.NetworkRegistry.INSTANCE.hasChannel(name, toClient ? Side.CLIENT : Side.SERVER) && !NetworkBridge1122.has(name)) {
-                try {
-                    return toClient ? new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketCustomPayload(name, buffer) : new legacyconnector.v1_12_2.net.minecraft.network.play.client.CPacketCustomPayload(name, buffer);
-                } catch (IllegalArgumentException tooLong) {
-                    return null;
-                }
-            }
-            FMLProxyPacket packet = new FMLProxyPacket(buffer, name);
+            if (!legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.NetworkRegistry.INSTANCE.hasChannel(name, toClient ? Side.CLIENT : Side.SERVER) && !NetworkBridge1122.has(name)) return payloadPacket(toClient, name, data);
+            FMLProxyPacket packet = new FMLProxyPacket(new legacyconnector.v1_12_2.net.minecraft.network.PacketBuffer(org.kylebeep.legacyconnector.core.network.LegacyBuffers.wrap(data)), name);
             packet.setTarget(toClient ? Side.CLIENT : Side.SERVER);
             packet.setDispatcher(channel.attr(legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.handshake.NetworkDispatcher.FML_DISPATCHER).get());
             return packet;
+        }
+
+        @Override
+        public Object payloadPacket(boolean toClient, String name, byte[] data) {
+            var buffer = new legacyconnector.v1_12_2.net.minecraft.network.PacketBuffer(org.kylebeep.legacyconnector.core.network.LegacyBuffers.wrap(data));
+            try {
+                return toClient ? new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketCustomPayload(name, buffer) : new legacyconnector.v1_12_2.net.minecraft.network.play.client.CPacketCustomPayload(name, buffer);
+            } catch (IllegalArgumentException tooLong) {
+                return null;
+            }
+        }
+
+        /** NetworkManager.channelRead0: the packet does its work at once, on the network's thread; it goes to the game's thread itself when it has to. */
+        @Override
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        public boolean process(net.minecraft.network.Connection connection, Object packet) {
+            if (!(packet instanceof legacyconnector.v1_12_2.net.minecraft.network.Packet legacy)) return false;
+            if (!connection.isConnected()) return true;
+            try {
+                legacy.processPacket(legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(connection).getNetHandler());
+            } catch (legacyconnector.v1_12_2.net.minecraft.network.ThreadQuickExitException toTheGamesThread) {
+                // its work is queued there
+            } catch (RuntimeException | LinkageError e) {
+                if (org.kylebeep.legacyconnector.core.network.PacketFailures.failed(org.kylebeep.legacyconnector.core.network.PacketFailures.Step.HANDLE, null, legacy.getClass(), "none", e))
+                    LOG.error("Legacy packet {} failed to do its work", legacy.getClass().getName(), e);
+            }
+            return true;
         }
 
         @Override
