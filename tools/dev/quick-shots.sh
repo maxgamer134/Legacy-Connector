@@ -81,8 +81,8 @@ if [ -n "${LAUNCH_FILE:-}" ] && [ -s "$LAUNCH_FILE" ]; then
     export ALSOFT_DRIVERS=null   # no sound device at all, whatever the options say
     if [ -n "${LC_FAKE_DATE:-}" ]; then   # the calendar only: ticks, sleeps and timeouts stay real
       [ "${GITHUB_ACTIONS:-}" = true ] || { echo "LC_FAKE_DATE only on a throwaway runner"; exit 1; }
-      off=$(( $(date -u -d "$LC_FAKE_DATE" +%s) - $(date +%s) )); [ "$off" -lt 0 ] || off="+$off"
-      export FAKETIME="$off" FAKETIME_DONT_FAKE_MONOTONIC=1 DONT_FAKE_MONOTONIC=1 NO_FAKE_STAT=1 LD_PRELOAD="$LC_FAKETIME_LIB"
+      off=$(( $(date -u -d "$LC_FAKE_DATE" +%s) - $(date +%s) ))
+      export LC_FAKE_OFFSET="$off" LD_PRELOAD="$LC_FAKEDATE_LIB"
     fi
     MSYS2_ARG_CONV_EXCL='*' exec "${cmd[@]}"
   fi
