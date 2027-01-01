@@ -926,7 +926,7 @@
 1.7.10	net/minecraft/world/storage/WorldInfo	setGameType(WorldSettings$GameType)V
 1.7.10	net/minecraft/world/storage/WorldInfo	setSaveVersion(I)V
 1.7.10	net/minecraftforge/client/ForgeHooksClient	onDrawBlockHighlight(RenderGlobalEntityPlayerMovingObjectPositionIItemStackF)Z
-1.7.10	net/minecraftforge/client/ForgeHooksClient	renderMainMenu(GuiMainMenuFontRendererII)V
+1.7.10	net/minecraftforge/client/ForgeHooksClient	renderMainMenu(GuiMainMenuFontRendererII)V	no update check runs, so there is no notice to draw
 1.7.10	net/minecraftforge/client/GuiIngameForge	<init>(Minecraft)V
 1.7.10	net/minecraftforge/client/GuiIngameForge	getResolution()ScaledResolution
 1.7.10	net/minecraftforge/common/ForgeHooks	onLivingDeath(EntityLivingBaseDamageSource)Z

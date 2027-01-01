@@ -84,7 +84,7 @@ class ItemsAndPackets1710Test {
         assertEquals(7, packet.func_149173_d());
         assertNotSame(stack, packet.func_149174_e());
         assertSame(Items.apple, packet.func_149174_e().getItem());
-        assertEquals(3, packet.func_149174_e().stackSize);
+        assertEquals(3, ItemStack.mcc$get$stackSize(packet.func_149174_e()));
     }
 
     @Test void aPacketOpensAWindowWithWhatItWasGiven() {

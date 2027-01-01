@@ -15,13 +15,14 @@ import net.minecraft.world.level.Level;
 import org.kylebeep.legacyconnector.core.BrokenOnClient;
 
 /** A client's level that notes what is heard and seen in it; made without its constructor. The mixin of the real one is not applied in a unit test. */
-public final class AClientLevel extends ClientLevel implements BrokenOnClient.OfLevel {
+public final class AClientLevel extends ClientLevel implements BrokenOnClient.OfLevel, org.kylebeep.legacyconnector.core.perf.LegacySlot {
     /** The sounds the client's player hears. */
     public List<String> heard;
     /** The items whose particles were thrown. */
     public List<String> thrown;
     public int action;
     private BrokenOnClient broken;
+    private Object view;
 
     private AClientLevel() {
         super(null, null, null, null, 0, 0, null, null, false, 0L);
@@ -96,5 +97,15 @@ public final class AClientLevel extends ClientLevel implements BrokenOnClient.Of
     @Override
     public int legacyconnector$action() {
         return action;
+    }
+
+    @Override
+    public Object legacyconnector$slot1710() {
+        return view;
+    }
+
+    @Override
+    public void legacyconnector$setSlot1710(Object value) {
+        view = value;
     }
 }

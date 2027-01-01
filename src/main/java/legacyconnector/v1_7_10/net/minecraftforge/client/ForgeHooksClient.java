@@ -20,7 +20,6 @@ public class ForgeHooksClient {
         WORLD_PASS.get()[0] = pass;
     }
 
-    /** Forge 1.4.7: binds a mod's texture file (a whole sprite sheet or image); the unit argument was the texture slot. */
     /** Forge's update notices on the title screen (the version lines are the title screen's own). */
     public static void renderMainMenu(legacyconnector.v1_7_10.net.minecraft.client.gui.GuiMainMenu gui,
             legacyconnector.v1_7_10.net.minecraft.client.gui.FontRenderer font, int width, int height) {
@@ -51,6 +50,7 @@ public class ForgeHooksClient {
         if (ending != null) ending.after.run();
     }
 
+    /** Forge 1.4.7: binds a mod's texture file (a whole sprite sheet or image); the unit argument was the texture slot. */
     public static void bindTexture(String texture, int subId) {
         // Forge 1.4.7 drew the vertices collected so far with the old texture before the new one was bound: a renderer that draws a part per image
         // (CoFH's changeTexture: Thermal Expansion's energy cell frame then its liquid, a tesseract's frame then its core) in one Tessellator draw. Without
