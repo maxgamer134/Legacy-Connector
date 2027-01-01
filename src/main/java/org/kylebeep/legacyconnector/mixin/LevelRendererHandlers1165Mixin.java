@@ -60,6 +60,10 @@ public abstract class LevelRendererHandlers1165Mixin {
         if (!Sky1165.any() || level == null) return;
         ICloudRenderHandler1165 handler = Sky1165.getCloudRenderHandler(level.effects());
         if (handler == null || !Sky1165.drawsIn(handler, level)) return;
+        if (org.kylebeep.legacyconnector.client.EarlyWeather.cloudsAlreadyDrawn()) { // before an older mod's weather
+            ci.cancel();
+            return;
+        }
         // the matrices a handler of 1.16.5 to 1.18.2 got held the camera's rotation; 1.21.1 adds it inside its own renderClouds
         pose.pushPose();
         pose.mulPose(frustumMatrix);
