@@ -81,8 +81,17 @@ class PlayerAnimRows1165Test {
     void anAnimationIsAskedForByItsOldType() {
         String frames = LIB + "core/data/KeyframeAnimation", id = "(Lnet/minecraft/resources/ResourceLocation;)";
         for (String v : List.of("1.16.5", "1.18.2", "1.19.2", "1.20.1")) {
-            assertEquals(List.of("static PlayerAnimBridge.getAnimation" + id + "Ljava/lang/Object;", "cast " + frames),
+            assertEquals(List.of("static PlayerAnimData.getAnimation" + id + "Ljava/lang/Object;", "cast " + frames),
                     migrated(v, new MethodInsnNode(Opcodes.INVOKESTATIC, LIB + "minecraftApi/PlayerAnimationRegistry", "getAnimation", id + "L" + frames + ";", false)), v);
+        }
+    }
+
+    @Test
+    void animationsAModReadsItselfGoThroughTheBridge() {
+        String owner = LIB + "core/data/gson/AnimationSerializing";
+        for (String v : List.of("1.16.5", "1.18.2", "1.19.2", "1.20.1")) for (String from : List.of("InputStream", "Reader")) {
+            String desc = "(Ljava/io/" + from + ";)Ljava/util/List;";
+            assertEquals(List.of("static PlayerAnimData.deserializeAnimation" + desc), migrated(v, new MethodInsnNode(Opcodes.INVOKESTATIC, owner, "deserializeAnimation", desc, false)), v);
         }
     }
 

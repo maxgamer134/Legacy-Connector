@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.kosmx.playerAnim.api.IPlayable;
@@ -119,9 +121,21 @@ class PlayerAnimBridgeTest {
         KeyframeAnimation sit = new KeyframeAnimation();
         PlayerAnimationRegistry.ANIMATIONS.put(id, sit);
         PlayerAnimationRegistry.ANIMATIONS.put(other, new IPlayable() {});
-        assertSame(sit, PlayerAnimBridge.getAnimation(id));
-        assertNull(PlayerAnimBridge.getAnimation(other));
-        assertNull(PlayerAnimBridge.getAnimation(ResourceLocation.fromNamespaceAndPath("test", "none")));
+        KeyframeAnimation old = (KeyframeAnimation) PlayerAnimData.getAnimation(id);
+        assertSame(sit, old.copyOf);
+        assertTrue(old.whole, "0.4 and 1.x held every axis of a part that the animation moves");
+        assertSame(old, PlayerAnimData.getAnimation(id));
+        assertNull(PlayerAnimData.getAnimation(other));
+        assertNull(PlayerAnimData.getAnimation(ResourceLocation.fromNamespaceAndPath("test", "none")));
+    }
+
+    @Test
+    void animationsAModReadsItselfAreWholeToo() throws java.io.IOException {
+        List<Object> read = new java.util.ArrayList<>(PlayerAnimData.deserializeAnimation(new java.io.StringReader("{}")));
+        read.addAll(PlayerAnimData.deserializeAnimation(new java.io.ByteArrayInputStream(new byte[] {1})));
+        assertEquals(4, read.size());
+        for (Object a : read) assertTrue(((KeyframeAnimation) a).whole);
+        assertThrows(java.io.IOException.class, () -> PlayerAnimData.deserializeAnimation(new java.io.ByteArrayInputStream(new byte[0])));
     }
 
     @Test
