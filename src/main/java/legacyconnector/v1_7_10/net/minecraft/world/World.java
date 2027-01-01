@@ -1871,11 +1871,12 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         boolean spawner = state.is(net.minecraft.world.level.block.Blocks.SPAWNER) && org.kylebeep.legacyconnector.core.PlacedSpawner.made(before != null ? before : genLevel.getBlockState(p), state);
         // the block that stands here, set again with another metadata: it breaks and is added, and its tile entity is asked in between
         var again = org.kylebeep.legacyconnector.v1_7_10.adapter.SetAgain1710.begin(genLevel, p, state);
-        boolean placed;
+        boolean placed, liquid = org.kylebeep.legacyconnector.v1_7_10.bridge.StillLiquids1710.placing(p, block, state);
         try {
             if (again == null) TileEntityBridge.beforeSetBlock(this, p, state);
             placed = org.kylebeep.legacyconnector.core.NeighbourUpdates.setBlock(genLevel, p, state, flags);
         } finally {
+            if (liquid) org.kylebeep.legacyconnector.v1_7_10.bridge.StillLiquids1710.placed();
             org.kylebeep.legacyconnector.v1_7_10.adapter.SetAgain1710.end(again);
         }
         if (placed) org.kylebeep.legacyconnector.core.ClickAim.wrote(genLevel, p, flags);
@@ -2255,9 +2256,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (!org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.allowWrite(lvl(), p, next)) return false;
         BlockState written = next;
         int how = flags;
-        boolean changed = lvl() instanceof Level client && client.isClientSide()
-                ? org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity.metadataWrite(() -> org.kylebeep.legacyconnector.core.NeighbourUpdates.setBlock(client, p, written, how))
-                : org.kylebeep.legacyconnector.core.NeighbourUpdates.setBlock(lvl(), p, next, flags);
+        boolean changed, liquid = org.kylebeep.legacyconnector.v1_7_10.bridge.StillLiquids1710.placing(p, null, next);
+        try {
+            changed = lvl() instanceof Level client && client.isClientSide()
+                    ? org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity.metadataWrite(() -> org.kylebeep.legacyconnector.core.NeighbourUpdates.setBlock(client, p, written, how))
+                    : org.kylebeep.legacyconnector.core.NeighbourUpdates.setBlock(lvl(), p, next, flags);
+        } finally {
+            if (liquid) org.kylebeep.legacyconnector.v1_7_10.bridge.StillLiquids1710.placed();
+        }
         // still the run's own block, now of another kind (each subtype is a block of its own)
         if (changed && WALLS.get() != null) WALLS.get().change(p, what -> what instanceof PlacedDeep d && current.is(d.written().getBlock()) ? new PlacedDeep(d.before(), written) : what);
         if (changed) org.kylebeep.legacyconnector.core.ClickAim.wrote(lvl(), p, flags);

@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.core.GuestDispenser;
 import org.kylebeep.legacyconnector.core.LeftHost;
 import org.kylebeep.legacyconnector.core.data.TestComponents;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
@@ -66,6 +67,7 @@ class TileOnGameBlock1710Test {
         TestComponents.bindLegacyMeta();
         TileEntityBridge.addMapping(ModFurnace.class, "legacytest:guest_furnace_1710");
         TileEntityBridge.addMapping(ModHead.class, "legacytest:guest_head_1710");
+        TileEntityBridge.addMapping(ModDispenser.class, "legacytest:guest_dispenser_1710");
         ((net.minecraft.core.MappedRegistry<?>) BuiltInRegistries.BLOCK_ENTITY_TYPE).unfreeze();
         type = TileEntityBridge.class.getDeclaredField("type");
         type.setAccessible(true);
@@ -294,6 +296,43 @@ class TileOnGameBlock1710Test {
                 else ((java.util.Collection<?>) field.get(null)).clear();
             }
         }
+    }
+
+    public static class ModDispenser extends legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityDispenser {
+        @Override
+        public int func_146017_i() {
+            return getStackInSlot(4) == null ? -1 : 4; // the mod's own order
+        }
+    }
+
+    private static legacyconnector.v1_7_10.net.minecraft.item.ItemStack old(net.minecraft.world.item.Item item) {
+        return legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(new ItemStack(item));
+    }
+
+    @Test
+    void theGamesDispenserDispensesFromTheModsOne() throws Exception {
+        var level = BlocksLevel.withTiles(Map.of(AT, Blocks.DISPENSER.defaultBlockState()), false);
+        var tile = new ModDispenser();
+        world(level).setTileEntity(1, 64, 2, tile);
+        var found = GuestDispenser.in(java.util.Optional.empty(), level, AT, BlockEntityType.DISPENSER).orElseThrow();
+        assertEquals(-1, found.getRandomSlot(level.random));
+        tile.setInventorySlotContents(0, old(Items.ARROW));
+        tile.setInventorySlotContents(4, old(Items.WATER_BUCKET));
+        assertEquals(4, found.getRandomSlot(level.random));
+        assertSame(Items.WATER_BUCKET, found.getItem(4).getItem());
+        assertTrue(found.insertItem(new ItemStack(Items.BUCKET)).isEmpty());
+        assertSame(Items.BUCKET, tile.getStackInSlot(1).mcc$modern().getItem());
+        found.setItem(4, ItemStack.EMPTY);
+        assertNull(tile.getStackInSlot(4));
+        for (int slot = 0; slot < 9; slot++) if (tile.getStackInSlot(slot) == null) tile.setInventorySlotContents(slot, old(Items.ARROW));
+        assertEquals(1, found.insertItem(new ItemStack(Items.BUCKET)).getCount(), "no free slot");
+    }
+
+    @Test
+    void onlyAModsDispenserIsDispensedFrom() throws Exception {
+        var level = level();
+        put(level);
+        assertTrue(GuestDispenser.in(java.util.Optional.empty(), level, AT, BlockEntityType.DISPENSER).isEmpty());
     }
 
     @Test

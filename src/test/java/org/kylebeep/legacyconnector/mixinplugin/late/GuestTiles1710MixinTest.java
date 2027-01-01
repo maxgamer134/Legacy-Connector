@@ -15,7 +15,8 @@ import org.objectweb.asm.tree.MethodInsnNode;
 class GuestTiles1710MixinTest {
     private static final Map<String, String> TARGETS = Map.of("GuestTilesState1710Mixin", "net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase",
             "GuestTileShown1710Mixin", "net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityInfo",
-            "LeftHostRegionMixin", "net.minecraft.server.level.WorldGenRegion", "LeftHostChunkMixin", "net.minecraft.world.level.chunk.LevelChunk");
+            "LeftHostRegionMixin", "net.minecraft.server.level.WorldGenRegion", "LeftHostChunkMixin", "net.minecraft.world.level.chunk.LevelChunk",
+            "GuestDispenserMixin", "net.minecraft.world.level.block.DispenserBlock", "LiquidBlockPlacedStill1710Mixin", "net.minecraft.world.level.block.LiquidBlock");
 
     @TempDir
     static Path dir;
@@ -53,6 +54,16 @@ class GuestTiles1710MixinTest {
     @Test
     void aChunkTellsOfTheGamesBlockEntity() {
         asks("GuestTileShown1710Mixin", "create", "guestShown1710");
+    }
+
+    @Test
+    void theGamesDispenserAsksForAGuest() {
+        asks("GuestDispenserMixin", "dispenseFrom", "guestDispenser");
+    }
+
+    @Test
+    void aNewLiquidAsksWhetherItIsStill() {
+        asks("LiquidBlockPlacedStill1710Mixin", "onPlace", "staysStill1710");
     }
 
     @Test

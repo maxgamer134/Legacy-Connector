@@ -25,7 +25,13 @@ import org.slf4j.LoggerFactory;
  * so the legacy tile entity sees exactly the data it wrote, and forwards ticking and description packets.
  */
 public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legacyconnector.core.perf.StaticTickers.Host, org.kylebeep.legacyconnector.core.UnchangedChunkSaves.Tile,
-        org.kylebeep.legacyconnector.core.LeftHost {
+        org.kylebeep.legacyconnector.core.LeftHost, org.kylebeep.legacyconnector.core.GuestDispenser.Host {
+    @Override
+    public net.minecraft.world.level.block.entity.DispenserBlockEntity mcc$dispenser(
+            net.minecraft.world.level.block.entity.BlockEntityType<? extends net.minecraft.world.level.block.entity.DispenserBlockEntity> type) {
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.GuestTiles1710.dispenser(this, type);
+    }
+
     private TileEntity legacy;
     private CompoundTag pending;
     private boolean tickFailed;

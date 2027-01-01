@@ -27,14 +27,18 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import org.kylebeep.legacyconnector.core.GuestDispenser;
 import org.kylebeep.legacyconnector.core.LateWrites;
 import org.kylebeep.legacyconnector.core.ReadyChunks;
 import org.kylebeep.legacyconnector.core.SwappedTiles;
 import org.kylebeep.legacyconnector.core.flatten.ToldByTile;
 import org.kylebeep.legacyconnector.core.worldgen.KeptLand;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
+import org.kylebeep.legacyconnector.v1_7_10.gui.LegacyInventoryContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -181,6 +185,13 @@ public final class GuestTiles1710 {
             LOG.debug("What the block at {} holds is not shown", be.getBlockPos(), e);
             return be;
         }
+    }
+
+    /** The mod's dispenser in the game's dispenser or dropper, for the game's block to dispense from; null when the tile entity is none. */
+    public static DispenserBlockEntity dispenser(LegacyBlockEntity host, BlockEntityType<? extends DispenserBlockEntity> type) {
+        if (!guest(host) || !(host.legacy() instanceof TileEntityDispenser tile)) return null;
+        return new GuestDispenser(type, host.getBlockPos(), host.getBlockState(), host.getLevel(), LegacyInventoryContainer.of(tile), tile::func_146017_i,
+                stack -> tile.func_146019_a(ItemStack.mcc$wrap(stack)));
     }
 
     /** The block's click: 1.7.10's blocks showed the tile entity when it was of their class. False: nothing of a mod's is opened here. */

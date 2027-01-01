@@ -235,6 +235,8 @@
     "LiquidBlockDeferredFluidMixin",
     "GuestTilesState1710Mixin",
     "GuestTileShown1710Mixin",
+    "GuestDispenserMixin",
+    "LiquidBlockPlacedStill1710Mixin",
     "LeftHostRegionMixin",
     "LeftHostChunkMixin",
     "RegisterEventSideBySideMixin",
