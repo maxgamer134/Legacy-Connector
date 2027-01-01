@@ -29,12 +29,12 @@ class TagComparisons1122Test {
         boolean same(ItemStack a, ItemStack b);
     }
 
-    /** As Mekanism's StackUtils.equalsWildcardWithNBT: two stacks without a tag are the same before any tag is compared. */
+    /** As Mekanism's StackUtils.equalsWildcardWithNBT: whether the first has a tag decides if any are compared. */
     public static class AsksWhetherThereIsOne implements Asks {
         @Override
         public boolean same(ItemStack a, ItemStack b) {
             if (a.getItem() != b.getItem()) return false;
-            return !a.hasTagCompound() && !b.hasTagCompound() || a.getTagCompound() == b.getTagCompound() || a.getTagCompound().equals(b.getTagCompound());
+            return a.hasTagCompound() ? a.getTagCompound() == b.getTagCompound() || a.getTagCompound().equals(b.getTagCompound()) : !b.hasTagCompound();
         }
     }
 
