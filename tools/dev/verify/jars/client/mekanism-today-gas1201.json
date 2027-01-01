@@ -1,0 +1,6 @@
+{"suite": "mekanism-today-gas1201",
+ "jars": [
+  {"line": [".", "Mekanism-1.21.1-10.7.20.86"], "file": "Mekanism-1.21.1-10.7.20.86.jar", "project": "Ce6I4WUE", "version": "FySlQ9qE", "size": 12206554, "sha1": "31b576663b23fd42173eae2bb1a934d928d8adac", "sha512": "713b88099d6bf6cf2c0c6d49a13583b0cb4519b43ccb2d7df448e14029ea3e1e06731402e3e3cc7b383c8566fbee8b4bfaae2b8cb0c59c458f414f191a8cb143", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/FySlQ9qE/Mekanism-1.21.1-10.7.20.86.jar"},
+  {"line": ["1.20.1", "Hyperlink-1201.2.4"], "file": "Hyperlink-1201.2.4.jar", "project": "95tMsYuT", "version": "yELimAYj", "size": 1601439, "sha1": "6bce5095d1530f6f8a7ace7819d7b29e00156971", "sha512": "425da8112e8a137ae164ab675c6c210ae13c0f2555217aead307218bbcb0d0f9def9ff62de33c874aef3329dedc02bf1290ef31edaf9c507b021a4ecad996f6c", "url": "https://cdn.modrinth.com/data/95tMsYuT/versions/yELimAYj/Hyperlink-1201.2.4.jar"}
+ ],
+ "missing": []}
