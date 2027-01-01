@@ -202,10 +202,11 @@ class LateRegionTest {
         BlockPos own = new BlockPos(5, 70, 5), beside = new BlockPos(20, 70, 5);
         assertTrue(region.ensureCanWrite(own));
         assertFalse(region.ensureCanWrite(beside));
+        net.minecraft.world.entity.Entity entity = Allocated.standingFor(new Object(), beside);
         DeferredGenWrites.dropped(() -> {
             assertTrue(region.setBlock(beside, Blocks.BRICKS.defaultBlockState(), 2));
             assertSame(Blocks.BRICKS, DeferredGenWrites.pendingState(all.getLevel(), beside).getBlock());
-            assertTrue(region.addFreshEntity(Allocated.standingFor(new Object(), beside)));
+            assertTrue(region.addFreshEntity(entity));
             assertTrue(DeferredGenWrites.entityWaits(all.getLevel(), beside));
         });
     }
