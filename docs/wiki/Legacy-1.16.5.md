@@ -302,7 +302,9 @@ Suite `mc1161` (server: 8 mods load, blocks placed), client scenario `mc1161-con
   makes a dimension in code brings a file of it, nor does any other jar, so no dimension changes with these mods; a world or modpack whose own data pack
   holds such a file gets that file's dimension from now on, in newly made land. Limits: a mixin that needs more of the server than its world data and registries stays where it was; the mod's code is asked before a
   world exists, so a question to the world's own data other than its generator settings fails there (logged, the other dimensions are still made).
-  Scenario `blueskies1165-dimensions`.
+  Seen in a game with Blue Skies 1.1.3 and
+  Structure Gel 1.7.8: the world opens, both dimensions have their land, a saved world opens again twice, and the portals, lit with the mod's Zeal Lighter,
+  lead there and back (scenario `blueskies1165-dimensions`).
 - The barrier particle (1.16 `ParticleTypes.BARRIER`) is 1.18's `BLOCK_MARKER` with the barrier block state (the barrier icon is no longer a simple particle type).
 - Renderers bound in `FMLClientSetupEvent` are registered in vanilla's provider maps directly; one bound after the game built its renderers also goes
   into the live dispatcher (built on the render thread with the dispatcher's own context, `LateRenderers1165`), and other mods' `AddLayers`
