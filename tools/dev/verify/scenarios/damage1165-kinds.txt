@@ -32,6 +32,9 @@ wait 120
 expect ^mob unhurt arrow hurt cactus hurt thorns unhurt$ :: on(function(){var z=near('net.minecraft.world.entity.monster.Zombie','attacker');if(z==null)return 'no zombie';var l=server.overworld(),d=l.damageSources(),A=J('net.minecraft.world.entity.projectile.Arrow'),I=J('net.minecraft.world.item.ItemStack'),T=J('net.minecraft.world.item.Items');var a=new A(l,z,new I(T.ARROW),new I(T.BOW));var r='mob'+hit(d.mobAttack(z),6)+' arrow'+hit(d.arrow(a,z),6)+' cactus'+hit(d.cactus(),6)+' thorns'+hit(d.thorns(z),6);ready();return r;})
 # the blow goes back to the attacker (thorns damage), a thorn's does not
 expect ^back from the blow true from thorns false$ :: on(function(){var z=near('net.minecraft.world.entity.monster.Zombie','attacker');if(z==null)return 'no zombie';var p=me(),d=server.overworld().damageSources();function back(s){z.setHealth(20);z.invulnerableTime=0;p.invulnerableTime=0;p.hurt(s,19);return z.getHealth()<20;}var r='back from the blow '+back(d.mobAttack(z))+' from thorns '+back(d.thorns(z));ready();return r;})
+# the blows threw the player back
+cmd /tp @s 0.5 149 0.5 -90 10
+wait 10
 # a dispenser shoots at the player: the game names the arrow itself as the attacker
 cmd /setblock -6 149 0 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:arrow",count:1}]}
 js on(ready)
@@ -41,6 +44,8 @@ expect ^the dispenser's arrow hurt$ :: "the dispenser's arrow "+on(state)
 shot first-arrow
 cmd /setblock -6 150 0 minecraft:air
 # an anvil falls on the player
+cmd /tp @s 0.5 149 0.5 -90 10
+wait 10
 js on(ready)
 cmd /setblock 0 156 0 minecraft:anvil
 wait 40
@@ -49,13 +54,17 @@ shot first-anvil
 cmd /setblock 0 149 0 minecraft:air
 js on(ready)
 restart
-wait 60
+player mortal
+wait 100
 js J=Java.type;on=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});return o;};me=function(){return server.getPlayerList().getPlayers().get(0);};near=function(c,t){var r=null;server.overworld().getEntitiesOfClass(J(c).class,me().getBoundingBox().inflate(14)).forEach(function(e){if(t===undefined||e.getTags().contains(t))r=e;});return r;};hit=function(s,n){var p=me();p.setHealth(20);p.invulnerableTime=0;p.hurt(s,n);return p.getHealth()<20?' hurt':' unhurt';};state=function(){return me().getHealth()<20?'hurt':'unhurt';};ready=function(){var p=me();p.setHealth(20);p.invulnerableTime=0;return 'ready';}; 'defined'
 # the shield, the zombie and the open wood are from before
 expect ^wood minecraft:air$ :: 'wood '+on(function(){return J('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(server.overworld().getBlockState(new (J('net.minecraft.core.BlockPos'))(23,149,3)).getBlock());})
 expect ^mob unhurt arrow hurt cactus hurt thorns unhurt$ :: on(function(){var z=near('net.minecraft.world.entity.monster.Zombie','attacker');if(z==null)return 'no zombie';var l=server.overworld(),d=l.damageSources(),A=J('net.minecraft.world.entity.projectile.Arrow'),I=J('net.minecraft.world.item.ItemStack'),T=J('net.minecraft.world.item.Items');var a=new A(l,z,new I(T.ARROW),new I(T.BOW));var r='mob'+hit(d.mobAttack(z),6)+' arrow'+hit(d.arrow(a,z),6)+' cactus'+hit(d.cactus(),6)+' thorns'+hit(d.thorns(z),6);ready();return r;})
 # the blow goes back to the attacker (thorns damage), a thorn's does not
 expect ^back from the blow true from thorns false$ :: on(function(){var z=near('net.minecraft.world.entity.monster.Zombie','attacker');if(z==null)return 'no zombie';var p=me(),d=server.overworld().damageSources();function back(s){z.setHealth(20);z.invulnerableTime=0;p.invulnerableTime=0;p.hurt(s,19);return z.getHealth()<20;}var r='back from the blow '+back(d.mobAttack(z))+' from thorns '+back(d.thorns(z));ready();return r;})
+# the blows threw the player back
+cmd /tp @s 0.5 149 0.5 -90 10
+wait 10
 # a dispenser shoots at the player: the game names the arrow itself as the attacker
 cmd /setblock -6 149 0 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:arrow",count:1}]}
 js on(ready)
@@ -65,6 +74,8 @@ expect ^the dispenser's arrow hurt$ :: "the dispenser's arrow "+on(state)
 shot reopened-arrow
 cmd /setblock -6 150 0 minecraft:air
 # an anvil falls on the player
+cmd /tp @s 0.5 149 0.5 -90 10
+wait 10
 js on(ready)
 cmd /setblock 0 156 0 minecraft:anvil
 wait 40
@@ -72,6 +83,8 @@ expect ^the anvil hurt$ :: 'the anvil '+on(state)
 shot reopened-anvil
 cmd /setblock 0 149 0 minecraft:air
 js on(ready)
+cmd /tp @s 0.5 149 0.5 -90 10
+wait 10
 # a 1.7.10 or 1.12.2 mod's anvil damage names no attacker: it hurts and does not throw back (both originals asked for an attacker first), a mob's blow does
 expect ^1.7.10 hurt still 1.12.2 hurt still blow thrown$ :: on(function(){var z=near('net.minecraft.world.entity.monster.Zombie','attacker');if(z==null)return 'no zombie';var p=me(),l=server.overworld(),V=J('net.minecraft.world.phys.Vec3');function t(s){p.setDeltaMovement(V.ZERO);var h=hit(s,4),m=p.getDeltaMovement();return h+(Math.abs(m.x)+Math.abs(m.z)>0.01?' thrown':' still');}var r='1.7.10'+t(J('legacyconnector.v1_7_10.net.minecraft.util.DamageSource').anvil.mcc$modern(l))+' 1.12.2'+t(J('legacyconnector.v1_12_2.net.minecraft.util.DamageSource').ANVIL.mcc$modern(l));p.removeAllEffects();p.setDeltaMovement(V.ZERO);p.invulnerableTime=0;p.hurt(l.damageSources().mobAttack(z),4);r+=' blow'+(Math.abs(p.getDeltaMovement().x)>0.01?' thrown':' still');p.setDeltaMovement(V.ZERO);ready();return r;})
 logabsent ClassCastException

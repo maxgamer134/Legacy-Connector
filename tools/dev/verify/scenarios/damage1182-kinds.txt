@@ -14,6 +14,9 @@ wait 120
 expect ^mob unhurt arrow hurt cactus hurt thorns unhurt stalactite hurt$ :: on(function(){var z=near('net.minecraft.world.entity.monster.Zombie','attacker');if(z==null)return 'no zombie';var l=server.overworld(),d=l.damageSources(),A=J('net.minecraft.world.entity.projectile.Arrow'),I=J('net.minecraft.world.item.ItemStack'),T=J('net.minecraft.world.item.Items');var a=new A(l,z,new I(T.ARROW),new I(T.BOW));var r='mob'+hit(d.mobAttack(z),6)+' arrow'+hit(d.arrow(a,z),6)+' cactus'+hit(d.cactus(),6)+' thorns'+hit(d.thorns(z),6)+' stalactite'+hit(d.fallingStalactite(z),6);ready();return r;})
 # the blow goes back to the attacker (thorns damage), a thorn's does not
 expect ^back from the blow true from thorns false$ :: on(function(){var z=near('net.minecraft.world.entity.monster.Zombie','attacker');if(z==null)return 'no zombie';var p=me(),d=server.overworld().damageSources();function back(s){z.setHealth(20);z.invulnerableTime=0;p.invulnerableTime=0;p.hurt(s,19);return z.getHealth()<20;}var r='back from the blow '+back(d.mobAttack(z))+' from thorns '+back(d.thorns(z));ready();return r;})
+# the blows threw the player back
+cmd /tp @s 0.5 149 0.5 -90 10
+wait 10
 # a dispenser shoots at the player: the game names the arrow itself as the attacker
 cmd /setblock -6 149 0 minecraft:dispenser[facing=east]{Items:[{Slot:0b,id:"minecraft:arrow",count:1}]}
 js on(ready)
@@ -23,6 +26,8 @@ expect ^the dispenser's arrow hurt$ :: "the dispenser's arrow "+on(state)
 shot 1182-arrow
 cmd /setblock -6 150 0 minecraft:air
 # an anvil falls on the player
+cmd /tp @s 0.5 149 0.5 -90 10
+wait 10
 js on(ready)
 cmd /setblock 0 156 0 minecraft:anvil
 wait 40
