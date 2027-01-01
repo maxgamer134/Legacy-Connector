@@ -66,20 +66,31 @@ public final class JeiCompat {
         return fluid;
     }
 
+    /**
+     * The custom data of a stack as its mod wrote it, null for none. A part no old key names can wait in there under the layer's key (an older release saved the
+     * item so); it makes no subtype, as no recipe of the mod has it.
+     */
+    private static CustomData ownData(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null || data.isEmpty()) return null;
+        if (!data.contains(ItemTagKeys.UNSAID.name)) return data;
+        var tag = ItemTagKeys.withoutUnsaid(data.copyTag());
+        return tag == null ? null : CustomData.of(tag);
+    }
+
     /** {@code ISubtypeRegistration.useNbtForSubtypes(Item...)}: the subtype of these items is their NBT, i.e. the custom data component. */
     public static void useNbtForSubtypes(ISubtypeRegistration registration, Item[] items) {
         for (Item item : items) {
             registration.registerSubtypeInterpreter(item, new ISubtypeInterpreter<ItemStack>() {
                 @Override
                 public Object getSubtypeData(ItemStack stack, UidContext context) {
-                    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-                    return data == null || data.isEmpty() ? null : data;
+                    return ownData(stack);
                 }
 
                 @Override
                 public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
-                    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-                    return data == null || data.isEmpty() ? "" : data.copyTag().toString();
+                    CustomData data = ownData(stack);
+                    return data == null ? "" : data.copyTag().toString();
                 }
             });
         }
