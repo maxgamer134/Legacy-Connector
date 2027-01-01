@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.authlib.GameProfile;
 import forestry.api.core.genetics.alleles.Allele;
 import forestry.api.core.genetics.alleles.AllelePair;
+import forestry.api.core.genetics.alleles.IChromosome;
 import forestry.api.core.genetics.alleles.IKaryotype;
 import forestry.api.core.genetics.alleles.TreeChromosomes;
 import java.lang.reflect.Proxy;
@@ -169,6 +171,22 @@ class OwnTrees1710Test {
         assertEquals(1.25F, read.getHeight(), 1e-6F);
         assertEquals(3, read.getGirth());
         assertTrue(read.fireproof());
+    }
+
+    /** Forestry CE's recipes name saplings, and are read before it has any species: the chromosomes of this layer are filled in without asking one. */
+    @Test
+    void aGenomeReadBeforeTheSpeciesHasTheLostChromosomes() {
+        ResourceLocation ginkgo = ResourceLocation.fromNamespaceAndPath("forestry", "ginkgo");
+        Map<IChromosome<?>, AllelePair<?>> recipe = Map.of(TreeChromosomes.SPECIES, AllelePair.both(Allele.of(ginkgo, true)),
+                ModernTrees.PLANT, AllelePair.both(Allele.of("forestry.plantTypeDesert", true)));
+        IKaryotype trees = made(IKaryotype.class, (name, args) -> name.equals("contains") ? (Object) true : name.equals("getDefaultAllele") ? Allele.recessive("") : null);
+        var full = TreeHooks.complete(recipe, trees);
+        assertEquals(AllelePair.both(Allele.recessive("")), full.get(ModernTrees.GROWTH), "what Forestry 4 gave the species, as in the species' own genome");
+        assertEquals(AllelePair.both(Allele.recessive("")), full.get(ModernTrees.TERRITORY));
+        assertEquals("forestry.plantTypeDesert", full.get(ModernTrees.PLANT).active().value(), "what the recipe says stays");
+        assertEquals(4, full.size());
+        IKaryotype bees = made(IKaryotype.class, (name, args) -> name.equals("contains") ? (Object) false : null);
+        assertSame(recipe, TreeHooks.complete(recipe, bees), "nothing for another kind");
     }
 
     private interface Answer {
