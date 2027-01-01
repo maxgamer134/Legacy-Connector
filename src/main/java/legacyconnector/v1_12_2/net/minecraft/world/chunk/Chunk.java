@@ -439,7 +439,11 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
      * chunk that a generator is making joins the world with that chunk; one that is not where the chunk is dies, as it did.
      */
     public void addEntity(Entity entity) {
-        if (entity != null && mcc$isBuilt() && !mcc$alone()) {
+        if (entity != null && mcc$alone()) {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldEntities1122.enter(this, mcc$ownEntities(), entity);
+            return;
+        }
+        if (entity != null && mcc$isBuilt()) {
             if (net.minecraft.util.Mth.floor(Entity.mcc$get$posX(entity) / 16.0D) != x || net.minecraft.util.Mth.floor(Entity.mcc$get$posZ(entity) / 16.0D) != z) entity.setDead();
             mcc$ownEntities()[Math.max(0, Math.min(15, net.minecraft.util.Mth.floor(Entity.mcc$get$posY(entity) / 16.0D)))].add(entity);
             return;
@@ -448,7 +452,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     }
 
     public void removeEntity(Entity entity) {
-        if (entity != null) removeEntityAtIndex(entity, net.minecraft.util.Mth.floor(Entity.mcc$get$posY(entity) / 16.0D));
+        if (entity != null) removeEntityAtIndex(entity, mcc$alone() ? Entity.mcc$get$chunkCoordY(entity) : net.minecraft.util.Mth.floor(Entity.mcc$get$posY(entity) / 16.0D));
     }
 
     public void removeEntityAtIndex(Entity entity, int index) {
@@ -549,10 +553,18 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
 
     public void onLoad() {
         loaded = true;
+        if (mcc$alone()) for (var section : mcc$ownEntities()) world.loadEntities(mcc$copy(section));
+    }
+
+    private static List<Entity> mcc$copy(Iterable<Entity> section) {
+        List<Entity> out = new java.util.ArrayList<>();
+        for (Entity e : section) out.add(e);
+        return out;
     }
 
     public void onUnload() {
         loaded = false;
+        if (mcc$alone()) for (var section : mcc$ownEntities()) world.unloadEntities(mcc$copy(section));
     }
 
     public void markDirty() {
@@ -574,6 +586,10 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void getEntitiesWithinAABBForEntity(Entity except, AxisAlignedBB box, List list, com.google.common.base.Predicate filter) {
         if (world == null) return;
+        if (mcc$alone()) {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldEntities1122.inChunk(mcc$ownEntities(), null, except, box, list, filter);
+            return;
+        }
         for (Object o : world.getEntitiesWithinAABBExcludingEntity(except, box)) {
             // a part is looked at only when the box touches its owner
             if (o instanceof legacyconnector.v1_12_2.net.minecraft.entity.MultiPartEntityPart part && part.parent instanceof Entity owner
@@ -585,6 +601,10 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void getEntitiesOfTypeWithinAABB(Class type, AxisAlignedBB box, List list, com.google.common.base.Predicate filter) {
         if (world == null) return;
+        if (mcc$alone()) {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldEntities1122.inChunk(mcc$ownEntities(), type, null, box, list, filter);
+            return;
+        }
         for (Object o : world.getEntitiesWithinAABB(type, box)) {
             if (mcc$holds((Entity) o) && (filter == null || filter.apply(o))) list.add(o);
         }
@@ -921,7 +941,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
 
     @SuppressWarnings("unchecked")
     public legacyconnector.v1_12_2.net.minecraft.util.ClassInheritanceMultiMap<Entity>[] getEntityLists() {
-        if (mcc$isBuilt() && !mcc$alone()) return mcc$ownEntities();
+        if (mcc$isBuilt() || mcc$alone()) return mcc$ownEntities();
         var out = new legacyconnector.v1_12_2.net.minecraft.util.ClassInheritanceMultiMap[16];
         for (int i = 0; i < 16; i++) out[i] = new legacyconnector.v1_12_2.net.minecraft.util.ClassInheritanceMultiMap<>(Entity.class);
         if (world != null && world.mcc$levelObject() != null) {

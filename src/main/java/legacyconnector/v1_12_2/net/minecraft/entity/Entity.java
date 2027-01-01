@@ -398,7 +398,39 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         var override = e.mcc$region();
         if (override != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(override);
         var m = e.mcc$entity;
+        if (e.mcc$ownPlace != null && e.mcc$local_world != null && e.mcc$local_world.mcc$ownWorld()) return e.mcc$local_world;
         return m != null ? org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(m.level()) : e.mcc$local_world;
+    }
+
+    /** Its chunk and the 16 blocks of height it is listed in while it is in a world a mod made itself (no level holds it there), else null. */
+    private int[] mcc$ownPlace;
+
+    public final void mcc$ownPlace(int[] place) {
+        mcc$ownPlace = place;
+    }
+
+    /**
+     * An entity made in a world of a mod's own has nothing of the game behind it; spawned into a level it gets its host, and keeps its place, speed and
+     * number. A living one does not: its health and attributes were never kept here.
+     */
+    public final void mcc$hostIn(World world) {
+        if (mcc$entity != null || mcc$isView() || this instanceof EntityLivingBase) return;
+        var host = org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.adopt(this, world);
+        if (host == null) return;
+        var modern = host.mcc$self();
+        var id = mcc$get$entityUniqueID(this);
+        int age = mcc$local_ticksExisted;
+        boolean ground = mcc$local_onGround;
+        float fallen = mcc$local_fallDistance, width = mcc$local_width, height = mcc$local_height;
+        modern.setUUID(id);
+        modern.moveTo(mcc$local_posX, mcc$local_posY, mcc$local_posZ, mcc$local_rotationYaw, mcc$local_rotationPitch);
+        modern.setDeltaMovement(mcc$local_motionX, mcc$local_motionY, mcc$local_motionZ);
+        mcc$entity = modern;
+        mcc$hostedFlag = true;
+        setSize(width, height);
+        modern.tickCount = age;
+        modern.setOnGround(ground);
+        modern.fallDistance = fallen;
     }
 
     public static void mcc$set$world(Entity e, World v) {
@@ -677,7 +709,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
      */
     public static boolean mcc$get$addedToChunk(Entity e) {
         var nativeEntity = e.mcc$entity;
-        if (nativeEntity == null) return e.addedToChunk;
+        if (nativeEntity == null || e.mcc$ownPlace != null) return e.addedToChunk;
         var pos = nativeEntity.chunkPosition();
         return nativeEntity.isAddedToLevel() && !nativeEntity.isRemoved()
                 && nativeEntity.level().getChunkSource().hasChunk(pos.x, pos.z);
@@ -752,6 +784,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     /** The chunk the entity stands in, from its position (1.12 updated these fields as the entity moved; mods read them, Erebus' spawner). */
     public static int mcc$get$chunkCoordX(Entity e) {
+        if (e.mcc$ownPlace != null) return e.mcc$ownPlace[0];
         return net.minecraft.util.Mth.floor(mcc$get$posX(e)) >> 4;
     }
 
@@ -760,6 +793,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public static int mcc$get$chunkCoordY(Entity e) {
+        if (e.mcc$ownPlace != null) return e.mcc$ownPlace[1];
         return net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.floor(mcc$get$posY(e)) >> 4, 0, 15);
     }
 
@@ -768,6 +802,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public static int mcc$get$chunkCoordZ(Entity e) {
+        if (e.mcc$ownPlace != null) return e.mcc$ownPlace[2];
         return net.minecraft.util.Mth.floor(mcc$get$posZ(e)) >> 4;
     }
 
@@ -1332,6 +1367,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
             // Hosted callbacks already received the 1.12 name before they wrote their own NBT.
             if (!context.writeCallback) mcc$writeLegacyName(tag, context);
         }
+        if (mcc$entity == null) mcc$writeBase(tag);
         if (!mcc$hosted()) {
             mcc$saveExtended(tag);
             mcc$callWrite(tag);
@@ -1412,14 +1448,71 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.entityNbt(org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.ENTITY_READ, this, tag);
         if (!mcc$hosted()) {
             // a modern entity's were read with its load
-            if (mcc$entity == null) mcc$loadExtended(tag);
+            if (mcc$entity == null) {
+                mcc$readBase(tag);
+                mcc$loadExtended(tag);
+            }
             mcc$callRead(tag);
             if (mcc$entity == null) mcc$readCaps(tag);
         }
     }
 
+    /** What 1.12.2's Entity wrote for every entity, for one with nothing of the game behind it (made in a world of a mod's own). */
+    private void mcc$writeBase(NBTTagCompound tag) {
+        tag.setTag("Pos", newDoubleNBTList(mcc$local_posX, mcc$local_posY, mcc$local_posZ));
+        tag.setTag("Motion", newDoubleNBTList(mcc$local_motionX, mcc$local_motionY, mcc$local_motionZ));
+        tag.setTag("Rotation", newFloatNBTList(mcc$local_rotationYaw, mcc$local_rotationPitch));
+        tag.setFloat("FallDistance", mcc$local_fallDistance);
+        tag.setShort("Fire", (short) mcc$local_fire);
+        tag.setShort("Air", (short) getAir());
+        tag.setBoolean("OnGround", mcc$local_onGround);
+        tag.setInteger("Dimension", mcc$get$dimension(this));
+        tag.setBoolean("Invulnerable", mcc$local_invulnerable);
+        tag.setInteger("PortalCooldown", mcc$local_timeUntilPortal);
+        tag.setUniqueId("UUID", mcc$get$entityUniqueID(this));
+        if (mcc$local_glowing) tag.setBoolean("Glowing", true);
+        tag.setBoolean("UpdateBlocked", mcc$local_updateBlocked);
+        if (mcc$local_tags == null || mcc$local_tags.isEmpty()) return;
+        var names = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagList();
+        for (String name : mcc$local_tags) names.appendTag(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagString(name));
+        tag.setTag("Tags", names);
+    }
+
+    private static double mcc$speed(double v) {
+        return Math.abs(v) > 10.0D ? 0.0D : v;
+    }
+
+    private void mcc$readBase(NBTTagCompound tag) {
+        var pos = tag.getTagList("Pos", 6);
+        var motion = tag.getTagList("Motion", 6);
+        var rotation = tag.getTagList("Rotation", 5);
+        mcc$local_motionX = mcc$speed(motion.getDoubleAt(0));
+        mcc$local_motionY = mcc$speed(motion.getDoubleAt(1));
+        mcc$local_motionZ = mcc$speed(motion.getDoubleAt(2));
+        double x = pos.getDoubleAt(0), y = pos.getDoubleAt(1), z = pos.getDoubleAt(2);
+        mcc$local_prevPosX = mcc$local_lastTickPosX = x;
+        mcc$local_prevPosY = mcc$local_lastTickPosY = y;
+        mcc$local_prevPosZ = mcc$local_lastTickPosZ = z;
+        mcc$local_rotationYaw = mcc$local_prevRotationYaw = rotation.getFloatAt(0);
+        mcc$local_rotationPitch = mcc$local_prevRotationPitch = rotation.getFloatAt(1);
+        mcc$local_fallDistance = tag.getFloat("FallDistance");
+        mcc$local_fire = tag.getShort("Fire");
+        mcc$local_onGround = tag.getBoolean("OnGround");
+        if (tag.hasKey("Dimension")) mcc$local_dimension = tag.getInteger("Dimension");
+        mcc$local_invulnerable = tag.getBoolean("Invulnerable");
+        mcc$local_timeUntilPortal = tag.getInteger("PortalCooldown");
+        if (tag.hasUniqueId("UUID")) mcc$local_entityUniqueID = tag.getUniqueId("UUID");
+        setPosition(x, y, z);
+        mcc$local_glowing = tag.getBoolean("Glowing");
+        mcc$local_updateBlocked = tag.getBoolean("UpdateBlocked");
+        if (!tag.hasKey("Tags", 9)) return;
+        var names = tag.getTagList("Tags", 8);
+        mcc$local_tags = new java.util.HashSet<>();
+        for (int i = 0; i < Math.min(names.tagCount(), 1024); i++) mcc$local_tags.add(names.getStringTagAt(i));
+    }
+
     public boolean writeToNBTOptional(NBTTagCompound tag) {
-        if (mcc$get$isDead(this) || mcc$entity == null) return false;
+        if (mcc$get$isDead(this)) return false;
         String id = getEntityString();
         if (id == null) return false;
         tag.setString("id", id);
@@ -3421,7 +3514,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public boolean isAddedToWorld() {
-        return mcc$entity != null && mcc$entity.isAddedToLevel();
+        return mcc$ownPlace != null || mcc$entity != null && mcc$entity.isAddedToLevel();
     }
 
     /**
