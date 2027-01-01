@@ -1,0 +1,60 @@
+# Two stacks that differ only in their data stay apart when they are shift-clicked in the player's inventory, the crafting table and the furnace, with 1.12.2 mods
+# loaded, and equal ones join (the game's own menus are kinds of a RecipeBookMenu, and under a recipe an old mod's comparison is a loose one).
+# A command of 1.12.2 in a clicked text (/blockdata) does what it did.
+# judge: -bag, -table, -furnace: the bag holds 2 compasses, 4 compasses, 2 deepslate iron ores and 4 iron ores, and nothing lies in the grid, input or fuel slots.
+failures: all
+mods: 1.12.2 StorageDrawers-1.12.2-5.3.8
+mods: 1.12.2 Chameleon-1.12
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/menus1122-apart.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /fill -6 149 -6 6 149 6 minecraft:stone
+cmd /tp @s 0.5 150 0.5 0 20
+cmd /setblock -3 150 3 minecraft:chest
+cmd /setblock 0 150 3 minecraft:crafting_table
+cmd /setblock 3 150 3 minecraft:furnace
+cmd /gamemode survival @s
+wait 40
+# the player's inventory: 36 and 37 are the first places of the hotbar
+js MA.fill(36, 37)
+wait 10
+js MA.bag()
+wait 10
+js MA.click(36)
+js MA.click(37)
+wait 10
+expect ^deep 2, ore 4, to1 4, to7 2 left 0 \| deep 2, ore 4, to1 4, to7 2 left 0$ :: MA.bags(36, 37)
+shot menus1122-apart-bag
+js MA.close()
+wait 5
+# the crafting table: 1 and 2 are places of the grid
+js MA.open(0)
+wait 10
+js MA.fill(1, 2)
+wait 10
+js MA.click(1)
+js MA.click(2)
+wait 10
+expect ^deep 2, ore 4, to1 4, to7 2 left 0 \| deep 2, ore 4, to1 4, to7 2 left 0$ :: MA.bags(1, 2)
+shot menus1122-apart-table
+js MA.close()
+wait 5
+# the furnace: 1 is the fuel, 0 what is smelted
+js MA.open(3)
+wait 10
+js MA.fill(1, 0)
+wait 10
+js MA.click(1)
+js MA.click(0)
+wait 10
+expect ^deep 2, ore 4, to1 4, to7 2 left 0 \| deep 2, ore 4, to1 4, to7 2 left 0$ :: MA.bags(1, 0)
+shot menus1122-apart-furnace
+js MA.close()
+wait 5
+# the clicked command
+js MA.say()
+wait 20
+js MA.clickText()
+wait 20
+expect clicked true$ :: MA.said()
+expect ^lock mine$ :: MA.lock()
