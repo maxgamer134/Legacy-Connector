@@ -965,9 +965,6 @@ me/jellysquid/mods/sodium/client/render/viewport/Viewport	net/caffeinemc/mods/so
 me/jellysquid/mods/sodium/client/render/chunk/ChunkRenderer	net/caffeinemc/mods/sodium/client/render/chunk/ChunkRenderer
 me/jellysquid/mods/sodium/client/render/chunk/lists/SortedRenderLists	net/caffeinemc/mods/sodium/client/render/chunk/lists/SortedRenderLists
 me/jellysquid/mods/sodium/client/render/chunk/terrain/DefaultTerrainRenderPasses	net/caffeinemc/mods/sodium/client/render/chunk/terrain/DefaultTerrainRenderPasses
-# Sodium 0.5's buffers that take whole vertices: 0.8 renamed the interface's methods and dropped the format type they name, so a mod's own buffer with it was
-# taken for one of 0.8's and the first model box drawn into it ended the game. As the stand-in it is a plain vertex consumer to Sodium, which then writes corner by corner
-net/caffeinemc/mods/sodium/api/vertex/buffer/VertexBufferWriter	org/kylebeep/legacyconnector/v1_20_1/migrate/VertexBufferWriter05
 # 0.5's collector of visible sections: a stand-in over 0.8's (compat/SodiumSectionLists). Its rebuild lists were keyed by ChunkUpdateType and are keyed by
 # TaskQueueType in the collector and the manager alike; an update type itself is a number now, and code that asks a section for it stays unresolved
 me/jellysquid/mods/sodium/client/render/chunk/lists/VisibleChunkCollector	org/kylebeep/legacyconnector/compat/VisibleChunkCollector05

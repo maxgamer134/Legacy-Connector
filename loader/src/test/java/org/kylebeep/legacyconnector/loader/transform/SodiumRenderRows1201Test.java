@@ -42,18 +42,6 @@ class SodiumRenderRows1201Test {
         }
     }
 
-    /** Sodium 0.8 calls {@code sodium$push} on what implements its interface; a 1.20.1 mod's buffer has {@code push} and was the end of the game there. */
-    @Test
-    void aModsOwnBufferIsNotTakenForOneOfTodays() {
-        String old = "net/caffeinemc/mods/sodium/api/vertex/buffer/VertexBufferWriter";
-        ClassNode n = new ClassNode();
-        n.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "testmod/Writer", null, "java/lang/Object", new String[] {"com/mojang/blaze3d/vertex/VertexConsumer", old});
-        ClassNode out = new ClassNode();
-        var rows = Mc1201Tables.forSource("1.20.1").classes;
-        n.accept(new org.objectweb.asm.commons.ClassRemapper(out, new org.objectweb.asm.commons.SimpleRemapper(rows)));
-        assertEquals(List.of("com/mojang/blaze3d/vertex/VertexConsumer", "org/kylebeep/legacyconnector/v1_20_1/migrate/VertexBufferWriter05"), out.interfaces);
-    }
-
     /** The option screen was rewritten: a row would let a mixin apply to a class without the members it names. */
     @Test
     void theRewrittenOptionScreenHasNoRow() {
