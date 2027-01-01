@@ -225,3 +225,11 @@ Measured on a headless server run with OreSpawn (4 runs each with the ledgers on
 - Spawn audit call sites (attempts and rejections per legacy entity type and rule): the heading and the API (`Ledgers.count(Category.SPAWN_AUDIT, ...)`) exist; the spawn rules live in several bridges and were not instrumented.
 - Render audit: vertices emitted per model part, light value, alpha and colour all zero, render type, 1.12.2 entity and item renderers, baked 1.12.2 models with 0 quads (Betweenlands-style walls), shader samplers never bound and draws with an active program that emitted nothing. The client side of this work was not run (see the notes file of the worker).
 - `/legacyconnector trace <seconds>` (callback trace) is not built.
+
+## The OpenGL log
+
+`logs/legacyconnector-opengl.txt` (`client/gl/GlLog`) starts with the card, the driver's version, whether the window has a debug context, and the limits that matter for old mods' drawing; these lines are written at every start. With `log.opengl = true` or `/legacyconnector opengl on` it also holds the graphics driver's own messages (KHR_debug, all severities), each once with a count; messages that differ only in a number are one. Each has the mod and the Java calls that led to it, because the driver is asked to speak inside the call that caused the message. An error that nobody asked for with `glGetError` is listed too; whoever asks next still gets it.
+
+- The log only listens: no drawing state is changed, and the game's own debug callback still gets what it got before. Switched off, the OpenGL functions are the driver's own again.
+- While it is on, `client/gl/GlTable` stands between LWJGL and the driver for the calls that draw, bind or change memory, for every caller (the game, mods, Sodium, Iris). The last 512 calls are kept in a file mapped into memory (`GlTrail`), so they survive a driver that ends the game; the next start writes them into `logs/legacyconnector-opengl-crash.txt` with the driver's file and the Java calls out of `hs_err_pid<n>.log` (`GlCrash` reads nothing else from that file, which also holds the session token).
+- An empty list means that the driver had nothing to say, not that the drawing is right: what a driver reports is up to the driver.

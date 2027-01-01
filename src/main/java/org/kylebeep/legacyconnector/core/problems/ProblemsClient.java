@@ -42,6 +42,7 @@ final class ProblemsClient {
     static void register(IEventBus modBus) {
         modBus.addListener(ProblemsClient::onBaked);
         org.kylebeep.legacyconnector.core.report.ProbeKey.register(modBus);
+        org.kylebeep.legacyconnector.client.gl.GlLogCommand.register();
         startLoadingWatchdog();
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> onJoin());
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening e) -> {

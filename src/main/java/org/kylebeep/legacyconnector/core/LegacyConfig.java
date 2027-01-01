@@ -273,6 +273,9 @@ public final class LegacyConfig {
             # Which of Legacy Connector's own lines the console shows: all, warnings (and errors), errors, or none. Of lines that repeat it shows
             # 20 of a kind a minute. The log file always has all of them, and what mods and the game print is not touched.
             log.console = all
+            # The graphics driver's own messages (errors, undefined and outdated use, with the mod and the Java calls) in logs/legacyconnector-opengl.txt,
+            # and the last OpenGL calls after a crash of the driver. For finding drawing faults: it costs frames. Also /legacyconnector opengl on.
+            log.opengl = false
             # Forge 1.20.1 mods are remapped in place and loaded as NeoForge mods (alpha; read by the loader at startup).
             experimental.forge1201 = true
             # Minecraft 1.2.5 mods (mods/1.2.5/; ModLoader and early Forge, translated to the 1.4.7 layer; alpha). false leaves such jars alone
@@ -1070,6 +1073,11 @@ public final class LegacyConfig {
     /** {@code log.console}: which of the layer's own log lines the console shows (ConsoleLines). */
     public static String consoleLines() {
         return string("log.console", "all");
+    }
+
+    /** {@code log.opengl}: the OpenGL log is on from the start (GlLog). */
+    public static boolean glLog() {
+        return bool("log.opengl", false);
     }
 
     /** {@code legacy.unloadGameDimensions}: legacy mods may unload the Nether and the End, and then delete their chunks (LevelUnloads, DimensionFolders). */

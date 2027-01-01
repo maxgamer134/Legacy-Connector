@@ -12,5 +12,6 @@ public abstract class LegacyGlStringsMixin {
     @Inject(method = "initRenderer", at = @At("RETURN"))
     private static void legacyconnector$captureGlStrings(int debugVerbosity, boolean debugSync, CallbackInfo ci) {
         legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.mcc$captureDriverStrings();
+        org.kylebeep.legacyconnector.client.gl.GlLog.ready(debugVerbosity);
     }
 }

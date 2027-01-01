@@ -1029,6 +1029,7 @@
     "MinecraftTestWindowAttackMixin",
     "EntityRendererShadowAccess", "MouseHandlerTestWindowMixin", "MouseMotionStartMixin",
     "WindowTestHiddenMixin",
+    "WindowDebugContextMixin",
     "AdvancementToastAchievementMixin",
     "KeyboardCharacterPostMixin",
     "ScreenInputPostMixin",

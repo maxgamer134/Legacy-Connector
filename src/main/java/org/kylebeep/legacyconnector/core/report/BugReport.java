@@ -55,6 +55,7 @@ public final class BugReport {
             try {
                 org.kylebeep.legacyconnector.core.problems.LegacyProblems.writeReport();
                 org.kylebeep.legacyconnector.core.degraded.Degraded.writeFile("report command");
+                if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.client.gl.GlLog.refresh();
             } catch (RuntimeException ignored) {
                 // the bundle still carries what is on disk
             }
@@ -66,6 +67,8 @@ public final class BugReport {
             files.add(logs.resolve("legacyconnector-report.txt"));
             files.add(logs.resolve("legacyconnector-degraded.txt"));
             files.add(logs.resolve("legacyconnector-audit.json")); // the translation-time audit of every jar (docs/wiki/Diagnostics.md)
+            files.add(logs.resolve("legacyconnector-opengl.txt")); // card, driver, limits and, when it was on, the OpenGL log
+            files.add(logs.resolve("legacyconnector-opengl-crash.txt")); // what a start that ended in the graphics driver left
             addProbeFiles(logs, files);
             Path crash = newestCrashReport(game.resolve("crash-reports"), ManagementFactory.getRuntimeMXBean().getStartTime());
             if (crash != null) files.add(crash);
