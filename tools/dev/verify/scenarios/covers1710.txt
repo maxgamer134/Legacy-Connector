@@ -58,3 +58,22 @@ expect ^LIST during true after false$ :: (function(){var r='';mc.executeBlocking
 wait 20
 shot covers1710-after
 expect ^HOTBAR differs 0 of 1152$ :: (function(){var now=hot(),d=0;for(var i=0;i<now.length;i++){var a=now[i],b=BEFORE[i];if(Math.abs((a&255)-(b&255))>30||Math.abs(((a>>8)&255)-((b>>8)&255))>30||Math.abs(((a>>16)&255)-((b>>16)&255))>30)d++;}return 'HOTBAR differs '+d+' of '+now.length;})()
+# The world is left and opened again, and the same is asked once more.
+reload
+wait 80
+js mc.options.pauseOnLostFocus=false; mc.options.bobView().set(false); BP=Java.type('net.minecraft.core.BlockPos'); 'options'
+slot 0
+expect ^TILE \S*TileMultipart\S* parts 1$ :: (function(){var r='';server.executeBlocking(function(){var t=server.overworld().getBlockEntity(new BP(0,149,0));t=t&&t.legacy?t.legacy():null;r='TILE '+(t?t.getClass().getName()+' parts '+t.partList().size():'none');});return r;})()
+cmd /tp @s 0.5 149 -0.5 0 56
+wait 20
+expect ^MARK (legacyconnector\.v1_7_10\.)?codechicken\.lib\.raytracer\.ExtendedMOP 0, 149, 0 up$ :: (function(){var r='';mc.executeBlocking(function(){var M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft'),h=M.mcc$get$objectMouseOver(M.getMinecraft());r='MARK '+(h?h.getClass().getName():'none')+' '+mc.hitResult.getBlockPos().toShortString()+' '+mc.hitResult.getDirection();});return r;})()
+wait 20
+shot covers1710-marking-reopened
+cmd /tp @s 0.5 149 -2.5 0 20
+wait 20
+shot covers1710-before-reopened
+js hot=function(){var out=[];mc.executeBlocking(function(){var m=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=mc.getWindow(),s=w.getGuiScale(),x0=Math.floor(w.getGuiScaledWidth()/2)-91,y0=w.getGuiScaledHeight()-19;for(var i=1;i<9;i++)for(var y=2;y<14;y++)for(var x=2;x<14;x++)out.push(m.getPixelRGBA(Math.floor((x0+1+i*20+x+1)*s),Math.floor((y0+y)*s)));m.close();});return out;}; BEFORE=hot(); 'read '+BEFORE.length
+expect ^LIST during true after false$ :: (function(){var r='';mc.executeBlocking(function(){var B=Java.type('org.kylebeep.legacyconnector.core.event.ReflectiveEventBus'),L=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists'),G=Java.type('legacyconnector.v1_7_10.org.lwjgl.opengl.GL11'),g=B.drawGuard,before=g.before(),id=G.glGenLists(1);G.glNewList(id,4864);var during=L.recording();g.failed(before);r='LIST during '+during+' after '+L.recording();});return r;})()
+wait 20
+shot covers1710-after-reopened
+expect ^HOTBAR differs 0 of 1152$ :: (function(){var now=hot(),d=0;for(var i=0;i<now.length;i++){var a=now[i],b=BEFORE[i];if(Math.abs((a&255)-(b&255))>30||Math.abs(((a>>8)&255)-((b>>8)&255))>30||Math.abs(((a>>16)&255)-((b>>16)&255))>30)d++;}return 'HOTBAR differs '+d+' of '+now.length;})()
