@@ -1827,6 +1827,14 @@ public class Block {
         }
     }
 
+    /**
+     * Whether a block of the game is measured by its modern outline in this view: not in one of a mod's own (a blueprint, a cover), which has no block states. There
+     * 1.7.10's classes set the box from what the view answers; the last box of the shared block object would be that of some other place.
+     */
+    protected final boolean mcc$gamesOutline(IBlockAccess world) {
+        return mcc$vanilla != null && (world == null || world.mcc$blockGetter() != null);
+    }
+
     /** The modern collision (or outline) shape at the position, for a vanilla shell; null where it cannot be read. */
     private net.minecraft.world.phys.shapes.VoxelShape mcc$shellShape(IBlockAccess world, int x, int y, int z, boolean collision) {
         var state = mcc$shellState(world, x, y, z);

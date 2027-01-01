@@ -158,7 +158,7 @@ public class BlockChest extends legacyconnector.v1_7_10.net.minecraft.block.Bloc
     /** One pixel in from the sides, and up to the other half of a double chest. */
     @Override
     public void setBlockBoundsBasedOnState(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z) {
-        if (!mcc$modChest()) super.setBlockBoundsBasedOnState(world, x, y, z);
+        if (!mcc$modChest() && mcc$gamesOutline(world)) super.setBlockBoundsBasedOnState(world, x, y, z);
         else if (world.getBlock(x, y, z - 1) == this) setBlockBounds(0.0625F, 0.0F, 0.0F, 0.9375F, 0.875F, 0.9375F);
         else if (world.getBlock(x, y, z + 1) == this) setBlockBounds(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 1.0F);
         else if (world.getBlock(x - 1, y, z) == this) setBlockBounds(0.0F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);

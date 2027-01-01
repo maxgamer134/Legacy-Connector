@@ -52,7 +52,7 @@ public class BlockCake extends Block {
     /** Half a block high, one pixel in from the sides, and two pixels less from the west for each slice gone. */
     @Override
     public void setBlockBoundsBasedOnState(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z) {
-        if (mcc$vanilla != null) super.setBlockBoundsBasedOnState(world, x, y, z);
+        if (mcc$gamesOutline(world)) super.setBlockBoundsBasedOnState(world, x, y, z);
         else setBlockBounds((1 + world.getBlockMetadata(x, y, z) * 2) / 16.0F, 0.0F, 0.0625F, 0.9375F, 0.5F, 0.9375F);
     }
 
