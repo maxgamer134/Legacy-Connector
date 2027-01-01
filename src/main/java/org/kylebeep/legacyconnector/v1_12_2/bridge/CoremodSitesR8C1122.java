@@ -70,14 +70,14 @@ public final class CoremodSitesR8C1122 {
      * bounce itself (the rewrite took the game's {@code motionY *= 0.98} out). Value: the item entity.
      */
     public static final Site ITEM_PHYSICS_POST = CoremodSites.site("item entity physics: vertical drag and bounce", new Class<?>[] {ENTITY_ITEM},
-            ITEM_UPDATE + "before:aload 0@2").returns(void.class);
+            "=" + ITEM_UPDATE + "before:aload 0@2").returns(void.class);
     /**
      * EntityItem.onUpdate, in place of the lava check (motion up and a fizz, when the item moved to another block or every 25 ticks): the hook
      * burns, smokes or ignites as it sees fit. Value: the item entity. 1.21 has no such check in the item's tick; the hook runs at the same
-     * moments after the move.
+     * moments after the move. Exact keys, this one and the one above: each is a hook of its own.
      */
     public static final Site ITEM_PHYSICS_BURN = CoremodSites.site("item entity in lava (the lava check)", new Class<?>[] {ENTITY_ITEM},
-            ITEM_UPDATE + "before:aload 0").returns(void.class);
+            "=" + ITEM_UPDATE + "before:aload 0").returns(void.class);
 
     /** Whether the physics rewrite runs: its gravity hook and its drag hook are both listed and callable. */
     public static boolean itemPhysics() {

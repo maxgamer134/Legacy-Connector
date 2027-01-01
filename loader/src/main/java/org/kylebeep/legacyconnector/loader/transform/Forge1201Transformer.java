@@ -1804,6 +1804,8 @@ public final class Forge1201Transformer {
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += LevelHeight1165Pass.apply(node);
                 // 1.17.1 and older: a position's hard-coded 0..255 check (pos.getY() >= 0) asks the level the calling method holds for its real range
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) viaCalls += PosHeightChecks.apply(node, PosHeightChecks.MODERN);
+                // ... and a mod's own array with an entry for each of sixteen sections, read at y >> 4
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) viaCalls += SectionSlots.apply(node);
                 // the same for an entity's own void check (getY() < 0 ends it)
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) viaCalls += BuildHeightRewriter.voidHeightsModern(node);
                 // 1.17.1 and older: the text of a biome's name in the spelling the mod knows (1.18 renamed twelve vanilla biomes)

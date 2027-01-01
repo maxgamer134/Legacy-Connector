@@ -444,9 +444,17 @@ public final class ScreenEvents1122 {
         view.mcc$preInit = true;
     }
 
+    /** Views whose last InitGuiEvent.Pre was cancelled: their {@code initGui} did not run. */
+    private static final java.util.Set<GuiScreen> NOT_SET_UP = java.util.Collections.newSetFromMap(new WeakHashMap<>());
+
     /** Posts InitGuiEvent.Pre. Forge cleared the button list after it unless it was cancelled, so what a handler of both events adds is there once. */
     private static void initPre(GuiScreen view) {
-        if (!post(new GuiScreenEvent.InitGuiEvent.Pre(view, view.mcc$buttons()))) view.mcc$buttons().clear();
+        boolean refused = post(new GuiScreenEvent.InitGuiEvent.Pre(view, view.mcc$buttons()));
+        if (!refused) view.mcc$buttons().clear();
+        synchronized (NOT_SET_UP) {
+            if (refused) NOT_SET_UP.add(view);
+            else NOT_SET_UP.remove(view);
+        }
     }
 
     /** A handler of InitGuiEvent.Post opened or closed the recipe book: the screen is laid out again for it before it is drawn. */
@@ -489,6 +497,7 @@ public final class ScreenEvents1122 {
             // setWorldAndResolution emptied the list before initGui: what a tick handler added is placed anew for this size
             GuiScreen view = adopted != null ? null : org.kylebeep.legacyconnector.core.client.LegacyScreenView.existing(screen, GuiScreen.class);
             if (view != null) view.mcc$buttons().clear();
+            if (adopted == null && wants(GuiScreenEvent.PotionShiftEvent.class)) shiftForEffects(screen, legacyOf(screen));
             return;
         }
         List<ButtonWidget> widgets = new ArrayList<>();
@@ -534,6 +543,25 @@ public final class ScreenEvents1122 {
         if (createWorld != null) createWorld.mcc$showOnGameTab();
     }
 
+    /**
+     * 1.12.2's two inventories asked with {@code PotionShiftEvent}, when they set themselves up with an effect to list, whether they may move aside for the list
+     * (InventoryEffectRenderer.updateActivePotionEffects). Today's stay where they are in any case: the answer changes nothing, a handler hears it as before.
+     */
+    private static void shiftForEffects(Screen screen, GuiScreen view) {
+        boolean creative = screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+        if (!creative && !(screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen) || !wants(GuiScreenEvent.PotionShiftEvent.class)) return;
+        synchronized (ADOPTED) {
+            if (ADOPTED.containsKey(screen)) return; // it asked in its own initGui
+        }
+        synchronized (NOT_SET_UP) {
+            if (wants(GuiScreenEvent.InitGuiEvent.Pre.class) && NOT_SET_UP.contains(view)) return;
+        }
+        // each of them opened the other one instead when the player was in the other's game mode
+        var mode = net.minecraft.client.Minecraft.getInstance().gameMode;
+        if (mode == null || mode.hasInfiniteItems() != creative || !EffectIcons1122.anyListed()) return;
+        post(new GuiScreenEvent.PotionShiftEvent(made(screen, view)));
+    }
+
     private record Placed(GuiScreen view, List<GuiButton> added) {}
 
     /** Posts the InitGuiEvents for a game screen at its current size: the buttons the handlers added, placed. */
@@ -546,6 +574,7 @@ public final class ScreenEvents1122 {
         // as in 1.12 the list is empty for Pre (a listener of the base InitGuiEvent gets Pre and Post and would add its buttons twice); the screen's own buttons come after
         if (view.mcc$preInit) view.mcc$preInit = false;
         else initPre(view);
+        shiftForEffects(screen, view);
         // a coremod's hooks in initGui itself: before the screen's own buttons, and with them there
         var hooked = org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.screen(view);
         GuiScreen self = hooked.isEmpty() ? view : made(screen, view);

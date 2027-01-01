@@ -1070,10 +1070,10 @@ public final class CoremodSites {
         /** TileEntitySkullRenderer.func_152674_a, last thing. Values as {@link #SKULL_MODEL}. */
         public static final Site SKULL_END = site("skull drawn", SKULL_VALUES, SKULL + "#tail");
 
-        /** One place per occurrence of a call in a method: the first key without a number, the others {@code @2}, {@code @3}... */
+        /** One place per occurrence of a call in a method: its key alone ({@code =site}, {@code =site@2}, {@code =site@3}...), or the first would take the hooks of all. */
         private static Site[] occurrences(String label, Class<?>[] offered, String key, int count) {
             Site[] out = new Site[count];
-            for (int i = 0; i < count; i++) out[i] = site(label + " (" + (i + 1) + ")", offered, i == 0 ? key : key + "@" + (i + 1));
+            for (int i = 0; i < count; i++) out[i] = site(label + " (" + (i + 1) + ")", offered, "=" + (i == 0 ? key : key + "@" + (i + 1)));
             return out;
         }
 

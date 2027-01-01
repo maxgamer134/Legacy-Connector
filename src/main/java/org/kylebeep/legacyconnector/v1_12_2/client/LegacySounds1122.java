@@ -144,9 +144,13 @@ public final class LegacySounds1122 {
             category = legacyconnector.v1_12_2.net.minecraft.util.SoundCategory.MASTER;
         }
         boolean resolved = instance.getSound() != null;
-        return new legacyconnector.v1_12_2.net.minecraft.client.audio.PositionedSoundRecord(
-                new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id.getNamespace(), id.getPath()), category,
-                resolved ? instance.getVolume() : 1.0F, resolved ? instance.getPitch() : 1.0F, instance.isLooping(), instance.getDelay(),
+        var name = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(
+                org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.legacy(id.getNamespace()), id.getPath()); // as the mod registered it
+        org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.playedSound(name);
+        // before the engine has picked the file (the event comes then) the sound has its own volume and pitch already: handlers play it again, quieter
+        return new legacyconnector.v1_12_2.net.minecraft.client.audio.PositionedSoundRecord(name, category,
+                resolved ? instance.getVolume() : org.kylebeep.legacyconnector.core.client.OwnLoudness.volume(instance),
+                resolved ? instance.getPitch() : org.kylebeep.legacyconnector.core.client.OwnLoudness.pitch(instance), instance.isLooping(), instance.getDelay(),
                 instance.getAttenuation() == SoundInstance.Attenuation.NONE ? ISound.AttenuationType.NONE : ISound.AttenuationType.LINEAR,
                 (float) instance.getX(), (float) instance.getY(), (float) instance.getZ());
     }

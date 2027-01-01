@@ -148,6 +148,9 @@ public class ChunkProviderEnd implements IChunkProvider {
 
     /** The density of the island: two blended octave noises, strong near the origin and cut off at the top and bottom of the column. */
     private double[] initializeNoiseField(double[] field, int x, int y, int z, int sx, int sy, int sz) {
+        ChunkProviderEvent.InitNoiseField event = new ChunkProviderEvent.InitNoiseField(this, field, x, y, z, sx, sy, sz);
+        MinecraftForge.EVENT_BUS.post(event);
+        if (event.getResult() == Event.Result.DENY) return event.noisefield;
         if (field == null) field = new double[sx * sy * sz];
         double scale = 684.412D;
         double vscale = 684.412D;

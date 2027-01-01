@@ -1402,6 +1402,8 @@ public final class LegacyJarTransformer {
             // 1.7.10 first: it reaches the sections below 0 and above 255 too; the bounds-safe read then covers what is left (1.12.2)
             SectionArrayRewriter.apply(node, version);
             ChunkSectionIndexRewriter.apply(node, version);
+            // a mod's own arrays of sixteen sections, after the chunk's
+            if (version.family() == LegacyVersion.V1_7_10 || version.family() == LegacyVersion.V1_12_2) SectionSlots.apply(node);
             slotWrites += SlotArrayWrites.apply(node);
             LegacyVersion builtFor = jar.sourceVersion != null ? jar.sourceVersion : version;
             if (builtFor.forward() == LegacyVersion.V1_7_10 || builtFor.forward() == LegacyVersion.V1_12_2) versionQuestions += AskedGameVersion.apply(node, builtFor.id());

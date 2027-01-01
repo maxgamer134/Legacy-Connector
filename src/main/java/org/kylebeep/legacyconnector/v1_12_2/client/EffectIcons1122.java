@@ -78,6 +78,18 @@ public final class EffectIcons1122 {
         }, effects.toArray(new MobEffect[0]));
     }
 
+    /** Whether the player has an effect that 1.12.2's inventory lists (every one, with hidden particles too, unless its {@code Potion.shouldRender} says no). */
+    public static boolean anyListed() {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player != null) for (MobEffectInstance effect : player.getActiveEffects()) if (listed(effect)) return true;
+        return false;
+    }
+
+    /** Whether 1.12.2's inventory lists this effect. */
+    public static boolean listed(MobEffectInstance effect) {
+        return IClientMobEffectExtensions.of(effect).isVisibleInInventory(effect);
+    }
+
     private static boolean safe(java.util.function.BooleanSupplier test, boolean fallback) {
         try {
             return test.getAsBoolean();

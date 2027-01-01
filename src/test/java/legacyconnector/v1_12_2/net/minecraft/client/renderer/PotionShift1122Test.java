@@ -70,4 +70,53 @@ class PotionShift1122Test {
             MinecraftForge.EVENT_BUS.unregister(mod);
         }
     }
+
+    /** 1.12.2 listed an effect whose particles are hidden as well (a beacon's of a command, a mod's own). */
+    @Test
+    void anEffectWithoutParticlesCountsToo() throws ReflectiveOperationException {
+        GameForTests.boot();
+        legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
+        try (var game = new RunningGame()) {
+            var player = Allocated.of(LocalPlayer.class);
+            Map<Object, Object> effects = new HashMap<>();
+            effects.put(MobEffects.MOVEMENT_SPEED, new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0, false, false));
+            Allocated.set(player, LivingEntity.class, "activeEffects", effects);
+            Allocated.set(game.minecraft, Minecraft.class, "player", player);
+            assertEquals(185, new Screen().left());
+        }
+    }
+
+    /** The game's own inventory asks too when it is set up, once, and only with an effect to list. */
+    @Test
+    void theGamesInventoryAsksAsWell() throws ReflectiveOperationException {
+        GameForTests.boot();
+        legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
+        var mod = new Hears();
+        MinecraftForge.EVENT_BUS.register(mod);
+        try (var game = new RunningGame()) {
+            var player = Allocated.of(LocalPlayer.class);
+            Map<Object, Object> effects = new HashMap<>();
+            Allocated.set(player, LivingEntity.class, "activeEffects", effects);
+            Allocated.set(game.minecraft, Minecraft.class, "player", player);
+            var mode = Allocated.of(net.minecraft.client.multiplayer.MultiPlayerGameMode.class);
+            Allocated.set(mode, net.minecraft.client.multiplayer.MultiPlayerGameMode.class, "localPlayerMode", net.minecraft.world.level.GameType.SURVIVAL);
+            Allocated.set(game.minecraft, Minecraft.class, "gameMode", mode);
+            var ask = org.kylebeep.legacyconnector.v1_12_2.client.ScreenEvents1122.class.getDeclaredMethod("shiftForEffects",
+                    net.minecraft.client.gui.screens.Screen.class, legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen.class);
+            ask.setAccessible(true);
+            var screen = Allocated.of(net.minecraft.client.gui.screens.inventory.InventoryScreen.class);
+            var view = new Screen();
+            ask.invoke(null, screen, view);
+            assertEquals(List.of(), mod.shifted);
+            effects.put(MobEffects.MOVEMENT_SPEED, new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200));
+            ask.invoke(null, screen, view);
+            assertEquals(1, mod.shifted.size());
+            // the survival inventory of a creative player opens the other one instead
+            Allocated.set(mode, net.minecraft.client.multiplayer.MultiPlayerGameMode.class, "localPlayerMode", net.minecraft.world.level.GameType.CREATIVE);
+            ask.invoke(null, screen, view);
+            assertEquals(1, mod.shifted.size());
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(mod);
+        }
+    }
 }

@@ -45,6 +45,7 @@ import org.objectweb.asm.tree.analysis.SourceValue;
  * <li>the height ends up in an array index ({@code heights[pos.getY()]}, {@code data[y << 8 | z << 4 | x]}), the method reads a chunk's section
  * array, or splits the height into sections: the check guards storage of 256 entries;</li>
  * <li>the method writes to a {@code ChunkPrimer}, which holds 0..255;</li>
+ * <li>the method hands the position to a method of its class that does one of these: a store of sixteen sections behind a getter still has sixteen;</li>
  * <li>the height is narrowed to a byte ({@code (byte) pos.getY()}, {@code pos.getY() & 255}): a key or packet of the old range;</li>
  * <li>the method multiplies by 256: positions that pack a dimension or column into y ({@code pos.down(dimension * 256)}, then {@code 0..255} means
  * "of this dimension") would run into each other with a larger range;</li>
@@ -104,10 +105,15 @@ final class PosHeightChecks {
     /** Number of comparisons rewritten in the class. */
     static int apply(ClassNode node, Names names) {
         int n = 0;
+        Set<String> keys = null;
         for (MethodNode m : node.methods) {
             if (m.instructions == null || m.instructions.size() == 0) continue;
             n += floors(node, m, names);
             if (!hasCheck(m, names) || oldStorage(m)) continue;
+            if (!handsOn(node, m, names, null).isEmpty()) {
+                if (keys == null) keys = heightKeys(node, names);
+                if (!handsOn(node, m, names, keys).isEmpty()) continue;
+            }
             n += apply(node, m, names);
         }
         return n;
@@ -196,6 +202,36 @@ final class PosHeightChecks {
             if (isGetY(in, names) && check(in) != null) return true;
         }
         return false;
+    }
+
+    /** The class's own methods {@code m} calls with a position, those in {@code of} or (null) all. */
+    private static Set<String> handsOn(ClassNode node, MethodNode m, Names names, Set<String> of) {
+        Set<String> out = new HashSet<>();
+        for (AbstractInsnNode in = m.instructions.getFirst(); in != null; in = in.getNext()) {
+            if (!(in instanceof MethodInsnNode c) || !c.owner.equals(node.name) || of != null && !of.contains(c.name + c.desc)) continue;
+            for (Type t : Type.getArgumentTypes(c.desc)) if (t.getSort() == Type.OBJECT && names.positions.contains(t.getInternalName())) out.add(c.name + c.desc);
+        }
+        return out;
+    }
+
+    /** The methods of the class that take a position and turn its height into an index or key of the old range, themselves or through one another. */
+    private static Set<String> heightKeys(ClassNode node, Names names) {
+        Set<String> keys = new HashSet<>();
+        for (MethodNode m : node.methods) {
+            if (m.instructions == null || m.instructions.size() == 0) continue;
+            try {
+                if (oldStorage(m) || new Method(node, m, names).usesHeightAsKey()) keys.add(m.name + m.desc);
+            } catch (AnalyzerException | RuntimeException e) {
+                // not known to
+            }
+        }
+        for (boolean more = !keys.isEmpty(); more; ) {
+            more = false;
+            for (MethodNode m : node.methods) {
+                if (m.instructions != null && !keys.contains(m.name + m.desc) && !handsOn(node, m, names, keys).isEmpty()) more |= keys.add(m.name + m.desc);
+            }
+        }
+        return keys;
     }
 
     /** The method works on storage of the old height whatever its index looks like: a chunk's section array, a ChunkPrimer. */

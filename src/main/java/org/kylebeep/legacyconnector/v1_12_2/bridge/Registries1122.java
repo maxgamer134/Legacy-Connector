@@ -409,6 +409,16 @@ public final class Registries1122 {
         return ItemBridge1122.itemOf(block);
     }
 
+    /**
+     * The game plays a sound of this name that no 1.12.2 mod started. In 1.12 such a sound was a registered one, and handlers of the sound event look it up;
+     * today a sound can be played by its name alone (the sounds of mods for older versions are).
+     */
+    public static void playedSound(ResourceLocation name) {
+        if (SOUND_EVENTS.find(name) != null) return;
+        var id = net.minecraft.resources.ResourceLocation.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(name.getNamespace()), name.getPath());
+        if (id != null) SOUND_EVENTS.otherSound(name, net.minecraft.sounds.SoundEvent.createVariableRangeEvent(id));
+    }
+
     /** The game's item of this name for an answer the layer gives by itself ({@link Reg#mcc$unasked}). */
     public static Item gamesItem(String path) {
         Item item = ITEMS.mcc$unasked(new ResourceLocation("minecraft", path));
@@ -1340,7 +1350,25 @@ public final class Registries1122 {
                     registerVanilla(v);
                 }
             }
+            if (v == null && key != null && !"minecraft".equals(key.getNamespace()) && type == legacyconnector.v1_12_2.net.minecraft.util.SoundEvent.class) {
+                // a sound of any other mod: every sound the game played was in 1.12's registry
+                var id = net.minecraft.resources.ResourceLocation.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(key.getNamespace()), key.getPath());
+                var host = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT;
+                if (id != null && host.containsKey(id)) v = (V) otherSound(key, org.kylebeep.legacyconnector.core.host.HostRegistries.get(host, id));
+            }
             return v;
+        }
+
+        /** Found by its name from now on, but not registered: who walks the registry sees what it saw before. */
+        @SuppressWarnings("unchecked")
+        private synchronized Object otherSound(ResourceLocation key, net.minecraft.sounds.SoundEvent modern) {
+            V known = answers.get(key);
+            if (known != null) return known;
+            var sound = new legacyconnector.v1_12_2.net.minecraft.util.SoundEvent(key);
+            sound.mcc$modern = modern;
+            sound.setRegistryName(key);
+            answer(key, (V) sound);
+            return sound;
         }
 
         /** Forge's registries with a default name it for an object they do not have (and for null): "air" for blocks, "empty" for potion types. */

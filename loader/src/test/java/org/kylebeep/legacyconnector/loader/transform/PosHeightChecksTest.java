@@ -468,4 +468,35 @@ class PosHeightChecksTest implements Opcodes {
         assertTrue(helper(node, "bottom").getPrevious() instanceof MethodInsnNode c && c.name.equals("getLevel"), "it ran on every way, so it has a level");
         verify(node);
     }
+
+    /** {@code check(level, pos)}: {@code level.getBlockState(pos); part(pos); return pos.getY() >= 0}, and {@code part}, which may keep something for each section. */
+    private static ClassNode besideItsStore(boolean store) {
+        ClassNode node = mod("(L" + LEVEL + ";L" + POS + ";)Z", ACC_PUBLIC | ACC_STATIC, mv -> {
+            readBlock(mv, 0, 1);
+            mv.visitVarInsn(ALOAD, 1);
+            mv.visitMethodInsn(INVOKESTATIC, "test/Placer", "part", "(L" + POS + ";)Ljava/lang/Object;", false);
+            mv.visitInsn(POP);
+        }, 1, null, 0);
+        MethodNode part = new MethodNode(ACC_PRIVATE | ACC_STATIC, "part", "(L" + POS + ";)Ljava/lang/Object;", null, null);
+        if (store) {
+            part.visitFieldInsn(GETSTATIC, "test/Placer", "parts", "[Ljava/lang/Object;");
+            part.visitVarInsn(ALOAD, 0);
+            part.visitMethodInsn(INVOKEVIRTUAL, POS, "getY", "()I", false);
+            part.visitInsn(ICONST_4);
+            part.visitInsn(ISHR);
+            part.visitInsn(AALOAD);
+        } else {
+            part.visitVarInsn(ALOAD, 0);
+        }
+        part.visitInsn(ARETURN);
+        part.visitMaxs(3, 1);
+        node.methods.add(part);
+        return node;
+    }
+
+    @Test
+    void aCheckInFrontOfTheClassesOwnSectionsKeepsItsRange() {
+        assertEquals(1, PosHeightChecks.apply(besideItsStore(false), PosHeightChecks.MODERN));
+        assertEquals(0, PosHeightChecks.apply(besideItsStore(true), PosHeightChecks.MODERN));
+    }
 }

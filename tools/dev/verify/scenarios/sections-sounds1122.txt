@@ -1,0 +1,113 @@
+# Five things of 1.12.2 mods in one world, new and opened again.
+# 1. NTM Extended keeps its radiation in an array of sixteen sections per chunk, written at y >> 4. Its concrete placed below 0 made that -4: the mod's tick
+#    stopped there every tick, and no chunk was worked out any more. Above 0 the radiation must still go on.
+# 2. Galacticraft's screens list the player's effects, those with hidden particles too (1.12.2 asked Potion.shouldRender only).
+# 3. On the Moon Galacticraft plays every sound again at a twentieth of its own volume: 0.4 becomes 0.02, for a sound of the game and for one that only a mod
+#    for this game knows (elsewhere:hum: no 1.12.2 mod registered it).
+# 4. A listener of ItemCraftedEvent and ItemSmeltedEvent, registered through the old event list as a mod does it, writes on the item: the word is on what the
+#    player holds, in the saved world too.
+# 5. A listener that kills an entity in the client's EntityJoinWorldEvent: the client does not keep it (the server does).
+# Control: the build before: the tick stops (STUCK), effects false, 0.05 or no quiet copy, no words, the killed stand is still in the client's world.
+mods: 1.12.2 Galacticraft-1.12.2-4.0
+mods: 1.12.2 _NTM-Extended-1.12.2
+world: minecraft:flat
+failures: all
+player: real
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+wait 60
+js eS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('[EVENTS] '+o);return o;}; eK={}; 'ready'
+js eF=function(o,c,n){var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}; eR=function(){return Java.type('com.hbm.handler.RadiationSystemNT');}; eW=function(){var all=eF(null,eR().class,'worldMap').values(),best=null;all.forEach(function(v){if(best==null||v.data.size()>best.data.size())best=v;});return best;}; 'ready'
+js eB=function(x,y,z){return new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(x,y,z);}; 'ready'
+js eRad=function(k,y){return eK[k]=eS(function(p){var w=eW();if(w==null)return 'no radiation data';var c=w.getClass(),d=eF(w,c,'dirtyChunks').size()+eF(w,c,'dirtyChunks2').size();return 'RAD '+(eF(w,c,'iteratingDirty')?'STUCK':'goes on')+', waiting '+(d>0)+', worked out '+eR().isSubChunkLoaded(w.world,eB(8,y,8))+', radiation '+(eR().getRadForCoord(w.world,eB(8,y,8))>0);});}; 'ready'
+js eSet=function(y){return eS(function(p){eR().setRadForCoord(eW().world,eB(8,y,8),500);return 'set';});}; 'ready'
+js eK.mods=eS(function(p){return 'mods '+(Java.type('com.hbm.config.GeneralConfig').advancedRadiation)+' '+(Java.type('com.hbm.config.GeneralConfig').enableRads)+' '+(Java.type('micdoodle8.mods.galacticraft.core.GalacticraftCore')!=null);})
+expect ^mods true true true$ :: eK.mods
+cmd /setblock 4 -40 4 hbm:brick_concrete
+wait 20
+cmd /setblock 4 75 4 hbm:brick_concrete
+wait 20
+js eSet(75)
+wait 30
+js eRad('new',75)
+expect ^RAD goes on, waiting false, worked out true, radiation true$ :: eK.new
+cmd /effect give @s minecraft:speed 600 0 true
+wait 10
+js eScreen=function(k){var G=Java.type('micdoodle8.mods.galacticraft.core.client.gui.container.GuiExtendedInventory'),I=Java.type('micdoodle8.mods.galacticraft.core.inventory.InventoryExtended'),M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft();eG=new G(M.player,new I());M.displayGuiScreen(eG);return k;}; 'ready'
+js eScreen('new')
+wait 20
+js eK.screen='effects '+eF(eG,Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.InventoryEffectRenderer').class,'hasActivePotionEffects'); eK.screen
+shot effects-listed
+js mc.setScreen(null); 'closed'
+expect ^effects true$ :: eK.screen
+cmd /clear @s
+js eH='legacyconnector.v1_12_2.net.minecraftforge.';eL=function(ev,f){var bus=Java.type(eH+'common.MinecraftForge').EVENT_BUS,b=bus.getClass().getDeclaredField('busID');b.setAccessible(true);var l=new (Java.type(eH+'fml.common.eventhandler.IEventListener'))(f);ev.getListenerList().register(b.getInt(bus),Java.type(eH+'fml.common.eventhandler.EventPriority').NORMAL,l);return 'listening';}; 'ready'
+js eT=function(s,w){if(s.isEmpty())return;var t=new (Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound'))();t.setString('word',w);s.setTagCompound(t);}; 'ready'
+js eE=function(n){return Java.type(eH+'fml.common.gameevent.PlayerEvent$'+n);};eN=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack').EMPTY; 'ready'
+js eS(function(p){eL(new (eE('ItemCraftedEvent'))(null,eN,null),function(e){eT(e.crafting,'crafted');});return eL(new (eE('ItemSmeltedEvent'))(null,eN),function(e){eT(e.smelting,'smelted');});})
+js eClick=function(slot){mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,slot,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);return 'clicked '+slot;}; 'ready'
+js eWords=function(k){return eK[k]=eS(function(p){var o=[],C=Java.type('net.minecraft.core.component.DataComponents').CUSTOM_DATA;for(var i=0;i<36;i++){var s=p.getInventory().getItem(i);if(!s.isEmpty()&&s.has(C)){var w=String(s.get(C).copyTag().getString('word'));if(w)o.push(s.getCount()+' '+w);}}return 'WORDS '+o.sort().join(', ');});}; 'ready'
+js eS(function(p){p.inventoryMenu.getSlot(1).set(new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').OAK_LOG));return 'result '+p.inventoryMenu.getSlot(0).getItem();})
+wait 10
+js eClick(0)
+wait 5
+js eClick(20)
+wait 10
+cmd /setblock 2 -58 4 minecraft:furnace{Items:[{Slot:2b,id:"minecraft:iron_ingot",count:3}]}
+wait 5
+js eS(function(p){var b=p.serverLevel().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(2,-58,4));p.openMenu(b);return 'open '+p.containerMenu.getClass().getSimpleName();})
+wait 10
+js eClick(2)
+wait 5
+js eClick(10)
+wait 10
+js eWords('words')
+close
+expect ^WORDS 3 smelted, 4 crafted$ :: eK.words
+js eDead=false; eS(function(p){return eL(new (Java.type(eH+'event.entity.EntityJoinWorldEvent'))(null,null),function(e){if(eDead&&e.getWorld().isRemote&&String(e.getEntity().getClass().getSimpleName()).indexOf('ArmorStand')>=0)e.getEntity().setDead();});})
+js eStands=function(k){var n=0;mc.level.entitiesForRendering().forEach(function(x){if(String(x.getType()).indexOf('armor_stand')>=0)n++;});return eK[k]=eS(function(p){var m=0;p.serverLevel().getAllEntities().forEach(function(x){if(String(x.getType()).indexOf('armor_stand')>=0)m++;});return 'STANDS client '+n+', server '+m;});}; 'ready'
+cmd /execute at @s run summon minecraft:armor_stand ~2 ~ ~2
+wait 20
+js eStands('one'); eDead=true; eK.one
+cmd /execute at @s run summon minecraft:armor_stand ~-2 ~ ~2
+wait 20
+js eStands('two'); eDead=false; eK.two
+expect ^STANDS client 1, server 1$ :: eK.one
+expect ^STANDS client 1, server 2$ :: eK.two
+js eP=[];eV=function(s){if(s==null)return 'none';var n='?';try{n=Number(eF(s,Java.type('net.minecraft.client.resources.sounds.AbstractSoundInstance').class,'volume')).toFixed(3);}catch(e){}return s.getLocation()+' '+s.getSource()+' '+n;};var P=Java.type('net.neoforged.bus.api.EventPriority'),C=Java.type('java.util.function.Consumer'),E=Java.type('net.neoforged.neoforge.client.event.sound.PlaySoundEvent').class;Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(P.LOWEST,true,E,new C({accept:function(e){eP.push('SENT '+eV(e.getSound()));}}));mc.getSoundManager().addListener(new (Java.type('net.minecraft.client.sounds.SoundEventListener'))({onPlaySound:function(s,w,f){eP.push('HEARD '+eV(s));}}));'listening'
+js (function(){var S=Java.type('net.minecraft.sounds.SoundSource');[S.MASTER,S.NEUTRAL,S.BLOCKS].forEach(function(s){mc.options.getSoundSourceOptionInstance(s).set(Java.type('java.lang.Double').valueOf(1));});return 'sounds on '+mc.options.getSoundSourceVolume(S.NEUTRAL);})()
+js ePlay=function(id){eP=[];mc.getSoundManager().play(new (Java.type('net.minecraft.client.resources.sounds.SimpleSoundInstance'))(Java.type('net.minecraft.sounds.SoundEvent').createVariableRangeEvent(Java.type('net.minecraft.resources.ResourceLocation').parse(id)),Java.type('net.minecraft.sounds.SoundSource').BLOCKS,0.4,1,Java.type('net.minecraft.util.RandomSource').create(),mc.player.blockPosition()));return id;}; eTold=function(k){eK[k]=eP.filter(function(s){return s.indexOf('anvil')>=0||s.indexOf('elsewhere')>=0;}).join(' | ');log.info('[EVENTS] '+k+' '+eK[k]);return eK[k];}; 'ready'
+js eMoon=eS(function(p){var GR=Java.type('micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry'),id=null;[GR.getRegisteredPlanets(),GR.getRegisteredMoons()].forEach(function(m){m.values().forEach(function(b){if(id==null&&String(b.getName()).toLowerCase()=='moon')id=b.getDimensionID();});});var before={};server.getAllLevels().forEach(function(l){before[String(l.dimension().location())]=1;});Java.type('legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager').initDimension(id);var lv=null;server.getAllLevels().forEach(function(l){var k=String(l.dimension().location());if(lv==null&&(k.toLowerCase().indexOf('moon')>=0||!before[k]))lv=l;});p.teleportTo(lv,8.5,200,8.5,java.util.Set.of(),0,0);return 'AT '+lv.dimension().location();})
+wait 160
+js eS(function(p){var l=p.serverLevel(),B=Java.type('net.minecraft.world.level.block.Blocks'),BP=Java.type('net.minecraft.core.BlockPos');for(var x=0;x<=18;x++)for(var z=0;z<=18;z++)l.setBlock(new BP(x,180,z),B.STONE.defaultBlockState(),3);p.connection.teleport(8.5,181,8.5,0,35);p.getAbilities().flying=false;p.onUpdateAbilities();return 'floor';})
+wait 60
+js ePlay('minecraft:block.anvil.land')
+wait 5
+js eTold('anvil')
+expect HEARD minecraft:block.anvil.land NEUTRAL 0\.020 :: eK.anvil
+js ePlay('elsewhere:hum')
+wait 5
+js eTold('hum')
+expect SENT elsewhere:hum NEUTRAL 0\.020 :: eK.hum
+cmd /execute in minecraft:overworld run tp @s 8.5 -60 8.5
+wait 80
+reload
+wait 80
+js eWords('words2')
+expect ^WORDS 3 smelted, 4 crafted$ :: eK.words2
+cmd /setblock 4 -41 4 hbm:brick_concrete
+wait 20
+cmd /setblock 4 76 4 hbm:brick_concrete
+wait 20
+js eSet(76)
+wait 30
+js eRad('again',76)
+expect ^RAD goes on, waiting false, worked out true, radiation true$ :: eK.again
+js eS(function(p){var lv=null;server.getAllLevels().forEach(function(l){if(eMoon=='AT '+l.dimension().location())lv=l;});p.teleportTo(lv,8.5,181,8.5,java.util.Set.of(),0,35);return 'back '+eMoon;})
+wait 120
+js ePlay('minecraft:block.anvil.land')
+wait 5
+js eTold('anvil2')
+expect HEARD minecraft:block.anvil.land NEUTRAL 0\.020 :: eK.anvil2
+logabsent Index -\d+ out of bounds for length 16

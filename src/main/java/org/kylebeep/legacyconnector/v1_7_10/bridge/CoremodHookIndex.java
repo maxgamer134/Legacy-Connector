@@ -28,7 +28,7 @@ final class CoremodHookIndex {
 
     /** Key without the {@code @n} of repeats to the hooks there. */
     final Map<String, List<CoremodSites.Listed>> listed = new HashMap<>();
-    /** The same with the {@code @n} kept (the first occurrence has none): a place key written {@code =site@3} asks for that occurrence only. */
+    /** The same with the {@code @n} kept (the first occurrence has none): a place key written {@code =site@3} asks for that occurrence only, and so does one with a number. */
     private final Map<String, List<CoremodSites.Listed>> exact = new HashMap<>();
     private final Map<String, List<CoremodSites.Listed>> earlier = new HashMap<>();
     private final Map<String, List<CoremodSites.Listed>> earlierExact = new HashMap<>();
@@ -60,7 +60,8 @@ final class CoremodHookIndex {
         Map<String, CoremodSites.Listed> once = new LinkedHashMap<>(); // several legacy places can be one modern place: each hook method once
         for (String asked : keys) {
             String key = asked.startsWith(REAL_KEY_ONLY) ? asked.substring(REAL_KEY_ONLY.length()) : asked;
-            List<CoremodSites.Listed> found = key.startsWith("=") ? exact.getOrDefault(key.substring(1), List.of()) : listed.getOrDefault(key, List.of());
+            List<CoremodSites.Listed> found = key.startsWith("=") ? exact.getOrDefault(key.substring(1), List.of())
+                    : numbered(key) ? exact.getOrDefault(key, List.of()) : listed.getOrDefault(key, List.of());
             for (CoremodSites.Listed l : found) {
                 String method = l.owner() + "." + l.name() + l.desc();
                 CoremodSites.Listed same = once.putIfAbsent(method, l);
@@ -71,12 +72,19 @@ final class CoremodHookIndex {
         }
         for (String key : keys) {
             if (key.startsWith(REAL_KEY_ONLY)) continue;
-            List<CoremodSites.Listed> found = key.startsWith("=") ? earlierExact.getOrDefault(key.substring(1), List.of()) : earlier.getOrDefault(key, List.of());
+            List<CoremodSites.Listed> found = key.startsWith("=") ? earlierExact.getOrDefault(key.substring(1), List.of())
+                    : numbered(key) ? earlierExact.getOrDefault(key, List.of()) : earlier.getOrDefault(key, List.of());
             for (CoremodSites.Listed l : found) {
                 if (once.putIfAbsent(l.owner() + "." + l.name() + l.desc(), l) == null) viaEarlier.add(l);
             }
         }
         return new ArrayList<>(once.values());
+    }
+
+    /** {@code site@2}: the hooks are listed without the number, such a key would find none of them. */
+    static boolean numbered(String key) {
+        int at = key.lastIndexOf('@');
+        return at >= 0 && at < key.length() - 1 && key.chars().skip(at + 1).allMatch(c -> c >= '0' && c <= '9');
     }
 
     /** Whether the hook's mixin applies: always, but for one the coremod itself decides on ({@code named}: whether its list has {@code <config> <mixin>}). */

@@ -329,6 +329,16 @@ public final class Stacks1122 {
         return toModern(stack);
     }
 
+    /**
+     * The modern stack for a legacy one that is handed to listeners of both games: both hold one stack from now on, so what either writes is on the other.
+     * A legacy stack that is no view yet becomes the view of the new modern one.
+     */
+    public static net.minecraft.world.item.ItemStack shared(ItemStack stack) {
+        var modern = toModernLive(stack);
+        if (!modern.isEmpty() && stack.mcc$backing() != modern) bind(stack, modern);
+        return modern;
+    }
+
     /** {@link #toModernLive} for slots the game reads many times per tick and frame: a view's tag is looked at only when something was written to it. */
     public static net.minecraft.world.item.ItemStack toModernRead(ItemStack stack) {
         var backing = stack == null ? null : stack.mcc$backing();

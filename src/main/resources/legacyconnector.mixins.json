@@ -784,7 +784,7 @@
     "ClipContextRayPassedMixin", "ServerSneakBypass1122Mixin"
   ],
   "client": [
-    "ClientLevelTellsMixin", "ClientSentSoundsMixin",
+    "ClientLevelTellsMixin", "ClientEntityGoneWhileJoiningMixin", "ClientSentSoundsMixin",
     "ClientLevelOldRemove1165Mixin",
     "TextureAtlasParticleNamesMixin", "ExtendedButtonShortLabelMixin", "MaterialUnknownAtlasMixin",
     "ClientItemMinedMixin", "BlockFaceAsked1122Mixin",

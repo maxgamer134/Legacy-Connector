@@ -134,17 +134,7 @@ public final class EventBridge1122 {
             // a legacy transfer posts it once its teleporter placed the player, as FML did
             Travel1122.whenPlaced(() -> post(new PlayerEvent.PlayerChangedDimensionEvent(player(e.getEntity()), from, to)));
         });
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemCraftedEvent e) -> {
-            if (wants(PlayerEvent.ItemCraftedEvent.class) && player(e.getEntity()) != null) {
-                post(new PlayerEvent.ItemCraftedEvent(player(e.getEntity()), Stacks1122.fromModern(e.getCrafting()),
-                        org.kylebeep.legacyconnector.v1_12_2.gui.CraftedGrid1122.of(e.getEntity().containerMenu, e.getInventory())));
-            }
-        });
-        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemSmeltedEvent e) -> {
-            if (wants(PlayerEvent.ItemSmeltedEvent.class) && player(e.getEntity()) != null) {
-                post(new PlayerEvent.ItemSmeltedEvent(player(e.getEntity()), Stacks1122.fromModern(e.getSmelting())));
-            }
-        });
+        registerMade(bus);
 
         bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.EntityJoinWorldEvent.class) || WeatherEffects1122.picture(e.getEntity())) return;
@@ -203,9 +193,10 @@ public final class EventBridge1122 {
         bus.addListener((net.neoforged.neoforge.event.AnvilUpdateEvent e) -> {
             // Forge asked with both places filled, and gave the cost of the earlier repairs of both to start from
             if (e.getLeft().isEmpty() || e.getRight().isEmpty() || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.AnvilUpdateEvent.class)) return;
-            var legacy = new legacyconnector.v1_12_2.net.minecraftforge.event.AnvilUpdateEvent(Stacks1122.fromModern(e.getLeft()),
-                    Stacks1122.fromModern(e.getRight()), e.getName(), org.kylebeep.legacyconnector.core.AnvilCosts.before(e));
+            var legacy = new legacyconnector.v1_12_2.net.minecraftforge.event.AnvilUpdateEvent(Stacks1122.view(e.getLeft()),
+                    Stacks1122.view(e.getRight()), e.getName(), org.kylebeep.legacyconnector.core.AnvilCosts.before(e));
             post(legacy);
+            Stacks1122.flushViews();
             if (legacy.isCanceled()) {
                 e.setCanceled(true);
             } else if (legacy.getOutput() != null && !legacy.getOutput().isEmpty()) {
@@ -299,6 +290,24 @@ public final class EventBridge1122 {
     private static net.minecraft.world.InteractionResult result(legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult r) {
         return r == legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.SUCCESS ? net.minecraft.world.InteractionResult.SUCCESS
                 : r == legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.FAIL ? net.minecraft.world.InteractionResult.FAIL : net.minecraft.world.InteractionResult.PASS;
+    }
+
+    /** What a player crafts and takes out of a furnace. */
+    static void registerMade(IEventBus bus) {
+        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemCraftedEvent e) -> {
+            if (wants(PlayerEvent.ItemCraftedEvent.class) && player(e.getEntity()) != null) {
+                // the stack the player takes itself, as SlotCrafting and SlotFurnaceOutput gave it: a mod writes on it (who made it, a random bonus)
+                post(new PlayerEvent.ItemCraftedEvent(player(e.getEntity()), Stacks1122.view(e.getCrafting()),
+                        org.kylebeep.legacyconnector.v1_12_2.gui.CraftedGrid1122.of(e.getEntity().containerMenu, e.getInventory())));
+                Stacks1122.flushViews();
+            }
+        });
+        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemSmeltedEvent e) -> {
+            if (wants(PlayerEvent.ItemSmeltedEvent.class) && player(e.getEntity()) != null) {
+                post(new PlayerEvent.ItemSmeltedEvent(player(e.getEntity()), Stacks1122.view(e.getSmelting())));
+                Stacks1122.flushViews();
+            }
+        });
     }
 
     private static void registerLiving(IEventBus bus) {

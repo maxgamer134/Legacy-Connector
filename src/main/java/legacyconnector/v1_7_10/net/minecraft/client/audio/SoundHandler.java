@@ -300,7 +300,8 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
         var location = instance.getLocation();
         return PositionedSoundRecord.mcc$view(new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(location.getNamespace(),
                 org.kylebeep.legacyconnector.v1_7_10.bridge.SoundNames1710.of(location)),
-                instance.getSound() == null ? 1.0F : instance.getVolume(), instance.getSound() == null ? 1.0F : instance.getPitch(), instance.isLooping(), instance.getDelay(),
+                // 1.7.10 kept the file's volume and pitch apart (SoundPoolEntry): a handler that plays the sound again would count them twice
+                org.kylebeep.legacyconnector.core.client.OwnLoudness.volume(instance), org.kylebeep.legacyconnector.core.client.OwnLoudness.pitch(instance), instance.isLooping(), instance.getDelay(),
                 instance.getAttenuation() == SoundInstance.Attenuation.NONE ? ISound.AttenuationType.NONE : ISound.AttenuationType.LINEAR,
                 (float) instance.getX(), (float) instance.getY(), (float) instance.getZ(), SoundCategory.mcc$of(instance.getSource()));
     }

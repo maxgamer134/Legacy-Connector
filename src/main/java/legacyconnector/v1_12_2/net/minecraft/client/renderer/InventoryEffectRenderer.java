@@ -23,9 +23,7 @@ public abstract class InventoryEffectRenderer extends GuiContainer {
     }
 
     protected void updateActivePotionEffects() {
-        var player = net.minecraft.client.Minecraft.getInstance().player;
-        boolean visible = false;
-        if (player != null) for (var e : player.getActiveEffects()) if (e.isVisible()) visible = true;
+        boolean visible = org.kylebeep.legacyconnector.v1_12_2.client.EffectIcons1122.anyListed();
         boolean stays = !visible || legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS
                 .post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent.PotionShiftEvent(this));
         guiLeft = stays ? (width - xSize) / 2 : 160 + (width - xSize - 200) / 2;
@@ -45,7 +43,7 @@ public abstract class InventoryEffectRenderer extends GuiContainer {
         if (gui == null || mc.player == null) return;
         int x = guiLeft - (org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.EFFECT_OFFSET.listed() ? org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.intValue(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.EFFECT_OFFSET, 124) : 124); // coremod hook site (no-op unless listed)
         if (x < 0) return;
-        var effects = mc.player.getActiveEffects().stream().filter(net.minecraft.world.effect.MobEffectInstance::isVisible).sorted().toList();
+        var effects = mc.player.getActiveEffects().stream().filter(org.kylebeep.legacyconnector.v1_12_2.client.EffectIcons1122::listed).sorted().toList();
         if (effects.isEmpty()) return;
         int step = effects.size() > 5 ? 132 / (effects.size() - 1) : 33;
         int y = guiTop;

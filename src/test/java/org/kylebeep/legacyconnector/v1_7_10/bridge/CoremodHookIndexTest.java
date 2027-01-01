@@ -116,4 +116,30 @@ class CoremodHookIndexTest {
         lines.forEach(before::add);
         assertEquals(List.of("updateInput", "updateState"), new Place(before, tick + "#after:aload 0").calls());
     }
+
+    /** A key with a number names one occurrence, written with or without the {@code =}: the hooks are listed by the key without it. */
+    @Test
+    void aNumberedKeyAsksForItsOccurrenceOnly() {
+        CoremodHookIndex index = new CoremodHookIndex();
+        index.add(line("a/B.m()V#replace:x()V", "mod/Hooks", "first", "()V", ""));
+        index.add(line("a/B.m()V#replace:x()V@2", "mod/Hooks", "second", "()V", ""));
+        index.add(line("a/B.m()V#tail", "mod/Hooks", "moved", "()V", "a/B.m()V#after:aload 0@3"));
+        assertEquals(List.of("second"), new Place(index, "a/B.m()V#replace:x()V@2").calls());
+        assertEquals(List.of(), new Place(index, "a/B.m()V#replace:x()V@3").calls());
+        assertEquals(List.of("moved"), new Place(index, "a/B.m()V#after:aload 0@3").calls());
+        assertEquals(List.of("first", "second"), new Place(index, "a/B.m()V#replace:x()V").calls());
+    }
+
+    /** Places made one per occurrence of a call: a hook of the second call must not run at the first as well. */
+    @Test
+    void thePlacesOfRepeatedCallsAskForTheirOwnCallOnly() throws ReflectiveOperationException {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        var keys = CoremodSites.Site.class.getDeclaredField("keys");
+        keys.setAccessible(true);
+        for (CoremodSites.Site[] places : List.of(CoremodSites.Client.PASS_MODEL_RENDER, CoremodSites.Client.LIVING_COLOR, CoremodSites.Client.ARMOR_COLOR)) {
+            CoremodHookIndex index = new CoremodHookIndex();
+            for (int i = 0; i < places.length; i++) index.add(line(((String[]) keys.get(places[i]))[0].replaceFirst("^=", ""), "mod/Hooks", "call" + i, "()V", ""));
+            for (int i = 0; i < places.length; i++) assertEquals(List.of("call" + i), new Place(index, (String[]) keys.get(places[i])).calls());
+        }
+    }
 }

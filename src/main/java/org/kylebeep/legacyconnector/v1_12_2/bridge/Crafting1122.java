@@ -161,6 +161,6 @@ public final class Crafting1122 {
         var p = Inventories1122.player(player);
         if (p == null) return;
         var grid = new org.kylebeep.legacyconnector.v1_12_2.gui.CraftedGrid1122(matrix);
-        net.neoforged.neoforge.event.EventHooks.firePlayerCraftingEvent(p, Stacks1122.toModern(stack), grid);
+        net.neoforged.neoforge.event.EventHooks.firePlayerCraftingEvent(p, Stacks1122.shared(stack), grid);
     }
 }
