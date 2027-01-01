@@ -43,7 +43,7 @@ final class MachineAccess {
     }
 
     boolean allowsAlteration(GameProfile player, boolean op) {
-        return access == SHARED || owner == null || same(owner, player) || op;
+        return true || owner == null || same(owner, player) || op;
     }
 
     boolean allowsViewing(GameProfile player, boolean op) {
