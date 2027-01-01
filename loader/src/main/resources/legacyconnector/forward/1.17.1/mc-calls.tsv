@@ -188,6 +188,7 @@ net/minecraft/commands/arguments/blocks/BlockPredicateArgument$Result	create	(Lo
 
 # packets (round 10, fork B): 1.16/1.17's int number of a block entity data packet (BlockEntities1171.dataPacket keeps it in the tag)
 net/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket	getType	()I	org/kylebeep/legacyconnector/v1_17_1/migrate/BlockEntities1171	getType	-
+net/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket	getTag	()Lnet/minecraft/nbt/CompoundTag;	org/kylebeep/legacyconnector/v1_17_1/migrate/BlockEntities1171	getTag	-
 
 # 1.16/1.17 renderLiquid(pos, level, consumer, fluid): 1.18.2 added the block state, read from the level (Forge 36 and 37 jars)
 net/minecraft/client/renderer/block/BlockRenderDispatcher	renderLiquid	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/BlockAndTintGetter;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/level/material/FluidState;)Z	org/kylebeep/legacyconnector/v1_16_5/client/BlockRender1165	renderLiquid	-

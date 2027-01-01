@@ -84,4 +84,31 @@ class RedAnswers1165RowsTest implements Opcodes {
         Mc1201Migration.apply(n, new Mc1201Hierarchy().add(n), Mc1201Tables.forSource("1.18.2"));
         assertEquals(1L, n.methods.stream().filter(m -> m.name.equals("getQuads") && m.desc.contains("RenderType;)")).count());
     }
+
+    @Test
+    void thePacketsTagIsAskedFromTheLayer() {
+        String packet = "net/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket", desc = "()Lnet/minecraft/nbt/CompoundTag;";
+        String wanted = LAYER + "v1_17_1/migrate/BlockEntities1171.getTag (L" + packet + ";" + desc.substring(1);
+        assertEquals(wanted, called(OLD, packet, "getTag", desc));
+        assertEquals(wanted, called(Mc1201Tables.loadChain(ForwardStage.chainFrom("1.18.1")), packet, "getTag", desc));
+        assertEquals(packet + ".getTag " + desc, called(Mc1201Tables.get(), packet, "getTag", desc), "1.18.2 and later name a type, no number");
+    }
+
+    @Test
+    void aSavedStorageIsOnTheDisk() {
+        String storage = "net/minecraft/world/level/storage/DimensionDataStorage";
+        ClassNode n = new ClassNode();
+        n.version = V17;
+        n.access = ACC_PUBLIC;
+        n.name = "test/Saver";
+        n.superName = "java/lang/Object";
+        MethodNode m = new MethodNode(ACC_PUBLIC | ACC_STATIC, "save", "(L" + storage + ";)V", null, null);
+        m.instructions.add(new VarInsnNode(ALOAD, 0));
+        m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, storage, "save", "()V", false));
+        m.instructions.add(new InsnNode(RETURN));
+        m.maxStack = m.maxLocals = 1;
+        n.methods.add(m);
+        Mc1201Migration.apply(n, new Mc1201Hierarchy().add(n), Mc1201Tables.get());
+        assertEquals("saveStorage", ((MethodInsnNode) m.instructions.get(1)).name);
+    }
 }
