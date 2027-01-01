@@ -38,6 +38,8 @@ net/minecraft/commands/arguments/ResourceKeyArgument	getRegistryType	(Lcom/mojan
 net/minecraft/commands/arguments/selector/options/EntitySelectorOptions$Option	predicate	:Ljava/util/function/Predicate;	canUse	gen
 net/minecraft/core/Direction	fromNormal	(III)Lnet/minecraft/core/Direction;	fromDelta	gen
 net/minecraft/core/MappedRegistry	elementsLifecycle	()Lcom/mojang/serialization/Lifecycle;	registryLifecycle	gen
+net/minecraft/core/Registry	elementsLifecycle	()Lcom/mojang/serialization/Lifecycle;	registryLifecycle	hand
+net/minecraft/core/DefaultedRegistry	elementsLifecycle	()Lcom/mojang/serialization/Lifecycle;	registryLifecycle	hand
 net/minecraft/core/MappedRegistry	elementsLifecycle	:Lcom/mojang/serialization/Lifecycle;	registryLifecycle	gen
 net/minecraft/core/MappedRegistry	intrusiveHolderCache	:Ljava/util/Map;	unregisteredIntrusiveHolders	gen
 net/minecraft/core/RegistryAccess	allElementsLifecycle	()Lcom/mojang/serialization/Lifecycle;	allRegistriesLifecycle	gen

@@ -66,6 +66,30 @@ public final class ForgeTagHandler1165 {
         return out;
     }
 
+    /** Forge 36's {@code withNoCustom(container)}: its four collections, and an empty one for each other registry with tags. */
+    public static org.kylebeep.legacyconnector.v1_17_1.migrate.TagContainer1171 withNoCustom(org.kylebeep.legacyconnector.v1_17_1.migrate.TagContainer1171 container) {
+        java.util.Map<ResourceLocation, org.kylebeep.legacyconnector.v1_17_1.migrate.TagCollection1171<?>> none = new java.util.LinkedHashMap<>();
+        for (ResourceLocation id : getCustomTagTypeNames()) none.put(id, org.kylebeep.legacyconnector.v1_17_1.migrate.TagCollection1171.empty());
+        return withSpecificCustom(container, none);
+    }
+
+    /** Forge 36's {@code withSpecificCustom(container, collections)}. */
+    public static org.kylebeep.legacyconnector.v1_17_1.migrate.TagContainer1171 withSpecificCustom(org.kylebeep.legacyconnector.v1_17_1.migrate.TagContainer1171 container,
+            java.util.Map<ResourceLocation, org.kylebeep.legacyconnector.v1_17_1.migrate.TagCollection1171<?>> custom) {
+        return org.kylebeep.legacyconnector.v1_17_1.migrate.TagContainer1171.with(container, java.util.Map.of(), custom);
+    }
+
+    /** Forge 36's {@code populateTagCollectionManager}: the container of those four. */
+    public static org.kylebeep.legacyconnector.v1_17_1.migrate.TagContainer1171 populateTagCollectionManager(org.kylebeep.legacyconnector.v1_17_1.migrate.TagCollection1171<net.minecraft.world.level.block.Block> blocks,
+            org.kylebeep.legacyconnector.v1_17_1.migrate.TagCollection1171<net.minecraft.world.item.Item> items, org.kylebeep.legacyconnector.v1_17_1.migrate.TagCollection1171<net.minecraft.world.level.material.Fluid> fluids,
+            org.kylebeep.legacyconnector.v1_17_1.migrate.TagCollection1171<net.minecraft.world.entity.EntityType<?>> entities) {
+        return org.kylebeep.legacyconnector.v1_17_1.migrate.TagContainer1171.of(blocks, items, fluids, entities);
+    }
+
+    /** Forge 36's {@code resetCachedTagCollections(makeEmpty, withOptional)}: nothing is cached here, the registries are asked each time. */
+    public static void resetCachedTagCollections(boolean makeEmpty, boolean withOptional) {
+    }
+
     private static final java.util.List<ResourceLocation> FORGE_TAG_TYPES = java.util.List.of(ResourceLocation.withDefaultNamespace("potion"),
             ResourceLocation.withDefaultNamespace("enchantment"), ResourceLocation.withDefaultNamespace("block_entity_type"));
 }

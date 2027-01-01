@@ -27,6 +27,20 @@ import net.minecraft.world.phys.Vec3;
 public final class GameObjectCompat {
     private GameObjectCompat() {}
 
+    /** {@code GameEvent.getName()}: the name the event was made with, which is the one it is registered under. */
+    public static String gameEventName(GameEvent event) {
+        // getKey answers the registry's default, a step, for an event it does not hold
+        return BuiltInRegistries.GAME_EVENT.getResourceKey(event).map(k -> k.location().getPath()).orElse("");
+    }
+
+    /** {@code ICondition.getID()}: a mod's class says it itself; the built-in ones are in the registry of their codecs, Forge's under NeoForge's name. */
+    public static net.minecraft.resources.ResourceLocation conditionId(net.neoforged.neoforge.common.conditions.ICondition condition) {
+        OwnMethods1201.Own own = OwnMethods1201.nearest(condition.getClass(), c -> !c.getName().startsWith("net.neoforged."), "getID", net.minecraft.resources.ResourceLocation.class);
+        if (own != null) return (net.minecraft.resources.ResourceLocation) OwnMethods1201.invoke(own.handle(), condition);
+        var id = net.neoforged.neoforge.registries.NeoForgeRegistries.CONDITION_SERIALIZERS.getKey(condition.codec());
+        return id != null && id.getNamespace().equals("neoforge") ? net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("forge", id.getPath()) : id;
+    }
+
     /** {@code Cat.setVariant(CatVariant)}: variants are registry holders now. */
     public static void setCatVariant(Cat cat, CatVariant variant) {
         cat.setVariant(BuiltInRegistries.CAT_VARIANT.wrapAsHolder(variant));

@@ -11,4 +11,9 @@ public class TurtleNodeEvaluator1165 extends AmphibiousNodeEvaluator {
     public TurtleNodeEvaluator1165() {
         super(false);
     }
+
+    /** 1.16's name of {@code getTarget}. */
+    public net.minecraft.world.level.pathfinder.Target getGoal(double x, double y, double z) {
+        return getTarget(x, y, z);
+    }
 }

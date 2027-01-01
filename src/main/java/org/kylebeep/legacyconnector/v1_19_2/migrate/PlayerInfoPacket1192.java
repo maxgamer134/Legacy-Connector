@@ -30,6 +30,11 @@ public class PlayerInfoPacket1192 extends ClientboundBundlePacket {
     public Action action;
     public List<PlayerUpdate1192> entries;
 
+    /** Up to 1.16: an empty one, without an action. */
+    public PlayerInfoPacket1192() {
+        this(null, List.<ServerPlayer>of());
+    }
+
     public PlayerInfoPacket1192(Action action, ServerPlayer... players) {
         this(action, Arrays.asList(players));
     }

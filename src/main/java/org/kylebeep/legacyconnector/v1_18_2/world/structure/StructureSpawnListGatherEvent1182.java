@@ -25,6 +25,11 @@ public class StructureSpawnListGatherEvent1182 extends net.neoforged.bus.api.Eve
         this.structure = structure;
     }
 
+    /** Forge 36's shape. */
+    public StructureSpawnListGatherEvent1182(org.kylebeep.legacyconnector.v1_17_1.world.structure.StructureFeature1171<?> structure) {
+        this((StructureFeature1182<?>) structure);
+    }
+
     public StructureFeature1182<?> getStructure() {
         return structure;
     }

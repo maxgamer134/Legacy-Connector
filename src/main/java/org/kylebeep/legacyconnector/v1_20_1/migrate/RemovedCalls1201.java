@@ -548,8 +548,9 @@ public final class RemovedCalls1201 {
         return toJson(net.minecraft.advancements.critereon.MobEffectsPredicate.CODEC, p);
     }
 
-    /** {@code NbtPredicate.serializeToJson()}: written with the predicate's codec. */
+    /** {@code NbtPredicate.serializeToJson()}: written with the predicate's codec; ANY is null. */
     public static com.google.gson.JsonElement serializeToJson(net.minecraft.advancements.critereon.NbtPredicate p) {
+        if (p == PredicateCompat.nbtAny()) return com.google.gson.JsonNull.INSTANCE;
         return toJson(net.minecraft.advancements.critereon.NbtPredicate.CODEC, p);
     }
 

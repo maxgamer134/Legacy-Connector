@@ -96,24 +96,34 @@ public final class Biomes1165 {
 
     /** 1.16 Forge {@code BiomeLoadingEvent.getDepth()}: the depth the loading biome was built or set with (else the one its name suggests). */
     public static float loadingDepth(org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182 event) {
+        if (event.madeTerrain() != null) return event.madeTerrain()[0];
         net.minecraft.resources.ResourceLocation id = event.getName();
         return BiomeTerrain1165.depth(id == null ? null : id.toString());
     }
 
     /** 1.16 Forge {@code BiomeLoadingEvent.getScale()}. */
     public static float loadingScale(org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182 event) {
+        if (event.madeTerrain() != null) return event.madeTerrain()[1];
         net.minecraft.resources.ResourceLocation id = event.getName();
         return BiomeTerrain1165.scale(id == null ? null : id.toString());
     }
 
     /** 1.16 Forge {@code BiomeLoadingEvent.setDepth(depth)}: the terrain of the biome follows it (Terrain1165). */
     public static void setLoadingDepth(org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182 event, float depth) {
+        if (event.madeTerrain() != null) {
+            event.madeTerrain()[0] = depth;
+            return;
+        }
         net.minecraft.resources.ResourceLocation id = event.getName();
         BiomeTerrain1165.setTerrain(id == null ? null : id.toString(), depth, Float.NaN);
     }
 
     /** 1.16 Forge {@code BiomeLoadingEvent.setScale(scale)}. */
     public static void setLoadingScale(org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182 event, float scale) {
+        if (event.madeTerrain() != null) {
+            event.madeTerrain()[1] = scale;
+            return;
+        }
         net.minecraft.resources.ResourceLocation id = event.getName();
         BiomeTerrain1165.setTerrain(id == null ? null : id.toString(), Float.NaN, scale);
     }
