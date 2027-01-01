@@ -1,11 +1,9 @@
 package legacyconnector.v1_20_1.net.minecraftforge.client.gui.widget;
 
-import java.text.DecimalFormat;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
 
 /** Forge 1.20.1's slider with a real value range, step and precision (the vanilla slider only knows 0 to 1). */
 public class ForgeSlider extends AbstractSliderButton {
@@ -16,7 +14,6 @@ public class ForgeSlider extends AbstractSliderButton {
     protected final double stepSize;
     protected final int precision;
     protected final boolean drawString;
-    private final DecimalFormat format;
 
     public ForgeSlider(int x, int y, int width, int height, Component prefix, Component suffix, double minValue, double maxValue, double currentValue,
             double stepSize, int precision, boolean drawString) {
@@ -29,7 +26,6 @@ public class ForgeSlider extends AbstractSliderButton {
         this.value = snapToNearest((currentValue - minValue) / (maxValue - minValue));
         this.precision = precision;
         this.drawString = drawString;
-        this.format = new DecimalFormat(pattern(this.stepSize, precision));
         updateMessage();
     }
 
@@ -73,52 +69,7 @@ public class ForgeSlider extends AbstractSliderButton {
     }
 
     public String getValueString() {
-        return format.format(getValue());
-    }
-
-    /** Forge's number pattern: the step's own decimals; {@code precision} counts only for a slider without steps. */
-    private static String pattern(double stepSize, int precision) {
-        if (stepSize == 0.0) {
-            int decimals = Math.min(precision, 4);
-            return decimals > 0 ? "0." + "0".repeat(decimals) : "0";
-        }
-        return Mth.equal(stepSize, Math.floor(stepSize)) ? "0" : Double.toString(stepSize).replaceAll("\\d", "0");
-    }
-
-    // 1.20.1's slider put every change through the steps; 1.21.1's sets the place the mouse or a key asks for
-    @Override
-    public void onClick(double mouseX, double mouseY) {
-        setValueFromMouse(mouseX);
-    }
-
-    @Override
-    protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
-        super.onDrag(mouseX, mouseY, dragX, dragY);
-        setValueFromMouse(mouseX);
-    }
-
-    /** One step left or right; as in Forge, the key is not used up. */
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        boolean left = keyCode == GLFW.GLFW_KEY_LEFT;
-        if (left || keyCode == GLFW.GLFW_KEY_RIGHT) {
-            if (minValue > maxValue) left = !left;
-            float direction = left ? -1.0F : 1.0F;
-            if (stepSize <= 0.0) setSliderValue(value + direction / (width - 8));
-            else setValue(getValue() + direction * stepSize);
-        }
-        return false;
-    }
-
-    private void setValueFromMouse(double mouseX) {
-        setSliderValue((mouseX - (getX() + 4)) / (width - 8));
-    }
-
-    private void setSliderValue(double sliderValue) {
-        double old = value;
-        value = snapToNearest(sliderValue);
-        if (!Mth.equal(old, value)) applyValue();
-        updateMessage();
+        return String.format("%." + precision + "f", getValue());
     }
 
     /**
