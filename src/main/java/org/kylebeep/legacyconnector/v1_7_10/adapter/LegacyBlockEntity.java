@@ -290,7 +290,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     /** {@code invalidate()}, then the hook CoFH Core's patched world called when a tile entity left its list. */
     private static void invalidateLegacy(TileEntity te) {
         // also when a tile entity's own tick takes this one away
-        org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.without(() -> invalidateNow(te));
+        org.kylebeep.legacyconnector.core.TileTickReads.without(() -> invalidateNow(te));
     }
 
     private static void invalidateNow(TileEntity te) {
@@ -516,7 +516,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     }
 
     private void update(TileEntity te) {
-        var outer = org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.enter(this);
+        var outer = org.kylebeep.legacyconnector.core.TileTickReads.enter(this);
         try {
             te.updateEntity();
             settled = te;
@@ -527,7 +527,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
                     te.getClass().getName(), worldPosition, e);
             if (org.kylebeep.legacyconnector.core.perf.Perf.STATIC_TILE_ENTITIES) dropTicker();
         } finally {
-            org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.leave(this, outer);
+            org.kylebeep.legacyconnector.core.TileTickReads.leave(this, outer);
         }
     }
 
@@ -545,9 +545,10 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         chunkUnloading = true;
         HOSTS.remove(level, this);
         TileEntity te = legacy;
-        if (te != null) {
+        // not told when the world is closed: a quarry gives its chunk loading ticket back there, and it was gone in the next session
+        if (te != null && !org.kylebeep.legacyconnector.core.Servers.closing(level)) {
             try {
-                org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.without(() -> org.kylebeep.legacyconnector.core.UnloadingChunk.leaving(te::onChunkUnload));
+                org.kylebeep.legacyconnector.core.TileTickReads.without(() -> org.kylebeep.legacyconnector.core.UnloadingChunk.leaving(te::onChunkUnload));
             } catch (RuntimeException | LinkageError e) {
                 LoggerFactory.getLogger("LegacyConnector/TileEntity").warn("Legacy tile entity {} failed in onChunkUnload", te.getClass().getName(), e);
             }

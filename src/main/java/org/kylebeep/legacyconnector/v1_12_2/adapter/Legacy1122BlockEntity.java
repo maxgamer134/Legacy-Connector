@@ -186,7 +186,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         }
         if (!refresh) return;
         try {
-            legacy.invalidate();
+            invalidate(legacy);
         } catch (RuntimeException | LinkageError e) {
             // replaced regardless
         }
@@ -344,12 +344,17 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         return org.kylebeep.legacyconnector.v1_12_2.bridge.GuestTiles1122.dispenser(this, type);
     }
 
+    /** Its reads wait for no chunk, also when a tile entity's own tick takes this one away. */
+    private static void invalidate(TileEntity te) {
+        org.kylebeep.legacyconnector.core.TileTickReads.without(te::invalidate);
+    }
+
     /** {@code World.setTileEntity}: this block entity now hosts the given tile entity. */
     public void mcc$setLegacy(TileEntity te) {
         if (te == null || te == legacy) return;
         if (legacy != null) {
             try {
-                legacy.invalidate();
+                invalidate(legacy);
             } catch (RuntimeException | LinkageError e) {
                 // replaced regardless
             }
@@ -478,7 +483,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         if (hosted != null) hosted.removed();
         if (legacy != null && !chunkUnloading && arrivesWith == null) {
             try {
-                legacy.invalidate();
+                invalidate(legacy);
             } catch (RuntimeException | LinkageError e) {
                 // the block entity goes away regardless
             }
@@ -508,9 +513,10 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         super.onChunkUnloaded();
         if (hosted != null) hosted.chunkUnloaded();
         TileEntity te = legacy;
-        if (te != null) {
+        // not told when the world is closed: a quarry gives its chunk loading ticket back there, and it was gone in the next session
+        if (te != null && !org.kylebeep.legacyconnector.core.Servers.closing(level)) {
             try {
-                org.kylebeep.legacyconnector.core.UnloadingChunk.leaving(te::onChunkUnload);
+                org.kylebeep.legacyconnector.core.TileTickReads.without(() -> org.kylebeep.legacyconnector.core.UnloadingChunk.leaving(te::onChunkUnload));
             } catch (RuntimeException | LinkageError e) {
                 LOG.warn("Legacy tile entity {} failed in onChunkUnload: {}", te.getClass().getName(), e.toString());
             }
@@ -557,6 +563,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
             return;
         }
         if (te instanceof ITickable t && !te.isInvalid() && !te.mcc$untickable && !(perf && te == tickFailed)) {
+            var outer = org.kylebeep.legacyconnector.core.TileTickReads.enter(this);
             try {
                 // coremod hook site (no-op unless listed): World.updateEntities' tick call, which a hook may stand in for
                 if (!org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.tileTicked(t)) t.update();
@@ -565,6 +572,8 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
                 if (!failed) LOG.error("Legacy tile entity {} failed while ticking; it stops ticking", te.getClass().getName(), e);
                 failed = true;
                 tickFailed = te;
+            } finally {
+                org.kylebeep.legacyconnector.core.TileTickReads.leave(this, outer);
             }
         }
     }
