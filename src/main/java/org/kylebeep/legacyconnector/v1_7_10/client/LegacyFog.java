@@ -123,9 +123,24 @@ public final class LegacyFog {
         if (c == null && worldMode != GL_EXP && worldMode != GL_EXP2 && Float.isNaN(worldStart) && Float.isNaN(worldEnd)) return null;
         int mode = worldMode == GL_EXP ? 4 : worldMode == GL_EXP2 ? 5 : 3;
         return new WorldFog(mode, c == null ? Float.NaN : q(c[0]), c == null ? Float.NaN : q(c[1]), c == null ? Float.NaN : q(c[2]),
-                Float.isNaN(worldStart) ? Float.NaN : Math.round(worldStart * 4.0F) / 4.0F,
-                Float.isNaN(worldEnd) ? Float.NaN : Math.round(worldEnd * 4.0F) / 4.0F,
+                range(worldStart), range(worldEnd),
                 Float.isNaN(worldDensity) ? Float.NaN : Math.round(worldDensity * 100000.0F) / 100000.0F);
+    }
+
+    /** Quarters of a block, and a finer step near the eye: a fog that ends at 0.01 covers everything, rounded to 0 it was none at all. */
+    private static float range(float value) {
+        if (Float.isNaN(value)) return value;
+        float step = Math.abs(value) < 1.0F ? 1024.0F : 4.0F;
+        return Math.round(value * step) / step;
+    }
+
+    /**
+     * The black fog of {@code setupFogColor(true)}: kept as a colour of the mod's own. What is drawn now may reach the graphics card after the frame's
+     * colour was set up again, so it cannot be told by the frame's.
+     */
+    public static void blackColor() {
+        if (!com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) return;
+        worldColor = new float[] {0.0F, 0.0F, 0.0F, 1.0F};
     }
 
     public static void beginSkyPass() {
