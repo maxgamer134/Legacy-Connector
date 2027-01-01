@@ -114,7 +114,7 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
     public void clicked(int slotId, int button, net.minecraft.world.inventory.ClickType type, Player player) {
         followed.clickStarts();
         try {
-            if (!followed.gone(slotId)) click(slotId, button, type, player);
+            click(slotId, button, type, player);
         } finally {
             followed.clickEnds();
         }
@@ -228,7 +228,6 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
 
     @Override
     public boolean canDragTo(net.minecraft.world.inventory.Slot slot) {
-        if (followed.gone(slot.index)) return false;
         if (HOOKS.get(legacy.getClass())[2] && slot instanceof LegacySlot1122 s) return legacy.canDragIntoSlot(s.legacy());
         return super.canDragTo(slot);
     }
@@ -236,7 +235,6 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
     /** 1.12.2's double click asked the container, and not only a mod's own: the game's workbench keeps its result slot out of it. */
     @Override
     public boolean canTakeItemForPickAll(net.minecraft.world.item.ItemStack stack, net.minecraft.world.inventory.Slot slot) {
-        if (followed.gone(slot.index)) return false;
         if (slot instanceof LegacySlot1122 s && !legacy.canMergeSlot(Stacks1122.fromModern(stack), s.legacy())) return false;
         return super.canTakeItemForPickAll(stack, slot);
     }

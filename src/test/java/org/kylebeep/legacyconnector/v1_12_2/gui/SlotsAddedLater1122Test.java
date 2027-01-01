@@ -139,35 +139,6 @@ class SlotsAddedLater1122Test {
         assertEquals(2, container.items.getStackInSlot(1).getCount());
     }
 
-    /** What the client's game mode does around a click: it counts the slots, and after the click reads as many. */
-    private static void clickAndWalk(LegacyMenu1122 menu, int slot, int button, net.minecraft.world.inventory.ClickType type, Player player) {
-        int counted = menu.slots.size();
-        menu.clicked(slot, button, type, player);
-        for (int i = 0; i < counted; i++) menu.slots.get(i).getItem();
-    }
-
-    @Test
-    void slotsThatWentAwayStayForTheWalkOfAClick() throws ReflectiveOperationException {
-        var container = new Growing();
-        container.grow(4);
-        var somebody = new Somebody();
-        var menu = new LegacyMenu1122(null, 1, somebody.getInventory(), container, null);
-        menu.slots.get(0).set(new ItemStack(Items.DIAMOND, 7));
-        menu.slots.get(3).set(new ItemStack(Items.DIAMOND, 5));
-        container.inventorySlots.subList(2, 4).clear();
-        clickAndWalk(menu, 3, 0, net.minecraft.world.inventory.ClickType.PICKUP, somebody);
-        assertEquals(4, menu.slots.size(), "until the next look");
-        assertEquals(0, menu.getCarried().getCount(), "nothing is taken from a slot that went away");
-        clickAndWalk(menu, 0, 0, net.minecraft.world.inventory.ClickType.PICKUP, somebody);
-        assertEquals(7, menu.getCarried().getCount());
-        clickAndWalk(menu, 0, 0, net.minecraft.world.inventory.ClickType.PICKUP_ALL, somebody);
-        assertEquals(7, menu.getCarried().getCount(), "a double click gathers nothing there either");
-        assertEquals(false, menu.canDragTo(new net.minecraft.world.inventory.Slot(null, 3, 0, 0) {{ index = 3; }}), "nor does a drag leave anything");
-        menu.mcc$followSlots();
-        assertEquals(2, menu.slots.size());
-        assertEquals(false, menu.isValidSlotIndex(3));
-    }
-
     @Test
     void aClickOnALateSlotIsTakenAndReachesIt() throws ReflectiveOperationException {
         var container = new Growing();

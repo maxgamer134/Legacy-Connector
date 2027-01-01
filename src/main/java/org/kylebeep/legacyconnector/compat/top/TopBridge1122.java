@@ -39,7 +39,6 @@ import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.event.FMLInterModComms;
-import org.kylebeep.legacyconnector.compat.waila.ProviderCalls;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -138,9 +137,9 @@ public final class TopBridge1122 {
 
     /**
      * What a look gave: the box; whether an override wrote the standard part (picture, name and mod) itself; and the settings that mods' config providers
-     * turned off for it, named as in {@link #turnedOff}. {@code mods}: for each part of the box the mods it is from, comma separated.
+     * turned off for it, named as in {@link #turnedOff}.
      */
-    public record Look(ProbeInfo info, boolean replaced, Set<String> off, Map<IElement, String> mods) {}
+    public record Look(ProbeInfo info, boolean replaced, Set<String> off) {}
 
     /** The settings of {@code after} that show nothing in this mode and did not come so from {@code before}. */
     static Set<String> turnedOff(IProbeConfig before, IProbeConfig after, ProbeMode mode) {
@@ -168,8 +167,7 @@ public final class TopBridge1122 {
     }
 
     /** One provider's turn with the box; one that throws leaves TOP's line with its id. */
-    private static void ask(ProbeInfo info, Map<IElement, String> mods, Set<String> of, Object provider, String what, java.util.function.Supplier<String> id,
-            Runnable turn) {
+    private static void ask(ProbeInfo info, Object provider, String what, java.util.function.Supplier<String> id, Runnable turn) {
         try {
             turn.run();
         } catch (RuntimeException | LinkageError ex) {
@@ -182,7 +180,6 @@ public final class TopBridge1122 {
             }
             info.text(TextStyleClass.LABEL + "Error: " + TextStyleClass.ERROR + name);
         }
-        for (IElement part : info.getElements()) mods.putIfAbsent(part, String.join(",", of));
     }
 
     /** The settings for one look: the defaults, changed by the mods' config providers. Providers read them from {@code Config.getRealConfig()}. */
@@ -205,17 +202,14 @@ public final class TopBridge1122 {
         ProbeInfo info = new ProbeInfo();
         IProbeConfig config = configured((provider, c) -> provider.getProbeConfig(c, player, world, state, hit));
         boolean[] replaced = {false};
-        Map<IElement, String> mods = new java.util.IdentityHashMap<>();
-        // the overrides were asked by TOP's own provider, so an error in one is that provider's; what they write stands for the name and is nobody's line
-        ask(info, mods, Set.of(), p, "block display override", () -> "theoneprobe:default", () -> {
+        // the overrides were asked by TOP's own provider, so an error in one is that provider's
+        ask(info, p, "block display override", () -> "theoneprobe:default", () -> {
             for (var e : p.mcc$blockOverrides()) if (replaced[0] = e.value().overrideStandardInfo(mode, info, player, world, state, hit)) break;
         });
         if (block instanceof IProbeInfoAccessor accessor)
-            ask(info, mods, ProviderCalls.modsOf(accessor, null), accessor, "block accessor", () -> "theoneprobe:block", () -> accessor.addProbeInfo(mode, info, player, world, state, hit));
-        for (var e : p.mcc$providers())
-            ask(info, mods, ProviderCalls.modsOf(e.value(), e.owner()), e.value(), "provider", e.value()::getID,
-                    () -> e.value().addProbeInfo(mode, info, player, world, state, hit));
-        return new Look(info, replaced[0], turnedOff(Config.getDefaultConfig(), config, mode), mods);
+            ask(info, accessor, "block accessor", () -> "theoneprobe:block", () -> accessor.addProbeInfo(mode, info, player, world, state, hit));
+        for (var e : p.mcc$providers()) ask(info, e.value(), "provider", e.value()::getID, () -> e.value().addProbeInfo(mode, info, player, world, state, hit));
+        return new Look(info, replaced[0], turnedOff(Config.getDefaultConfig(), config, mode));
     }
 
     public static ProbeInfo buildBlock(ProbeMode mode, EntityPlayer player, World world, IBlockState state, IProbeHitData hit, Block block) {
@@ -227,17 +221,14 @@ public final class TopBridge1122 {
         ProbeInfo info = new ProbeInfo();
         IProbeConfig config = configured((provider, c) -> provider.getProbeConfig(c, player, world, entity, hit));
         boolean[] replaced = {false};
-        Map<IElement, String> mods = new java.util.IdentityHashMap<>();
-        ask(info, mods, Set.of(), p, "entity display override", () -> "theoneprobe:entity.default", () -> {
+        ask(info, p, "entity display override", () -> "theoneprobe:entity.default", () -> {
             for (var e : p.mcc$entityOverrides()) if (replaced[0] = e.value().overrideStandardInfo(mode, info, player, world, entity, hit)) break;
         });
         if (entity instanceof IProbeInfoEntityAccessor accessor)
-            ask(info, mods, ProviderCalls.modsOf(accessor, null), accessor, "entity accessor", () -> "theoneprobe:entity.entity",
-                    () -> accessor.addProbeInfo(mode, info, player, world, entity, hit));
+            ask(info, accessor, "entity accessor", () -> "theoneprobe:entity.entity", () -> accessor.addProbeInfo(mode, info, player, world, entity, hit));
         for (var e : p.mcc$entityProviders())
-            ask(info, mods, ProviderCalls.modsOf(e.value(), e.owner()), e.value(), "entity provider", e.value()::getID,
-                    () -> e.value().addProbeEntityInfo(mode, info, player, world, entity, hit));
-        return new Look(info, replaced[0], turnedOff(Config.getDefaultConfig(), config, mode), mods);
+            ask(info, e.value(), "entity provider", e.value()::getID, () -> e.value().addProbeEntityInfo(mode, info, player, world, entity, hit));
+        return new Look(info, replaced[0], turnedOff(Config.getDefaultConfig(), config, mode));
     }
 
     public static ProbeInfo buildEntity(ProbeMode mode, EntityPlayer player, World world, Entity entity, IProbeHitEntityData hit) {
@@ -267,25 +258,12 @@ public final class TopBridge1122 {
         return node == null || TopNode.isEmpty(node) ? null : node;
     }
 
-    /** The same for a look; {@code mods} gets whose each part of the box is, in the order of the node's children. */
-    static TopNode toNode(Look look, StackEncoder stacks, List<String> mods) {
-        TopNode node = convert(look.info(), stacks, part -> mods.add(look.mods().getOrDefault(part, "")));
-        return TopNode.isEmpty(node) ? null : node;
-    }
-
     private static TopNode convert(IElement element, StackEncoder stacks) {
-        return convert(element, stacks, part -> { });
-    }
-
-    /** {@code kept} hears of each part of a layout that became a node. */
-    private static TopNode convert(IElement element, StackEncoder stacks, java.util.function.Consumer<IElement> kept) {
         if (element instanceof ProbeInfo layout) {
             List<TopNode> children = new ArrayList<>();
             for (IElement child : layout.getElements()) {
                 TopNode n = convert(child, stacks);
-                if (n == null) continue;
-                children.add(n);
-                kept.accept(child);
+                if (n != null) children.add(n);
             }
             var s = layout.getStyle();
             return new TopNode.Layout(layout.isVertical(), s.getSpacing(), s.getAlignment() == null ? 0 : s.getAlignment().ordinal(), s.getBorderColor(), children);

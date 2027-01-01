@@ -7,7 +7,6 @@ import legacyconnector.v1_12_2.mcp.mobius.waila.api.impl.ModuleRegistrar;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.event.FMLInterModComms;
 import net.neoforged.fml.ModList;
 import org.objectweb.asm.Type;
-import org.kylebeep.legacyconnector.core.degraded.DegradedOwners;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,13 +41,10 @@ public final class Waila1122 {
                     if (!IWailaPlugin.class.isAssignableFrom(cls)) continue;
                     var ctor = cls.getDeclaredConstructor();
                     ctor.setAccessible(true);
-                    ModuleRegistrar.instance().mcc$by(DegradedOwners.ofMod(cls));
                     ((IWailaPlugin) ctor.newInstance()).register(ModuleRegistrar.instance());
                     n++;
                 } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                     LOG.warn("Waila plugin {} failed: {}", name, e.toString());
-                } finally {
-                    ModuleRegistrar.instance().mcc$by(null);
                 }
             }
         }
@@ -61,7 +57,7 @@ public final class Waila1122 {
     /** What mods asked of Waila by message; how many registered so. */
     static int processMessages() {
         int n = 0;
-        var asked = new java.util.LinkedHashMap<String, String>(); // method -> who asked. Waila kept them by method: one that is named twice ran once
+        var asked = new java.util.LinkedHashSet<String>(); // Waila kept them by method: one that is named twice ran once
         for (var message : FMLInterModComms.mcc$drain("waila")) {
             if (!message.isStringMessage()) continue;
             if ("addconfig".equalsIgnoreCase(message.key)) {
@@ -69,24 +65,20 @@ public final class Waila1122 {
                 if (option.length == 3) ModuleRegistrar.instance().addConfig(option[0], option[1], option[2]);
                 else LOG.warn("Waila option from {} is not of three parts: {}", message.getSender(), message.getStringValue());
             } else if ("register".equalsIgnoreCase(message.key)) {
-                asked.putIfAbsent(message.getStringValue(), message.getSender());
+                asked.add(message.getStringValue());
             }
         }
-        for (var ask : asked.entrySet()) {
-            String method = ask.getKey();
+        for (String method : asked) {
             int dot = method.lastIndexOf('.');
             try {
                 if (dot <= 0) throw new NoSuchMethodException(method);
                 Class<?> cls = Class.forName(method.substring(0, dot), true, Thread.currentThread().getContextClassLoader());
-                ModuleRegistrar.instance().mcc$by(ask.getValue());
                 cls.getMethod(method.substring(dot + 1), IWailaRegistrar.class).invoke(null, ModuleRegistrar.instance());
                 n++;
             } catch (java.lang.reflect.InvocationTargetException e) {
                 LOG.warn("Waila registration {} failed: {}", method, String.valueOf(e.getCause()));
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 LOG.warn("Waila registration {} failed: {}", method, e.toString());
-            } finally {
-                ModuleRegistrar.instance().mcc$by(null);
             }
         }
         return n;

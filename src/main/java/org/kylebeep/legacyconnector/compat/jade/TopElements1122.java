@@ -58,13 +58,6 @@ final class TopElements1122 {
         return IElementHelper.get().text(text);
     }
 
-    /** What a part that is only text says, in the player's language; null for any other part. */
-    static String words(TopNode node, HolderLookup.Provider registries) {
-        if (node instanceof TopNode.Text t) return TopText1122.component(t.text(), TopElements1122::translate).getString();
-        if (node instanceof TopNode.ItemLabel i) return ItemStack.parse(registries, i.stack()).map(stack -> stack.getHoverName().getString()).orElse(null);
-        return null;
-    }
-
     private static String translate(String key) {
         return legacyconnector.v1_12_2.net.minecraft.util.text.translation.I18n.translateToLocal(key);
     }

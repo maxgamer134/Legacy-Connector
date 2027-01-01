@@ -646,9 +646,6 @@ TOP is left alone (the legacy providers reach Jade only; feeding a native TOP th
 - **Wire format** (`TopNode`): the tree (text, item, item label, progress bar, icon, entity, custom element, vertical/horizontal layouts) is saved into Jade's server data
   (capped at 96 nodes). The client (`compat/jade/LegacyJadeTop1122`, `TopElements1122`) puts each part of the box into Jade's tooltip with TOP's sizes, spacing, alignment and
   borders (`compat/top/TopLayout1122`), resolves `{=x=}` style classes in TOP's colors and `{*key*}` translations.
-- **Said twice** (`compat/jade/WailaSaid1122`): a mod may describe its block to Hwyla and to The One Probe; 1.12.2 showed two boxes, here both are Jade's one. A
-  The One Probe line whose words (without colours) the same mod already put in Hwyla's lines for that look is left out; a line that differs in a number or a word, a
-  bar, a picture and another mod's line stay. `TopServer1122.MODS` carries whose each part of the box is.
 - `DefaultProbeInfoProvider` is a no-op (Jade shows names, harvest info and tanks itself).
 
 ## Forestry 4 → Forestry CE
