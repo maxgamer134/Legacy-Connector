@@ -19,7 +19,7 @@ final class WaitingItemData {
     private WaitingItemData() {}
 
     private static final String BLOCK_ENTITY = "BlockEntityTag", PATTERNS = "Patterns";
-    private static final String[] KEYS = {"Enchantments", "StoredEnchantments", "Trim", BLOCK_ENTITY};
+    private static final String[] KEYS = {ItemTagKeys.UNSAID.name, "Enchantments", "StoredEnchantments", "Trim", BLOCK_ENTITY};
 
     /** Data written without a world (weak keys compare by identity): only such stacks are converted by a copy, never those of a modern mod. */
     private static final Map<CustomData, Boolean> WRITTEN = new MapMaker().weakKeys().makeMap();
@@ -35,7 +35,7 @@ final class WaitingItemData {
         if (data == null) return false;
         CompoundTag tag = data.getUnsafe();
         if (tag.isEmpty()) return false;
-        return tag.contains("Enchantments") || tag.contains("StoredEnchantments") || tag.contains("Trim")
+        return tag.contains(ItemTagKeys.UNSAID.name) || tag.contains("Enchantments") || tag.contains("StoredEnchantments") || tag.contains("Trim")
                 || tag.get(BLOCK_ENTITY) instanceof CompoundTag be && be.contains(PATTERNS) && ItemTagKeys.isBanner(stack);
     }
 

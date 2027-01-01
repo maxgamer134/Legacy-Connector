@@ -145,12 +145,13 @@ public final class LiveItemTag extends CompoundTag {
         /** Being written: the view is what is written, the components are half done. */
         private boolean writing;
         private Object[] from;
+        private Tag rest;
 
         Shown(ItemTagKeys.Key key, Tag value, boolean absent) {
             this.key = key;
             this.absent = absent;
             this.view = wrap(value);
-            this.from = sources();
+            remember();
         }
 
         private Tag wrap(Tag value) {
@@ -159,16 +160,13 @@ public final class LiveItemTag extends CompoundTag {
             return value;
         }
 
-        private Object[] sources() {
-            Object[] out = new Object[key.sources.length + 1];
-            for (int i = 0; i < key.sources.length; i++) out[i] = stack.get(key.sources[i]);
-            out[key.sources.length] = tags.get(key.name);
-            return out;
+        private void remember() {
+            from = key.from(stack);
+            rest = tags.get(key.name);
         }
 
         private boolean current() {
-            for (int i = 0; i < key.sources.length; i++) if (from[i] != stack.get(key.sources[i])) return false;
-            return from[key.sources.length] == tags.get(key.name);
+            return rest == tags.get(key.name) && key.from(stack, from);
         }
 
         /** Takes over what the game changed in the components since; the nested tags a mod holds stay the same objects. */
@@ -179,7 +177,7 @@ public final class LiveItemTag extends CompoundTag {
             if (view instanceof Nested n && (fresh == null || fresh instanceof CompoundTag)) n.sync((CompoundTag) fresh);
             else if (view instanceof NestedList l && (fresh == null || fresh instanceof net.minecraft.nbt.ListTag)) l.sync((net.minecraft.nbt.ListTag) fresh);
             else if (fresh != null) view = wrap(fresh);
-            from = sources();
+            remember();
         }
 
         void flush() {
@@ -191,7 +189,7 @@ public final class LiveItemTag extends CompoundTag {
             } finally {
                 writing = false;
             }
-            from = sources();
+            remember();
         }
     }
 
@@ -211,6 +209,15 @@ public final class LiveItemTag extends CompoundTag {
         net.minecraft.world.item.component.CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         Map<String, Tag> before = data == null ? Map.of() : data.getUnsafe().tags;
         LiveItemTag old = new LiveItemTag(stack, new CompoundTag());
+        HolderLookup.Provider provider = MigrateContext.provider();
+        Map<String, Tag> custom = new HashMap<>();
+        // what no other key says comes first: the others may need it (Damage a max_damage of the stack's own) and write over it. A tag without it takes nothing
+        // away: a mod that makes a tag of its own does not know of it
+        ItemTagKeys.Key unsaid = ItemTagKeys.UNSAID;
+        if (before.containsKey(unsaid.name)) custom.put(unsaid.name, before.get(unsaid.name));
+        Tag parts = source.get(unsaid.name);
+        source.remove(unsaid.name);
+        if (parts != null && !parts.equals(unsaid.value(stack, before, provider))) unsaid.write(stack, custom, parts, provider);
         for (String key : ROUTED) {
             if (!old.routes(key)) continue;
             if (source.get(key) instanceof NumericTag n) {
@@ -221,11 +228,10 @@ public final class LiveItemTag extends CompoundTag {
                 old.clear(key);
             }
         }
-        HolderLookup.Provider provider = MigrateContext.provider();
-        Map<String, Tag> custom = new HashMap<>();
         Map<ItemTagKeys.Key, Tag> changed = new LinkedHashMap<>();
         Tag flags = null;
         for (ItemTagKeys.Key key : ItemTagKeys.all()) {
+            if (key == unsaid) continue;
             Tag rest = before.get(key.name), now = source.get(key.name);
             if (now == null && rest == null && !key.present(stack) || !key.on(stack)) continue;
             if (rest != null) custom.put(key.name, rest);
@@ -272,6 +278,12 @@ public final class LiveItemTag extends CompoundTag {
         if (!isRoutedKey(key)) return false;
         if (MAP.equals(key)) return stack.getItem() instanceof net.minecraft.world.item.MapItem;
         return !DAMAGE.equals(key) || stack.has(DataComponents.MAX_DAMAGE) || LegacyDurability1201.declares(stack.getItem());
+    }
+
+    /** Whether a number key says this component of the stack. */
+    static boolean says(ItemStack stack, net.minecraft.core.component.DataComponentType<?> type) {
+        return type == DataComponents.REPAIR_COST || type == DataComponents.UNBREAKABLE || type == DataComponents.CUSTOM_MODEL_DATA
+                || type == DataComponents.DAMAGE && routes(stack, DAMAGE) || type == DataComponents.MAP_ID && routes(stack, MAP);
     }
 
     /** The component's value as the 1.20.1 tag held it; null when 1.20.1 would have had no such key. */

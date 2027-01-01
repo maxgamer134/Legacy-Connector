@@ -16,6 +16,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -97,6 +98,11 @@ final class ItemTagKeys {
             return false;
         }
 
+        /** Whether the key's value says this component of the stack whole; what no key says goes under {@link #UNSAID}. */
+        boolean says(ItemStack stack, DataComponentType<?> type, Object value) {
+            return on(stack) && !earlier();
+        }
+
         /** An earlier name of another key, which is only written: the other key counts when a tag holds both. */
         boolean earlier() {
             return false;
@@ -105,6 +111,19 @@ final class ItemTagKeys {
         /** The type the old value has, 0 for any: a value of another type is the mod's own and stays custom data as it is. */
         byte kind() {
             return 0;
+        }
+
+        /** What the value is made from, to tell later whether the components changed. */
+        Object[] from(ItemStack stack) {
+            Object[] out = new Object[sources.length];
+            for (int i = 0; i < out.length; i++) out[i] = stack.get(sources[i]);
+            return out;
+        }
+
+        /** Whether that is still so. */
+        boolean from(ItemStack stack, Object[] before) {
+            for (int i = 0; i < before.length; i++) if (before[i] != stack.get(sources[i])) return false;
+            return true;
         }
 
         /** The value in the old form, a tag of its own; null when the old tag had no such key. */
@@ -155,6 +174,8 @@ final class ItemTagKeys {
     private static volatile Map<String, Key> KEYS = new LinkedHashMap<>();
     private static volatile Key[] ALL;
     static final HideFlagsKey HIDE_FLAGS = new HideFlagsKey();
+    /** Everything the stack has that no other key says. */
+    static final UnsaidKey UNSAID = new UnsaidKey();
 
     static Key key(String name) {
         return KEYS.get(name);
@@ -321,6 +342,11 @@ final class ItemTagKeys {
         }
 
         @Override
+        boolean says(ItemStack stack, DataComponentType<?> type, Object value) {
+            return !((ItemEnchantments) value).isEmpty() || stack.getPrototype().getOrDefault(this.type, ItemEnchantments.EMPTY).isEmpty();
+        }
+
+        @Override
         Tag read(ItemStack stack, Tag rest, HolderLookup.Provider provider) {
             ListTag list = new ListTag();
             ItemEnchantments e = stack.get(type);
@@ -393,6 +419,12 @@ final class ItemTagKeys {
             Component itemName = own(stack, DataComponents.ITEM_NAME);
             return own(stack, DataComponents.CUSTOM_NAME) != null || lore != null && !lore.lines().isEmpty() || own(stack, DataComponents.DYED_COLOR) != null
                     || itemName != null && itemName.getContents() instanceof TranslatableContents || isMap(stack) && own(stack, DataComponents.MAP_COLOR) != null;
+        }
+
+        @Override
+        boolean says(ItemStack stack, DataComponentType<?> type, Object value) {
+            if (type == DataComponents.MAP_COLOR) return isMap(stack);
+            return type != DataComponents.ITEM_NAME || ((Component) value).getContents() instanceof TranslatableContents t && value.equals(Component.translatable(t.getKey()));
         }
 
         @Override
@@ -534,6 +566,16 @@ final class ItemTagKeys {
             return modifiers(stack) != null;
         }
 
+        /** The old form knows a modifier by its UUID: an id of today that is not made from one would come back as another. */
+        @Override
+        boolean says(ItemStack stack, DataComponentType<?> type, Object value) {
+            if (modifiers(stack) == null) return true; // the item's own, hidden: HideFlags says it
+            for (ItemAttributeModifiers.Entry e : ((ItemAttributeModifiers) value).modifiers()) {
+                if (e.attribute().unwrapKey().isEmpty() || !HolderCompat.modifierId(MiddleCompat.modifierUuid(e.modifier())).equals(e.modifier().id())) return false;
+            }
+            return true;
+        }
+
         @Override
         byte kind() {
             return Tag.TAG_LIST;
@@ -658,6 +700,15 @@ final class ItemTagKeys {
             if (c.get("blocks") instanceof ListTag list) for (int i = 0; i < list.size(); i++) out.add(list.getString(i) + tail);
             else out.add(c.getString("blocks") + tail);
             return out;
+        }
+
+        /** A list of blocks is written one by one, which is another predicate; what has no words is not written at all. */
+        @Override
+        boolean says(ItemStack stack, DataComponentType<?> type, Object value) {
+            for (Tag p : predicates((net.minecraft.world.item.AdventureModePredicate) value, ops(MigrateContext.provider()))) {
+                if (spell(p).size() != 1 || ((CompoundTag) p).get("blocks") instanceof ListTag) return false;
+            }
+            return true;
         }
 
         private static Tag parse(String text) {
@@ -948,6 +999,11 @@ final class ItemTagKeys {
         }
 
         @Override
+        boolean says(ItemStack stack, DataComponentType<?> type, Object value) {
+            return on(stack) && NAMES.containsAll(((CustomData) value).getUnsafe().getAllKeys());
+        }
+
+        @Override
         boolean present(ItemStack stack) {
             CustomData data = own(stack, DataComponents.BUCKET_ENTITY_DATA);
             return data != null && data.contains(name);
@@ -1032,6 +1088,11 @@ final class ItemTagKeys {
 
         abstract void read(T value, CompoundTag out, HolderLookup.Provider provider);
 
+        /** Whether the fields make this value again. */
+        boolean says(T value) {
+            return true;
+        }
+
         /** The component of the fields, null for the item's default; takes the fields it holds out of {@code fields}, what stays there stays custom data. */
         abstract T write(ItemStack stack, T old, CompoundTag fields, HolderLookup.Provider provider);
 
@@ -1063,6 +1124,12 @@ final class ItemTagKeys {
                 @Override
                 boolean on(ItemStack stack) {
                     return Group.this.on(stack);
+                }
+
+                @Override
+                @SuppressWarnings("unchecked")
+                boolean says(ItemStack stack, DataComponentType<?> type, Object value) {
+                    return on(stack) && Group.this.says((T) value);
                 }
 
                 @Override
@@ -1280,6 +1347,11 @@ final class ItemTagKeys {
         @Override
         boolean on(ItemStack stack) {
             return stack.getItem() instanceof net.minecraft.world.item.CompassItem;
+        }
+
+        @Override
+        boolean says(LodestoneTracker value) {
+            return value.target().isPresent(); // the flag alone makes no lodestone compass
         }
 
         @Override
@@ -1609,6 +1681,11 @@ final class ItemTagKeys {
             return isMap(stack);
         }
 
+        @Override
+        boolean says(ItemStack stack, DataComponentType<?> type, Object value) {
+            return on(stack) && ((MapDecorations) value).decorations().values().stream().allMatch(e -> number(e) >= 0);
+        }
+
         private static int number(MapDecorations.Entry e) {
             return e.type().unwrapKey().filter(k -> k.location().getNamespace().equals("minecraft")).map(k -> DECORATIONS.indexOf(k.location().getPath())).orElse(-1);
         }
@@ -1665,6 +1742,12 @@ final class ItemTagKeys {
         HideFlagsKey() {
             super("HideFlags", DataComponents.ENCHANTMENTS, DataComponents.STORED_ENCHANTMENTS, DataComponents.ATTRIBUTE_MODIFIERS, DataComponents.UNBREAKABLE,
                     DataComponents.CAN_BREAK, DataComponents.CAN_PLACE_ON, DataComponents.HIDE_ADDITIONAL_TOOLTIP, DataComponents.DYED_COLOR, DataComponents.TRIM);
+        }
+
+        /** Of the other components it says only whether they are hidden. */
+        @Override
+        boolean says(ItemStack stack, DataComponentType<?> type, Object value) {
+            return type == DataComponents.HIDE_ADDITIONAL_TOOLTIP;
         }
 
         private static final int ALL_BITS = 255;
@@ -1761,6 +1844,113 @@ final class ItemTagKeys {
         }
     }
 
+    // ------------------------------------------------------------------ what no other key says
+
+    /**
+     * The components no key of the old tag says: those 1.21.1 added (an ominous bottle's level, a stack size of the stack's own), those of today's mods, and a part
+     * only half said (an item name that is no translation). A mod that keeps an item as id and tag, or compares two by them, lost these and took such items
+     * for the same. They are in the tag in the component form, under the name the 1.12.2 stacks use as well.
+     *
+     * <p>A tag without the key leaves the components alone ({@link LiveItemTag#replace}); only the key itself taken out of a stack's tag takes them away. What cannot be
+     * read (its mod is gone) waits in the custom data.</p>
+     */
+    static final class UnsaidKey extends Key {
+        private static volatile Key[] of;
+        private static volatile Map<DataComponentType<?>, List<Key>> sayers = Map.of();
+
+        UnsaidKey() {
+            super("mcc$components");
+        }
+
+        private static List<Key> sayers(DataComponentType<?> type) {
+            Key[] all = ALL;
+            if (of != all) {
+                Map<DataComponentType<?>, List<Key>> by = new java.util.IdentityHashMap<>();
+                for (Key key : all) for (DataComponentType<?> source : key.sources) by.computeIfAbsent(source, t -> new ArrayList<>()).add(key);
+                sayers = by;
+                of = all;
+            }
+            return sayers.getOrDefault(type, List.of());
+        }
+
+        /** Never under this key: the custom data is the tag itself, Forge's capability data stands beside the tag, a trade's rule is not the stack's. */
+        private static boolean apart(DataComponentType<?> type) {
+            var caps = org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS;
+            return type == DataComponents.CUSTOM_DATA || type == org.kylebeep.legacyconnector.core.data.CompatComponents.TRADE_RULE || caps.isBound() && type == caps.get();
+        }
+
+        private static boolean unsaid(ItemStack stack, DataComponentType<?> type, Optional<?> value) {
+            if (type.isTransient() || apart(type)) return false;
+            if (value.isEmpty()) return true; // a default of the item taken away
+            if (LiveItemTag.says(stack, type)) return false;
+            // the glint of an Enchantments list that names none comes from that key
+            if (type == DataComponents.ENCHANTMENT_GLINT_OVERRIDE && Boolean.TRUE.equals(value.get())) {
+                CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+                if (data != null && data.getUnsafe().get("Enchantments") instanceof ListTag list && !list.isEmpty()) return false;
+            }
+            for (Key key : sayers(type)) if (key.says(stack, type, value.get())) return false;
+            return true;
+        }
+
+        private static DataComponentPatch unsaid(ItemStack stack) {
+            if (stack.isComponentsPatchEmpty()) return DataComponentPatch.EMPTY;
+            DataComponentPatch patch = stack.getComponentsPatch();
+            for (var e : patch.entrySet()) if (unsaid(stack, e.getKey(), e.getValue())) return patch.forget(t -> !unsaid(stack, t, patch.get(t)));
+            return DataComponentPatch.EMPTY;
+        }
+
+        @Override
+        boolean present(ItemStack stack) {
+            if (stack.isComponentsPatchEmpty()) return false;
+            for (var e : stack.getComponentsPatch().entrySet()) if (unsaid(stack, e.getKey(), e.getValue())) return true;
+            return false;
+        }
+
+        @Override
+        Boolean bare(ItemStack stack) {
+            return true;
+        }
+
+        @Override
+        Object[] from(ItemStack stack) {
+            return new Object[] {unsaid(stack)};
+        }
+
+        @Override
+        boolean from(ItemStack stack, Object[] before) {
+            return before[0].equals(unsaid(stack));
+        }
+
+        @Override
+        byte kind() {
+            return Tag.TAG_COMPOUND;
+        }
+
+        @Override
+        Tag read(ItemStack stack, Tag rest, HolderLookup.Provider provider) {
+            CompoundTag out = copyOf(rest);
+            if (org.kylebeep.legacyconnector.core.data.PatchTags.write(unsaid(stack)) instanceof CompoundTag own) for (String key : own.getAllKeys()) out.put(key, own.get(key));
+            return nullIfEmpty(out);
+        }
+
+        @Override
+        Tag convert(ItemStack stack, Tag rest, Tag now, HolderLookup.Provider provider) {
+            DataComponentPatch read = org.kylebeep.legacyconnector.core.data.PatchTags.read(now), parts = read.forget(UnsaidKey::apart);
+            for (var e : unsaid(stack).entrySet()) if (parts.get(e.getKey()) == null) set(stack, e.getKey(), null);
+            stack.applyComponents(parts);
+            if (!(now instanceof CompoundTag tag)) return null;
+            CompoundTag left = tag.copy();
+            for (var e : read.entrySet()) {
+                ResourceLocation id = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(e.getKey());
+                for (String key : tag.getAllKeys()) {
+                    String name = key.startsWith("!") ? key.substring(1) : key;
+                    if (id != null && id.equals(ResourceLocation.tryParse(name))) left.remove(key);
+                }
+            }
+            return nullIfEmpty(left);
+        }
+    }
+
     /** Whether a write of this key may bring a component that {@code HideFlags} hides. */
     static boolean hideable(Key key) {
         return HIDEABLE.contains(key.name);
@@ -1796,6 +1986,7 @@ final class ItemTagKeys {
                 HIDE_FLAGS}) KEYS.put(key.name, key);
         KEYS.remove(HIDE_FLAGS.name); // stays the last one
         for (String name : BucketKey.NAMES) KEYS.put(name, new BucketKey(name));
+        KEYS.put(UNSAID.name, UNSAID);
         KEYS.put(HIDE_FLAGS.name, HIDE_FLAGS);
         ALL = KEYS.values().toArray(new Key[0]);
     }
