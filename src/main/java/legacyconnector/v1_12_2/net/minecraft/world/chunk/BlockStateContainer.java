@@ -2,6 +2,7 @@ package legacyconnector.v1_12_2.net.minecraft.world.chunk;
 
 import legacyconnector.v1_12_2.net.minecraft.block.Block;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
+import legacyconnector.v1_12_2.net.minecraft.network.PacketBuffer;
 import legacyconnector.v1_12_2.net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 
 /**
@@ -97,6 +98,42 @@ public class BlockStateContainer implements IBlockStatePaletteResizer {
         }
     }
 
+    /** The states as the chunk packet has them: the bits of an entry, the palette, and the packed entries as longs. */
+    public void write(PacketBuffer buf) {
+        Snapshot packed = mcc$snapshot();
+        buf.writeByte(packed.bits);
+        packed.palette.write(buf);
+        buf.writeLongArray(packed.storage.getBackingLongArray());
+    }
+
+    /** Takes the states {@link #write} wrote; a container of a section sets them there. */
+    public void read(PacketBuffer buf) {
+        Snapshot sent = new Snapshot();
+        int bits = buf.readByte();
+        mcc$size(sent, bits);
+        if (sent.palette == REGISTRY_BASED_PALETTE) sent.bits = bits; // the sender's numbers may be wider or narrower than ours
+        sent.palette.idFor(air());
+        sent.storage = new legacyconnector.v1_12_2.net.minecraft.util.BitArray(sent.bits, 4096);
+        sent.palette.read(buf);
+        buf.readLongArray(sent.storage.getBackingLongArray());
+        mcc$snapshot = null;
+        if (mcc$raw != null || mcc$section == null && mcc$states == null) {
+            mcc$raw = sent;
+            if (sent.palette == REGISTRY_BASED_PALETTE && sent.bits != mcc$registryBits()) onResize(mcc$registryBits(), air());
+            return;
+        }
+        for (int i = 0; i < 4096; i++) {
+            IBlockState state = sent.palette.getBlockState(sent.storage.getAt(i));
+            set(i, state == null ? air() : state);
+        }
+    }
+
+    /** How many bytes {@link #write} writes. */
+    public int getSerializedSize() {
+        Snapshot packed = mcc$snapshot();
+        return 1 + packed.palette.getSerializedSize() + PacketBuffer.getVarIntSize(packed.storage.size()) + packed.storage.getBackingLongArray().length * 8;
+    }
+
     // ------------------------------------------------------------------ legacy fields: storage, palette, bits
 
     /** 1.12's palette for sections of more than 256 distinct states. */
@@ -138,12 +175,8 @@ public class BlockStateContainer implements IBlockStatePaletteResizer {
         return Math.max(1, 32 - Integer.numberOfLeadingZeros(Block.BLOCK_STATE_IDS.size() - 1));
     }
 
-    /** A palette of this container is full: everything moves to one with more bits, and the state gets its id there. */
-    @Override
-    public int onResize(int bits, IBlockState state) {
-        Snapshot raw = mcc$raw();
-        legacyconnector.v1_12_2.net.minecraft.util.BitArray oldStorage = raw.storage;
-        IBlockStatePalette oldPalette = raw.palette;
+    /** The palette for entries of {@code bits} bits: an array up to 4, a map up to 8, else the numbers of all states. */
+    private void mcc$size(Snapshot raw, int bits) {
         if (bits <= 4) {
             raw.bits = 4;
             raw.palette = new BlockStatePaletteLinear(4, this);
@@ -154,6 +187,15 @@ public class BlockStateContainer implements IBlockStatePaletteResizer {
             raw.bits = mcc$registryBits();
             raw.palette = REGISTRY_BASED_PALETTE;
         }
+    }
+
+    /** A palette of this container is full: everything moves to one with more bits, and the state gets its id there. */
+    @Override
+    public int onResize(int bits, IBlockState state) {
+        Snapshot raw = mcc$raw();
+        legacyconnector.v1_12_2.net.minecraft.util.BitArray oldStorage = raw.storage;
+        IBlockStatePalette oldPalette = raw.palette;
+        mcc$size(raw, bits);
         raw.palette.idFor(air());
         raw.storage = new legacyconnector.v1_12_2.net.minecraft.util.BitArray(raw.bits, 4096);
         for (int i = 0; oldStorage != null && oldPalette != null && i < oldStorage.size(); i++) {
