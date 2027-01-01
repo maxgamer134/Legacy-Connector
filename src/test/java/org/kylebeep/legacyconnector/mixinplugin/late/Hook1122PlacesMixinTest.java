@@ -64,6 +64,10 @@ class Hook1122PlacesMixinTest {
         assertEquals("true true", said.get("1.12.2 without"), "the same block in a state without one is pushed");
         assertEquals("true false", said.get("1.7.10 with"));
         assertEquals("true true", said.get("1.7.10 without"));
+        assertEquals("true false", said.get("1.12.2 failing"), "a block that cannot answer may hold something");
+        assertEquals("true false", said.get("1.7.10 failing"));
+        assertEquals("true false", said.get("1.12.2 without, one left there"), "what still lies there would be lost");
+        assertEquals("true false", said.get("1.7.10 without, one left there"));
         assertEquals("true false", said.get("chest"));
         assertEquals("false true", said.get("stone"));
     }
