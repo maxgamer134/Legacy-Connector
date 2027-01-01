@@ -230,7 +230,7 @@ class OwnWorlds1710Test {
         assertEquals(0, world.getBlockLightValue(5, -1, 5));
         World.mcc$get$provider(world).hasNoSky = true;
         assertEquals(0, world.getSkyBlockTypeBrightness(SKY, 5, 66, 5));
-        assertEquals(15, new OwnWorld1710.Fake().getBlockLightValue(5, 66, 5));
+        assertEquals(0, new OwnWorld1710.Fake().getBlockLightValue(5, 66, 5), "an empty chunk has no light");
     }
 
     /** A slab has the light of the places above and beside it. */

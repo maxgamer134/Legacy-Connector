@@ -75,10 +75,7 @@ public final class OwnWorldReads1710 {
     }
 
     private static int inChunk(World world, int x, int y, int z, int subtracted) {
-        Chunk chunk = chunk(world, x, z);
-        // a world that answers every block itself and has no chunks: 1.7.10 had nothing to ask, here it lies under the open sky
-        if (chunk instanceof legacyconnector.v1_7_10.net.minecraft.world.chunk.EmptyChunk && !there(world, x, z)) return noSky(world) ? 0 : Math.max(0, 15 - subtracted);
-        return chunk.getBlockLightValue(x & 15, Math.min(255, y), z & 15, subtracted);
+        return chunk(world, x, z).getBlockLightValue(x & 15, Math.min(255, y), z & 15, subtracted);
     }
 
     public static float brightness(World world, int x, int y, int z) {
