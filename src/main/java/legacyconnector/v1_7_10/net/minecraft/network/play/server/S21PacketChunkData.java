@@ -1,11 +1,14 @@
 package legacyconnector.v1_7_10.net.minecraft.network.play.server;
 
+import java.io.IOException;
 import legacyconnector.v1_7_10.net.minecraft.network.Packet;
+import legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer;
 import legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk;
 
 /**
  * A chunk's blocks for the client. Mods send it after changing many blocks at once (regenerating a chunk, moving
- * blocks) so clients redraw it; it is sent as the modern chunk-with-light packet of the chunk as it now is.
+ * blocks) so clients redraw it; it is sent as the modern chunk-with-light packet of the chunk as it now is. For mods that write
+ * the packet themselves it has 1.7.10's bytes; one that was read only holds those and has nothing to send.
  */
 public class S21PacketChunkData extends Packet {
     public int field_149284_a;
@@ -13,7 +16,10 @@ public class S21PacketChunkData extends Packet {
     public int field_149283_c;
     public int field_149280_d;
     public boolean field_149279_g;
-    private final Chunk mcc$chunk;
+    private byte[] field_149281_e;
+    private byte[] field_149278_f;
+    private int field_149285_h;
+    private Chunk mcc$chunk;
 
     public S21PacketChunkData() {
         this.mcc$chunk = null;
@@ -25,6 +31,71 @@ public class S21PacketChunkData extends Packet {
         this.field_149282_b = chunk == null ? 0 : chunk.zPosition;
         this.field_149279_g = fullChunk;
         this.field_149283_c = sectionMask;
+    }
+
+    /** The bytes are taken out when first asked for: a packet that is only sent needs none. */
+    private byte[] mcc$data() {
+        if (field_149278_f == null && mcc$chunk != null) {
+            Extracted taken = func_149269_a(mcc$chunk, field_149279_g, field_149283_c);
+            field_149283_c = taken.field_150280_b;
+            field_149280_d = taken.field_150281_c;
+            field_149278_f = taken.field_150282_a;
+        }
+        return field_149278_f;
+    }
+
+    static byte[] mcc$deflate(byte[] data) {
+        var out = new java.io.ByteArrayOutputStream();
+        try (var deflated = new java.util.zip.DeflaterOutputStream(out)) {
+            deflated.write(data);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        return out.toByteArray();
+    }
+
+    /** Fills {@code into} as far as the compressed bytes go. */
+    static void mcc$inflate(byte[] compressed, byte[] into) throws IOException {
+        var inflater = new java.util.zip.Inflater();
+        try {
+            inflater.setInput(compressed);
+            inflater.inflate(into);
+        } catch (java.util.zip.DataFormatException e) {
+            throw new IOException("Bad compressed data format");
+        } finally {
+            inflater.end();
+        }
+    }
+
+    @Override
+    public void readPacketData(PacketBuffer data) throws IOException {
+        mcc$chunk = null;
+        field_149284_a = data.readInt();
+        field_149282_b = data.readInt();
+        field_149279_g = data.readBoolean();
+        field_149283_c = data.readShort();
+        field_149280_d = data.readShort();
+        field_149285_h = data.readInt();
+        field_149281_e = new byte[field_149285_h];
+        data.readBytes(field_149281_e);
+        // room for sky light whether the world has any or not: the packet does not say
+        field_149278_f = new byte[12288 * Integer.bitCount(field_149283_c & 65535) + 2048 * Integer.bitCount(field_149280_d & 65535) + (field_149279_g ? 256 : 0)];
+        mcc$inflate(field_149281_e, field_149278_f);
+    }
+
+    @Override
+    public void writePacketData(PacketBuffer data) throws IOException {
+        if (field_149281_e == null) {
+            field_149281_e = mcc$deflate(mcc$data());
+            field_149285_h = field_149281_e.length;
+        }
+        data.writeInt(field_149284_a);
+        data.writeInt(field_149282_b);
+        data.writeBoolean(field_149279_g);
+        data.writeShort((short) (field_149283_c & 65535));
+        data.writeShort((short) (field_149280_d & 65535));
+        data.writeInt(field_149285_h);
+        data.writeBytes(field_149281_e, 0, field_149285_h);
     }
 
     /** The uncompressed 1.7.10 chunk payload: which sections it has, which of them have an add (id high bits) array, and the data. */
@@ -58,7 +129,7 @@ public class S21PacketChunkData extends Packet {
                 }
             }
         }
-        boolean hasSky = !legacyconnector.v1_7_10.net.minecraft.world.World.mcc$get$provider(chunk.worldObj).hasNoSky;
+        boolean hasSky = chunk.worldObj != null && !legacyconnector.v1_7_10.net.minecraft.world.World.mcc$get$provider(chunk.worldObj).hasNoSky;
         for (var s : used) parts.add(s.getBlockLSBArray());
         for (var s : used) parts.add(s.getMetadataArray().data);
         for (var s : used) parts.add(s.getBlocklightArray().data);
@@ -91,10 +162,12 @@ public class S21PacketChunkData extends Packet {
     }
 
     public int func_149276_g() {
+        mcc$data();
         return field_149283_c;
     }
 
     public int func_149270_h() {
+        mcc$data();
         return field_149280_d;
     }
 
@@ -103,7 +176,7 @@ public class S21PacketChunkData extends Packet {
     }
 
     public byte[] func_149272_d() {
-        return new byte[0];
+        return mcc$data();
     }
 
     /** The modern packet for a chunk the client should reload, or null for chunks not in a live world. */
