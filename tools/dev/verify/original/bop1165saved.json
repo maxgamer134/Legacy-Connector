@@ -1,0 +1,27 @@
+{
+ "mc": "1.16.5",
+ "forge": "1.16.5-36.2.34",
+ "level-type": "biomesoplenty",
+ "seed": 20241022,
+ "commands": [
+  "forceload add 0 0",
+  "execute in minecraft:the_nether run forceload add 0 0 64 64",
+  "execute in minecraft:overworld run forceload add 3072 3072 3104 3104",
+  "execute in minecraft:the_nether run forceload add 3072 3072 3104 3104",
+  "execute in minecraft:overworld run forceload add -3072 3072 -3040 3104",
+  "execute in minecraft:the_nether run forceload add -3072 3072 -3040 3104",
+  "execute in minecraft:overworld run forceload add 3072 -3072 3104 -3040",
+  "execute in minecraft:the_nether run forceload add 3072 -3072 3104 -3040",
+  "execute in minecraft:overworld run forceload add -3072 -3072 -3040 -3040",
+  "execute in minecraft:the_nether run forceload add -3072 -3072 -3040 -3040",
+  "execute in minecraft:overworld run forceload add 9216 0 9248 32",
+  "execute in minecraft:the_nether run forceload add 9216 0 9248 32",
+  "execute in minecraft:overworld run forceload add 0 -9216 32 -9184",
+  "execute in minecraft:the_nether run forceload add 0 -9216 32 -9184",
+  "execute in minecraft:overworld run forceload add -6144 0 -6112 32",
+  "execute in minecraft:the_nether run forceload add -6144 0 -6112 32",
+  "execute in minecraft:overworld run forceload add 0 6144 32 6176",
+  "execute in minecraft:the_nether run forceload add 0 6144 32 6176",
+  "wait 120"
+ ]
+}
