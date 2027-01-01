@@ -1,0 +1,241 @@
+# 1.16.5 Ripples of the Past (#659): Crazy Diamond puts broken blocks back from what they dropped (Restore terrain), the blocks of mods of other versions too.
+# The mod remembers a broken block where its loot table is asked for the drops. A block is broken in survival, its drops lie there, and the action is clicked on
+# the client as a player does. The game's own blocks are the measure: iron comes back for its block, glass for nothing, and a chest never does (the mod leaves
+# out what holds items). So do an old block that drops itself, one that drops something else, an old glass, and an old chest with diamonds in it, which stay as
+# many as they were. Then the world is left and opened again.
+# judge: in the pictures ...-back a block stands in front of the player and nothing lies there; in chest-after the items of the chest lie there and no chest stands.
+failures: all
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b
+mods: 1.7.10 ActuallyAdditions-1.7.10-r21
+mods: 1.12.2 Cucumber-1.12.2-1.1.3
+mods: 1.12.2 MysticalAgriculture-1.12.2-1.7.3
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 0
+js function jjPower(s){var I=Java.type('com.github.standobyte.jojo.power.impl.stand.IStandPower'),p=s=='server'?server.getPlayerList().getPlayers().get(0):mc.player,ms=I.class.getMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='getPlayerStandPower')return ms[i].invoke(null,p);return null;}function jjStand(s){return jjPower(s).getStandManifestation();}function jjServer(f){var r='not run';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0),jjPower('server'));}catch(e){r='error '+e;}});return r;}function jjInit(){return Java.type('com.github.standobyte.jojo.init.power.stand.ModStandsInit');}function jjEmpty(){return Java.type('com.github.standobyte.jojo.action.ActionTarget').EMPTY;}"helpers"
+cmd /stand give @s jojo:crazy_diamond
+wait 10
+expect ^summoned true :: jjServer(function(p,w){if(!w.isActive())w.toggleSummon();return 'summoned '+w.isActive();})
+wait 40
+js cR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); cS=Java.type('net.minecraft.world.item.ItemStack'); cM=function(o,n,k){var c=o.getClass();while(c!=null){var m=c.getDeclaredMethods();for(var i=0;i<m.length;i++)if(m[i].getName()==n&&m[i].getParameterCount()==k){m[i].setAccessible(true);return m[i];}c=c.getSuperclass();}throw 'no method '+n;}; 'ready'
+js cJ='com.github.standobyte.jojo.'; cKey=mc.options.keyPickItem; 'ready'
+js cClick=function(f){var r='not run';mc.executeBlocking(function(){try{var w=jjPower('client'),a=jjInit()[f].get(),O=Java.type(cJ+'util.general.ObjectWrapper'),c=w.checkRequirements(a,new O(jjEmpty()),true),m=c.getWarning();cKey.setDown(true);var u=Java.type(cJ+'client.ui.actionshud.ActionsOverlayGui').getInstance().onActionClick(w,a,false,cKey);r='clicked '+mc.player.getOffhandItem()+' allowed '+c.isPositive()+(m==null?'':' '+m.getString())+' held '+(w.getHeldAction()!=null);}catch(e){r='error '+e;}});log.info('RESTORE '+r);return r;}; 'ready'
+js cDone='';cLast='';cWas=null;cId='';'ready'
+js cPos=new (Java.type('net.minecraft.core.BlockPos'))(0,-60,4); cT=Java.type(cJ+'action.stand.CrazyDiamondRestoreTerrain'); cRemember=function(p){var V=Java.type('net.minecraft.core.Vec3i');return Number(cT.getBlocksInRange(p.serverLevel(),p,new V(p.getBlockX(),p.getBlockY()+1,p.getBlockZ()),12,function(b){return true;}).count());}; 'ready'
+js cBreak=function(id,full){return jjServer(function(p,w){var l=p.serverLevel(),B=cR.BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse(id));var near=l.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,p.getBoundingBox().inflate(20));for(var i=0;i<near.size();i++)near.get(i).discard();p.getInventory().clearContent();p.setItemInHand(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new cS(cR.ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('minecraft:netherite_pickaxe'))));l.setBlockAndUpdate(cPos,B.defaultBlockState());if(full){var c=l.getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').BLOCK,cPos,null);var left=c.insertItem(0,new cS(cR.ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('minecraft:diamond')),10),false);if(!left.isEmpty())return 'not filled '+left;}cWas=l.getBlockState(cPos);var n=cRemember(p),d=p.gameMode.destroyBlock(cPos),it=l.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,p.getBoundingBox().inflate(20)),o=[];for(var i=0;i<it.size();i++)o.push(String(it.get(i).getItem()));var r='broken '+id+' '+d+' now '+l.getBlockState(cPos).getBlock().getDescriptionId()+' dropped '+o.join(', ')+' remembered '+(cRemember(p)-n);log.info('RESTORE '+r);return r;});}; 'ready'
+js cBack=function(){mc.executeBlocking(function(){cKey.setDown(false);});return jjServer(function(p,w){var l=p.serverLevel(),it=l.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,p.getBoundingBox().inflate(20)),o=[];for(var i=0;i<it.size();i++)o.push(String(it.get(i).getItem()));var r='back '+(l.getBlockState(cPos)==cWas)+' '+l.getBlockState(cPos)+' lying '+o.join(', ');log.info('RESTORE '+r);return r;});}; 'ready'
+js cDiamonds=function(){return jjServer(function(p,w){var l=p.serverLevel(),n=0,d=cR.ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('minecraft:diamond')),it=l.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,p.getBoundingBox().inflate(30));for(var i=0;i<it.size();i++)if(it.get(i).getItem().is(d))n+=it.get(i).getItem().getCount();n+=p.getInventory().countItem(d);return 'diamonds '+n+' chest '+!l.getBlockState(cPos).isAir();});}; 'ready'
+js cClear=function(){return jjServer(function(p,w){p.serverLevel().setBlockAndUpdate(cPos,Java.type('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState());cT.forgetBrokenBlocks(p.serverLevel(),Java.type('java.util.List').of(cPos));return 'cleared';});}; 'ready'
+cmd /gamemode survival @s
+wait 20
+js cId='minecraft:iron_block'; 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped 1 minecraft:iron_block remembered 1$ :: cDone=='iron'?cLast:(cDone='iron',cLast=cBreak(cId,false))
+wait 15
+shot iron-broken
+expect ^clicked .* allowed true :: cDone=='ironc'?cLast:(cDone='ironc',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back true .* lying ?$ :: cBack()
+shot iron-back
+js cClear()
+wait 20
+js cId='minecraft:glass'; 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped  remembered 1$ :: cDone=='glass'?cLast:(cDone='glass',cLast=cBreak(cId,false))
+wait 15
+shot glass-broken
+expect ^clicked .* allowed true :: cDone=='glassc'?cLast:(cDone='glassc',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back true .* lying ?$ :: cBack()
+shot glass-back
+js cClear()
+wait 20
+js cId=(function(){var it=cR.BLOCK.keySet().iterator();while(it.hasNext()){var k=String(it.next());if(k.indexOf('actuallyadditions:')==0&&/crystal$/.test(k))return k;}return 'none';})(); 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped 1 actuallyadditions:\S+ remembered 1$ :: cDone=='old-itself-1710'?cLast:(cDone='old-itself-1710',cLast=cBreak(cId,false))
+wait 15
+shot old-itself-1710-broken
+expect ^clicked .* allowed true :: cDone=='old-itself-1710c'?cLast:(cDone='old-itself-1710c',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back true .* lying ?$ :: cBack()
+shot old-itself-1710-back
+js cClear()
+wait 20
+js cId=(function(){var it=cR.BLOCK.keySet().iterator();while(it.hasNext()){var k=String(it.next());if(k.indexOf('mysticalagriculture:')==0&&/:storage$/.test(k))return k;}return 'none';})(); 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped 1 mysticalagriculture:\S+ remembered 1$ :: cDone=='old-itself-1122'?cLast:(cDone='old-itself-1122',cLast=cBreak(cId,false))
+wait 15
+shot old-itself-1122-broken
+expect ^clicked .* allowed true :: cDone=='old-itself-1122c'?cLast:(cDone='old-itself-1122c',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back true .* lying ?$ :: cBack()
+shot old-itself-1122-back
+js cClear()
+wait 20
+js cId=(function(){var it=cR.BLOCK.keySet().iterator();while(it.hasNext()){var k=String(it.next());if(k.indexOf('mysticalagriculture:')==0&&/:prosperity_ore$/.test(k))return k;}return 'none';})(); 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped [1-9] mysticalagriculture:(?!prosperity_ore)\S+ remembered 1$ :: cDone=='old-other-1122'?cLast:(cDone='old-other-1122',cLast=cBreak(cId,false))
+wait 15
+shot old-other-1122-broken
+expect ^clicked .* allowed true :: cDone=='old-other-1122c'?cLast:(cDone='old-other-1122c',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back true .* lying ?$ :: cBack()
+shot old-other-1122-back
+js cClear()
+wait 20
+js cId=(function(){var it=cR.BLOCK.keySet().iterator();while(it.hasNext()){var k=String(it.next());if(k.indexOf('mysticalagriculture:')==0&&/:soul_glass$/.test(k))return k;}return 'none';})(); 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped  remembered 1$ :: cDone=='old-glass-1122'?cLast:(cDone='old-glass-1122',cLast=cBreak(cId,false))
+wait 15
+shot old-glass-1122-broken
+expect ^clicked .* allowed true :: cDone=='old-glass-1122c'?cLast:(cDone='old-glass-1122c',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back true .* lying ?$ :: cBack()
+shot old-glass-1122-back
+js cClear()
+wait 20
+js cId='minecraft:chest'; 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped .*10 minecraft:diamond.* remembered 0$ :: cDone=='chest'?cLast:(cDone='chest',cLast=cBreak(cId,true))
+wait 15
+shot chest-broken
+expect ^clicked .* allowed false :: cDone=='chestc'?cLast:(cDone='chestc',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back false .* lying .+ :: cBack()
+expect ^diamonds 10 chest false$ :: cDiamonds()
+shot chest-after
+js cClear()
+wait 20
+js cId=(function(){var it=cR.BLOCK.keySet().iterator();while(it.hasNext()){var k=String(it.next());if(k.indexOf('actuallyadditions:')==0&&/giantchest$/.test(k))return k;}return 'none';})(); 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped .*10 minecraft:diamond.* remembered 0$ :: cDone=='old-chest-1710'?cLast:(cDone='old-chest-1710',cLast=cBreak(cId,true))
+wait 15
+shot old-chest-1710-broken
+expect ^clicked .* allowed false :: cDone=='old-chest-1710c'?cLast:(cDone='old-chest-1710c',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back false .* lying .+ :: cBack()
+expect ^diamonds 10 chest false$ :: cDiamonds()
+shot old-chest-1710-after
+js cClear()
+wait 20
+js cId='mysticalagriculture:storage'; 'block '+cId
+expect ^broken .* remembered 1$ :: cDone=='last'?cLast:(cDone='last',cLast=cBreak(cId,false))
+expect ^clicked .* allowed true :: cDone=='lastc'?cLast:(cDone='lastc',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back true .* lying ?$ :: cBack()
+reload
+wait 60
+expect ^still Block\{mysticalagriculture:storage\} lying 0$ :: jjServer(function(p,w){var l=p.serverLevel();return 'still '+l.getBlockState(cPos).getBlock()+' lying '+l.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,p.getBoundingBox().inflate(20)).size();})
+shot reopened
+expect ^summoned true :: jjServer(function(p,w){if(!w.isActive())w.toggleSummon();return 'summoned '+w.isActive();})
+wait 40
+js cId='minecraft:iron_block'; 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped 1 minecraft:iron_block remembered 1$ :: cDone=='reopened-iron'?cLast:(cDone='reopened-iron',cLast=cBreak(cId,false))
+wait 15
+shot reopened-iron-broken
+expect ^clicked .* allowed true :: cDone=='reopened-ironc'?cLast:(cDone='reopened-ironc',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back true .* lying ?$ :: cBack()
+shot reopened-iron-back
+js cClear()
+wait 20
+js cId='minecraft:glass'; 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped  remembered 1$ :: cDone=='reopened-glass'?cLast:(cDone='reopened-glass',cLast=cBreak(cId,false))
+wait 15
+shot reopened-glass-broken
+expect ^clicked .* allowed true :: cDone=='reopened-glassc'?cLast:(cDone='reopened-glassc',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back true .* lying ?$ :: cBack()
+shot reopened-glass-back
+js cClear()
+wait 20
+js cId=(function(){var it=cR.BLOCK.keySet().iterator();while(it.hasNext()){var k=String(it.next());if(k.indexOf('actuallyadditions:')==0&&/crystal$/.test(k))return k;}return 'none';})(); 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped 1 actuallyadditions:\S+ remembered 1$ :: cDone=='reopened-old-itself-1710'?cLast:(cDone='reopened-old-itself-1710',cLast=cBreak(cId,false))
+wait 15
+shot reopened-old-itself-1710-broken
+expect ^clicked .* allowed true :: cDone=='reopened-old-itself-1710c'?cLast:(cDone='reopened-old-itself-1710c',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back true .* lying ?$ :: cBack()
+shot reopened-old-itself-1710-back
+js cClear()
+wait 20
+js cId=(function(){var it=cR.BLOCK.keySet().iterator();while(it.hasNext()){var k=String(it.next());if(k.indexOf('mysticalagriculture:')==0&&/:storage$/.test(k))return k;}return 'none';})(); 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped 1 mysticalagriculture:\S+ remembered 1$ :: cDone=='reopened-old-itself-1122'?cLast:(cDone='reopened-old-itself-1122',cLast=cBreak(cId,false))
+wait 15
+shot reopened-old-itself-1122-broken
+expect ^clicked .* allowed true :: cDone=='reopened-old-itself-1122c'?cLast:(cDone='reopened-old-itself-1122c',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back true .* lying ?$ :: cBack()
+shot reopened-old-itself-1122-back
+js cClear()
+wait 20
+js cId=(function(){var it=cR.BLOCK.keySet().iterator();while(it.hasNext()){var k=String(it.next());if(k.indexOf('mysticalagriculture:')==0&&/:prosperity_ore$/.test(k))return k;}return 'none';})(); 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped [1-9] mysticalagriculture:(?!prosperity_ore)\S+ remembered 1$ :: cDone=='reopened-old-other-1122'?cLast:(cDone='reopened-old-other-1122',cLast=cBreak(cId,false))
+wait 15
+shot reopened-old-other-1122-broken
+expect ^clicked .* allowed true :: cDone=='reopened-old-other-1122c'?cLast:(cDone='reopened-old-other-1122c',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back true .* lying ?$ :: cBack()
+shot reopened-old-other-1122-back
+js cClear()
+wait 20
+js cId=(function(){var it=cR.BLOCK.keySet().iterator();while(it.hasNext()){var k=String(it.next());if(k.indexOf('mysticalagriculture:')==0&&/:soul_glass$/.test(k))return k;}return 'none';})(); 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped  remembered 1$ :: cDone=='reopened-old-glass-1122'?cLast:(cDone='reopened-old-glass-1122',cLast=cBreak(cId,false))
+wait 15
+shot reopened-old-glass-1122-broken
+expect ^clicked .* allowed true :: cDone=='reopened-old-glass-1122c'?cLast:(cDone='reopened-old-glass-1122c',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back true .* lying ?$ :: cBack()
+shot reopened-old-glass-1122-back
+js cClear()
+wait 20
+js cId='minecraft:chest'; 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped .*10 minecraft:diamond.* remembered 0$ :: cDone=='reopened-chest'?cLast:(cDone='reopened-chest',cLast=cBreak(cId,true))
+wait 15
+shot reopened-chest-broken
+expect ^clicked .* allowed false :: cDone=='reopened-chestc'?cLast:(cDone='reopened-chestc',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back false .* lying .+ :: cBack()
+expect ^diamonds 10 chest false$ :: cDiamonds()
+shot reopened-chest-after
+js cClear()
+wait 20
+js cId=(function(){var it=cR.BLOCK.keySet().iterator();while(it.hasNext()){var k=String(it.next());if(k.indexOf('actuallyadditions:')==0&&/giantchest$/.test(k))return k;}return 'none';})(); 'block '+cId
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+expect ^broken [a-z_0-9]+:[a-z_0-9/.]+ true now block\.minecraft\.air dropped .*10 minecraft:diamond.* remembered 0$ :: cDone=='reopened-old-chest-1710'?cLast:(cDone='reopened-old-chest-1710',cLast=cBreak(cId,true))
+wait 15
+shot reopened-old-chest-1710-broken
+expect ^clicked .* allowed false :: cDone=='reopened-old-chest-1710c'?cLast:(cDone='reopened-old-chest-1710c',cLast=cClick('CRAZY_DIAMOND_RESTORE_TERRAIN'))
+wait 60
+expect ^back false .* lying .+ :: cBack()
+expect ^diamonds 10 chest false$ :: cDiamonds()
+shot reopened-old-chest-1710-after
+js cClear()
+wait 20
+# What 60 old blocks give with a pickaxe, Fortune III and Silk Touch, from the same random numbers: the log of a game without the change has the same lines.
+expect ^drops of ([6-9][0-9]|[1-9][0-9][0-9]) written$ :: cDone=='drops'?cLast:(cDone='drops',cLast=jjServer(function(p,w){var l=p.serverLevel(),RL=Java.type('net.minecraft.resources.ResourceLocation'),E=l.registryAccess().registryOrThrow(Java.type('net.minecraft.core.registries.Registries').ENCHANTMENT),K=Java.type('net.minecraft.world.item.enchantment.Enchantments'),mk=function(e,n){var t=new cS(cR.ITEM.get(RL.parse('minecraft:netherite_pickaxe')));if(e)t.enchant(E.getHolderOrThrow(e),n);return t;},tools=[mk(null,0),mk(K.FORTUNE,3),mk(K.SILK_TOUCH,1)],r7=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l).rand,r12=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l).rand,fb=Java.type('legacyconnector.v1_12_2.net.minecraft.block.Block').class.getDeclaredField('RANDOM');fb.setAccessible(true);var rb=fb.get(null),n=0,it=cR.BLOCK.iterator(),air=Java.type('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState();while(it.hasNext()){var b=it.next(),k=String(cR.BLOCK.getKey(b));if(k.indexOf('actuallyadditions:')!=0&&k.indexOf('mysticalagriculture:')!=0)continue;if(n>=120)break;l.setBlock(cPos,b.defaultBlockState(),18);var s=l.getBlockState(cPos);if(s.getBlock()!=b)continue;n++;for(var i=0;i<3;i++){l.random.setSeed(42);r7.setSeed(42);r12.setSeed(42);rb.setSeed(42);var d=Java.type('net.minecraft.world.level.block.Block').getDrops(s,l,cPos,l.getBlockEntity(cPos),p,tools[i]),o=[];for(var j=0;j<d.size();j++)o.push(String(d.get(j))+' '+d.get(j).getComponentsPatch());log.info('DROPS '+k+' '+i+': '+o.join(', '));}l.setBlock(cPos,air,18);}return 'drops of '+n+' written';}))
