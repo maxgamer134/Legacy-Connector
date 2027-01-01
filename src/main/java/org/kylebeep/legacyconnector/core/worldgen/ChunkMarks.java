@@ -16,6 +16,10 @@ public interface ChunkMarks {
 
     void legacyconnector$setPopulated();
 
+    boolean legacyconnector$populating();
+
+    void legacyconnector$setPopulating(boolean now);
+
     /** Whether this run of the game placed the chunk's features. */
     static boolean decorated(ChunkAccess chunk) {
         return chunk instanceof ChunkMarks marks && marks.legacyconnector$decorated();
@@ -32,5 +36,14 @@ public interface ChunkMarks {
 
     static void setPopulated(ChunkAccess chunk) {
         ((ChunkMarks) chunk).legacyconnector$setPopulated();
+    }
+
+    /** Whether the generators that waited for the chunk ({@link LatePopulation}) are about to run or at work. */
+    static boolean populating(ChunkAccess chunk) {
+        return chunk instanceof ChunkMarks marks && marks.legacyconnector$populating();
+    }
+
+    static void setPopulating(ChunkAccess chunk, boolean now) {
+        ((ChunkMarks) chunk).legacyconnector$setPopulating(now);
     }
 }

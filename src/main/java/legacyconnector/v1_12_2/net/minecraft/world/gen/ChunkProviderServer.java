@@ -397,6 +397,9 @@ public class ChunkProviderServer implements IChunkProvider {
 
     @Override
     public boolean isChunkGeneratedAt(int x, int z) {
+        if (access() instanceof net.minecraft.server.level.WorldGenRegion region) {
+            return org.kylebeep.legacyconnector.core.worldgen.RegionChunks.madeEarlier(region, x, z) || mcc$ownLoader() && chunkLoader.isChunkGeneratedAt(x, z);
+        }
         if (chunkExists(x, z)) return true;
         if (mcc$ownLoader()) return mcc$asksLoader() && getLoadedChunk(x, z) != null || chunkLoader.isChunkGeneratedAt(x, z);
         return access() instanceof net.minecraft.server.level.ServerLevel sl && org.kylebeep.legacyconnector.core.SavedChunks.has(sl, x, z);

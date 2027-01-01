@@ -10,11 +10,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.GenerationChunkHolder;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -85,8 +88,11 @@ public final class LatePopulation {
 
     private static Supplier<AttachmentType<Waiting>> type;
 
+    /** The name of what waits in a saved chunk, after {@code legacyconnector:}. */
+    public static final String NAME = "late_population";
+
     static void register(DeferredRegister<AttachmentType<?>> types) {
-        type = types.register("late_population", () -> AttachmentType.builder(() -> new Waiting()).serialize(Waiting.CODEC).build());
+        type = types.register(NAME, () -> AttachmentType.builder(() -> new Waiting()).serialize(Waiting.CODEC).build());
     }
 
     /** The features step this thread is in. */
@@ -104,8 +110,8 @@ public final class LatePopulation {
     private static final ThreadLocal<Step> STEP = new ThreadLocal<>();
     private static final Map<Object, Object> LOCKS = Collections.synchronizedMap(new WeakHashMap<>());
 
-    /** Counters for diagnostics: chunks whose generators ran in their own step, and those another chunk's step ran. */
-    public static final AtomicLong OWN = new AtomicLong(), LATER = new AtomicLong();
+    /** Counters for diagnostics: chunks whose generators ran in their own step, those another chunk's step ran, and those a crash had left ({@link #leftOver}). */
+    public static final AtomicLong OWN = new AtomicLong(), LATER = new AtomicLong(), LEFT = new AtomicLong();
 
     /** Runs a chunk's features step: {@code decoration}, then the legacy generators of every chunk it was the last to wait for. */
     public static void step(Object generator, WorldGenLevel level, ChunkAccess chunk, Runnable decoration) {
@@ -123,12 +129,71 @@ public final class LatePopulation {
             if (outer == null) STEP.remove();
             else STEP.set(outer);
         }
-        for (Turn turn : finished(region, chunk, step.waiting)) {
-            boolean own = turn.chunk == chunk;
-            (own ? OWN : LATER).incrementAndGet();
-            WorldGenRegion around = own ? region : new LateRegion(region, turn.chunk, turn.waiting.stood);
-            LegacyGeneratorSteps.run(generator, "applyBiomeDecoration", () -> populate(around, turn.chunk.getPos(), turn.waiting));
+        List<Turn> turns = finished(region, chunk, step.waiting);
+        try {
+            for (Turn turn : turns) {
+                boolean own = turn.chunk == chunk;
+                (own ? OWN : LATER).incrementAndGet();
+                WorldGenRegion around = own ? region : new LateRegion(region, turn.chunk, turn.waiting.stood);
+                LegacyGeneratorSteps.run(generator, "applyBiomeDecoration", () -> populate(around, turn.chunk.getPos(), turn.waiting));
+                ChunkMarks.setPopulating(turn.chunk, false);
+            }
+        } finally {
+            for (Turn turn : turns) ChunkMarks.setPopulating(turn.chunk, false);
         }
+    }
+
+    /**
+     * Whether the chunk has its features and the legacy generators are done with it, in this run of the game or an earlier one: what they note with a chunk
+     * is there then. One that waits, or whose generators are at work right now, has its features only.
+     */
+    static boolean over(ServerLevel level, ChunkAccess chunk) {
+        if (chunk == null || !chunk.getPersistedStatus().isOrAfter(ChunkStatus.FEATURES)) return false;
+        if (type == null) return true;
+        synchronized (lock(level)) { // what waits is taken and marked as running in one go
+            return !chunk.hasData(type) && !ChunkMarks.populating(chunk);
+        }
+    }
+
+    /** Whether legacy generators still have to run for the chunk, or are at work. */
+    static boolean waits(ServerLevel level, ChunkAccess chunk) {
+        if (chunk == null || type == null) return false;
+        synchronized (lock(level)) {
+            return chunk.hasData(type) || ChunkMarks.populating(chunk);
+        }
+    }
+
+    /**
+     * Runs what still waits for a chunk that is about to get its light. All chunks beside it have their features by then, and the last of them took what
+     * waited, so this is a chunk the game closed on without saving: an unfinished chunk is written only when it is let go, and the ones beside it can have
+     * been written with their features before. No features step comes here again, and the chunk would stay without anything of the old mods. Up to 1.12 the
+     * chunk said itself that it was not populated, and was when it was loaded again. The step holds this chunk alone: see {@link LateRegion#alone}.
+     */
+    public static void leftOver(Object generator, ServerLevel level, StaticCache2D<GenerationChunkHolder> cache, ChunkAccess chunk) {
+        leftOver(generator, level, chunk, stood -> LateRegion.alone(level, cache, chunk, stood));
+    }
+
+    /** @param around the region to populate in, for {@link Waiting#stood} */
+    static void leftOver(Object generator, ServerLevel level, ChunkAccess chunk, IntFunction<WorldGenRegion> around) {
+        // a finished chunk comes through the step again when it is loaded
+        if (type == null || !chunk.hasData(type) || chunk.getPersistedStatus().isOrAfter(ChunkStatus.LIGHT)) return;
+        Waiting waiting;
+        synchronized (lock(level)) {
+            if (!chunk.hasData(type)) return;
+            ChunkMarks.setPopulating(chunk, true);
+            waiting = chunk.removeData(type);
+            chunk.setUnsaved(true);
+        }
+        try {
+            LEFT.incrementAndGet();
+            LegacyGeneratorSteps.run(generator, "applyBiomeDecoration", () -> populate(around.apply(waiting.stood), chunk.getPos(), waiting));
+        } finally {
+            ChunkMarks.setPopulating(chunk, false);
+        }
+    }
+
+    private static Object lock(ServerLevel level) {
+        return LOCKS.computeIfAbsent(level, k -> new Object());
     }
 
     /** Whether the feature of a legacy generator waits for its chunk's neighbours; it is run by {@link #step} then. */
@@ -150,13 +215,13 @@ public final class LatePopulation {
         });
     }
 
-    private record Turn(ChunkAccess chunk, Waiting waiting) {}
+    record Turn(ChunkAccess chunk, Waiting waiting) {}
 
     /** Notes that the chunk's features are placed, and takes what waited for it. Two chunks can finish at once: only one gets to take. */
-    private static List<Turn> finished(WorldGenRegion region, ChunkAccess chunk, Waiting own) {
+    static List<Turn> finished(WorldGenRegion region, ChunkAccess chunk, Waiting own) {
         ChunkPos at = chunk.getPos();
         List<Turn> out = new ArrayList<>();
-        synchronized (LOCKS.computeIfAbsent(region.getLevel(), k -> new Object())) {
+        synchronized (lock(region.getLevel())) {
             if (own != null) {
                 own.stood = stood(at.x, at.z, (x, z) -> done(chunkAt(region, chunk, x, z)));
                 chunk.setData(type, own);
@@ -165,6 +230,7 @@ public final class LatePopulation {
             for (ChunkPos p : due(at.x, at.z, (x, z) -> decorated(chunkAt(region, chunk, x, z)))) {
                 ChunkAccess c = chunkAt(region, chunk, p.x, p.z);
                 if (!c.hasData(type)) continue;
+                ChunkMarks.setPopulating(c, true);
                 out.add(new Turn(c, c.removeData(type)));
                 c.setUnsaved(true);
             }
