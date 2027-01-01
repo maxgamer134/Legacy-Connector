@@ -1,6 +1,6 @@
 # KyleBeep/Legacy-Connector#889, RedPower 2.0pr6 (1.4.7): from the first move of a frame on, the moving blocks and then every block in a slot were invisible until
 # the game was started again, and a pressed button stayed pressed. A motor moves a frame to one side and back; a button on the motor is pressed before each move.
-# judge: -moving shows the frame, the motor on it and the cobblestone between two cells; -slots shows every block of the hotbar, as -slots-before does.
+# judge: -moving-1 and -2 show the frame, the motor on it and the cobblestone between two cells; -slots shows every block of the hotbar, as -slots-before does.
 #   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh redpower147-frame-icons
 failures: all
 mods: 1.4.7 RedPowerCore-2.0pr6
@@ -38,8 +38,18 @@ shot redpower147-frame-icons-slots-before
 expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
 expect ^PRESSED true :: dPress()
 expect ^MOVE :: dMove(0,0)
-wait 8
-shot redpower147-frame-icons-moving
+# while it moves: what is drawn then, and whether the next things drawn stand in their places (the last one with the blocks out of sight)
+wait 1
+expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
+shot redpower147-frame-icons-moving-1
+wait 2
+expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
+shot redpower147-frame-icons-moving-2
+look 180 0
+wait 2
+expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
+shot redpower147-frame-icons-slots-away
+look 0 15
 wait 60
 expect ^BUTTON .*powered=false :: dButton()
 expect ^PRESSED true :: dPress()
