@@ -1,10 +1,12 @@
 # JEI beside 1.20.1 storages: an item with a stack size of its own or a trim, which no key of 1.20.1's tag says, is the same item to JEI: as many recipes and uses as the plain one.
 # Applied Energistics 2's facades and Refined Storage's covers are told apart by their whole tag (ISubtypeRegistration.useNbtForSubtypes).
+# Mekanism's energy tablet has an interpreter of its own. A third copy has the stack size waiting in its saved data, as a release up to 0.6.4 leaves it.
 # judge: both pictures show JEI's page with the recipe of a 1k storage cell.
 failures: all
 mods: 1.20.1 appliedenergistics2-forge-15.4.9
 mods: 1.20.1 guideme-20.1.13
 mods: 1.20.1 refinedstorage-1.12.4
+mods: 1.20.1 Mekanism-1.20.1-10.4.15.75
 mods: . jei-1.21.1-neoforge-19.76.1.484
 mods: . mezz_config-1.21.1-neoforge
 world: minecraft:flat
@@ -12,11 +14,13 @@ js W=function(n){return Java.type(n);}; DC=W('net.minecraft.core.component.DataC
 js FOCUS=function(s,role){return RT().getJeiHelpers().getFocusFactory().createFocus(W('mezz.jei.api.recipe.RecipeIngredientRole').valueOf(role),W('mezz.jei.api.constants.VanillaTypes').ITEM_STACK,s);}; 'ready'
 js FOUND=function(s,role){var m=RT().getRecipeManager(),f=java.util.List.of(FOCUS(s,role)),n=0,it=m.createRecipeCategoryLookup().get().toList().iterator();while(it.hasNext())n+=Number(m.createRecipeLookup(it.next().getRecipeType()).limitFocus(f).get().count());return n;}; BOTH=function(s){return FOUND(s,'OUTPUT')+' recipes '+FOUND(s,'INPUT')+' uses';}; 'ready'
 js FIRST=function(id){var it=RT().getIngredientManager().getAllItemStacks().iterator();while(it.hasNext()){var s=it.next();if(IDOF(s)==id)return s.copy();}return null;}; PARTED=function(s){var t=s.copy();t.set(DC.MAX_STACK_SIZE,W('java.lang.Integer').valueOf(16));t.set(DC.OMINOUS_BOTTLE_AMPLIFIER,W('java.lang.Integer').valueOf(3));return t;}; 'ready'
-js ASK=function(id){var s=FIRST(id);if(s==null)return id+' not in the list';var t=PARTED(s);W('net.minecraft.world.item.ItemStack').isSameItemSameComponents(s,t);return id+' plain '+BOTH(s)+', with parts '+BOTH(t);}; 'ready'
+js WAITING=function(s){var t=s.copy(),d=t.get(DC.CUSTOM_DATA),T=W('net.minecraft.nbt.CompoundTag'),tag=d==null?new T():d.copyTag(),part=new T();part.putInt('minecraft:max_stack_size',16);tag.put('mcc$components',part);t.set(DC.CUSTOM_DATA,W('net.minecraft.world.item.component.CustomData').of(tag));return t;}; 'ready'
+js ASK=function(id){var s=FIRST(id);if(s==null)return id+' not in the list';var t=PARTED(s);return id+' plain '+BOTH(s)+', with parts '+BOTH(t)+', waiting '+BOTH(WAITING(s));}; 'ready'
 wait 60
-expect ^ae2:item_storage_cell_1k plain ([1-9]\d*) recipes (\d+) uses, with parts \1 recipes \2 uses$ :: ASK('ae2:item_storage_cell_1k')
-expect ^ae2:facade plain (\d+) recipes (\d+) uses, with parts \1 recipes \2 uses$ :: ASK('ae2:facade')
-expect ^refinedstorage:cover plain (\d+) recipes (\d+) uses, with parts \1 recipes \2 uses$ :: ASK('refinedstorage:cover')
+expect ^ae2:item_storage_cell_1k plain ([1-9]\d*) recipes (\d+) uses, with parts \1 recipes \2 uses, waiting \1 recipes \2 uses$ :: ASK('ae2:item_storage_cell_1k')
+expect ^ae2:facade plain (\d+) recipes (\d+) uses, with parts \1 recipes \2 uses, waiting \1 recipes \2 uses$ :: ASK('ae2:facade')
+expect ^refinedstorage:cover plain (\d+) recipes (\d+) uses, with parts \1 recipes \2 uses, waiting \1 recipes \2 uses$ :: ASK('refinedstorage:cover')
+expect ^mekanism:energy_tablet plain ([1-9]\d*) recipes (\d+) uses, with parts \1 recipes \2 uses, waiting \1 recipes \2 uses$ :: ASK('mekanism:energy_tablet')
 cmd /gamemode survival @s
 wait 10
 inv
@@ -27,9 +31,10 @@ shot jei1201-cell-with-parts
 js mc.setScreen(null); 'closed'
 reload
 wait 100
-expect ^ae2:item_storage_cell_1k plain ([1-9]\d*) recipes (\d+) uses, with parts \1 recipes \2 uses$ :: ASK('ae2:item_storage_cell_1k')
-expect ^ae2:facade plain (\d+) recipes (\d+) uses, with parts \1 recipes \2 uses$ :: ASK('ae2:facade')
-expect ^refinedstorage:cover plain (\d+) recipes (\d+) uses, with parts \1 recipes \2 uses$ :: ASK('refinedstorage:cover')
+expect ^ae2:item_storage_cell_1k plain ([1-9]\d*) recipes (\d+) uses, with parts \1 recipes \2 uses, waiting \1 recipes \2 uses$ :: ASK('ae2:item_storage_cell_1k')
+expect ^ae2:facade plain (\d+) recipes (\d+) uses, with parts \1 recipes \2 uses, waiting \1 recipes \2 uses$ :: ASK('ae2:facade')
+expect ^refinedstorage:cover plain (\d+) recipes (\d+) uses, with parts \1 recipes \2 uses, waiting \1 recipes \2 uses$ :: ASK('refinedstorage:cover')
+expect ^mekanism:energy_tablet plain ([1-9]\d*) recipes (\d+) uses, with parts \1 recipes \2 uses, waiting \1 recipes \2 uses$ :: ASK('mekanism:energy_tablet')
 inv
 wait 10
 js RT().getRecipesGui().show(FOCUS(PARTED(FIRST('ae2:item_storage_cell_1k')),'OUTPUT')); 'shown'
