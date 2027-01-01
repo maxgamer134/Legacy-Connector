@@ -1,0 +1,19 @@
+{
+ "suite": "view-drawn-turn-1122",
+ "jars": [
+  {
+   "line": [
+    "1.12.2",
+    "cameraoverhaul-v2.0.6.3-vintage"
+   ],
+   "file": "cameraoverhaul-v2.0.6.3-vintage.jar",
+   "project": "K2hCr1wS",
+   "version": "KHXcvTMQ",
+   "size": 784826,
+   "sha1": "5c268444b6fbb97c06fd00d0aeebfd7475c07ac6",
+   "sha512": "17dffcb23ec2b4da5fd43972c1a0130aa6005776178f34a58e048fbd1e4e35df617659127fa3a73af4047c0ce8d9b71db538059a76e704d1691f65eda7a318a1",
+   "url": "https://cdn.modrinth.com/data/K2hCr1wS/versions/KHXcvTMQ/cameraoverhaul-v2.0.6.3-vintage.jar"
+  }
+ ],
+ "missing": []
+}
