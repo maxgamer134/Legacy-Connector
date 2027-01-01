@@ -3,14 +3,15 @@
 # from the front and from behind, the left part of the inventory with the figure and the four icons, and the figure alone. The log names them (sheet, column, suit).
 # Judge the sheets: the figure wears the same suit as the player in the world.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: none
 mods: . sodium-neoforge-0.8.15
 mods: . ImmediatelyFast-NeoForge-1.6.16
 mods: . lithium-neoforge-0.15.4
 mods: . entityculling-neoforge-1.12.3
 mods: . pehkui-3.8.3
-web: raw.githubusercontent.com
 failures: all
 wait 60
+expect gist\.githubusercontent\.com :: (function(){var F=Java.type('java.nio.file.Files'),p=Java.type('java.nio.file.Paths').get(Java.type('java.lang.System').getProperty('jdk.net.hosts.file')).resolveSibling('web-refused.txt');return 'refused '+F.readAllLines(p).stream().distinct().toArray().join(', ');})()
 cmd /gamerule sendCommandFeedback false
 cmd /time set noon
 cmd /gamerule doDaylightCycle false

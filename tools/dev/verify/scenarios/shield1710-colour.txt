@@ -1,0 +1,38 @@
+# The folding shield of an old mod (Fisk's Superheroes, 1.7.10; Iron Man has it) in the colour and strength its suit asks for (#151).
+# The mod draws it half see-through (770, 771, the strength as alpha), as a light: lightmap full and GL lighting off. One colour for the whole picture, so what most of the
+# changed points have to be is known: the wall times one half and the colour times one half, without any shading. The ordinary picture of the same shield is shaded; its
+# colour is only written down, for the eye.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: none
+failures: all
+expect gist\.githubusercontent\.com :: (function(){var F=Java.type('java.nio.file.Files'),p=Java.type('java.nio.file.Paths').get(Java.type('java.lang.System').getProperty('jdk.net.hosts.file')).resolveSibling('web-refused.txt');return 'refused '+F.readAllLines(p).stream().distinct().toArray().join(', ');})()
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit-fisk.js").normalize().toAbsolutePath())); "loaded"
+wait 40
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -8 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -6 12 160 -6 minecraft:black_concrete
+expect ^pack written$ :: PACK.write()
+expect ^reloaded :: PACK.load()
+wait 40
+expect ^camera$ :: SEE.camera()
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^wears none 4$ :: PACK.wear("none")
+wait 60
+shot shield1710-none
+expect ^picture [0-9]+$ :: SEE.picture()
+expect ^wears shieldlight 4$ :: PACK.wear("shieldlight")
+wait 60
+shot shield1710-light
+expect ^light changed [1-9][0-9]{3,} most [0-9]+ .* over :: SEE.changed("light")
+expect ^light is .* off [0-2]$ :: SEE.over("light", [62, 163, 255], 0.5)
+expect ^wears shieldplain 4$ :: PACK.wear("shieldplain")
+wait 60
+shot shield1710-plain
+expect ^plain changed [1-9][0-9]{3,} most [0-9]+ .* over :: SEE.changed("plain")
+expect ^plain is :: SEE.over("plain", [62, 163, 255], 0.5)
+logabsent Error rendering entity|Rendering entity in world
