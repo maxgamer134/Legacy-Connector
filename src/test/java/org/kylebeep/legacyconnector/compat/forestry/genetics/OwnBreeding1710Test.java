@@ -234,4 +234,15 @@ class OwnBreeding1710Test {
         assertEquals(2, tracker.getSpeciesBred());
         assertEquals(List.of("test.d", "mutation test.d", "research test.d"), modern.told);
     }
+
+    /** An apiary that no player placed: its bees are counted for "common", on the server. A client has only what its own player was sent. */
+    @Test
+    void aHousingWithoutAnOwnerHasATracker() {
+        var someone = new GameProfile(new UUID(5, 6), "Keeper");
+        assertEquals(ModernTracker.Side.SERVER, ModernTracker.side(null, true, false));
+        assertEquals(ModernTracker.Side.SERVER, ModernTracker.side(someone, true, false));
+        assertEquals(ModernTracker.Side.CLIENT, ModernTracker.side(someone, false, true));
+        assertEquals(ModernTracker.Side.NONE, ModernTracker.side(null, false, true));
+        assertEquals(ModernTracker.Side.NONE, ModernTracker.side(someone, false, false));
+    }
 }

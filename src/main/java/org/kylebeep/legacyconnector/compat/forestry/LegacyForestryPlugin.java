@@ -71,7 +71,7 @@ public final class LegacyForestryPlugin implements IForestryPlugin {
         if (!types.isEmpty()) AlleleRegistry.LOG.info("Legacy Forestry flower types as modern flower types: {}", types);
     }
 
-    /** A legacy flower type as a modern one: the legacy registry's flowers and rules, and the provider's own growth and product hooks. */
+    /** A legacy flower type as a modern one: the legacy registry's flowers and rules, and the provider's own product hook. */
     record LegacyFlowerType(String legacyType, IFlowerProvider provider, FlowerProviders.Registry registry) implements IFlowerType {
         @Override public boolean isDominant() { return true; }
 
@@ -84,10 +84,13 @@ public final class LegacyForestryPlugin implements IForestryPlugin {
         @Override
         public boolean plantRandomFlower(Level level, BlockPos pos, List<BlockState> nearbyFlowers) {
             World w = World.mcc$wrap(level);
-            if (w == null) return false;
+            return w != null && grow(w, pos.getX(), pos.getY(), pos.getZ());
+        }
+
+        /** Forestry 4's bee asked the registry for the provider's type (Bee.plantFlowerRandom), never the provider's own growFlower. */
+        boolean grow(World w, int x, int y, int z) {
             try {
-                if (provider != null) return provider.growFlower(w, null, pos.getX(), pos.getY(), pos.getZ());
-                return registry.growFlower(legacyType, w, null, pos.getX(), pos.getY(), pos.getZ());
+                return registry.growFlower(legacyType, w, null, x, y, z);
             } catch (RuntimeException e) {
                 return false;
             }

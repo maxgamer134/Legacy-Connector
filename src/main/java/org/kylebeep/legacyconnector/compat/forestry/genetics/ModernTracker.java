@@ -45,16 +45,27 @@ interface ModernTracker {
         @Override public int drones() { return 0; }
     };
 
-    /** The player's: the server's own on its thread, on a client's what that was sent. Null where there is none to ask. */
+    enum Side { SERVER, CLIENT, NONE }
+
+    /**
+     * Who is asked. A housing that no player placed has no owner, and its bees are counted for "common" in both Forestrys; a client has its own player's alone.
+     */
+    static Side side(GameProfile player, boolean onServer, boolean onClient) {
+        if (onServer) return Side.SERVER;
+        return onClient && player != null ? Side.CLIENT : Side.NONE;
+    }
+
+    /** The player's (null: that of the housings without an owner). The server's own on its thread, on a client's what that was sent; null where there is none to ask. */
     static ModernTracker of(GameProfile player) {
-        if (player == null) return null;
         IBeeSpeciesType type = ModernGenomes.type();
         if (type == null) return null;
         var server = ServerLifecycleHooks.getCurrentServer();
-        IApiaristTracker tracker;
-        if (server != null && server.isSameThread()) tracker = type.getBreedingTracker(server.overworld(), player);
-        else if (FMLEnvironment.dist.isClient() && Client.isThread()) tracker = type.getBreedingTracker(Client.level(), player);
-        else return null;
+        boolean onServer = server != null && server.isSameThread();
+        IApiaristTracker tracker = switch (side(player, onServer, !onServer && FMLEnvironment.dist.isClient() && Client.isThread())) {
+            case SERVER -> type.getBreedingTracker(server.overworld(), player);
+            case CLIENT -> type.getBreedingTracker(Client.level(), player);
+            case NONE -> null;
+        };
         return tracker == null ? null : new Real(type, tracker);
     }
 
@@ -151,14 +162,14 @@ interface ModernTracker {
     // ---- what modern housings find, for legacy listeners ----
 
     static void onSpecies(ForestryEvent.SpeciesDiscovered event) {
-        if (Real.TELLING.get() || event.username == null || !(event.species instanceof IBeeSpecies found)) return;
+        if (Real.TELLING.get() || !(event.species instanceof IBeeSpecies found)) return;
         var species = ModernGenomes.speciesFor(found.id());
         if (species == null || !(BeeManager.beeRoot.getBreedingTracker(null, event.username) instanceof Mutations.Tracker legacy) || legacy.knowsItself(species)) return;
         MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_7_10.forestry.api.core.ForestryEvent.SpeciesDiscovered(BeeManager.beeRoot, event.username, species, legacy));
     }
 
     static void onMutation(ForestryEvent.MutationDiscovered event) {
-        if (Real.TELLING.get() || event.username == null || !(BeeManager.beeRoot instanceof BeeRoot root)) return;
+        if (Real.TELLING.get() || !(BeeManager.beeRoot instanceof BeeRoot root)) return;
         for (IMutation m : root.mutations()) {
             if (!OwnCondition.usable(m) || !ModernGenomes.speciesId(m.getTemplate()[0]).equals(event.allele.getResult().id())) continue;
             var a = ModernGenomes.speciesId(m.getAllele0());
