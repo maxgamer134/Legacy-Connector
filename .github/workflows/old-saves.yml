@@ -1,0 +1,87 @@
+name: Old saves
+
+# A world saved by a released jar, opened by this commit's jar (tools/dev/verify/old_saves.py).
+on:
+  push:
+    branches: ["claude/old-saves**"]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  saves:
+    name: ${{ matrix.old }} with ${{ matrix.suite }}, names ${{ matrix.names }} ${{ matrix.between }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          # a world the nightly made (the lowest subtype has the bare name), with its own names, none, and those of 0.6.3
+          - { old: nightly, suite: old-saves-1122, names: own }
+          - { old: nightly, suite: old-saves-1122, names: none }
+          - { old: nightly, suite: old-saves-1122, names: folder }
+          # a world of 0.6.3 that the nightly opened and saved, three quarters of it
+          - { old: 0.6.3, suite: old-saves-1122, names: own, between: nightly }
+          # a player who updates from 0.6.3
+          - { old: 0.6.3, suite: old-saves-1122, names: own }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - name: Build this commit's jar
+        run: |
+          chmod +x gradlew
+          python3 tools/dev/verify/ci_build.py bundleJar -Pmod_version=9.9.9-old-saves
+
+      - name: Fetch the released jar
+        if: matrix.old != 'self'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.6.3 -R KyleBeep/Legacy-Connector -p legacyconnector-0.6.3.jar -D build/released
+          gh release download nightly -R KyleBeep/Legacy-Connector -p '*.jar' -D build/nightly
+          ls build/nightly
+          mv build/nightly/*.jar build/released/legacyconnector-nightly.jar
+          gh run download 53185615004 -R "$GITHUB_REPOSITORY" -n world-0.6.3-old-saves-1122-none -D build/came
+          unzip -q build/came/world.zip 'config-own/*' -d build/came
+
+      - name: Save with the release, open with both
+        env:
+          MINECRAFT_EULA: 'true'
+        run: |
+          mkdir -p build/released
+          [ "${{ matrix.old }}" != self ] || cp build/dist/legacyconnector-9.9.9-old-saves.jar build/released/legacyconnector-self.jar
+          python3 tools/dev/verify/old_saves.py --names "${{ matrix.names }}" --suite "${{ matrix.suite }}" --old "build/released/legacyconnector-${{ matrix.old }}.jar" \
+            --new build/dist/legacyconnector-9.9.9-old-saves.jar --work build/old-saves --without "${{ matrix.without }}" --folder build/came/config-own ${{ matrix.between && '--between build/released/legacyconnector-nightly.jar' || '' }}
+
+      - name: Report
+        if: ${{ !cancelled() }}
+        run: cat build/old-saves/report/report.txt >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: report-${{ matrix.old }}-${{ matrix.suite }}-${{ matrix.names }}${{ matrix.between }}
+          path: build/old-saves/report
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: world-${{ matrix.old }}-${{ matrix.suite }}-${{ matrix.names }}${{ matrix.between }}
+          path: build/old-saves/world.zip
+          if-no-files-found: ignore
+          retention-days: 14
