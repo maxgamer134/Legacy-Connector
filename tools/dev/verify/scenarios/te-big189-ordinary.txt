@@ -8,7 +8,7 @@ serve: http mc-drama.herokuapp.com /none -
 date: 2026-05-12 12:00:00
 mods: 1.8.9 SkyClientCosmetics-1.8.9-forge-1.2.4
 mods: 1.8.9 ComputerCraft1.79
-mods: 1.8.9 [1.8.8_9] SecurityCraft v1.8.12.1
+mods: 1.8.9 SecurityCraft-1.8.9-1.8.12.1
 mods: 1.8.9 SkyblockAddons-1.10.11+642-for-MC-1.8.9
 mods: 1.8.9 ActuallyAdditions-1.8.9-r26
 mods: 1.8.9 Factorization-1.8.9-0.9.35

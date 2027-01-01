@@ -8,6 +8,17 @@ var CE = (function () {
     function line() { out.push(Array.prototype.join.call(arguments, "\t").replace(/\n/g, "\\n")); }
     function why(e) { var s = String(e && e.getClass ? e.getClass().getSimpleName() + ": " + e.getMessage() : e); return s.replace(/\s+/g, " ").substring(0, 160); }
 
+    var stacks = {};
+    /** The innermost cause of a failure with its first frames, in the log. */
+    function stack(what, e) {
+        var t = e && e.getCause ? e : null;
+        while (t && t.getCause()) t = t.getCause();
+        if (!t) return;
+        var f = t.getStackTrace(), a = ["CENSUS STACK " + what + " " + t.getClass().getName()];
+        for (var i = 0; i < f.length && i < 60; i++) a.push("\tat " + f[i]);
+        log.error(a.join("\n"));
+    }
+
     /** A place to draw into that keeps, per render type, how much was drawn and where on the sheet. */
     function Draws() {
         var kinds = {}, order = [];
@@ -44,11 +55,20 @@ var CE = (function () {
             state = name + " " + i + " of " + list.length;
             side(function () {
                 var end = java.lang.System.nanoTime() + 400e6;
-                while (i < list.length && java.lang.System.nanoTime() < end) { var x = list[i++]; try { f(x); } catch (e) { line(name + "-ERROR", String(x), why(e)); } }
+                while (i < list.length && java.lang.System.nanoTime() < end) { var x = list[i++]; try { f(x); } catch (e) { line(name + "-ERROR", String(x), why(e)); if ((stacks[name] = (stacks[name] || 0) + 1) < 5) stack(name + " " + x, e); } }
             });
         }
     }
-    function onClient(f) { mc.executeBlocking(function () { f(); }); }
+    /** Work on the render thread between two frames, never inside one of the game's tasks: a texture that waits for a task of its own (GeckoLib's glowing ones) would wait for ever there. */
+    var work = new (Java.type("java.util.concurrent.ConcurrentLinkedQueue"))();
+    Java.type("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(Java.type("net.neoforged.bus.api.EventPriority").NORMAL, false,
+        Java.type("net.neoforged.neoforge.client.event.RenderFrameEvent$Post").class, function (e) { var w = work.poll(); if (w !== null) w.run(); });
+    function onClient(f) {
+        if (mc.isSameThread()) { f(); return; }
+        var w = new (Java.type("java.util.concurrent.FutureTask"))(function () { f(); return null; });
+        work.add(w);
+        try { w.get(); } catch (e) { throw e.getCause && e.getCause() || e; }
+    }
     function onServer(f) { server.executeBlocking(function () { f(); }); }
 
     function wears(e) {
@@ -225,7 +245,7 @@ var CE = (function () {
                 state = "RECIPE"; onServer(recipes); state = "SPAWNS"; onServer(spawnLists);
                 onServer(tunnel); java.lang.Thread.sleep(3000);
                 over("RULE", onServer, foreign(BIR.ENTITY_TYPE), rules);
-                ["zombie", "skeleton", "creeper", "spider", "enderman", "witch", "pig", "cow", "sheep", "chicken"].forEach(function (k) { state = "DROPS " + k; drops(k); });
+                ["zombie", "skeleton", "creeper", "spider", "enderman", "witch", "pig", "cow", "sheep", "chicken"].forEach(function (k) { state = "DROPS " + k; try { drops(k); } catch (e) { line("DROPS-ERROR", k, why(e)); stack("drops of " + k, e); } });
                 over("MOB", onClient, foreign(BIR.ENTITY_TYPE), entity);
                 over("BLOCK", onClient, foreign(BIR.BLOCK), model);
                 over("TILE", onClient, foreign(BIR.BLOCK), blockEntity);

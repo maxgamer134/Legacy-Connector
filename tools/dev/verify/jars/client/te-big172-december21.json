@@ -1,0 +1,5 @@
+{"suite": "te-big172-december21",
+ "jars": [
+  {"line": ["1.7.2", "Factorization-1.7.2-0.8.82"], "file": "Factorization-1.7.2-0.8.82.jar", "project": "XmseIqaa", "version": "LQ0CvlKr", "size": 1216564, "sha1": "14be1753c0a7b51577f74301120273e0d3b80ce3", "sha512": "9adb53812505a219dfb21afdd25fca85b11b618e9e8f2bbfe5e51a231f6779dd38b177632db53c971e7e68631a16b1883f450f09ece0e0c8e5d4b4c3b836c67f", "url": "https://cdn.modrinth.com/data/XmseIqaa/versions/0.8.82/Factorization-1.7.2-0.8.82.jar"}
+ ],
+ "missing": []}

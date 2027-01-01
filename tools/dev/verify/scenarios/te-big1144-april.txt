@@ -1,0 +1,85 @@
+# 2026-04-01 with as many 1.14.4 mods with dates as load together: what every mob, block, item and title line looks like on that day (census), compared with an ordinary day.
+failures: all
+serve: https raw.githubusercontent.com /none -
+serve: https gist.githubusercontent.com /none -
+serve: https i.imgur.com /none -
+serve: https moddinglegacy.com /none -
+serve: http mc-drama.herokuapp.com /none -
+date: 2026-04-01 12:00:00
+mods: 1.14.4 Futurepack-1.14.4-28.0.164
+mods: 1.14.4 industrial-foregoing-1.14.4-2.1.2-582ea8b
+mods: 1.14.4 Quark-r2.0-212
+mods: 1.14.4 lycanitesmobs-1.14.4-2.1.4.4
+mods: 1.14.4 Vampirism-1.14.4-1.7.1
+mods: 1.14.4 SecurityCraft-1.14.4-1.8.22.2
+mods: 1.14.4 usefulhats-1.9.2-1.14.4
+mods: 1.14.4 Wyrmroost-1.14.4-1.1.0
+mods: 1.14.4 titanium-1.14.4-2.2.10
+mods: 1.14.4 Patchouli-1.14.4-1.1-26.5
+mods: 1.14.4 AutoRegLib-1.4-35
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-census.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-classes-1144.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-special.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*Apr 01.*Apr 01.*2026-04-01 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 147 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+wait 40
+js CE.start("1144-april", CLASSES)
+expect within 1500 ^CENSUS DONE :: CE.done()
+js CE.find(/^(DAY|SPLASH)/)
+js CE.find(/-ERROR/)
+expect ^CHANGED :: CE.changed("te-ordinary-1144.txt")
+js CE.show(0)
+wait 40
+shot 1144-april-00
+js CE.show(1)
+wait 40
+shot 1144-april-01
+js CE.show(2)
+wait 40
+shot 1144-april-02
+js CE.show(3)
+wait 40
+shot 1144-april-03
+js CE.show(4)
+wait 40
+shot 1144-april-04
+js CE.show(5)
+wait 40
+shot 1144-april-05
+js CE.show(6)
+wait 40
+shot 1144-april-06
+js CE.show(7)
+wait 40
+shot 1144-april-07
+js CE.show(8)
+wait 40
+shot 1144-april-08
+js CE.show(9)
+wait 40
+shot 1144-april-09
+js CE.show(10)
+wait 40
+shot 1144-april-10
+js CE.show(11)
+wait 40
+shot 1144-april-11
+js CE.title()
+wait 20
+shot 1144-april-title
+js CE.close()
+js TE.chat(/./)
+logabsent could not be downloaded
+logabsent running the layer
+logabsent Legacy mod .* failed during

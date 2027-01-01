@@ -1,0 +1,1362 @@
+SPLASH	Gamers unite – separately in your own homes!	1317615410
+DATE	302	flaxbeard.thaumicexploration.client.render.TileEntityBoundChestRender	1343612451
+DATE	348	factorization.misc.MiscellaneousNonsense	596624662
+RECIPE	minecraft:blasting	minecraft:coal x1	-1549995257
+RECIPE	minecraft:blasting	minecraft:copper_ingot x1	-782768066
+RECIPE	minecraft:blasting	minecraft:diamond x1	1239521074
+RECIPE	minecraft:blasting	minecraft:emerald x1	1132792930
+RECIPE	minecraft:blasting	minecraft:gold_ingot x1	342351256
+RECIPE	minecraft:blasting	minecraft:gold_nugget x1	1093034640
+RECIPE	minecraft:blasting	minecraft:iron_ingot x1	-2043570129
+RECIPE	minecraft:blasting	minecraft:iron_nugget x1	143915768
+RECIPE	minecraft:blasting	minecraft:lapis_lazuli x1	2057328695
+RECIPE	minecraft:blasting	minecraft:netherite_scrap x1	234355185
+RECIPE	minecraft:blasting	minecraft:quartz x1	-605696638
+RECIPE	minecraft:blasting	minecraft:redstone x1	643342922
+RECIPE	minecraft:campfire_cooking	minecraft:baked_potato x1	34574986
+RECIPE	minecraft:campfire_cooking	minecraft:cooked_beef x1	1479760481
+RECIPE	minecraft:campfire_cooking	minecraft:cooked_chicken x1	-971428696
+RECIPE	minecraft:campfire_cooking	minecraft:cooked_cod x1	-1755854651
+RECIPE	minecraft:campfire_cooking	minecraft:cooked_mutton x1	1656927582
+RECIPE	minecraft:campfire_cooking	minecraft:cooked_porkchop x1	2081936199
+RECIPE	minecraft:campfire_cooking	minecraft:cooked_rabbit x1	1202722603
+RECIPE	minecraft:campfire_cooking	minecraft:cooked_salmon x1	1360420183
+RECIPE	minecraft:campfire_cooking	minecraft:dried_kelp x1	-1342463038
+RECIPE	minecraft:crafting	-	1602712059
+RECIPE	minecraft:crafting	factorization:acid x1	-1777710463
+RECIPE	minecraft:crafting	factorization:aqua_regia x1	1056599125
+RECIPE	minecraft:crafting	factorization:block_of_dark_iron x1	1495207682
+RECIPE	minecraft:crafting	factorization:block_of_lead x1	2043186771
+RECIPE	minecraft:crafting	factorization:block_of_silver x1	-249649726
+RECIPE	minecraft:crafting	factorization:caliometric_burner x1	-134253754
+RECIPE	minecraft:crafting	factorization:ceramics_glaze_bucket x1	1048247142
+RECIPE	minecraft:crafting	factorization:charge_battery x1	-1189644325
+RECIPE	minecraft:crafting	factorization:clean_copper_gravel x1	-71997424
+RECIPE	minecraft:crafting	factorization:clean_copper_gravel x8	-71990697
+RECIPE	minecraft:crafting	factorization:clean_dark_iron_gravel x1	-1906079054
+RECIPE	minecraft:crafting	factorization:clean_dark_iron_gravel x8	-1906072327
+RECIPE	minecraft:crafting	factorization:clean_gold_gravel x1	1612323669
+RECIPE	minecraft:crafting	factorization:clean_gold_gravel x8	1612330396
+RECIPE	minecraft:crafting	factorization:clean_silver_gravel x1	-172663806
+RECIPE	minecraft:crafting	factorization:clean_silver_gravel x8	-172657079
+RECIPE	minecraft:crafting	factorization:compression_crafter x1	-344035663
+RECIPE	minecraft:crafting	factorization:corkscrew x1	-248934986
+RECIPE	minecraft:crafting	factorization:crystallizer x1	2008083209
+RECIPE	minecraft:crafting	factorization:dark_iron_ingot x9	-1387322540
+RECIPE	minecraft:crafting	factorization:daybarrel x1	-952090397
+RECIPE	minecraft:crafting	factorization:diamond_cutting_head x1	-246080573
+RECIPE	minecraft:crafting	factorization:docbook x1	501376420
+RECIPE	minecraft:crafting	factorization:fan x1	-101316622
+RECIPE	minecraft:crafting	factorization:furnace_heater x1	-1358283463
+RECIPE	minecraft:crafting	factorization:insulated_coil x4	1366282889
+RECIPE	minecraft:crafting	factorization:item_shifter x1	1806922618
+RECIPE	minecraft:crafting	factorization:lead_ingot x9	-142640639
+RECIPE	minecraft:crafting	factorization:lead_wire x8	1702209508
+RECIPE	minecraft:crafting	factorization:leyden_jar x1	909341940
+RECIPE	minecraft:crafting	factorization:logic_matrix_controller x1	212051084
+RECIPE	minecraft:crafting	factorization:logic_matrix_identifier x1	-1588724833
+RECIPE	minecraft:crafting	factorization:mirror x1	501033406
+RECIPE	minecraft:crafting	factorization:mixer x1	-359075908
+RECIPE	minecraft:crafting	factorization:motor x1	-710072623
+RECIPE	minecraft:crafting	factorization:ore_clean x1	-1127788295
+RECIPE	minecraft:crafting	factorization:ore_clean x8	-1127781568
+RECIPE	minecraft:crafting	factorization:packager x1	-428485199
+RECIPE	minecraft:crafting	factorization:parasieve x1	621902599
+RECIPE	minecraft:crafting	factorization:robotic_arm x1	-859780316
+RECIPE	minecraft:crafting	factorization:sculpttool x1	-1780329280
+RECIPE	minecraft:crafting	factorization:sculpture x1	1361565161
+RECIPE	minecraft:crafting	factorization:servo_commenter x1	-973131969
+RECIPE	minecraft:crafting	factorization:servo_component x1	1117728225
+RECIPE	minecraft:crafting	factorization:servo_decorator x1	618075059
+RECIPE	minecraft:crafting	factorization:servo_instruction_plate x5	-1685918966
+RECIPE	minecraft:crafting	factorization:servo_rail x8	668709996
+RECIPE	minecraft:crafting	factorization:servo_servo x1	1391679634
+RECIPE	minecraft:crafting	factorization:servo_servo_motor x1	1836379677
+RECIPE	minecraft:crafting	factorization:servo_sprocket x2	-1250531737
+RECIPE	minecraft:crafting	factorization:silver_ingot x9	173022896
+RECIPE	minecraft:crafting	factorization:slag_furnace x1	29696709
+RECIPE	minecraft:crafting	factorization:socket_block x1	1681401084
+RECIPE	minecraft:crafting	factorization:stamper x1	1391804277
+RECIPE	minecraft:crafting	factorization:steam_turbine x1	-727062459
+RECIPE	minecraft:crafting	factorization:tool_charge_meter x1	1895141824
+RECIPE	minecraft:crafting	factorization:tool_matrix_programmer x1	-1760304879
+RECIPE	minecraft:crafting	factorization:tool_pocket_crafting_table x1	543827594
+RECIPE	minecraft:crafting	factorization:water_boiler x1	537917752
+RECIPE	minecraft:crafting	minecraft:acacia_boat x1	1319736906
+RECIPE	minecraft:crafting	minecraft:acacia_button x1	1185466712
+RECIPE	minecraft:crafting	minecraft:acacia_chest_boat x1	1947912140
+RECIPE	minecraft:crafting	minecraft:acacia_door x3	1482688542
+RECIPE	minecraft:crafting	minecraft:acacia_fence x3	-1053874359
+RECIPE	minecraft:crafting	minecraft:acacia_fence_gate x1	347177041
+RECIPE	minecraft:crafting	minecraft:acacia_hanging_sign x6	990198371
+RECIPE	minecraft:crafting	minecraft:acacia_log x1	-1413557674
+RECIPE	minecraft:crafting	minecraft:acacia_log x4	-1413554791
+RECIPE	minecraft:crafting	minecraft:acacia_planks x4	-1725324068
+RECIPE	minecraft:crafting	minecraft:acacia_pressure_plate x1	-921338578
+RECIPE	minecraft:crafting	minecraft:acacia_sign x3	-350863505
+RECIPE	minecraft:crafting	minecraft:acacia_slab x6	-791001515
+RECIPE	minecraft:crafting	minecraft:acacia_stairs x4	1695089795
+RECIPE	minecraft:crafting	minecraft:acacia_trapdoor x2	1621153616
+RECIPE	minecraft:crafting	minecraft:acacia_wood x3	1099983999
+RECIPE	minecraft:crafting	minecraft:activator_rail x6	776777182
+RECIPE	minecraft:crafting	minecraft:amethyst_block x1	328134554
+RECIPE	minecraft:crafting	minecraft:andesite x2	1599084097
+RECIPE	minecraft:crafting	minecraft:andesite_slab x6	-222978578
+RECIPE	minecraft:crafting	minecraft:andesite_stairs x4	2104285660
+RECIPE	minecraft:crafting	minecraft:andesite_wall x6	604991070
+RECIPE	minecraft:crafting	minecraft:anvil x1	1830159329
+RECIPE	minecraft:crafting	minecraft:armor_stand x1	-618420969
+RECIPE	minecraft:crafting	minecraft:arrow x4	1858980359
+RECIPE	minecraft:crafting	minecraft:bamboo_block x1	1421945555
+RECIPE	minecraft:crafting	minecraft:bamboo_button x1	-113311632
+RECIPE	minecraft:crafting	minecraft:bamboo_chest_raft x1	-1836755193
+RECIPE	minecraft:crafting	minecraft:bamboo_door x3	-2134301386
+RECIPE	minecraft:crafting	minecraft:bamboo_fence x3	-1511412431
+RECIPE	minecraft:crafting	minecraft:bamboo_fence_gate x1	-1801032855
+RECIPE	minecraft:crafting	minecraft:bamboo_hanging_sign x6	-1855209605
+RECIPE	minecraft:crafting	minecraft:bamboo_mosaic x1	187994648
+RECIPE	minecraft:crafting	minecraft:bamboo_mosaic_slab x6	-802611882
+RECIPE	minecraft:crafting	minecraft:bamboo_mosaic_stairs x4	-872538300
+RECIPE	minecraft:crafting	minecraft:bamboo_planks x2	1270862962
+RECIPE	minecraft:crafting	minecraft:bamboo_pressure_plate x1	535764038
+RECIPE	minecraft:crafting	minecraft:bamboo_raft x1	361256837
+RECIPE	minecraft:crafting	minecraft:bamboo_sign x3	327113863
+RECIPE	minecraft:crafting	minecraft:bamboo_slab x6	-113024147
+RECIPE	minecraft:crafting	minecraft:bamboo_stairs x4	396311451
+RECIPE	minecraft:crafting	minecraft:bamboo_trapdoor x2	-964319128
+RECIPE	minecraft:crafting	minecraft:barrel x1	-1017464785
+RECIPE	minecraft:crafting	minecraft:beacon x1	-1171554735
+RECIPE	minecraft:crafting	minecraft:beehive x1	-357421445
+RECIPE	minecraft:crafting	minecraft:beetroot_soup x1	-1067298005
+RECIPE	minecraft:crafting	minecraft:birch_boat x1	-804166138
+RECIPE	minecraft:crafting	minecraft:birch_button x1	224107028
+RECIPE	minecraft:crafting	minecraft:birch_chest_boat x1	255777416
+RECIPE	minecraft:crafting	minecraft:birch_door x3	-641214502
+RECIPE	minecraft:crafting	minecraft:birch_fence x3	1824608013
+RECIPE	minecraft:crafting	minecraft:birch_fence_gate x1	-1344957683
+RECIPE	minecraft:crafting	minecraft:birch_hanging_sign x6	-1653633505
+RECIPE	minecraft:crafting	minecraft:birch_log x1	41949976
+RECIPE	minecraft:crafting	minecraft:birch_log x4	41952859
+RECIPE	minecraft:crafting	minecraft:birch_planks x4	1608283544
+RECIPE	minecraft:crafting	minecraft:birch_pressure_plate x1	976867818
+RECIPE	minecraft:crafting	minecraft:birch_sign x3	1820200747
+RECIPE	minecraft:crafting	minecraft:birch_slab x6	1380062737
+RECIPE	minecraft:crafting	minecraft:birch_stairs x4	733730111
+RECIPE	minecraft:crafting	minecraft:birch_trapdoor x2	1172465932
+RECIPE	minecraft:crafting	minecraft:birch_wood x3	-1023919045
+RECIPE	minecraft:crafting	minecraft:black_banner x1	2101267753
+RECIPE	minecraft:crafting	minecraft:black_bed x1	53537677
+RECIPE	minecraft:crafting	minecraft:black_candle x1	1601461736
+RECIPE	minecraft:crafting	minecraft:black_carpet x1	912344810
+RECIPE	minecraft:crafting	minecraft:black_carpet x3	912346732
+RECIPE	minecraft:crafting	minecraft:black_concrete_powder x8	195588577
+RECIPE	minecraft:crafting	minecraft:black_dye x1	-156975362
+RECIPE	minecraft:crafting	minecraft:black_stained_glass x8	-1066691277
+RECIPE	minecraft:crafting	minecraft:black_stained_glass_pane x16	-950024617
+RECIPE	minecraft:crafting	minecraft:black_stained_glass_pane x8	-1139019242
+RECIPE	minecraft:crafting	minecraft:black_terracotta x8	-1770632617
+RECIPE	minecraft:crafting	minecraft:black_wool x1	1580400704
+RECIPE	minecraft:crafting	minecraft:blackstone_slab x6	-354832449
+RECIPE	minecraft:crafting	minecraft:blackstone_stairs x4	-53232787
+RECIPE	minecraft:crafting	minecraft:blackstone_wall x6	473137199
+RECIPE	minecraft:crafting	minecraft:blast_furnace x1	49077692
+RECIPE	minecraft:crafting	minecraft:blaze_powder x2	-650386496
+RECIPE	minecraft:crafting	minecraft:blue_banner x1	1733713948
+RECIPE	minecraft:crafting	minecraft:blue_bed x1	-1712556678
+RECIPE	minecraft:crafting	minecraft:blue_candle x1	1233907931
+RECIPE	minecraft:crafting	minecraft:blue_carpet x1	544791005
+RECIPE	minecraft:crafting	minecraft:blue_carpet x3	544792927
+RECIPE	minecraft:crafting	minecraft:blue_concrete_powder x8	1336639566
+RECIPE	minecraft:crafting	minecraft:blue_dye x1	-1923069717
+RECIPE	minecraft:crafting	minecraft:blue_ice x1	150802863
+RECIPE	minecraft:crafting	minecraft:blue_stained_glass x8	-1530307872
+RECIPE	minecraft:crafting	minecraft:blue_stained_glass_pane x16	489412164
+RECIPE	minecraft:crafting	minecraft:blue_stained_glass_pane x8	1539813513
+RECIPE	minecraft:crafting	minecraft:blue_terracotta x8	-1277875254
+RECIPE	minecraft:crafting	minecraft:blue_wool x1	-1628916749
+RECIPE	minecraft:crafting	minecraft:bolt_armor_trim_smithing_template x2	1899602439
+RECIPE	minecraft:crafting	minecraft:bone_block x1	915048963
+RECIPE	minecraft:crafting	minecraft:bone_meal x12	1515674003
+RECIPE	minecraft:crafting	minecraft:bone_meal x3	1988556049
+RECIPE	minecraft:crafting	minecraft:bone_meal x9	1988561815
+RECIPE	minecraft:crafting	minecraft:book x1	-2072089652
+RECIPE	minecraft:crafting	minecraft:bookshelf x1	1738729196
+RECIPE	minecraft:crafting	minecraft:bow x1	372574371
+RECIPE	minecraft:crafting	minecraft:bowl x4	761604534
+RECIPE	minecraft:crafting	minecraft:bread x1	396662581
+RECIPE	minecraft:crafting	minecraft:brewing_stand x1	132182294
+RECIPE	minecraft:crafting	minecraft:brick_slab x6	-1625224606
+RECIPE	minecraft:crafting	minecraft:brick_stairs x4	-1129383600
+RECIPE	minecraft:crafting	minecraft:brick_wall x6	-797254958
+RECIPE	minecraft:crafting	minecraft:bricks x1	-117898493
+RECIPE	minecraft:crafting	minecraft:brown_banner x1	562471904
+RECIPE	minecraft:crafting	minecraft:brown_bed x1	-2068551626
+RECIPE	minecraft:crafting	minecraft:brown_candle x1	62665887
+RECIPE	minecraft:crafting	minecraft:brown_carpet x1	-626451039
+RECIPE	minecraft:crafting	minecraft:brown_carpet x3	-626449117
+RECIPE	minecraft:crafting	minecraft:brown_concrete_powder x8	1280391434
+RECIPE	minecraft:crafting	minecraft:brown_dye x1	2015902630
+RECIPE	minecraft:crafting	minecraft:brown_stained_glass x8	-1950477668
+RECIPE	minecraft:crafting	minecraft:brown_stained_glass_pane x16	1787744512
+RECIPE	minecraft:crafting	minecraft:brown_stained_glass_pane x8	888958541
+RECIPE	minecraft:crafting	minecraft:brown_terracotta x8	-1862931058
+RECIPE	minecraft:crafting	minecraft:brown_wool x1	220141751
+RECIPE	minecraft:crafting	minecraft:brush x1	1421537843
+RECIPE	minecraft:crafting	minecraft:bucket x1	1603508331
+RECIPE	minecraft:crafting	minecraft:cake x1	-1935907363
+RECIPE	minecraft:crafting	minecraft:calibrated_sculk_sensor x1	1014166038
+RECIPE	minecraft:crafting	minecraft:campfire x1	-1573075650
+RECIPE	minecraft:crafting	minecraft:candle x1	-1086919384
+RECIPE	minecraft:crafting	minecraft:carrot_on_a_stick x1	93700831
+RECIPE	minecraft:crafting	minecraft:cartography_table x1	688140932
+RECIPE	minecraft:crafting	minecraft:cauldron x1	1732720755
+RECIPE	minecraft:crafting	minecraft:chain x1	1509904140
+RECIPE	minecraft:crafting	minecraft:cherry_boat x1	-1897234489
+RECIPE	minecraft:crafting	minecraft:cherry_button x1	2052409237
+RECIPE	minecraft:crafting	minecraft:cherry_chest_boat x1	-457973879
+RECIPE	minecraft:crafting	minecraft:cherry_door x3	-1734282853
+RECIPE	minecraft:crafting	minecraft:cherry_fence x3	-1995739796
+RECIPE	minecraft:crafting	minecraft:cherry_fence_gate x1	-2058708978
+RECIPE	minecraft:crafting	minecraft:cherry_hanging_sign x6	-373860640
+RECIPE	minecraft:crafting	minecraft:cherry_planks x4	-858381543
+RECIPE	minecraft:crafting	minecraft:cherry_pressure_plate x1	-1817022869
+RECIPE	minecraft:crafting	minecraft:cherry_sign x3	727132396
+RECIPE	minecraft:crafting	minecraft:cherry_slab x6	286994386
+RECIPE	minecraft:crafting	minecraft:cherry_stairs x4	-1732934976
+RECIPE	minecraft:crafting	minecraft:cherry_trapdoor x2	1529264717
+RECIPE	minecraft:crafting	minecraft:cherry_wood x3	-2116987396
+RECIPE	minecraft:crafting	minecraft:chest x1	348088012
+RECIPE	minecraft:crafting	minecraft:chest_minecart x1	719991108
+RECIPE	minecraft:crafting	minecraft:chiseled_bookshelf x1	104833790
+RECIPE	minecraft:crafting	minecraft:chiseled_copper x1	167150538
+RECIPE	minecraft:crafting	minecraft:chiseled_deepslate x1	1802372914
+RECIPE	minecraft:crafting	minecraft:chiseled_nether_bricks x1	264794566
+RECIPE	minecraft:crafting	minecraft:chiseled_polished_blackstone x1	2138223338
+RECIPE	minecraft:crafting	minecraft:chiseled_quartz_block x1	1950437242
+RECIPE	minecraft:crafting	minecraft:chiseled_red_sandstone x1	-1183696916
+RECIPE	minecraft:crafting	minecraft:chiseled_sandstone x1	1257616766
+RECIPE	minecraft:crafting	minecraft:chiseled_stone_bricks x1	-370907689
+RECIPE	minecraft:crafting	minecraft:chiseled_tuff x1	-1655474334
+RECIPE	minecraft:crafting	minecraft:chiseled_tuff_bricks x1	-1524067729
+RECIPE	minecraft:crafting	minecraft:clay x1	342617940
+RECIPE	minecraft:crafting	minecraft:clock x1	383619551
+RECIPE	minecraft:crafting	minecraft:coal x9	903910374
+RECIPE	minecraft:crafting	minecraft:coal_block x1	-1449515696
+RECIPE	minecraft:crafting	minecraft:coarse_dirt x4	517126842
+RECIPE	minecraft:crafting	minecraft:coast_armor_trim_smithing_template x2	788556976
+RECIPE	minecraft:crafting	minecraft:cobbled_deepslate_slab x6	-732446226
+RECIPE	minecraft:crafting	minecraft:cobbled_deepslate_stairs x4	2132147676
+RECIPE	minecraft:crafting	minecraft:cobbled_deepslate_wall x6	95523422
+RECIPE	minecraft:crafting	minecraft:cobblestone_slab x6	-1643522111
+RECIPE	minecraft:crafting	minecraft:cobblestone_stairs x4	-1533416721
+RECIPE	minecraft:crafting	minecraft:cobblestone_wall x6	-815552463
+RECIPE	minecraft:crafting	minecraft:comparator x1	-1810411777
+RECIPE	minecraft:crafting	minecraft:compass x1	1105825883
+RECIPE	minecraft:crafting	minecraft:composter x1	1757416927
+RECIPE	minecraft:crafting	minecraft:conduit x1	1363924719
+RECIPE	minecraft:crafting	minecraft:cookie x8	-403362184
+RECIPE	minecraft:crafting	minecraft:copper_block x1	688856974
+RECIPE	minecraft:crafting	minecraft:copper_bulb x4	-73784223
+RECIPE	minecraft:crafting	minecraft:copper_door x3	1859923227
+RECIPE	minecraft:crafting	minecraft:copper_grate x4	852845015
+RECIPE	minecraft:crafting	minecraft:copper_ingot x9	1253519645
+RECIPE	minecraft:crafting	minecraft:copper_trapdoor x2	-497535539
+RECIPE	minecraft:crafting	minecraft:crafter x1	-1847311488
+RECIPE	minecraft:crafting	minecraft:crafting_table x1	1385711524
+RECIPE	minecraft:crafting	minecraft:creeper_banner_pattern x1	160425063
+RECIPE	minecraft:crafting	minecraft:crimson_button x1	1721608899
+RECIPE	minecraft:crafting	minecraft:crimson_door x3	1751402569
+RECIPE	minecraft:crafting	minecraft:crimson_fence x3	-1313674114
+RECIPE	minecraft:crafting	minecraft:crimson_fence_gate x1	-2093894596
+RECIPE	minecraft:crafting	minecraft:crimson_hanging_sign x6	172498830
+RECIPE	minecraft:crafting	minecraft:crimson_hyphae x3	-1853033046
+RECIPE	minecraft:crafting	minecraft:crimson_planks x4	-1189181881
+RECIPE	minecraft:crafting	minecraft:crimson_pressure_plate x1	-751582311
+RECIPE	minecraft:crafting	minecraft:crimson_sign x3	-82149478
+RECIPE	minecraft:crafting	minecraft:crimson_slab x6	-522287488
+RECIPE	minecraft:crafting	minecraft:crimson_stairs x4	-2063735314
+RECIPE	minecraft:crafting	minecraft:crimson_trapdoor x2	1457719803
+RECIPE	minecraft:crafting	minecraft:crossbow x1	1543793611
+RECIPE	minecraft:crafting	minecraft:cut_copper x4	780129634
+RECIPE	minecraft:crafting	minecraft:cut_copper_slab x6	-1626156625
+RECIPE	minecraft:crafting	minecraft:cut_copper_stairs x4	-2025053859
+RECIPE	minecraft:crafting	minecraft:cut_red_sandstone x4	684860218
+RECIPE	minecraft:crafting	minecraft:cut_red_sandstone_slab x6	499083991
+RECIPE	minecraft:crafting	minecraft:cut_sandstone x4	231038540
+RECIPE	minecraft:crafting	minecraft:cut_sandstone_slab x6	626019077
+RECIPE	minecraft:crafting	minecraft:cyan_banner x1	-1772872347
+RECIPE	minecraft:crafting	minecraft:cyan_bed x1	-517217071
+RECIPE	minecraft:crafting	minecraft:cyan_candle x1	2022288932
+RECIPE	minecraft:crafting	minecraft:cyan_carpet x1	1333172006
+RECIPE	minecraft:crafting	minecraft:cyan_carpet x3	1333173928
+RECIPE	minecraft:crafting	minecraft:cyan_concrete_powder x8	-1899780827
+RECIPE	minecraft:crafting	minecraft:cyan_dye x2	-727729149
+RECIPE	minecraft:crafting	minecraft:cyan_stained_glass x8	-326973065
+RECIPE	minecraft:crafting	minecraft:cyan_stained_glass_pane x16	392673179
+RECIPE	minecraft:crafting	minecraft:cyan_stained_glass_pane x8	-1234253742
+RECIPE	minecraft:crafting	minecraft:cyan_terracotta x8	-2018435949
+RECIPE	minecraft:crafting	minecraft:cyan_wool x1	1066872700
+RECIPE	minecraft:crafting	minecraft:dark_oak_boat x1	-207339778
+RECIPE	minecraft:crafting	minecraft:dark_oak_button x1	-1751378676
+RECIPE	minecraft:crafting	minecraft:dark_oak_chest_boat x1	1046026624
+RECIPE	minecraft:crafting	minecraft:dark_oak_door x3	-44388142
+RECIPE	minecraft:crafting	minecraft:dark_oak_fence x3	-1148611307
+RECIPE	minecraft:crafting	minecraft:dark_oak_fence_gate x1	-554708475
+RECIPE	minecraft:crafting	minecraft:dark_oak_hanging_sign x6	1861611287
+RECIPE	minecraft:crafting	minecraft:dark_oak_log x1	892486432
+RECIPE	minecraft:crafting	minecraft:dark_oak_log x4	892489315
+RECIPE	minecraft:crafting	minecraft:dark_oak_planks x4	-367202160
+RECIPE	minecraft:crafting	minecraft:dark_oak_pressure_plate x1	-1012149022
+RECIPE	minecraft:crafting	minecraft:dark_oak_sign x3	-1877940189
+RECIPE	minecraft:crafting	minecraft:dark_oak_slab x6	1976889097
+RECIPE	minecraft:crafting	minecraft:dark_oak_stairs x4	-1241755593
+RECIPE	minecraft:crafting	minecraft:dark_oak_trapdoor x2	1106249220
+RECIPE	minecraft:crafting	minecraft:dark_oak_wood x3	-427092685
+RECIPE	minecraft:crafting	minecraft:dark_prismarine x1	447476918
+RECIPE	minecraft:crafting	minecraft:dark_prismarine_slab x6	463252856
+RECIPE	minecraft:crafting	minecraft:dark_prismarine_stairs x4	147730150
+RECIPE	minecraft:crafting	minecraft:daylight_detector x1	-1780744542
+RECIPE	minecraft:crafting	minecraft:decorated_pot x1	-2006555584
+RECIPE	minecraft:crafting	minecraft:deepslate_brick_slab x6	-764670640
+RECIPE	minecraft:crafting	minecraft:deepslate_brick_stairs x4	1229256894
+RECIPE	minecraft:crafting	minecraft:deepslate_brick_wall x6	63299008
+RECIPE	minecraft:crafting	minecraft:deepslate_bricks x4	807843892
+RECIPE	minecraft:crafting	minecraft:deepslate_tile_slab x6	474874105
+RECIPE	minecraft:crafting	minecraft:deepslate_tile_stairs x4	-1569151449
+RECIPE	minecraft:crafting	minecraft:deepslate_tile_wall x6	1302843753
+RECIPE	minecraft:crafting	minecraft:deepslate_tiles x4	794749021
+RECIPE	minecraft:crafting	minecraft:detector_rail x6	-1144336793
+RECIPE	minecraft:crafting	minecraft:diamond x9	674833249
+RECIPE	minecraft:crafting	minecraft:diamond_axe x1	517011562
+RECIPE	minecraft:crafting	minecraft:diamond_block x1	2141842571
+RECIPE	minecraft:crafting	minecraft:diamond_boots x1	-848826921
+RECIPE	minecraft:crafting	minecraft:diamond_chestplate x1	338517397
+RECIPE	minecraft:crafting	minecraft:diamond_helmet x1	-467229347
+RECIPE	minecraft:crafting	minecraft:diamond_hoe x1	434183482
+RECIPE	minecraft:crafting	minecraft:diamond_leggings x1	290357568
+RECIPE	minecraft:crafting	minecraft:diamond_pickaxe x1	399213579
+RECIPE	minecraft:crafting	minecraft:diamond_shovel x1	2095563495
+RECIPE	minecraft:crafting	minecraft:diamond_sword x1	621199643
+RECIPE	minecraft:crafting	minecraft:diorite x2	963023548
+RECIPE	minecraft:crafting	minecraft:diorite_slab x6	1630582355
+RECIPE	minecraft:crafting	minecraft:diorite_stairs x4	964914433
+RECIPE	minecraft:crafting	minecraft:diorite_wall x6	-1836415293
+RECIPE	minecraft:crafting	minecraft:dispenser x1	161467800
+RECIPE	minecraft:crafting	minecraft:dried_kelp x9	880215034
+RECIPE	minecraft:crafting	minecraft:dried_kelp_block x1	-1147586972
+RECIPE	minecraft:crafting	minecraft:dripstone_block x1	-1794428401
+RECIPE	minecraft:crafting	minecraft:dropper x1	549567263
+RECIPE	minecraft:crafting	minecraft:dune_armor_trim_smithing_template x2	-1952906054
+RECIPE	minecraft:crafting	minecraft:emerald x9	568105105
+RECIPE	minecraft:crafting	minecraft:emerald_block x1	-1756578373
+RECIPE	minecraft:crafting	minecraft:enchanting_table x1	-1937072867
+RECIPE	minecraft:crafting	minecraft:end_crystal x1	-206448741
+RECIPE	minecraft:crafting	minecraft:end_rod x4	1175074541
+RECIPE	minecraft:crafting	minecraft:end_stone_brick_slab x6	-628350684
+RECIPE	minecraft:crafting	minecraft:end_stone_brick_stairs x4	-911251566
+RECIPE	minecraft:crafting	minecraft:end_stone_brick_wall x6	199618964
+RECIPE	minecraft:crafting	minecraft:end_stone_bricks x4	829543944
+RECIPE	minecraft:crafting	minecraft:ender_chest x1	1134050211
+RECIPE	minecraft:crafting	minecraft:ender_eye x1	-804928717
+RECIPE	minecraft:crafting	minecraft:exposed_chiseled_copper x1	14262665
+RECIPE	minecraft:crafting	minecraft:exposed_copper_bulb x4	-1409812064
+RECIPE	minecraft:crafting	minecraft:exposed_copper_grate x4	-1909312392
+RECIPE	minecraft:crafting	minecraft:exposed_cut_copper x4	2122505283
+RECIPE	minecraft:crafting	minecraft:exposed_cut_copper_slab x6	-1779044498
+RECIPE	minecraft:crafting	minecraft:exposed_cut_copper_stairs x4	1373555548
+RECIPE	minecraft:crafting	minecraft:eye_armor_trim_smithing_template x2	-1775384949
+RECIPE	minecraft:crafting	minecraft:fermented_spider_eye x1	115873583
+RECIPE	minecraft:crafting	minecraft:fire_charge x3	-385772302
+RECIPE	minecraft:crafting	minecraft:firework_rocket x1	603595233
+RECIPE	minecraft:crafting	minecraft:firework_rocket x3	603597155
+RECIPE	minecraft:crafting	minecraft:firework_star x1	1930487331
+RECIPE	minecraft:crafting	minecraft:fishing_rod x1	-774422309
+RECIPE	minecraft:crafting	minecraft:fletching_table x1	-1860229834
+RECIPE	minecraft:crafting	minecraft:flint_and_steel x1	1232460864
+RECIPE	minecraft:crafting	minecraft:flow_armor_trim_smithing_template x2	1288995424
+RECIPE	minecraft:crafting	minecraft:flower_banner_pattern x1	-593360404
+RECIPE	minecraft:crafting	minecraft:flower_pot x1	-1646219708
+RECIPE	minecraft:crafting	minecraft:furnace x1	217676757
+RECIPE	minecraft:crafting	minecraft:furnace_minecart x1	1892464219
+RECIPE	minecraft:crafting	minecraft:glass_bottle x3	1132949070
+RECIPE	minecraft:crafting	minecraft:glass_pane x16	1373085404
+RECIPE	minecraft:crafting	minecraft:glistering_melon_slice x1	-643976834
+RECIPE	minecraft:crafting	minecraft:glow_item_frame x1	-1247286566
+RECIPE	minecraft:crafting	minecraft:glowstone x1	1782560565
+RECIPE	minecraft:crafting	minecraft:gold_block x1	320596711
+RECIPE	minecraft:crafting	minecraft:gold_ingot x1	885251693
+RECIPE	minecraft:crafting	minecraft:gold_ingot x9	885259381
+RECIPE	minecraft:crafting	minecraft:gold_nugget x9	743086784
+RECIPE	minecraft:crafting	minecraft:golden_apple x1	-442409231
+RECIPE	minecraft:crafting	minecraft:golden_axe x1	449124925
+RECIPE	minecraft:crafting	minecraft:golden_boots x1	-1663375638
+RECIPE	minecraft:crafting	minecraft:golden_carrot x1	-613132460
+RECIPE	minecraft:crafting	minecraft:golden_chestplate x1	588912738
+RECIPE	minecraft:crafting	minecraft:golden_helmet x1	51564202
+RECIPE	minecraft:crafting	minecraft:golden_hoe x1	366296845
+RECIPE	minecraft:crafting	minecraft:golden_leggings x1	634751821
+RECIPE	minecraft:crafting	minecraft:golden_pickaxe x1	-698055586
+RECIPE	minecraft:crafting	minecraft:golden_shovel x1	-1680610252
+RECIPE	minecraft:crafting	minecraft:golden_sword x1	-193349074
+RECIPE	minecraft:crafting	minecraft:granite x1	-546317269
+RECIPE	minecraft:crafting	minecraft:granite_slab x6	-807917789
+RECIPE	minecraft:crafting	minecraft:granite_stairs x4	-1676547631
+RECIPE	minecraft:crafting	minecraft:granite_wall x6	20051859
+RECIPE	minecraft:crafting	minecraft:gray_banner x1	-415435611
+RECIPE	minecraft:crafting	minecraft:gray_bed x1	-461089391
+RECIPE	minecraft:crafting	minecraft:gray_candle x1	-915241628
+RECIPE	minecraft:crafting	minecraft:gray_carpet x1	-1604358554
+RECIPE	minecraft:crafting	minecraft:gray_carpet x3	-1604356632
+RECIPE	minecraft:crafting	minecraft:gray_concrete_powder x8	-2093419035
+RECIPE	minecraft:crafting	minecraft:gray_dye x2	-671601470
+RECIPE	minecraft:crafting	minecraft:gray_stained_glass x8	1536510519
+RECIPE	minecraft:crafting	minecraft:gray_stained_glass_pane x16	994486363
+RECIPE	minecraft:crafting	minecraft:gray_stained_glass_pane x8	-1769029742
+RECIPE	minecraft:crafting	minecraft:gray_terracotta x8	-35892269
+RECIPE	minecraft:crafting	minecraft:gray_wool x1	-1488136516
+RECIPE	minecraft:crafting	minecraft:green_banner x1	1353557549
+RECIPE	minecraft:crafting	minecraft:green_bed x1	688148745
+RECIPE	minecraft:crafting	minecraft:green_candle x1	853751532
+RECIPE	minecraft:crafting	minecraft:green_carpet x1	164634606
+RECIPE	minecraft:crafting	minecraft:green_carpet x3	164636528
+RECIPE	minecraft:crafting	minecraft:green_concrete_powder x8	1174633821
+RECIPE	minecraft:crafting	minecraft:green_stained_glass x8	1405833135
+RECIPE	minecraft:crafting	minecraft:green_stained_glass_pane x16	-32459821
+RECIPE	minecraft:crafting	minecraft:green_stained_glass_pane x8	-1525062374
+RECIPE	minecraft:crafting	minecraft:green_terracotta x8	-183959205
+RECIPE	minecraft:crafting	minecraft:green_wool x1	-221492668
+RECIPE	minecraft:crafting	minecraft:grindstone x1	960469732
+RECIPE	minecraft:crafting	minecraft:hay_block x1	1297119679
+RECIPE	minecraft:crafting	minecraft:heavy_weighted_pressure_plate x1	-1907910815
+RECIPE	minecraft:crafting	minecraft:honey_block x1	1485004612
+RECIPE	minecraft:crafting	minecraft:honey_bottle x4	100429646
+RECIPE	minecraft:crafting	minecraft:honeycomb_block x1	1986098467
+RECIPE	minecraft:crafting	minecraft:hopper x1	-1364396959
+RECIPE	minecraft:crafting	minecraft:hopper_minecart x1	229251919
+RECIPE	minecraft:crafting	minecraft:host_armor_trim_smithing_template x2	-421275558
+RECIPE	minecraft:crafting	minecraft:iron_axe x1	-305242530
+RECIPE	minecraft:crafting	minecraft:iron_bars x16	817399120
+RECIPE	minecraft:crafting	minecraft:iron_block x1	-2065324673
+RECIPE	minecraft:crafting	minecraft:iron_boots x1	-761026869
+RECIPE	minecraft:crafting	minecraft:iron_chestplate x1	-1209852639
+RECIPE	minecraft:crafting	minecraft:iron_door x3	2048173322
+RECIPE	minecraft:crafting	minecraft:iron_helmet x1	-2040395031
+RECIPE	minecraft:crafting	minecraft:iron_hoe x1	-388070610
+RECIPE	minecraft:crafting	minecraft:iron_ingot x1	-1500669691
+RECIPE	minecraft:crafting	minecraft:iron_ingot x9	-1500662003
+RECIPE	minecraft:crafting	minecraft:iron_leggings x1	306623436
+RECIPE	minecraft:crafting	minecraft:iron_nugget x9	-206032088
+RECIPE	minecraft:crafting	minecraft:iron_pickaxe x1	-1124282369
+RECIPE	minecraft:crafting	minecraft:iron_shovel x1	522397811
+RECIPE	minecraft:crafting	minecraft:iron_sword x1	708999695
+RECIPE	minecraft:crafting	minecraft:iron_trapdoor x1	732240507
+RECIPE	minecraft:crafting	minecraft:item_frame x1	-1828554380
+RECIPE	minecraft:crafting	minecraft:jack_o_lantern x1	-62562177
+RECIPE	minecraft:crafting	minecraft:jukebox x1	1248729639
+RECIPE	minecraft:crafting	minecraft:jungle_boat x1	724495851
+RECIPE	minecraft:crafting	minecraft:jungle_button x1	389463225
+RECIPE	minecraft:crafting	minecraft:jungle_chest_boat x1	-1680989523
+RECIPE	minecraft:crafting	minecraft:jungle_door x3	887447487
+RECIPE	minecraft:crafting	minecraft:jungle_fence x3	1968489416
+RECIPE	minecraft:crafting	minecraft:jungle_fence_gate x1	1013242674
+RECIPE	minecraft:crafting	minecraft:jungle_hanging_sign x6	1129144580
+RECIPE	minecraft:crafting	minecraft:jungle_log x1	-2125495661
+RECIPE	minecraft:crafting	minecraft:jungle_log x4	-2125492778
+RECIPE	minecraft:crafting	minecraft:jungle_planks x4	1773639741
+RECIPE	minecraft:crafting	minecraft:jungle_pressure_plate x1	-538017905
+RECIPE	minecraft:crafting	minecraft:jungle_sign x3	-946104560
+RECIPE	minecraft:crafting	minecraft:jungle_slab x6	-1386242570
+RECIPE	minecraft:crafting	minecraft:jungle_stairs x4	899086308
+RECIPE	minecraft:crafting	minecraft:jungle_trapdoor x2	1165981297
+RECIPE	minecraft:crafting	minecraft:jungle_wood x3	504742944
+RECIPE	minecraft:crafting	minecraft:ladder x3	-730314571
+RECIPE	minecraft:crafting	minecraft:lantern x1	169346151
+RECIPE	minecraft:crafting	minecraft:lapis_block x1	1147720762
+RECIPE	minecraft:crafting	minecraft:lapis_lazuli x9	-201350890
+RECIPE	minecraft:crafting	minecraft:lead x2	1339415290
+RECIPE	minecraft:crafting	minecraft:leather x1	-2068449372
+RECIPE	minecraft:crafting	minecraft:leather_boots x1	5946338
+RECIPE	minecraft:crafting	minecraft:leather_chestplate x1	-2121228694
+RECIPE	minecraft:crafting	minecraft:leather_helmet x1	260937906
+RECIPE	minecraft:crafting	minecraft:leather_horse_armor x1	-914958010
+RECIPE	minecraft:crafting	minecraft:leather_leggings x1	-20581547
+RECIPE	minecraft:crafting	minecraft:lectern x1	-561843434
+RECIPE	minecraft:crafting	minecraft:lever x1	-327540765
+RECIPE	minecraft:crafting	minecraft:light_blue_banner x1	1112519461
+RECIPE	minecraft:crafting	minecraft:light_blue_bed x1	1343104785
+RECIPE	minecraft:crafting	minecraft:light_blue_candle x1	612713444
+RECIPE	minecraft:crafting	minecraft:light_blue_carpet x1	-76403482
+RECIPE	minecraft:crafting	minecraft:light_blue_carpet x3	-76401560
+RECIPE	minecraft:crafting	minecraft:light_blue_concrete_powder x8	588547941
+RECIPE	minecraft:crafting	minecraft:light_blue_dye x1	1132591745
+RECIPE	minecraft:crafting	minecraft:light_blue_dye x2	1132592706
+RECIPE	minecraft:crafting	minecraft:light_blue_stained_glass x8	-668517449
+RECIPE	minecraft:crafting	minecraft:light_blue_stained_glass_pane x16	2013100507
+RECIPE	minecraft:crafting	minecraft:light_blue_stained_glass_pane x8	1727512082
+RECIPE	minecraft:crafting	minecraft:light_blue_terracotta x8	-60042669
+RECIPE	minecraft:crafting	minecraft:light_blue_wool x1	-1392691908
+RECIPE	minecraft:crafting	minecraft:light_gray_banner x1	-1036630098
+RECIPE	minecraft:crafting	minecraft:light_gray_bed x1	-1700395224
+RECIPE	minecraft:crafting	minecraft:light_gray_candle x1	-1536436115
+RECIPE	minecraft:crafting	minecraft:light_gray_carpet x1	2069414255
+RECIPE	minecraft:crafting	minecraft:light_gray_carpet x3	2069416177
+RECIPE	minecraft:crafting	minecraft:light_gray_concrete_powder x8	1453456636
+RECIPE	minecraft:crafting	minecraft:light_gray_dye x1	-1910908262
+RECIPE	minecraft:crafting	minecraft:light_gray_dye x2	-1910907303
+RECIPE	minecraft:crafting	minecraft:light_gray_dye x3	-1910906342
+RECIPE	minecraft:crafting	minecraft:light_gray_stained_glass x8	-1896666354
+RECIPE	minecraft:crafting	minecraft:light_gray_stained_glass_pane x16	-1776792590
+RECIPE	minecraft:crafting	minecraft:light_gray_stained_glass_pane x8	-1581331173
+RECIPE	minecraft:crafting	minecraft:light_gray_terracotta x8	1181940316
+RECIPE	minecraft:crafting	minecraft:light_gray_wool x1	-1251911675
+RECIPE	minecraft:crafting	minecraft:light_weighted_pressure_plate x1	-2094216846
+RECIPE	minecraft:crafting	minecraft:lightning_rod x1	1509995931
+RECIPE	minecraft:crafting	minecraft:lime_banner x1	445153047
+RECIPE	minecraft:crafting	minecraft:lime_bed x1	751841375
+RECIPE	minecraft:crafting	minecraft:lime_candle x1	-54652970
+RECIPE	minecraft:crafting	minecraft:lime_carpet x1	-743769896
+RECIPE	minecraft:crafting	minecraft:lime_carpet x3	-743767974
+RECIPE	minecraft:crafting	minecraft:lime_concrete_powder x8	872221619
+RECIPE	minecraft:crafting	minecraft:lime_dye x2	541329296
+RECIPE	minecraft:crafting	minecraft:lime_stained_glass x8	-1839170683
+RECIPE	minecraft:crafting	minecraft:lime_stained_glass_pane x16	491726633
+RECIPE	minecraft:crafting	minecraft:lime_stained_glass_pane x8	154414852
+RECIPE	minecraft:crafting	minecraft:lime_terracotta x8	848909637
+RECIPE	minecraft:crafting	minecraft:lime_wool x1	1752978862
+RECIPE	minecraft:crafting	minecraft:lodestone x1	-764998100
+RECIPE	minecraft:crafting	minecraft:loom x1	1385460500
+RECIPE	minecraft:crafting	minecraft:mace x1	-1340677665
+RECIPE	minecraft:crafting	minecraft:magenta_banner x1	911075795
+RECIPE	minecraft:crafting	minecraft:magenta_bed x1	655695651
+RECIPE	minecraft:crafting	minecraft:magenta_candle x1	411269778
+RECIPE	minecraft:crafting	minecraft:magenta_carpet x1	-277847148
+RECIPE	minecraft:crafting	minecraft:magenta_carpet x3	-277845226
+RECIPE	minecraft:crafting	minecraft:magenta_concrete_powder x8	1419637879
+RECIPE	minecraft:crafting	minecraft:magenta_dye x1	445182611
+RECIPE	minecraft:crafting	minecraft:magenta_dye x2	445183573
+RECIPE	minecraft:crafting	minecraft:magenta_dye x3	445184533
+RECIPE	minecraft:crafting	minecraft:magenta_dye x4	445185494
+RECIPE	minecraft:crafting	minecraft:magenta_stained_glass x8	619496777
+RECIPE	minecraft:crafting	minecraft:magenta_stained_glass_pane x16	-1106899475
+RECIPE	minecraft:crafting	minecraft:magenta_stained_glass_pane x8	241393600
+RECIPE	minecraft:crafting	minecraft:magenta_terracotta x8	-1007484415
+RECIPE	minecraft:crafting	minecraft:magenta_wool x1	-1227538582
+RECIPE	minecraft:crafting	minecraft:magma_block x1	1690113240
+RECIPE	minecraft:crafting	minecraft:magma_cream x1	1567791619
+RECIPE	minecraft:crafting	minecraft:mangrove_boat x1	-692295513
+RECIPE	minecraft:crafting	minecraft:mangrove_button x1	357595253
+RECIPE	minecraft:crafting	minecraft:mangrove_chest_boat x1	988520553
+RECIPE	minecraft:crafting	minecraft:mangrove_door x3	-529343877
+RECIPE	minecraft:crafting	minecraft:mangrove_fence x3	997630092
+RECIPE	minecraft:crafting	minecraft:mangrove_fence_gate x1	-612214546
+RECIPE	minecraft:crafting	minecraft:mangrove_hanging_sign x6	-1862115392
+RECIPE	minecraft:crafting	minecraft:mangrove_planks x4	1741771769
+RECIPE	minecraft:crafting	minecraft:mangrove_pressure_plate x1	-1805729973
+RECIPE	minecraft:crafting	minecraft:mangrove_sign x3	1932071372
+RECIPE	minecraft:crafting	minecraft:mangrove_slab x6	1491933362
+RECIPE	minecraft:crafting	minecraft:mangrove_stairs x4	867218336
+RECIPE	minecraft:crafting	minecraft:mangrove_trapdoor x2	605631277
+RECIPE	minecraft:crafting	minecraft:mangrove_wood x3	-912048420
+RECIPE	minecraft:crafting	minecraft:map x1	-1671902126
+RECIPE	minecraft:crafting	minecraft:melon x1	-601702822
+RECIPE	minecraft:crafting	minecraft:melon_seeds x1	-716318121
+RECIPE	minecraft:crafting	minecraft:minecart x1	1684473090
+RECIPE	minecraft:crafting	minecraft:mojang_banner_pattern x1	1509573603
+RECIPE	minecraft:crafting	minecraft:moss_carpet x3	650014855
+RECIPE	minecraft:crafting	minecraft:mossy_cobblestone x1	-191612458
+RECIPE	minecraft:crafting	minecraft:mossy_cobblestone_slab x6	637387705
+RECIPE	minecraft:crafting	minecraft:mossy_cobblestone_stairs x4	-12404505
+RECIPE	minecraft:crafting	minecraft:mossy_cobblestone_wall x6	1465357353
+RECIPE	minecraft:crafting	minecraft:mossy_stone_brick_slab x6	1987961728
+RECIPE	minecraft:crafting	minecraft:mossy_stone_brick_stairs x4	809108206
+RECIPE	minecraft:crafting	minecraft:mossy_stone_brick_wall x6	-1479035920
+RECIPE	minecraft:crafting	minecraft:mossy_stone_bricks x1	-1921311966
+RECIPE	minecraft:crafting	minecraft:mud_brick_slab x6	1766446559
+RECIPE	minecraft:crafting	minecraft:mud_brick_stairs x4	-1613571699
+RECIPE	minecraft:crafting	minecraft:mud_brick_wall x6	-1700551089
+RECIPE	minecraft:crafting	minecraft:mud_bricks x4	-73064381
+RECIPE	minecraft:crafting	minecraft:muddy_mangrove_roots x1	1398614652
+RECIPE	minecraft:crafting	minecraft:mushroom_stew x1	262752019
+RECIPE	minecraft:crafting	minecraft:music_disc_5 x1	-1602925360
+RECIPE	minecraft:crafting	minecraft:nether_brick_fence x6	1661373198
+RECIPE	minecraft:crafting	minecraft:nether_brick_slab x6	-564865645
+RECIPE	minecraft:crafting	minecraft:nether_brick_stairs x4	-31671231
+RECIPE	minecraft:crafting	minecraft:nether_brick_wall x6	263104003
+RECIPE	minecraft:crafting	minecraft:nether_bricks x1	-991162700
+RECIPE	minecraft:crafting	minecraft:nether_wart_block x1	-1475227540
+RECIPE	minecraft:crafting	minecraft:netherite_block x1	1591400669
+RECIPE	minecraft:crafting	minecraft:netherite_ingot x1	-2138911645
+RECIPE	minecraft:crafting	minecraft:netherite_ingot x9	-2138903957
+RECIPE	minecraft:crafting	minecraft:netherite_upgrade_smithing_template x2	826605716
+RECIPE	minecraft:crafting	minecraft:note_block x1	65383445
+RECIPE	minecraft:crafting	minecraft:oak_boat x1	574307823
+RECIPE	minecraft:crafting	minecraft:oak_button x1	2087656381
+RECIPE	minecraft:crafting	minecraft:oak_chest_boat x1	-537436239
+RECIPE	minecraft:crafting	minecraft:oak_door x3	737259459
+RECIPE	minecraft:crafting	minecraft:oak_fence x3	1607627844
+RECIPE	minecraft:crafting	minecraft:oak_fence_gate x1	-2138171338
+RECIPE	minecraft:crafting	minecraft:oak_hanging_sign x6	572222728
+RECIPE	minecraft:crafting	minecraft:oak_log x1	1194795535
+RECIPE	minecraft:crafting	minecraft:oak_log x4	1194798418
+RECIPE	minecraft:crafting	minecraft:oak_planks x4	-823134399
+RECIPE	minecraft:crafting	minecraft:oak_pressure_plate x1	1130994323
+RECIPE	minecraft:crafting	minecraft:oak_sign x3	-1096292588
+RECIPE	minecraft:crafting	minecraft:oak_slab x6	-1536430598
+RECIPE	minecraft:crafting	minecraft:oak_stairs x4	-1697687832
+RECIPE	minecraft:crafting	minecraft:oak_trapdoor x2	1042031733
+RECIPE	minecraft:crafting	minecraft:oak_wood x3	354554916
+RECIPE	minecraft:crafting	minecraft:observer x1	1986627071
+RECIPE	minecraft:crafting	minecraft:orange_banner x1	-1970547472
+RECIPE	minecraft:crafting	minecraft:orange_bed x1	-1462546138
+RECIPE	minecraft:crafting	minecraft:orange_candle x1	1824613807
+RECIPE	minecraft:crafting	minecraft:orange_carpet x1	1135496881
+RECIPE	minecraft:crafting	minecraft:orange_carpet x3	1135498803
+RECIPE	minecraft:crafting	minecraft:orange_concrete_powder x8	-1943389702
+RECIPE	minecraft:crafting	minecraft:orange_dye x1	-1673059177
+RECIPE	minecraft:crafting	minecraft:orange_dye x2	-1673058217
+RECIPE	minecraft:crafting	minecraft:orange_stained_glass x8	2059571084
+RECIPE	minecraft:crafting	minecraft:orange_stained_glass_pane x16	589158896
+RECIPE	minecraft:crafting	minecraft:orange_stained_glass_pane x8	988841821
+RECIPE	minecraft:crafting	minecraft:orange_terracotta x8	-1562634594
+RECIPE	minecraft:crafting	minecraft:orange_wool x1	1826442695
+RECIPE	minecraft:crafting	minecraft:oxidized_chiseled_copper x1	-919553091
+RECIPE	minecraft:crafting	minecraft:oxidized_copper_bulb x4	1404849620
+RECIPE	minecraft:crafting	minecraft:oxidized_copper_grate x4	-554146108
+RECIPE	minecraft:crafting	minecraft:oxidized_cut_copper x4	-142003825
+RECIPE	minecraft:crafting	minecraft:oxidized_cut_copper_slab x6	1582107042
+RECIPE	minecraft:crafting	minecraft:oxidized_cut_copper_stairs x4	1624778896
+RECIPE	minecraft:crafting	minecraft:packed_ice x1	434322001
+RECIPE	minecraft:crafting	minecraft:packed_mud x1	1877163968
+RECIPE	minecraft:crafting	minecraft:painting x1	-833797423
+RECIPE	minecraft:crafting	minecraft:paper x3	-45669725
+RECIPE	minecraft:crafting	minecraft:pink_banner x1	432006968
+RECIPE	minecraft:crafting	minecraft:pink_bed x1	897164254
+RECIPE	minecraft:crafting	minecraft:pink_candle x1	-67799049
+RECIPE	minecraft:crafting	minecraft:pink_carpet x1	-756915975
+RECIPE	minecraft:crafting	minecraft:pink_carpet x3	-756914053
+RECIPE	minecraft:crafting	minecraft:pink_concrete_powder x8	-1240319822
+RECIPE	minecraft:crafting	minecraft:pink_dye x1	686651215
+RECIPE	minecraft:crafting	minecraft:pink_dye x2	686652176
+RECIPE	minecraft:crafting	minecraft:pink_stained_glass x8	898292804
+RECIPE	minecraft:crafting	minecraft:pink_stained_glass_pane x16	116898984
+RECIPE	minecraft:crafting	minecraft:pink_stained_glass_pane x8	-411865691
+RECIPE	minecraft:crafting	minecraft:pink_terracotta x8	2041431270
+RECIPE	minecraft:crafting	minecraft:pink_wool x1	1963020815
+RECIPE	minecraft:crafting	minecraft:piston x1	43438652
+RECIPE	minecraft:crafting	minecraft:polished_andesite x4	260857676
+RECIPE	minecraft:crafting	minecraft:polished_andesite_slab x6	-591271419
+RECIPE	minecraft:crafting	minecraft:polished_andesite_stairs x4	362183731
+RECIPE	minecraft:crafting	minecraft:polished_basalt x4	-1377916116
+RECIPE	minecraft:crafting	minecraft:polished_blackstone x4	142373019
+RECIPE	minecraft:crafting	minecraft:polished_blackstone_brick_slab x6	-410460136
+RECIPE	minecraft:crafting	minecraft:polished_blackstone_brick_stairs x4	-1971832442
+RECIPE	minecraft:crafting	minecraft:polished_blackstone_brick_wall x6	417509512
+RECIPE	minecraft:crafting	minecraft:polished_blackstone_bricks x4	636235516
+RECIPE	minecraft:crafting	minecraft:polished_blackstone_button x1	314435801
+RECIPE	minecraft:crafting	minecraft:polished_blackstone_pressure_plate x1	-1340634193
+RECIPE	minecraft:crafting	minecraft:polished_blackstone_slab x6	-2096934378
+RECIPE	minecraft:crafting	minecraft:polished_blackstone_stairs x4	824058884
+RECIPE	minecraft:crafting	minecraft:polished_blackstone_wall x6	-1268964730
+RECIPE	minecraft:crafting	minecraft:polished_deepslate x4	605898234
+RECIPE	minecraft:crafting	minecraft:polished_deepslate_slab x6	-977534953
+RECIPE	minecraft:crafting	minecraft:polished_deepslate_stairs x4	-1469884987
+RECIPE	minecraft:crafting	minecraft:polished_deepslate_wall x6	-149565305
+RECIPE	minecraft:crafting	minecraft:polished_diorite x4	88572821
+RECIPE	minecraft:crafting	minecraft:polished_diorite_slab x6	787417948
+RECIPE	minecraft:crafting	minecraft:polished_diorite_stairs x4	-1862229046
+RECIPE	minecraft:crafting	minecraft:polished_granite x4	-1420767035
+RECIPE	minecraft:crafting	minecraft:polished_granite_slab x6	-1651082196
+RECIPE	minecraft:crafting	minecraft:polished_granite_stairs x4	-208723814
+RECIPE	minecraft:crafting	minecraft:polished_tuff x4	-1885769728
+RECIPE	minecraft:crafting	minecraft:polished_tuff_slab x6	-578344495
+RECIPE	minecraft:crafting	minecraft:polished_tuff_stairs x4	-99944193
+RECIPE	minecraft:crafting	minecraft:polished_tuff_wall x6	249625153
+RECIPE	minecraft:crafting	minecraft:powered_rail x6	-792120979
+RECIPE	minecraft:crafting	minecraft:prismarine x1	-8455321
+RECIPE	minecraft:crafting	minecraft:prismarine_brick_slab x6	1704278697
+RECIPE	minecraft:crafting	minecraft:prismarine_brick_stairs x4	-1227344937
+RECIPE	minecraft:crafting	minecraft:prismarine_bricks x1	-1356435766
+RECIPE	minecraft:crafting	minecraft:prismarine_slab x6	-1379455641
+RECIPE	minecraft:crafting	minecraft:prismarine_stairs x4	-1168609515
+RECIPE	minecraft:crafting	minecraft:prismarine_wall x6	-551485993
+RECIPE	minecraft:crafting	minecraft:pumpkin_pie x1	-902602472
+RECIPE	minecraft:crafting	minecraft:pumpkin_seeds x4	-1702066491
+RECIPE	minecraft:crafting	minecraft:purple_banner x1	1490473342
+RECIPE	minecraft:crafting	minecraft:purple_bed x1	1993756504
+RECIPE	minecraft:crafting	minecraft:purple_candle x1	990667325
+RECIPE	minecraft:crafting	minecraft:purple_carpet x1	301550399
+RECIPE	minecraft:crafting	minecraft:purple_carpet x3	301552321
+RECIPE	minecraft:crafting	minecraft:purple_concrete_powder x8	-46695124
+RECIPE	minecraft:crafting	minecraft:purple_dye x2	1783244425
+RECIPE	minecraft:crafting	minecraft:purple_stained_glass x8	743110462
+RECIPE	minecraft:crafting	minecraft:purple_stained_glass_pane x16	-124636126
+RECIPE	minecraft:crafting	minecraft:purple_stained_glass_pane x8	827268843
+RECIPE	minecraft:crafting	minecraft:purple_terracotta x8	588913708
+RECIPE	minecraft:crafting	minecraft:purple_wool x1	1597642197
+RECIPE	minecraft:crafting	minecraft:purpur_block x4	654434474
+RECIPE	minecraft:crafting	minecraft:purpur_pillar x1	1630758756
+RECIPE	minecraft:crafting	minecraft:purpur_slab x6	-1246161319
+RECIPE	minecraft:crafting	minecraft:purpur_stairs x4	-1921784953
+RECIPE	minecraft:crafting	minecraft:quartz_block x1	-1830855476
+RECIPE	minecraft:crafting	minecraft:quartz_bricks x4	-1844096070
+RECIPE	minecraft:crafting	minecraft:quartz_pillar x2	1896271968
+RECIPE	minecraft:crafting	minecraft:quartz_slab x6	336236116
+RECIPE	minecraft:crafting	minecraft:quartz_stairs x4	-1656272702
+RECIPE	minecraft:crafting	minecraft:rabbit_stew x1	1319058262
+RECIPE	minecraft:crafting	minecraft:rail x16	-104341533
+RECIPE	minecraft:crafting	minecraft:raiser_armor_trim_smithing_template x2	929693240
+RECIPE	minecraft:crafting	minecraft:raw_copper x9	-1735363315
+RECIPE	minecraft:crafting	minecraft:raw_copper_block x1	1982876983
+RECIPE	minecraft:crafting	minecraft:raw_gold x9	-127271578
+RECIPE	minecraft:crafting	minecraft:raw_gold_block x1	-2100400432
+RECIPE	minecraft:crafting	minecraft:raw_iron x9	140085758
+RECIPE	minecraft:crafting	minecraft:raw_iron_block x1	-191354520
+RECIPE	minecraft:crafting	minecraft:recovery_compass x1	-541732435
+RECIPE	minecraft:crafting	minecraft:red_banner x1	-2095454277
+RECIPE	minecraft:crafting	minecraft:red_bed x1	-554423749
+RECIPE	minecraft:crafting	minecraft:red_candle x1	1699707002
+RECIPE	minecraft:crafting	minecraft:red_carpet x1	1010590076
+RECIPE	minecraft:crafting	minecraft:red_carpet x3	1010591998
+RECIPE	minecraft:crafting	minecraft:red_concrete_powder x8	864885647
+RECIPE	minecraft:crafting	minecraft:red_dye x1	-764936787
+RECIPE	minecraft:crafting	minecraft:red_dye x2	-764935828
+RECIPE	minecraft:crafting	minecraft:red_nether_brick_slab x6	-454139135
+RECIPE	minecraft:crafting	minecraft:red_nether_brick_stairs x4	-997677521
+RECIPE	minecraft:crafting	minecraft:red_nether_brick_wall x6	373830513
+RECIPE	minecraft:crafting	minecraft:red_nether_bricks x1	491881250
+RECIPE	minecraft:crafting	minecraft:red_sandstone x1	1855313114
+RECIPE	minecraft:crafting	minecraft:red_sandstone_slab x6	1280132052
+RECIPE	minecraft:crafting	minecraft:red_sandstone_stairs x4	-810377662
+RECIPE	minecraft:crafting	minecraft:red_sandstone_wall x6	2108101700
+RECIPE	minecraft:crafting	minecraft:red_stained_glass x8	-1691692447
+RECIPE	minecraft:crafting	minecraft:red_stained_glass_pane x16	-1269044987
+RECIPE	minecraft:crafting	minecraft:red_stained_glass_pane x8	651805096
+RECIPE	minecraft:crafting	minecraft:red_terracotta x8	-1388459031
+RECIPE	minecraft:crafting	minecraft:red_wool x1	-86534318
+RECIPE	minecraft:crafting	minecraft:redstone x9	317658921
+RECIPE	minecraft:crafting	minecraft:redstone_block x1	-1396970925
+RECIPE	minecraft:crafting	minecraft:redstone_lamp x1	1834306122
+RECIPE	minecraft:crafting	minecraft:redstone_torch x1	-919066556
+RECIPE	minecraft:crafting	minecraft:repeater x1	-234112883
+RECIPE	minecraft:crafting	minecraft:respawn_anchor x1	232595945
+RECIPE	minecraft:crafting	minecraft:rib_armor_trim_smithing_template x2	490061541
+RECIPE	minecraft:crafting	minecraft:sandstone x1	-1403455124
+RECIPE	minecraft:crafting	minecraft:sandstone_slab x6	-1744557438
+RECIPE	minecraft:crafting	minecraft:sandstone_stairs x4	155881840
+RECIPE	minecraft:crafting	minecraft:sandstone_wall x6	-916587790
+RECIPE	minecraft:crafting	minecraft:scaffolding x6	-1101021626
+RECIPE	minecraft:crafting	minecraft:sea_lantern x1	1661559895
+RECIPE	minecraft:crafting	minecraft:sentry_armor_trim_smithing_template x2	1676921297
+RECIPE	minecraft:crafting	minecraft:shaper_armor_trim_smithing_template x2	-939371933
+RECIPE	minecraft:crafting	minecraft:shears x1	-1564344413
+RECIPE	minecraft:crafting	minecraft:shield x1	1012554316
+RECIPE	minecraft:crafting	minecraft:shulker_box x1	1622852853
+RECIPE	minecraft:crafting	minecraft:silence_armor_trim_smithing_template x2	-623060229
+RECIPE	minecraft:crafting	minecraft:skull_banner_pattern x1	-642627114
+RECIPE	minecraft:crafting	minecraft:slime_ball x9	584148167
+RECIPE	minecraft:crafting	minecraft:slime_block x1	1830289815
+RECIPE	minecraft:crafting	minecraft:smithing_table x1	-77262777
+RECIPE	minecraft:crafting	minecraft:smoker x1	-1874628334
+RECIPE	minecraft:crafting	minecraft:smooth_quartz_slab x6	-668011859
+RECIPE	minecraft:crafting	minecraft:smooth_quartz_stairs x4	-370935077
+RECIPE	minecraft:crafting	minecraft:smooth_red_sandstone_slab x6	1786313051
+RECIPE	minecraft:crafting	minecraft:smooth_red_sandstone_stairs x4	298257929
+RECIPE	minecraft:crafting	minecraft:smooth_sandstone x2	1053598662
+RECIPE	minecraft:crafting	minecraft:smooth_sandstone_slab x6	-553796727
+RECIPE	minecraft:crafting	minecraft:smooth_sandstone_stairs x4	2015624375
+RECIPE	minecraft:crafting	minecraft:smooth_stone x1	-130519295
+RECIPE	minecraft:crafting	minecraft:smooth_stone x2	-130518334
+RECIPE	minecraft:crafting	minecraft:smooth_stone_slab x6	-2067273203
+RECIPE	minecraft:crafting	minecraft:snout_armor_trim_smithing_template x2	1500071405
+RECIPE	minecraft:crafting	minecraft:snow x6	161667127
+RECIPE	minecraft:crafting	minecraft:snow_block x1	-985696796
+RECIPE	minecraft:crafting	minecraft:soul_campfire x1	1611476490
+RECIPE	minecraft:crafting	minecraft:soul_lantern x1	-143568357
+RECIPE	minecraft:crafting	minecraft:soul_torch x4	101291176
+RECIPE	minecraft:crafting	minecraft:spectral_arrow x2	792605480
+RECIPE	minecraft:crafting	minecraft:spire_armor_trim_smithing_template x2	1118741689
+RECIPE	minecraft:crafting	minecraft:spruce_boat x1	-1519822672
+RECIPE	minecraft:crafting	minecraft:spruce_button x1	-327054786
+RECIPE	minecraft:crafting	minecraft:spruce_chest_boat x1	205301170
+RECIPE	minecraft:crafting	minecraft:spruce_door x3	-1356871036
+RECIPE	minecraft:crafting	minecraft:spruce_fence x3	1114091939
+RECIPE	minecraft:crafting	minecraft:spruce_fence_gate x1	-1395433929
+RECIPE	minecraft:crafting	minecraft:spruce_hanging_sign x6	1378301641
+RECIPE	minecraft:crafting	minecraft:spruce_log x1	711600942
+RECIPE	minecraft:crafting	minecraft:spruce_log x4	711603825
+RECIPE	minecraft:crafting	minecraft:spruce_planks x4	1057121730
+RECIPE	minecraft:crafting	minecraft:spruce_pressure_plate x1	-1616250860
+RECIPE	minecraft:crafting	minecraft:spruce_sign x3	1104544213
+RECIPE	minecraft:crafting	minecraft:spruce_slab x6	664406203
+RECIPE	minecraft:crafting	minecraft:spruce_stairs x4	182568297
+RECIPE	minecraft:crafting	minecraft:spruce_trapdoor x2	-213059914
+RECIPE	minecraft:crafting	minecraft:spruce_wood x3	-1739575579
+RECIPE	minecraft:crafting	minecraft:spyglass x1	-380335147
+RECIPE	minecraft:crafting	minecraft:stick x1	-1907290467
+RECIPE	minecraft:crafting	minecraft:stick x4	-1907287584
+RECIPE	minecraft:crafting	minecraft:sticky_piston x1	-1114532354
+RECIPE	minecraft:crafting	minecraft:stone_axe x1	364881785
+RECIPE	minecraft:crafting	minecraft:stone_brick_slab x6	-292948088
+RECIPE	minecraft:crafting	minecraft:stone_brick_stairs x4	-711904010
+RECIPE	minecraft:crafting	minecraft:stone_brick_wall x6	535021560
+RECIPE	minecraft:crafting	minecraft:stone_bricks x4	142769772
+RECIPE	minecraft:crafting	minecraft:stone_button x1	-179029943
+RECIPE	minecraft:crafting	minecraft:stone_hoe x1	282053705
+RECIPE	minecraft:crafting	minecraft:stone_pickaxe x1	-1969351782
+RECIPE	minecraft:crafting	minecraft:stone_pressure_plate x1	-1730188513
+RECIPE	minecraft:crafting	minecraft:stone_shovel x1	1187874168
+RECIPE	minecraft:crafting	minecraft:stone_slab x6	-926499450
+RECIPE	minecraft:crafting	minecraft:stone_stairs x4	330593140
+RECIPE	minecraft:crafting	minecraft:stone_sword x1	453372010
+RECIPE	minecraft:crafting	minecraft:stonecutter x1	167182185
+RECIPE	minecraft:crafting	minecraft:stripped_acacia_wood x3	1118105007
+RECIPE	minecraft:crafting	minecraft:stripped_birch_wood x3	-1716071157
+RECIPE	minecraft:crafting	minecraft:stripped_cherry_wood x3	-2098866388
+RECIPE	minecraft:crafting	minecraft:stripped_crimson_hyphae x3	1119004282
+RECIPE	minecraft:crafting	minecraft:stripped_dark_oak_wood x3	-192673181
+RECIPE	minecraft:crafting	minecraft:stripped_jungle_wood x3	522863952
+RECIPE	minecraft:crafting	minecraft:stripped_mangrove_wood x3	-677628916
+RECIPE	minecraft:crafting	minecraft:stripped_oak_wood x3	1028694260
+RECIPE	minecraft:crafting	minecraft:stripped_spruce_wood x3	-1721454571
+RECIPE	minecraft:crafting	minecraft:stripped_warped_hyphae x3	-1850947014
+RECIPE	minecraft:crafting	minecraft:sugar x1	-185034313
+RECIPE	minecraft:crafting	minecraft:sugar x3	-185032391
+RECIPE	minecraft:crafting	minecraft:target x1	-764862172
+RECIPE	minecraft:crafting	minecraft:tide_armor_trim_smithing_template x2	711766248
+RECIPE	minecraft:crafting	minecraft:tinted_glass x2	371076959
+RECIPE	minecraft:crafting	minecraft:tnt x1	704998195
+RECIPE	minecraft:crafting	minecraft:tnt_minecart x1	330641597
+RECIPE	minecraft:crafting	minecraft:torch x4	1058040308
+RECIPE	minecraft:crafting	minecraft:trapped_chest x1	499183721
+RECIPE	minecraft:crafting	minecraft:tripwire_hook x2	1429286358
+RECIPE	minecraft:crafting	minecraft:tuff_brick_slab x6	2073238844
+RECIPE	minecraft:crafting	minecraft:tuff_brick_stairs x4	1156038058
+RECIPE	minecraft:crafting	minecraft:tuff_brick_wall x6	-1393758804
+RECIPE	minecraft:crafting	minecraft:tuff_bricks x4	986357280
+RECIPE	minecraft:crafting	minecraft:tuff_slab x6	-2042938822
+RECIPE	minecraft:crafting	minecraft:tuff_stairs x4	1174180648
+RECIPE	minecraft:crafting	minecraft:tuff_wall x6	-1214969174
+RECIPE	minecraft:crafting	minecraft:turtle_helmet x1	-1811046819
+RECIPE	minecraft:crafting	minecraft:vex_armor_trim_smithing_template x2	1903732227
+RECIPE	minecraft:crafting	minecraft:ward_armor_trim_smithing_template x2	-1513996242
+RECIPE	minecraft:crafting	minecraft:warped_button x1	1489275427
+RECIPE	minecraft:crafting	minecraft:warped_door x3	-1015316567
+RECIPE	minecraft:crafting	minecraft:warped_fence x3	-1182621410
+RECIPE	minecraft:crafting	minecraft:warped_fence_gate x1	1041884060
+RECIPE	minecraft:crafting	minecraft:warped_fungus_on_a_stick x1	834339010
+RECIPE	minecraft:crafting	minecraft:warped_hanging_sign x6	-1411254546
+RECIPE	minecraft:crafting	minecraft:warped_hyphae x3	-2085366518
+RECIPE	minecraft:crafting	minecraft:warped_planks x4	-1421515353
+RECIPE	minecraft:crafting	minecraft:warped_pressure_plate x1	1974813433
+RECIPE	minecraft:crafting	minecraft:warped_sign x3	1446098682
+RECIPE	minecraft:crafting	minecraft:warped_slab x6	1005960672
+RECIPE	minecraft:crafting	minecraft:warped_stairs x4	1998898510
+RECIPE	minecraft:crafting	minecraft:warped_trapdoor x2	1523552603
+RECIPE	minecraft:crafting	minecraft:waxed_chiseled_copper x1	-1165272131
+RECIPE	minecraft:crafting	minecraft:waxed_copper_block x1	-305095460
+RECIPE	minecraft:crafting	minecraft:waxed_copper_bulb x1	-382944752
+RECIPE	minecraft:crafting	minecraft:waxed_copper_bulb x4	-382941869
+RECIPE	minecraft:crafting	minecraft:waxed_copper_door x1	1550763659
+RECIPE	minecraft:crafting	minecraft:waxed_copper_grate x1	-141110302
+RECIPE	minecraft:crafting	minecraft:waxed_copper_grate x4	-141107419
+RECIPE	minecraft:crafting	minecraft:waxed_copper_trapdoor x1	-1829959170
+RECIPE	minecraft:crafting	minecraft:waxed_cut_copper x1	-2139340051
+RECIPE	minecraft:crafting	minecraft:waxed_cut_copper x4	-2139337168
+RECIPE	minecraft:crafting	minecraft:waxed_cut_copper_slab x1	1336383196
+RECIPE	minecraft:crafting	minecraft:waxed_cut_copper_slab x6	1336388001
+RECIPE	minecraft:crafting	minecraft:waxed_cut_copper_stairs x1	1711978892
+RECIPE	minecraft:crafting	minecraft:waxed_cut_copper_stairs x4	1711981775
+RECIPE	minecraft:crafting	minecraft:waxed_exposed_chiseled_copper x1	2136500092
+RECIPE	minecraft:crafting	minecraft:waxed_exposed_copper x1	-333416501
+RECIPE	minecraft:crafting	minecraft:waxed_exposed_copper_bulb x1	-711230129
+RECIPE	minecraft:crafting	minecraft:waxed_exposed_copper_bulb x4	-711227246
+RECIPE	minecraft:crafting	minecraft:waxed_exposed_copper_door x1	1222478282
+RECIPE	minecraft:crafting	minecraft:waxed_exposed_copper_grate x1	-1728022397
+RECIPE	minecraft:crafting	minecraft:waxed_exposed_copper_grate x4	-1728019514
+RECIPE	minecraft:crafting	minecraft:waxed_exposed_copper_trapdoor x1	1471813053
+RECIPE	minecraft:crafting	minecraft:waxed_exposed_cut_copper x1	2006490062
+RECIPE	minecraft:crafting	minecraft:waxed_exposed_cut_copper x4	2006492945
+RECIPE	minecraft:crafting	minecraft:waxed_exposed_cut_copper_slab x1	343188123
+RECIPE	minecraft:crafting	minecraft:waxed_exposed_cut_copper_slab x6	343192928
+RECIPE	minecraft:crafting	minecraft:waxed_exposed_cut_copper_stairs x1	734253451
+RECIPE	minecraft:crafting	minecraft:waxed_exposed_cut_copper_stairs x4	734256334
+RECIPE	minecraft:crafting	minecraft:waxed_oxidized_chiseled_copper x1	445297676
+RECIPE	minecraft:crafting	minecraft:waxed_oxidized_copper x1	656066875
+RECIPE	minecraft:crafting	minecraft:waxed_oxidized_copper_bulb x1	1586139615
+RECIPE	minecraft:crafting	minecraft:waxed_oxidized_copper_bulb x4	1586142498
+RECIPE	minecraft:crafting	minecraft:waxed_oxidized_copper_door x1	-775119270
+RECIPE	minecraft:crafting	minecraft:waxed_oxidized_copper_grate x1	770962931
+RECIPE	minecraft:crafting	minecraft:waxed_oxidized_copper_grate x4	770965814
+RECIPE	minecraft:crafting	minecraft:waxed_oxidized_copper_trapdoor x1	-219389363
+RECIPE	minecraft:crafting	minecraft:waxed_oxidized_cut_copper x1	556578110
+RECIPE	minecraft:crafting	minecraft:waxed_oxidized_cut_copper x4	556580993
+RECIPE	minecraft:crafting	minecraft:waxed_oxidized_cut_copper_slab x1	-1348014293
+RECIPE	minecraft:crafting	minecraft:waxed_oxidized_cut_copper_slab x6	-1348009488
+RECIPE	minecraft:crafting	minecraft:waxed_oxidized_cut_copper_stairs x1	-1013630437
+RECIPE	minecraft:crafting	minecraft:waxed_oxidized_cut_copper_stairs x4	-1013627554
+RECIPE	minecraft:crafting	minecraft:waxed_weathered_chiseled_copper x1	1628975977
+RECIPE	minecraft:crafting	minecraft:waxed_weathered_copper x1	1428692286
+RECIPE	minecraft:crafting	minecraft:waxed_weathered_copper_bulb x1	1288718268
+RECIPE	minecraft:crafting	minecraft:waxed_weathered_copper_bulb x4	1288721151
+RECIPE	minecraft:crafting	minecraft:waxed_weathered_copper_door x1	-1072540617
+RECIPE	minecraft:crafting	minecraft:waxed_weathered_copper_grate x1	140835766
+RECIPE	minecraft:crafting	minecraft:waxed_weathered_copper_grate x4	140838649
+RECIPE	minecraft:crafting	minecraft:waxed_weathered_copper_trapdoor x1	964288938
+RECIPE	minecraft:crafting	minecraft:waxed_weathered_cut_copper x1	546983873
+RECIPE	minecraft:crafting	minecraft:waxed_weathered_cut_copper x4	546986756
+RECIPE	minecraft:crafting	minecraft:waxed_weathered_cut_copper_slab x1	-164335992
+RECIPE	minecraft:crafting	minecraft:waxed_weathered_cut_copper_slab x6	-164331187
+RECIPE	minecraft:crafting	minecraft:waxed_weathered_cut_copper_stairs x1	-1665116616
+RECIPE	minecraft:crafting	minecraft:waxed_weathered_cut_copper_stairs x4	-1665113733
+RECIPE	minecraft:crafting	minecraft:wayfinder_armor_trim_smithing_template x2	-1947389905
+RECIPE	minecraft:crafting	minecraft:weathered_chiseled_copper x1	-2026692106
+RECIPE	minecraft:crafting	minecraft:weathered_copper_bulb x4	-36390771
+RECIPE	minecraft:crafting	minecraft:weathered_copper_grate x4	2012042027
+RECIPE	minecraft:crafting	minecraft:weathered_cut_copper x4	365693878
+RECIPE	minecraft:crafting	minecraft:weathered_cut_copper_slab x6	474968027
+RECIPE	minecraft:crafting	minecraft:weathered_cut_copper_stairs x4	-1478892407
+RECIPE	minecraft:crafting	minecraft:wheat x9	1917595822
+RECIPE	minecraft:crafting	minecraft:white_banner x1	-865461677
+RECIPE	minecraft:crafting	minecraft:white_bed x1	928693923
+RECIPE	minecraft:crafting	minecraft:white_candle x1	-1365267694
+RECIPE	minecraft:crafting	minecraft:white_carpet x1	-2054384620
+RECIPE	minecraft:crafting	minecraft:white_carpet x3	-2054382698
+RECIPE	minecraft:crafting	minecraft:white_concrete_powder x8	-940551177
+RECIPE	minecraft:crafting	minecraft:white_dye x1	718180884
+RECIPE	minecraft:crafting	minecraft:white_stained_glass x8	-531561271
+RECIPE	minecraft:crafting	minecraft:white_stained_glass_pane x16	2048699757
+RECIPE	minecraft:crafting	minecraft:white_stained_glass_pane x8	758829120
+RECIPE	minecraft:crafting	minecraft:white_terracotta x8	-1753025919
+RECIPE	minecraft:crafting	minecraft:white_wool x1	-1354526741
+RECIPE	minecraft:crafting	minecraft:wild_armor_trim_smithing_template x2	-1987737092
+RECIPE	minecraft:crafting	minecraft:wind_charge x4	1840719749
+RECIPE	minecraft:crafting	minecraft:wolf_armor x1	-58631101
+RECIPE	minecraft:crafting	minecraft:wooden_axe x1	-2080058928
+RECIPE	minecraft:crafting	minecraft:wooden_hoe x1	2132080288
+RECIPE	minecraft:crafting	minecraft:wooden_pickaxe x1	-1559741839
+RECIPE	minecraft:crafting	minecraft:wooden_shovel x1	-1985501247
+RECIPE	minecraft:crafting	minecraft:wooden_sword x1	212457729
+RECIPE	minecraft:crafting	minecraft:writable_book x1	1944813061
+RECIPE	minecraft:crafting	minecraft:yellow_banner x1	-246359498
+RECIPE	minecraft:crafting	minecraft:yellow_bed x1	-1213218400
+RECIPE	minecraft:crafting	minecraft:yellow_candle x1	-746165515
+RECIPE	minecraft:crafting	minecraft:yellow_carpet x1	-1435282441
+RECIPE	minecraft:crafting	minecraft:yellow_carpet x3	-1435280519
+RECIPE	minecraft:crafting	minecraft:yellow_concrete_powder x8	776979316
+RECIPE	minecraft:crafting	minecraft:yellow_dye x1	-1423731440
+RECIPE	minecraft:crafting	minecraft:yellow_dye x2	-1423730479
+RECIPE	minecraft:crafting	minecraft:yellow_stained_glass x8	-1445974138
+RECIPE	minecraft:crafting	minecraft:yellow_stained_glass_pane x16	-1139927446
+RECIPE	minecraft:crafting	minecraft:yellow_stained_glass_pane x8	1764348835
+RECIPE	minecraft:crafting	minecraft:yellow_terracotta x8	1769015524
+RECIPE	minecraft:crafting	minecraft:yellow_wool x1	965667981
+RECIPE	minecraft:smelting	factorization:dark_iron_ingot x1	429930755
+RECIPE	minecraft:smelting	factorization:lead_ingot x1	-462199705
+RECIPE	minecraft:smelting	factorization:silver_ingot x1	-1973181991
+RECIPE	minecraft:smelting	minecraft:baked_potato x1	2114472039
+RECIPE	minecraft:smelting	minecraft:black_glazed_terracotta x1	-421916007
+RECIPE	minecraft:smelting	minecraft:blue_glazed_terracotta x1	2139644672
+RECIPE	minecraft:smelting	minecraft:brick x1	-30603649
+RECIPE	minecraft:smelting	minecraft:brown_glazed_terracotta x1	-1603423358
+RECIPE	minecraft:smelting	minecraft:charcoal x1	371107701
+RECIPE	minecraft:smelting	minecraft:clay_ball x1	-1638076509
+RECIPE	minecraft:smelting	minecraft:coal x1	1155707532
+RECIPE	minecraft:smelting	minecraft:cooked_beef x1	-946998044
+RECIPE	minecraft:smelting	minecraft:cooked_chicken x1	649846597
+RECIPE	minecraft:smelting	minecraft:cooked_cod x1	382620130
+RECIPE	minecraft:smelting	minecraft:cooked_mutton x1	1709226785
+RECIPE	minecraft:smelting	minecraft:cooked_porkchop x1	801862730
+RECIPE	minecraft:smelting	minecraft:cooked_rabbit x1	1255021806
+RECIPE	minecraft:smelting	minecraft:cooked_salmon x1	1412719386
+RECIPE	minecraft:smelting	minecraft:copper_ingot x1	193856912
+RECIPE	minecraft:smelting	minecraft:cracked_deepslate_bricks x1	1637428536
+RECIPE	minecraft:smelting	minecraft:cracked_deepslate_tiles x1	1929885683
+RECIPE	minecraft:smelting	minecraft:cracked_nether_bricks x1	-493892659
+RECIPE	minecraft:smelting	minecraft:cracked_polished_blackstone_bricks x1	1437349696
+RECIPE	minecraft:smelting	minecraft:cracked_stone_bricks x1	-2057949456
+RECIPE	minecraft:smelting	minecraft:cyan_glazed_terracotta x1	1495969303
+RECIPE	minecraft:smelting	minecraft:deepslate x1	1493889683
+RECIPE	minecraft:smelting	minecraft:diamond x1	-1114903155
+RECIPE	minecraft:smelting	minecraft:dried_kelp x1	796011743
+RECIPE	minecraft:smelting	minecraft:emerald x1	-1221631299
+RECIPE	minecraft:smelting	minecraft:glass x1	1728230436
+RECIPE	minecraft:smelting	minecraft:gold_ingot x1	801056097
+RECIPE	minecraft:smelting	minecraft:gold_nugget x1	-1866984597
+RECIPE	minecraft:smelting	minecraft:gray_glazed_terracotta x1	93245143
+RECIPE	minecraft:smelting	minecraft:green_dye x1	-1464742932
+RECIPE	minecraft:smelting	minecraft:green_glazed_terracotta x1	-157274347
+RECIPE	minecraft:smelting	minecraft:iron_ingot x1	-1584865288
+RECIPE	minecraft:smelting	minecraft:iron_nugget x1	1478863827
+RECIPE	minecraft:smelting	minecraft:lapis_lazuli x1	491045564
+RECIPE	minecraft:smelting	minecraft:light_blue_glazed_terracotta x1	1861155479
+RECIPE	minecraft:smelting	minecraft:light_gray_glazed_terracotta x1	-185244050
+RECIPE	minecraft:smelting	minecraft:lime_dye x1	894312956
+RECIPE	minecraft:smelting	minecraft:lime_glazed_terracotta x1	-1784370907
+RECIPE	minecraft:smelting	minecraft:magenta_glazed_terracotta x1	444172015
+RECIPE	minecraft:smelting	minecraft:nether_brick x1	1556162408
+RECIPE	minecraft:smelting	minecraft:netherite_scrap x1	-381696692
+RECIPE	minecraft:smelting	minecraft:orange_glazed_terracotta x1	1889155692
+RECIPE	minecraft:smelting	minecraft:pink_glazed_terracotta x1	-417164700
+RECIPE	minecraft:smelting	minecraft:popped_chorus_fruit x1	-173134940
+RECIPE	minecraft:smelting	minecraft:purple_glazed_terracotta x1	-748455650
+RECIPE	minecraft:smelting	minecraft:quartz x1	1119469511
+RECIPE	minecraft:smelting	minecraft:red_glazed_terracotta x1	-1867253369
+RECIPE	minecraft:smelting	minecraft:redstone x1	670635855
+RECIPE	minecraft:smelting	minecraft:smooth_basalt x1	287493658
+RECIPE	minecraft:smelting	minecraft:smooth_quartz x1	182007892
+RECIPE	minecraft:smelting	minecraft:smooth_red_sandstone x1	-653801056
+RECIPE	minecraft:smelting	minecraft:smooth_sandstone x1	-1092599502
+RECIPE	minecraft:smelting	minecraft:smooth_stone x1	561884846
+RECIPE	minecraft:smelting	minecraft:sponge x1	1338410728
+RECIPE	minecraft:smelting	minecraft:stone x1	176483547
+RECIPE	minecraft:smelting	minecraft:terracotta x1	584738365
+RECIPE	minecraft:smelting	minecraft:white_glazed_terracotta x1	-1330526417
+RECIPE	minecraft:smelting	minecraft:yellow_glazed_terracotta x1	528698726
+RECIPE	minecraft:smithing	minecraft:iron_chestplate x1	1948684916
+RECIPE	minecraft:smithing	minecraft:netherite_axe x1	-1120151777
+RECIPE	minecraft:smithing	minecraft:netherite_boots x1	2090201932
+RECIPE	minecraft:smithing	minecraft:netherite_chestplate x1	27359552
+RECIPE	minecraft:smithing	minecraft:netherite_helmet x1	448351880
+RECIPE	minecraft:smithing	minecraft:netherite_hoe x1	-1202979857
+RECIPE	minecraft:smithing	minecraft:netherite_leggings x1	-304378965
+RECIPE	minecraft:smithing	minecraft:netherite_pickaxe x1	-1282539456
+RECIPE	minecraft:smithing	minecraft:netherite_shovel x1	-1283822574
+RECIPE	minecraft:smithing	minecraft:netherite_sword x1	-734738800
+RECIPE	minecraft:smoking	minecraft:baked_potato x1	-1591848940
+RECIPE	minecraft:smoking	minecraft:cooked_beef x1	-789462121
+RECIPE	minecraft:smoking	minecraft:cooked_chicken x1	-596725838
+RECIPE	minecraft:smoking	minecraft:cooked_cod x1	1496080591
+RECIPE	minecraft:smoking	minecraft:cooked_mutton x1	-1517573868
+RECIPE	minecraft:smoking	minecraft:cooked_porkchop x1	812822909
+RECIPE	minecraft:smoking	minecraft:cooked_rabbit x1	-1971778847
+RECIPE	minecraft:smoking	minecraft:cooked_salmon x1	-1814081267
+RECIPE	minecraft:smoking	minecraft:dried_kelp x1	1909472204
+RECIPE	minecraft:stonecutting	minecraft:andesite_slab x2	786082081
+RECIPE	minecraft:stonecutting	minecraft:andesite_stairs x1	1152661264
+RECIPE	minecraft:stonecutting	minecraft:andesite_wall x1	1614050768
+RECIPE	minecraft:stonecutting	minecraft:blackstone_slab x2	-1306457806
+RECIPE	minecraft:stonecutting	minecraft:blackstone_stairs x1	266524385
+RECIPE	minecraft:stonecutting	minecraft:blackstone_wall x1	-478489119
+RECIPE	minecraft:stonecutting	minecraft:brick_slab x2	1039787143
+RECIPE	minecraft:stonecutting	minecraft:brick_stairs x1	150089974
+RECIPE	minecraft:stonecutting	minecraft:brick_wall x1	1867755830
+RECIPE	minecraft:stonecutting	minecraft:chiseled_copper x1	-784470975
+RECIPE	minecraft:stonecutting	minecraft:chiseled_copper x4	-784468092
+RECIPE	minecraft:stonecutting	minecraft:chiseled_deepslate x1	-1169967269
+RECIPE	minecraft:stonecutting	minecraft:chiseled_nether_bricks x1	-1635261073
+RECIPE	minecraft:stonecutting	minecraft:chiseled_polished_blackstone x1	462226388
+RECIPE	minecraft:stonecutting	minecraft:chiseled_quartz_block x1	-1990180175
+RECIPE	minecraft:stonecutting	minecraft:chiseled_red_sandstone x1	1211214741
+RECIPE	minecraft:stonecutting	minecraft:chiseled_sandstone x1	-1714723417
+RECIPE	minecraft:stonecutting	minecraft:chiseled_stone_bricks x1	-16557809
+RECIPE	minecraft:stonecutting	minecraft:chiseled_tuff x1	-646409831
+RECIPE	minecraft:stonecutting	minecraft:chiseled_tuff_bricks x1	-1789731750
+RECIPE	minecraft:stonecutting	minecraft:cobbled_deepslate_slab x2	1662461587
+RECIPE	minecraft:stonecutting	minecraft:cobbled_deepslate_stairs x1	1539776514
+RECIPE	minecraft:stonecutting	minecraft:cobbled_deepslate_wall x1	-1804537022
+RECIPE	minecraft:stonecutting	minecraft:cobblestone_slab x2	-1079021786
+RECIPE	minecraft:stonecutting	minecraft:cobblestone_stairs x1	-210792491
+RECIPE	minecraft:stonecutting	minecraft:cobblestone_wall x1	-251053099
+RECIPE	minecraft:stonecutting	minecraft:copper_grate x4	2132321472
+RECIPE	minecraft:stonecutting	minecraft:cut_copper x4	-849822069
+RECIPE	minecraft:stonecutting	minecraft:cut_copper_slab x2	1717185314
+RECIPE	minecraft:stonecutting	minecraft:cut_copper_slab x8	1717191080
+RECIPE	minecraft:stonecutting	minecraft:cut_copper_stairs x1	-1705296687
+RECIPE	minecraft:stonecutting	minecraft:cut_copper_stairs x4	-1705293804
+RECIPE	minecraft:stonecutting	minecraft:cut_red_sandstone x1	1004617390
+RECIPE	minecraft:stonecutting	minecraft:cut_red_sandstone_slab x2	-1400975491
+RECIPE	minecraft:stonecutting	minecraft:cut_sandstone x1	1240100160
+RECIPE	minecraft:stonecutting	minecraft:cut_sandstone_slab x2	1948642347
+RECIPE	minecraft:stonecutting	minecraft:dark_prismarine_slab x2	197584989
+RECIPE	minecraft:stonecutting	minecraft:dark_prismarine_stairs x1	-1752328372
+RECIPE	minecraft:stonecutting	minecraft:deepslate_brick_slab x2	-1030338505
+RECIPE	minecraft:stonecutting	minecraft:deepslate_brick_stairs x1	-670801626
+RECIPE	minecraft:stonecutting	minecraft:deepslate_brick_wall x1	-202369818
+RECIPE	minecraft:stonecutting	minecraft:deepslate_bricks x1	1372345179
+RECIPE	minecraft:stonecutting	minecraft:deepslate_tile_slab x2	-1473362193
+RECIPE	minecraft:stonecutting	minecraft:deepslate_tile_stairs x1	-1214804450
+RECIPE	minecraft:stonecutting	minecraft:deepslate_tile_wall x1	-645393506
+RECIPE	minecraft:stonecutting	minecraft:deepslate_tiles x1	-156875373
+RECIPE	minecraft:stonecutting	minecraft:diorite_slab x2	-1384912328
+RECIPE	minecraft:stonecutting	minecraft:diorite_stairs x1	-2113827225
+RECIPE	minecraft:stonecutting	minecraft:diorite_wall x1	-556943641
+RECIPE	minecraft:stonecutting	minecraft:end_stone_brick_slab x2	-894018550
+RECIPE	minecraft:stonecutting	minecraft:end_stone_brick_stairs x1	1483657209
+RECIPE	minecraft:stonecutting	minecraft:end_stone_brick_wall x1	-66049863
+RECIPE	minecraft:stonecutting	minecraft:end_stone_bricks x1	1394045230
+RECIPE	minecraft:stonecutting	minecraft:exposed_chiseled_copper x1	1242080000
+RECIPE	minecraft:stonecutting	minecraft:exposed_chiseled_copper x4	1242082883
+RECIPE	minecraft:stonecutting	minecraft:exposed_copper_grate x4	2119990881
+RECIPE	minecraft:stonecutting	minecraft:exposed_cut_copper x4	-849834900
+RECIPE	minecraft:stonecutting	minecraft:exposed_cut_copper_slab x2	-551231007
+RECIPE	minecraft:stonecutting	minecraft:exposed_cut_copper_slab x8	-551225241
+RECIPE	minecraft:stonecutting	minecraft:exposed_cut_copper_stairs x1	190005200
+RECIPE	minecraft:stonecutting	minecraft:exposed_cut_copper_stairs x4	190008083
+RECIPE	minecraft:stonecutting	minecraft:granite_slab x2	471554824
+RECIPE	minecraft:stonecutting	minecraft:granite_stairs x1	-460321993
+RECIPE	minecraft:stonecutting	minecraft:granite_wall x1	1299523511
+RECIPE	minecraft:stonecutting	minecraft:mossy_cobblestone_slab x2	-1262671778
+RECIPE	minecraft:stonecutting	minecraft:mossy_cobblestone_stairs x1	-604775667
+RECIPE	minecraft:stonecutting	minecraft:mossy_cobblestone_wall x1	-434703091
+RECIPE	minecraft:stonecutting	minecraft:mossy_stone_brick_slab x2	87902245
+RECIPE	minecraft:stonecutting	minecraft:mossy_stone_brick_stairs x1	216737044
+RECIPE	minecraft:stonecutting	minecraft:mossy_stone_brick_wall x1	915870932
+RECIPE	minecraft:stonecutting	minecraft:mud_brick_slab x2	-1312296060
+RECIPE	minecraft:stonecutting	minecraft:mud_brick_stairs x1	-1049070413
+RECIPE	minecraft:stonecutting	minecraft:mud_brick_wall x1	-484327373
+RECIPE	minecraft:stonecutting	minecraft:nether_brick_slab x2	-245109434
+RECIPE	minecraft:stonecutting	minecraft:nether_brick_stairs x1	-1979906571
+RECIPE	minecraft:stonecutting	minecraft:nether_brick_wall x1	582859253
+RECIPE	minecraft:stonecutting	minecraft:oxidized_chiseled_copper x1	-1511921370
+RECIPE	minecraft:stonecutting	minecraft:oxidized_chiseled_copper x4	-1511918487
+RECIPE	minecraft:stonecutting	minecraft:oxidized_copper_grate x4	-199796229
+RECIPE	minecraft:stonecutting	minecraft:oxidized_cut_copper x4	-2090236282
+RECIPE	minecraft:stonecutting	minecraft:oxidized_cut_copper_slab x2	989734919
+RECIPE	minecraft:stonecutting	minecraft:oxidized_cut_copper_slab x8	989740685
+RECIPE	minecraft:stonecutting	minecraft:oxidized_cut_copper_stairs x1	-705457034
+RECIPE	minecraft:stonecutting	minecraft:oxidized_cut_copper_stairs x4	-705454151
+RECIPE	minecraft:stonecutting	minecraft:polished_andesite x1	580614848
+RECIPE	minecraft:stonecutting	minecraft:polished_andesite_slab x2	1803636395
+RECIPE	minecraft:stonecutting	minecraft:polished_andesite_stairs x1	-230187430
+RECIPE	minecraft:stonecutting	minecraft:polished_basalt x1	1965426784
+RECIPE	minecraft:stonecutting	minecraft:polished_blackstone x1	-1805862321
+RECIPE	minecraft:stonecutting	minecraft:polished_blackstone_brick_slab x2	-430797889
+RECIPE	minecraft:stonecutting	minecraft:polished_blackstone_brick_stairs x1	-37887314
+RECIPE	minecraft:stonecutting	minecraft:polished_blackstone_brick_wall x1	397170798
+RECIPE	minecraft:stonecutting	minecraft:polished_blackstone_bricks x1	-1694000413
+RECIPE	minecraft:stonecutting	minecraft:polished_blackstone_slab x2	1605660796
+RECIPE	minecraft:stonecutting	minecraft:polished_blackstone_stairs x1	-1506177045
+RECIPE	minecraft:stonecutting	minecraft:polished_blackstone_wall x1	-1861337813
+RECIPE	minecraft:stonecutting	minecraft:polished_deepslate x1	1928522464
+RECIPE	minecraft:stonecutting	minecraft:polished_deepslate_slab x2	250278539
+RECIPE	minecraft:stonecutting	minecraft:polished_deepslate_stairs x1	1641531962
+RECIPE	minecraft:stonecutting	minecraft:polished_deepslate_wall x1	1078247226
+RECIPE	minecraft:stonecutting	minecraft:polished_diorite x1	653074107
+RECIPE	minecraft:stonecutting	minecraft:polished_diorite_slab x2	1141763984
+RECIPE	minecraft:stonecutting	minecraft:polished_diorite_stairs x1	-634414593
+RECIPE	minecraft:stonecutting	minecraft:polished_granite x1	-856265749
+RECIPE	minecraft:stonecutting	minecraft:polished_granite_slab x2	-1296736160
+RECIPE	minecraft:stonecutting	minecraft:polished_granite_stairs x1	1019090639
+RECIPE	minecraft:stonecutting	minecraft:polished_tuff x1	-876708108
+RECIPE	minecraft:stonecutting	minecraft:polished_tuff_slab x2	744278775
+RECIPE	minecraft:stonecutting	minecraft:polished_tuff_stairs x1	-365611098
+RECIPE	minecraft:stonecutting	minecraft:polished_tuff_wall x1	1572247462
+RECIPE	minecraft:stonecutting	minecraft:prismarine_brick_slab x2	2058624732
+RECIPE	minecraft:stonecutting	minecraft:prismarine_brick_stairs x1	469515
+RECIPE	minecraft:stonecutting	minecraft:prismarine_slab x2	1963886298
+RECIPE	minecraft:stonecutting	minecraft:prismarine_stairs x1	-848852343
+RECIPE	minecraft:stonecutting	minecraft:prismarine_wall x1	-1503112311
+RECIPE	minecraft:stonecutting	minecraft:purpur_pillar x1	-1655144037
+RECIPE	minecraft:stonecutting	minecraft:purpur_slab x2	-235060404
+RECIPE	minecraft:stonecutting	minecraft:purpur_stairs x1	-912723333
+RECIPE	minecraft:stonecutting	minecraft:quartz_bricks x1	-835034450
+RECIPE	minecraft:stonecutting	minecraft:quartz_pillar x1	-1389631786
+RECIPE	minecraft:stonecutting	minecraft:quartz_slab x2	1347337031
+RECIPE	minecraft:stonecutting	minecraft:quartz_stairs x1	-647211082
+RECIPE	minecraft:stonecutting	minecraft:red_nether_brick_slab x2	-99793100
+RECIPE	minecraft:stonecutting	minecraft:red_nether_brick_stairs x1	230136931
+RECIPE	minecraft:stonecutting	minecraft:red_nether_brick_wall x1	728175587
+RECIPE	minecraft:stonecutting	minecraft:red_sandstone_slab x2	-1692211975
+RECIPE	minecraft:stonecutting	minecraft:red_sandstone_stairs x1	-1076044568
+RECIPE	minecraft:stonecutting	minecraft:red_sandstone_wall x1	-864243288
+RECIPE	minecraft:stonecutting	minecraft:sandstone_slab x2	-528332761
+RECIPE	minecraft:stonecutting	minecraft:sandstone_stairs x1	720383126
+RECIPE	minecraft:stonecutting	minecraft:sandstone_wall x1	299635926
+RECIPE	minecraft:stonecutting	minecraft:smooth_quartz_slab x2	654611410
+RECIPE	minecraft:stonecutting	minecraft:smooth_quartz_stairs x1	-636601983
+RECIPE	minecraft:stonecutting	minecraft:smooth_red_sandstone_slab x2	602761742
+RECIPE	minecraft:stonecutting	minecraft:smooth_red_sandstone_stairs x1	1075474621
+RECIPE	minecraft:stonecutting	minecraft:smooth_sandstone_slab x2	-199450692
+RECIPE	minecraft:stonecutting	minecraft:smooth_sandstone_stairs x1	-1051528469
+RECIPE	minecraft:stonecutting	minecraft:smooth_stone_slab x2	-1747516992
+RECIPE	minecraft:stonecutting	minecraft:stone_brick_slab x2	271552238
+RECIPE	minecraft:stonecutting	minecraft:stone_brick_stairs x1	610720221
+RECIPE	minecraft:stonecutting	minecraft:stone_brick_wall x1	1099520925
+RECIPE	minecraft:stonecutting	minecraft:stone_bricks x1	1422243346
+RECIPE	minecraft:stonecutting	minecraft:stone_slab x2	1738512299
+RECIPE	minecraft:stonecutting	minecraft:stone_stairs x1	1610066714
+RECIPE	minecraft:stonecutting	minecraft:tuff_brick_slab x2	1121613489
+RECIPE	minecraft:stonecutting	minecraft:tuff_brick_stairs x1	1475795232
+RECIPE	minecraft:stonecutting	minecraft:tuff_brick_wall x1	1949582176
+RECIPE	minecraft:stonecutting	minecraft:tuff_bricks x1	1997459157
+RECIPE	minecraft:stonecutting	minecraft:tuff_slab x2	259782893
+RECIPE	minecraft:stonecutting	minecraft:tuff_stairs x1	-2109684772
+RECIPE	minecraft:stonecutting	minecraft:tuff_wall x1	1087751580
+RECIPE	minecraft:stonecutting	minecraft:waxed_chiseled_copper x1	-810922253
+RECIPE	minecraft:stonecutting	minecraft:waxed_chiseled_copper x4	-810919370
+RECIPE	minecraft:stonecutting	minecraft:waxed_copper_grate x4	1181519694
+RECIPE	minecraft:stonecutting	minecraft:waxed_cut_copper x4	-1574832999
+RECIPE	minecraft:stonecutting	minecraft:waxed_cut_copper_slab x2	1690734036
+RECIPE	minecraft:stonecutting	minecraft:waxed_cut_copper_slab x8	1690739802
+RECIPE	minecraft:stonecutting	minecraft:waxed_cut_copper_stairs x1	-1355171069
+RECIPE	minecraft:stonecutting	minecraft:waxed_cut_copper_stairs x4	-1355168186
+RECIPE	minecraft:stonecutting	minecraft:waxed_exposed_chiseled_copper x1	1720202162
+RECIPE	minecraft:stonecutting	minecraft:waxed_exposed_chiseled_copper x4	1720205045
+RECIPE	minecraft:stonecutting	minecraft:waxed_exposed_copper_grate x4	236714735
+RECIPE	minecraft:stonecutting	minecraft:waxed_exposed_cut_copper x4	1414124666
+RECIPE	minecraft:stonecutting	minecraft:waxed_exposed_cut_copper_slab x2	-73108845
+RECIPE	minecraft:stonecutting	minecraft:waxed_exposed_cut_copper_slab x8	-73103079
+RECIPE	minecraft:stonecutting	minecraft:waxed_exposed_cut_copper_stairs x1	103902210
+RECIPE	minecraft:stonecutting	minecraft:waxed_exposed_cut_copper_stairs x4	103905093
+RECIPE	minecraft:stonecutting	minecraft:waxed_oxidized_chiseled_copper x1	424963764
+RECIPE	minecraft:stonecutting	minecraft:waxed_oxidized_chiseled_copper x4	424966647
+RECIPE	minecraft:stonecutting	minecraft:waxed_oxidized_copper_grate x4	1548185389
+RECIPE	minecraft:stonecutting	minecraft:waxed_oxidized_cut_copper x4	-626966472
+RECIPE	minecraft:stonecutting	minecraft:waxed_oxidized_cut_copper_slab x2	-1368347243
+RECIPE	minecraft:stonecutting	minecraft:waxed_oxidized_cut_copper_slab x8	-1368341477
+RECIPE	minecraft:stonecutting	minecraft:waxed_oxidized_cut_copper_stairs x1	920317572
+RECIPE	minecraft:stonecutting	minecraft:waxed_oxidized_cut_copper_stairs x4	920320455
+RECIPE	minecraft:stonecutting	minecraft:waxed_weathered_chiseled_copper x1	998624735
+RECIPE	minecraft:stonecutting	minecraft:waxed_weathered_chiseled_copper x4	998627618
+RECIPE	minecraft:stonecutting	minecraft:waxed_weathered_copper_grate x4	-1535158302
+RECIPE	minecraft:stonecutting	minecraft:waxed_weathered_cut_copper x4	-1783246291
+RECIPE	minecraft:stonecutting	minecraft:waxed_weathered_cut_copper_slab x2	-794686272
+RECIPE	minecraft:stonecutting	minecraft:waxed_weathered_cut_copper_slab x8	-794680506
+RECIPE	minecraft:stonecutting	minecraft:waxed_weathered_cut_copper_stairs x1	-1842270481
+RECIPE	minecraft:stonecutting	minecraft:waxed_weathered_cut_copper_stairs x4	-1842267598
+RECIPE	minecraft:stonecutting	minecraft:weathered_chiseled_copper x1	1084727725
+RECIPE	minecraft:stonecutting	minecraft:weathered_chiseled_copper x4	1084730608
+RECIPE	minecraft:stonecutting	minecraft:weathered_copper_grate x4	111986388
+RECIPE	minecraft:stonecutting	minecraft:weathered_cut_copper x4	100029855
+RECIPE	minecraft:stonecutting	minecraft:weathered_cut_copper_slab x2	-708583282
+RECIPE	minecraft:stonecutting	minecraft:weathered_cut_copper_slab x8	-708577516
+RECIPE	minecraft:stonecutting	minecraft:weathered_cut_copper_stairs x1	-701675715
+RECIPE	minecraft:stonecutting	minecraft:weathered_cut_copper_stairs x4	-701672832
+DROPS	zombie	-1969923392
+DROPS	skeleton	926883417
+DROPS	creeper	-534314290
+DROPS	spider	-179329070
+DROPS	enderman	1874622926
+DROPS	witch	-474568059
+DROPS	pig	1729666383
+DROPS	cow	-244184618
+DROPS	sheep	1595531347
+DROPS	chicken	-690155477
+MOB	factorization:factory_relight_task	624025921
+MOB	factorization:factory_servo	1958517300
+BLOCK	factorization:block_of_dark_iron	-1525190724
+BLOCK	factorization:block_of_lead	178569938
+BLOCK	factorization:block_of_silver	1620354098
+BLOCK	factorization:darkironore	1139529056
+BLOCK	factorization:fracturedbedrock	-745991650
+BLOCK	factorization:furnace_heater	1397475846
+BLOCK	factorization:fzblock	1738178759
+BLOCK	factorization:lightair	648314484
+BLOCK	factorization:resourceblock	1552083872
+BLOCK	factorization:resourceblock_deepslate	18842144
+BLOCK	factorization:resourceblock_deepslate_1	1719984590
+BLOCK	factorization:resourceblock_deepslate_2	353741408
+BLOCK	factorization:resourceblock_deepslate_3	112997880
+TILE	factorization:darkironore	-923902558
+TILE	factorization:furnace_heater	-373274334
+TILE	factorization:fzblock	-1877797833
+ITEM	factorization:acid	819452081
+ITEM	factorization:aqua_regia	607948737
+ITEM	factorization:barrel	-1182436130
+ITEM	factorization:block_of_dark_iron	-1557527049
+ITEM	factorization:block_of_lead	984318790
+ITEM	factorization:block_of_silver	-331530363
+ITEM	factorization:caliometric_burner	-1147510245
+ITEM	factorization:ceramics_glaze_bucket	331634997
+ITEM	factorization:charge_battery	-1802623577
+ITEM	factorization:clean_ardite_gravel	1922575581
+ITEM	factorization:clean_cobalt_gravel	566147511
+ITEM	factorization:clean_copper_gravel	535690536
+ITEM	factorization:clean_dark_iron_gravel	-54287939
+ITEM	factorization:clean_gold_gravel	-464160175
+ITEM	factorization:clean_lead_gravel	297005251
+ITEM	factorization:clean_silver_gravel	2093483730
+ITEM	factorization:clean_tin_gravel	-1534908761
+ITEM	factorization:compression_crafter	404731406
+ITEM	factorization:corkscrew	-1132530724
+ITEM	factorization:crystalline_ardite	-2041992676
+ITEM	factorization:crystalline_cobalt	-1026475533
+ITEM	factorization:crystalline_copper	-432932187
+ITEM	factorization:crystalline_dark_iron	582049303
+ITEM	factorization:crystalline_gold	1287869320
+ITEM	factorization:crystalline_lead	763468806
+ITEM	factorization:crystalline_silver	1185140906
+ITEM	factorization:crystalline_tin	1781666248
+ITEM	factorization:crystallizer	-1228530619
+ITEM	factorization:dark_iron_ingot	-1992827169
+ITEM	factorization:darkironore	2145993913
+ITEM	factorization:daybarrel	-717848558
+ITEM	factorization:diamond_cutting_head	-1344487172
+ITEM	factorization:diamond_shard	460249681
+ITEM	factorization:dirty_ardite_gravel	-1681908704
+ITEM	factorization:dirty_cobalt_gravel	-1025214400
+ITEM	factorization:dirty_copper_gravel	-1878751512
+ITEM	factorization:dirty_dark_iron_gravel	-406898248
+ITEM	factorization:dirty_gold_gravel	1876798501
+ITEM	factorization:dirty_lead_gravel	445550883
+ITEM	factorization:dirty_silver_gravel	-1468350206
+ITEM	factorization:dirty_tin_gravel	-1086929399
+ITEM	factorization:docbook	2076338062
+ITEM	factorization:extended	-1819365025
+ITEM	factorization:factorization_ore_clean_invalid	-2122594414
+ITEM	factorization:factorization_ore_clean_silver	-983281689
+ITEM	factorization:factorization_ore_crystal_galena	-2105071241
+ITEM	factorization:factorization_ore_crystal_invalid	-1878030813
+ITEM	factorization:factorization_ore_gravel_invalid	144453906
+ITEM	factorization:factorization_ore_gravel_silver	1432218553
+ITEM	factorization:factorization_ore_reduced_galena	-1059785153
+ITEM	factorization:factorization_ore_reduced_invalid	-661333288
+ITEM	factorization:fan	-1870894410
+ITEM	factorization:fracturedbedrock	943394537
+ITEM	factorization:furnace_heater	-777341924
+ITEM	factorization:fzblock	-543264610
+ITEM	factorization:fzblock_mirror	-761612624
+ITEM	factorization:hidden_battery	250860981
+ITEM	factorization:insulated_coil	956449986
+ITEM	factorization:item_shifter	-1396039093
+ITEM	factorization:lead_ingot	-1634452360
+ITEM	factorization:lead_wire	472511349
+ITEM	factorization:leyden_jar	826917573
+ITEM	factorization:lightair	1281063120
+ITEM	factorization:logic_matrix	1916837826
+ITEM	factorization:logic_matrix_controller	-695930794
+ITEM	factorization:logic_matrix_identifier	1330834354
+ITEM	factorization:mirror	-1299440444
+ITEM	factorization:mixer	2140861591
+ITEM	factorization:motor	13199405
+ITEM	factorization:nether_powder	-2144068375
+ITEM	factorization:ore_clean	-1482286854
+ITEM	factorization:ore_crystal	206277517
+ITEM	factorization:ore_gravel	-239767457
+ITEM	factorization:ore_reduced	-144177973
+ITEM	factorization:packager	1757585350
+ITEM	factorization:parasieve	897016866
+ITEM	factorization:reduced_ardite_chunks	1320920175
+ITEM	factorization:reduced_cobalt_chunks	-2043041059
+ITEM	factorization:reduced_copper_chunks	698997054
+ITEM	factorization:reduced_dark_iron_chunks	689020580
+ITEM	factorization:reduced_gold_chunks	-567710110
+ITEM	factorization:reduced_lead_chunks	1035501601
+ITEM	factorization:reduced_silver_chunks	-1669202252
+ITEM	factorization:reduced_tin_chunks	1113699403
+ITEM	factorization:resourceblock	249629851
+ITEM	factorization:resourceblock_deepslate	1059305280
+ITEM	factorization:robotic_arm	151649338
+ITEM	factorization:rocketengine	1926224607
+ITEM	factorization:sculpttool	340793884
+ITEM	factorization:sculpture	181558343
+ITEM	factorization:servo_commenter	-833678608
+ITEM	factorization:servo_component	530009354
+ITEM	factorization:servo_decorator	1150421712
+ITEM	factorization:servo_instruction_plate	925861344
+ITEM	factorization:servo_rail	-1069476865
+ITEM	factorization:servo_servo	631374287
+ITEM	factorization:servo_servo_motor	1897897528
+ITEM	factorization:servo_sprocket	-2116315444
+ITEM	factorization:silver_ingot	1766446079
+ITEM	factorization:slag_furnace	-25826820
+ITEM	factorization:sludge	1409848982
+ITEM	factorization:socket_	892987729
+ITEM	factorization:socket_block	-1851878579
+ITEM	factorization:stamper	-1473548801
+ITEM	factorization:steam_turbine	-614439416
+ITEM	factorization:tool_charge_meter	1401891423
+ITEM	factorization:tool_matrix_programmer	1878931007
+ITEM	factorization:tool_pocket_crafting_table	855435312
+ITEM	factorization:water_boiler	612454084
+ITEM	factorization:xxxx_lamp	1689979380

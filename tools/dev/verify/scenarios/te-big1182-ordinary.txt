@@ -9,9 +9,7 @@ date: 2026-05-12 12:00:00
 mods: 1.18.2 Mekanism-1.18.2-10.2.5.465
 mods: 1.18.2 supplementaries-1.18.2-1.5.18
 mods: 1.18.2 alexsmobs-1.18.6
-mods: 1.18.2 artifacts-1.18.2-4.2.3
 mods: 1.18.2 industrial-foregoing-1.18.2-3.3.1.6-10
-mods: 1.18.2 RoughlyEnoughItems-8.4.778-forge
 mods: 1.18.2 pneumaticcraft-repressurized-1.18.2-3.6.4-45
 mods: 1.18.2 productivebees-1.18.2-0.9.3.0
 mods: 1.18.2 Quark-3.2-358
@@ -42,6 +40,7 @@ mods: 1.18.2 modonomicon-1.18.2-1.33.1
 mods: 1.18.2 SmartBrainLib-forge-1.18.2-1.9
 mods: 1.18.2 Mantle-1.18.2-1.9.50
 mods: 1.18.2 AutoRegLib-1.7-53
+mods: 1.18.2 NaturesAura-36.3
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-census.js").normalize().toAbsolutePath())); "loaded"

@@ -8,11 +8,12 @@ var SP = (function () {
         return R.onServer(function () {
             var p = server.getPlayerList().getPlayers().get(0), S = Java.type("net.minecraft.world.item.ItemStack"), it = items(what)[0];
             if (!it) return "CRAFT no item";
+            function is(st) { return gift.test(id(BIR.ITEM, st.getItem()) + " " + st.getHoverName().getString()); }
             var box = new (Java.type("net.minecraft.world.inventory.TransientCraftingContainer"))(p.inventoryMenu, 2, 2), got = 0;
             for (var i = 0; i < n; i++) Java.type("net.neoforged.neoforge.event.EventHooks").firePlayerCraftingEvent(p, new S(it), box);
             var inv = p.getInventory();
-            for (i = 0; i < inv.getContainerSize(); i++) if (gift.test(id(BIR.ITEM, inv.getItem(i).getItem()))) got += inv.getItem(i).getCount();
-            p.serverLevel().getEntitiesOfClass(Java.type("net.minecraft.world.entity.item.ItemEntity").class, p.getBoundingBox().inflate(16)).forEach(function (e) { if (gift.test(id(BIR.ITEM, e.getItem().getItem()))) got += e.getItem().getCount(); });
+            for (i = 0; i < inv.getContainerSize(); i++) if (is(inv.getItem(i))) got += inv.getItem(i).getCount();
+            p.serverLevel().getEntitiesOfClass(Java.type("net.minecraft.world.entity.item.ItemEntity").class, p.getBoundingBox().inflate(16)).forEach(function (e) { if (is(e.getItem())) got += e.getItem().getCount(); });
             return last = "CRAFT " + id(BIR.ITEM, it) + " x" + n + " gifts " + got;
         });
     }

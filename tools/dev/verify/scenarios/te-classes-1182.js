@@ -1,5 +1,6 @@
 // The classes with dates of the mods for Minecraft 1.18.2: number of the row in the list, class.
 var CLASSES = [
+    ["258", "de.ellpeck.naturesaura.compat.patchouli.PatchouliCompat"],
     ["210", "mekanism.common.base.HolidayManager"],
     ["215", "net.mehvahdjukaar.supplementaries.common.utils.CommonUtil$Festivity"],
     ["237", "com.github.alexthe666.alexsmobs.AlexsMobs"],
