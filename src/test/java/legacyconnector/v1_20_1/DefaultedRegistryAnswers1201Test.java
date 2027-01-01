@@ -33,14 +33,15 @@ class DefaultedRegistryAnswers1201Test {
     @SuppressWarnings("unchecked")
     void thePotionRegistryFieldKeepsItsDefault() {
         DefaultedRegistry<Potion> potions = (DefaultedRegistry<Potion>) RoundCompat.defaulted(BuiltInRegistries.POTION);
-        Potion water = Potions.WATER.value(), luck = Potions.LUCK.value();
+        Potion none = org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyPotionUtils.empty(), luck = Potions.LUCK.value();
         assertEquals(EMPTY, potions.getKey(null));
         assertEquals(EMPTY, potions.getKey(new Potion()));
-        assertSame(water, potions.get(UNKNOWN));
-        assertSame(water, potions.get(EMPTY));
-        assertSame(water, potions.get((ResourceLocation) null));
-        assertSame(water, potions.byId(-1));
-        assertEquals(BuiltInRegistries.POTION.getId(water), potions.getId(new Potion()));
+        assertSame(none, potions.get(UNKNOWN));
+        assertSame(none, potions.get(EMPTY));
+        assertSame(none, potions.get((ResourceLocation) null));
+        assertSame(none, potions.byId(-1));
+        assertEquals(0, potions.getId(new Potion()));
+        assertEquals(0, potions.getId(none));
         assertEquals(ResourceLocation.withDefaultNamespace("luck"), potions.getKey(luck));
         assertSame(luck, potions.get(ResourceLocation.withDefaultNamespace("luck")));
         assertEquals(BuiltInRegistries.POTION.getId(luck), potions.getId(luck));
@@ -51,7 +52,7 @@ class DefaultedRegistryAnswers1201Test {
     void forgesRegistriesAnswerTheDefaultToo() {
         assertEquals(EMPTY, ForgeRegistries.POTIONS.getKey(null));
         assertEquals(EMPTY, ForgeRegistries.POTIONS.getDefaultKey());
-        assertSame(Potions.WATER.value(), ForgeRegistries.POTIONS.getValue(UNKNOWN));
+        assertSame(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyPotionUtils.empty(), ForgeRegistries.POTIONS.getValue(UNKNOWN));
         assertEquals(false, ForgeRegistries.POTIONS.containsKey(UNKNOWN));
         assertEquals(ResourceLocation.withDefaultNamespace("air"), ForgeRegistries.ITEMS.getKey(null));
         assertSame(Items.AIR, ForgeRegistries.ITEMS.getValue(UNKNOWN));
@@ -62,9 +63,8 @@ class DefaultedRegistryAnswers1201Test {
     @Test
     void anUnknownValueHasTheNumberOfTheDefaultAndIsNotContained() {
         var potions = (legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry<Potion>) ForgeRegistries.POTIONS;
-        int water = BuiltInRegistries.POTION.getId(Potions.WATER.value());
-        assertEquals(water, potions.getID((Potion) null));
-        assertEquals(water, potions.getID(new Potion()));
+        assertEquals(0, potions.getID((Potion) null));
+        assertEquals(0, potions.getID(new Potion()));
         assertEquals(-1, ((legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry<net.minecraft.world.effect.MobEffect>) ForgeRegistries.MOB_EFFECTS).getID((net.minecraft.world.effect.MobEffect) null));
         assertEquals(false, potions.containsValue(new Potion()));
         assertEquals(true, potions.containsValue(Potions.LUCK.value()));

@@ -404,7 +404,13 @@ public final class ItemStackNbt {
 
     /** The 1.20.1 {@code ItemStack.save(CompoundTag)}: {@code id}, {@code Count}, {@code tag} for readers of the old form, plus the full component form. */
     public static CompoundTag save(ItemStack stack, CompoundTag out) {
-        if (stack.isEmpty()) return out;
+        if (stack.isEmpty()) {
+            // 1.20.1 wrote no stack like any other, as air; what the tag held of another stack is not its
+            out.putString("id", "minecraft:air");
+            out.putByte("Count", (byte) 0);
+            for (String key : new String[] {"count", "components", WRITTEN}) out.remove(key);
+            return out;
+        }
         HolderLookup.Provider provider = MigrateContext.provider();
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (!registered(stack.getItem())) {
@@ -459,7 +465,7 @@ public final class ItemStackNbt {
      */
     private static int savedCount(CompoundTag tag) {
         boolean old = tag.contains("Count", Tag.TAG_ANY_NUMERIC);
-        if (!tag.contains("count", Tag.TAG_ANY_NUMERIC)) return old ? tag.getByte("Count") : 1;
+        if (!tag.contains("count", Tag.TAG_ANY_NUMERIC)) return old ? tag.getByte("Count") : tag.contains("components", Tag.TAG_COMPOUND) ? 1 : 0; // 1.20.1 read a stack without a count as none
         int count = tag.getInt("count");
         if (old) return tag.getByte("Count") == (byte) Math.min(count, 127) ? count : tag.getByte("Count");
         return tag.contains(WRITTEN, Tag.TAG_COMPOUND) ? 0 : count;

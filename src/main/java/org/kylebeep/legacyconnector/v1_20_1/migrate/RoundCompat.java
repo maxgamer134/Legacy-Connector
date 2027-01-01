@@ -84,14 +84,14 @@ public final class RoundCompat {
         return name == null ? null : net.minecraft.resources.ResourceLocation.withDefaultNamespace(name);
     }
 
-    /** The entry of {@link #defaultKey}; 1.21.1 has no empty potion, so the potion registry answers what {@code Potions.EMPTY} is for a legacy mod (water). */
+    /** The entry of {@link #defaultKey}; 1.21.1 has no empty potion, so the potion registry answers what {@code Potions.EMPTY} is for a legacy mod. */
     @SuppressWarnings("unchecked")
     public static <V> V defaultEntry(net.minecraft.core.Registry<V> registry) {
         net.minecraft.resources.ResourceLocation id = defaultKey(registry);
         if (id == null) return null;
         V entry = registry.getOptional(id).orElse(null);
         if (entry != null || registry.key() != (Object) net.minecraft.core.registries.Registries.POTION) return entry;
-        return (V) net.minecraft.world.item.alchemy.Potions.WATER.value();
+        return (V) LegacyPotionUtils.empty();
     }
 
     /**
@@ -163,9 +163,10 @@ public final class RoundCompat {
                 });
     }
 
-    private static <V> int numberOfDefault(net.minecraft.core.Registry<V> registry) {
+    /** The number of {@link #defaultEntry}, -1 without one. The empty potion had 0, the first number, and is in no registry of 1.21.1. */
+    public static <V> int numberOfDefault(net.minecraft.core.Registry<V> registry) {
         V entry = defaultEntry(registry);
-        return entry == null ? -1 : registry.getId(entry);
+        return entry == null ? -1 : Math.max(0, registry.getId(entry));
     }
 
     /** A crafting grid in the 1.21.1 shape ({@code CraftingInput}) for the methods of {@code ShapedRecipe}/{@code ShapelessRecipe} that take one. */

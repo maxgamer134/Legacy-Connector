@@ -34,6 +34,20 @@ class EditedStackEntry1201Test {
         return s;
     }
 
+    /** 1.20.1: {@code count = tag.getByte("Count")}, and a stack of none is written like any other. */
+    @org.junit.jupiter.api.Test
+    void noneIsWrittenAndReadAsNone() {
+        CompoundTag noCount = new CompoundTag();
+        noCount.putString("id", "minecraft:stone");
+        org.junit.jupiter.api.Assertions.assertTrue(ItemStackNbt.of(noCount).isEmpty());
+        CompoundTag none = new CompoundTag();
+        none.putString("id", "minecraft:air");
+        none.putByte("Count", (byte) 0);
+        assertEquals(none, ItemStackNbt.save(ItemStack.EMPTY, new CompoundTag()));
+        CompoundTag other = ItemStackNbt.save(new ItemStack(Items.COBBLESTONE, 64), new CompoundTag());
+        org.junit.jupiter.api.Assertions.assertTrue(ItemStackNbt.of(ItemStackNbt.save(ItemStack.EMPTY, other)).isEmpty());
+    }
+
     private static CompoundTag entry() {
         return ItemStackNbt.save(stack(), new CompoundTag());
     }
