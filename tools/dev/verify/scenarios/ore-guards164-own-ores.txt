@@ -1,6 +1,7 @@
 # A 1.6.4 library that brings copper and tin ore, ingots, plates and dusts when nobody else has them (ResonantEngine.requestBlock and requestItem ask
 # OreDictionary.getOres(name).size()), beside a modern mod that has them in tag files (#838): its blocks and items stay registered, and its ores stand in new land.
 mods: 1.6.4 Resonant-Engine-1.2.0.349
+mods: 1.6.4 Universal-Electricity-3.0.0.1
 mods: . Mekanism-1.21.1-10.7
 world: minecraft:normal
 js lcN=function(){var I=Java.type("net.minecraft.core.registries.BuiltInRegistries"),a=[];[["b",I.BLOCK],["i",I.ITEM]].forEach(function(r){var it=r[1].keySet().iterator();while(it.hasNext()){var k=it.next();if(/^(resonantengine|resonant.*|calclavia.*)$/.test(k.getNamespace()))a.push(r[0]+" "+k.getNamespace().slice(0,2)+":"+k.getPath());}});a.sort();return a;}; "x"
