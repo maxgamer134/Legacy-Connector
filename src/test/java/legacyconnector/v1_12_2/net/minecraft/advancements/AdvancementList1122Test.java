@@ -228,6 +228,7 @@ class AdvancementList1122Test {
         String never = "{\"parent\": \"%s\", \"criteria\": {\"%s\": {\"trigger\": \"minecraft:impossible\"}}}";
         try (var access = net.minecraft.world.level.storage.LevelStorageSource.createDefault(saves).createAccess("a")) {
             Allocated.set(server, MinecraftServer.class, "storageSource", access);
+            Allocated.set(server, MinecraftServer.class, "levels", new java.util.LinkedHashMap<>());
             AdvancementManager.mcc$worldOpens(server);
             assertEquals(Set.of("root", "wire", "spool"), names());
             org.junit.jupiter.api.Assertions.assertTrue(java.nio.file.Files.isDirectory(saves.resolve("a").resolve("data/advancements")), "1.12 made the folder");
