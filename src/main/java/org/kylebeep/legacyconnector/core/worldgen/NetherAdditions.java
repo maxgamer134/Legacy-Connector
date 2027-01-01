@@ -244,8 +244,13 @@ public final class NetherAdditions {
     }
 
     private static Holder<Biome> withCreatures(Holder<Biome> like, List<SpawnerData> creatures) {
+        return withCreatures(like, creatures, like.value().getMobSettings().getCreatureProbability());
+    }
+
+    /** The biome with these creatures only, for the spawner of a new chunk. */
+    public static Holder<Biome> withCreatures(Holder<Biome> like, List<SpawnerData> creatures, float probability) {
         Biome biome = like.value();
-        var mobs = new MobSpawnSettings.Builder().creatureGenerationProbability(biome.getMobSettings().getCreatureProbability());
+        var mobs = new MobSpawnSettings.Builder().creatureGenerationProbability(probability);
         for (SpawnerData data : creatures) mobs.addSpawn(MobCategory.CREATURE, data);
         return Holder.direct(new Biome(biome.getModifiedClimateSettings(), biome.getModifiedSpecialEffects(), BiomeGenerationSettings.EMPTY, mobs.build()));
     }
