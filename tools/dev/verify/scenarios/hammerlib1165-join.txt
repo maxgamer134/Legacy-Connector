@@ -1,0 +1,20 @@
+# A 1.16.5 library encodes its own messages and sends the buffer as it stands: the message index has to be in front of the message, as Forge wrote it. Without
+# it the first byte of the message was read as the index and the player was disconnected right after joining ("Unknown message index").
+mods: 1.16.5 HammerLib-1.16.5-16.3.27
+world: minecraft:flat
+failures: all
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('hammerlib')
+wait 200
+expect ^IN true$ :: 'IN '+(mc.player!=null&&mc.level!=null&&mc.getConnection()!=null&&mc.getConnection().getConnection().isConnected())
+cmd /give @s hammerlib:wrench 1
+slot 0
+wait 20
+expect ^HELD hammerlib:wrench$ :: 'HELD '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem())
+shot hammerlib1165-join
+reload
+wait 200
+expect ^IN true$ :: 'IN '+(mc.player!=null&&mc.level!=null&&mc.getConnection()!=null&&mc.getConnection().getConnection().isConnected())
+expect ^HELD hammerlib:wrench$ :: 'HELD '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem())
+shot hammerlib1165-join-again
+logabsent Unknown message index
+logabsent (MixinApplyError|InvalidInjectionException|NoSuchMethodError)
