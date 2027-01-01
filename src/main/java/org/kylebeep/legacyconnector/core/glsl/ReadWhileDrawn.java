@@ -57,7 +57,11 @@ public final class ReadWhileDrawn {
         if (texture > 0 && attachment >= COLOUR && attachment < COLOUR + 16) ATTACHED.add(texture);
     }
 
-    /** What to bind for a texture the next draw reads: itself, or a copy when that draw also writes to it. */
+    /**
+     * What to bind for a texture the next draw reads: itself, or a copy when that draw also writes to it. The copy is of the whole texture and made for every
+     * such draw: a heat haze reads beside the pixel it writes, so it also reads outside the rectangle it covers, and the draw before it has changed the frame.
+     * A copy of that rectangle alone, or one kept for the next draw, would show old content there.
+     */
     static int toRead(int texture) {
         if (texture <= 0 || !ATTACHED.contains(texture)) return texture;
         int framebuffer = gl.drawFramebuffer();

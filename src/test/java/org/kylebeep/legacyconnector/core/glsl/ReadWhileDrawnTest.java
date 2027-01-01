@@ -118,4 +118,14 @@ class ReadWhileDrawnTest {
         LegacyProgramShader.bindUnits(List.of(0, 3), unit -> unit == 0 ? 4 : 9, (unit, id) -> bound.add(unit + "=" + id));
         assertEquals(List.of("0=4", "3=100"), bound);
     }
+
+    /** One draw that reads it twice needs one copy; the next draw needs a new one, as the first has changed it. */
+    @Test
+    void oneCopyForADraw() {
+        ReadWhileDrawn.attached(COLOUR, 9);
+        List<String> bound = new ArrayList<>();
+        for (int draw = 0; draw < 2; draw++) LegacyProgramShader.bindUnits(List.of(0, 1, 3), unit -> unit == 1 ? 4 : 9, (unit, id) -> bound.add(unit + "=" + id));
+        assertEquals(List.of("0=100", "1=4", "3=100", "0=100", "1=4", "3=100"), bound);
+        assertEquals(List.of("5:0 9 into 0 new", "5:0 9 into 100 as before"), calls.all);
+    }
 }
