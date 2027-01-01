@@ -220,6 +220,7 @@ public final class LegacyRecipes1122 {
         if (r == null) return null;
         try {
             var world = WorldBridge1122.wrap(level);
+            if (GridPlace.known(input)) return r.matches(grid(input, GridPlace.left(input), GridPlace.top(input)), world);
             for (int top = 0; top <= Math.max(3, input.height()) - input.height(); top++) {
                 for (int left = 0; left <= Math.max(3, input.width()) - input.width(); left++) {
                     if (r.matches(grid(input, left, top), world)) return true;
