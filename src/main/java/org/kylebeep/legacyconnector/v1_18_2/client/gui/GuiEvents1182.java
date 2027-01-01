@@ -29,6 +29,7 @@ public final class GuiEvents1182 {
     private GuiEvents1182() {}
 
     public static void install(IEventBus layerBus) {
+        installed = true;
         layerBus.addListener(OverlayRegistry1182::registerLayers);
         org.kylebeep.legacyconnector.core.client.CameraOverlays.add(NeoForge.EVENT_BUS, new CameraEvents1182(NeoForge.EVENT_BUS));
         HudParts.register(NeoForge.EVENT_BUS);
@@ -92,6 +93,8 @@ public final class GuiEvents1182 {
             var text = new RenderGameOverlay1182.Text(e.getGuiGraphics().pose(), partial, mc.getWindow(), new ArrayList<>(), new ArrayList<>());
             if (!NeoForge.EVENT_BUS.post(text).isCanceled()) HudParts.drawText(e.getGuiGraphics(), mc.font, text.getLeft(), text.getRight());
         }
+        // Forge 28 to 40: after the text, also when a mod cancelled it
+        NeoForge.EVENT_BUS.post(new RenderGameOverlay1182.Post(e.getGuiGraphics().pose(), partial, mc.getWindow(), RenderGameOverlay1182.ElementType.TEXT));
         NeoForge.EVENT_BUS.post(new RenderGameOverlay1182.Post(e.getGuiGraphics().pose(), partial, mc.getWindow(), RenderGameOverlay1182.ElementType.ALL));
     }
 
@@ -176,15 +179,64 @@ public final class GuiEvents1182 {
     /** Up to 1.18.2 the chat was posted 48 pixels above the bottom edge; now it is 40, and the chat's own lines are drawn for that. */
     private static final int CHAT_HIGHER = 8;
 
-    private static void onChat(CustomizeGuiOverlayEvent.Chat e) {
-        chatPlace(e, NeoForge.EVENT_BUS::post);
+    private static boolean installed;
+
+    /** What the mods said about the chat the HUD draws next: null before they were asked. */
+    private static Boolean chatCancelled;
+
+    static void onChat(CustomizeGuiOverlayEvent.Chat e) {
+        chatCancelled = chatPlace(e, NeoForge.EVENT_BUS::post);
     }
 
-    static void chatPlace(CustomizeGuiOverlayEvent.Chat e, java.util.function.Consumer<RenderGameOverlay1182.Chat> post) {
+    /**
+     * The chat as the HUD draws it. Forge 28 to 40 drew none when a mod cancelled the chat's event, and posted the post event of {@code CHAT} after it;
+     * NeoForge's event, which {@link #onChat} hands on, cannot be cancelled and has none.
+     */
+    public static void hudChat(net.minecraft.client.gui.GuiGraphics graphics, Runnable draw) {
+        Boolean cancelled = chatCancelled;
+        chatCancelled = null;
+        if (cancelled != null && cancelled) return;
+        draw.run();
+        if (cancelled != null) postChat(graphics);
+    }
+
+    /**
+     * The chat under the open chat screen. The HUD drew it there too up to 1.18.2, with the same events and at the place mods gave it; 1.21.1's chat screen
+     * draws it by itself and asks nobody.
+     */
+    public static void openChat(net.minecraft.client.gui.GuiGraphics graphics, Runnable draw) {
+        if (installed) openChat(graphics, graphics.guiHeight(), draw);
+        else draw.run();
+    }
+
+    static void openChat(net.minecraft.client.gui.GuiGraphics graphics, int height, Runnable draw) {
+        Minecraft mc = Minecraft.getInstance();
+        int y = height - 40 - CHAT_HIGHER;
+        var chat = new RenderGameOverlay1182.Chat(graphics.pose(), partial(mc), mc == null ? null : mc.getWindow(), 0, y);
+        if (NeoForge.EVENT_BUS.post(chat).isCanceled()) return;
+        graphics.pose().pushPose();
+        graphics.pose().translate(chat.getPosX(), chat.getPosY() - y, 0);
+        draw.run();
+        graphics.pose().popPose();
+        postChat(graphics);
+    }
+
+    private static float partial(Minecraft mc) {
+        return mc == null ? 1 : partial(mc.getTimer());
+    }
+
+    private static void postChat(net.minecraft.client.gui.GuiGraphics graphics) {
+        Minecraft mc = Minecraft.getInstance();
+        NeoForge.EVENT_BUS.post(new RenderGameOverlay1182.Post(graphics.pose(), partial(mc), mc == null ? null : mc.getWindow(), RenderGameOverlay1182.ElementType.CHAT));
+    }
+
+    /** Whether a mod cancelled it. */
+    static boolean chatPlace(CustomizeGuiOverlayEvent.Chat e, java.util.function.Consumer<RenderGameOverlay1182.Chat> post) {
         var chat = new RenderGameOverlay1182.Chat(e.getGuiGraphics().pose(), partial(e.getPartialTick()), e.getWindow(), e.getPosX(), e.getPosY() - CHAT_HIGHER);
         post.accept(chat);
         e.setPosX(chat.getPosX());
         e.setPosY(chat.getPosY() + CHAT_HIGHER);
+        return chat.isCanceled();
     }
 
     private static void onBoss(CustomizeGuiOverlayEvent.BossEventProgress e) {

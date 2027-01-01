@@ -974,7 +974,7 @@
     "LocalPlayerElytraHook1122Mixin",
     "ClientBlockChangeHookMixin",
     "ClientBreakToolHookMixin",
-    "ClientChatHookMixin", "ChatComponentLegacyChatMixin", "GuiLegacyChatMixin", "ChatComponentReplacedMixin", "GuiLayerManagerReplacedHudMixin", "GuiCameraOverlaysMixin", "SoundEngineResumedMixin", "ChatRefreshLegacyFlagMixin", "ToastComponentLegacyStackMixin", "TutorialLegacyStep1122Mixin", "LevelRendererSecondViewMixin", "LevelRendererNestedLayerMixin", "LevelRendererNestedOrderMixin", "GameRendererSecondViewMixin", "SecondViewFlushProbeMixin", "SecondViewBlockEntityProbeMixin",
+    "ClientChatHookMixin", "ChatComponentLegacyChatMixin", "GuiLegacyChatMixin", "GuiChatEvents1182Mixin", "ChatScreenChatEvents1182Mixin", "ChatComponentReplacedMixin", "GuiLayerManagerReplacedHudMixin", "GuiCameraOverlaysMixin", "SoundEngineResumedMixin", "ChatRefreshLegacyFlagMixin", "ToastComponentLegacyStackMixin", "TutorialLegacyStep1122Mixin", "LevelRendererSecondViewMixin", "LevelRendererNestedLayerMixin", "LevelRendererNestedOrderMixin", "GameRendererSecondViewMixin", "SecondViewFlushProbeMixin", "SecondViewBlockEntityProbeMixin",
     "ClientContainerSlotHookMixin",
     "ClientLivingRenderHookMixin",
     "ClientMinecraftHookMixin",
