@@ -214,6 +214,38 @@ public class Particle {
         setBoundingBox(new AxisAlignedBB(x - (double) f, y, z - (double) f, x + (double) f, y + (double) f1, z + (double) f));
     }
 
+    /** 1.8.9 (a particle was an entity): gives the entity that stands for this particle during a call its state ({@code ParticleEntity189}). */
+    public final void mcc$toEntity(legacyconnector.v1_12_2.net.minecraft.entity.Entity e) {
+        legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$world(e, world);
+        legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$posX(e, posX);
+        legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$posY(e, posY);
+        legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$posZ(e, posZ);
+        legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$prevPosX(e, prevPosX);
+        legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$prevPosY(e, prevPosY);
+        legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$prevPosZ(e, prevPosZ);
+        legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$motionX(e, motionX);
+        legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$motionY(e, motionY);
+        legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$motionZ(e, motionZ);
+        legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$width(e, width);
+        legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$height(e, height);
+        legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$onGround(e, onGround);
+        if (isExpired) legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$set$isDead(e, true);
+    }
+
+    /** What a call changed of that entity: {@code before} and {@code now} hold place, place before, motion, size, on the ground and dead. */
+    public final void mcc$fromEntity(double[] before, double[] now) {
+        if (now[9] != before[9] || now[10] != before[10]) setSize((float) now[9], (float) now[10]);
+        if (now[0] != before[0] || now[1] != before[1] || now[2] != before[2]) setPosition(now[0], now[1], now[2]);
+        if (now[3] != before[3]) prevPosX = now[3];
+        if (now[4] != before[4]) prevPosY = now[4];
+        if (now[5] != before[5]) prevPosZ = now[5];
+        if (now[6] != before[6]) motionX = now[6];
+        if (now[7] != before[7]) motionY = now[7];
+        if (now[8] != before[8]) motionZ = now[8];
+        if (now[11] != before[11]) onGround = now[11] != 0.0D;
+        if (now[12] != before[12] && now[12] != 0.0D) setExpired();
+    }
+
     public boolean mcc$canCollide() {
         return canCollide;
     }

@@ -87,6 +87,8 @@ A 1.8 call or override whose shape is gone used to link to a stand-in that did n
 - `PlayerUseItemEvent` (Start, Tick, Stop, Finish) is posted for players; cancelling, `duration` and `result` are written back.
 - Equipment by number (`getEquipmentInSlot`, `setCurrentItemOrArmor`, `getCurrentArmor`, `getHeldItem()`) and `getDataWatcher()` also when a mob asks itself: the redirect rows only match calls that name a vanilla class.
 - `GameRegistry.registerItem(item, name, modId)` registers; `EntityPotion` takes 1.8's damage values; a `BiomeDecorator` that overrides `genDecorations(biome)` runs and has `currentWorld` and `randomGenerator`.
+- A particle was an entity: where a mod passes one as `Entity` (`new BlockPos(this)`, a helper of its own), the method gets an entity that stands for the particle during
+  the call, and what it changes (place, motion, size, dead) goes back (`transform/ParticleEntities189`, `ParticleEntity189`). Not covered: a particle kept as an `Entity`.
 - `GuiAchievements` opens the advancements screen on the mod's page.
 - `FishingHooks`: modern fishing also rolls the fish, junk and treasure mods add. A chest filled from an unchanged `ChestGenHooks` category gets the modern loot table.
 - `EntitySkeleton.setSkeletonType`, `EntityZombie.setVillager`, `EntityHorse.setHorseType`, `EntityGuardian.setElder` (up to 1.10): these kinds are entities of their own now, so a vanilla mob is
