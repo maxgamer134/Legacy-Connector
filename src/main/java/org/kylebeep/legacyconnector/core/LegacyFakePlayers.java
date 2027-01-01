@@ -51,7 +51,7 @@ public final class LegacyFakePlayers {
 
     /** The player behind a {@code new FakePlayer(world, profile)}: another one each time, made without loading a chunk. */
     public static FakePlayer made(ServerLevel level, GameProfile profile) {
-        return placing.apply(level, profile);
+        return get(level, profile);
     }
 
     /** How {@link #own} makes one; a test has no server to make it in. */
