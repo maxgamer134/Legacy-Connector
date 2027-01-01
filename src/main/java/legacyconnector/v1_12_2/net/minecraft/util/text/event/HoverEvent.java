@@ -52,7 +52,7 @@ public class HoverEvent {
             }
             if (action == Action.SHOW_ENTITY) {
                 var tag = net.minecraft.nbt.TagParser.parseTag(text);
-                var type = net.minecraft.world.entity.EntityType.byString(tag.getString("type")).orElse(net.minecraft.world.entity.EntityType.PIG);
+                var type = type(tag);
                 java.util.UUID id;
                 try {
                     id = java.util.UUID.fromString(tag.getString("id"));
@@ -70,6 +70,14 @@ public class HoverEvent {
         }
         return new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
                 value == null ? net.minecraft.network.chat.Component.empty() : value.mcc$modern());
+    }
+
+    /** What an entity's data name as its type, by 1.12.2's names; those of a player named none. */
+    private static net.minecraft.world.entity.EntityType<?> type(net.minecraft.nbt.CompoundTag entity) {
+        if (!entity.contains("type")) return net.minecraft.world.entity.EntityType.PLAYER;
+        String name = entity.getString("type");
+        var type = legacyconnector.v1_12_2.net.minecraft.entity.EntityList.mcc$modernType(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(name));
+        return type != null ? type : net.minecraft.world.entity.EntityType.byString(name).orElse(net.minecraft.world.entity.EntityType.PIG);
     }
 
     /** The value of a hover text in the modern form, whose {@code contents} are no text for items and entities: 1.12 had their data as text. */
@@ -92,7 +100,7 @@ public class HoverEvent {
             if (entity == null) return null;
             var tag = new net.minecraft.nbt.CompoundTag();
             tag.putString("id", entity.id.toString());
-            tag.putString("type", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.type).toString());
+            if (entity.type != net.minecraft.world.entity.EntityType.PLAYER) tag.putString("type", org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.legacyEntityKey(entity.type).toString());
             entity.name.ifPresent(name -> tag.putString("name", name.getString()));
             return new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(tag.toString());
         } catch (RuntimeException | LinkageError e) {

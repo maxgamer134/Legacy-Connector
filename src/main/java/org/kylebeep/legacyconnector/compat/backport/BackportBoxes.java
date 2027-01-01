@@ -143,7 +143,7 @@ public final class BackportBoxes {
         nbt.setByte("Type", (byte) type);
         nbt.setByte("Color", (byte) BackportSwitches.boxColour(BuiltInRegistries.BLOCK.getKey(was.getBlock()).getPath()));
         nbt.setByte("Facing", (byte) was.getValue(ShulkerBoxBlock.FACING).get3DDataValue());
-        if (box.getCustomName() != null) nbt.setString("CustomName", box.getCustomName().getString());
+        if (box.getCustomName() != null) nbt.setString("CustomName", org.kylebeep.legacyconnector.core.LegacyText.of(box.getCustomName()));
         tile.readFromNBT(nbt);
         for (int i = 0; i < items.length; i++) if (!items[i].isEmpty()) inventory.setInventorySlotContents(i, ItemStack.mcc$wrap(items[i]));
         tile.markDirty();

@@ -85,7 +85,15 @@ class PlayerNamesTest {
         assertEquals("[VIP] Steve!", player.getDisplayName().getUnformattedText());
         assertEquals("Steve", player.getDisplayNameString());
         assertEquals("[VIP] Steve!", modern.getDisplayName().getString());
-        assertEquals("/msg Steve ", player.getDisplayName().getStyle().getClickEvent().getValue());
+        var style = player.getDisplayName().getStyle();
+        assertEquals("/msg Steve ", style.getClickEvent().getValue());
+        assertEquals("Steve", style.getInsertion());
+        var shown = net.minecraft.nbt.TagParser.parseTag(style.getHoverEvent().getValue().getUnformattedText());
+        assertEquals(modern.getStringUUID(), shown.getString("id"));
+        assertEquals("Steve", shown.getString("name"));
+        assertFalse(shown.contains("type"), "a player was in no entity registry");
+        assertSame(net.minecraft.world.entity.EntityType.PLAYER,
+                style.getHoverEvent().mcc$modern().getValue(net.minecraft.network.chat.HoverEvent.Action.SHOW_ENTITY).type);
         var old = Allocated.of(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP.class);
         old.mcc$entity = modern;
         assertEquals("[VIP] Steve!", old.getFormattedCommandSenderName().getUnformattedTextForChat());

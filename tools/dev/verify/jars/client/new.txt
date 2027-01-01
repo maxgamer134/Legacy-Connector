@@ -138,3 +138,4 @@ toolkit1152-chat
 late-textures-1710-1122
 unreadchunk1144-land
 unreadchunk1122-seals
+coloured-names

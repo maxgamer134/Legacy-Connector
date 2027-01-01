@@ -364,7 +364,7 @@ class GameKeys1122Test {
         var name = Component.literal("Red").withStyle(net.minecraft.ChatFormatting.RED);
         jobless.setCustomName(name);
         villager.setCustomNameTag(villager.getCustomNameTag());
-        villager.getDataManager().set(Entity.CUSTOM_NAME, "Red");
+        villager.getDataManager().set(Entity.CUSTOM_NAME, villager.getDataManager().get(Entity.CUSTOM_NAME));
         assertEquals(name, jobless.getCustomName());
         villager.setCustomNameTag("Blue");
         assertEquals(Component.literal("Blue"), jobless.getCustomName());

@@ -60,7 +60,7 @@ class OwnName1710Test {
         assertEquals("Nibbles", pet.name);
         assertEquals("\"Nibbles\"", tag.getString("CustomName"), "the saved tag is left alone");
         pet.mcc$readEntityFromNBT(new NBTTagCompound(saved(Component.literal("Red").withStyle(ChatFormatting.RED))));
-        assertEquals("Red", pet.name);
+        assertEquals("\u00a7cRed", pet.name, "the colour as its game wrote one");
         pet.mcc$readEntityFromNBT(new NBTTagCompound(saved(Component.literal("[Guard]"))));
         assertEquals("[Guard]", pet.name);
         pet.mcc$readEntityFromNBT(new NBTTagCompound(new CompoundTag()));
@@ -93,6 +93,9 @@ class OwnName1710Test {
         pet.mcc$readEntityFromNBT(new NBTTagCompound(tag));
         pet.mcc$writeEntityToNBT(new NBTTagCompound(tag));
         assertEquals(red, name(tag));
+        pet.name = "Red";
+        pet.mcc$writeEntityToNBT(new NBTTagCompound(tag));
+        assertEquals(red, name(tag), "as an earlier build gave it to the mod, which kept it");
         pet.name = null;
         pet.mcc$writeEntityToNBT(new NBTTagCompound(tag));
         assertEquals(red, name(tag), "a mod that does not write it");

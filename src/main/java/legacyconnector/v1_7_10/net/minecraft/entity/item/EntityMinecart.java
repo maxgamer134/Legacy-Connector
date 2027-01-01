@@ -298,7 +298,7 @@ public abstract class EntityMinecart extends Entity {
 
     public String func_95999_t() {
         var cart = mcc$cart();
-        if (cart != null) return cart.hasCustomName() ? cart.getCustomName().getString() : null;
+        if (cart != null) return cart.hasCustomName() ? org.kylebeep.legacyconnector.core.LegacyText.of(cart.getCustomName()) : null;
         return entityName;
     }
 

@@ -41,7 +41,7 @@ public class TileEntityBanner extends TileEntity implements legacyconnector.v1_1
         if (mcc$banner == null) return;
         baseColor = EnumDyeColor.byMetadata(mcc$banner.getBaseColor().getId());
         patterns = mcc$patternsTag(mcc$banner.getPatterns());
-        name = mcc$banner.getCustomName() == null ? null : mcc$banner.getCustomName().getString();
+        name = mcc$banner.getCustomName() == null ? null : org.kylebeep.legacyconnector.core.LegacyText.of(mcc$banner.getCustomName());
         patternList = null;
         colorList = null;
         patternResourceLocation = null;

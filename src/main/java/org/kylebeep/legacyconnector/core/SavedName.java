@@ -20,7 +20,7 @@ public final class SavedName {
         String json = tag.getString(KEY);
         Component text = text(json, registries);
         if (text == null) return;
-        tag.putString(KEY, text.getString());
+        tag.putString(KEY, LegacyText.of(text));
         tag.putString(PRESENT, json);
     }
 
@@ -56,7 +56,7 @@ public final class SavedName {
         String plain = tag.getString(KEY);
         if (plain.isEmpty()) return null;
         Component text = text(tag.getString(PRESENT), registries);
-        return text != null && text.getString().equals(plain) ? text : Component.literal(plain);
+        return text != null && LegacyText.says(text, plain) ? text : Component.literal(plain);
     }
 
     /**
@@ -71,7 +71,7 @@ public final class SavedName {
         if (now.equals(before)) return;
         Component text = before == null ? null : text(before, registries);
         if (now.isEmpty()) saved.remove(KEY);
-        else if (text != null && text.getString().equals(now)) saved.putString(KEY, before);
+        else if (text != null && LegacyText.says(text, now)) saved.putString(KEY, before);
         else saved.putString(KEY, Component.Serializer.toJson(Component.literal(now), registries));
     }
 

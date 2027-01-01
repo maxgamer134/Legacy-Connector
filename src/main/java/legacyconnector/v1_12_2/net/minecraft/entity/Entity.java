@@ -1406,7 +1406,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     private void mcc$writeLegacyName(NBTTagCompound tag, EntityNbtContext context) {
         var name = mcc$entity.getCustomName();
         if (name == null) return;
-        var plain = name.getString();
+        var plain = org.kylebeep.legacyconnector.core.LegacyText.of(name);
         if (!plain.isEmpty()) tag.setString("CustomName", plain);
         else if (context.previousName == null) tag.mcc$modern().remove("CustomName");
         else tag.mcc$modern().put("CustomName", context.previousName.copy());
@@ -1728,7 +1728,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
             String s = legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getEntityString(this);
             return legacyconnector.v1_12_2.net.minecraft.util.text.translation.I18n.translateToLocal("entity." + (s == null ? "generic" : s) + ".name");
         }
-        return mcc$entity.getName().getString();
+        return mcc$entity.hasCustomName() ? getCustomNameTag() : mcc$entity.getName().getString();
     }
 
     /** Phantom: the live set of the entity's scoreboard tags. */
@@ -3034,12 +3034,15 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     // ------------------------------------------------------------------ names and teams
 
+    /** 1.12.2 drew this over the entity: {@link #getName}, which a mod may answer itself, in the team's prefix, suffix and colour. In chat it shows the entity, and a click with shift writes its id. */
     @Override
     public legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent getDisplayName() {
         var m = mcc$entity;
         // the name with its team's colour as codes, the entity in the hover text and its id for a click with shift
-        var name = new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(
-                m == null ? getName() : org.kylebeep.legacyconnector.core.LegacyText.of(m.getDisplayName()));
+        String shown = m == null ? getName()
+                : org.kylebeep.legacyconnector.core.LegacyText.of(m instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122
+                        ? net.minecraft.world.scores.PlayerTeam.formatNameForTeam(m.getTeam(), net.minecraft.network.chat.Component.literal(getName())) : m.getDisplayName());
+        var name = new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(shown);
         name.getStyle().setHoverEvent(getHoverEvent());
         name.getStyle().setInsertion(getCachedUniqueIdString());
         return name;
@@ -3051,11 +3054,11 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public String getCustomNameTag() {
         var m = mcc$entity;
-        return m == null || m.getCustomName() == null ? "" : m.getCustomName().getString();
+        return m == null ? "" : org.kylebeep.legacyconnector.core.LegacyText.name(m.getCustomName());
     }
 
     public void setCustomNameTag(String name) {
-        // the text it has already, which a mod reads without its colours and its language
+        // what it has already: the codes say a colour of the 16 only, and nothing of a language
         if (mcc$entity != null && mcc$entity.hasCustomName() && getCustomNameTag().equals(name)) return;
         if (mcc$entity != null) mcc$entity.setCustomName(name == null || name.isEmpty() ? null : net.minecraft.network.chat.Component.literal(name));
     }
@@ -3796,12 +3799,12 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     // ------------------------------------------------------------------ 1.12 helpers subclasses call
 
-    /** The chat hover of the entity: its type, uuid and name (as 1.12's SHOW_ENTITY hover). */
+    /** The chat hover of the entity: its id, its type by the name 1.12.2 had for it (a player and what nobody registered have none) and its name. */
     protected legacyconnector.v1_12_2.net.minecraft.util.text.event.HoverEvent getHoverEvent() {
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-        var m = mcc$entity;
-        tag.putString("id", m != null ? m.getStringUUID() : getUniqueID().toString());
-        if (m != null) tag.putString("type", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).toString());
+        var type = EntityList.mcc$registeredKey(this);
+        tag.putString("id", getCachedUniqueIdString());
+        if (type != null) tag.putString("type", type.toString());
         tag.putString("name", getName());
         return new legacyconnector.v1_12_2.net.minecraft.util.text.event.HoverEvent(legacyconnector.v1_12_2.net.minecraft.util.text.event.HoverEvent.Action.SHOW_ENTITY,
                 new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(tag.toString()));
