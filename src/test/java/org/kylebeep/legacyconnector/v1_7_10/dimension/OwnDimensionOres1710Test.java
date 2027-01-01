@@ -97,7 +97,7 @@ class OwnDimensionOres1710Test {
     private static GenRegionForTests land() throws ReflectiveOperationException {
         var region = GenRegionForTests.empty();
         for (int x = -16; x < 32; x++) for (int z = -16; z < 32; z++) for (int y = 0; y < 70; y++) {
-            region.blocks.put(new BlockPos(x, y, z), x < 12 ? BlockBridge.toModern(moon, 4) : Blocks.STONE.defaultBlockState());
+            region.setBlock(new BlockPos(x, y, z), x < 12 ? BlockBridge.toModern(moon, 4) : Blocks.STONE.defaultBlockState(), 2);
         }
         return region;
     }
@@ -106,7 +106,6 @@ class OwnDimensionOres1710Test {
         var random = new Random(seed);
         var vein = new WorldGenMinable(moon, 0, 8, legacyconnector.v1_7_10.net.minecraft.init.Blocks.stone);
         for (int i = 0; i < 40; i++) vein.generate(world, random, random.nextInt(16), random.nextInt(60), random.nextInt(16));
-        world.setBlock(9, 65, 9, moon, 15, 2);
     }
 
     private static TreeSet<String> written(GenRegionForTests region) throws ReflectiveOperationException {
@@ -191,6 +190,7 @@ class OwnDimensionOres1710Test {
         for (var tags : List.of(List.<TagKey<Block>>of(), List.of(Tags.Blocks.ORES))) {
             bindNow(moon.mcc$modern, tags);
             var region = land();
+            Allocated.set(region.getLevel().getServer(), net.minecraft.util.thread.BlockableEventLoop.class, "pendingRunnables", new java.util.concurrent.ConcurrentLinkedQueue<Runnable>());
             World world = World.mcc$wrap(region);
             BlockState rock = BlockBridge.toModern(moon, 4), ore = BlockBridge.toModern(moon, 0);
             var far = new BlockPos(40, 30, 5);
