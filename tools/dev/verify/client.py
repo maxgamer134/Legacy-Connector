@@ -287,6 +287,9 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
             steps.append(Step(kind, line, no, pattern=pat))
         elif low.startswith("shot "):
             steps.append(Step("shot", line, no, text=line[5:].strip().split()[0]))
+        elif re.match(r"[a-z][a-z_-]*:$", low.split()[0]):
+            # no command of the game ends in a colon: a header this checkout's client.py does not have would fail only once the client runs
+            raise ScenarioError("%s:%d: unknown header '%s'" % (name, no, line.split()[0]))
         else:
             steps.append(Step("control", line, no, text=line))
     if not steps:

@@ -57,6 +57,13 @@ class ParseTest(unittest.TestCase):
         with self.assertRaises(client.ScenarioError):
             client.parse_scenario("s", "failures: some\n" + steps)
 
+    def test_a_header_nobody_reads_fails_before_the_run(self):
+        with self.assertRaisesRegex(client.ScenarioError, "s:1: unknown header 'extra:'"):
+            client.parse_scenario("s", "extra: %s\nwait 1" % ("a" * 40))
+        sc = client.parse_scenario("s", "extras: %s -some_key\nwait 1\ncmd /say a: b" % ("a" * 40))
+        self.assertEqual(["a" * 40, "-some_key"], sc.extras)
+        self.assertEqual(["control", "control"], [st.kind for st in sc.steps])
+
     def test_steps_from_a_missing_scenario_fails(self):
         d = self._dir({})
         with self.assertRaisesRegex(client.ScenarioError, "steps from nope: no such scenario"):
