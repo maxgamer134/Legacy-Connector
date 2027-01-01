@@ -90,6 +90,7 @@
     "FusionInterpolationUploadMixin",
     "SodiumReplacedPolygonsMixin",
     "IrisExpFogMixin",
+    "IrisGroupMixin",
     "IrisSecondViewCameraMixin",
     "IrisSecondViewMatrixMixin",
     "JeiFabricPluginsMixin",
