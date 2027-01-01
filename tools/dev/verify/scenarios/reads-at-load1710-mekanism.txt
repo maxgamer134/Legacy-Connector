@@ -1,0 +1,29 @@
+# The chests of border-chests1710-mekanism, and for every chunk that loads the questions an old mod may ask in Forge's ChunkEvent.Load: the tile entity and the power on
+# each of the four sides, in the chunk beside it, which may still be waiting for this one. The world has to open again all the same, twice, with everything in the chests.
+mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031.jar
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal.jar
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /fill -4 148 -4 20 148 20 minecraft:stone
+cmd /fill -4 149 -4 20 153 20 minecraft:air
+cmd /tp @s 7.5 149 7.5 0 20
+wait 20
+js bcAt=[[0,7],[15,7],[7,0],[7,15]];bcT=function(n){return Java.type(n);};bcServer=function(f){var out="not run",s=mc.getSingleplayerServer();s.executeBlocking(function(){try{out=f(s.getPlayerList().getPlayers().get(0).serverLevel());}catch(e){out="error "+e;}});return out;};bcTile=function(l,p){return bcT("org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge").viewOf(l.getBlockEntity(new (bcT("net.minecraft.core.BlockPos"))(p[0],149,p[1])));};1
+expect ^PLACED 4$ :: bcServer(function(l){var w=bcT("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(l),k=bcT("mekanism.common.block.BlockMachine$MachineType").PERSONAL_CHEST,n=0;bcAt.forEach(function(p,i){w.setBlock(p[0],149,p[1],k.typeBlock.getBlock(),k.meta,3);var t=bcTile(l,p);t.setInventorySlotContents(0,bcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack").mcc$wrap(new (bcT("net.minecraft.world.item.ItemStack"))(bcT("net.minecraft.world.item.Items").COAL,10+i)));t.markDirty();n++;});return "PLACED "+n;})
+expect ^IN 10 11 12 13$ :: "IN "+bcServer(function(l){return bcAt.map(function(p){var s=bcTile(l,p).getStackInSlot(0);return s==null?"none":s.mcc$modern().getCount();}).join(" ");})
+wait 20
+shot border-chests-before
+js rlAsked=0;rlMissing=0;rlWrong="";rlE=Java.type("net.neoforged.neoforge.event.level.ChunkEvent$Load");rlL=new (Java.extend(Java.type("java.util.function.Consumer"),{accept:function(e){var l=e.getLevel();if(l.isClientSide())return;var c=e.getChunk().getPos(),x=c.x*16,z=c.z*16,w=bcT("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(l);bcT("org.kylebeep.legacyconnector.core.NeighbourUpdates").arriving(l,new (Java.extend(Java.type("java.lang.Runnable"),{run:function(){[[-1,7,0,7],[16,7,15,7],[7,-1,7,0],[7,16,7,15]].forEach(function(s){if(l.getChunkSource().getChunkNow((x+s[0])>>4,(z+s[1])>>4)==null)rlMissing++;try{w.getTileEntity(x+s[0],149,z+s[1]);w.isBlockIndirectlyGettingPowered(x+s[2],149,z+s[3]);}catch(t){rlWrong=""+t;}rlAsked++;});}}))());}}))();Java.type("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(Java.type("net.neoforged.bus.api.EventPriority").LOWEST,false,rlE.class,rlL);1
+reload
+wait 60
+expect ^READS [1-9][0-9]* beside [1-9][0-9]* missing $ :: "READS "+rlAsked+" beside "+rlMissing+" missing "+rlWrong
+expect within 30 ^IN 10 11 12 13$ :: "IN "+bcServer(function(l){return bcAt.map(function(p){var s=bcTile(l,p).getStackInSlot(0);return s==null?"none":s.mcc$modern().getCount();}).join(" ");})
+expect ^TILES( TileEntityPersonalChest){4}$ :: "TILES "+bcServer(function(l){return bcAt.map(function(p){return bcTile(l,p).getClass().getSimpleName();}).join(" ");})
+shot border-chests-after
+reload
+wait 60
+expect within 30 ^IN 10 11 12 13$ :: "IN "+bcServer(function(l){return bcAt.map(function(p){var s=bcTile(l,p).getStackInSlot(0);return s==null?"none":s.mcc$modern().getCount();}).join(" ");})
+logabsent NoSuchMethodError
+logabsent AbstractMethodError
