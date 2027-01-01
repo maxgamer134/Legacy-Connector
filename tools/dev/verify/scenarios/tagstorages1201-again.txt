@@ -1,0 +1,28 @@
+# The world of tagstorages1201-kept opened once more, by another build or the same: what the cell and the disk hold. One stone is put in, so that this build saves both anew.
+# VERIFY_EXTRA=-PshotLoadWorld=lctags, VERIFY_KEEP_SAVES=1 and the saves folder of the scene before. A release up to 0.6.4 does not show what 1.20.1 had no key for; it has to
+# leave it in the tag, so that the newer build finds it again.
+failures: all
+mods: 1.20.1 appliedenergistics2-forge-15.4.9
+mods: 1.20.1 guideme-20.1.13
+mods: 1.20.1 refinedstorage-1.12.4
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+world: minecraft:flat
+js W=function(n){return Java.type(n);}; ON=function(f){var o='not run';server.executeBlocking(function(){try{o=f(server.getPlayerList().getPlayers().get(0));}catch(e){o='error '+e;}});log.info('TAGSTORAGE '+o);return o;}; LAB=['compass','chestplate','horn','stick','bottle 3','bottle 4','paper of 16','paper','marked a','marked b','stone']; 'ready'
+js TELL=function(p,l){var S=W('net.minecraft.world.item.ItemStack'),o=[],seen=[];for(var i=0;i<LAB.length;i++){var n=0;for(var j=0;j<l.length;j++)if(S.isSameItemSameComponents(l[j],p.getInventory().getItem(9+i))){n+=l[j].getCount();seen.push(j);}o.push(LAB[i]+' x'+n);}for(var j=0;j<l.length;j++)if(seen.indexOf(j)<0)o.push('CHANGED '+l[j].getCount()+' '+l[j].getItem()+' '+l[j].getComponentsPatch());return o.join(', ');}; 'ready'
+js CELLOF=function(p){return W('appeng.api.storage.StorageCells').getCellInventory(p.getInventory().getItem(0),null);}; SRC=function(){return new (W('appeng.me.helpers.BaseActionSource'))();}; 'ready'
+js CELL=function(){return 'cell: '+ON(function(p){var l=[],it=CELLOF(p).getAvailableStacks().iterator();while(it.hasNext()){var e=it.next();l.push(e.getKey().toStack(e.getLongValue()));}return TELL(p,l);});}; 'ready'
+js DISKOF=function(make){var A=W('com.refinedmods.refinedstorage.apiimpl.API').instance(),w=server.overworld(),m=A.getStorageDiskManager(w),u=W('java.util.UUID').fromString('5f0c5a2e-6b7e-4d61-9a50-0f7f6a3d1201'),d=m.get(u);if(d==null&&make){d=A.createDefaultItemDisk(w,1000,null);m.set(u,d);}m.markForSaving();return d;}; 'ready'
+js DISK=function(){return 'disk: '+ON(function(p){var l=[],it=DISKOF(false).getStacks().iterator();while(it.hasNext())l.push(it.next().copy());return TELL(p,l);});}; 'ready'
+js KEEPS=function(){return 'kept: '+ON(function(p){var l=[];for(var i=0;i<LAB.length;i++)l.push(p.getInventory().getItem(9+i).copy());return TELL(p,l);});}; 'ready'
+js STONE=function(){return 'stone left '+ON(function(p){var s=p.getInventory().getItem(19).copy();s.setCount(1);var c=CELLOF(p),n=2-c.insert(W('appeng.api.stacks.AEItemKey').of(s),1,W('appeng.api.config.Actionable').MODULATE,SRC());c.persist();var r=DISKOF(false).insert(s,1,W('com.refinedmods.refinedstorage.api.util.Action').PERFORM);return n-1+r.getCount();});}; 'ready'
+wait 40
+expect ^kept: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x5$ :: KEEPS()
+expect ^cell: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x\d+$ :: CELL()
+expect ^disk: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x\d+$ :: DISK()
+js OUT=STONE(); OUT
+expect ^stone left 0$ :: OUT
+reload
+wait 60
+expect ^cell: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x\d+$ :: CELL()
+expect ^disk: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x\d+$ :: DISK()
+logabsent NoSuchMethodError
