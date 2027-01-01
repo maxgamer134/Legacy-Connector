@@ -1,0 +1,27 @@
+# Balkon's Weapon Mod 1.26.0 (1.7.10) adds the sound random.breath while it loads, which 1.7.10 already had a sound manager for. It failed there ("getSoundManager() is null"), and everything after it in its postInit was left out.
+# judge: weaponmod-blowgun: the player holds a blowgun (a thin brown tube) in the first person.
+mods: 1.7.10 weaponmod-forge-1.7.10-1.26.0
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 10
+wait 40
+js sN='legacyconnector.v1_7_10.net.minecraft.'; sH=Java.type(sN+'client.Minecraft').getMinecraft().getSoundHandler(); sR=Java.type(sN+'util.ResourceLocation'); sF=function(){return 'failures '+String(Java.type('org.kylebeep.legacyconnector.core.LegacyLifecycle').failures());}; 'ready'
+expect ^failures \{\}$ :: sF()
+# its sound is the game's own recording of a breath
+expect ^breath PLAYERS [1-9]\d* minecraft:sounds/random/breath\.ogg$ :: (function(){var e=sH.getSound(new sR('random.breath'));return 'breath '+e.getSoundCategory()+' '+e.func_148721_a()+' '+e.func_148720_g().getSoundPoolEntryLocation();})()
+# the game's other sounds are as they were
+expect ^pig [1-9]\d* minecraft:sounds/mob/pig/say\d\.ogg$ :: (function(){var e=sH.getSound(new sR('mob.pig.say'));return 'pig '+e.func_148721_a()+' '+e.func_148720_g().getSoundPoolEntryLocation();})()
+cmd /item replace entity @s weapon.mainhand with weaponmod:blowgun
+cmd /give @s weaponmod:dart 16
+wait 20
+expect ^holds weaponmod:blowgun$ :: 'holds '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem())
+shot weaponmod-blowgun
+holduse 40
+wait 10
+restart
+wait 60
+js sN='legacyconnector.v1_7_10.net.minecraft.'; sH=Java.type(sN+'client.Minecraft').getMinecraft().getSoundHandler(); sR=Java.type(sN+'util.ResourceLocation'); sF=function(){return 'failures '+String(Java.type('org.kylebeep.legacyconnector.core.LegacyLifecycle').failures());}; 'ready'
+expect ^failures \{\}$ :: sF()
+expect ^holds weaponmod:blowgun$ :: 'holds '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem())
+logabsent getSoundManager\(\)" is null|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|VerifyError

@@ -76,8 +76,8 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
             composite = known;
         } else {
             composite = new SoundEventAccessorComposite(location, 1.0D, 1.0D, list.getSoundCategory());
-            // the game's own events were in this registry too: they stay in the pool
-            if (known instanceof ModernEvent own && own.exists() && !list.canReplaceExisting()) composite.addSoundToEventPool(known);
+            // the game's own events were in this registry too: they stay in the pool (asked for when a sound is picked: today's sounds come after the mods)
+            if (known != null && !list.canReplaceExisting()) composite.addSoundToEventPool(known);
             sndRegistry.registerSound(composite);
         }
         for (Object o : list.getSoundList()) {
@@ -119,7 +119,7 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
         @Override
         public int func_148721_a() {
             SoundEventAccessorComposite other = getSound(event);
-            return other == null || other instanceof ModernEvent game && !game.exists() ? 0 : other.func_148721_a();
+            return other == null ? 0 : other.func_148721_a();
         }
 
         @Override
@@ -139,20 +139,26 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
             this.event = event;
         }
 
-        /** A name nobody declares answers too: a mod may ask before its sounds are there. */
-        boolean exists() {
+        /** Null for a name nobody declares, and while the mods load: 1.7.10 had its sounds by then, today's game makes its sound manager after them. */
+        private WeighedSoundEvents events() {
             var game = net.minecraft.client.Minecraft.getInstance();
-            return game != null && game.getSoundManager().getSoundEvent(event) != null;
+            var sounds = game == null ? null : game.getSoundManager();
+            return sounds == null ? null : sounds.getSoundEvent(event);
+        }
+
+        /** Whether the game has sounds for this name now. */
+        boolean exists() {
+            return events() != null;
         }
 
         @Override
         public int func_148721_a() {
-            return 1;
+            return exists() ? 1 : 0;
         }
 
         @Override
         public SoundPoolEntry func_148720_g() {
-            WeighedSoundEvents events = net.minecraft.client.Minecraft.getInstance().getSoundManager().getSoundEvent(event);
+            WeighedSoundEvents events = events();
             net.minecraft.client.resources.sounds.Sound sound = events == null ? null : events.getSound(random);
             if (sound == null || sound == net.minecraft.client.sounds.SoundManager.EMPTY_SOUND) return missing_sound;
             net.minecraft.resources.ResourceLocation file = sound.getLocation();
