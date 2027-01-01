@@ -543,6 +543,7 @@ parameter passes the list as it is).
 
 The bridged package roots are the same on every version (`mcp/mobius/waila/`, `codechicken/nei/`, `codechicken/lib/`, `baubles/`); a bridge
 is on for a pack when Jade/JEI/Curios is installed and `bridges.<waila|nei|baubles>.enabled` is not `false` in `config/legacyconnector.properties`.
+Such a library stands in the mod list as well; for 1.12.2's mods under the lower-case id of its release there (`baubles`), because mods walk the list and compare ids.
 
 | Legacy version | Waila -> Jade | NEI -> JEI | Baubles -> Curios |
 |---|---|---|---|
