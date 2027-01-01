@@ -167,6 +167,43 @@ class VeinOfOtherHeight1710Test {
         sameLand(legacyconnector.v1_7_10.net.minecraft.init.Blocks.gold_block);
     }
 
+    /** An ore of a class with tile entities (1.7.10's BlockContainer) that has one from metadata 8 on. */
+    private static legacyconnector.v1_7_10.net.minecraft.block.Block oreOfATileClass() {
+        var ore = new legacyconnector.v1_7_10.net.minecraft.block.BlockContainer(legacyconnector.v1_7_10.net.minecraft.block.material.Material.rock) {
+            @Override
+            public boolean hasTileEntity(int metadata) {
+                return metadata >= 8;
+            }
+
+            @Override
+            public legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity createNewTileEntity(World world, int metadata) {
+                return null;
+            }
+        };
+        ore.mcc$modern = org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.create(ore).block();
+        assertTrue(BlockBridge.toModern(ore, 0).hasBlockEntity(), "its class has tile entities");
+        return ore;
+    }
+
+    @Test
+    void anOreWhoseClassHasTileEntities() throws ReflectiveOperationException {
+        var ore = oreOfATileClass();
+        sameLand(ore);
+        bind(ore.mcc$modern, List.of(Tags.Blocks.ORES));
+        sameLand(ore);
+    }
+
+    @Test
+    void onlyTheMetadataWithATileEntityIsABuildingsPiece() {
+        var ore = oreOfATileClass();
+        BlockState without = BlockBridge.toModern(ore, 0), with = BlockBridge.toModern(ore, 8), stone = Blocks.STONE.defaultBlockState();
+        assertTrue(org.kylebeep.legacyconnector.core.worldgen.StructureWalls.veinOrWall(without, stone));
+        assertEquals(false, org.kylebeep.legacyconnector.core.worldgen.StructureWalls.veinOrWall(with, stone));
+        bind(ore.mcc$modern, List.of(Tags.Blocks.ORES));
+        assertTrue(OreSpread.swapsOre(Blocks.COAL_ORE.defaultBlockState(), without));
+        assertEquals(false, OreSpread.swapsOre(Blocks.COAL_ORE.defaultBlockState(), with));
+    }
+
     /** A mod's ore whose class lets a vein take its place; the passes that refuse the vein may keep such a swap. */
     @Test
     @SuppressWarnings("unchecked")

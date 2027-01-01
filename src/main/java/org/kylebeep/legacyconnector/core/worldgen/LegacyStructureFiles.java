@@ -169,7 +169,7 @@ public final class LegacyStructureFiles {
         for (BlockState s : run.blocks.values()) {
             if (s.isAir()) continue;
             if (s.getFluidState().isEmpty()) solid++;
-            if (s.hasBlockEntity() || !LegacyGeneratorStructures.natural(s)) made++;
+            if (InPlaceStructureGuard.holdsBlockEntity(s) || !LegacyGeneratorStructures.natural(s)) made++;
         }
         return LegacyGeneratorStructures.isStructure(solid, made, solid, true); // previews are of structure classes
     }

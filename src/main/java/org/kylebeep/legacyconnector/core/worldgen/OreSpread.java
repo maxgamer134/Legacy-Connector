@@ -245,7 +245,7 @@ public final class OreSpread {
     /** Whether a write puts one ore in the place of another: a generator's own form of an ore it finds in the rock it lays, or a mod's ore for the game's. */
     public static boolean swapsOre(net.minecraft.world.level.block.state.BlockState there, net.minecraft.world.level.block.state.BlockState state) {
         var ores = net.neoforged.neoforge.common.Tags.Blocks.ORES;
-        return there.is(ores) && state.is(ores) && !state.hasBlockEntity();
+        return there.is(ores) && state.is(ores) && !InPlaceStructureGuard.holdsBlockEntity(state);
     }
 
     /**
