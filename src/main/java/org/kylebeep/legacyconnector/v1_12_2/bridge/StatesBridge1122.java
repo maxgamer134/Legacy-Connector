@@ -222,6 +222,21 @@ public final class StatesBridge1122 {
     }
 
     /**
+     * Saved properties ({@code Name} and {@code Properties}) that an earlier build of the layer wrote: up to 0.6.3 most of the game's blocks had one property of
+     * ours, the metadata, so a hay bale on its side was {@code hay_block {meta: "4"}}. Answers the state of that metadata, or null when it is not such a tag.
+     */
+    public static IBlockState stateOfSavedMeta(Block block, legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound properties) {
+        String meta = properties.getString("meta");
+        if (meta.isEmpty() || meta.length() > 2 || !meta.chars().allMatch(c -> c >= '0' && c <= '9') || Integer.parseInt(meta) > 15) return null;
+        if (block.getRegistryName() == null || !"minecraft".equals(block.getRegistryName().getNamespace()) || block.getBlockState().getProperty("meta") != null) return null;
+        try {
+            return stateOfMeta(block, Integer.parseInt(meta));
+        } catch (RuntimeException e) {
+            return null; // a number the block never had
+        }
+    }
+
+    /**
      * The per-block table behind {@link #stateOfMeta}, built once per block (on the first metadata read, then kept in
      * {@code Block.mcc$metaReads}) only from that block's own {@code getStateFromMeta}, {@code getMetaFromState} and valid states; there is no
      * list of blocks. For each metadata 0-15 whose read-back does not write the same metadata again, the entry is the valid state that does,
