@@ -922,7 +922,7 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
             Block block = getBlock(x, y, z);
             int meta = getBlockMetadata(x, y, z);
             if (!block.hasTileEntity(meta)) return null;
-            te = block.createTileEntity(worldObj, meta);
+            te = block.mcc$ownTile(worldObj, meta);
             if (te == null && mcc$alone()) {
                 te = org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.ownTile(block, meta, new net.minecraft.core.BlockPos(wx(x), y, wz(z)));
             }

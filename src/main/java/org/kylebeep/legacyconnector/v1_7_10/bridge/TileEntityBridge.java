@@ -540,6 +540,32 @@ public final class TileEntityBridge {
         }
     }
 
+    /**
+     * What {@code Block.createTileEntity} answers for a block of the game's or of a modern mod: a new, empty tile entity that stands nowhere, of the class 1.7.10 had
+     * for that block. No block entity is made for it, and none is looked at. Null for the moving piston, as in 1.7.10.
+     */
+    public static TileEntity answer(legacyconnector.v1_7_10.net.minecraft.block.Block block) {
+        TileEntity made = switch (BlockBridge.modernBlock(block)) {
+            case net.minecraft.world.level.block.piston.MovingPistonBlock moving -> null;
+            case net.minecraft.world.level.block.TrappedChestBlock chest -> new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest(1);
+            case net.minecraft.world.level.block.ChestBlock chest when block instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockChest ->
+                    new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest();
+            case net.minecraft.world.level.block.AbstractFurnaceBlock furnace -> new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFurnace();
+            case net.minecraft.world.level.block.DropperBlock dropper -> new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityDropper();
+            case net.minecraft.world.level.block.DispenserBlock dispenser -> new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityDispenser();
+            case net.minecraft.world.level.block.HopperBlock hopper -> new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityHopper();
+            case net.minecraft.world.level.block.BeaconBlock beacon -> new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityBeacon();
+            case net.minecraft.world.level.block.BrewingStandBlock stand -> new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityBrewingStand();
+            case net.minecraft.world.level.block.EnchantingTableBlock table -> new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityEnchantmentTable();
+            case net.minecraft.world.level.block.DaylightDetectorBlock detector -> new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityDaylightDetector();
+            case net.minecraft.world.level.block.JukeboxBlock jukebox -> new legacyconnector.v1_7_10.net.minecraft.block.BlockJukebox.TileEntityJukebox();
+            case net.minecraft.world.level.block.NoteBlock note -> new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote();
+            default -> new TileEntity();
+        };
+        if (made != null) made.mcc$answer = true;
+        return made;
+    }
+
     /** A legacy view over a vanilla or foreign block entity (a fresh one; the cached one is TileEntityBridge.legacyAt). */
     public static TileEntity viewOf(net.minecraft.world.level.block.entity.BlockEntity be) {
         // a block entity hosting a 1.7.10 tile is that tile (a 1.12.2 add-on's tile built on a 1.7.10 mod's, met through its 1.12.2 view)

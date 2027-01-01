@@ -79,7 +79,7 @@ public final class CraftingStations {
                     String why = null;
                     try {
                         int meta = ib.getMetadata(s.getItemDamage());
-                        if (block.hasTileEntity(meta)) te = block.createTileEntity(null, meta);
+                        if (block.hasTileEntity(meta)) te = block.mcc$ownTile(null, meta);
                         if (te == null) why = "no tile entity for metadata " + meta;
                     } catch (RuntimeException | LinkageError e) {
                         why = e.toString();
@@ -154,7 +154,7 @@ public final class CraftingStations {
                     Block block = ib.mcc$block();
                     int meta = ib.getMetadata(s.getItemDamage());
                     if (!block.hasTileEntity(meta)) continue;
-                    TileEntity te = block.createTileEntity(null, meta);
+                    TileEntity te = block.mcc$ownTile(null, meta);
                     if (te == null || !smelts(te.getClass().getName(), te.getClass().getClassLoader())) continue;
                     net.minecraft.world.item.ItemStack modern = s.mcc$modern();
                     if (!modern.isEmpty()) out.add(modern.copyWithCount(1));
@@ -206,7 +206,7 @@ public final class CraftingStations {
                 Block block = ib.mcc$block();
                 int meta = ib.getMetadata(s.getItemDamage());
                 if (!block.hasTileEntity(meta)) continue;
-                TileEntity te = block.createTileEntity(null, meta);
+                TileEntity te = block.mcc$ownTile(null, meta);
                 if (te == null) continue;
                 boolean crafts = crafts(te.getClass().getName(), te.getClass().getClassLoader());
                 if (workbenchName(te.getClass().getName())) asked.add(te.getClass().getName() + "=" + crafts);
@@ -260,7 +260,7 @@ public final class CraftingStations {
 
     private static TileEntity tile(Block block, int meta) {
         try {
-            return block.hasTileEntity(meta) ? block.createTileEntity(null, meta) : null;
+            return block.hasTileEntity(meta) ? block.mcc$ownTile(null, meta) : null;
         } catch (RuntimeException | LinkageError e) {
             return null; // needs a world to build its tile entity
         }

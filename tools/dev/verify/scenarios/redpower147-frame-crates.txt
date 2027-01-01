@@ -1,0 +1,76 @@
+# KyleBeep/Legacy-Connector#889, RedPower 2.0pr6 (1.4.7): while a frame moves, the mod draws every block that has a tile entity as its crate. It asks the block itself
+# for one; the vanilla chest and a modern mod's chest answered with nothing and were not drawn at all. Each keeps its items on the way, and when the world is opened again.
+# Every place on the way holds two moving blocks: the one that carries something, and the empty one it left or goes to, which is no crate in the mod either.
+# judge: -moving and -back show three crates on the frame, halfway between two places; -after shows the barrel, the chest and the iron chest themselves.
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+mods: 1.4.7 RedPowerCompat-2.0pr6
+mods: 1.5.2 Factorization-0.8.01.jar
+mods: . ironchest-1.21-neoforge-16.0.7
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /clear @s
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 2.5 149 2.5 25 0
+wait 60
+js dPos=Java.type('net.minecraft.core.BlockPos'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('CARRY '+o);return o;}; 'ready'
+js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);if(v!==undefined)f.set(t,v);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'
+js dMove=function(r,x){return dS(function(w,p){var t=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(w.getBlockEntity(new dPos(x,149,6)));if(t==null)return 'NO MOTOR';var I=Java.type('java.lang.Integer'),B=Java.type('java.lang.Boolean');dField(t,'Rotation',I.valueOf(r));var m=t.getClass().getDeclaredMethod('pickFrame');m.setAccessible(true);m.invoke(t);dField(t,'Active',B.TRUE);t.updateBlock();return 'MOVE '+dField(t,'MovePos')+' side '+dField(t,'MoveDir');});}; 'ready'
+js dAt=function(w,x,y,z){var b=w.getBlockEntity(new dPos(x,y,z));return b==null?null:Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(b);}; 'ready'
+js dR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); dUse=function(w,p,stack,x,y,z){var H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;p.setItemInHand(H,stack);var q=new dPos(x,y,z);return String(p.gameMode.useItemOn(p,w,p.getItemInHand(H),H,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(q),Java.type('net.minecraft.core.Direction').UP,q,false)));}; 'ready'
+js dStack=function(i,n){return new (Java.type('net.minecraft.world.item.ItemStack'))(i,n);}; dBarrelItem=function(){var it=dR.ITEM.iterator(),o=[];while(it.hasNext()){var i=it.next();if(/^factorization:/.test(String(dR.ITEM.getKey(i)))&&/barrel/i.test(dStack(i,1).getHoverName().getString())&&!/upgrade/i.test(dStack(i,1).getHoverName().getString()))o.push(i);}return o;}; 'ready'
+js dHeld=function(){return dS(function(w,p){var o=[];for(var x=-3;x<=3;x++)for(var y=150;y<=151;y++)for(var z=5;z<=7;z++){var b=w.getBlockEntity(new dPos(x,y,z));if(b==null)continue;var t=dAt(w,x,y,z);if(t!=null&&t.getClass().getSimpleName()==='TileEntityBarrel')o.push('FZ@'+x+' '+t.getItemCount());else if(/Chest/.test(b.getClass().getSimpleName())){var n=0;for(var i=0;i<b.getContainerSize();i++)if(!b.getItem(i).isEmpty())n+=b.getItem(i).getCount();o.push(b.getClass().getSimpleName()+'@'+x+' '+n+' slot '+b.getItem(3).getCount()+' '+b.getItem(3).getItem());}}return 'HELD '+o.sort().join(', ');});}; 'ready'
+js dCrates=function(){var o=[];for(var x=-2;x<=2;x++)for(var y=150;y<=151;y++)for(var z=5;z<=7;z++){var t=dAt(mc.level,x,y,z);if(t!=null&&t.getClass().getSimpleName()==='TileFrameMoving')o.push(y+' '+z+' '+dField(t,'movingCrate'));}var s='CRATES '+o.sort().join(', ');log.info('CARRY '+s);return s;}; 'ready'
+cmd /setblock 0 149 6 redpowermachine:machine[meta=7]
+cmd /setblock 0 150 6 redpowermachine:frame[meta=0]
+cmd /setblock 0 150 5 minecraft:chest{Items:[{Slot:3b,id:"minecraft:diamond",count:7},{Slot:20b,id:"minecraft:apple",count:4}]}
+cmd /setblock 0 150 7 ironchest:iron_chest{Items:[{Slot:3b,id:"minecraft:emerald",count:9},{Slot:40b,id:"minecraft:apple",count:5}]}
+expect ^BARREL 1 .*TileEntityBarrel$ :: dS(function(w,p){var b=dBarrelItem();if(b.length<1)return 'BARREL 0';var r=dUse(w,p,dStack(b[0],1),0,150,6);var t=dAt(w,0,151,6);return 'BARREL '+b.length+' '+r+' '+(t==null?'nothing':t.getClass().getSimpleName());})
+expect ^FILLED 64$ :: dS(function(w,p){dUse(w,p,dStack(Java.type('net.minecraft.world.item.Items').COBBLESTONE,64),0,151,6);return 'FILLED '+dAt(w,0,151,6).getItemCount();})
+cmd /clear @s
+wait 40
+expect ^HELD .*@0 11 slot 7 minecraft:diamond, FZ@0 64, .*@0 14 slot 9 minecraft:emerald$ :: dHeld()
+expect ^MOVE :: dMove(0,0)
+wait 7
+cmd /tick freeze
+wait 5
+expect ^CRATES 150 5 false, 150 5 true, 150 6 false, 150 6 false, 150 7 false, 150 7 true, 151 6 false, 151 6 true$ :: dCrates()
+shot redpower147-frame-crates-moving
+cmd /tick unfreeze
+wait 50
+expect ^HELD .*@-1 11 slot 7 minecraft:diamond, FZ@-1 64, .*@-1 14 slot 9 minecraft:emerald$ :: dHeld()
+shot redpower147-frame-crates-after
+restart
+wait 60
+cmd /tp @s 2.5 149 2.5 25 0
+wait 20
+js dPos=Java.type('net.minecraft.core.BlockPos'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('CARRY '+o);return o;}; 'ready'
+js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);if(v!==undefined)f.set(t,v);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'
+js dMove=function(r,x){return dS(function(w,p){var t=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(w.getBlockEntity(new dPos(x,149,6)));if(t==null)return 'NO MOTOR';var I=Java.type('java.lang.Integer'),B=Java.type('java.lang.Boolean');dField(t,'Rotation',I.valueOf(r));var m=t.getClass().getDeclaredMethod('pickFrame');m.setAccessible(true);m.invoke(t);dField(t,'Active',B.TRUE);t.updateBlock();return 'MOVE '+dField(t,'MovePos')+' side '+dField(t,'MoveDir');});}; 'ready'
+js dAt=function(w,x,y,z){var b=w.getBlockEntity(new dPos(x,y,z));return b==null?null:Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(b);}; 'ready'
+js dR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); dUse=function(w,p,stack,x,y,z){var H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;p.setItemInHand(H,stack);var q=new dPos(x,y,z);return String(p.gameMode.useItemOn(p,w,p.getItemInHand(H),H,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(q),Java.type('net.minecraft.core.Direction').UP,q,false)));}; 'ready'
+js dStack=function(i,n){return new (Java.type('net.minecraft.world.item.ItemStack'))(i,n);}; dBarrelItem=function(){var it=dR.ITEM.iterator(),o=[];while(it.hasNext()){var i=it.next();if(/^factorization:/.test(String(dR.ITEM.getKey(i)))&&/barrel/i.test(dStack(i,1).getHoverName().getString())&&!/upgrade/i.test(dStack(i,1).getHoverName().getString()))o.push(i);}return o;}; 'ready'
+js dHeld=function(){return dS(function(w,p){var o=[];for(var x=-3;x<=3;x++)for(var y=150;y<=151;y++)for(var z=5;z<=7;z++){var b=w.getBlockEntity(new dPos(x,y,z));if(b==null)continue;var t=dAt(w,x,y,z);if(t!=null&&t.getClass().getSimpleName()==='TileEntityBarrel')o.push('FZ@'+x+' '+t.getItemCount());else if(/Chest/.test(b.getClass().getSimpleName())){var n=0;for(var i=0;i<b.getContainerSize();i++)if(!b.getItem(i).isEmpty())n+=b.getItem(i).getCount();o.push(b.getClass().getSimpleName()+'@'+x+' '+n+' slot '+b.getItem(3).getCount()+' '+b.getItem(3).getItem());}}return 'HELD '+o.sort().join(', ');});}; 'ready'
+js dCrates=function(){var o=[];for(var x=-2;x<=2;x++)for(var y=150;y<=151;y++)for(var z=5;z<=7;z++){var t=dAt(mc.level,x,y,z);if(t!=null&&t.getClass().getSimpleName()==='TileFrameMoving')o.push(y+' '+z+' '+dField(t,'movingCrate'));}var s='CRATES '+o.sort().join(', ');log.info('CARRY '+s);return s;}; 'ready'
+expect ^HELD .*@-1 11 slot 7 minecraft:diamond, FZ@-1 64, .*@-1 14 slot 9 minecraft:emerald$ :: dHeld()
+# and back: the motor on the other side, turned round
+cmd /setblock -1 149 6 redpowermachine:machine[meta=7]
+wait 10
+expect ^MOVE :: dMove(2,-1)
+wait 7
+cmd /tick freeze
+wait 5
+expect ^CRATES 150 5 false, 150 5 true, 150 6 false, 150 6 false, 150 7 false, 150 7 true, 151 6 false, 151 6 true$ :: dCrates()
+shot redpower147-frame-crates-back
+cmd /tick unfreeze
+wait 50
+expect ^HELD .*@0 11 slot 7 minecraft:diamond, FZ@0 64, .*@0 14 slot 9 minecraft:emerald$ :: dHeld()
+logabsent TileFrameRenderer failed
