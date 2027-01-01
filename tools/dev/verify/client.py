@@ -1243,6 +1243,8 @@ def run_scenarios(scs, out_root, without=()):
                 gone = False
                 try:
                     bad = restart(cl, st, sc, jars, env, glog, shots) if st.kind == "restart" else run_step(cl, st, server)
+                    if st.kind == "restart" and not bad:
+                        set_player_mode(cl, sc, server)   # the new game protects its test player until it is told
                 except (TimeoutError, RuntimeError) as e:
                     bad, gone = str(e), True
                 if bad:
