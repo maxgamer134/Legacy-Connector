@@ -34,22 +34,15 @@ public final class ArmorBridge1122 {
     static void register(IEventBus bus) {
         bus.addListener((PlayerTickEvent.Post e) -> tick(e.getEntity()));
         bus.addListener((LivingIncomingDamageEvent e) -> {
-            // EntityPlayer.damageEntity alone ran Forge's armour step; for any other living thing applyArmorCalculations counted the armour value, asked no
-            // ISpecialArmor and wore nothing (EntityLivingBase.damageArmor is empty)
-            if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player player)) return;
-            var source = e.getSource();
-            e.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> {
-                boolean plain = false;
-                for (var slot : SLOTS) {
-                    Item item = legacy(player, slot);
-                    if (item instanceof ISpecialArmor) return absorb(player, source, container, reduction);
-                    plain |= item instanceof ItemArmor;
+            var entity = e.getEntity();
+            for (var slot : SLOTS) {
+                if (legacy(entity, slot) instanceof ISpecialArmor) {
+                    var source = e.getSource();
+                    e.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> absorb(entity, source, container, reduction));
+                    return;
                 }
-                if (plain) plainHit(player, source, container.getNewDamage());
-                return reduction;
-            });
+            }
         });
-        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (LivingIncomingDamageEvent e) -> underAnvil(e));
         bus.addListener((LivingDamageEvent.Post e) -> wear(e));
         EnchantmentGetters1122.register(bus);
     }
@@ -126,41 +119,9 @@ public final class ArmorBridge1122 {
         return hit;
     }
 
-    /** The end of {@code applyArmor} when no worn piece is special: what the hit, behind the hurt cooldown and {@code LivingHurtEvent}, wears each piece by. */
-    private static void plainHit(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, float damage) {
-        Hit hit = new Hit(entity, source, null);
-        if (damage > 0.0F && !source.is(DamageTypeTags.BYPASSES_ARMOR)
-                && (entity.getArmorValue() > 0 || entity.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS) > 0.0D)) {
-            hit.wear = (int) Math.max(1.0F, damage / 4.0F);
-        }
-        HIT.set(hit);
-    }
-
-    /**
-     * {@code EntityLivingBase.attackEntityFrom}: an anvil or block that falls on a head wears what is worn there by four to six times the damage, for
-     * every living thing and ahead of the hurt cooldown. The game does that to a player's {@code ArmorItem}, which a hosted helmet is not.
-     */
-    private static void underAnvil(LivingIncomingDamageEvent e) {
-        var living = e.getEntity();
-        if (!e.getSource().is(DamageTypeTags.DAMAGES_HELMET) || legacy(living, EquipmentSlot.HEAD) == null) return;
-        float damage = e.getOriginalAmount();
-        damage = CoremodSites1122.helmetDamage(living, damage * 4.0F + living.getRandom().nextFloat() * damage * 2.0F);
-        try {
-            if (EntityBridge1122.wrap(living) instanceof EntityLivingBase view) Stacks1122.view(living.getItemBySlot(EquipmentSlot.HEAD)).damageItem((int) damage, view);
-            Stacks1122.flushViews();
-        } catch (RuntimeException | LinkageError ex) {
-            failed("damageItem of a helmet", ex);
-        }
-        // the game takes its quarter off only while there is a helmet; the one that broke here held this time
-        if (living.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) e.setAmount(e.getAmount() * 0.75F);
-    }
-
     private static float absorb(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, DamageContainer container, float reduction) {
         float before = container.getNewDamage();
-        if (before <= 0.0F) {
-            HIT.remove();
-            return reduction;
-        }
+        if (before <= 0.0F) return reduction;
         try {
             if (!(EntityBridge1122.wrap(entity) instanceof EntityLivingBase victim)) return reduction;
             NonNullList<ItemStack> worn = NonNullList.withSize(4, ItemStack.EMPTY);
@@ -190,17 +151,21 @@ public final class ArmorBridge1122 {
     }
 
     /**
-     * Every worn {@code ItemArmor} of a player loses max(1, damage / 4) durability for a hit armor counts against, of the damage that reached the armour step;
-     * beside special armour, a quarter of what that left of the hit. The special pieces themselves have worn in {@code applyArmor}.
+     * Every worn {@code ItemArmor} of a player loses max(1, damage / 4) durability for a hit armor counts against; beside special armour, a quarter of what
+     * that left of the hit. The special pieces themselves have worn in {@code applyArmor}.
      */
     private static void wear(LivingDamageEvent.Post e) {
         if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player player) || player.level().isClientSide()) return;
         Hit hit = HIT.get();
-        // no armour step for this hit: nothing of it got as far as the armour
-        if (hit == null || hit.entity.get() != player || hit.source.get() != e.getSource()) return;
-        HIT.remove();
-        int amount = hit.wear;
-        if (amount <= 0) return;
+        int amount;
+        if (hit != null && hit.entity.get() == player && hit.source.get() == e.getSource()) {
+            HIT.remove();
+            if (hit.wear <= 0) return;
+            amount = hit.wear;
+        } else {
+            if (e.getSource().is(DamageTypeTags.BYPASSES_ARMOR) || e.getOriginalDamage() <= 0.0F) return;
+            amount = Math.max(1, (int) (e.getOriginalDamage() / 4.0F));
+        }
         for (var slot : SLOTS) {
             Item item = legacy(player, slot);
             var stack = player.getItemBySlot(slot);
