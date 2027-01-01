@@ -129,6 +129,8 @@ public final class LegacyProgramShader extends ShaderInstance {
 
     @Override
     public void clear() {
+        for (int i = 0; i < read.size(); i++) OldTextures.forProgram(read.getInt(i), false);
+        read.clear();
         for (int unit : boundUnits) {
             RenderSystem.activeTexture(33984 + unit);
             RenderSystem.bindTexture(0);
@@ -165,6 +167,15 @@ public final class LegacyProgramShader extends ShaderInstance {
         if (usesLights) uploadLights();
         sendValues();
         if (usesSamplerUnits && !linked.usesSampler0()) bindSamplers(samplerUnits);
+        else readByProgram(RenderSystem.getShaderTexture(0));
+    }
+
+    /** The textures whose reading {@link #clear} gives back to the game's shaders. */
+    private final it.unimi.dsi.fastutil.ints.IntArrayList read = new it.unimi.dsi.fastutil.ints.IntArrayList();
+
+    private void readByProgram(int texture) {
+        OldTextures.forProgram(texture, true);
+        read.add(texture);
     }
 
     private void currentCoordinates() {
@@ -231,6 +242,7 @@ public final class LegacyProgramShader extends ShaderInstance {
             int id = unit == 0 ? RenderSystem.getShaderTexture(0) : textureId(LegacyPrograms.unitTexture(unit), unit);
             RenderSystem.activeTexture(33984 + unit);
             RenderSystem.bindTexture(id);
+            readByProgram(id);
             boundUnits.add(unit);
         }
         RenderSystem.activeTexture(33984);

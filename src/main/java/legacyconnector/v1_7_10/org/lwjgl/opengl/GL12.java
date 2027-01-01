@@ -9,58 +9,58 @@ public class GL12 extends org.lwjgl.opengl.GL12 {
     }
 
     public static void glTexImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, java.nio.ByteBuffer p9) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
     }
 
     public static void glTexImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, long p9) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
     }
 
     public static void glTexImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, java.nio.ShortBuffer p9) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
     }
 
     public static void glTexImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, java.nio.IntBuffer p9) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
     }
 
     public static void glTexImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, java.nio.FloatBuffer p9) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
     }
 
     public static void glTexImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, java.nio.DoubleBuffer p9) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
     }
 
     public static void glTexSubImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, java.nio.ByteBuffer p10) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
     }
 
     public static void glTexSubImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, long p10) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
     }
 
     public static void glTexSubImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, java.nio.ShortBuffer p10) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
     }
 
     public static void glTexSubImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, java.nio.IntBuffer p10) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
     }
 
     public static void glTexSubImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, java.nio.FloatBuffer p10) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
     }
 
     public static void glTexSubImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, java.nio.DoubleBuffer p10) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
     }
 
     public static void glCopyTexSubImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8) {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
             org.kylebeep.legacyconnector.client.WorldLastDepth.using();
-            if (!org.kylebeep.legacyconnector.v1_7_10.client.PixelDraws.copyTexture(3, false, p0, p1, 0, p2, p3, p4, p5, p6, p7, p8, 0)) org.lwjgl.opengl.GL12.glCopyTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+            if (!org.kylebeep.legacyconnector.v1_7_10.client.PixelDraws.copyTexture(3, false, p0, p1, 0, p2, p3, p4, p5, p6, p7, p8, 0)) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glCopyTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
         }
     }
 
@@ -100,35 +100,35 @@ public class GL12 extends org.lwjgl.opengl.GL12 {
     }
 
     public static void glTexImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, short[] p9) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
     }
 
     public static void glTexImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int[] p9) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
     }
 
     public static void glTexImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, float[] p9) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
     }
 
     public static void glTexImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, double[] p9) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9);
     }
 
     public static void glTexSubImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, short[] p10) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
     }
 
     public static void glTexSubImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int[] p10) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
     }
 
     public static void glTexSubImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, float[] p10) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
     }
 
     public static void glTexSubImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, double[] p10) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL12.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10);
     }
 
 }

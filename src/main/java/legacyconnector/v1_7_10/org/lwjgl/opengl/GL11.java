@@ -588,9 +588,9 @@ public class GL11 extends GL11Guard {
             if (target == org.lwjgl.opengl.GL11.GL_TEXTURE_2D) org.kylebeep.legacyconnector.v1_7_10.client.PendingTextures.recordBound(real -> rawTexParameteri(target, pname, legacyParam));
             return;
         }
-        if (!coreTexParameter(pname)) return;
         if (target == org.lwjgl.opengl.GL11.GL_TEXTURE_2D && mcc$gameTextureOnUnit()) return;
-        int param = coreTexParameterValue(pname, legacyParam);
+        if (mcc$oldTexParameter(target, pname, legacyParam)) return;
+        int param = org.kylebeep.legacyconnector.core.glsl.OldTextures.value(pname, legacyParam);
         if (target == org.lwjgl.opengl.GL11.GL_TEXTURE_2D) {
             var tex = RenderContext.bindCurrentTextureToGl();
             mcc$beforeTexParameter(target, pname, param);
@@ -609,8 +609,8 @@ public class GL11 extends GL11Guard {
             if (target == org.lwjgl.opengl.GL11.GL_TEXTURE_2D) org.kylebeep.legacyconnector.v1_7_10.client.PendingTextures.recordBound(real -> rawTexParameterf(target, pname, param));
             return;
         }
-        if (!coreTexParameter(pname)) return;
         if (target == org.lwjgl.opengl.GL11.GL_TEXTURE_2D && mcc$gameTextureOnUnit()) return;
+        if (mcc$oldTexParameter(target, pname, Math.round(param))) return;
         if (target == org.lwjgl.opengl.GL11.GL_TEXTURE_2D) {
             RenderContext.bindCurrentTextureToGl();
             if (mcc$askTexParameter() && org.lwjgl.opengl.GL11.glGetTexParameterf(target, pname) != param) {
@@ -649,13 +649,11 @@ public class GL11 extends GL11Guard {
 
     /** A texture parameter for the texture bound in GL now (a deferred call replayed into its texture, see PendingTextures). */
     private static void rawTexParameteri(int target, int pname, int legacyParam) {
-        if (coreTexParameter(pname)) GL11Guard.glTexParameteri(target, pname, coreTexParameterValue(pname, legacyParam));
+        GL11Guard.glTexParameteri(target, pname, legacyParam);
     }
 
     private static void rawTexParameterf(int target, int pname, float param) {
-        if (!coreTexParameter(pname)) return;
-        if (isWrapParameter(pname) && param == GL_CLAMP_LEGACY) GL11Guard.glTexParameteri(target, pname, org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE);
-        else GL11Guard.glTexParameterf(target, pname, param);
+        GL11Guard.glTexParameterf(target, pname, param);
     }
 
     /**
@@ -686,21 +684,14 @@ public class GL11 extends GL11Guard {
         for (int i = textures.position(); i < textures.limit(); i++) glDeleteTextures(textures.get(i));
     }
 
-    /** GL_CLAMP (0x2900): a wrap mode the core profile removed (GL_INVALID_ENUM there); GL_CLAMP_TO_EDGE is what it looks like without a border. */
-    private static final int GL_CLAMP_LEGACY = 0x2900;
-
-    private static boolean isWrapParameter(int pname) {
-        return pname == org.lwjgl.opengl.GL11.GL_TEXTURE_WRAP_S || pname == org.lwjgl.opengl.GL11.GL_TEXTURE_WRAP_T
-            || pname == org.lwjgl.opengl.GL12.GL_TEXTURE_WRAP_R;
-    }
-
-    /** Legacy texture parameters the core profile no longer has (each one a GL_INVALID_ENUM per call): GL_GENERATE_MIPMAP, GL_DEPTH_TEXTURE_MODE, GL_TEXTURE_PRIORITY. */
-    private static boolean coreTexParameter(int pname) {
-        return pname != 0x8191 && pname != 0x884B && pname != 0x8066;
-    }
-
-    private static int coreTexParameterValue(int pname, int param) {
-        return isWrapParameter(pname) && param == GL_CLAMP_LEGACY ? org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE : param;
+    /**
+     * The texture parameters the core profile no longer has (GL_GENERATE_MIPMAP, GL_DEPTH_TEXTURE_MODE, GL_TEXTURE_PRIORITY): what they do is done for the
+     * texture the legacy code bound.
+     */
+    private static boolean mcc$oldTexParameter(int target, int pname, int param) {
+        if (pname != 0x8191 && pname != 0x884B && pname != 0x8066) return false;
+        if (target == org.lwjgl.opengl.GL11.GL_TEXTURE_2D) RenderContext.bindCurrentTextureToGl();
+        return org.kylebeep.legacyconnector.core.glsl.OldTextures.parameter(target, pname, param);
     }
 
     /**
