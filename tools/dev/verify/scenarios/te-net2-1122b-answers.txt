@@ -13,9 +13,9 @@ expect ^false$ :: server.tickRateManager().isFrozen()
 js TE.chat(/./)
 expect within 30 ^CALLS.*moddinglegacy\.com :: (function(){var F=Java.type("java.nio.file.Files"),f=mc.gameDirectory.toPath().resolve("played/calls.txt");return "CALLS "+(F.exists(f)?String(F.readAllLines(f)):"none");})()
 js CE.title()
-js R.client(function () { var b = R.type("com.gildedgames.the_aether.client.gui.menu.GuiMenuToggleButton"); new b(0, 0).mouseReleased(0, 0); return "the Aether's own button on the title screen: its menu, off by default, is on"; })
+js R.client(function () { R.type("com.legacy.lostaether.LostContentConfig").visual.aether_menu = true; var b = R.type("com.gildedgames.the_aether.client.gui.menu.GuiMenuToggleButton"); new b(0, 0).mouseReleased(0, 0); return "the add-on's setting for its own menu and the Aether's own button on the title screen, both off by default, are on"; })
 wait 20
-expect Scene test splash$ :: CE.splash()
+expect GuiLostAetherMenu.*Scene test splash$ :: CE.splash()
 shot net2-1122b-answers
 js CE.close()
 wait 10
