@@ -367,6 +367,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         try {
             legacy.mcc$drawSlot(ls.legacy());
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             slotDrawFailed = true;
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Gui").warn("Slot drawing of the legacy GUI {} failed; drawing slots the modern way", legacy.getClass().getName(), e);
         } finally {

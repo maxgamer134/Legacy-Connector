@@ -184,6 +184,7 @@ public class ItemRenderer {
             RenderContext.push();
             // 1.7.10 switched blending on for a see-through block before its renderer ran, and off again after it
             boolean seeThrough = mcc$seeThroughBlock(stack);
+            var before = RenderContext.mark();
             try {
                 if (seeThrough) {
                     RenderContext.setBlend(true);
@@ -202,6 +203,7 @@ public class ItemRenderer {
                     RenderContext.releaseItemLock(itemLock);
                 }
             } catch (RuntimeException | LinkageError e) {
+                RenderContext.back(before);
                 org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("IItemRenderer.renderItem", custom, e, null);
             } finally {
                 if (seeThrough) RenderContext.setBlend(false);

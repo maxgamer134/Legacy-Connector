@@ -30,6 +30,7 @@ public final class MapDrawing1122 {
         try {
             draw(Stacks1122.view(stack), false);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             RenderErrors1122.report("drawing a held map", e);
         } finally {
             RenderContext.end();
@@ -57,6 +58,7 @@ public final class MapDrawing1122 {
         try {
             draw(Stacks1122.view(e.getItemStack()), true);
         } catch (RuntimeException | LinkageError x) {
+            RenderContext.failed();
             RenderErrors1122.report("drawing a map in an item frame", x);
         } finally {
             RenderContext.end();

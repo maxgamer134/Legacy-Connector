@@ -92,6 +92,10 @@ class RareCallRows1165Test implements Opcodes {
                 + "EntityDimensions;F)Lnet/neoforged/neoforge/event/entity/EntityEvent$Size;", HELPER + "entitySize(");
         goes(INVOKESTATIC, "net/neoforged/neoforge/event/EventHooks", "canCreateFluidSource",
                 "(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Z", HELPER + "canCreateFluidSource(");
+        // 1.17 to 1.20.1: the same with a level, and the caller's own answer kept
+        goes(INVOKESTATIC, "net/neoforged/neoforge/event/EventHooks", "canCreateFluidSource",
+                "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Z",
+                "org/kylebeep/legacyconnector/v1_20_1/migrate/ApiCompat.canCreateFluidSource(");
         goes(INVOKEVIRTUAL, entity + "player/Player", "drop", "(Z)Z", "org/kylebeep/legacyconnector/v1_15_2/migrate/Wrappers1152.dropSelected(");
     }
 }

@@ -12,5 +12,6 @@ public abstract class LegacyGlStringsMixin {
     @Inject(method = "initRenderer", at = @At("RETURN"))
     private static void legacyconnector$captureGlStrings(int debugVerbosity, boolean debugSync, CallbackInfo ci) {
         legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.mcc$captureDriverStrings();
+        org.kylebeep.legacyconnector.core.glsl.GlslTranslator.offered(org.lwjgl.opengl.GL11C.glGetString(org.lwjgl.opengl.GL20C.GL_SHADING_LANGUAGE_VERSION));
     }
 }

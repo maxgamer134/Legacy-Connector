@@ -14,8 +14,8 @@ import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
  * made for mods that search with them.
  */
 public class SearchTree<T> implements ISearchTree<T> {
-    protected SuffixArray<T> byName = new SuffixArray<>();
-    protected SuffixArray<T> byId = new SuffixArray<>();
+    protected SuffixArray<T> byName = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122.words();
+    protected SuffixArray<T> byId = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122.words();
     private final Function<T, Iterable<String>> nameFunc;
     private final Function<T, Iterable<ResourceLocation>> idFunc;
     private final List<T> contents = new ArrayList<>();
@@ -32,8 +32,8 @@ public class SearchTree<T> implements ISearchTree<T> {
     }
 
     public void recalculate() {
-        byName = new SuffixArray<>();
-        byId = new SuffixArray<>();
+        byName = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122.words();
+        byId = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122.words();
         for (T element : contents) index(element);
         byName.generate();
         byId.generate();

@@ -563,14 +563,14 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         // the game's own block entity stood here (a furnace of a world from before the mod): 1.7.10 saved both in one shape
         CompoundTag game = tag.contains("legacy") ? null : org.kylebeep.legacyconnector.core.GameTileData.read(this, tag, registries,
                 stack -> legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack).writeToNBT(new NBTTagCompound()).mcc$modern());
-        CompoundTag saved = game != null ? game : org.kylebeep.legacyconnector.core.data.TileFields.of(tag, legacy != null);
-        if (saved != null) {
-            if (unknown != null && TileEntityBridge.knows(unknown.getString("id")) && (lent == null ? TileEntityBridge.untouched(saved) : org.kylebeep.legacyconnector.core.data.LentTile.untouched(saved, lent))) {
-                saved = unknown;
+        CompoundTag own = game != null ? game : org.kylebeep.legacyconnector.core.data.TileFields.of(tag, legacy != null);
+        if (own != null) {
+            if (unknown != null && TileEntityBridge.knows(unknown.getString("id")) && (lent == null ? TileEntityBridge.untouched(own) : org.kylebeep.legacyconnector.core.data.LentTile.untouched(own, lent))) {
+                own = unknown;
                 unknown = null;
                 lent = null;
             }
-            CompoundTag data = atThisPosition(saved);
+            CompoundTag data = atThisPosition(own);
             lastGood = data;
             if (legacy != null) {
                 try {

@@ -11,3 +11,5 @@ net/minecraft/world/entity/ai/behavior/ResetProfession
 net/minecraft/world/entity/ai/behavior/BackUpIfTooClose
 net/minecraft/network/chat/LastSeenMessages$Update
 net/minecraft/client/renderer/texture/Stitcher$SpriteLoader
+# endless effects are the game's own from 1.19.4 on; 1.19.3 has the rows in its own table
+net/minecraft/world/effect/MobEffectInstance

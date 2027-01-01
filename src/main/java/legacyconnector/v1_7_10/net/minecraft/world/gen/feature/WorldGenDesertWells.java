@@ -11,6 +11,9 @@ public class WorldGenDesertWells extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1710(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.DESERT_WELL, this, world, random, x, y, z,
+                Blocks.sandstone, null, 0, null, null, 0);
+        if (answered != null) return answered;
         while (world.isAirBlock(x, y, z) && y > 2) --y;
         if (world.getBlock(x, y, z) != Blocks.sand) return false;
         for (int i = -2; i <= 2; ++i) {
