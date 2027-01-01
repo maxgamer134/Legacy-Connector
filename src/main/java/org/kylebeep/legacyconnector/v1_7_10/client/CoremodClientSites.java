@@ -366,12 +366,17 @@ public final class CoremodClientSites {
      */
 
     public static org.joml.Matrix4f drawnBy(CoremodSites.Site site, float partialTick) {
-        if (cameraFailures > 5 || !site.listed() || !site.active()) return null;
+        return site.listed() && site.active() ? drawn(() -> site.fire(partialTick)) : null;
+    }
+
+    /** What a hook draws with GL calls into the view transform, as a matrix to multiply in; null for nothing. */
+    public static org.joml.Matrix4f drawn(Runnable hook) {
+        if (cameraFailures > 5) return null;
         com.mojang.blaze3d.vertex.PoseStack scratch = new com.mojang.blaze3d.vertex.PoseStack();
         int mode = RenderContext.modelViewMode();
         RenderContext.beginWorld(scratch, null, 0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         try {
-            site.fire(partialTick);
+            hook.run();
             org.joml.Matrix4f m = scratch.last().pose();
             return (m.properties() & org.joml.Matrix4fc.PROPERTY_IDENTITY) != 0 || m.equals(new org.joml.Matrix4f(), 1.0E-6F) ? null : new org.joml.Matrix4f(m);
         } catch (RuntimeException | LinkageError ex) {

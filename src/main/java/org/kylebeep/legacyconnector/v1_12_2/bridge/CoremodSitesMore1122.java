@@ -772,6 +772,7 @@ public final class CoremodSitesMore1122 {
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.touch();
+            org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesView1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodNameTags1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodClicks1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8B1122.touch();
@@ -787,6 +788,7 @@ public final class CoremodSitesMore1122 {
         CoremodPackets1122.touch();
         CoremodSitesLimits1122.touch();
         CoremodSitesWhole1122.touch();
+        CoremodSitesViewer1122.touch();
         CoremodSitesWhole1122.Saved.touch();
         CoremodSitesModern1122.touch();
         CoremodSitesGame1122.touch();

@@ -129,6 +129,9 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
    - A player who joins (`initializeConnectionToPlayer`, both versions) -> `CoremodSitesJoin` (`PlayerJoinHookMixin` on `placeNewPlayer`): first thing, last
      thing, and for 1.12.2 right before the held slot is sent. The attack key right before a block is hit, 1.12.2 -> `CoremodClientTicks1122.BLOCK_HIT`.
      Mixin handlers right before a call are taken only at the calls the run time has a place for (`VanillaMixinHooks.BEFORE_CALLS`). Not seen in a game yet.
+   - The view, 1.12.2 -> `CoremodSitesView1122`: the keys read, the last perspective, the field of view, the mouse turning the player, hurt tilt, view bobbing,
+     nausea, the frame before the HUD. A player who looks through another entity (a security camera), server side -> `CoremodSitesViewer1122`: whether the player
+     follows it, who is shown to whom. Not opened: a camera drawn into a picture of its own, sounds sent near the camera. Not seen in a game yet.
    - Custom payloads no mod registered, 1.12.2 -> `CoremodPackets1122`; `Minecraft.loadWorld` when the player leaves, before and after the integrated
      server is let go -> `CoremodClientTicks1122.LEAVES_SERVER` / `LEFT`. Not seen in a game yet.
    - `BlockButton`'s arrow check (the class searched, then "pressed all the same" when nothing was found) -> `CoremodSitesGen.BUTTON_PRESS_CLASS` /

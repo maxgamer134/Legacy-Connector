@@ -176,6 +176,18 @@ class CoremodTickAndNamePlacesTest {
             TOLD.add("leaves " + server);
         }
 
+        public static float wide(float fov) {
+            return fov * 2.0F;
+        }
+
+        public static boolean stays() {
+            return answer;
+        }
+
+        public static int views(legacyconnector.v1_12_2.net.minecraft.client.Minecraft game) {
+            return -1;
+        }
+
         public static void hasLeft() {
             TOLD.add("left");
         }
@@ -405,6 +417,50 @@ class CoremodTickAndNamePlacesTest {
     }
 
     @Test
+    void theViewTakesWhatTheHooksAnswer() throws Exception {
+        with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesView1122.FOV, "1.12.2", "wide", () -> {
+            assertEquals(140.0, org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesView1122.fov(70.0, false));
+            assertEquals(90.0, org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesView1122.fov(90.0, true), "the debug view is another place");
+        });
+        int[] own = new int[1];
+        with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesView1122.HURT_OFF, "1.12.2", "stays", () -> {
+            for (boolean off : new boolean[] {true, false}) {
+                answer = off;
+                org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesView1122.hurt(new com.mojang.blaze3d.vertex.PoseStack(), 0.5F, () -> own[0]++);
+            }
+        });
+        assertEquals(1, own[0], "the tilt is left out only when the hook says so");
+    }
+
+    @Test
+    void theTurnOfNauseaAsksTheHook() throws Exception {
+        with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesView1122.DIZZY, "1.12.2", "stays", () -> {
+            answer = false;
+            assertFalse(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesView1122.dizzy(0.5F));
+            answer = true;
+            assertTrue(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesView1122.dizzy(0.5F));
+        });
+    }
+
+    @Test
+    void theLastPerspectiveIsTheHooks() throws Exception {
+        assertEquals(2, org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesView1122.lastView());
+        with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesView1122.LAST_VIEW, "1.12.2", "views", () -> assertEquals(-1, org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesView1122.lastView()));
+    }
+
+    /** What the view hooks hold on to in the modern game. */
+    @Test
+    void theGamesViewHasThePlaces() throws Exception {
+        assertEquals(1, uses("Minecraft", "../client/", "tick", "handleKeybinds"));
+        assertEquals(1, uses("Minecraft", "../client/", "handleKeybinds", "cycle"));
+        assertEquals(1, uses("MouseHandler", "../client/", "turnPlayer", "turn"));
+        assertEquals(1, uses("GameRenderer", "../client/renderer/", "renderLevel", "bobHurt"));
+        assertEquals(1, uses("GameRenderer", "../client/renderer/", "renderLevel", "bobView"));
+        assertEquals(1, uses("ServerPlayer", "../server/level/", "tick", "absMoveTo"));
+        assertEquals(1, uses("ChunkMap$TrackedEntity", "../server/level/", "updatePlayer", "broadcastToPlayer"));
+    }
+
+    @Test
     void leavingIsToldWithAndWithoutTheServer() throws Exception {
         TOLD.clear();
         with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.LEAVES_SERVER, "1.12.2", "leaves",
@@ -589,7 +645,7 @@ class CoremodTickAndNamePlacesTest {
     /** How often a method of the game has a constant, or calls a method of that name. */
     private static int uses(String type, String in, String method, Object what) throws Exception {
         var n = new org.objectweb.asm.tree.ClassNode();
-        try (var bytes = net.minecraft.world.level.Level.class.getClassLoader().getResourceAsStream("net/minecraft/world/" + in + type + ".class")) {
+        try (var bytes = net.minecraft.world.level.Level.class.getClassLoader().getResourceAsStream(("net/minecraft/world/" + in + type + ".class").replace("world/../", ""))) {
             new org.objectweb.asm.ClassReader(bytes).accept(n, 0);
         }
         int found = 0;

@@ -112,12 +112,20 @@ public final class VanillaMixinHooks {
             "net/minecraft/client/renderer/RenderBlocks.func_147805_b(Lnet/minecraft/block/Block;III)Z#after:func_147775_a(Lnet/minecraft/block/Block;)V", Map.of("l", "I"));
 
     /**
-     * Places right before a call of the method, for handlers that may end the method there: those the run time has. A handler at another call is reported.
+     * Places right before (or after) a call of the method, for handlers that may end the method there, and constants of a 1.12.2 method: those the run time has.
+     * A handler at another is reported.
      */
     private static final java.util.Set<String> BEFORE_CALLS = java.util.Set.of(
             "net/minecraft/server/management/PlayerList.initializeConnectionToPlayer(Lnet/minecraft/network/NetworkManager;Lnet/minecraft/entity/player/EntityPlayerMP;"
                     + "Lnet/minecraft/network/NetHandlerPlayServer;)V#before:new net/minecraft/network/play/server/SPacketHeldItemChange(I)V",
-            "net/minecraft/client/Minecraft.func_147116_af()V#before:func_180511_b(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/EnumFacing;)Z");
+            "net/minecraft/client/Minecraft.func_147116_af()V#before:func_180511_b(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/EnumFacing;)Z",
+            "net/minecraft/client/Minecraft.func_71407_l()V#after:func_184118_az()V",
+            "net/minecraft/client/Minecraft.func_184117_aA()V#const:2",
+            "net/minecraft/client/renderer/EntityRenderer.func_78477_e()V#const:1.0");
+
+    /** Places right before a field is read, with the local variables the method has there, in order: a handler may take the first of them or none. */
+    private static final Map<String, String> BEFORE_FIELDS = Map.of(
+            "net/minecraft/client/renderer/EntityRenderer.func_181560_a(FJ)V#before:field_74319_N:Z", "ZLnet/minecraft/client/gui/ScaledResolution;IIIIIIJJ");
 
     /** What is known about the config of a mixin: why its choice is not known (or ""), and its {@link Row#listing} (or ""). */
     private record Listed(String reason, String listing) {}
@@ -470,7 +478,7 @@ public final class VanillaMixinHooks {
         Type self = object && (m.access & Opcodes.ACC_STATIC) == 0 ? Type.getObjectType(target) : null;
         boolean inject = a.desc.equals(INJECT);
         // (1.7.10, whose places the loader knows: a hook of another version that no place takes would not be reported)
-        if (values && (a.desc.equals(RETURNED) || a.desc.equals(CALLED) || a.desc.equals(CONSTANT) || a.desc.equals(VARIABLE))) {
+        if (values && (a.desc.equals(RETURNED) || a.desc.equals(CALLED) || a.desc.equals(CONSTANT) || a.desc.equals(VARIABLE)) || !values && a.desc.equals(CONSTANT) && knownConstant(a, targets, refs)) {
             changedValue(mixin, m, a, targets, refs, hooks, rows, classes, target, self, listing, fields);
             return;
         }
@@ -481,8 +489,9 @@ public final class VanillaMixinHooks {
         String point = String.valueOf(value(at, "value"));
         boolean after = inject && point.equals("INVOKE") && value(at, "shift") instanceof String[] s && s[1].equals("AFTER");
         boolean before = inject && point.equals("INVOKE") && !after && (!(value(at, "shift") instanceof String[] s) || s[1].equals("BEFORE"));
+        boolean reads = inject && point.equals("FIELD") && Integer.valueOf(Opcodes.GETFIELD).equals(value(at, "opcode"));
         for (String key : List.of("ordinal", "shift", "by", "slice", "opcode", "args")) {
-            if (value(at, key) != null && !((after || before) && key.equals("shift"))) throw new Unsupported("a place with " + key);
+            if (value(at, key) != null && !((after || before) && key.equals("shift") || reads && key.equals("opcode"))) throw new Unsupported("a place with " + key);
         }
         Type[] args = Type.getArgumentTypes(m.desc);
         int info = -1;
@@ -503,14 +512,27 @@ public final class VanillaMixinHooks {
             if (info < 0) throw new Unsupported("captured values");
             boolean returnable = args[info].getInternalName().equals(CIR);
             boolean head = point.equals("HEAD"), tail = point.equals("TAIL") || point.equals("RETURN");
-            if (!head && !tail && !after && !before) throw new Unsupported("a place at " + point);
+            if (!head && !tail && !after && !before && !reads) throw new Unsupported("a place at " + point);
             // the method's result: asked for or set through the callback
             boolean result = returnable && (after || loads(m, slot(m, args, info)));
+            boolean ends = head || before || reads;
             if (after) {
                 String call = String.valueOf(value(at, "target"));
                 place = "after:" + strip(refs.getOrDefault(call, call));
-                for (String t : targets) for (String method : methods) locals(m, args, info, AFTER_CALLS.get(t + "." + method + "#" + place));
-                if (!returnable) throw new Unsupported("a place with shift");
+                boolean known = !returnable && info == args.length - 1;
+                for (String t : targets) for (String method : methods) known &= BEFORE_CALLS.contains(t + "." + method + "#" + place);
+                ends = known;
+                if (!known) for (String t : targets) for (String method : methods) locals(m, args, info, AFTER_CALLS.get(t + "." + method + "#" + place));
+                if (!returnable && !known) throw new Unsupported("a place with shift");
+            } else if (reads) {
+                String field = String.valueOf(value(at, "target"));
+                place = "before:" + strip(refs.getOrDefault(field, field));
+                String taken = Type.getMethodDescriptor(Type.VOID_TYPE, java.util.Arrays.copyOfRange(args, info + 1, args.length));
+                for (String t : targets) for (String method : methods) {
+                    String given = BEFORE_FIELDS.get(t + "." + method + "#" + place);
+                    if (given == null) throw new Unsupported("a place with opcode");
+                    if (returnable || !("(" + given + ")V").startsWith(taken.substring(0, taken.length() - 2))) throw new Unsupported("captured values");
+                }
             } else if (before) {
                 String call = String.valueOf(value(at, "target"));
                 call = refs.getOrDefault(call, call);
@@ -541,8 +563,8 @@ public final class VanillaMixinHooks {
             if (result) {
                 desc = resultWrapper(hooks, copied, handlerDesc, args, info, tail ? value : null, Boolean.TRUE.equals(value(a, "cancellable")), m.name);
             } else {
-                desc = Type.getMethodDescriptor(head || before ? Type.BOOLEAN_TYPE : Type.VOID_TYPE, java.util.Arrays.copyOf(args, info));
-                wrapper(hooks, copied, handlerDesc, args, info, returnable, head || before, desc, m.name);
+                desc = Type.getMethodDescriptor(ends ? Type.BOOLEAN_TYPE : Type.VOID_TYPE, without(args, info));
+                wrapper(hooks, copied, handlerDesc, args, info, returnable, ends, desc, m.name);
             }
             copied = "at$" + copied;
         } else {
@@ -559,6 +581,23 @@ public final class VanillaMixinHooks {
             }
         }
         for (String t : targets) for (String method : methods) rows.add(new Row(mixin.name, t + "." + method + "#" + place, hooks.name, copied, desc, null, listing, object, MixinFields.usedBy(hooks)));
+    }
+
+    /** Whether every place of a 1.12.2 handler that changes a constant is one the run time has. */
+    private static boolean knownConstant(AnnotationNode a, List<String> targets, Map<String, String> refs) {
+        List<?> of = list(value(a, "constant")), methods = list(value(a, "method"));
+        if (of.size() != 1 || !(of.get(0) instanceof AnnotationNode c) || c.values == null || c.values.size() != 2) return false;
+        for (String t : targets) for (Object s : methods) {
+            if (!BEFORE_CALLS.contains(t + "." + strip(refs.getOrDefault(String.valueOf(s), String.valueOf(s))) + "#const:" + c.values.get(1))) return false;
+        }
+        return !targets.isEmpty() && !methods.isEmpty();
+    }
+
+    /** The types without the one at {@code index}. */
+    private static Type[] without(Type[] all, int index) {
+        List<Type> out = new ArrayList<>(List.of(all));
+        out.remove(index);
+        return out.toArray(new Type[0]);
     }
 
     /** A handler that takes a value of the method and answers the one to use: its result, a call's in it, a constant, or the parameter it starts with. */
@@ -811,7 +850,7 @@ public final class VanillaMixinHooks {
     private static void wrapper(ClassNode hooks, String handler, String handlerDesc, Type[] args, int info, boolean returnable, boolean head, String desc, String id) {
         MethodNode w = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "at$" + handler, desc, null, null);
         int slot = 0;
-        for (int i = 0; i < info; i++) slot += args[i].getSize();
+        for (int i = 0; i < args.length; i++) if (i != info) slot += args[i].getSize();
         int ci = slot, stack = 4;
         if (returnable) {
             w.visitInsn(Opcodes.ACONST_NULL); // the handler does not look at it
@@ -824,11 +863,14 @@ public final class VanillaMixinHooks {
         }
         w.visitVarInsn(Opcodes.ASTORE, ci);
         slot = 0;
-        for (int i = 0; i < info; i++) {
+        for (int i = 0; i < args.length; i++) {
+            if (i == info) {
+                w.visitVarInsn(Opcodes.ALOAD, ci);
+                continue;
+            }
             w.visitVarInsn(args[i].getOpcode(Opcodes.ILOAD), slot);
             slot += args[i].getSize();
         }
-        w.visitVarInsn(Opcodes.ALOAD, ci);
         w.visitMethodInsn(Opcodes.INVOKESTATIC, hooks.name, handler, handlerDesc, false);
         if (!head) {
             w.visitInsn(Opcodes.RETURN);

@@ -1961,7 +1961,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     /** Turns the entity by mouse movement (0.15 degrees per unit; the pitch is clamped to +-90). */
     public void turn(float yaw, float pitch) {
         if (mcc$entity != null) {
-            mcc$entity.turn(yaw, pitch);
+            mcc$entity.turn(yaw, -pitch); // 1.12.2 took the pitch change off
             return;
         }
         mcc$local_rotationYaw = (float) (mcc$local_rotationYaw + yaw * 0.15D);

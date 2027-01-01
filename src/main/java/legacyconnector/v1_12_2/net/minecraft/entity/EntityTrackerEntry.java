@@ -69,7 +69,11 @@ public class EntityTrackerEntry {
         return trackedEntity;
     }
 
+    /** The modern tracker's own answer while a hook is asked in its place (server thread), else null. */
+    public Boolean mcc$visible;
+
     public boolean isVisibleTo(EntityPlayerMP player) {
+        if (mcc$visible != null) return mcc$visible;
         return player != null && mcc$get$trackingPlayers(this).contains(player);
     }
 
