@@ -222,4 +222,45 @@ class BlendedTypeOrderTest {
         iris.renderer(false, piece, cover, piece);
         assertEquals(Set.of(piece, cover), iris.after.keySet());
     }
+
+    /** The leggings show the body as well, in the plane of the chestplate's: they cover its see-through overlay. */
+    @Test
+    void aSolidPieceAfterASeeThroughOverlayIsDrawnAfterIt() {
+        for (boolean blend : new boolean[] {true, false}) {
+            Batching iris = new Batching();
+            RenderType piece = new Solid("piece"), cover = new Solid("leggings");
+            iris.startGroup();
+            iris.renderer(true, piece, overlay);
+            iris.renderer(blend, piece);
+            iris.renderer(blend, cover);
+            iris.endGroup();
+            assertSame(piece, iris.drawn.get(0), "before the overlay it stays solid");
+            for (int i : new int[] {2, 3}) assertTrue(!IrisState.solidClass(iris.drawn.get(i)), "drawn with the solid types, before the overlay: " + iris.drawn);
+            inOrder(iris);
+            Batching next = new Batching();
+            next.startGroup();
+            next.renderer(blend, piece);
+            next.endGroup();
+            assertSame(piece, next.drawn.get(0), "another entity begins anew");
+        }
+    }
+
+    /** A see-through piece and an overlay without a see-through pixel, GL_BLEND on for both: on a wearer and on the own arm. */
+    @Test
+    void aSolidOverlayOnASeeThroughPieceIsDrawnAfterIt() {
+        for (boolean entity : new boolean[] {true, false}) {
+            Batching iris = new Batching();
+            if (entity) iris.startGroup();
+            iris.renderer(true, suit, new Solid("cover"));
+            if (entity) iris.endGroup();
+            assertTrue(!IrisState.solidClass(iris.drawn.get(1)), "drawn with the solid types, before the piece: " + iris.drawn);
+            inOrder(iris);
+        }
+    }
+
+    private static void inOrder(Batching iris) {
+        List<RenderType> order = iris.order();
+        for (int i = 1; i < iris.drawn.size(); i++)
+            assertTrue(order.indexOf(iris.drawn.get(i - 1)) < order.indexOf(iris.drawn.get(i)), "draw " + i + " of " + iris.drawn);
+    }
 }
