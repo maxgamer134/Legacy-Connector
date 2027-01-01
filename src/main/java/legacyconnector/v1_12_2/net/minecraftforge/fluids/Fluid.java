@@ -207,7 +207,7 @@ public class Fluid {
     /** The sound of filling a container with this fluid (vanilla's bucket sounds when unset: lava's for hot fluids). */
     public legacyconnector.v1_12_2.net.minecraft.util.SoundEvent getFillSound() {
         if (fillSound == null) {
-            fillSound = mcc$placedAsLava() ? legacyconnector.v1_12_2.net.minecraft.init.SoundEvents.ITEM_BUCKET_FILL_LAVA
+            fillSound = getTemperature() > 1000 ? legacyconnector.v1_12_2.net.minecraft.init.SoundEvents.ITEM_BUCKET_FILL_LAVA
                     : legacyconnector.v1_12_2.net.minecraft.init.SoundEvents.ITEM_BUCKET_FILL;
         }
         return fillSound;
@@ -215,7 +215,7 @@ public class Fluid {
 
     public legacyconnector.v1_12_2.net.minecraft.util.SoundEvent getEmptySound() {
         if (emptySound == null) {
-            emptySound = mcc$placedAsLava() ? legacyconnector.v1_12_2.net.minecraft.init.SoundEvents.ITEM_BUCKET_EMPTY_LAVA
+            emptySound = getTemperature() > 1000 ? legacyconnector.v1_12_2.net.minecraft.init.SoundEvents.ITEM_BUCKET_EMPTY_LAVA
                     : legacyconnector.v1_12_2.net.minecraft.init.SoundEvents.ITEM_BUCKET_EMPTY;
         }
         return emptySound;
@@ -270,12 +270,6 @@ public class Fluid {
 
     public legacyconnector.v1_12_2.net.minecraft.util.SoundEvent getEmptySound(FluidStack stack) {
         return getEmptySound();
-    }
-
-    /** Whether its block is of the lava material: Forge asks that, not the temperature. */
-    private boolean mcc$placedAsLava() {
-        Block placed = getBlock();
-        return placed != null && placed.getDefaultState().getMaterial() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.LAVA;
     }
 
     /** Fluids whose block is of the water material evaporate where water does. */

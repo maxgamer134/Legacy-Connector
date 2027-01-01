@@ -1,0 +1,48 @@
+# Tinkers' Construct 1.12.2: what a bucket sounds like at a seared tank and at molten metal in the world. Forge 1.12.2 asks the material of the fluid's block:
+# molten iron is of the lava material and 769 K warm, so it sounds as lava; asked by its warmth (over 1000) it sounded as water. Water is the comparison.
+failures: all
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2
+cmd /gamemode survival
+cmd /fill -4 148 -3 4 148 6 minecraft:stone
+cmd /fill -4 149 -3 4 153 6 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 25
+cmd /clear @s
+cmd /setblock 1 149 3 tconstruct:seared_tank
+cmd /setblock -1 149 3 tconstruct:seared_tank
+cmd /fill 2 148 1 2 148 1 tconstruct:molten_iron
+wait 20
+js (function(){var S=Java.type('java.lang.System'),B=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS,P=Java.type('net.neoforged.bus.api.EventPriority').LOWEST,C=Java.type('java.util.function.Consumer');S.setProperty('lc.heard','');var note=new C(function(ev){if(ev.getLevel().isClientSide())return;var id=ev.getSound()==null?'none':String(ev.getSound().value().getLocation());if(id.indexOf('bucket')>=0)S.setProperty('lc.heard',S.getProperty('lc.heard')+' '+id);});B.addListener(P,true,Java.type('net.neoforged.neoforge.event.PlayLevelSoundEvent$AtPosition').class,note);B.addListener(P,true,Java.type('net.neoforged.neoforge.event.PlayLevelSoundEvent$AtEntity').class,note);return 'listening';})()
+js tk=function(x){return server.overworld().getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities$FluidHandler').BLOCK,new (Java.type('net.minecraft.core.BlockPos'))(x,149,3),null);}
+js (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').FLUID,L=Java.type('net.minecraft.resources.ResourceLocation'),FS=Java.type('net.neoforged.neoforge.fluids.FluidStack'),A=Java.type('net.neoforged.neoforge.fluids.capability.IFluidHandler$FluidAction').EXECUTE;server.submit(new (Java.type('java.lang.Runnable'))(function(){var iron=server.overworld().getFluidState(new (Java.type('net.minecraft.core.BlockPos'))(2,148,1)).getType();tk(1).fill(new FS(iron,3000),A);tk(-1).fill(new FS(R.get(L.parse('minecraft:water')),3000),A);})).get();return 'filled';})()
+js held=function(){return String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(server.getPlayerList().getPlayers().get(0).getMainHandItem().getItem()));}
+js useAt=function(x){var S=Java.type('java.lang.System');S.setProperty('lc.heard','');server.submit(new (Java.type('java.lang.Runnable'))(function(){var p=server.getPlayerList().getPlayers().get(0),H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;p.gameMode.useItemOn(p,p.serverLevel(),p.getMainHandItem(),H,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(new (Java.type('net.minecraft.world.phys.Vec3'))(x+0.5,149.5,3.0),Java.type('net.minecraft.core.Direction').NORTH,new (Java.type('net.minecraft.core.BlockPos'))(x,149,3),false));})).get();return 'used';}
+js useAir=function(){var S=Java.type('java.lang.System');S.setProperty('lc.heard','');server.submit(new (Java.type('java.lang.Runnable'))(function(){var p=server.getPlayerList().getPlayers().get(0),H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;p.gameMode.useItem(p,p.serverLevel(),p.getMainHandItem(),H);})).get();return 'used';}
+js say=function(x){var f=tk(x).getFluidInTank(0);var r='heard'+Java.type('java.lang.System').getProperty('lc.heard')+' | holds '+f.getAmount()+' '+String(Java.type('net.minecraft.core.registries.BuiltInRegistries').FLUID.getKey(f.getFluid()))+' | hand '+held();log.info('BUCKET '+r);return r;}
+expect holds 3000 .*iron :: say(1)
+expect holds 3000 minecraft:water :: say(-1)
+# water from the tank and back
+cmd /item replace entity @s weapon.mainhand with minecraft:bucket
+wait 10
+js useAt(-1)
+wait 5
+expect ^heard minecraft:item\.bucket\.fill \| holds 2000 minecraft:water \| hand minecraft:water_bucket$ :: say(-1)
+js useAt(-1)
+wait 5
+expect ^heard minecraft:item\.bucket\.empty \| holds 3000 minecraft:water \| hand minecraft:bucket$ :: say(-1)
+# molten iron from the tank and back
+js useAt(1)
+wait 5
+expect ^heard minecraft:item\.bucket\.fill_lava \| holds 2000 \S*iron\S* \| hand (?!minecraft:bucket$) :: say(1)
+shot tconstruct1122-bucket-sounds-iron
+js useAt(1)
+wait 5
+expect ^heard minecraft:item\.bucket\.empty_lava \| holds 3000 \S*iron\S* \| hand minecraft:bucket$ :: say(1)
+# molten iron from the world
+cmd /tp @s 2.5 149 -0.5 0 50
+wait 10
+js useAir()
+wait 5
+expect ^heard minecraft:item\.bucket\.fill_lava \| holds 3000 \S*iron\S* \| hand (?!minecraft:bucket$) :: say(1)
+shot tconstruct1122-bucket-sounds-world
+logabsent Exception caught during firing event
