@@ -5891,7 +5891,9 @@ final class Mixin1201 {
      * An @At target: {@code Lowner;name(desc)} like every member spec, or the unreferenced dev form {@code pkg/Owner.name(desc)}. In the second form a Forge
      * owner moves like Forge classes do ({@code net/minecraftforge/registries/GameData} to NeoForge's package), then the member rules apply. Mixin drops all
      * whitespace of a member spec before parsing it, and mods rely on that ({@code "net/minecraftforge/registries/GameData. vanillaSnapshot()V"}, AE2's
-     * early start-up hook): the spec is read the same way, else the owner kept the Forge package and the injection silently matched nothing.
+     * early start-up hook): the spec is read the same way, else the owner kept the Forge package and the injection silently matched nothing. The answer
+     * is always the first form, which means the same to Mixin: the repairs of an injection read only that one, and a hook written in the second form was
+     * left without them (Blue Skies' text on a boss).
      */
     static String mapAtTarget(String spec, Ctx ctx) {
         if (spec.chars().anyMatch(Character::isWhitespace)) spec = spec.replaceAll("\\s", "");
@@ -5905,9 +5907,7 @@ final class Mixin1201 {
             else moved = "net/neoforged/neoforge/" + owner.substring("net/minecraftforge/".length());
         }
         String r = mapMember("L" + moved + ";" + d.group(2) + (d.group(3) == null ? "" : d.group(3)), ctx);
-        int semi = r.indexOf(';');
-        if (!r.startsWith("L") || semi < 0) return spec;
-        return r.substring(1, semi) + "." + r.substring(semi + 1);
+        return r.startsWith("L") && r.indexOf(';') > 0 ? r : spec;
     }
 
     /** {@code name}, {@code name(desc)ret}, {@code Lowner;name(desc)ret} or {@code Lowner;field:Ldesc;} with Mojang names. */
