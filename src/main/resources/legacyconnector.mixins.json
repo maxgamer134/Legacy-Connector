@@ -630,8 +630,6 @@
     "PlayerClassTravelB173Mixin",
     "PlacedFeatureOreGateMixin",
     "LegacyFeatureGuardMixin",
-    "PlacedFeatureGuardMixin",
-    "StructureStartGuardMixin",
     "TargetingConditionsMixin",
     "ItemStackLegacyNbtMixin",
     "EntityTypeLegacySpawnNbtMixin", "MobBucketItemLegacyNbtMixin",
