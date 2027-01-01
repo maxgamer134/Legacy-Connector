@@ -39,4 +39,20 @@ expect ^gathering amber$ :: SEE.gather("amber", 60)
 expect within 60 ^gathered amber$ :: SEE.gathered("amber")
 expect ^white adds .* off [0-3]$ :: SEE.field("white", [255, 255, 255], 0.15)
 expect ^amber adds .* off [0-3]$ :: SEE.field("amber", [255, 211, 168], 0.15)
+# saved, closed, started again and opened again: the same field in the same world
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit-fisk.js").normalize().toAbsolutePath())); "loaded"
+wait 40
+expect ^camera$ :: SEE.camera()
+expect ^wears none 4$ :: PACK.wear("none")
+wait 60
+expect ^gathering bare$ :: SEE.gather("bare", 60)
+expect within 60 ^gathered bare$ :: SEE.gathered("bare")
+expect ^wears fieldwhite 4$ :: PACK.wear("fieldwhite")
+wait 60
+expect ^gathering white$ :: SEE.gather("white", 60)
+expect within 60 ^gathered white$ :: SEE.gathered("white")
+shot field1710-white-again
+expect ^white adds .* off [0-3]$ :: SEE.field("white", [255, 255, 255], 0.15)
 logabsent Error rendering entity|Rendering entity in world|its stripes are not the original
