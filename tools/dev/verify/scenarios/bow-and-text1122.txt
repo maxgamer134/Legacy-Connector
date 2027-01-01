@@ -12,6 +12,9 @@ wait 40
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /gamerule doWeatherCycle false
+expect ^DIFFICULTY :: 'DIFFICULTY '+mc.level.getDifficulty()
+# a peaceful world removes the husk
+cmd /difficulty normal
 cmd /gamerule sendCommandFeedback false
 cmd /time set noon
 cmd /weather clear

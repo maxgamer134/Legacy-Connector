@@ -9,6 +9,7 @@
 # draw. Control: cf3f31ba31 taken back: LIST ends "after true" and HOTBAR differs.
 # judge: covers1710-before and -after show the same nine cover icons in the hotbar.
 # Cost (row 21): FRAMES prints frames per second; not a check. Run the same scene on both builds and compare (ms per frame = 1000/fps).
+# The material's name is the block's registry name (BlockMicroMaterial.materialKey: getNameForObject, and _meta above 0).
 failures: all
 mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal
 mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal
@@ -28,7 +29,7 @@ cmd /fill -4 149 -4 4 153 4 minecraft:air
 cmd /clear @s
 cmd /tp @s 0.5 149 -0.5 0 58
 js mc.options.pauseOnLostFocus=false; mc.options.bobView().set(false); BP=Java.type('net.minecraft.core.BlockPos'); 'options'
-expect ^COVERS tile\.stone 9$ :: (function(){var r='';server.executeBlocking(function(){var R=Java.type('codechicken.microblock.MicroMaterialRegistry$').MODULE$,I=Java.type('codechicken.microblock.ItemMicroPart$').MODULE$,all=R.getIdMap(),names=[],i,n;for(i=0;i<all.length;i++){n=String(all[i]._1());if(n=='tile.stone')names.unshift(n);else names.push(n);}var inv=server.getPlayerList().getPlayers().get(0).getInventory();for(i=0;i<9&&i<names.length;i++)inv.setItem(i,I.create(1,names[i]).mcc$modern());r='COVERS '+names[0]+' '+i;});return r;})()
+expect ^COVERS minecraft:stone 9$ :: (function(){var r='';server.executeBlocking(function(){var R=Java.type('codechicken.microblock.MicroMaterialRegistry$').MODULE$,I=Java.type('codechicken.microblock.ItemMicroPart$').MODULE$,all=R.getIdMap(),names=[],i,n;for(i=0;i<all.length;i++){n=String(all[i]._1());if(n=='minecraft:stone')names.unshift(n);else names.push(n);}var inv=server.getPlayerList().getPlayers().get(0).getInventory();for(i=0;i<9&&i<names.length;i++)inv.setItem(i,I.create(1,names[i]).mcc$modern());r='COVERS '+names[0]+' '+i;});return r;})()
 slot 0
 wait 20
 button 1 2
@@ -36,7 +37,7 @@ wait 20
 expect ^TILE \S*TileMultipart\S* parts 1$ :: (function(){var r='';server.executeBlocking(function(){var t=server.overworld().getBlockEntity(new BP(0,149,0));t=t&&t.legacy?t.legacy():null;r='TILE '+(t?t.getClass().getName()+' parts '+t.partList().size():'none');});return r;})()
 cmd /tp @s 0.5 149 -0.5 0 56
 wait 20
-expect ^MARK codechicken\.\S*ExtendedMOP 0, 149, 0 up$ :: (function(){var r='';mc.executeBlocking(function(){var M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft'),h=M.mcc$get$objectMouseOver(M.getMinecraft());r='MARK '+(h?h.getClass().getName():'none')+' '+mc.hitResult.getBlockPos().toShortString()+' '+mc.hitResult.getDirection();});return r;})()
+expect ^MARK (legacyconnector\.v1_7_10\.)?codechicken\.lib\.raytracer\.ExtendedMOP 0, 149, 0 up$ :: (function(){var r='';mc.executeBlocking(function(){var M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft'),h=M.mcc$get$objectMouseOver(M.getMinecraft());r='MARK '+(h?h.getClass().getName():'none')+' '+mc.hitResult.getBlockPos().toShortString()+' '+mc.hitResult.getDirection();});return r;})()
 wait 20
 shot covers1710-marking
 logabsent event handler codechicken\.\S*EventHandler
