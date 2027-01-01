@@ -1813,9 +1813,14 @@ public final class RenderContext {
         return before;
     }
 
+    /**
+     * The old games drew a text and a rectangle before the call came back. A mod that collects what the HUD draws (ImmediatelyFast) keeps it until something
+     * else is drawn, and by then the old mod has set the colour of its next thing: the lines of a key list came out in the black of the box under the
+     * line after them (#151). So it is drawn here, whatever colour was set before it.
+     */
     private static void mcc$endText(GuiGraphics gui, float[] before) {
-        if (before == null) return;
         gui.flush();
+        if (before == null) return;
         com.mojang.blaze3d.systems.RenderSystem.setShaderColor(before[0], before[1], before[2], before[3]);
     }
 
