@@ -7,10 +7,13 @@ import net.minecraft.network.chat.Component;
 
 /**
  * An entity's name in a tag an old mod reads and may give back: plain text under {@code CustomName}, as its game wrote it. The present game's text, which
- * can have a colour, goes beside it and counts as long as it says the same: a mod that changes the name changes it.
+ * can have a colour, goes beside it and counts as long as the mod leaves the name as it got it: one that writes it without its colour takes the colour away,
+ * as in its own game.
  */
 public final class SavedName {
-    private static final String KEY = "CustomName", PRESENT = "LegacyConnectorName";
+    private static final String KEY = "CustomName", PRESENT = "LegacyConnectorText";
+    /** The same in tags of earlier builds, which gave mods the name without its colour. */
+    private static final String EARLIER = "LegacyConnectorName";
 
     private SavedName() {}
 
@@ -34,18 +37,19 @@ public final class SavedName {
         if (!isOld(tag)) return;
         tag.remove(KEY);
         tag.remove(PRESENT);
+        tag.remove(EARLIER);
     }
 
     /** Whether the name in {@code tag} is the plain one of {@link #old}, whatever it looks like. */
     public static boolean isOld(CompoundTag tag) {
-        return tag.contains(PRESENT, Tag.TAG_STRING);
+        return tag.contains(PRESENT, Tag.TAG_STRING) || tag.contains(EARLIER, Tag.TAG_STRING);
     }
 
     /** The tag as the present game reads it; the same one when {@link #old} did not write it. */
     public static CompoundTag present(CompoundTag tag, HolderLookup.Provider registries) {
         if (!isOld(tag)) return tag;
         CompoundTag out = new CompoundTag();
-        for (String key : tag.getAllKeys()) if (!key.equals(PRESENT) && !key.equals(KEY)) out.put(key, tag.get(key));
+        for (String key : tag.getAllKeys()) if (!key.equals(PRESENT) && !key.equals(EARLIER) && !key.equals(KEY)) out.put(key, tag.get(key));
         Component name = name(tag, registries);
         if (name != null) out.putString(KEY, Component.Serializer.toJson(name, registries));
         return out;
@@ -55,13 +59,18 @@ public final class SavedName {
     public static Component name(CompoundTag tag, HolderLookup.Provider registries) {
         String plain = tag.getString(KEY);
         if (plain.isEmpty()) return null;
-        Component text = text(tag.getString(PRESENT), registries);
-        return text != null && LegacyText.says(text, plain) ? text : Component.literal(plain);
+        Component text = text(tag.getString(tag.contains(PRESENT, Tag.TAG_STRING) ? PRESENT : EARLIER), registries);
+        return text != null && same(tag, text, plain) ? text : Component.literal(plain);
+    }
+
+    /** Whether {@code plain}, the old name in {@code tag}, is what a mod got for this text. */
+    public static boolean same(CompoundTag tag, Component text, String plain) {
+        return LegacyText.of(text).equals(plain) || tag.contains(EARLIER, Tag.TAG_STRING) && !tag.contains(PRESENT, Tag.TAG_STRING) && text.getString().equals(plain);
     }
 
     /**
      * After a mod's writer had the tag the game saves: bare text it put there becomes a text component, without which the game would not read the name.
-     * The game's own, with its colour, stays where the mod left it alone or wrote the same text.
+     * The game's own, with its colour, stays where the mod left it alone or wrote what it had got.
      *
      * @param before the name the game had written, null for none
      */
@@ -71,7 +80,7 @@ public final class SavedName {
         if (now.equals(before)) return;
         Component text = before == null ? null : text(before, registries);
         if (now.isEmpty()) saved.remove(KEY);
-        else if (text != null && LegacyText.says(text, now)) saved.putString(KEY, before);
+        else if (text != null && LegacyText.of(text).equals(now)) saved.putString(KEY, before);
         else saved.putString(KEY, Component.Serializer.toJson(Component.literal(now), registries));
     }
 

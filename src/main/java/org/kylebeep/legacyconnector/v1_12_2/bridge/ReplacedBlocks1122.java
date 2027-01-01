@@ -69,7 +69,8 @@ public final class ReplacedBlocks1122 {
         if (block == null) return null;
         if (item == net.minecraft.world.item.Items.REDSTONE) return new Dust(block);
         // an item of its own only for a subtype (granite is stone's metadata 1); a chest's facing is no metadata of its item
-        return new Placer(block, VanillaFlattening.state(key >> 4, 0).is(holder.getBlock()) ? 0 : key & 15);
+        int meta = VanillaFlattening.state(key >> 4, 0).is(holder.getBlock()) ? 0 : key & 15;
+        return Vanilla1122.isBlockPlacer(item) ? new SpecialPlacer(block, meta) : new Placer(block, meta);
     }
 
     private static boolean ownPlacement(net.minecraft.world.level.block.Block block) {
@@ -81,8 +82,15 @@ public final class ReplacedBlocks1122 {
                 || block instanceof net.minecraft.world.level.block.CocoaBlock || block instanceof net.minecraft.world.level.block.WaterlilyBlock;
     }
 
-    /** 1.12.2's {@code ItemBlock}/{@code ItemBlockSpecial} with the mod's block. */
-    static final class Placer extends ItemBlockSpecial {
+    /** 1.12.2's {@code ItemBlockSpecial} (repeater, cake, sugar cane) with the mod's block. */
+    private static final class SpecialPlacer extends Placer implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Exactly {
+        SpecialPlacer(Block block, int meta) {
+            super(block, meta);
+        }
+    }
+
+    /** 1.12.2's {@code ItemBlock} with the mod's block; no plain {@code ItemBlockSpecial} to a mod that asks for the class. */
+    static sealed class Placer extends ItemBlockSpecial implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
         private final Block block;
         final int meta;
 
@@ -100,7 +108,7 @@ public final class ReplacedBlocks1122 {
     }
 
     /** 1.12.2's {@code ItemRedstone} with the mod's dust: the block's default state, and no sound. */
-    static final class Dust extends Item {
+    static final class Dust extends legacyconnector.v1_12_2.net.minecraft.item.ItemRedstone {
         final Block dust;
 
         Dust(Block dust) {

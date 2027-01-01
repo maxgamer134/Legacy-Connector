@@ -159,7 +159,7 @@ public class AnvilChunkLoader implements IChunkLoader {
         var level = worldIn == null ? null : worldIn.mcc$level();
         if (level == null || compound == null || !(compound.mcc$modern() instanceof net.minecraft.nbt.CompoundTag tag)) return null;
         try {
-            var created = net.minecraft.world.entity.EntityType.loadEntityRecursive(tag.copy(), level, e -> e);
+            var created = net.minecraft.world.entity.EntityType.loadEntityRecursive(legacyconnector.v1_12_2.net.minecraft.entity.EntityList.mcc$presentIds(tag), level, e -> e);
             return org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(created);
         } catch (RuntimeException e) {
             return null;

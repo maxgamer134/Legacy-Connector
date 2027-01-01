@@ -1480,6 +1480,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public void readFromNBT(NBTTagCompound tag) {
+        org.kylebeep.legacyconnector.v1_9_4.bridge.Redirects194.becomeSaved(this, tag);
         if (mcc$entity != null) try (var reading = mcc$hosted() || !mcc$hasExtended() && !mcc$hasCaps() ? null
                 : new org.kylebeep.legacyconnector.core.EntityLegacyData.Reading(mcc$entity, EntityBridge1122.CAPS_KEY, tag.mcc$modern())) {
             // converted here, so that load passes this very tag on (the host's callback is known by it)
@@ -1576,6 +1577,8 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public boolean writeToNBTOptional(NBTTagCompound tag) {
         String id = getEntityString();
+        // a class without a name of its own in a host the world saves (the factory of its entry made it): saved by the entry's type, never lost
+        if (id == null && mcc$entity != null && mcc$entity.getType().canSerialize()) id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mcc$entity.getType()).toString();
         if (mcc$get$isDead(this) || id == null || isRiding()) return false; // a rider is saved with what it rides
         tag.setString("id", id);
         writeToNBT(tag);
@@ -1605,14 +1608,10 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         readFromNBT(tag);
     }
 
-    /** The modern type's id ("minecraft:pig", "mod:thing"), or null when the entity is never saved. */
+    /** The name the entity is registered by ("minecraft:zombie_pigman", "mod:thing"), or null when nobody registered its class. */
     public String getEntityString() {
-        if (mcc$entity == null) {
-            var key = legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getKey(this);
-            return key == null ? null : key.toString();
-        }
-        if (!mcc$entity.getType().canSerialize()) return null;
-        return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mcc$entity.getType()).toString();
+        var key = EntityList.getKey(this);
+        return key == null ? null : key.toString();
     }
 
     protected legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagList newDoubleNBTList(double... values) {
@@ -3744,6 +3743,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public void copyDataFromOld(Entity old) {
         if (old == null) return;
         if (!mcc$dataCopied) {
+            org.kylebeep.legacyconnector.v1_9_4.bridge.Redirects194.becomeLike(this, old);
             NBTTagCompound tag = old.writeToNBT(new NBTTagCompound());
             tag.removeTag("Dimension");
             readFromNBT(tag);
@@ -3753,6 +3753,8 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     private boolean mcc$dataCopied;
+    /** The name up to 1.10 of an entity a mod of then made ({@code EntityList.createEntityByName}, {@code new EntityHorse(world)}), else null. */
+    public String mcc$madeByOldName;
 
     /**
      * The game has copied the stored data into this copy in another dimension: a mod's own {@code copyDataFromOld}, which takes over what is not
@@ -3802,7 +3804,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     /** The chat hover of the entity: its id, its type by the name 1.12.2 had for it (a player and what nobody registered have none) and its name. */
     protected legacyconnector.v1_12_2.net.minecraft.util.text.event.HoverEvent getHoverEvent() {
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-        var type = EntityList.mcc$registeredKey(this);
+        var type = EntityList.getKey(this);
         tag.putString("id", getCachedUniqueIdString());
         if (type != null) tag.putString("type", type.toString());
         tag.putString("name", getName());

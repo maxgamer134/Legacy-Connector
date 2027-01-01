@@ -108,8 +108,8 @@ and isolated (today: the DragonAPI crafting/smelting hooks in `CoremodHooks`).
   (`SavedNameKeys`; the next write replaces the old entry). Not covered: a name inside a longer saved text, two stacks that differ only in this (the game does not put them together), names put together by `"" + clazz` or `Object.toString`, files a mod reads itself, classes that work on byte code (they get the
   real names), and mods for 1.6.4 and older.
 - Exactly one class of the game (mods up to 1.12.2, `GameClassCompares` and the runtime's `GameClasses`): the title screen a mod is handed is a subclass of the shim's `GuiMainMenu`.
-  `gui.getClass() == GuiMainMenu.class` (also with `equals`, from a variable or parameter, and against a class from a list) and a map, set or list asked for `getClass()` answer
-  for the class the stand-in stands for; the stand-in's own entry comes first. Every other `getClass()` is the object's own class. A view the old game's object was more special than
+  `gui.getClass() == GuiMainMenu.class` (also with `equals`, from a variable or parameter, against a class from a list, and the `getClass()` of two objects) and a map, set or list asked for
+  `getClass()`, or told to remove it, answer for the class the stand-in stands for; the stand-in's own entry comes first. Every other `getClass()` is the object's own class. A view the old game's object was more special than
   (an armour slot, a modern screen 1.12.2 never had) implements `GameClasses.Subclass` and stands for no class. Not covered: `Table` and Trove lookups, classes put into a collection, Kotlin's `KClass`.
 - Access transformers: the shim is public and non-final throughout, as mods compiled against AT-widened Minecraft.
 - What a 1.12.2 or older jar carries beside its own classes: a jar under `lib/`, `libs/` or `libraries/` is unpacked into the mod and stays a file. Of a

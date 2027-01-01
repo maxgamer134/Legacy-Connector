@@ -59,9 +59,9 @@ public final class GameClasses {
                 || name.startsWith(SHIM) && (name.contains(".net.minecraft.init.Blocks$") || name.contains(".net.minecraft.init.Items$") || name.contains("$mcc$"));
     }
 
-    /** {@code a == b} of two classes, where one is a stand-in of the other. Two stand-ins are the same only when they are one class. */
+    /** {@code a == b} of two classes: whether both stand for the same one (a stand-in and a plain object of its game class, or two stand-ins of one class). */
     public static boolean same(Object a, Object b) {
-        return a == b || a instanceof Class<?> x && b instanceof Class<?> y && (STANDS_FOR.get(x) == y || STANDS_FOR.get(y) == x);
+        return a == b || a instanceof Class<?> x && b instanceof Class<?> y && STANDS_FOR.get(x) == STANDS_FOR.get(y);
     }
 
     /** {@code a.equals(b)}. */
@@ -84,6 +84,21 @@ public final class GameClasses {
     /** {@code map.getOrDefault(key, other)}. */
     public static Object getOrDefault(Map<Object, Object> map, Object key, Object other) {
         return map.getOrDefault(key(map, key), other);
+    }
+
+    /** {@code map.remove(key, value)}. */
+    public static boolean remove(Map<Object, Object> map, Object key, Object value) {
+        return map.remove(key(map, key), value);
+    }
+
+    /** {@code map.remove(key, value)}. */
+    public static boolean remove(Multimap<Object, Object> map, Object key, Object value) {
+        return map.remove(key(map, key), value);
+    }
+
+    /** {@code map.containsEntry(key, value)}. */
+    public static boolean containsEntry(Multimap<Object, Object> map, Object key, Object value) {
+        return map.containsEntry(key(map, key), value);
     }
 
     private static boolean has(Object container, Class<?> key) {

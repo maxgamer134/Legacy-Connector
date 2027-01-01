@@ -601,7 +601,7 @@ public abstract class EntityLiving extends EntityLivingBase {
             tag = mcc$present(tag); // without what the layer added and no mod changed
             if (tag.hasKey("CustomName", 8) && !tag.getString("CustomName").isEmpty()) {
                 String name = mcc$savedName(tag); // the host does not understand a plain name with a space
-                if (m.getCustomName() == null || !org.kylebeep.legacyconnector.core.LegacyText.says(m.getCustomName(), name)) setCustomNameTag(name);
+                if (m.getCustomName() == null || !org.kylebeep.legacyconnector.core.SavedName.same(tag.mcc$modern(), m.getCustomName(), name)) setCustomNameTag(name);
             }
             if (tag.hasKey("Equipment", 9)) mcc$readEquipment(tag);
             if (tag.hasKey("DropChances", 9)) mcc$readChances(tag);

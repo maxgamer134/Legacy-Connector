@@ -33,7 +33,17 @@ public class SPacketChunkData implements Packet<INetHandlerPlayClient> {
         this.chunkX = chunkIn.x;
         this.chunkZ = chunkIn.z;
         this.fullChunk = changedSectionFilter == 65535;
-        this.availableSections = changedSectionFilter;
+        // 1.12.2 takes everything out here: what happens to the chunk afterwards is not in the packet, and the network thread never reads the world
+        boolean sky = chunkIn.getWorld() != null && legacyconnector.v1_12_2.net.minecraft.world.World.mcc$get$provider(chunkIn.getWorld()).hasSkyLight();
+        PacketBuffer out = new PacketBuffer(Unpooled.buffer());
+        this.availableSections = extractChunkData(out, chunkIn, sky, changedSectionFilter);
+        this.buffer = new byte[out.readableBytes()];
+        out.readBytes(buffer);
+        this.tileEntityTags = new ArrayList<>();
+        for (var tile : chunkIn.getTileEntityMap().entrySet()) {
+            int y = tile.getKey().getY() >> 4;
+            if (y >= 0 && y < 16 && (fullChunk || (changedSectionFilter & 1 << y) != 0)) tileEntityTags.add(tile.getValue().getUpdateTag());
+        }
     }
 
     public int getChunkX() {
@@ -44,34 +54,13 @@ public class SPacketChunkData implements Packet<INetHandlerPlayClient> {
         return chunkZ;
     }
 
-    /** The bytes are taken out when first asked for: a packet that is only sent needs none. */
-    private byte[] data() {
-        if (buffer == null && chunk != null) {
-            int wanted = availableSections;
-            boolean sky = chunk.getWorld() != null && legacyconnector.v1_12_2.net.minecraft.world.World.mcc$get$provider(chunk.getWorld()).hasSkyLight();
-            PacketBuffer out = new PacketBuffer(Unpooled.buffer());
-            int sections = extractChunkData(out, chunk, sky, wanted);
-            List<NBTTagCompound> tags = new ArrayList<>();
-            for (var tile : chunk.getTileEntityMap().entrySet()) {
-                int y = tile.getKey().getY() >> 4;
-                if (y >= 0 && y < 16 && (fullChunk || (wanted & 1 << y) != 0)) tags.add(tile.getValue().getUpdateTag());
-            }
-            tileEntityTags = tags;
-            availableSections = sections;
-            buffer = new byte[out.readableBytes()];
-            out.readBytes(buffer);
-        }
-        return buffer;
-    }
-
     /** The sections' bytes, for {@code Chunk.read}. */
     public PacketBuffer getReadBuffer() {
-        return new PacketBuffer(Unpooled.wrappedBuffer(data()));
+        return new PacketBuffer(Unpooled.wrappedBuffer(buffer));
     }
 
     /** What the tile entities of the chunk tell the client. */
     public List<NBTTagCompound> getTileEntityTags() {
-        data();
         return tileEntityTags;
     }
 
@@ -110,7 +99,6 @@ public class SPacketChunkData implements Packet<INetHandlerPlayClient> {
 
     /** Which sections the packet has, a bit each. */
     public int getExtractedSize() {
-        data();
         return availableSections;
     }
 
@@ -136,13 +124,12 @@ public class SPacketChunkData implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        byte[] bytes = data();
         buf.writeInt(chunkX);
         buf.writeInt(chunkZ);
         buf.writeBoolean(fullChunk);
         buf.writeVarInt(availableSections);
-        buf.writeVarInt(bytes.length);
-        buf.writeBytes(bytes);
+        buf.writeVarInt(buffer.length);
+        buf.writeBytes(buffer);
         buf.writeVarInt(tileEntityTags.size());
         for (NBTTagCompound tag : tileEntityTags) buf.writeCompoundTag(tag);
     }

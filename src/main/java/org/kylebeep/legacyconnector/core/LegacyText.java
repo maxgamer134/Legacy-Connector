@@ -53,11 +53,6 @@ public final class LegacyText {
         return name == null ? "" : of(name);
     }
 
-    /** Whether an old string in a save is this text. Without its colour counts too: earlier builds gave mods the text that way, and they saved it. */
-    public static boolean says(Component text, String saved) {
-        return of(text).equals(saved) || text.getString().equals(saved);
-    }
-
     private static void change(Style from, Style to, StringBuilder out) {
         ChatFormatting was = colour(from.getColor()), now = colour(to.getColor());
         boolean restart = was != now;

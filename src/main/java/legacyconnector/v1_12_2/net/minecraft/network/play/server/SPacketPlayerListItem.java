@@ -32,7 +32,7 @@ public class SPacketPlayerListItem implements Packet<INetHandlerPlayClient> {
             if (sp == null) continue;
             mcc$players.add(sp);
             players.add(new AddPlayerData(sp.getGameProfile(), sp.connection == null ? 0 : sp.connection.latency(), GameType.mcc$of(sp.gameMode.getGameModeForPlayer()),
-                    sp.getTabListDisplayName() == null ? null : new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(sp.getTabListDisplayName().getString())));
+                    p.getTabListDisplayName()));
         }
     }
 

@@ -171,6 +171,11 @@ public class BlockStateContainer implements IBlockStatePaletteResizer {
         return mcc$raw;
     }
 
+    /** How many bits an entry has as it is sent. */
+    public int mcc$entryBits() {
+        return mcc$snapshot().bits;
+    }
+
     private static int mcc$registryBits() {
         return Math.max(1, 32 - Integer.numberOfLeadingZeros(Block.BLOCK_STATE_IDS.size() - 1));
     }

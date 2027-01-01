@@ -107,7 +107,7 @@ public final class ClientGui1122 {
     }
 
     /** The client's side of such an inventory (1.12's {@code ContainerLocalMenu}): it keeps the values the server sends for the progress bars. */
-    static final class Local extends legacyconnector.v1_12_2.net.minecraft.inventory.InventoryBasic {
+    static final class Local extends legacyconnector.v1_12_2.net.minecraft.inventory.InventoryBasic implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
         private final java.util.Map<Integer, Integer> values = new java.util.HashMap<>();
 
         Local(net.minecraft.network.chat.Component title, int slots) {

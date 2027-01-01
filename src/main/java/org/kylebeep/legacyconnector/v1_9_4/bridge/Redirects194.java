@@ -15,6 +15,7 @@ import legacyconnector.v1_12_2.net.minecraft.entity.EntityList;
 import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemBlock;
+import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_12_2.net.minecraft.tileentity.MobSpawnerBaseLogic;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 import legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent;
@@ -303,9 +304,7 @@ public final class Redirects194 {
         public String get(Object key) {
             if (!(key instanceof Class<?> c)) return null;
             ResourceLocation rl = EntityList.getKey(castEntity(c));
-            if (rl == null) return null;
-            EntityEntry e = ForgeRegistries.ENTITIES.getValue(rl);
-            return e != null ? oldName(e) : rl.toString();
+            return rl == null ? null : oldNameOf(rl);
         }
 
         @Override
@@ -334,9 +333,100 @@ public final class Redirects194 {
         return CLASS_TO_NAME.get(cls);
     }
 
+    /** The same asked with {@code entity.getClass()}: mobs the old game had no class for share one, and have a name all the same. */
+    public static String mcc$getEntityStringForInstance(Object object) {
+        return java.util.Objects.requireNonNull(object) instanceof Entity entity ? getEntityString(entity) : null;
+    }
+
     /** {@code EntityList.getEntityString(entity)}: up to 1.10 the kinds 1.11 made entities of their own shared one name. */
     public static String getEntityString(Entity entity) {
         return nameBefore111(EntityList.getEntityString(entity));
+    }
+
+    /**
+     * {@code EntityList.createEntityFromNBT(tag, world)}: the id in the tag is an old name ("PigZombie", a mod's "mod.Thing"), or one of today's mobs.
+     * What shared a name with others comes back as what it was ({@link #noteKind}).
+     */
+    public static Entity createEntityFromNBT(NBTTagCompound tag, World world) {
+        String now = tag == null ? null : presentId(tag.mcc$modern());
+        if (now == null || now.equals(tag.getString("id"))) return EntityList.createEntityFromNBT(tag, world);
+        var named = tag.copy();
+        named.setString("id", now);
+        return EntityList.createEntityFromNBT(named, world);
+    }
+
+    /** The id behind the name up to 1.10 in a saved entity's tag, or null when the name says nothing. */
+    public static String presentId(net.minecraft.nbt.CompoundTag tag) {
+        String name = tag.getString("id"), noted = org.kylebeep.legacyconnector.core.entity.SavedKind.id(tag, name);
+        if (noted != null) return noted;
+        ResourceLocation key = keyOfName(name);
+        if (key != null) return key.toString();
+        var type = org.kylebeep.legacyconnector.core.entity.MobNames.type(name);
+        return type == null ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+    }
+
+    private static net.minecraft.world.entity.EntityType<?> presentType(net.minecraft.nbt.CompoundTag tag) {
+        String id = presentId(tag);
+        return id == null ? null : EntityList.mcc$modernType(new ResourceLocation(id));
+    }
+
+    /** {@code entity.writeToNBTOptional(tag)} and the like gave the old name as the id. */
+    public static boolean writeToNBTOptional(Object entity, NBTTagCompound tag) {
+        return ((Entity) entity).writeToNBTOptional(tag) && named((Entity) entity, tag);
+    }
+
+    /** {@code entity.writeToNBTAtomically(tag)}, in 1.8 {@code writeMountToNBT}. */
+    public static boolean writeToNBTAtomically(Object entity, NBTTagCompound tag) {
+        return ((Entity) entity).writeToNBTAtomically(tag) && named((Entity) entity, tag);
+    }
+
+    /** Forge's {@code entity.serializeNBT()}. */
+    public static NBTTagCompound serializeNBT(Object entity) {
+        NBTTagCompound tag = ((Entity) entity).serializeNBT();
+        if (tag != null) named((Entity) entity, tag);
+        return tag;
+    }
+
+    /** {@code entity.writeToNBT(tag)}: the data alone. A mod that catches a mob may put the name from {@code EntityList} beside it (Cyclic's magic net). */
+    public static NBTTagCompound writeToNBT(Object view, NBTTagCompound tag) {
+        Entity entity = (Entity) view;
+        NBTTagCompound written = entity.writeToNBT(tag);
+        if (written != null && entity.mcc$entity != null) noteKind(entity, getEntityString(entity), written);
+        return written;
+    }
+
+    /** The same in 1.8, which gave nothing back. */
+    public static void writeToNBTOnly(Object entity, NBTTagCompound tag) {
+        writeToNBT(entity, tag);
+    }
+
+    /** Puts the old name into the tag, where the entity is found by it again; an id a mod's own writing gave stays. */
+    private static boolean named(Entity entity, NBTTagCompound tag) {
+        String id = entity.getEntityString(), old = id == null || entity.mcc$entity == null ? null : getEntityString(entity);
+        if (old == null || !tag.getString("id").equals(id)) return true;
+        tag.setString("id", old);
+        noteKind(entity, old, tag);
+        if (presentType(tag.mcc$modern()) == entity.mcc$entity.getType()) return true;
+        org.kylebeep.legacyconnector.core.entity.SavedKind.forget(tag.mcc$modern());
+        tag.setString("id", id);
+        return true;
+    }
+
+    /** {@code entity.getEntityString()}. */
+    public static String entityString(Object entity) {
+        return getEntityString((Entity) entity);
+    }
+
+    /** Notes in the data of a saved mob what it is, where the name up to 1.10 says less (a husk is a "Zombie"). */
+    private static void noteKind(Entity entity, String name, NBTTagCompound tag) {
+        var modern = tag.mcc$modern();
+        org.kylebeep.legacyconnector.core.entity.SavedKind.forget(modern);
+        if (name == null) return;
+        if (!entity.mcc$hosted()) org.kylebeep.legacyconnector.core.entity.SavedKind.number(modern, name, entity.mcc$entity.getType(),
+                name.equals("Zombie") ? org.kylebeep.legacyconnector.v1_10_2.bridge.Redirects1102.getZombieType(entity).getId() : 0);
+        var byName = new net.minecraft.nbt.CompoundTag();
+        byName.putString("id", name);
+        org.kylebeep.legacyconnector.core.entity.SavedKind.note(modern, name, presentType(byName), entity.mcc$entity.getType());
     }
 
     static String nameBefore111(String name) {
@@ -354,7 +444,40 @@ public final class Redirects194 {
         ResourceLocation key = entityKey(name);
         EntityEntry e = entryFor(name);
         if (e != null && e.getRegistryName() != null) key = e.getRegistryName();
-        return key == null ? null : EntityList.createEntityByIDFromName(key, world);
+        Entity made = key == null ? null : EntityList.createEntityByIDFromName(key, world);
+        if (made != null && made.mcc$entity != null && !made.mcc$hosted()) {
+            made.mcc$madeByOldName = name;
+            org.kylebeep.legacyconnector.core.EntityKinds.made(made.mcc$entity);
+        }
+        return made;
+    }
+
+    /**
+     * Up to 1.10 a donkey was a horse by name, and told from one by its data. A mob made by its name or class that reads the data of a relative before it
+     * is spawned becomes what they are of: by the number a mod has changed there, else what this layer noted.
+     */
+    public static void becomeSaved(Entity entity, NBTTagCompound tag) {
+        if (tag == null || !notSpawned(entity)) return;
+        var type = org.kylebeep.legacyconnector.core.entity.SavedKind.mob(tag.mcc$modern(), getEntityString(entity));
+        if (type != null && type != entity.mcc$entity.getType()) org.kylebeep.legacyconnector.v1_10_2.bridge.Redirects1102.become(entity, type);
+    }
+
+    /** {@code copyDataFromOld(old)} of one made by the old name of {@code old}: the way to another dimension, the game's and mods' (Ender Utilities). */
+    @SuppressWarnings("unchecked")
+    public static void becomeLike(Entity entity, Entity old) {
+        if (entity.mcc$madeByOldName == null || !notSpawned(entity) || !(old.mcc$entity instanceof net.minecraft.world.entity.Mob) || old.mcc$hosted()
+                || old.mcc$entity.getType() == entity.mcc$entity.getType() || !entity.mcc$madeByOldName.equals(getEntityString(old))) return;
+        org.kylebeep.legacyconnector.v1_10_2.bridge.Redirects1102.become(entity,
+                (net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>) old.mcc$entity.getType());
+    }
+
+    /** After a {@code new EntityHorse(world)} (a zombie, skeleton, guardian) in a mod for 1.8 to 1.10: one class and one name for all of its kinds. */
+    public static void madeThen(Object made) {
+        if (notSpawned((Entity) made)) ((Entity) made).mcc$madeByOldName = getEntityString((Entity) made);
+    }
+
+    private static boolean notSpawned(Entity entity) {
+        return entity.mcc$entity != null && !entity.mcc$hosted() && org.kylebeep.legacyconnector.core.EntityKinds.unspawned(entity.mcc$entity);
     }
 
     /** {@code EntityList.getEntityNameList()}: the old names of every registered entity. */

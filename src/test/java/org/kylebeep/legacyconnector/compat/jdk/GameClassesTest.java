@@ -50,6 +50,18 @@ class GameClassesTest {
         }
     }
 
+    /** {@code Potion.registerPotions} of 1.12.2 made speed of {@code Potion}; strength, healing and five more had classes of their own. */
+    @Test
+    void plainEffects() {
+        Class<?> potion = legacyconnector.v1_12_2.net.minecraft.potion.Potion.class;
+        for (var p : List.of(legacyconnector.v1_12_2.net.minecraft.init.MobEffects.SPEED, legacyconnector.v1_12_2.net.minecraft.init.MobEffects.POISON,
+                legacyconnector.v1_12_2.net.minecraft.init.MobEffects.UNLUCK)) assertSame(potion, GameClasses.standsFor(p.getClass()), p.getName());
+        for (var p : List.of(legacyconnector.v1_12_2.net.minecraft.init.MobEffects.STRENGTH, legacyconnector.v1_12_2.net.minecraft.init.MobEffects.WEAKNESS,
+                legacyconnector.v1_12_2.net.minecraft.init.MobEffects.INSTANT_HEALTH, legacyconnector.v1_12_2.net.minecraft.init.MobEffects.INSTANT_DAMAGE,
+                legacyconnector.v1_12_2.net.minecraft.init.MobEffects.SATURATION, legacyconnector.v1_12_2.net.minecraft.init.MobEffects.HEALTH_BOOST,
+                legacyconnector.v1_12_2.net.minecraft.init.MobEffects.ABSORPTION)) assertSame(p.getClass(), GameClasses.standsFor(p.getClass()), p.getName());
+    }
+
     /** A view the old game's object was more special than, or that nothing was exactly of. */
     @Test
     void noStandIns() {

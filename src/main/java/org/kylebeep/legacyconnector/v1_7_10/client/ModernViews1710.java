@@ -959,7 +959,7 @@ public final class ModernViews1710 {
         int index = 0;
         for (GuiEventListener child : new ArrayList<>(screen.children())) {
             if (child instanceof AbstractButton w && !(w instanceof LegacyWidgets.Added)) {
-                Mirror m = new Mirror(w, idOf(w, index++));
+                Mirror m = Mirror.of(screen, w, idOf(w, index++));
                 m.shift(-dx); // into the legacy frame
                 mirrors.add(m);
                 buttons.add(m);
@@ -1061,13 +1061,24 @@ public final class ModernViews1710 {
     }
 
     /** One of the screen's own buttons, as a GuiButton the handlers can read, move, rename, hide or remove. */
-    private static final class Mirror extends GuiButton {
+    private static sealed class Mirror extends GuiButton {
         private final AbstractButton widget;
         private int x0;
         private final int y0;
         private final String text0;
 
-        Mirror(AbstractButton widget, int id) {
+        /**
+         * 1.7.10 made the buttons of its title, pause, options and world screens of {@code GuiButton} itself. Of classes of their own were the switches of the
+         * options (GuiOptionButton), the language button (GuiButtonLanguage) and those of the beacon and the merchant; the switches for making a world were not.
+         */
+        static Mirror of(Screen screen, AbstractButton widget, int id) {
+            boolean plain = widget.getClass() == net.minecraft.client.gui.components.Button.class
+                    || widget instanceof net.minecraft.client.gui.components.CycleButton<?>
+                            && (screen instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen || screen instanceof net.minecraft.client.gui.screens.ShareToLanScreen);
+            return plain ? new Mirror(widget, id) : new SpecialMirror(widget, id);
+        }
+
+        private Mirror(AbstractButton widget, int id) {
             super(id, widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight(), widget.getMessage().getString());
             this.widget = widget;
             this.x0 = xPosition;
@@ -1094,6 +1105,13 @@ public final class ModernViews1710 {
             widget.visible = visible;
             widget.active = enabled;
             if (displayString != null && !displayString.equals(text0)) widget.setMessage(Component.literal(displayString));
+        }
+    }
+
+    /** One whose class in 1.7.10 was no plain {@code GuiButton}, or that 1.7.10 did not have. */
+    private static final class SpecialMirror extends Mirror implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
+        private SpecialMirror(AbstractButton widget, int id) {
+            super(widget, id);
         }
     }
 

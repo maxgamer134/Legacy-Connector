@@ -37,21 +37,14 @@ public class S26PacketMapChunkBulk extends Packet {
             Chunk c = mcc$chunks.get(i);
             field_149266_a[i] = c.xPosition;
             field_149264_b[i] = c.zPosition;
-            field_149265_c[i] = 0xFFFF;
+            // taken out here, as 1.7.10 does: what happens to the chunk afterwards is not in the packet
+            S21PacketChunkData.Extracted taken = S21PacketChunkData.func_149269_a(c, true, 65535);
+            field_149265_c[i] = taken.field_150280_b;
+            field_149262_d[i] = taken.field_150281_c;
+            field_149260_f[i] = taken.field_150282_a;
         }
         field_149267_h = n > 0 && mcc$chunks.get(0).worldObj != null
                 && !legacyconnector.v1_7_10.net.minecraft.world.World.mcc$get$provider(mcc$chunks.get(0).worldObj).hasNoSky;
-    }
-
-    /** The bytes are taken out when first asked for: a packet that is only sent needs none. */
-    private byte[] mcc$data(int index) {
-        if (field_149260_f[index] == null) {
-            S21PacketChunkData.Extracted taken = S21PacketChunkData.func_149269_a(mcc$chunks.get(index), true, 65535);
-            field_149265_c[index] = taken.field_150280_b;
-            field_149262_d[index] = taken.field_150281_c;
-            field_149260_f[index] = taken.field_150282_a;
-        }
-        return field_149260_f[index];
     }
 
     @Override
@@ -86,7 +79,7 @@ public class S26PacketMapChunkBulk extends Packet {
         int n = field_149266_a.length;
         if (field_149263_e == null) {
             var all = new java.io.ByteArrayOutputStream();
-            for (int i = 0; i < n; i++) all.write(mcc$data(i));
+            for (int i = 0; i < n; i++) all.write(field_149260_f[i]);
             field_149263_e = S21PacketChunkData.mcc$deflate(all.toByteArray());
             field_149261_g = field_149263_e.length;
         }
@@ -119,16 +112,14 @@ public class S26PacketMapChunkBulk extends Packet {
     }
 
     public byte[] func_149256_c(int index) {
-        return mcc$data(index);
+        return field_149260_f[index];
     }
 
     public int[] func_149252_e() {
-        for (int i = 0; i < field_149260_f.length; i++) mcc$data(i);
         return field_149265_c;
     }
 
     public int[] func_149257_f() {
-        for (int i = 0; i < field_149260_f.length; i++) mcc$data(i);
         return field_149262_d;
     }
 

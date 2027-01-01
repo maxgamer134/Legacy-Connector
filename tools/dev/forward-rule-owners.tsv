@@ -13,6 +13,7 @@ displayAllRelevantItems	(Ljava/util/List;)V	func_78018_a CreativeTabs
 doRenderEntity	(Lnet/minecraft/entity/Entity;DDDFFZ)Z	func_147939_a RenderManager
 getCurrentArmor	(I)Lnet/minecraft/item/ItemStack;	func_82169_q EntityArmorStand,EntityLiving,EntityLivingBase,EntityPlayer
 getDrops	(Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;I)Ljava/util/List;	forge: Block,BlockBush,BlockCocoa,BlockContainer,BlockCrops,BlockLeaves,+1
+getEntityString	()Ljava/lang/String;	func_70022_Q Entity
 getEquipmentInSlot	(I)Lnet/minecraft/item/ItemStack;	func_71124_b EntityArmorStand,EntityLiving,EntityLivingBase,EntityPlayer
 getFunctionValue	(Ljava/lang/Class;Ljava/lang/Class;)Lcom/google/common/base/Optional;	forge: FMLInterModComms$IMCMessage
 getHorseType	()I	func_110265_bP EntityHorse
@@ -65,3 +66,5 @@ setVillagerType	(I)V	func_184735_a EntityZombie
 setZombieType	(Lnet/minecraft/entity/monster/ZombieType;)V	func_189778_a EntityZombie
 swingItem	()V	func_71038_i EntityLivingBase,EntityPlayerSP
 windowClick	(IIIILnet/minecraft/entity/player/EntityPlayer;)Lnet/minecraft/item/ItemStack;	func_78753_a PlayerControllerMP
+writeToNBTAtomically	(Lnet/minecraft/nbt/NBTTagCompound;)Z	func_184198_c Entity
+writeToNBTOptional	(Lnet/minecraft/nbt/NBTTagCompound;)Z	func_70039_c Entity

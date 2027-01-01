@@ -30,7 +30,7 @@ class EntityListVanillaIdentityTest {
         var entries = List.of(sharedOne, pigZombie, witch, sharedTwo);
         assertEquals(new ResourceLocation("minecraft:zombie_pigman"), EntityList.computeKey(EntityPigZombie.class, entries));
         assertEquals(new ResourceLocation("minecraft:witch"), EntityList.computeKey(EntityWitch.class, entries));
-        assertEquals(new ResourceLocation("minecraft:living"), EntityList.computeKey(EntityLiving.class, entries));
+        assertNull(EntityList.computeKey(EntityLiving.class, entries));
         assertSame(pigZombie, EntityList.findClassEntry(EntityPigZombie.class, entries));
         assertNull(EntityList.findClassEntry(EntityLiving.class, entries));
     }

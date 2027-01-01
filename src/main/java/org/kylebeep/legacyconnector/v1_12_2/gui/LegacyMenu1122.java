@@ -37,7 +37,17 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
         this.overridesSlotClick = overrides(legacy, "slotClick", int.class, int.class, ClickType.class, EntityPlayer.class);
         legacy.windowId = windowId;
         legacy.mcc$menu = this;
-        for (int i = 0; i < legacy.inventorySlots.size(); i++) addSlot(new LegacySlot1122(legacy, i, legacy.inventorySlots.get(i)));
+        mcc$followSlots();
+    }
+
+    /**
+     * The old game read the container's {@code inventorySlots} whenever it needed a slot, so a container may lay out more or fewer of them while its window is
+     * open (Refined Storage's crafter manager has none on the client until the server has told how many crafters there are). Called before the menu's slots are used.
+     */
+    public void mcc$followSlots() {
+        int n = legacy.inventorySlots.size();
+        while (slots.size() > n) slots.remove(slots.size() - 1);
+        for (int i = slots.size(); i < n; i++) addSlot(new LegacySlot1122(legacy, i, legacy.inventorySlots.get(i)));
     }
 
     /** True if a class below the shim overrides the named method. */
@@ -96,6 +106,7 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
 
     @Override
     public void clicked(int slotId, int button, net.minecraft.world.inventory.ClickType type, Player player) {
+        mcc$followSlots();
         if (!overridesSlotClick || inSlotClick) {
             try {
                 super.clicked(slotId, button, type, player);
@@ -142,6 +153,7 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
     @Override
     public void initializeContents(int stateId, List<net.minecraft.world.item.ItemStack> items, net.minecraft.world.item.ItemStack carried) {
         boolean[] hooks = HOOKS.get(legacy.getClass());
+        mcc$followSlots();
         int n = Math.min(items.size(), slots.size());
         if (hooks[0]) {
             List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> all = new java.util.ArrayList<>(n);
@@ -158,6 +170,7 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
     /** The set-slot packet went through {@code Container.putStackInSlot} (a mod's override sees it). */
     @Override
     public void setItem(int slot, int stateId, net.minecraft.world.item.ItemStack stack) {
+        mcc$followSlots();
         if (slot < 0 || slot >= slots.size()) return;
         if (HOOKS.get(legacy.getClass())[1]) {
             legacy.putStackInSlot(slot, Stacks1122.fromModern(stack));
@@ -227,9 +240,22 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
                 }
             }
         }
+        mcc$followSlots();
         super.broadcastChanges();
         // The base container isolates each listener. Do not mask failures from slot reads or a container override here.
         legacy.detectAndSendChanges();
+    }
+
+    @Override
+    public void broadcastFullState() {
+        mcc$followSlots();
+        super.broadcastFullState();
+    }
+
+    @Override
+    public void sendAllDataToRemote() {
+        mcc$followSlots();
+        super.sendAllDataToRemote();
     }
 
     @Override

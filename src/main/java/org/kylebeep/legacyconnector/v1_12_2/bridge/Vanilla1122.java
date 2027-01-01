@@ -323,7 +323,7 @@ public final class Vanilla1122 {
     }
 
     /** The items 1.12 had as {@code ItemBlockSpecial}: no block item, but one that places a block of another name or state. */
-    private static boolean isBlockPlacer(net.minecraft.world.item.Item modern) {
+    static boolean isBlockPlacer(net.minecraft.world.item.Item modern) {
         return modern != null && (modern == net.minecraft.world.item.Items.SUGAR_CANE || modern == net.minecraft.world.item.Items.CAKE
                 || modern == net.minecraft.world.item.Items.REPEATER || modern == net.minecraft.world.item.Items.COMPARATOR
                 || modern == net.minecraft.world.item.Items.BREWING_STAND || modern == net.minecraft.world.item.Items.CAULDRON
@@ -852,8 +852,9 @@ public final class Vanilla1122 {
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.potion.Potion effect(String field) {
-        var p = new VanillaPotion("effect." + EFFECT_NAMES.getOrDefault(field.toLowerCase(java.util.Locale.ROOT), field.toLowerCase(java.util.Locale.ROOT)));
-        p.setRegistryName("minecraft", field.toLowerCase(java.util.Locale.ROOT));
+        String path = field.toLowerCase(java.util.Locale.ROOT), name = "effect." + EFFECT_NAMES.getOrDefault(path, path);
+        var p = PLAIN_EFFECTS.contains(path) ? new VanillaPotion(name) : new SpecialPotion(name);
+        p.setRegistryName("minecraft", path);
         Registries1122.POTIONS.registerVanilla(p);
         return p;
     }
@@ -864,7 +865,7 @@ public final class Vanilla1122 {
         var key = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id.getNamespace(), id.getPath());
         var known = Registries1122.POTIONS.find(key);
         if (known != null) return known;
-        var p = new VanillaPotion(BuiltInRegistries.MOB_EFFECT.get(id).getDescriptionId());
+        var p = new SpecialPotion(BuiltInRegistries.MOB_EFFECT.get(id).getDescriptionId());
         p.setRegistryName(id.getNamespace(), id.getPath());
         Registries1122.POTIONS.registerVanilla(p);
         return p;
@@ -877,8 +878,20 @@ public final class Vanilla1122 {
         return e;
     }
 
+    /** The effects 1.12.2 made of its class {@code Potion} itself ({@code Potion.registerPotions}). */
+    private static final java.util.Set<String> PLAIN_EFFECTS = java.util.Set.of("speed", "slowness", "haste", "mining_fatigue", "jump_boost", "nausea", "regeneration",
+            "resistance", "fire_resistance", "water_breathing", "invisibility", "blindness", "night_vision", "hunger", "poison", "wither", "glowing", "levitation", "luck",
+            "unluck");
+
+    /** An effect of a class of its own in 1.12.2 (strength and weakness, healing, harm and saturation, health boost, absorption), a later one or a native mod's. */
+    private static final class SpecialPotion extends VanillaPotion implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
+        SpecialPotion(String name) {
+            super(name);
+        }
+    }
+
     /** A vanilla potion effect as a legacy object. */
-    public static final class VanillaPotion extends legacyconnector.v1_12_2.net.minecraft.potion.Potion {
+    public static sealed class VanillaPotion extends legacyconnector.v1_12_2.net.minecraft.potion.Potion {
         /** 1.12.2's own values: the colour, the cell of the icon (-1 none), and the attribute change (its amount per level where the modifier says 0). */
         private record Own(int color, int icon, legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.IAttribute attribute, String id, double amount, int operation, double perLevel) {
             Own(int color, int icon) {

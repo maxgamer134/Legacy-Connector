@@ -609,7 +609,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
     public legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent getTabListDisplayName() {
         var sp = mcc$serverPlayer();
         var name = sp == null ? null : sp.getTabListDisplayName();
-        return name == null ? null : new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(name.getString());
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.Texts1122.legacy(name);
     }
 
     /** Asks the client to download and use a resource pack. */

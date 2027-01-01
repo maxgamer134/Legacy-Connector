@@ -1,0 +1,92 @@
+# A 1.12.2 window whose slots come while it is open: Refined Storage's crafter manager has none on the client until the server has told which crafters there
+# are, and lays all of them out anew when its size or its search text changes. The player puts a pattern into the crafter through it, changes the size, takes the
+# pattern out and puts it back, and finds it there after the world was opened again.
+# judge: open: the window with the player's items below and a row of nine slots named Crafter, the pattern in the first. other-size: the same with another
+# number of rows, every item inside its slot. again: as open. The items are counted after each part: one pattern and 16 stone, in the crafter, the player's
+# inventory and on the cursor together. The crafter's own window, whose slots are all there from the start, is used the same way.
+failures: all
+# At the end the class is asked in the running game: the game had 5365 states of its own blocks in Block.BLOCK_STATE_IDS, and the mod's come on top.
+mods: 1.12.2 refinedstorage-1.6
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /tp @s 0.5 -60 0.5 0 35
+cmd /setblock 0 -60 3 refinedstorage:controller[meta=1]
+wait 10
+cmd /setblock 1 -60 3 refinedstorage:crafter
+cmd /setblock -1 -60 3 refinedstorage:crafter_manager
+cmd /item replace entity @s hotbar.1 with minecraft:stone 16
+js RSP=function(){return R.onServer(function(p){var I=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack'),T=R.type('com.raoulvdberge.refinedstorage.item.ItemPattern'),S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,L=Java.type('net.minecraft.resources.ResourceLocation');var s=S.fromModern(new (Java.type('net.minecraft.world.item.ItemStack'))(B.get(L.parse('refinedstorage:pattern'))));[0,1,3,4].forEach(function(i){T.setInputSlot(s,i,S.fromModern(new (Java.type('net.minecraft.world.item.ItemStack'))(B.get(L.parse('minecraft:stone')))));});T.setVersion(s);p.getInventory().setItem(2,S.toModern(s));return 'pattern '+R.id(p.getInventory().getItem(2));});}; RSP()
+# the crafter's own slot on the server, and what both sides have in the window
+js RSC=function(){return 'crafter '+R.onServer(function(p){var n=R.tile(p.serverLevel(),1,-60,3).getNode().getPatternItems().getStackInSlot(0);return n.isEmpty()?'empty':n.getItem().getRegistryName()+' x'+n.getCount();});}; 'ready'
+js RSW=function(){var c=mc.player.containerMenu.slots,s=R.onServer(function(p){return p.containerMenu.slots.size();}),bad=0;for(var i=0;i<c.size();i++){var l=mc.player.containerMenu.legacy().inventorySlots.get(i);if(c.get(i).x!=R.field(l,'xPos')||c.get(i).y!=R.field(l,'yPos')||c.get(i).legacy()!==l)bad++;}return 'window '+c.size()+' of '+s+' elsewhere '+bad;}; 'ready'
+js RSN=function(w){return R.slot(function(s,i){return w=='crafter'?i==36:R.id(s.getItem())=='refinedstorage:pattern';});}; 'ready'
+js RSA=function(){return 'items '+R.onServer(function(p){var c={},add=function(t){if(!t.isEmpty()){var k=R.id(t);c[k]=(c[k]||0)+t.getCount();}};for(var i=0;i<p.getInventory().getContainerSize();i++)add(p.getInventory().getItem(i));add(p.containerMenu.getCarried());var h=R.tile(p.serverLevel(),1,-60,3).getNode().getPatternItems(),n=c['refinedstorage:pattern']||0;for(var j=0;j<h.getSlots();j++)n+=h.getStackInSlot(j).getCount();return 'pattern '+n+' stone '+(c['minecraft:stone']||0);});}; 'ready'
+slot 0
+wait 40
+expect ^items pattern 1 stone 16$ :: RSA()
+expect ^refinedstorage:pattern 1$ :: R.onServer(function(p){var s=p.getInventory().getItem(2);return R.id(s)+' '+s.getCount();})
+useat -1 -60 3
+wait 30
+expect ^OPEN com.raoulvdberge.refinedstorage.gui.GuiCrafterManager  :: R.open()
+expect ^window 45 of 45 elsewhere 0$ :: RSW()
+js R.pressSlot(RSN('pattern'),0)
+wait 5
+js R.pressSlot(RSN('crafter'),0)
+wait 20
+expect ^crafter refinedstorage:pattern x1$ :: RSC()
+expect ^36$ :: ''+RSN('pattern')
+shot open
+js RSY=mc.player.containerMenu.slots.get(0).y; (function(){var b=R.field(R.gui(),'buttonList');for(var i=0;i<b.size();i++){var q=b.get(i);if(String(q.getClass().getSimpleName())=='SideButtonGridSize')return R.press(R.field(q,'x')+9,R.field(q,'y')+9,0);}return 'no size button';})()
+wait 30
+expect ^window 45 of 45 elsewhere 0$ :: RSW()
+expect ^moved true$ :: 'moved '+(mc.player.containerMenu.slots.get(0).y!=RSY)
+shot other-size
+js R.pressSlot(RSN('crafter'),0)
+wait 20
+expect ^crafter empty$ :: RSC()
+js R.pressSlot(RSN('crafter'),0)
+wait 20
+expect ^crafter refinedstorage:pattern x1$ :: RSC()
+expect ^items pattern 1 stone 16$ :: RSA()
+# shift-clicks: out of the crafter into the inventory, and back
+js RSQ=function(n){mc.executeBlocking(function(){mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,n,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);});return 'shift-clicked '+n;}; RSQ(36)
+wait 20
+expect ^crafter empty$ :: RSC()
+expect ^items pattern 1 stone 16$ :: RSA()
+js RSQ(RSN('pattern'))
+wait 20
+expect ^crafter refinedstorage:pattern x1$ :: RSC()
+expect ^items pattern 1 stone 16$ :: RSA()
+js mc.executeBlocking(function(){mc.player.closeContainer();})
+wait 10
+expect ^items pattern 1 stone 16$ :: RSA()
+useat 1 -60 3
+wait 30
+expect ^OPEN com.raoulvdberge.refinedstorage.gui.GuiCrafter  :: R.open()
+expect elsewhere 0$ :: RSW()
+js RSQ(RSN('pattern'))
+wait 20
+expect ^crafter empty$ :: RSC()
+js RSQ(RSN('pattern'))
+wait 20
+expect ^crafter refinedstorage:pattern x1$ :: RSC()
+expect ^items pattern 1 stone 16$ :: RSA()
+js mc.executeBlocking(function(){mc.player.closeContainer();})
+wait 10
+reload
+wait 60
+useat -1 -60 3
+wait 30
+expect ^window 45 of 45 elsewhere 0$ :: RSW()
+expect ^36$ :: ''+RSN('pattern')
+expect ^crafter refinedstorage:pattern x1$ :: RSC()
+expect ^items pattern 1 stone 16$ :: RSA()
+shot again
+expect ^STATES 5365 and more true$ :: 'STATES 5365 and more '+(Java.type('legacyconnector.v1_12_2.net.minecraft.block.Block').BLOCK_STATE_IDS.size()>5365)
+logabsent NoSuchMethodError
+logabsent IndexOutOfBoundsException

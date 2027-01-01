@@ -550,7 +550,8 @@ public final class Redirects1102 {
                 ? org.kylebeep.legacyconnector.core.EntityKinds.typeOf(e.mcc$entity) : null;
     }
 
-    private static void become(Object any, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type) {
+    /** The object gets a modern entity of that type. */
+    public static void become(Object any, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type) {
         Object legacy = legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityHorse.mcc$ownView(any);
         if (modernType(legacy) == null) return;
         var e = (legacyconnector.v1_12_2.net.minecraft.entity.Entity) legacy;
