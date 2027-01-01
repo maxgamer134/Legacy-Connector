@@ -98,7 +98,7 @@ class Cracks1710Test {
     @Test
     void theRendererSeesThatCracksAreDrawn() {
         assertEquals(1, faces(data()));
-        assertEquals(2, faces(Cracks1710.with(CRACK, this::data)), "what it draws for the cracks");
+        assertEquals(2, faces(Cracks1710.with(() -> CRACK, this::data)), "what it draws for the cracks");
         assertEquals(1, faces(data()), "the block again");
         assertEquals(List.of("block 0", "cracks -1", "block 0"), handler.asked, "the cracks lie outside the world's passes");
     }
@@ -106,19 +106,29 @@ class Cracks1710Test {
     @Test
     void aRendererThatDrawsNothingThenHasNoCracks() {
         handler.nothing = true;
-        assertEquals(0, faces(Cracks1710.with(CRACK, this::data)));
+        assertEquals(0, faces(Cracks1710.with(() -> CRACK, this::data)));
     }
 
     @Test
     void aRendererThatFailsThenHasTheCracksOfItsOwnLook() {
         handler.throwing = true;
-        for (int i = 0; i < 40; i++) assertEquals(1, faces(Cracks1710.with(CRACK, this::data)));
+        for (int i = 0; i < 40; i++) assertEquals(1, faces(Cracks1710.with(() -> CRACK, this::data)));
         assertEquals(1, faces(data()), "and keeps drawing its block");
     }
 
     @Test
     void nobodyBreaksIt() {
-        assertEquals(1, faces(Cracks1710.with(null, this::data)));
+        assertEquals(1, faces(Cracks1710.with(() -> null, this::data)));
         assertEquals(List.of("block 0"), handler.asked);
+    }
+
+    /** A game without a 1.7.10 mod breaks blocks too: looking the picture up sets up the old game's classes. */
+    @Test
+    void thePictureIsLookedUpOnlyWhenAModelAsks() {
+        int[] lookedUp = {0};
+        assertEquals("another model", Cracks1710.with(() -> { lookedUp[0]++; return CRACK; }, () -> "another model"));
+        assertEquals(0, lookedUp[0]);
+        Cracks1710.with(() -> { lookedUp[0]++; return CRACK; }, this::data);
+        assertEquals(1, lookedUp[0]);
     }
 }

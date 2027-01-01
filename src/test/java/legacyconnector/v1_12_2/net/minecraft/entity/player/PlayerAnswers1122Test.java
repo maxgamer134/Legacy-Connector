@@ -57,6 +57,15 @@ class PlayerAnswers1122Test {
     static void boot() {
         GameForTests.boot();
         GameForTests.living();
+        hosts = new org.kylebeep.legacyconnector.EmptiedForTest().and(org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.class, "FALLBACK");
+    }
+
+    /** The types of hosts another test made: they have no attributes, which the game asks for at an event. */
+    private static org.kylebeep.legacyconnector.EmptiedForTest hosts;
+
+    @org.junit.jupiter.api.AfterAll
+    static void theHostsAgain() {
+        hosts.close();
     }
 
     private static AServerPlayer modern() throws ReflectiveOperationException {

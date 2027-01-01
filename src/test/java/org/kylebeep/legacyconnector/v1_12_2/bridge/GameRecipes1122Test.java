@@ -40,11 +40,15 @@ import testmod1122.OwnWoodRecipes1122;
 class GameRecipes1122Test {
     private static final Registries1122.Reg<IRecipe> RECIPES = Registries1122.RECIPES;
     private static Item swampPlanks;
+    private static org.kylebeep.legacyconnector.BoundItemTags tags;
     private final Map<String, IRecipe> touched = new LinkedHashMap<>();
 
     @BeforeAll
     static void bootstrap() {
         GameForTests.boot();
+        // the stick's recipe takes the game's planks by their tag, which no unit test loads
+        var planks = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).getPath().endsWith("_planks")).toList();
+        tags = new org.kylebeep.legacyconnector.BoundItemTags(Map.of(net.minecraft.tags.ItemTags.PLANKS.location(), planks));
         swampPlanks = new Item();
         swampPlanks.setRegistryName(new ResourceLocation("gamerecipes", "swamp_planks"));
         OreDictionary.registerOre("plankWood", new ItemStack(swampPlanks));
@@ -53,6 +57,7 @@ class GameRecipes1122Test {
     @AfterAll
     @SuppressWarnings("unchecked")
     static void forgetThePlanks() throws ReflectiveOperationException {
+        tags.close();
         var field = OreDictionary.class.getDeclaredField("idToStack");
         field.setAccessible(true);
         for (var list : (List<NonNullList<ItemStack>>) field.get(null)) list.removeIf(s -> s.getItem() == swampPlanks);
