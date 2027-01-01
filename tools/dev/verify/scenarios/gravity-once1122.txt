@@ -9,6 +9,9 @@ cmd /gamerule doMobSpawning false
 cmd /gamemode creative @s
 wait 60
 js lcY=[];if(typeof lcR=='undefined'){lcR=1;Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(mc.player!=null&&lcY.length<400)lcY.push(mc.player.getY());}}));}'rec'
+# the test world starts the player flying at height 150 (WORLD_SETUP): set it on the ground
+js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var h=l.getHeight(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,0,0);p.connection.teleport(0.5,h,0.5,0,0);p.getAbilities().flying=false;p.onUpdateAbilities();r='LAND '+h;}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
+wait 60
 expect ^GROUND\strue :: 'GROUND '+(mc.player.isAlive()&&!mc.player.getAbilities().flying&&mc.player.onGround())
 js lcY=[];"c"
 jump 1
@@ -45,6 +48,12 @@ js lcY=[];"c"
 jump 1
 wait 110
 expect ^JUMP\smoon\sOK :: (function(){var a=lcY[0],b=a;lcY.forEach(function(y){b=Math.max(b,y);});var h=b-a;var r='JUMP moon '+(h>3.9&&h<4.1?'OK':'WRONG')+' apex '+h.toFixed(3)+' gravity '+mc.player.getGravity();log.info('[GRAV] '+r);return r;})()
+js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE=new (Java.type('net.minecraft.world.entity.item.ItemEntity'))(l,p.getX()+6,p.getY()+60,p.getZ()+6,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').DIAMOND),0,0,0);l.addFreshEntity(lcE);r='DROPPED';}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
+wait 40
+expect ^ITEM\smoon\sOK :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=lcE.tickCount,v=lcE.getDeltaMovement().y,w=-0.004571427677358901*49*(1-Math.pow(0.98,t));r='ITEM moon '+(t>20&&Math.abs(v-w)<0.004?'OK':'WRONG')+' ticks '+t+' vy '+v.toFixed(5)+' original '+w.toFixed(5);}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
+js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcF=Java.type('net.minecraft.world.entity.item.FallingBlockEntity').fall(l,Java.type('net.minecraft.core.BlockPos').containing(p.getX()-5,p.getY()+60,p.getZ()-5),Java.type('net.minecraft.world.level.block.Blocks').SAND.defaultBlockState());r='SAND';}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
+wait 25
+expect ^SAND\smoon\sOK :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=lcF.tickCount,v=lcF.getDeltaMovement().y,w=-0.04*49*(1-Math.pow(0.98,t));r='SAND moon '+(t>10&&Math.abs(v-w)<0.05?'OK':'WRONG')+' ticks '+t+' vy '+v.toFixed(4)+' original '+w.toFixed(4);}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
 js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getAttribute(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').GRAVITY).setBaseValue(0.018000001013278963);r='BASE';}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
 reload
 wait 120
@@ -80,3 +89,17 @@ expect ^NEAR\strue :: 'NEAR '+lcN.onGround()+' y '+lcN.getY()
 shot 1122-item-on-mars
 js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcM=Java.type('net.minecraft.world.entity.EntityType').ZOMBIE.create(l);lcM.moveTo(p.getX()+4,p.getY()+1,p.getZ(),0,0);lcM.setNoAi(true);l.addFreshEntity(lcM);var h=lcM.getHealth();lcM.causeFallDamage(60,1,l.damageSources().fall());lcH=h-lcM.getHealth();lcG=lcM.getGravity();lcM.discard();r='MOB';}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
 expect ^MOB\smars\sOK :: 'MOB mars '+(Math.abs(lcG-0.022)<1e-6&&Math.abs(lcH-20)<0.01?'OK':'WRONG')+' gravity '+lcG+' original 0.022 fall hurt '+lcH+' original 20'
+reload
+wait 120
+js lcY=[];"c"
+expect ^GROUND\strue :: 'GROUND '+(mc.player.isAlive()&&!mc.player.getAbilities().flying&&mc.player.onGround())
+js lcY=[];"c"
+jump 1
+wait 110
+expect ^JUMP\smars\sOK :: (function(){var a=lcY[0],b=a;lcY.forEach(function(y){b=Math.max(b,y);});var h=b-a;var r='JUMP mars '+(h>3.35&&h<3.55?'OK':'WRONG')+' apex '+h.toFixed(3)+' gravity '+mc.player.getGravity();log.info('[GRAV] '+r);return r;})()
+js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE=new (Java.type('net.minecraft.world.entity.item.ItemEntity'))(l,p.getX()+6,p.getY()+60,p.getZ()+6,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').DIAMOND),0,0,0);l.addFreshEntity(lcE);r='DROPPED';}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
+wait 40
+expect ^ITEM\smars\sOK :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=lcE.tickCount,v=lcE.getDeltaMovement().y,w=-0.006857141963073181*49*(1-Math.pow(0.98,t));r='ITEM mars '+(t>20&&Math.abs(v-w)<0.004?'OK':'WRONG')+' ticks '+t+' vy '+v.toFixed(5)+' original '+w.toFixed(5);}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
+js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcF=Java.type('net.minecraft.world.entity.item.FallingBlockEntity').fall(l,Java.type('net.minecraft.core.BlockPos').containing(p.getX()-5,p.getY()+60,p.getZ()-5),Java.type('net.minecraft.world.level.block.Blocks').SAND.defaultBlockState());r='SAND';}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
+wait 25
+expect ^SAND\smars\sOK :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=lcF.tickCount,v=lcF.getDeltaMovement().y,w=-0.04*49*(1-Math.pow(0.98,t));r='SAND mars '+(t>10&&Math.abs(v-w)<0.05?'OK':'WRONG')+' ticks '+t+' vy '+v.toFixed(4)+' original '+w.toFixed(4);}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
