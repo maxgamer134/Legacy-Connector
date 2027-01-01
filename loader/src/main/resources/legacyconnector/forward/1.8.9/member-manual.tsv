@@ -7,7 +7,10 @@ M	net/minecraft/world/WorldProvider	getDimensionId	()I	getDimension
 # other way round. The names of the chain are 1.12.2's, so the 1.8 shapes get their own names back (a jar with MCP names has them already).
 M	net/minecraft/block/Block	getSelectedBoundingBox	(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;)Lnet/minecraft/util/math/AxisAlignedBB;	getCollisionBoundingBox
 M	net/minecraft/block/Block	getCollisionBoundingBox	(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/math/AxisAlignedBB;	getSelectedBoundingBox
+# Forge for 1.8.9 reads the value first and the default only when that is no whole number; since 1.9 the default is read first and has to be one in any case
+R	net/minecraftforge/common/config/Property	getInt	()I	static	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	settingNumber	(Lnet/minecraftforge/common/config/Property;)I
 # fields of 1.8.9 that are methods, objects or computed in 1.12
+G	net/minecraftforge/common/config/Property	comment	Ljava/lang/String;	static	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	settingComment	(Lnet/minecraftforge/common/config/Property;)Ljava/lang/String;
 G	net/minecraft/entity/Entity	dataWatcher	Lnet/minecraft/entity/DataWatcher;	static	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	dataWatcher	(Lnet/minecraft/entity/Entity;)Lnet/minecraft/entity/DataWatcher;
 # a copy made for drawing was given the watcher of the entity it shows
 S	net/minecraft/entity/Entity	dataWatcher	Lnet/minecraft/entity/DataWatcher;	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	setDataWatcher	(Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/DataWatcher;)V

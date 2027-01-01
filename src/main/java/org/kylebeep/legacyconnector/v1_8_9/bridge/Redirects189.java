@@ -52,6 +52,16 @@ public final class Redirects189 {
                 org.kylebeep.legacyconnector.v1_12_2.bridge.OldFluidHandlers1122.of(tank, side), player);
     }
 
+    /** {@code Property.getInt()}: the value, and the default only when that is no whole number; an exception when neither is one. */
+    public static int settingNumber(legacyconnector.v1_12_2.net.minecraftforge.common.config.Property setting) {
+        return setting.isIntValue() ? setting.getInt(0) : setting.getInt();
+    }
+
+    /** {@code Property.comment}: "" for a setting a mod made itself and gave none; one of a configuration has what was given there, null too. */
+    public static String settingComment(legacyconnector.v1_12_2.net.minecraftforge.common.config.Property setting) {
+        return setting.comment == null && !setting.mcc$commented ? "" : setting.comment;
+    }
+
     /** {@code GameData.getBlockItemMap()}: a plain map before 1.9, so a block and its double slab may be given one item. */
     public static java.util.Map<Block, Item> getBlockItemMap() {
         return legacyconnector.v1_12_2.net.minecraftforge.registries.GameData.mcc$plainBlockItemMap();
