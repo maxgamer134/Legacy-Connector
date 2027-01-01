@@ -35,7 +35,7 @@ class OneCallTest {
     @BeforeAll
     static void boot() {
         GameForTests.boot();
-        for (Block rock : List.of(Blocks.STONE, Blocks.DEEPSLATE)) tag(rock, BlockTags.BASE_STONE_OVERWORLD);
+        for (Block rock : List.of(Blocks.STONE, Blocks.DEEPSLATE, Blocks.TUFF)) tag(rock, BlockTags.BASE_STONE_OVERWORLD);
         for (Block ore : List.of(Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE)) tag(ore, Tags.Blocks.ORES);
     }
 
@@ -273,6 +273,29 @@ class OneCallTest {
         theGamesVeins(V1122, false);
     }
 
+    /** A vein of the game beside one the mod writes by itself: each has its own height, as when it is alone. */
+    @Test
+    void theGamesVeinBesideAnOwnOne() throws ReflectiveOperationException {
+        for (Version version : List.of(V1710, V1122)) {
+            int stays = 0;
+            for (int seed = 0; seed < 24; seed++) {
+                int y = 20 + seed, s = seed;
+                Consumer<View> own = view -> ownVein(view, new Random(s), true, 2, y, 2);
+                Consumer<View> games = view -> view.vein(new Random(s), true, 9, 2, y, 9);
+                var ownAlone = once(version, own);
+                var gamesAlone = once(version, games);
+                if (java.util.Collections.disjoint(ownAlone.keySet(), gamesAlone.keySet())) {
+                    var both = new TreeMap<>(ownAlone);
+                    both.putAll(gamesAlone);
+                    assertEquals(both, once(version, own.andThen(games)), "own first, seed " + seed);
+                    assertEquals(both, once(version, games.andThen(own)), "the game's first, seed " + seed);
+                    if (gamesAlone.equals(once(version, games)) && gamesAlone.keySet().stream().noneMatch(k -> k.contains(", -"))) stays++;
+                }
+            }
+            assertTrue(stays > 2, stays + " veins of the game stayed");
+        }
+    }
+
     /** A mod's own code for a vein: it looks at each place and sets the ore there. */
     private static void ownVein(View view, Random random, boolean tagged, int x, int y, int z) {
         for (int i = 0; i < 30; i++) {
@@ -366,19 +389,123 @@ class OneCallTest {
         aFailure(V1122);
     }
 
-    /** Where the new place is a cave there is no ore, and the old place has its rock again. */
+    /** How far below its own height an ore that begins a vein here goes, 0 when it stays. */
+    private static int down(int x, int y, int z) {
+        OreSpread.reset();
+        int passes = OreSpread.deepPasses(-64), pass = OreSpread.veinPass(x, y, z, passes);
+        OreSpread.reset();
+        return pass == 0 ? 0 : -OreSpread.bottomOfPass(-64, passes - pass);
+    }
+
+    /** The places of a mod's own vein in solid rock, in the order it writes them. */
+    private static List<BlockPos> places(int seed, int x, int y, int z) {
+        var out = new java.util.LinkedHashSet<BlockPos>();
+        var random = new Random(seed);
+        for (int i = 0; i < 30; i++) out.add(new BlockPos(x + random.nextInt(5), y + random.nextInt(5), z + random.nextInt(5)));
+        return List.copyOf(out);
+    }
+
+    private static long iron(GenRegionForTests region) {
+        return region.blocks.values().stream().filter(s -> s.is(Tags.Blocks.ORES)).count();
+    }
+
+    /** A mod's own vein is fitted to the rock where it goes: a cave at its old height takes nothing from it, one at the new height takes what stands in it. */
+    @Test
+    void anOwnVeinAsksTheStoneOnce() throws ReflectiveOperationException {
+        for (Version version : List.of(V1710, V1122)) {
+            int went = 0;
+            for (int seed = 0; seed < 24; seed++) {
+                int y = 12 + seed, s = seed;
+                var places = places(seed, 3, y, 3);
+                BlockPos first = places.get(0);
+                int down = down(first.getX(), first.getY(), first.getZ());
+                if (down == 0) continue;
+                went++;
+                var caveAbove = rock();
+                for (BlockPos p : places) if (!p.equals(first)) caveAbove.blocks.put(p, Blocks.AIR.defaultBlockState());
+                version.once(caveAbove, view -> ownVein(view, new Random(s), true, 3, y, 3));
+                for (BlockPos p : places) assertTrue(caveAbove.blocks.get(p.below(down)).is(Tags.Blocks.ORES), "seed " + seed + ", down " + down + ": " + p);
+                assertEquals(places.size(), iron(caveAbove));
+                assertEquals(rockAt(first.getY()), caveAbove.blocks.get(first));
+                var caveBelow = rock();
+                for (BlockPos p : places) if (p.getX() % 2 == 0) caveBelow.blocks.put(p.below(down), Blocks.AIR.defaultBlockState());
+                version.once(caveBelow, view -> ownVein(view, new Random(s), true, 3, y, 3));
+                for (BlockPos p : places) {
+                    BlockState there = caveBelow.blocks.get(p.below(down));
+                    assertTrue(p.getX() % 2 == 0 ? there.isAir() : there.is(Tags.Blocks.ORES), "seed " + seed + ": " + there + " for " + p);
+                    assertEquals(rockAt(p.getY()), caveBelow.blocks.get(p));
+                }
+            }
+            assertTrue(went > 5, went + " veins went down");
+        }
+    }
+
+    /** The mod sees the vein where it wrote it, and the world as it is as soon as it writes something else, or asks farther away. */
+    @Test
+    void theAnswersEndWithTheVein() throws ReflectiveOperationException {
+        for (Version version : List.of(V1710, V1122)) {
+            int y = 12;
+            while (down(3, y, 3) == 0) y++;
+            int at = y, down = down(3, y, 3);
+            var region = rock();
+            for (int x = 3; x < 8; x++) region.blocks.put(new BlockPos(x, at, 3), Blocks.AIR.defaultBlockState());
+            region.blocks.put(new BlockPos(3, at, 3), rockAt(at));
+            version.once(region, view -> {
+                assertFalse(view.stone(4, at, 3), "no vein yet");
+                view.iron(3, at, 3);
+                assertFalse(view.stone(3, at, 3), "its own ore");
+                assertTrue(view.stone(4, at, 3), "rock where the ore goes");
+                view.iron(4, at, 3);
+                assertFalse(view.stone(4, at, 3), "its own ore, which waits");
+                assertTrue(view.stone(5, at, 3), "the vein goes on");
+                assertTrue(view.stone(3, at + 11, 3));
+                view.gold(3, at + 1, 3);
+                assertFalse(view.stone(5, at, 3), "the vein is over");
+                assertFalse(view.stone(4, at, 3), "its ore still waits");
+            });
+            assertTrue(region.blocks.get(new BlockPos(3, at - down, 3)).is(Tags.Blocks.ORES));
+            assertTrue(region.blocks.get(new BlockPos(4, at - down, 3)).is(Tags.Blocks.ORES));
+            assertTrue(region.blocks.get(new BlockPos(4, at, 3)).isAir());
+            assertEquals(2, iron(region));
+        }
+    }
+
+    /** Where the new place is a cave there is no ore and the old place has its rock again; one block alone stays where the mod put it. */
     @Test
     void aCaveAtTheNewHeight() throws ReflectiveOperationException {
         for (Version version : List.of(V1710, V1122)) {
-            var region = rock();
-            region.blocks.replaceAll((p, s) -> p.getY() < 0 ? Blocks.AIR.defaultBlockState() : s);
-            for (int seed = 0; seed < 12; seed++) {
-                int y = 5 + seed;
-                version.once(region, view -> view.iron(3, y, 3));
+            int gone = 0;
+            for (int y = 5; y < 17; y++) {
+                int at = y;
+                var region = rock();
+                region.blocks.replaceAll((p, s) -> p.getY() < 0 ? Blocks.AIR.defaultBlockState() : s);
+                version.once(region, view -> view.iron(3, at, 3));
+                assertTrue(region.blocks.get(new BlockPos(3, at, 3)).is(Blocks.IRON_ORE), "one block alone, y " + y);
+                assertEquals(1, iron(region));
+                region.blocks.put(new BlockPos(3, at, 3), rockAt(at));
+                version.once(region, view -> {
+                    view.iron(3, at, 3);
+                    view.iron(4, at, 3);
+                });
+                region.blocks.forEach((p, s) -> assertTrue(p.getY() >= 0 || s.isAir(), "no ore in the air at " + p));
+                if (iron(region) == 0) gone++;
+                else assertEquals(2, iron(region), "a vein is not torn");
             }
-            region.blocks.forEach((p, s) -> assertTrue(p.getY() >= 0 || s.isAir(), "no ore in the air at " + p));
-            long ores = region.blocks.values().stream().filter(s -> s.is(Blocks.IRON_ORE)).count();
-            assertTrue(ores > 0 && ores < 12, "some stay, some find no stone: " + ores);
+            assertTrue(gone > 0 && gone < 12, gone + " veins found a cave");
+        }
+    }
+
+    /** Tuff lies in the deep layer as deepslate does: a mod that looks for stone finds it, in the calls for each height too. */
+    @Test
+    void tuffIsStoneDownThere() throws ReflectiveOperationException {
+        for (Version version : List.of(V1710, V1122)) {
+            for (Block rock : List.of(Blocks.DEEPSLATE, Blocks.TUFF)) {
+                var region = rock();
+                region.blocks.replaceAll((p, s) -> p.getY() < 0 ? rock.defaultBlockState() : s);
+                boolean[] stone = new boolean[1];
+                version.deep(region, -64, view -> stone[0] = view.stone(3, 20, 3));
+                assertTrue(stone[0], rock + " in " + (version == V1710 ? "1.7.10" : "1.12.2"));
+            }
         }
     }
 

@@ -25,8 +25,12 @@ import org.slf4j.LoggerFactory;
  *
  * <p>The game's own vein generator says where a vein starts before it looks at a block: the vein is made at its new height from the first look on
  * ({@link #vein}). What a mod writes block by block is written where the mod puts it, so all it reads meanwhile is right, and its veins move as a whole
- * when the call is over ({@link #settle}): only then it is known which blocks are a building's walls ({@link StructureWalls}). Such a vein was fitted to
- * the stone at its old height, so a block that finds none at the new one is left out, and counted.
+ * when the call is over ({@link #settle}): only then it is known which blocks are a building's walls ({@link StructureWalls}).
+ *
+ * <p>Such a vein has to ask the stone only once as well. From its first ore on, what the mod asks about a place beside it is answered for the place where
+ * that ore goes ({@link #read}), and an ore written there is kept until the end ({@link #takes}). That is over with the first other block the mod writes.
+ * Only a tagged ore begins this: whether another block is an ore is not known while the mod writes. The first block was asked about at its old height: if
+ * it finds no stone at the new one it is left out, or stays where it is when it is all there is of the vein.
  */
 public final class OneCall {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/WorldGen");
@@ -35,12 +39,22 @@ public final class OneCall {
     /** What a generator's veins did, for the log. */
     static final class Count {
         long calls, made, moved, stayed, noStone, walls;
+        /** Places answered for the new height; of them: rock there and no ore written after it, so perhaps not the vein that asked; veins of one block left alone. */
+        long answered, unused, alone;
+        /** What stood at the new height instead of stone: when a block was moved, and when the mod asked. */
+        final Map<String, Long> inTheWay = new java.util.TreeMap<>(), asked = new java.util.TreeMap<>();
     }
 
     private static final Map<String, Count> COUNTS = new ConcurrentHashMap<>();
 
-    /** A block a mod wrote into natural stone: what stood there, what it wrote last, the form that got there, and the pass its vein belongs to. */
-    private record Cell(BlockState before, BlockState asked, BlockState placed, int pass) {}
+    /**
+     * A block a mod wrote into natural stone: what stood there, what it wrote last, the form that got there (null: it waits, see {@link #takes}), the pass its
+     * vein belongs to and the vein's number.
+     */
+    private record Cell(BlockState before, BlockState asked, BlockState placed, int pass, int vein) {}
+
+    /** How many calls run now: a world asks this at each read, so nothing is looked up while there is none. */
+    private static final java.util.concurrent.atomic.AtomicInteger RUNNING = new java.util.concurrent.atomic.AtomicInteger();
 
     private final WorldGenRegion region;
     private final int min, passes;
@@ -49,6 +63,14 @@ public final class OneCall {
     private final Count count;
     private final BiFunction<BlockPos, BlockState, BlockState> fit;
     private final Long2ObjectLinkedOpenHashMap<Cell> cells = new Long2ObjectLinkedOpenHashMap<>();
+    /** The mod's own vein: its number, its first block, its pass, and its ore while the mod writes it (null: over). */
+    private int vein, firstX, firstY, firstZ, veinPass;
+    /** How many veins have a number; and whether the game's generator makes one at its old height now: all it writes is that vein. */
+    private int veins;
+    private boolean standing;
+    private Block veinOre;
+    /** Places the mod asked about that were answered for the new height: whether there was stone. */
+    private final it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap answers = new it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap();
     /** Set while a vein is made at its new height, and while veins are moved: those writes are where they belong. */
     private boolean placed;
 
@@ -74,6 +96,7 @@ public final class OneCall {
         OneCall outer = RUN.get(), call = new OneCall(region, owner, fit);
         OreSpread.reset();
         RUN.set(call);
+        RUNNING.incrementAndGet();
         try {
             generate.run();
         } finally {
@@ -81,6 +104,7 @@ public final class OneCall {
             try {
                 InPlaceStructureGuard.settling(call::settle);
             } finally {
+                RUNNING.decrementAndGet();
                 OreSpread.reset();
                 if (outer == null) RUN.remove();
                 else RUN.set(outer);
@@ -100,7 +124,8 @@ public final class OneCall {
             synchronized (call.count) {
                 call.count.made++;
             }
-            if (pass == 0) return make.get();
+            call.veinOre = null; // a vein of the mod's own is over
+            if (pass == 0) return call.standing(make);
             call.placed = true;
             shift.accept(OreSpread.bottomOfPass(call.min, call.passes - pass));
             try {
@@ -112,8 +137,104 @@ public final class OneCall {
         });
     }
 
+    /** Makes a vein of the game's generator where it is: its blocks are noted under a number of their own, whatever vein the mod wrote before. */
+    private <T> T standing(Supplier<T> make) {
+        int wasVein = vein, wasPass = veinPass;
+        boolean was = standing;
+        vein = ++veins;
+        veinPass = 0;
+        standing = true;
+        try {
+            return make.get();
+        } finally {
+            vein = wasVein;
+            veinPass = wasPass;
+            standing = was;
+        }
+    }
+
     private int pass(int x, int y, int z) {
         return OreSpread.veinPass(x, y, z, passes, (gx, gz) -> RegionChunks.ground(region, gx, gz));
+    }
+
+    /** The pass of an ore the mod writes by itself: that of the vein it is beside, else a new one's. */
+    private int ownPass(BlockPos p) {
+        if (!standing && !beside(p.getX(), p.getY(), p.getZ())) {
+            OreSpread.reset();
+            vein = ++veins;
+            firstX = p.getX();
+            firstY = p.getY();
+            firstZ = p.getZ();
+            veinPass = pass(firstX, firstY, firstZ);
+            veinOre = null;
+        }
+        return veinPass;
+    }
+
+    private boolean beside(int x, int y, int z) {
+        return vein != 0 && Math.abs(x - firstX) <= OreSpread.REACH && Math.abs(y - firstY) <= OreSpread.REACH && Math.abs(z - firstZ) <= OreSpread.REACH;
+    }
+
+    private static boolean tagged(BlockState state) {
+        return state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) && !state.hasBlockEntity();
+    }
+
+    /** Whether {@link #read} may have something to say. */
+    public static boolean reads() {
+        if (RUNNING.get() == 0) return false;
+        OneCall call = RUN.get();
+        return call != null && !call.placed && (call.veinOre != null || !call.answers.isEmpty());
+    }
+
+    /**
+     * What a mod is told about a place beside the vein it writes: what is where that vein's ore goes ({@code there}, with the world view moved by
+     * {@code shift}); an ore that waits for its place is seen where the mod wrote it ({@code own}). Null: the world has the answer.
+     */
+    public static <T> T read(int x, int y, int z, IntConsumer shift, Supplier<T> there, java.util.function.Function<BlockState, T> own) {
+        OneCall call = RUN.get();
+        long key = BlockPos.asLong(x, y, z);
+        Cell cell = call.cells.get(key);
+        if (cell != null) return cell.placed() == null ? own.apply(cell.asked()) : null;
+        if (call.veinOre == null || call.veinPass == 0 || !call.beside(x, y, z) || !RegionChunks.writable(call.region, x >> 4, z >> 4)) return null;
+        int up = OreSpread.bottomOfPass(call.min, call.passes - call.veinPass);
+        BlockPos to = new BlockPos(x, y + up, z);
+        if (call.region.isOutsideBuildHeight(to)) return null;
+        if (!call.answers.containsKey(key)) {
+            BlockState stands = call.region.getBlockState(to);
+            boolean stone = stands.is(BlockTags.BASE_STONE_OVERWORLD);
+            call.answers.put(key, stone);
+            synchronized (call.count) {
+                call.count.answered++;
+                if (!stone) call.count.asked.merge(name(stands), 1L, Long::sum);
+            }
+        }
+        call.placed = true;
+        shift.accept(up);
+        try {
+            return there.get();
+        } finally {
+            shift.accept(0);
+            call.placed = false;
+        }
+    }
+
+    private static String name(BlockState state) {
+        return String.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+    }
+
+    /** Whether an ore the mod writes at a place that was answered for the new height waits for the end of the call; the mod sees it where it wrote it. */
+    public static boolean takes(BlockPos p, BlockState state) {
+        if (RUNNING.get() == 0) return false;
+        OneCall call = RUN.get();
+        if (call == null || call.placed) return false;
+        long key = p.asLong();
+        Cell old = call.cells.get(key);
+        boolean waits = old != null && old.placed() == null;
+        if (!tagged(state) || !waits && (old != null || call.veinOre == null || !call.answers.containsKey(key) || !call.beside(p.getX(), p.getY(), p.getZ()))) return false;
+        call.veinOre = state.getBlock();
+        call.cells.put(key, waits ? new Cell(old.before(), state, null, old.pass(), old.vein())
+                : new Cell(call.region.getBlockState(p), state, null, call.veinPass, call.vein));
+        return true;
     }
 
     /** Whether this thread makes a vein at its new height now. */
@@ -135,6 +256,9 @@ public final class OneCall {
 
     private void note(BlockPos p, BlockState before, BlockState asked, BlockState state) {
         long key = p.asLong();
+        Cell waiting = cells.get(key);
+        if (waiting != null && waiting.placed() == null) cells.remove(key); // another block than an ore came into its place
+        if (veinOre != null && asked.getBlock() != veinOre) veinOre = null;
         if (state.isAir()) {
             walls.air(p, before);
             cells.remove(key);
@@ -144,9 +268,11 @@ public final class OneCall {
         } else {
             if (!state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) walls.block(p);
             Cell cell = cells.get(key);
-            if (cell != null) cells.put(key, new Cell(cell.before(), asked, state, cell.pass()));
+            if (cell != null) cells.put(key, new Cell(cell.before(), asked, state, cell.pass(), cell.vein()));
             else if (before.is(BlockTags.BASE_STONE_OVERWORLD) && ore(state) && cells.size() < StructureWalls.LIMIT) {
-                cells.put(key, new Cell(before, asked, state, pass(p.getX(), p.getY(), p.getZ())));
+                int pass = ownPass(p);
+                cells.put(key, new Cell(before, asked, state, pass, vein));
+                if (pass != 0 && tagged(state)) veinOre = asked.getBlock();
             }
         }
     }
@@ -159,32 +285,57 @@ public final class OneCall {
         OneCall call = RUN.get();
         if (call == null || call.placed || predicted == null || !state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) || state.hasBlockEntity()
                 || !predicted.is(BlockTags.BASE_STONE_OVERWORLD)) return p;
-        int pass = call.pass(p.getX(), p.getY(), p.getZ());
+        int pass = call.ownPass(p);
         return pass == 0 ? p : p.above(OreSpread.bottomOfPass(call.min, call.passes - pass));
+    }
+
+    private BlockPos moved(BlockPos p, Cell cell) {
+        return p.above(OreSpread.bottomOfPass(min, passes - cell.pass()));
+    }
+
+    private boolean stone(BlockPos p) {
+        return !region.isOutsideBuildHeight(p) && region.getBlockState(p).is(BlockTags.BASE_STONE_OVERWORLD);
     }
 
     private void settle() {
         record Move(BlockPos to, BlockState ore) {}
         List<Move> moves = new ArrayList<>();
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-        long[] stayed = new long[2]; // at their height; walls
+        long[] stayed = new long[3]; // at their height; walls; alone
+        int[] sizes = new int[veins + 1];
+        for (Cell cell : cells.values()) sizes[cell.vein()]++;
         for (var e : cells.long2ObjectEntrySet()) walls.ask(BlockPos.of(e.getLongKey()), e.getValue());
         walls.decide(k -> false, true, (p, what, wall) -> {
             Cell cell = (Cell) what;
+            boolean waits = cell.placed() == null;
             if (wall || cell.pass() == 0) {
                 stayed[wall ? 1 : 0]++;
+                if (waits) region.setBlock(p, fit.apply(p, cell.asked()), flags);
+                return;
+            }
+            if (waits) {
+                moves.add(new Move(moved(p, cell), cell.asked()));
                 return;
             }
             // all veins are taken out first: where one goes another may stand that goes as well
             BlockState now = region.getBlockState(p);
             if (!now.is(cell.placed().getBlock())) return;
+            if (sizes[cell.vein()] == 1 && !stone(moved(p, cell))) {
+                stayed[2]++;
+                return;
+            }
             region.setBlock(p, cell.before(), flags);
-            moves.add(new Move(p.above(OreSpread.bottomOfPass(min, passes - cell.pass())), now == cell.placed() ? cell.asked() : now)); // its metadata may have been set since
+            moves.add(new Move(moved(p, cell), now == cell.placed() ? cell.asked() : now)); // its metadata may have been set since
         });
         int moved = 0;
+        Map<String, Long> others = new java.util.HashMap<>();
         for (Move m : moves) {
-            if (region.isOutsideBuildHeight(m.to()) || !region.getBlockState(m.to()).is(BlockTags.BASE_STONE_OVERWORLD)) continue;
-            if (region.setBlock(m.to(), fit.apply(m.to(), m.ore()), flags)) moved++;
+            if (!stone(m.to())) others.merge(region.isOutsideBuildHeight(m.to()) ? "outside" : name(region.getBlockState(m.to())), 1L, Long::sum);
+            else if (region.setBlock(m.to(), fit.apply(m.to(), m.ore()), flags)) moved++;
+        }
+        long unused = 0;
+        for (var e : answers.long2BooleanEntrySet()) {
+            if (e.getBooleanValue() && !cells.containsKey(e.getLongKey())) unused++;
         }
         synchronized (count) {
             count.calls++;
@@ -192,13 +343,17 @@ public final class OneCall {
             count.noStone += moves.size() - moved;
             count.stayed += stayed[0];
             count.walls += stayed[1];
+            count.alone += stayed[2];
+            count.unused += unused;
+            others.forEach((k, n) -> count.inTheWay.merge(k, n, Long::sum));
             if (Long.bitCount(count.calls) == 1) LOG.info("One call for each chunk: {}", line(owner, count));
         }
     }
 
     private static String line(String owner, Count c) {
         return owner + ": " + c.calls + " calls, " + c.made + " veins of the game's generator; of its own blocks in stone " + c.moved + " moved, " + c.stayed
-                + " stay at their height, " + c.noStone + " found no stone at the new one, " + c.walls + " are walls";
+                + " stay at their height, " + c.alone + " stay alone, " + c.noStone + " found no stone at the new one " + c.inTheWay + ", " + c.walls + " are walls; "
+                + c.answered + " places answered for the new height, no stone at " + c.asked + ", stone and no ore after it at " + c.unused;
     }
 
     /** What each generator has done so far. */

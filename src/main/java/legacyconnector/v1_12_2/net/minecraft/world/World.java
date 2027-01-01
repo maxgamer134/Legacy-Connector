@@ -1277,6 +1277,10 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     private IBlockState mcc$readState(BlockPos pos, boolean internal) {
+        if (org.kylebeep.legacyconnector.core.worldgen.OneCall.reads()) {
+            IBlockState moved = org.kylebeep.legacyconnector.core.worldgen.OneCall.read(pos.getX(), pos.getY(), pos.getZ(), World::mcc$oneCallShift, () -> mcc$readState(pos, internal), StatesBridge1122::toLegacy);
+            if (moved != null) return moved;
+        }
         int under = mcc$underWorld(pos);
         if (under == 2) return org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.airState();
         if (under == 1) {
@@ -1345,6 +1349,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             var read = org.kylebeep.legacyconnector.core.LateWrites.chunk(late, p, modernState); // a late generator in a chunk that is only read yet
             if (read != null) return org.kylebeep.legacyconnector.core.LateWrites.put(late, read, p, modernState);
         }
+        if (org.kylebeep.legacyconnector.core.worldgen.OneCall.takes(p, modernState)) return true; // it gets to its new height when the generator is done
         BlockState rock = mcc$builds(p, modernState);
         if (refusedByOrePartition(p, modernState)) {
             if (rock != null && !shifted()) {
@@ -1613,6 +1618,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             var read = org.kylebeep.legacyconnector.core.LateWrites.chunk(late, p, modernState);
             if (read != null) return org.kylebeep.legacyconnector.core.LateWrites.put(late, read, p, modernState);
         }
+        if (org.kylebeep.legacyconnector.core.worldgen.OneCall.takes(p, modernState)) return true; // it gets to its new height when the generator is done
         BlockState rock = mcc$builds(p, modernState);
         if (refusedByOrePartition(p, modernState)) {
             if (shifted()) {
@@ -1711,6 +1717,10 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (mcc$accessRef == null) {
             IBlockState state = getBlockState(pos); // the subclass may be what answers it
             return state == null || state.getBlock().isAir(state, this, pos);
+        }
+        if (org.kylebeep.legacyconnector.core.worldgen.OneCall.reads()) {
+            Boolean moved = org.kylebeep.legacyconnector.core.worldgen.OneCall.read(pos.getX(), pos.getY(), pos.getZ(), World::mcc$oneCallShift, () -> isAirBlock(pos), ore -> false);
+            if (moved != null) return moved;
         }
         int under = mcc$underWorld(pos);
         if (under != 0) return under == 2;

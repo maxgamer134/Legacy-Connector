@@ -1476,6 +1476,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     @Override
     public Block getBlock(int x, int y, int z) {
         if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorlds1710.block(this, x, y, z);
+        if (org.kylebeep.legacyconnector.core.worldgen.OneCall.reads()) {
+            Block moved = org.kylebeep.legacyconnector.core.worldgen.OneCall.read(x, y, z, World::mcc$oneCallShift, () -> getBlock(x, y, z), BlockBridge::legacyBlock);
+            if (moved != null) return moved;
+        }
         GenerationReads reads = mcc$reads;
         if (reads != null && reads.mine() && MCC_OWN_ACTIVE.get() == 0) {
             BlockState read = reads.state(x, y, z);
@@ -1586,6 +1590,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     @Override
     public int getBlockMetadata(int x, int y, int z) {
         if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorlds1710.metadata(this, x, y, z);
+        if (org.kylebeep.legacyconnector.core.worldgen.OneCall.reads()) {
+            Integer moved = org.kylebeep.legacyconnector.core.worldgen.OneCall.read(x, y, z, World::mcc$oneCallShift, () -> getBlockMetadata(x, y, z), BlockBridge::legacyMeta);
+            if (moved != null) return moved;
+        }
         GenerationReads reads = mcc$reads;
         if (reads != null && reads.mine() && MCC_OWN_ACTIVE.get() == 0) {
             BlockState read = reads.state(x, y, z);
@@ -1824,6 +1832,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             deferOutsideRegion(p, state, meta == 0 || !org.kylebeep.legacyconnector.core.LegacyTorchSupport.standing(state) ? -1 : -2);
             return false;
         }
+        if (org.kylebeep.legacyconnector.core.worldgen.OneCall.takes(p, state)) return true; // it gets to its new height when the generator is done
         var walls = WALLS.get();
         // what stands here, read once for the rule and the partition; a tagged ore is no wall and asks nothing
         BlockState stood = null;
@@ -2313,6 +2322,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     @Override
     public boolean isAirBlock(int x, int y, int z) {
         if (mcc$level == null) return getBlock(x, y, z).isAir(this, x, y, z);
+        if (org.kylebeep.legacyconnector.core.worldgen.OneCall.reads()) {
+            Boolean moved = org.kylebeep.legacyconnector.core.worldgen.OneCall.read(x, y, z, World::mcc$oneCallShift, () -> isAirBlock(x, y, z), state -> false);
+            if (moved != null) return moved;
+        }
         GenerationReads reads = mcc$reads;
         if (reads != null && reads.mine() && MCC_OWN_ACTIVE.get() == 0 && (x != 0 || y != 0 || z != 0)) { // the origin has a rule of its own, below
             BlockState read = reads.state(x, y, z);
