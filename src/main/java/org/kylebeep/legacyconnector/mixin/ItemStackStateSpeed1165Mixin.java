@@ -7,11 +7,11 @@ import org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** A block of a 1.14 to 1.16.5 mod that names its tool by state is dug at that state's speed ({@link Harvest1165#stateSpeed}). */
+/** A block of a 1.14 to 1.16.5 mod that names its tool by state, or a tool type of a mod's own, is dug at that speed ({@link Harvest1165#speed}). */
 @Mixin(ItemStack.class)
 public abstract class ItemStackStateSpeed1165Mixin {
     @ModifyReturnValue(method = "getDestroySpeed", at = @At("RETURN"), require = 0)
     private float legacyconnector$byState(float speed, BlockState state) {
-        return Harvest1165.answersByState(state.getBlock()) ? Harvest1165.stateSpeed((ItemStack) (Object) this, state, speed) : speed;
+        return Harvest1165.speed((ItemStack) (Object) this, state, speed);
     }
 }
