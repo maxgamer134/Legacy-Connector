@@ -65,6 +65,11 @@ public final class WorldNotes1122 implements WorldNotes.Lane {
     }
 
     @Override
+    public boolean numbersAskedByAnybody() {
+        return true;
+    }
+
+    @Override
     public Map<String, Integer> sentDimensions() {
         return DimensionManager.mcc$sentNumbers();
     }
