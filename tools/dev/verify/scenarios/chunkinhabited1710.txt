@@ -1,0 +1,26 @@
+# 1.7.10: a mod sets Chunk.inhabitedTime, how long players were in a chunk. The original saved it with the chunk, and local difficulty grows with it.
+# A's chunk gets the time of a full 50 hours, B's does not. After saving and opening the world again A must still have it.
+failures: all
+mods: 1.7.10 lctestbag-1.0
+world: minecraft:flat
+wait 60
+cmd /gamemode creative @s
+cmd /difficulty hard
+cmd /time set 6000
+cmd /tp @s 8.5 150 8.5
+wait 60
+cmd /save-all flush
+wait 40
+js dPos=Java.type('net.minecraft.core.BlockPos'); dQ=function(f){var o='not run';server.executeBlocking(function(){try{var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');o=String(f(E['mcc$get$worldObj'](B.wrap(server.getPlayerList().getPlayers().get(0)))));}catch(e){o='error '+e;}});return o;}; 'ready'
+js dTime=function(){return dQ(function(w){var C=Java.type('legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk'),l=server.overworld(),a=l.getChunk(0,0).getInhabitedTime(),b=l.getChunk(3,0).getInhabitedTime();return 'TIME A '+(a>=3600000&&a<3700000)+' B '+(b<100000)+' SAME '+(Number(C['mcc$get$inhabitedTime'](w.getChunkFromBlockCoords(8,10)))==Number(a))+' ('+a+', '+b+')';});}; 'ready'
+js dHard=function(){return dQ(function(w){var a=w.func_147473_B(8,148,10),b=w.func_147473_B(56,148,10);return 'DIFFICULTY A '+(a>=1)+' B '+(b<0.3)+' ('+a+', '+b+')';});}; 'ready'
+js dQ(function(w){Java.type('legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk')['mcc$set$inhabitedTime'](w.getChunkFromBlockCoords(8,10),3600000);return 'SET';})
+expect ^TIME A true B true SAME true :: dTime()
+expect ^DIFFICULTY A true B true :: dHard()
+reload
+wait 60
+js dPos=Java.type('net.minecraft.core.BlockPos'); dQ=function(f){var o='not run';server.executeBlocking(function(){try{var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');o=String(f(E['mcc$get$worldObj'](B.wrap(server.getPlayerList().getPlayers().get(0)))));}catch(e){o='error '+e;}});return o;}; 'ready'
+js dTime=function(){return dQ(function(w){var C=Java.type('legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk'),l=server.overworld(),a=l.getChunk(0,0).getInhabitedTime(),b=l.getChunk(3,0).getInhabitedTime();return 'TIME A '+(a>=3600000&&a<3700000)+' B '+(b<100000)+' SAME '+(Number(C['mcc$get$inhabitedTime'](w.getChunkFromBlockCoords(8,10)))==Number(a))+' ('+a+', '+b+')';});}; 'ready'
+js dHard=function(){return dQ(function(w){var a=w.func_147473_B(8,148,10),b=w.func_147473_B(56,148,10);return 'DIFFICULTY A '+(a>=1)+' B '+(b<0.3)+' ('+a+', '+b+')';});}; 'ready'
+expect ^TIME A true B true SAME true :: dTime()
+expect ^DIFFICULTY A true B true :: dHard()
