@@ -11,11 +11,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.netty.buffer.Unpooled;
+import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Map;
+import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.Capability;
+import legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ICapabilityProvider;
+import legacyconnector.v1_20_1.net.minecraftforge.common.util.LazyOptional;
 import mekanism.api.Action;
 import mekanism.api.energy.IEnergyConversion;
 import mekanism.api.energy.ISidedStrictEnergyHandler;
+import mekanism.api.energy.IStrictEnergyHandler;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.config.IMekanismConfig;
 import mekanism.common.config.value.CachedDoubleValue;
@@ -27,10 +32,15 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.Allocated;
 
 /** 1.20.1's Mekanism counted energy with four decimals, its 1.21.1 build counts whole joules: the numbers, and transfers between the two. */
 class EnergyBridge1201Test {
@@ -313,5 +323,35 @@ class EnergyBridge1201Test {
         assertSame(Capabilities.STRICT_ENERGY.entity(), cap.mcc$entity);
         assertNull(cap.mcc$view);
         assertEquals("mekanism/api/energy/IStrictEnergyHandler", cap.getName());
+    }
+
+    /** A mod's block entity that has an energy handler of Mekanism's kind on one side, and asks the game for its own while it answers. */
+    private static final class Battery extends BlockEntity implements ICapabilityProvider {
+        final IStrictEnergyHandler handler = (IStrictEnergyHandler) Proxy.newProxyInstance(EnergyBridge1201Test.class.getClassLoader(),
+                new Class<?>[] {IStrictEnergyHandler.class}, (proxy, method, args) -> null);
+
+        Battery() {
+            super(BlockEntityType.BELL, net.minecraft.core.BlockPos.ZERO, Blocks.BELL.defaultBlockState());
+        }
+
+        @Override
+        public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
+            if (cap != (Object) EnergyCapability.strictEnergy() || side != Direction.NORTH) return ICapabilityProvider.super.getCapability(cap, side);
+            return LazyOptional.of(() -> handler).cast();
+        }
+    }
+
+    private static IStrictEnergyHandler asked(BlockEntity be, Direction side) {
+        return Capabilities.STRICT_ENERGY.block().getCapability(null, be.getBlockPos(), be.getBlockState(), be, side);
+    }
+
+    @Test
+    void theLibraryFindsTheHandlerOfAModsBlock() throws ReflectiveOperationException {
+        Battery battery = new Battery();
+        assertNull(asked(battery, Direction.NORTH));
+        EnergyCapability.blocks(Allocated.of(RegisterCapabilitiesEvent.class), BlockEntityType.BELL);
+        assertSame(battery.handler, asked(battery, Direction.NORTH));
+        assertNull(asked(battery, Direction.SOUTH), "no handler there, and no endless asking");
+        assertNull(asked(new net.minecraft.world.level.block.entity.BellBlockEntity(battery.getBlockPos(), battery.getBlockState()), Direction.NORTH));
     }
 }
