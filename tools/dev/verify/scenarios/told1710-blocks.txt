@@ -1,0 +1,52 @@
+# What a 1.7.10 block hears: an altar whose block an explosion takes comes apart (Witchery's BlockAltar.onBlockDestroyedByExplosion, called by Forge's Block.onBlockExploded), and a
+# silver vat beside a furnace gets silver dust now and then when the furnace's gold ingots grow (BlockSilverVat.onNeighborChange, called for TileEntity.markDirty).
+# judge: -altar: a stone altar of two by three blocks; -after: the same without one corner; -vat: a vat beside a furnace, silver dust in it.
+mods: 1.7.10 witchery-1.7.10-0.24.1
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule fallDamage false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule sendCommandFeedback false
+cmd /difficulty peaceful
+cmd /time set noon
+cmd /weather clear
+cmd /fill -20 147 -5 24 149 14 minecraft:smooth_stone
+cmd /tp @s 0.5 150 0.5 0 0
+wait 40
+js BP=Java.type('net.minecraft.core.BlockPos');REG=Java.type('net.minecraft.core.registries.BuiltInRegistries');HAND=Java.type('net.minecraft.world.InteractionHand');BLOCK=function(x,y,z){return ''+server.overworld().getBlockState(new BP(x,y,z));};P=function(){return server.getPlayerList().getPlayers().get(0);};IDS=function(r,re){var k=r.keySet().toArray(),o=[];for(var i=0;i<k.length;i++)if(re.test(''+k[i]))o.push(''+k[i]);return o.sort();};INV=function(n){return P().getInventory().getItem(n)+' / '+mc.player.getInventory().getItem(n);};'ready'
+js TILE=function(x,y,z){var b=server.overworld().getBlockEntity(new BP(x,y,z));return b==null?'none':''+b.saveWithoutMetadata(server.registryAccess());};ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:f})).get();};CORES=function(){return ON(function(){var o=[],n=0;for(var x=2;x<=4;x++)for(var z=4;z<=5;z++){var t=TILE(x,150,z);if(t!='none')n++;if(t.indexOf('Core')>=0)o.push(x+' '+z);}return n+' altars, '+o.length+' joined';});};'ready'
+cmd /tp @s 3.5 150 2.2 0 45
+cmd /item replace entity @s hotbar.0 with witchery:altar 6
+slot 0
+wait 10
+useat 2 149 4
+useat 3 149 4
+useat 4 149 4
+cmd /tp @s 3.5 150 7.8 180 45
+wait 10
+useat 2 149 5
+useat 3 149 5
+useat 4 149 5
+wait 20
+expect ^6 altars, 6 joined$ :: CORES()
+cmd /tp @s 3.5 151 1.5 0 35
+wait 10
+shot altar
+js ON(function(){var l=new (Java.type('java.util.ArrayList'))();l.add(new BP(4,150,5));new (Java.type('net.minecraft.world.level.Explosion'))(server.overworld(),null,5.5,150.5,6.5,2.0,false,Java.type('net.minecraft.world.level.Explosion$BlockInteraction').DESTROY,l).finalizeExplosion(true);return BLOCK(4,150,5);})
+wait 20
+expect ^5 altars, 0 joined$ :: CORES()
+shot after
+# the vat: a furnace beside it, its result growing one by one
+cmd /setblock 10 150 4 minecraft:furnace[facing=north]
+cmd /setblock 11 150 4 witchery:silvervat
+wait 5
+js ON(function(){var f=server.overworld().getBlockEntity(new BP(10,150,4)),S=Java.type('net.minecraft.world.item.ItemStack'),G=Java.type('net.minecraft.world.item.Items').GOLD_INGOT;for(var n=1;n<=64;n++){f.setItem(2,new S(G,n));f.setChanged();}return 'grown';})
+wait 10
+expect Items:\[\{.*silver_deposits :: ON(function(){return TILE(11,150,4);})
+cmd /tp @s 11 150 1.8 0 30
+wait 10
+shot vat

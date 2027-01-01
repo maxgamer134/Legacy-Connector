@@ -717,7 +717,7 @@ org.kylebeep.legacyconnector.v1_16_5.world.BiomeTerrain1165	PENDING_SURFACE	Map<
 org.kylebeep.legacyconnector.v1_16_5.world.Biomes1165	LAST_LAYERED	org.kylebeep.legacyconnector.core.WorldLocal<Object[]>	thread	world-local	
 org.kylebeep.legacyconnector.v1_16_5.world.ChunkBiomeContainer1165	BY_CHUNK	java.util.Map<ChunkAccess, ChunkBiomeContainer1165>	level	weak	
 org.kylebeep.legacyconnector.v1_16_5.world.ChunkBiomeContainer1165	SET_BY_MOD	java.util.Map<ChunkAccess, ChunkBiomeContainer1165>	level	weak	ChunkBiomeContainer1165:137
-org.kylebeep.legacyconnector.v1_16_5.world.DataBiomes1165	TO_NAME	Int2ObjectMap<ResourceKey<Biome>>	registry	reviewed-ok	 | a constant table: filled in the class initializer, holds names, keys, ids or built-in registry entries only
+org.kylebeep.legacyconnector.v1_16_5.world.DataBiomes1165	TO_NAME	Int2ObjectMap<ResourceKey<Biome>>	registry	reviewed-ok	 | names and keys only: vanilla's from the class initializer and what biome layer mods put in, whose numbers never change between worlds
 org.kylebeep.legacyconnector.v1_16_5.world.DimensionTypes1165	LOST	Map<DimensionType, Lost>	level	weak	
 org.kylebeep.legacyconnector.v1_16_5.world.FeatureConfigs1165	CACHE	Map<String, Object>	cache?	reviewed-ok	 | made once from the game's built-in data (VanillaRegistries, the built-in data pack or built-in registries), the same in every world
 org.kylebeep.legacyconnector.v1_16_5.world.FeatureSteps1165	LIVE	Map<BiomeGenerationSettings, Steps>	registry	weak	
@@ -995,7 +995,7 @@ org.kylebeep.legacyconnector.v1_7_10.bridge.Shears1710	BREAKING	ThreadLocal<Brok
 org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge	BY_ID	Map<String, Class<? extends TileEntity>>	blockentity	reviewed-ok	 | tile classes and the block entity type mods registered
 org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge	VIEWS	Map<net.minecraft.world.level.block.entity.BlockEntity, TileEntity>	blockentity	reviewed-ok	TileEntityBridge:584 | tile classes and the block entity type mods registered
 org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge	type	BlockEntityType<LegacyBlockEntity>	blockentity	reviewed-ok	 | tile classes and the block entity type mods registered
-org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads	ticking	BlockEntity	blockentity	reviewed-ok	TileTickReads:56 | The server tick borrows the tile until leave restores the enclosing tick. without restores the saved pointer in finally.
+org.kylebeep.legacyconnector.core.TileTickReads	ticking	BlockEntity	blockentity	reviewed-ok	TileTickReads:56 | The server tick borrows the tile until leave restores the enclosing tick. without restores the saved pointer in finally.
 org.kylebeep.legacyconnector.v1_7_10.bridge.TwinOreItems1710	BROKEN	Map<Broken, Map.Entry<Long, net.minecraft.world.level.block.Block>>	level	reviewed-fixed	TwinOreItems1710:42 | 2026-12-25: the last mined variants held their level until 256 more were mined; cleared when the server stops
 org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaOreForms1710	EXCLUSIONS	List<ItemStack>	itemstack	reviewed-ok	 | a constant list of vanilla stacks
 org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaOreGate	TYPES	Map<PlacedFeature, Optional<OreGenEvent.GenerateMinable.EventType>>	registry	reviewed-fixed	VanillaOreGate:26 | PlacedFeature keys and registry-key answers of one world's data packs; cleared on stop
