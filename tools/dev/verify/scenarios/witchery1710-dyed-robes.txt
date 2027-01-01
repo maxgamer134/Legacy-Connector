@@ -1,0 +1,65 @@
+# Witchery 0.24.1 (1.7.10): its hat, robes and shoes are leather armour with a colour of their own. 1.7.10's RecipesArmorDyes takes every piece of that material and mixes the dye with
+# the colour the piece says it has. The hat always says it has one (ItemWitchesClothes.hasColor) and begins as 2628115, dark brown: with red dye it is 6301219, with yellow dye after
+# that 10650923 (the steps of the original recipe, with its own fleece colours).
+# judge: -worn: three armour stands from left to right in the same hat and robes: dark brown, dark red, yellow brown; cloth and trimmings are drawn on all three
+mods: 1.7.10 witchery-1.7.10-0.24.1
+failures: all
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /fill -8 148 -6 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 -6 8 156 8 minecraft:air
+cmd /fill -8 149 6 8 154 6 minecraft:white_concrete
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 10
+wait 40
+js dyB=Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM; dyOld=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); dyIS=Java.type("net.minecraft.world.item.ItemStack"); dyId=function(re){for(var i of dyB)if(re.test(String(dyB.getKey(i))))return i;return null;}; "ready"
+js dyHat=dyId(/^witchery:.*witch(es)?_?hat$/); dyRobe=dyId(/^witchery:.*witch(es)?_?robes?$/); String(dyHat)+" "+String(dyRobe)
+# the colour the piece itself says, and the number in the slot: 0 is what the inventory's small grid makes, 1 to 4 the grid
+js dySay=function(st){if(st.isEmpty())return "nothing";var o=dyOld.mcc$wrap(st);return o.getItem().getColor(o)+(st.getCount()==1?"":" x"+st.getCount());}; dyAt=function(n){return R.onServer(function(p){return dySay(p.inventoryMenu.getSlot(n).getItem());});}; "ready"
+js dyPut=function(st,dye){return R.onServer(function(p){p.inventoryMenu.getSlot(1).set(st);p.inventoryMenu.getSlot(2).set(new dyIS(dyB.get(Java.type("net.minecraft.resources.ResourceLocation").parse("minecraft:"+dye)),1));p.inventoryMenu.broadcastChanges();return "put";});}; "ready"
+# takes the result as the player does, with a click in the open inventory, and lays it into slot 9
+js dyTake=function(to){return R.client(function(){var C=Java.type("net.minecraft.world.inventory.ClickType").PICKUP,id=mc.player.inventoryMenu.containerId;mc.gameMode.handleInventoryMouseClick(id,0,0,C,mc.player);mc.gameMode.handleInventoryMouseClick(id,to,0,C,mc.player);return "taken";});}; "ready"
+inv
+wait 10
+js dyPut(new dyIS(dyHat,1),"red_dye")
+wait 10
+expect ^6301219$ :: dyAt(0)
+shot witchery1710-dyed-grid
+js dyTake(9)
+wait 10
+# one piece came out, hat and dye are used up
+expect ^6301219 nothing nothing$ :: dyAt(9)+" "+dyAt(1)+" "+dyAt(2)
+js R.onServer(function(p){dyKept=p.inventoryMenu.getSlot(9).getItem().copy();return "kept";})
+js dyPut(dyKept.copy(),"yellow_dye")
+wait 10
+expect ^10650923$ :: dyAt(0)
+js dyTake(10)
+wait 10
+expect ^6301219 10650923$ :: dyAt(9)+" "+dyAt(10)
+# the robes the same way
+js dyPut(new dyIS(dyRobe,1),"red_dye")
+wait 10
+expect ^6301219$ :: dyAt(0)
+js dyTake(11)
+wait 10
+js R.onServer(function(p){dyKept=p.inventoryMenu.getSlot(11).getItem().copy();return "kept";})
+js dyPut(dyKept.copy(),"yellow_dye")
+wait 10
+js dyTake(12)
+wait 10
+expect ^6301219 10650923$ :: dyAt(11)+" "+dyAt(12)
+close
+wait 10
+js dyStand=function(x,hat,robe){return R.onServer(function(p){var l=p.serverLevel(),S=Java.type("net.minecraft.world.entity.EquipmentSlot"),e=Java.type("net.minecraft.world.entity.EntityType").ARMOR_STAND.create(l);e.moveTo(x,149,3.5,180,0);e.setNoGravity(true);e.setItemSlot(S.HEAD,hat.copy());e.setItemSlot(S.CHEST,robe.copy());l.addFreshEntity(e);return "stands";});}; "ready"
+js dyInv=function(n){return R.onServer(function(p){return p.inventoryMenu.getSlot(n).getItem().copy();});}; "ready"
+# the player looks south, east is at the left
+js dyStand(2.0,new dyIS(dyHat,1),new dyIS(dyRobe,1))+dyStand(0.5,dyInv(9),dyInv(11))+dyStand(-1.0,dyInv(10),dyInv(12))
+wait 40
+expect ^3$ :: R.client(function(){var n=0;for(var e of mc.level.entitiesForRendering())if(String(e.getType())=="entity.minecraft.armor_stand")n++;return n;})
+shot witchery1710-dyed-worn
+logabsent failed and was closed
