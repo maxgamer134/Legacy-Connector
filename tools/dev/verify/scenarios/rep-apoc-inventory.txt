@@ -1,6 +1,5 @@
 # reported mods, wave E: generic survey of apoc (names, tooltips, icons in a double chest, blocks placed, recipes, survey of blocks and entities)
 mods: 1.12.2 ApocalypseCraft_0.27r
-mods: 1.12.2 mdxlib-4.0
 world: minecraft:flat
 failures: all
 cmd /gamerule doMobSpawning false

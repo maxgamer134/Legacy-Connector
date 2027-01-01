@@ -1,0 +1,469 @@
+# rep: #339 ApocalypseCraft 0.27r: guns, melee, armour, grenades, doors, TV, food, as a survival player.
+mods: 1.12.2 ApocalypseCraft_0.27r
+world: minecraft:flat
+failures: all
+player: real
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:resistance 999999 255 true
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /difficulty normal
+cmd /fill -8 148 -6 8 148 24 minecraft:stone
+cmd /fill -8 149 -6 8 156 24 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+js lcT=Java.type;lcBR=lcT('net.minecraft.core.registries.BuiltInRegistries');lcBP=lcT('net.minecraft.core.BlockPos');lcSK=lcT('net.minecraft.world.item.ItemStack');lcHand=lcT('net.minecraft.world.InteractionHand');lcDir=lcT('net.minecraft.core.Direction');lcHit=lcT('net.minecraft.world.phys.BlockHitResult');lcV=lcT('net.minecraft.world.phys.Vec3');lcET=lcT('net.minecraft.world.entity.EntityType');lcAABB=lcT('net.minecraft.world.phys.AABB');lcSnd=[];lcName=function(s){return String(s.getHoverName().getString()).replace(/\u00a7./g,'').trim();};lcItem=function(n,c){for(var i of lcBR.ITEM){if(String(lcBR.ITEM.getKey(i).getNamespace())!='apocalypse_craft')continue;var s=new lcSK(i);if(lcName(s)==n){s.setCount(c||1);return s;}}throw 'no item '+n;};lcT('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(lcT('net.neoforged.bus.api.EventPriority').NORMAL,false,lcT('net.neoforged.neoforge.client.event.sound.PlaySoundEvent').class,new (lcT('java.util.function.Consumer'))({accept:function(ev){var n=String(ev.getName());if(!/step|music|ambient/.test(n))lcSnd.push(n);}}));'ready'
+expect ^AMMO\s.* :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var o=[];for(var i of lcBR.ITEM){if(String(lcBR.ITEM.getKey(i).getNamespace())!='apocalypse_craft')continue;var n=lcName(new lcSK(i));if(/Rounds|Magazine|Clip|Shells|Rocket|Flare$|Mag$|Battery|Canister|Ball Bearing|Propane|Fuel/i.test(n))o.push(n);}lcAmmo=o;r='AMMO '+o.join(', ');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Pistol'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun00-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun00-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT Pistol hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Improvised Pistol'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun01-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun01-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT Improvised Pistol hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Python'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun02-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun02-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT Python hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Tec-9 SMG'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun03-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun03-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT Tec-9 SMG hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('SMG'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun04-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun04-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT SMG hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('UZI'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun05-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun05-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT UZI hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Scorpion'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun06-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun06-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT Scorpion hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('P90'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun07-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun07-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT P90 hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('AK-47'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun08-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun08-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT AK-47 hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('AR-15 Rifle'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun09-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun09-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT AR-15 Rifle hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('FN-SCAR Rifle'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun10-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun10-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT FN-SCAR Rifle hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Improvised Rifle'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun11-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun11-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT Improvised Rifle hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('M1 Garand'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun12-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun12-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT M1 Garand hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Double Barrel Shotgun'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun13-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun13-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT Double Barrel Shotgun hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Spas-12'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun14-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun14-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT Spas-12 hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Grenade Launcher'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun15-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun15-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT Grenade Launcher hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('PSRL'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun16-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun16-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT PSRL hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('M202 Flash'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun17-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun17-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT M202 Flash hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('co2 Gun'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun18-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun18-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT co2 Gun hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('co2 Cannon'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun19-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun19-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT co2 Cannon hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Flare Gun'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun20-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun20-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT Flare Gun hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Taser'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun21-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun21-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT Taser hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('H.B.F.S'));var k=1;for(var i=0;i<lcAmmo.length&&k<36;i++){var s=lcItem(lcAmmo[i]);s.setCount(s.getMaxStackSize());p.getInventory().setItem(k++,s);}p.getInventory().selected=0;p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,9.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);p.setYRot(0);lcSeen={};r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+slot 0
+look 0 0
+wait 20
+expect ^ok :: (function(){lcSnd=[];return "ok";})()
+shot apoc-gun22-held
+use
+wait 2
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&e!=lcZ&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+holduse 40
+shot apoc-gun22-firing
+wait 40
+expect ^SHOT\s.*hurt=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)lcSeen[t]=1;}var used=[];for(var i=1;i<36;i++){var s=p.getInventory().getItem(i);if(i<=lcAmmo.length&&(s.isEmpty()||s.getCount()<s.getMaxStackSize()||s.getDamageValue()>0))used.push(s.isEmpty()?'slot'+i+' gone':lcName(s)+' '+s.getCount()+'/'+s.getDamageValue());}var h=p.getInventory().getItem(0);var es=[];for(var k in lcSeen)es.push(k);r='SHOT H.B.F.S hurt='+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' gun '+(h.isEmpty()?'gone':lcName(h)+' dmg '+h.getDamageValue())+' used '+used.join(';')+' entities '+es.join(',')+' sounds '+lcSnd.slice(0,4).join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("Sledge Hammer"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE Sledge Hammer attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-Sledge
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("Butcher's Knife"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE Butchers Knife attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-Butchers
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("Baseball Bat"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE Baseball Bat attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-Baseball
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("Spiked Baseball Bat"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE Spiked Baseball Bat attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-Spiked
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("Crowbar"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE Crowbar attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-Crowbar
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("Fire-Axe"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE Fire-Axe attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-Fire-Axe
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("Murasama Blade"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE Murasama Blade attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-Murasama
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("High Frequency Blade"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE High Frequency Blade attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-High
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("Flame Blade"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE Flame Blade attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-Flame
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("Spear"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE Spear attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-Spear
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("Knife"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE Knife attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-Knife
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("Saw Blade Mace"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE Saw Blade Mace attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-Saw
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("Wrench"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE Wrench attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-Wrench
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("Cane Sword"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE Cane Sword attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-Cane
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("L Pipe"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE L Pipe attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-L
+expect ^MELEE\s.*hit=([2-9]|[1-9][0-9]) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem("Auger"));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,2.5,180,0);z.setNoAi(true);l.addFreshEntity(z);var h=z.getHealth();p.resetAttackStrengthTicker();var at=p.getAttributeValue(lcT('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);p.attack(z);r='MELEE Auger attr='+at.toFixed(1)+' hit='+(h-z.getHealth()).toFixed(1)+' fire='+z.getRemainingFireTicks();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 25
+shot apoc-melee-Auger
+expect ^WEAR\s.*armor=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getInventory().clearContent();var B=lcT('net.minecraft.world.entity.EquipmentSlot'),sl=[B.HEAD,B.CHEST,B.LEGS,B.FEET],o=[];for(var i of lcBR.ITEM){if(String(lcBR.ITEM.getKey(i).getNamespace())!='apocalypse_craft')continue;var s=new lcSK(i);var n=lcName(s);if(n.indexOf('Military')!=0&&!(('Military'=='Survivor')&&/Gas-mask/.test(n)))continue;var e=p.getEquipmentSlotForItem(s);for(var k=0;k<4;k++)if(e==sl[k]){p.setItemSlot(sl[k],s);o.push(n);}}p.inventoryMenu.broadcastChanges();p.tick();r='WEAR Military '+o.join(',')+' armor='+p.getArmorValue();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 20
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot apoc-armor-Military
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+shot apoc-armor-Military-view
+expect ^WEAR\s.*armor=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getInventory().clearContent();var B=lcT('net.minecraft.world.entity.EquipmentSlot'),sl=[B.HEAD,B.CHEST,B.LEGS,B.FEET],o=[];for(var i of lcBR.ITEM){if(String(lcBR.ITEM.getKey(i).getNamespace())!='apocalypse_craft')continue;var s=new lcSK(i);var n=lcName(s);if(n.indexOf('Hazmat')!=0&&!(('Hazmat'=='Survivor')&&/Gas-mask/.test(n)))continue;var e=p.getEquipmentSlotForItem(s);for(var k=0;k<4;k++)if(e==sl[k]){p.setItemSlot(sl[k],s);o.push(n);}}p.inventoryMenu.broadcastChanges();p.tick();r='WEAR Hazmat '+o.join(',')+' armor='+p.getArmorValue();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 20
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot apoc-armor-Hazmat
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+shot apoc-armor-Hazmat-view
+expect ^WEAR\s.*armor=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getInventory().clearContent();var B=lcT('net.minecraft.world.entity.EquipmentSlot'),sl=[B.HEAD,B.CHEST,B.LEGS,B.FEET],o=[];for(var i of lcBR.ITEM){if(String(lcBR.ITEM.getKey(i).getNamespace())!='apocalypse_craft')continue;var s=new lcSK(i);var n=lcName(s);if(n.indexOf('Ghillie')!=0&&!(('Ghillie'=='Survivor')&&/Gas-mask/.test(n)))continue;var e=p.getEquipmentSlotForItem(s);for(var k=0;k<4;k++)if(e==sl[k]){p.setItemSlot(sl[k],s);o.push(n);}}p.inventoryMenu.broadcastChanges();p.tick();r='WEAR Ghillie '+o.join(',')+' armor='+p.getArmorValue();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 20
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot apoc-armor-Ghillie
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+shot apoc-armor-Ghillie-view
+expect ^WEAR\s.*armor=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getInventory().clearContent();var B=lcT('net.minecraft.world.entity.EquipmentSlot'),sl=[B.HEAD,B.CHEST,B.LEGS,B.FEET],o=[];for(var i of lcBR.ITEM){if(String(lcBR.ITEM.getKey(i).getNamespace())!='apocalypse_craft')continue;var s=new lcSK(i);var n=lcName(s);if(n.indexOf('Survivor')!=0&&!(('Survivor'=='Survivor')&&/Gas-mask/.test(n)))continue;var e=p.getEquipmentSlotForItem(s);for(var k=0;k<4;k++)if(e==sl[k]){p.setItemSlot(sl[k],s);o.push(n);}}p.inventoryMenu.broadcastChanges();p.tick();r='WEAR Survivor '+o.join(',')+' armor='+p.getArmorValue();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 20
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot apoc-armor-Survivor
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+shot apoc-armor-Survivor-view
+expect ^WEAR\s.*armor=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getInventory().clearContent();var B=lcT('net.minecraft.world.entity.EquipmentSlot'),sl=[B.HEAD,B.CHEST,B.LEGS,B.FEET],o=[];for(var i of lcBR.ITEM){if(String(lcBR.ITEM.getKey(i).getNamespace())!='apocalypse_craft')continue;var s=new lcSK(i);var n=lcName(s);if(n.indexOf('Maska')!=0&&!(('Maska'=='Survivor')&&/Gas-mask/.test(n)))continue;var e=p.getEquipmentSlotForItem(s);for(var k=0;k<4;k++)if(e==sl[k]){p.setItemSlot(sl[k],s);o.push(n);}}p.inventoryMenu.broadcastChanges();p.tick();r='WEAR Maska '+o.join(',')+' armor='+p.getArmorValue();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 20
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot apoc-armor-Maska
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+shot apoc-armor-Maska-view
+expect ^WEAR\s.*armor=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getInventory().clearContent();var B=lcT('net.minecraft.world.entity.EquipmentSlot'),sl=[B.HEAD,B.CHEST,B.LEGS,B.FEET],o=[];for(var i of lcBR.ITEM){if(String(lcBR.ITEM.getKey(i).getNamespace())!='apocalypse_craft')continue;var s=new lcSK(i);var n=lcName(s);if(n.indexOf('Grozovoy')!=0&&!(('Grozovoy'=='Survivor')&&/Gas-mask/.test(n)))continue;var e=p.getEquipmentSlotForItem(s);for(var k=0;k<4;k++)if(e==sl[k]){p.setItemSlot(sl[k],s);o.push(n);}}p.inventoryMenu.broadcastChanges();p.tick();r='WEAR Grozovoy '+o.join(',')+' armor='+p.getArmorValue();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 20
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot apoc-armor-Grozovoy
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+shot apoc-armor-Grozovoy-view
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getInventory().clearContent();var B=lcT('net.minecraft.world.entity.EquipmentSlot');var sl=[B.HEAD,B.CHEST,B.LEGS,B.FEET];for(var i=0;i<4;i++)p.setItemSlot(sl[i],lcSK.EMPTY);r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem('Frag Grenade',4));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,8.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+look 0 5
+wait 10
+use
+wait 3
+expect ^THROWN\s.+ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var es=[];for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)es.push(t);}r='THROWN '+es.join(',')+' left '+p.getMainHandItem().getCount();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 80
+shot apoc-Frag
+expect ^EFFECT\s.* :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='EFFECT Frag Grenade golem lost '+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' effects '+lcZ.getActiveEffects().size();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem('Flash Grenade',4));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,8.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+look 0 5
+wait 10
+use
+wait 3
+expect ^THROWN\s.+ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var es=[];for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)es.push(t);}r='THROWN '+es.join(',')+' left '+p.getMainHandItem().getCount();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 80
+shot apoc-Flash
+expect ^EFFECT\s.* :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='EFFECT Flash Grenade golem lost '+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' effects '+lcZ.getActiveEffects().size();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of l.getAllEntities())if(String(e.getType()).indexOf('player')<0)e.discard();p.getInventory().setItem(0,lcItem('Flare',4));p.inventoryMenu.broadcastChanges();var z=lcET.IRON_GOLEM.create(l);z.moveTo(0.5,149,8.5,180,0);z.setNoAi(true);l.addFreshEntity(z);lcZ=z;p.teleportTo(0.5,149,0.5);r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+look 0 5
+wait 10
+use
+wait 3
+expect ^THROWN\s.+ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var es=[];for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t!='minecraft:player'&&t.indexOf('iron_golem')<0)es.push(t);}r='THROWN '+es.join(',')+' left '+p.getMainHandItem().getCount();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 80
+shot apoc-Flare
+expect ^EFFECT\s.* :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='EFFECT Flare golem lost '+(lcZ.getMaxHealth()-lcZ.getHealth()).toFixed(1)+' effects '+lcZ.getActiveEffects().size();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getFoodData().setFoodLevel(6);p.setHealth(8);p.removeAllEffects();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Canned Beef',2));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 10
+holduse 50
+wait 20
+expect ^ATE\s(?!.*count 2 ) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var s=p.getMainHandItem();var fx=[];for(var e of p.getActiveEffects())fx.push(String(e.getDescriptionId()));r='ATE Canned Beef: count '+s.getCount()+' food '+p.getFoodData().getFoodLevel()+' health '+p.getHealth().toFixed(1)+' fx '+fx.join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getFoodData().setFoodLevel(6);p.setHealth(8);p.removeAllEffects();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Canned Soup',2));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 10
+holduse 50
+wait 20
+expect ^ATE\s(?!.*count 2 ) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var s=p.getMainHandItem();var fx=[];for(var e of p.getActiveEffects())fx.push(String(e.getDescriptionId()));r='ATE Canned Soup: count '+s.getCount()+' food '+p.getFoodData().getFoodLevel()+' health '+p.getHealth().toFixed(1)+' fx '+fx.join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getFoodData().setFoodLevel(6);p.setHealth(8);p.removeAllEffects();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Canned Corn',2));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 10
+holduse 50
+wait 20
+expect ^ATE\s(?!.*count 2 ) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var s=p.getMainHandItem();var fx=[];for(var e of p.getActiveEffects())fx.push(String(e.getDescriptionId()));r='ATE Canned Corn: count '+s.getCount()+' food '+p.getFoodData().getFoodLevel()+' health '+p.getHealth().toFixed(1)+' fx '+fx.join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getFoodData().setFoodLevel(6);p.setHealth(8);p.removeAllEffects();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Medkit',2));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 10
+holduse 50
+wait 20
+expect ^ATE\s(?!.*count 2 ) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var s=p.getMainHandItem();var fx=[];for(var e of p.getActiveEffects())fx.push(String(e.getDescriptionId()));r='ATE Medkit: count '+s.getCount()+' food '+p.getFoodData().getFoodLevel()+' health '+p.getHealth().toFixed(1)+' fx '+fx.join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getFoodData().setFoodLevel(6);p.setHealth(8);p.removeAllEffects();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Water Bottle',2));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 10
+holduse 50
+wait 20
+expect ^ATE\s(?!.*count 2 ) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var s=p.getMainHandItem();var fx=[];for(var e of p.getActiveEffects())fx.push(String(e.getDescriptionId()));r='ATE Water Bottle: count '+s.getCount()+' food '+p.getFoodData().getFoodLevel()+' health '+p.getHealth().toFixed(1)+' fx '+fx.join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getFoodData().setFoodLevel(6);p.setHealth(8);p.removeAllEffects();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Crackers',2));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 10
+holduse 50
+wait 20
+expect ^ATE\s(?!.*count 2 ) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var s=p.getMainHandItem();var fx=[];for(var e of p.getActiveEffects())fx.push(String(e.getDescriptionId()));r='ATE Crackers: count '+s.getCount()+' food '+p.getFoodData().getFoodLevel()+' health '+p.getHealth().toFixed(1)+' fx '+fx.join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getFoodData().setFoodLevel(6);p.setHealth(8);p.removeAllEffects();p.getInventory().clearContent();p.getInventory().setItem(0,lcItem('Rad Pills',2));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 10
+holduse 50
+wait 20
+expect ^ATE\s(?!.*count 2 ) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var s=p.getMainHandItem();var fx=[];for(var e of p.getActiveEffects())fx.push(String(e.getDescriptionId()));r='ATE Rad Pills: count '+s.getCount()+' food '+p.getFoodData().getFoodLevel()+' health '+p.getHealth().toFixed(1)+' fx '+fx.join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
