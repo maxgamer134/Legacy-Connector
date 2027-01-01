@@ -1,0 +1,227 @@
+# The view and the eye height of a superhero in flight and at speed, frame by frame, at two limits of the frame rate, with Sodium.
+failures: all
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+mods: . ferritecore-7.0.3-neoforge
+mods: . modernfix-neoforge-5.28.0
+mods: . sodium-neoforge-0.8.15
+world: minecraft:flat
+wait 100
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule fallDamage false
+cmd /time set 6000
+cmd /gamemode survival
+cmd /clear @s
+js mc.options.renderDistance().set(4); mc.options.enableVsync().set(false); mc.options.framerateLimit().set(260); mc.options.pauseOnLostFocus=false; mc.options.sensitivity().set(0.5); 'unlimited'
+js lcF=function(c,n){var k=c;while(k!=null){try{var f=k.getDeclaredField(n);f.setAccessible(true);return f;}catch(e){k=k.getSuperclass();}}throw 'no field '+n;}; NT=function(){return Java.type('java.lang.System').nanoTime();}; lcErr=null; EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); V=Java.type('com.fiskmods.heroes.common.data.var.Vars'); PP=Java.type('com.fiskmods.heroes.common.data.type.PlayerPerspective'); OM=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft(); MH=mc.mouseHandler; fDX=lcF(MH.getClass(),'accumulatedDX'); fX=lcF(MH.getClass(),'xpos'); fG=lcF(MH.getClass(),'mouseGrabbed'); FM=Java.type('com.fiskmods.heroes.client.FlightMouseManager').class; fR=lcF(FM,'roll'); fP=lcF(FM,'prevRoll'); EN=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'); fQ=lcF(FM,'rollTarget'); EP=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer').class; gM=Java.type('com.fiskmods.heroes.util.SHClientUtils').class.getMethod('getMotion',EP); fT=lcF(Java.type('com.fiskmods.heroes.common.event.ClientRenderHandler').class,'renderTick'); CAM=mc.gameRenderer.getMainCamera(); fE=lcF(CAM.getClass(),'eyeHeight'); fO=lcF(CAM.getClass(),'eyeHeightOld'); 'helpers'
+js on=false; fed=0; mouse=0; acc=0; last=0; last2=0; n=0; ang=0; part=0; ph=''; rows=[]; t0=NT(); r5=function(v){return Math.round(v*100000)/100000;}; Con=Java.type('java.util.function.Consumer'); BUS=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; 'state'
+js BUS.addListener(Java.type('net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles').class, new Con({accept:function(e){ang++;part=e.getPartialTick();}})); 'angles'
+js BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent.Post').class, new Con({accept:function(e){try{var t=NT();if(on){var p=mc.player,q=CAM.getPosition(),w=EB.wrap(p),mo=gM.invoke(null,w),lk=w.getLook(fT.get(null));rows.push([Math.round((t-t0)/1000),p.tickCount,r5(part),r5(fT.get(null)),ang,r5(q.x),r5(q.y),r5(q.z),r5(CAM.getYRot()),r5(CAM.getXRot()),r5(CAM.getRoll()),r5(p.xo),r5(p.getX()),r5(p.yo),r5(p.getY()),r5(p.zo),r5(p.getZ()),r5(PP.eyeHeight),r5(fR.get(null)),r5(fP.get(null)),r5(w.mcc$appliedEyeChange()),r5(fO.get(CAM)),r5(fE.get(CAM)),OM.entityRenderer.getClass().getSimpleName().indexOf('SH')==0?1:0,r5(p.getYRot()),r5(p.getXRot()),fed,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$mouseHelper(OM).deltaX,r5(OM.entityRenderer.thirdPersonDistance),mc.options.getCameraType().isFirstPerson()?1:0,r5(fQ.get(null)),r5(mo.xCoord),r5(mo.zCoord),r5(lk.xCoord),r5(lk.zCoord),r5(EN.mcc$get$posX(w)-EN.mcc$get$prevPosX(w)),r5(EN.mcc$get$posZ(w)-EN.mcc$get$prevPosZ(w)),r5(lean()),r5(p.yBodyRot)].join(' '));}ang=0;last2=t;}catch(x){if(lcErr==null)lcErr=String(x);}try{var t=NT();fed=0;mc.setWindowActive(true);fG.setBoolean(MH,true);if(last>0){acc+=(t-last)/1e9*mouse;var d=Math.floor(acc);acc-=d;fed=d;fDX.setDouble(MH,fDX.getDouble(MH)+d);fX.setDouble(MH,fX.getDouble(MH)+d);}last=t;}catch(x){if(lcErr==null)lcErr=String(x);}}})); 'frames'
+js grab=function(b){try{fG.setBoolean(MH,b&&mc.screen==null);}catch(x){if(lcErr==null)lcErr=String(x);}}; EPR=Java.type('net.neoforged.bus.api.EventPriority'); CTE='net.neoforged.neoforge.client.event.ClientTickEvent$'; BUS.addListener(EPR.HIGHEST,false,Java.type(CTE+'Pre').class,new Con({accept:function(e){grab(false);}})); BUS.addListener(EPR.LOWEST,false,Java.type(CTE+'Post').class,new Con({accept:function(e){grab(true);}})); 'the pointer stays where the mouse put it'
+js lean=function(){var u=new (Java.type('org.joml.Quaternionf'))(CAM.rotation()).conjugate().transform(new (Java.type('org.joml.Vector3f'))(0,1,0));return Math.atan2(-u.x(),u.y())*180/Math.PI;}; 'lean'
+js turned=function(){var d=0;for(var i=1;i<rows.length;i++){var a=parseFloat(rows[i].split(' ')[24])-parseFloat(rows[i-1].split(' ')[24]);d+=(a+540)%360-180;}return 'frames '+(rows.length>7?'many':rows.length)+' turned '+(d>30?'right':d<-30?'left':'hardly '+d)+' error '+lcErr;}; 'turned'
+js start=function(name){ph=name;rows=[];on=true;return 'on '+name;}; stop=function(){on=false;var f=rows.length,a=f?rows[0].split(' ')[0]:0,b=f?rows[f-1].split(' ')[0]:0;for(var i=0;i<f;i+=60)log.info('LCROW '+ph+' '+rows.slice(i,i+60).join(';'));return ph+' frames '+f+' a second '+Math.round((f-1)*1e6/(b-a))+' error '+lcErr;}; fly=function(){return 'flying '+V.FLYING.get(EB.wrap(mc.player))+' boost '+(V.FLIGHT_BOOST_TIMER.get(EB.wrap(mc.player))>0.9);}; 'recorder'
+js eon=false; erows=[]; eph=''; part=0; t0=(typeof t0==='undefined')?NT():t0; r5=function(v){return Math.round(v*100000)/100000;}; PP=Java.type('com.fiskmods.heroes.common.data.type.PlayerPerspective'); CON=Java.type('java.util.function.Consumer'); BUS=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; CAM=mc.gameRenderer.getMainCamera(); OM=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft(); 'eye recorder'
+js BUS.addListener(Java.type('net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles').class,new CON({accept:function(e){part=e.getPartialTick();}})); 'angles'
+js BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent.Post').class,new CON({accept:function(e){try{if(!eon)return;var p=mc.player,w=EB.wrap(p),c=CAM.getPosition(),f=p.yo+(p.getY()-p.yo)*part,h=mc.hitResult;erows.push([Math.round((NT()-t0)/1000),p.tickCount,r5(part),r5(c.y-f),r5(1.62*PP.eyeHeight),r5(p.getEyePosition(part).y-f),h==null?-99:r5(h.getLocation().y-f),r5(w.mcc$appliedEyeChange()),p.isCrouching()?1:0,p.isPassenger()?1:0,r5(V.SCALE.get(w)),OM.entityRenderer.getClass().getSimpleName().indexOf('SH')==0?1:0,r5(f)].join(' '));}catch(x){if(lcErr==null)lcErr=String(x);}}})); 'frames'
+js EYE={}; sta0=start; sto0=stop; estop=function(){if(!eon)return;eon=false;var m=0;for(var q=0;q<erows.length;q++){var c=String(erows[q]).split(' ');m=Math.max(m,Math.abs(Number(c[3])-Number(c[4])));}EYE[eph]=[erows.length,m];for(var i=0;i<erows.length;i+=60)log.info('LCEYE '+eph+' '+erows.slice(i,i+60).join(';'));}; start=function(n){estop();eph=n;erows=[];eon=true;return sta0(n);}; stop=function(){estop();return sto0();}; 'both recorders'
+expect ^flight suit 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Java.type('java.lang.String').class).invoke(null,'fiskheroes:falcon');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=EB.wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='flight suit '+k;}catch(e){r='err '+e;}});return r;})()
+wait 40
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'view'
+cmd /tp @s 0.5 -44 0.5 0 0
+cmd /fill -3 -45 -3 3 -45 3 minecraft:smooth_stone
+cmd /tp @s 0.5 -43 0.5 0 0
+js mouse=0; mc.player.setXRot(0); mc.player.setYRot(0); 'ready'
+wait 30
+js mouse=300; start('stand260')
+wait 30
+expect ^frames many turned right error null$ :: turned()
+js stop()
+js mouse=0; 0
+expect ^double tap$ :: (function(){var k=mc.options.keyJump;var t=new java.lang.Thread(function(){k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);java.lang.Thread.sleep(120);k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);});t.setDaemon(true);t.start();return 'double tap';})()
+wait 25
+expect ^flying true boost false$ :: fly()
+js mc.options.keyUp.setDown(true); mouse=300; start('hover260')
+wait 80
+js stop()
+js mouse=600; mc.options.keySprint.setDown(true); start('booston260')
+wait 60
+expect ^flying true boost true$ :: fly()
+shot flight-right-260
+expect ^frames many turned right error null$ :: turned()
+js stop()
+js mouse=-600; start('left260')
+wait 60
+shot flight-left-260
+expect ^frames many turned left error null$ :: turned()
+js stop()
+js mouse=0; start('straight260')
+wait 50
+js stop()
+js mc.options.keySprint.setDown(false); mc.options.keyUp.setDown(false); mc.player.setSprinting(false); start('boostoff260')
+wait 40
+js stop()
+cmd /tp @s 0.5 -52 0.5 0 0
+wait 15
+expect ^flying true boost false$ :: fly()
+js start('land260'); V.FLYING.set(EB.wrap(mc.player),java.lang.Boolean.FALSE).sync(); 'off'
+wait 50
+expect ^ground true$ :: 'ground '+mc.player.onGround()
+js stop()
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'view'
+cmd /tp @s 0.5 -44 0.5 0 0
+cmd /fill -3 -45 -3 3 -45 3 minecraft:smooth_stone
+cmd /tp @s 0.5 -43 0.5 0 0
+js mouse=0; mc.player.setXRot(0); mc.player.setYRot(0); 'ready'
+wait 30
+js mouse=300; start('standt260')
+wait 30
+expect ^frames many turned right error null$ :: turned()
+js stop()
+js mouse=0; 0
+expect ^double tap$ :: (function(){var k=mc.options.keyJump;var t=new java.lang.Thread(function(){k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);java.lang.Thread.sleep(120);k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);});t.setDaemon(true);t.start();return 'double tap';})()
+wait 25
+expect ^flying true boost false$ :: fly()
+js mc.options.keyUp.setDown(true); mouse=300; start('hovert260')
+wait 80
+js stop()
+js mouse=600; mc.options.keySprint.setDown(true); start('boostont260')
+wait 60
+expect ^flying true boost true$ :: fly()
+shot flight-right-t260
+expect ^frames many turned right error null$ :: turned()
+js stop()
+js mouse=-600; start('leftt260')
+wait 60
+shot flight-left-t260
+expect ^frames many turned left error null$ :: turned()
+js stop()
+js mouse=0; start('straightt260')
+wait 50
+js stop()
+js mc.options.keySprint.setDown(false); mc.options.keyUp.setDown(false); mc.player.setSprinting(false); start('boostofft260')
+wait 40
+js stop()
+cmd /tp @s 0.5 -52 0.5 0 0
+wait 15
+expect ^flying true boost false$ :: fly()
+js start('landt260'); V.FLYING.set(EB.wrap(mc.player),java.lang.Boolean.FALSE).sync(); 'off'
+wait 50
+expect ^ground true$ :: 'ground '+mc.player.onGround()
+js stop()
+js mc.options.framerateLimit().set(60); 'sixty'
+wait 40
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'view'
+cmd /tp @s 0.5 -44 0.5 0 0
+cmd /fill -3 -45 -3 3 -45 3 minecraft:smooth_stone
+cmd /tp @s 0.5 -43 0.5 0 0
+js mouse=0; mc.player.setXRot(0); mc.player.setYRot(0); 'ready'
+wait 30
+js mouse=300; start('stand60')
+wait 30
+expect ^frames many turned right error null$ :: turned()
+js stop()
+js mouse=0; 0
+expect ^double tap$ :: (function(){var k=mc.options.keyJump;var t=new java.lang.Thread(function(){k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);java.lang.Thread.sleep(120);k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);});t.setDaemon(true);t.start();return 'double tap';})()
+wait 25
+expect ^flying true boost false$ :: fly()
+js mc.options.keyUp.setDown(true); mouse=300; start('hover60')
+wait 80
+js stop()
+js mouse=600; mc.options.keySprint.setDown(true); start('booston60')
+wait 60
+expect ^flying true boost true$ :: fly()
+shot flight-right-60
+expect ^frames many turned right error null$ :: turned()
+js stop()
+js mouse=-600; start('left60')
+wait 60
+shot flight-left-60
+expect ^frames many turned left error null$ :: turned()
+js stop()
+js mouse=0; start('straight60')
+wait 50
+js stop()
+js mc.options.keySprint.setDown(false); mc.options.keyUp.setDown(false); mc.player.setSprinting(false); start('boostoff60')
+wait 40
+js stop()
+cmd /tp @s 0.5 -52 0.5 0 0
+wait 15
+expect ^flying true boost false$ :: fly()
+js start('land60'); V.FLYING.set(EB.wrap(mc.player),java.lang.Boolean.FALSE).sync(); 'off'
+wait 50
+expect ^ground true$ :: 'ground '+mc.player.onGround()
+js stop()
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'view'
+cmd /tp @s 0.5 -44 0.5 0 0
+cmd /fill -3 -45 -3 3 -45 3 minecraft:smooth_stone
+cmd /tp @s 0.5 -43 0.5 0 0
+js mouse=0; mc.player.setXRot(0); mc.player.setYRot(0); 'ready'
+wait 30
+js mouse=300; start('standt60')
+wait 30
+expect ^frames many turned right error null$ :: turned()
+js stop()
+js mouse=0; 0
+expect ^double tap$ :: (function(){var k=mc.options.keyJump;var t=new java.lang.Thread(function(){k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);java.lang.Thread.sleep(120);k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);});t.setDaemon(true);t.start();return 'double tap';})()
+wait 25
+expect ^flying true boost false$ :: fly()
+js mc.options.keyUp.setDown(true); mouse=300; start('hovert60')
+wait 80
+js stop()
+js mouse=600; mc.options.keySprint.setDown(true); start('boostont60')
+wait 60
+expect ^flying true boost true$ :: fly()
+shot flight-right-t60
+expect ^frames many turned right error null$ :: turned()
+js stop()
+js mouse=-600; start('leftt60')
+wait 60
+shot flight-left-t60
+expect ^frames many turned left error null$ :: turned()
+js stop()
+js mouse=0; start('straightt60')
+wait 50
+js stop()
+js mc.options.keySprint.setDown(false); mc.options.keyUp.setDown(false); mc.player.setSprinting(false); start('boostofft60')
+wait 40
+js stop()
+cmd /tp @s 0.5 -52 0.5 0 0
+wait 15
+expect ^flying true boost false$ :: fly()
+js start('landt60'); V.FLYING.set(EB.wrap(mc.player),java.lang.Boolean.FALSE).sync(); 'off'
+wait 50
+expect ^ground true$ :: 'ground '+mc.player.onGround()
+js stop()
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'view'
+expect ^flight suit 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Java.type('java.lang.String').class).invoke(null,'fiskheroes:zoom');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=EB.wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='flight suit '+k;}catch(e){r='err '+e;}});return r;})()
+wait 40
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 30
+js mc.player.setXRot(0); V.SPEED.set(EB.wrap(mc.player),java.lang.Byte.valueOf(4)).sync(); V.SPEEDING.set(EB.wrap(mc.player),java.lang.Boolean.TRUE).sync(); 'speeding '+V.SPEEDING.get(EB.wrap(mc.player))+' '+V.SPEED.get(EB.wrap(mc.player))
+wait 10
+js mouse=150; mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true); start('run60')
+wait 80
+expect ^run (true|false) (true|false) [0-9]+$ :: 'run '+mc.player.isSprinting()+' '+V.SPEED_SPRINTING.get(EB.wrap(mc.player))+' '+Math.round(mc.player.getDeltaMovement().length()*100)
+js stop()
+js mc.options.keySprint.setDown(false); mc.options.keyUp.setDown(false); mouse=0; start('runoff60')
+wait 30
+js stop()
+js mc.options.framerateLimit().set(260); 'unlimited'
+wait 40
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 30
+js mc.player.setXRot(0); V.SPEED.set(EB.wrap(mc.player),java.lang.Byte.valueOf(4)).sync(); V.SPEEDING.set(EB.wrap(mc.player),java.lang.Boolean.TRUE).sync(); 'speeding '+V.SPEEDING.get(EB.wrap(mc.player))+' '+V.SPEED.get(EB.wrap(mc.player))
+wait 10
+js mouse=150; mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true); start('run260')
+wait 80
+expect ^run (true|false) (true|false) [0-9]+$ :: 'run '+mc.player.isSprinting()+' '+V.SPEED_SPRINTING.get(EB.wrap(mc.player))+' '+Math.round(mc.player.getDeltaMovement().length()*100)
+shot run
+js stop()
+js mc.options.keySprint.setDown(false); mc.options.keyUp.setDown(false); mouse=0; start('runoff260')
+wait 30
+js stop()
+expect ^errors null$ :: 'errors '+lcErr
+expect ^eye height as the mod's in [0-9]+ phases true .*$ :: (function(){estop();var k=Object.keys(EYE),ok=k.length>=20,t='';for(var i=0;i<k.length;i++){var e=EYE[k[i]];if(!(e[0]>20&&e[1]<0.05)){ok=false;}t+=' '+k[i]+' '+e[1].toFixed(4);}return "eye height as the mod's in "+k.length+' phases '+ok+t;})()

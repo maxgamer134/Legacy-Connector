@@ -1,0 +1,207 @@
+# How high the camera stands above the feet for a hero of another size, standing and sneaking, against the original: 3.24 - yOffset, less 0.08 (scaled) while sneaking. With Sodium.
+failures: all
+mods: 1.7.10 1Legends-1.7.10-8.6.2
+mods: . ferritecore-7.0.3-neoforge
+mods: . modernfix-neoforge-5.28.0
+mods: . sodium-neoforge-0.8.15
+world: minecraft:flat
+wait 100
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule fallDamage false
+cmd /time set 6000
+cmd /gamemode survival
+cmd /clear @s
+cmd /tp @s 0.5 -58 0.5 0 0
+cmd /fill -6 -61 -6 6 -61 12 minecraft:smooth_stone
+cmd /fill -6 -60 -6 6 -50 12 minecraft:air
+cmd /fill -6 -60 10 6 -54 10 minecraft:white_concrete
+cmd /tp @s 0.5 -60 0.5 0 0
+js mc.options.bobView().set(false); mc.options.pauseOnLostFocus=false; EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); RO=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.LegacyRendererOverrides'); EP=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer'); REG=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM; SL=Java.type('net.minecraft.world.entity.EquipmentSlot'); CT=Java.type('net.minecraft.client.CameraType'); lcErr=null; S=null; frames=0; 'names'
+js r3=function(v){return Math.round(v*1000)/1000;}; Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){try{var p=mc.player,w=EB.wrap(p),pt=e.getPartialTick(),c=e.getCamera().getPosition();frames++;S={cam:c.y-p.getPosition(pt).y,yo:w.yOffset,raise:RO.eyeRaise(p),own:RO.cameraRaise(p),tick:RO.frameEye(p),applied:EP.class.getMethod('mcc$appliedEyeChange').invoke(w),eye:p.getEyeHeight(),h:p.getBbHeight(),sn:p.isCrouching()};}catch(x){lcErr=''+x;}}})); 'listening'
+js cam=function(n){if(S==null)return n+' none '+lcErr;var want=3.24-S.yo-(S.sn?0.08*(1+S.applied/1.62):0),d=S.cam-want;var t=n+' '+(Math.abs(d)<0.02?'AS THE ORIGINAL':d>0?'TOO HIGH':'TOO LOW')+' by '+r3(d)+' camera '+r3(S.cam)+' original '+r3(want)+' yOffset '+r3(S.yo)+' raise '+r3(S.raise)+' own '+r3(S.own)+' tick '+r3(S.tick)+' applied '+r3(S.applied)+' eye '+r3(S.eye)+' height '+r3(S.h)+' sneaking '+S.sn+' frames '+(frames>20)+' error '+lcErr;log.info('LCCAM '+t);return t;}; 'cam'
+js wear=function(hero){var out='';server.executeBlocking(function(){try{var P=server.getPlayerList().getPlayers().get(0),slots=[SL.HEAD,SL.CHEST,SL.LEGS,SL.FEET],re=[/helm|mask|head/i,/chest/i,/leg/i,/boot/i],n=0;for(var i=0;i<4;i++){var it=REG.iterator(),got=null;while(it.hasNext()&&got==null){var x=it.next(),k=''+REG.getKey(x),t=k.split(':')[1].replace(/_/g,'').toLowerCase();if(k.indexOf('minecraft:')!=0&&t.indexOf(hero)==0&&re[i].test(t.substring(hero.length)))got=x;}if(got!=null){P.setItemSlot(slots[i],got.getDefaultInstance());n++;out+=' '+REG.getKey(got);}}out='worn '+n+out;}catch(e){out='error '+e;}});return out;}; 'wear'
+js mc.options.setCameraType(CT.FIRST_PERSON); 'first'
+wait 40
+expect ^plain sneaking false :: 'plain sneaking '+mc.player.isCrouching()
+js mc.options.setCameraType(CT.FIRST_PERSON); 'first'
+wait 25
+expect ^plain-first AS THE ORIGINAL .*frames true error null$ :: cam('plain-first')
+shot plain-first
+js mc.options.setCameraType(CT.THIRD_PERSON_BACK); 'back'
+wait 25
+expect ^plain-back AS THE ORIGINAL .*frames true error null$ :: cam('plain-back')
+shot plain-back
+js mc.options.setCameraType(CT.THIRD_PERSON_FRONT); 'front'
+wait 25
+expect ^plain-front AS THE ORIGINAL .*frames true error null$ :: cam('plain-front')
+shot plain-front
+js mc.options.setCameraType(CT.FIRST_PERSON); 'first'
+wait 10
+js mc.options.keyShift.setDown(true); 'sneak'
+wait 25
+expect ^plain-sneak .*sneaking true .*error null$ :: cam('plain-sneak')
+shot plain-sneak
+js mc.options.keyShift.setDown(false); 'stand'
+wait 40
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player)); 'open'
+wait 40
+shot plain-inventory
+js mc.setScreen(null); 'closed'
+expect ^worn [1-4] :: wear('kidflash')
+wait 50
+js mc.options.setCameraType(CT.FIRST_PERSON); 'first'
+wait 25
+expect ^kidflash-first AS THE ORIGINAL .*frames true error null$ :: cam('kidflash-first')
+shot kidflash-first
+js mc.options.setCameraType(CT.THIRD_PERSON_BACK); 'back'
+wait 25
+expect ^kidflash-back AS THE ORIGINAL .*frames true error null$ :: cam('kidflash-back')
+shot kidflash-back
+js mc.options.setCameraType(CT.THIRD_PERSON_FRONT); 'front'
+wait 25
+expect ^kidflash-front AS THE ORIGINAL .*frames true error null$ :: cam('kidflash-front')
+shot kidflash-front
+js mc.options.setCameraType(CT.FIRST_PERSON); 'first'
+wait 10
+js mc.options.keyShift.setDown(true); 'sneak'
+wait 25
+expect ^kidflash-sneak AS THE ORIGINAL .*sneaking true .*error null$ :: cam('kidflash-sneak')
+js mc.options.keyShift.setDown(false); 'stand'
+wait 40
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player)); 'open'
+wait 40
+shot kidflash-inventory
+js mc.setScreen(null); 'closed'
+cmd /item replace entity @s armor.head with minecraft:air
+cmd /item replace entity @s armor.chest with minecraft:air
+cmd /item replace entity @s armor.legs with minecraft:air
+cmd /item replace entity @s armor.feet with minecraft:air
+wait 40
+expect ^after-kidflash AS THE ORIGINAL :: cam('after-kidflash')
+expect ^worn [1-4] :: wear('supergirl')
+wait 50
+js mc.options.setCameraType(CT.FIRST_PERSON); 'first'
+wait 25
+expect ^supergirl-first AS THE ORIGINAL .*frames true error null$ :: cam('supergirl-first')
+shot supergirl-first
+js mc.options.setCameraType(CT.THIRD_PERSON_BACK); 'back'
+wait 25
+expect ^supergirl-back AS THE ORIGINAL .*frames true error null$ :: cam('supergirl-back')
+shot supergirl-back
+js mc.options.setCameraType(CT.THIRD_PERSON_FRONT); 'front'
+wait 25
+expect ^supergirl-front AS THE ORIGINAL .*frames true error null$ :: cam('supergirl-front')
+shot supergirl-front
+js mc.options.setCameraType(CT.FIRST_PERSON); 'first'
+wait 10
+js mc.options.keyShift.setDown(true); 'sneak'
+wait 25
+expect ^supergirl-sneak AS THE ORIGINAL .*sneaking true .*error null$ :: cam('supergirl-sneak')
+js mc.options.keyShift.setDown(false); 'stand'
+wait 40
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player)); 'open'
+wait 40
+shot supergirl-inventory
+js mc.setScreen(null); 'closed'
+cmd /item replace entity @s armor.head with minecraft:air
+cmd /item replace entity @s armor.chest with minecraft:air
+cmd /item replace entity @s armor.legs with minecraft:air
+cmd /item replace entity @s armor.feet with minecraft:air
+wait 40
+expect ^after-supergirl AS THE ORIGINAL :: cam('after-supergirl')
+expect ^worn [1-4] :: wear('wolverine')
+wait 50
+js mc.options.setCameraType(CT.FIRST_PERSON); 'first'
+wait 25
+expect ^wolverine-first AS THE ORIGINAL .*frames true error null$ :: cam('wolverine-first')
+shot wolverine-first
+js mc.options.setCameraType(CT.THIRD_PERSON_BACK); 'back'
+wait 25
+expect ^wolverine-back AS THE ORIGINAL .*frames true error null$ :: cam('wolverine-back')
+shot wolverine-back
+js mc.options.setCameraType(CT.THIRD_PERSON_FRONT); 'front'
+wait 25
+expect ^wolverine-front AS THE ORIGINAL .*frames true error null$ :: cam('wolverine-front')
+shot wolverine-front
+js mc.options.setCameraType(CT.FIRST_PERSON); 'first'
+wait 10
+js mc.options.keyShift.setDown(true); 'sneak'
+wait 25
+expect ^wolverine-sneak AS THE ORIGINAL .*sneaking true .*error null$ :: cam('wolverine-sneak')
+js mc.options.keyShift.setDown(false); 'stand'
+wait 40
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player)); 'open'
+wait 40
+shot wolverine-inventory
+js mc.setScreen(null); 'closed'
+cmd /item replace entity @s armor.head with minecraft:air
+cmd /item replace entity @s armor.chest with minecraft:air
+cmd /item replace entity @s armor.legs with minecraft:air
+cmd /item replace entity @s armor.feet with minecraft:air
+wait 40
+expect ^after-wolverine AS THE ORIGINAL :: cam('after-wolverine')
+expect ^worn [1-4] :: wear('antman')
+wait 50
+js mc.options.setCameraType(CT.FIRST_PERSON); 'first'
+wait 25
+expect ^antman-first AS THE ORIGINAL .*frames true error null$ :: cam('antman-first')
+shot antman-first
+js mc.options.setCameraType(CT.THIRD_PERSON_BACK); 'back'
+wait 25
+expect ^antman-back AS THE ORIGINAL .*frames true error null$ :: cam('antman-back')
+shot antman-back
+js mc.options.setCameraType(CT.THIRD_PERSON_FRONT); 'front'
+wait 25
+expect ^antman-front AS THE ORIGINAL .*frames true error null$ :: cam('antman-front')
+shot antman-front
+js mc.options.setCameraType(CT.FIRST_PERSON); 'first'
+wait 10
+js mc.options.keyShift.setDown(true); 'sneak'
+wait 25
+expect ^antman-sneak .*sneaking true .*error null$ :: cam('antman-sneak')
+js mc.options.keyShift.setDown(false); 'stand'
+wait 40
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player)); 'open'
+wait 40
+shot antman-inventory
+js mc.setScreen(null); 'closed'
+cmd /item replace entity @s armor.head with minecraft:air
+cmd /item replace entity @s armor.chest with minecraft:air
+cmd /item replace entity @s armor.legs with minecraft:air
+cmd /item replace entity @s armor.feet with minecraft:air
+wait 40
+expect ^after-antman AS THE ORIGINAL :: cam('after-antman')
+expect ^worn [1-4] :: wear('hulk')
+wait 50
+js mc.options.setCameraType(CT.FIRST_PERSON); 'first'
+wait 25
+expect ^hulk-first AS THE ORIGINAL .*frames true error null$ :: cam('hulk-first')
+shot hulk-first
+js mc.options.setCameraType(CT.THIRD_PERSON_BACK); 'back'
+wait 25
+expect ^hulk-back AS THE ORIGINAL .*frames true error null$ :: cam('hulk-back')
+shot hulk-back
+js mc.options.setCameraType(CT.THIRD_PERSON_FRONT); 'front'
+wait 25
+expect ^hulk-front AS THE ORIGINAL .*frames true error null$ :: cam('hulk-front')
+shot hulk-front
+js mc.options.setCameraType(CT.FIRST_PERSON); 'first'
+wait 10
+js mc.options.keyShift.setDown(true); 'sneak'
+wait 25
+expect ^hulk-sneak AS THE ORIGINAL .*sneaking true .*error null$ :: cam('hulk-sneak')
+js mc.options.keyShift.setDown(false); 'stand'
+wait 40
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player)); 'open'
+wait 40
+shot hulk-inventory
+js mc.setScreen(null); 'closed'
+cmd /item replace entity @s armor.head with minecraft:air
+cmd /item replace entity @s armor.chest with minecraft:air
+cmd /item replace entity @s armor.legs with minecraft:air
+cmd /item replace entity @s armor.feet with minecraft:air
+wait 40
+expect ^after-hulk AS THE ORIGINAL :: cam('after-hulk')

@@ -1,0 +1,134 @@
+# Eye height of a superhero frame by frame, at two limits of the frame rate: shrinking and growing, sneaking, riding, against the height the mod sets; and where the crosshair's ray starts.
+failures: all
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+world: minecraft:flat
+wait 100
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule fallDamage false
+cmd /time set 6000
+cmd /gamemode survival
+cmd /clear @s
+js mc.options.renderDistance().set(4); mc.options.enableVsync().set(false); mc.options.framerateLimit().set(260); mc.options.pauseOnLostFocus=false; mc.options.sensitivity().set(0.5); 'unlimited'
+js lcF=function(c,n){var k=c;while(k!=null){try{var f=k.getDeclaredField(n);f.setAccessible(true);return f;}catch(e){k=k.getSuperclass();}}throw 'no field '+n;}; NT=function(){return Java.type('java.lang.System').nanoTime();}; lcErr=null; EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); V=Java.type('com.fiskmods.heroes.common.data.var.Vars'); PP=Java.type('com.fiskmods.heroes.common.data.type.PlayerPerspective'); OM=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft(); MH=mc.mouseHandler; fDX=lcF(MH.getClass(),'accumulatedDX'); fX=lcF(MH.getClass(),'xpos'); fG=lcF(MH.getClass(),'mouseGrabbed'); FM=Java.type('com.fiskmods.heroes.client.FlightMouseManager').class; fR=lcF(FM,'roll'); fP=lcF(FM,'prevRoll'); EN=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'); fQ=lcF(FM,'rollTarget'); EP=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer').class; gM=Java.type('com.fiskmods.heroes.util.SHClientUtils').class.getMethod('getMotion',EP); fT=lcF(Java.type('com.fiskmods.heroes.common.event.ClientRenderHandler').class,'renderTick'); CAM=mc.gameRenderer.getMainCamera(); fE=lcF(CAM.getClass(),'eyeHeight'); fO=lcF(CAM.getClass(),'eyeHeightOld'); 'helpers'
+js on=false; ph=''; rows=[]; t0=NT(); part=0; CON=Java.type('java.util.function.Consumer'); BUS=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; r5=function(v){return Math.round(v*100000)/100000;}; KT=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.LegacyRendererOverrides'); 'state'
+js BUS.addListener(Java.type('net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles').class,new CON({accept:function(e){part=e.getPartialTick();}})); 'angles'
+js BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent.Post').class,new CON({accept:function(e){try{if(!on)return;var p=mc.player,w=EB.wrap(p),c=CAM.getPosition(),f=p.yo+(p.getY()-p.yo)*part,h=mc.hitResult;rows.push([Math.round((NT()-t0)/1000),p.tickCount,r5(part),r5(c.y-f),r5(1.62*PP.eyeHeight),r5(p.getEyePosition(part).y-f),h==null?-99:r5(h.getLocation().y-f),r5(w.mcc$appliedEyeChange()),p.isCrouching()?1:0,p.isPassenger()?1:0,r5(V.SCALE.get(w)),OM.entityRenderer.getClass().getSimpleName().indexOf('SH')==0?1:0,r5(f)].join(' '));}catch(x){if(lcErr==null)lcErr=String(x);}}})); 'frames'
+js said=null; start=function(n){ph=n;rows=[];on=true;said=null;return 'on '+n;}; stop=function(){if(said!=null)return said;on=false;var n=rows.length,m=0,e=0,lo=9,hi=-9;for(var i=0;i<n;i++){var r=rows[i].split(' '),d=Math.abs(r[3]-r[4]),v=parseFloat(r[4]);if(d>m)m=d;e=d;if(v<lo)lo=v;if(v>hi)hi=v;}for(i=0;i<n;i+=60)log.info('LCEYE '+ph+' '+rows.slice(i,i+60).join(';'));said=ph+' '+(m<0.01?'AS THE MOD':'BESIDE THE MOD')+' most '+r5(m)+' at the end '+(e<0.01?'AS THE MOD':'BESIDE THE MOD')+' height '+r5(lo)+' to '+r5(hi)+(hi-lo>0.3?' moved':' still')+' frames '+(n>20)+' error '+lcErr;return said;}; 'recorder'
+js fly=function(){return 'flying '+V.FLYING.get(EB.wrap(mc.player))+' boost '+(V.FLIGHT_BOOST_TIMER.get(EB.wrap(mc.player))>0.9);}; 'fly'
+js mc.options.framerateLimit().set(260); 'rate'
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'view'
+expect ^flight suit 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Java.type('java.lang.String').class).invoke(null,'fiskheroes:falcon');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=EB.wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='flight suit '+k;}catch(e){r='err '+e;}});return r;})()
+wait 40
+cmd /tp @s 0.5 -44 0.5 0 0
+cmd /fill -3 -45 -3 3 -45 3 minecraft:smooth_stone
+cmd /tp @s 0.5 -43 0.5 0 0
+js mc.player.setXRot(0); mc.player.setYRot(0); 'level'
+wait 70
+js V.FLYING.set(EB.wrap(mc.player),java.lang.Boolean.FALSE).sync(); 'off'
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 30
+cmd /fill -3 -60 3 3 -55 3 minecraft:white_concrete
+wait 5
+js mc.options.keyShift.setDown(true); start('sneak260')
+wait 40
+expect ^sneak260 .*frames true error null$ :: stop()
+js mc.options.keyShift.setDown(false); start('rise260')
+wait 40
+expect ^rise260 .*frames true error null$ :: stop()
+expect ^flight suit 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Java.type('java.lang.String').class).invoke(null,'fiskheroes:ant_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=EB.wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='flight suit '+k;}catch(e){r='err '+e;}});return r;})()
+wait 40
+cmd /tp @s 0.5 -60 0.5 0 0
+js mc.player.setXRot(0); 'level'
+wait 10
+js V.SIZE_STATE.set(EB.wrap(mc.player),java.lang.Byte.valueOf(-1)).sync(); start('shrink260')
+wait 80
+expect ^shrink260 AS THE MOD .*at the end AS THE MOD .*moved frames true error null$ :: stop()
+shot small260
+js mc.options.keyShift.setDown(true); start('smallsneak260')
+wait 40
+expect ^smallsneak260 .*frames true error null$ :: stop()
+js mc.options.keyShift.setDown(false); start('smallrise260')
+wait 40
+expect ^smallrise260 .*frames true error null$ :: stop()
+js V.SIZE_STATE.set(EB.wrap(mc.player),java.lang.Byte.valueOf(1)).sync(); start('grow260')
+wait 120
+expect ^grow260 AS THE MOD .*at the end AS THE MOD .*moved frames true error null$ :: stop()
+shot grown260
+js start('undress260')
+cmd /item replace entity @s armor.head with minecraft:air
+cmd /item replace entity @s armor.chest with minecraft:air
+cmd /item replace entity @s armor.legs with minecraft:air
+cmd /item replace entity @s armor.feet with minecraft:air
+wait 30
+expect ^undress260 .*frames true error null$ :: stop()
+cmd /summon minecraft:minecart 2.5 -60 0.5 {NoGravity:1b,Invulnerable:1b}
+js start('ride260')
+cmd /ride @s mount @e[type=minecraft:minecart,limit=1]
+wait 30
+expect ^ride260 .*frames true error null$ :: stop()
+js start('leave260')
+cmd /ride @s dismount
+wait 30
+expect ^leave260 .*frames true error null$ :: stop()
+cmd /kill @e[type=minecraft:minecart]
+cmd /fill -3 -60 3 3 -55 3 minecraft:air
+js mc.options.framerateLimit().set(60); 'rate'
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'view'
+expect ^flight suit 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Java.type('java.lang.String').class).invoke(null,'fiskheroes:falcon');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=EB.wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='flight suit '+k;}catch(e){r='err '+e;}});return r;})()
+wait 40
+cmd /tp @s 0.5 -44 0.5 0 0
+cmd /fill -3 -45 -3 3 -45 3 minecraft:smooth_stone
+cmd /tp @s 0.5 -43 0.5 0 0
+js mc.player.setXRot(0); mc.player.setYRot(0); 'level'
+wait 70
+js V.FLYING.set(EB.wrap(mc.player),java.lang.Boolean.FALSE).sync(); 'off'
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 30
+cmd /fill -3 -60 3 3 -55 3 minecraft:white_concrete
+wait 5
+js mc.options.keyShift.setDown(true); start('sneak60')
+wait 40
+expect ^sneak60 .*frames true error null$ :: stop()
+js mc.options.keyShift.setDown(false); start('rise60')
+wait 40
+expect ^rise60 .*frames true error null$ :: stop()
+expect ^flight suit 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Java.type('java.lang.String').class).invoke(null,'fiskheroes:ant_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=EB.wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='flight suit '+k;}catch(e){r='err '+e;}});return r;})()
+wait 40
+cmd /tp @s 0.5 -60 0.5 0 0
+js mc.player.setXRot(0); 'level'
+wait 10
+js V.SIZE_STATE.set(EB.wrap(mc.player),java.lang.Byte.valueOf(-1)).sync(); start('shrink60')
+wait 80
+expect ^shrink60 AS THE MOD .*at the end AS THE MOD .*moved frames true error null$ :: stop()
+shot small60
+js mc.options.keyShift.setDown(true); start('smallsneak60')
+wait 40
+expect ^smallsneak60 .*frames true error null$ :: stop()
+js mc.options.keyShift.setDown(false); start('smallrise60')
+wait 40
+expect ^smallrise60 .*frames true error null$ :: stop()
+js V.SIZE_STATE.set(EB.wrap(mc.player),java.lang.Byte.valueOf(1)).sync(); start('grow60')
+wait 120
+expect ^grow60 AS THE MOD .*at the end AS THE MOD .*moved frames true error null$ :: stop()
+shot grown60
+js start('undress60')
+cmd /item replace entity @s armor.head with minecraft:air
+cmd /item replace entity @s armor.chest with minecraft:air
+cmd /item replace entity @s armor.legs with minecraft:air
+cmd /item replace entity @s armor.feet with minecraft:air
+wait 30
+expect ^undress60 .*frames true error null$ :: stop()
+cmd /summon minecraft:minecart 2.5 -60 0.5 {NoGravity:1b,Invulnerable:1b}
+js start('ride60')
+cmd /ride @s mount @e[type=minecraft:minecart,limit=1]
+wait 30
+expect ^ride60 .*frames true error null$ :: stop()
+js start('leave60')
+cmd /ride @s dismount
+wait 30
+expect ^leave60 .*frames true error null$ :: stop()
+cmd /kill @e[type=minecraft:minecart]
+cmd /fill -3 -60 3 3 -55 3 minecraft:air
