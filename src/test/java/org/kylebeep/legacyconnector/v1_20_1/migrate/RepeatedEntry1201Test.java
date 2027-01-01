@@ -71,6 +71,23 @@ class RepeatedEntry1201Test {
         assertSame(value, registry.get(key("b")));
         assertEquals(key("b"), registry.getResourceKey(value).orElseThrow());
         assertEquals(1, registry.getId(value));
+
+        Object later = new Object();
+        Round11Compat.register(registry, key("a"), later, Lifecycle.stable());
+        assertEquals(0, registry.getId(later), "the first name keeps its number");
+        assertEquals(1, registry.getId(value));
+        assertSame(value, registry.get(key("b")));
+    }
+
+    /** A holder somebody asked for before the entry came is no entry: the registration is the first one. */
+    @Test
+    void aNameOnlyAskedForIsNotTaken() {
+        var registry = new MappedRegistry<Object>(OWN, Lifecycle.experimental(), false);
+        var asked = registry.createRegistrationLookup().getOrThrow(key("a"));
+        Object value = new Object();
+        assertSame(asked, Round11Compat.register(registry, key("a"), value, Lifecycle.stable()));
+        assertEquals(0, registry.getId(value));
+        assertSame(value, registry.get(key("a")));
     }
 
     @Test

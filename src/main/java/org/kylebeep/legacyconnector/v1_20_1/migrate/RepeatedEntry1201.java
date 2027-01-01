@@ -19,7 +19,8 @@ final class RepeatedEntry1201 {
     /** Registers it the old way; null when 1.21.1's way is the right one. */
     static <T> Holder.Reference<T> register(WritableRegistry<T> registry, ResourceKey<T> key, T value, RegistrationInfo info) {
         if (!(registry instanceof MappedRegistry<T> mapped) || mapped.frozen || mapped.unregisteredIntrusiveHolders != null) return null;
-        Holder.Reference<T> named = mapped.containsKey(key) ? mapped.byKey.get(key) : null;
+        // by the location: a key somebody only asked for has a holder already, without an entry
+        Holder.Reference<T> named = mapped.containsKey(key.location()) ? mapped.byKey.get(key) : null;
         Holder.Reference<T> sameValue = mapped.byValue.get(value);
         if (named == null && sameValue == null || BuiltInRegistries.REGISTRY.get(registry.key().location()) == registry) return null;
         if (named == null) { // a second name for the value: both names lead to it, and the value answers the later one
@@ -27,8 +28,9 @@ final class RepeatedEntry1201 {
             return mapped.register(key, value, info);
         }
         T before = named.value;
-        int id = mapped.toId.getInt(before);
-        if (before != value && mapped.byValue.get(before) == named) {
+        boolean answers = mapped.byValue.get(before) == named; // not when the value got another name later
+        int id = answers ? mapped.toId.getInt(before) : number(mapped, named);
+        if (before != value && answers) {
             mapped.byValue.remove(before);
             mapped.toId.removeInt(before);
         }
@@ -37,5 +39,11 @@ final class RepeatedEntry1201 {
         mapped.toId.put(value, id);
         mapped.registrationInfos.put(key, info);
         return named;
+    }
+
+    private static <T> int number(MappedRegistry<T> registry, Holder.Reference<T> holder) {
+        int id = 0;
+        while (registry.getHolder(id).orElse(null) != holder) id++;
+        return id;
     }
 }
