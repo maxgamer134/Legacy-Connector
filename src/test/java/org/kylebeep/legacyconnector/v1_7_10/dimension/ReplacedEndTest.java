@@ -171,7 +171,7 @@ class ReplacedEndTest {
             float[] glow = {1.0F};
             assertSame(glow, LegacyDimensionEffects1122.replacedSunrise(glow, 0.0F, 0.0F), "the End's class says none, the mod says nothing");
             swap(Void1710.Name.class);
-            legacyconnector.v1_7_10.net.minecraft.world.World.mcc$set$provider(legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level), new Void1710.Name());
+            org.kylebeep.legacyconnector.Allocated.set(legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level), legacyconnector.v1_7_10.net.minecraft.world.World.class, "mcc$provider", new Void1710.Name());
             assertEquals(66.0F, LegacyDimensionEffects.replacedCloudHeight(1.0F));
             assertTrue(LegacyDimensionEffects.replacedFoggy(false, 5, 0));
         }
