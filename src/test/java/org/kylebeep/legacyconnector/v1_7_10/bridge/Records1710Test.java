@@ -32,4 +32,21 @@ class Records1710Test {
         assertEquals(1, out.keySet().stream().filter(k -> k.contains("lc_test_")).count(), out.keySet().toString());
         assertEquals(0, out.keySet().stream().filter(k -> k.endsWith("/.json")).count(), out.keySet().toString());
     }
+
+    /** {@code RenderGlobal.playRecord} asked the disc for its name when it began to play. */
+    @Test
+    void aDiscSaysItsNameWhenItPlays() {
+        String[] says = {"first"};
+        var disc = new Discs1710.Plain("lcname_song") {
+            @Override
+            public String getRecordNameLocal() {
+                return says[0];
+            }
+        };
+        var song = Records1710.songKey(disc).location();
+        assertEquals("first", Records1710.nameNow(song));
+        says[0] = "second";
+        assertEquals("second", Records1710.nameNow(song));
+        assertNull(Records1710.nameNow(net.minecraft.resources.ResourceLocation.withDefaultNamespace("cat")));
+    }
 }

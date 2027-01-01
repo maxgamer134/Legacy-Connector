@@ -59,4 +59,24 @@ class Records1122Test {
         assertNotNull(key);
         assertTrue(key.location().getPath().endsWith("tune"), key.toString());
     }
+
+    /** {@code RenderGlobal.playRecord} asked the disc for its name when it began to play; the song of the data pack has one text. */
+    @Test
+    void aDiscSaysItsNameWhenItPlays() {
+        String[] says = {"first"};
+        var disc = new Discs1122.Plain("named", sound("lctestdiscs", "named")) {
+            @Override
+            public String getRecordNameLocal() {
+                return says[0];
+            }
+        };
+        var registry = net.minecraft.core.registries.BuiltInRegistries.BLOCK.holderOwner();
+        var song = net.minecraft.core.Holder.Reference.<net.minecraft.world.item.JukeboxSong>createStandAlone((net.minecraft.core.HolderOwner) registry, Records1122.songKey(disc));
+        var inThePack = net.minecraft.network.chat.Component.literal("pack");
+        assertEquals("first", org.kylebeep.legacyconnector.core.client.DiscNames.now(inThePack, song).getString());
+        says[0] = "second";
+        assertEquals("second", org.kylebeep.legacyconnector.core.client.DiscNames.now(inThePack, song).getString());
+        var game = net.minecraft.core.Holder.Reference.<net.minecraft.world.item.JukeboxSong>createStandAlone((net.minecraft.core.HolderOwner) registry, net.minecraft.world.item.JukeboxSongs.CAT);
+        assertSame(inThePack, org.kylebeep.legacyconnector.core.client.DiscNames.now(inThePack, game));
+    }
 }
