@@ -85,7 +85,7 @@ public final class ChemicalCompat {
         for (int tank = 0; tank < count; tank++) {
             ChemicalStack there = inTank.get(tank);
             if (there.isEmpty()) order.add(tank);
-            else if (isTypeEqual(there, stack)) order.add(same++, tank);
+            else if (isTypeEqual(there, stack)) order.add(tank);
         }
         ChemicalStack left = stack;
         for (int tank : order) {
