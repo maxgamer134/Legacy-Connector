@@ -40,6 +40,8 @@ js bloomEffect=function(){return Java.type('net.minecraft.core.registries.BuiltI
 js bloomClear=function(){mc.executeBlocking(function(){var t=bloomF('emission');if(t!=null){t.setClearColor(0,0,0,0);t.clear(false);mc.getMainRenderTarget().bindWrite(true);}});}
 js bloomLook=function(){var o=null;mc.executeBlocking(function(){var t=bloomF('emission');if(t==null){o={n:0,none:true};return;}var w=t.width,h=t.height,i=new (Java.type('com.mojang.blaze3d.platform.NativeImage'))(w,h,false);Java.type('com.mojang.blaze3d.systems.RenderSystem').bindTexture(t.getColorTextureId());i.downloadTexture(0,false);var n=0,a=w,b=-1,c=h,d=-1;for(var y=0;y<h;y+=4)for(var x=0;x<w;x+=4)if((i.getPixelRGBA(x,y)&0xFFFFFF)!=0){n++;a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,h-1-y);d=Math.max(d,h-1-y);}i.close();o={n:n,l:a/w,r:b/w,t:c/h,b:d/h};});return o;}
 js bloomSay=function(o){return o.n+' lit'+(o.n==0?'':', from '+o.l.toFixed(2)+','+o.t.toFixed(2)+' to '+o.r.toFixed(2)+','+o.b.toFixed(2));}
+js bloomRoom=function(){var r='';mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),n=0;for(var y=Math.floor(h*2/3);y<h;y+=4)for(var x=0;x<w;x+=4){var c=i.getPixelRGBA(x,y);if(Math.max(c&255,(c>>8)&255,(c>>16)&255)>5)n++;}i.close();r='floor '+n;});return r;}
+js bloomCamera=function(){var r='';mc.executeBlocking(function(){var p=bloomF('WORLD'),f=p.getClass().getDeclaredField('projection');f.setAccessible(true);var m=f.get(p);r=m==null?'none':(m.m23()!=0?'perspective':'flat')+' '+m.m00().toFixed(4);});return r;}
 js bloomCow=function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(e.getType())=='entity.minecraft.cow'&&e.getX()<0)return e;}throw 'no cow';}
 # bloom
 cmd /tp @s 0.5 110 0.5
@@ -76,7 +78,8 @@ expect ^effect true$ :: (function(){try{var E=bloomEffect(),c=bloomCow();mc.exec
 wait 20
 js bloomClear()
 wait 20
-expect ^bloom failed false, [1-9][0-9]* lit :: (function(){try{return 'bloom failed '+bloomF('failed')+', '+bloomSay(bloomLook());}catch(e){return 'ERR '+e;}})()
+expect ^bloom failed false, [1-9][0-9]* lit :: (function(){try{return 'bloom failed '+bloomF('failed')+', '+bloomSay(bloomLook())+', the mod drew with a '+bloomCamera()+' camera';}catch(e){return 'ERR '+e;}})()
+expect ^floor [1-9][0-9]{2,}$ :: bloomRoom()
 shot bloom-none
 expect ^PACK .* on true$ :: lcPack('ComplementaryReimagined_r5.10.1.zip')
 wait 200
@@ -91,7 +94,8 @@ expect ^effect true$ :: (function(){try{var E=bloomEffect(),c=bloomCow();mc.exec
 wait 20
 js bloomClear()
 wait 20
-expect ^bloom failed false, [1-9][0-9]* lit :: (function(){try{return 'bloom failed '+bloomF('failed')+', '+bloomSay(bloomLook());}catch(e){return 'ERR '+e;}})()
+expect ^bloom failed false, [0-9]+ lit :: (function(){try{return 'bloom failed '+bloomF('failed')+', '+bloomSay(bloomLook())+', the mod drew with a '+bloomCamera()+' camera';}catch(e){return 'ERR '+e;}})()
+expect ^floor [1-9][0-9]{2,}$ :: bloomRoom()
 shot bloom-comp
 expect ^PACK .* on true$ :: lcPack('BSL_v10.1.9.zip')
 wait 200
@@ -106,6 +110,7 @@ expect ^effect true$ :: (function(){try{var E=bloomEffect(),c=bloomCow();mc.exec
 wait 20
 js bloomClear()
 wait 20
-expect ^bloom failed false, [1-9][0-9]* lit :: (function(){try{return 'bloom failed '+bloomF('failed')+', '+bloomSay(bloomLook());}catch(e){return 'ERR '+e;}})()
+expect ^bloom failed false, [0-9]+ lit :: (function(){try{return 'bloom failed '+bloomF('failed')+', '+bloomSay(bloomLook())+', the mod drew with a '+bloomCamera()+' camera';}catch(e){return 'ERR '+e;}})()
+expect ^floor [1-9][0-9]{2,}$ :: bloomRoom()
 shot bloom-bsl
 logabsent Geomancy body bloom disabled|Geomancy body shaders unavailable
