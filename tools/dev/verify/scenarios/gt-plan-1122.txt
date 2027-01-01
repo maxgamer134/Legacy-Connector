@@ -1,0 +1,34 @@
+# GregTech CE: every ore block it planned for 19x19 chunks, against what stands at that place.
+# judge: of the planned places that are in the ground, hardly any holds plain stone. Air, water and soil are the land's share.
+mods: 1.12.2 gregtech-1.12.2
+mods: 1.12.2 CodeChickenLib-1.12.2
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js J=Java.type;oS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('GTV '+o);return o;};'ready'
+js gF=function(o,c,n){var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);};gC=function(n){return J('java.lang.Class').forName(n,true,J('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader());};gR=gC('gregtech.api.worldgen.config.WorldGenRegistry');gE=gC('gregtech.api.worldgen.generator.CachedGridEntry');gD=gC('gregtech.api.worldgen.generator.CachedGridEntry$ChunkDataEntry');'ready'
+js gP={};gTw=0;gW={};gY={};gVe={};gS={};gT=[0,0,0];gL=[];'ready'
+js gMake=function(a){return oS(function(l){for(var x=a;x<a+5&&x<310;x++)for(var z=-9;z<=9;z++)l.getChunk(x,z);return 'MADE '+a;});};'ready'
+js gClass=function(d){return d.indexOf('gregtech:ore_')==0?'ore':d.indexOf('gregtech:')==0?d.replace(/_[0-9]+$/,''):/(stone|deepslate|granite|diorite|andesite|tuff|calcite)$/.test(d)?'STONE '+d.substring(10):d.replace('minecraft:','');};'ready'
+js gOne=function(l,R,P,x){var gx=gF(x,gE,'gridX'),gz=gF(x,gE,'gridZ');if(gP[gx+','+gz]){gTw++;return;}gP[gx+','+gz]=1;gL.push(gx+','+gz+':'+gF(x,gE,'veinGeneratedMap').size()+'@'+x.getTerrainHeight()+'/'+x.getBottomHeight());var a=gF(x,gE,'dataByChunkPos').values();for(var c=0;c<a.length;c++){var X=gF(a[c],gD,'chunkX'),Z=gF(a[c],gD,'chunkZ');if(X<291||X>309||Z<-9||Z>9)continue;var ch=l.getChunk(X,Z),it=gF(a[c],gD,'oreBlocks').entrySet().iterator();while(it.hasNext()){var q=it.next(),ve=String(q.getKey().getDepositName()).replace(/^.*[^A-Za-z_]([A-Za-z_]+)[.]json$/,'$1'),v=q.getValue();if(!/_vein$/.test(ve))continue;var w=gW[ve]=gW[ve]||[0,0],h=v.size();for(var n=0;n<h;n++){var b=Math.floor(v.get(n)/4294967296),y=Math.floor(b/65536)%65536,dx=b%256,dz=Math.floor(b/256)%256;if(y>32767)y-=65536;var k=gClass(String(R.getKey(ch.getBlockState(new P(X*16+dx,y,Z*16+dz)).getBlock())));gT[0]++;w[0]++;gS[k]=(gS[k]||0)+1;var s=Math.floor(y/8)*8,o=gY[s]=gY[s]||[0,0,0];o[0]++;if(k=='ore'){gT[1]++;w[1]++;o[1]++;}else if(k.indexOf('STONE')==0){gT[2]++;o[2]++;}}}}};'ready'
+js gCount=function(i){return oS(function(l){var R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,P=J('net.minecraft.core.BlockPos'),m=gF(null,gE,'gridEntryCache').values().iterator(),k=0;while(m.hasNext()){var c=m.next().asMap().values().iterator();while(c.hasNext()){var x=c.next();if((k++)%6==i)gOne(l,R,P,x);}}return 'PART '+i+' planned '+gT[0]+' ore '+gT[1]+' stone '+gT[2];});};'ready'
+js gSort=function(t){return Object.keys(t).sort(function(a,b){return t[b]-t[a];}).map(function(k){return k+' '+t[k];});};'ready'
+expect ^MADE :: gMake(291)
+expect ^MADE :: gMake(296)
+expect ^MADE :: gMake(301)
+expect ^MADE :: gMake(306)
+wait 40
+expect ^PART :: gCount(0)
+expect ^PART :: gCount(1)
+expect ^PART :: gCount(2)
+expect ^PART :: gCount(3)
+expect ^PART :: gCount(4)
+expect ^PART :: gCount(5)
+expect ^SQUARES :: 'SQUARES '+gL.length+' twice '+gTw+' '+gL.slice(0,20).join(' ')
+expect ^SQUARES :: 'SQUARES '+gL.slice(20,45).join(' ')
+expect ^SQUARES :: 'SQUARES '+gL.slice(45,70).join(' ')
+expect ^SQUARES :: 'SQUARES '+gL.slice(70,95).join(' ')
+expect ^HEIGHTS :: 'HEIGHTS '+Object.keys(gY).sort(function(a,b){return a-b;}).map(function(y){return y+': '+gY[y].join('/');}).join(', ')
+expect ^VEINS :: 'VEINS '+Object.keys(gW).map(function(v){return v+' '+gW[v].join('/');}).join(', ')
+expect ^THERE :: 'THERE '+gSort(gS).slice(0,24).join(', ')
+expect ^TOTAL [1-9][0-9]* ore [1-9][0-9]* in stone [0-4]% :: 'TOTAL '+gT[0]+' ore '+gT[1]+' in stone '+Math.round(100*gT[2]/Math.max(1,gT[1]+gT[2]))+'% | stone '+gT[2]
