@@ -27,15 +27,19 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
  */
 public class LegacyMobLayer1122<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
     private final String legacyName;
-    private final boolean armored;
+    private final boolean armored, armorOnly;
     private RenderLivingBase<?> legacy;
     private boolean resolved;
 
-    /** {@code legacyName}: the mob's 1.12 class, null for one 1.12 did not have; {@code armored}: the game draws armour on it. */
-    public LegacyMobLayer1122(RenderLayerParent<T, M> parent, String legacyName, boolean armored) {
+    /**
+     * {@code legacyName}: the mob's 1.12 class, null for one 1.12 did not have; {@code armored}: the game draws armour on it; {@code armorOnly}: this one
+     * draws the legacy armour, else the layers mods added.
+     */
+    public LegacyMobLayer1122(RenderLayerParent<T, M> parent, String legacyName, boolean armored, boolean armorOnly) {
         super(parent);
         this.legacyName = legacyName;
         this.armored = armored;
+        this.armorOnly = armorOnly;
     }
 
     /** The port of the vanilla renderer mods add layers to (made with the manager), or null. */
@@ -53,11 +57,10 @@ public class LegacyMobLayer1122<T extends LivingEntity, M extends EntityModel<T>
     public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity, float limbSwing, float limbSwingAmount, float partialTicks,
             float ageInTicks, float netHeadYaw, float headPitch) {
         RenderLivingBase renderer = legacy();
-        boolean armor = armored && MobArmor1122.worn(entity);
-        if (!armor && (renderer == null || renderer.mcc$addedLayers().isEmpty())) return;
-        var layers = new java.util.ArrayList<Object>(renderer == null ? java.util.List.of() : renderer.mcc$addedLayers());
-        if (armor) {
-            layers.add(0, MobArmor1122.layer(legacyName, renderer));
+        if (armorOnly ? !MobArmor1122.worn(entity) : renderer == null || renderer.mcc$addedLayers().isEmpty()) return;
+        var layers = new java.util.ArrayList<Object>(armorOnly ? java.util.List.of() : renderer.mcc$addedLayers());
+        if (armorOnly) {
+            layers.add(MobArmor1122.layer(legacyName, renderer));
             state(MobArmor1122.body(renderer), entity, partialTicks);
         }
         if (!(EntityBridge1122.wrap(entity) instanceof EntityLivingBase view)) return;
@@ -111,7 +114,8 @@ public class LegacyMobLayer1122<T extends LivingEntity, M extends EntityModel<T>
                 var r = event.getRenderer((EntityType) type);
                 if (!(r instanceof LivingEntityRenderer living)) continue;
                 boolean armored = MobArmor1122.drawsArmor(living);
-                if (name != null || armored) living.addLayer(new LegacyMobLayer1122(living, name, armored));
+                if (armored) org.kylebeep.legacyconnector.client.ArmorLayerPlace.besideTheGames(living.layers, new LegacyMobLayer1122(living, name, true, true));
+                if (name != null) living.addLayer(new LegacyMobLayer1122(living, name, armored, false));
             } catch (RuntimeException | LinkageError e) {
                 // a renderer that is not a living one, or a type without a renderer
             }

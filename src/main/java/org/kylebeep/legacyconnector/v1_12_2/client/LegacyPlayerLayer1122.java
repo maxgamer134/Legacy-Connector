@@ -23,11 +23,13 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
  * player model is posed like the modern one first, so layers that attach to its parts ({@code bipedBody.postRender}) follow the body.
  */
 public class LegacyPlayerLayer1122 extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    private final boolean slim;
+    private final boolean slim, armorOnly;
 
-    public LegacyPlayerLayer1122(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, boolean slim) {
+    /** {@code armorOnly}: the armor layer of 1.12.2's own renderer, which ran before the held item; else the layers mods added, which ran last. */
+    public LegacyPlayerLayer1122(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, boolean slim, boolean armorOnly) {
         super(parent);
         this.slim = slim;
+        this.armorOnly = armorOnly;
     }
 
     @Override
@@ -36,8 +38,11 @@ public class LegacyPlayerLayer1122 extends RenderLayer<AbstractClientPlayer, Pla
         RenderPlayer renderer = RenderManager.mcc$instance().getSkinMap().get(slim ? "slim" : "default");
         if (renderer == null) return;
         var layers = new java.util.ArrayList<>(renderer.mcc$modLayers());
-        var armor = renderer.mcc$armorLayer();
-        if (armor != null && hasLegacyArmor(player)) layers.add(0, armor);
+        if (armorOnly) {
+            layers.clear();
+            var armor = renderer.mcc$armorLayer();
+            if (armor != null && hasLegacyArmor(player)) layers.add(armor);
+        }
         if (layers.isEmpty()) return;
         if (!(EntityBridge1122.wrap(player) instanceof legacyconnector.v1_12_2.net.minecraft.client.entity.AbstractClientPlayer legacy)) return;
         LegacyEntityRenderer1122.updateView(RenderManager.mcc$instance(), partialTicks);
@@ -127,13 +132,15 @@ public class LegacyPlayerLayer1122 extends RenderLayer<AbstractClientPlayer, Pla
         to.rotateAngleZ = from.zRot;
     }
 
-    /** Adds the layer to both modern player renderers. */
+    /** Adds both layers to both modern player renderers. */
     @SuppressWarnings("unchecked")
     static void addTo(net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers event) {
         for (var skin : event.getSkins()) {
             var r = event.getSkin(skin);
             if (r instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer player) {
-                player.addLayer(new LegacyPlayerLayer1122(player, skin == net.minecraft.client.resources.PlayerSkin.Model.SLIM));
+                boolean slim = skin == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
+                org.kylebeep.legacyconnector.client.ArmorLayerPlace.besideTheGames(player.layers, new LegacyPlayerLayer1122(player, slim, true));
+                player.addLayer(new LegacyPlayerLayer1122(player, slim, false));
             }
         }
     }
