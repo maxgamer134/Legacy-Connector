@@ -11,3 +11,16 @@ wait 20
 shot skin
 js (function () { var o = [], all = mc.screen.children(); for (var i = 0; i < all.size(); i++) o.push(all.get(i).getClass().getSimpleName()); return "CHILDREN " + o.join(" "); })()
 expect ^ROW row (\d+) of \1 [^;]+$ :: ROW("itadel")
+# pressed with the mouse where it stands, it opens the mod's own screen (GuiCitadelPatreonConfig, over the skin settings); closing that one leads back
+js PRESS = function (word) { var out = "not asked"; mc.executeBlocking(function () { try { var s = mc.screen, hit = null, W = Java.type("net.minecraft.client.gui.components.AbstractWidget"), all = s.children(); for (var i = 0; i < all.size(); i++) { var c = all.get(i); if (!(c instanceof Java.type("net.minecraft.client.gui.components.OptionsList"))) continue; var r = c.children(); for (var j = 0; j < r.size(); j++) { var k = r.get(j).children(); for (var n = 0; n < k.size(); n++) if (k.get(n) instanceof W && k.get(n).getMessage().getString().indexOf(word) >= 0) hit = k.get(n); } } if (hit == null) { out = "no such button"; return; } var x = hit.getX() + hit.getWidth() / 2, y = hit.getY() + hit.getHeight() / 2; var took = s.mouseClicked(x, y, 0); s.mouseReleased(x, y, 0); out = "PRESSED took " + took; } catch (e) { out = "error " + e; } }); return out; }; "ready"
+js SCREEN = function () { return "SCREEN " + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName()); }; "ready"
+js P1 = PRESS("itadel"); P1
+expect ^PRESSED took true$ :: P1
+wait 10
+expect ^SCREEN GuiCitadelPatreonConfig$ :: SCREEN()
+shot pressed
+js mc.executeBlocking(function () { mc.screen.onClose(); }); "closed"
+wait 10
+expect ^SCREEN SkinCustomizationScreen$ :: SCREEN()
+logabsent NoSuchMethodError
+logabsent NoSuchFieldError
