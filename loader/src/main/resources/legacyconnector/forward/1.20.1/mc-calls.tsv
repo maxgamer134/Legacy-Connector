@@ -1150,6 +1150,7 @@ com/mojang/datafixers/DataFixerBuilder	buildOptimized	(Ljava/util/Set;Ljava/util
 # getSchema(Integer.MAX_VALUE - 1) and the like ask for the newest schema; a 1.20.1 mod can know 1.20.1's at most (a guard refusing newer games)
 com/mojang/datafixers/DataFixer	getSchema	(I)Lcom/mojang/datafixers/schemas/Schema;	MiscCompat	dataFixerSchema	(Lcom/mojang/datafixers/DataFixer;I)Lcom/mojang/datafixers/schemas/Schema;
 net/minecraft/world/level/storage/DimensionDataStorage	<init>	(Ljava/io/File;Lcom/mojang/datafixers/DataFixer;)V	MiscCompat	dimensionDataStorage	-
+net/minecraft/world/level/storage/DimensionDataStorage	save	()V	RoundCompat	saveStorage	-
 net/minecraft/world/item/Item	getRenderPropertiesInternal	()Ljava/lang/Object;	ApiCompatClient	itemRenderProperties	-
 net/minecraft/world/level/block/Block	getRenderPropertiesInternal	()Ljava/lang/Object;	ApiCompatClient	blockRenderProperties	-
 # Forge 1.20.1's Item.renderProperties field (what getRenderPropertiesInternal answered; a mod's mixin on Item may set it at client setup):
@@ -3335,6 +3336,7 @@ net/minecraft/world/level/levelgen/feature/trunkplacers/TrunkPlacerType	register
 net/minecraft/world/level/levelgen/feature/treedecorators/TreeDecoratorType	register	(Ljava/lang/String;Lcom/mojang/serialization/Codec;)Lnet/minecraft/world/level/levelgen/feature/treedecorators/TreeDecoratorType;	CodecTypes1201	treeDecorator	-
 # sweep of the late lanes' probe failures (2026-12-25)
 net/minecraft/util/Mth	intFloorDiv	(II)I	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	intFloorDiv
+net/minecraft/client/gui/screens/achievement/StatsScreen	getActiveList	()Lnet/minecraft/client/gui/components/ObjectSelectionList;	org/kylebeep/legacyconnector/v1_20_1/migrate/StatsScreens1201	activeList	-
 net/minecraft/client/gui/screens/worldselection/WorldCreationUiState	isAllowCheats	()Z	=	isAllowCommands	-
 net/minecraft/client/gui/screens/worldselection/WorldCreationUiState	setAllowCheats	(Z)V	=	setAllowCommands	-
 net/minecraft/data/BlockFamily	shouldGenerateRecipe	(Lnet/minecraft/world/flag/FeatureFlagSet;)Z	=pop	shouldGenerateRecipe	()Z

@@ -100,6 +100,15 @@ public final class BlockEntities1171 {
         return tag != null ? tag.getInt(TYPE_KEY) : 0;
     }
 
+    /** {@code packet.getTag()}: what the mod put in, without the number that rides in it. */
+    public static CompoundTag getTag(ClientboundBlockEntityDataPacket packet) {
+        CompoundTag tag = packet.getTag();
+        if (tag == null || !tag.contains(TYPE_KEY)) return tag;
+        CompoundTag own = tag.copy();
+        own.remove(TYPE_KEY);
+        return own;
+    }
+
     private static BlockEntityType<?> loadedType(Level hint, BlockPos pos) {
         if (hint instanceof ServerLevel server) return typeIn(server, pos);
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();

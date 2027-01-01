@@ -138,6 +138,7 @@ public abstract class RebuildTaskLegacy1201Mixin implements LegacyChunkBlockEnti
                 }
                 net.neoforged.neoforge.client.ClientHooks.addAdditionalGeometry(lc$renderers == null ? List.of() : lc$renderers,
                         type -> lc$beginLayer(map, set, pack, type), renderchunkregion, posestack);
+                set.contains(RenderType.translucent()); // 1.20.1 sorted the translucent layer here: where a mod's mixin answers for it
                 SectionPos sectionpos = SectionPos.of(blockpos);
                 if (CoremodSitesR8B1122.COMPILE) CoremodSitesR8B1122.layersFilled(map, sectionpos, type -> lc$beginLayer(map, set, pack, type));
                 for (RenderType rendertype1 : set) {
