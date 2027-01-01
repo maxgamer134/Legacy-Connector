@@ -11,7 +11,7 @@ import net.minecraft.world.entity.EntityType;
  * present id goes beside it and counts as long as the tag still names the same old kind.
  */
 public final class SavedKind {
-    private static final String KEY = "LegacyConnectorKind", NAME = "Name", ID = "Id";
+    private static final String KEY = "LegacyConnectorKind", NAME = "Name", ID = "Id", OLD = "Old";
 
     private SavedKind() {}
 
@@ -35,6 +35,23 @@ public final class SavedKind {
         if (!tag.contains(KEY, Tag.TAG_COMPOUND)) return told(tag, name);
         CompoundTag kind = tag.getCompound(KEY);
         return kind.getString(NAME).equals(name) ? kind.getString(ID) : null;
+    }
+
+    /** The note of {@code tag} for one made from it in a mod's own world, which knows only the old kinds; null without one. */
+    public static CompoundTag kept(CompoundTag tag) {
+        return tag.get(KEY) instanceof CompoundTag kind ? kind.copy() : null;
+    }
+
+    /** Gives that note to what such a one saves, whose other keys are all the old version's. */
+    public static void give(CompoundTag tag, CompoundTag kept) {
+        CompoundTag kind = kept.copy();
+        kind.putBoolean(OLD, true);
+        tag.put(KEY, kind);
+    }
+
+    /** Whether one in a mod's own world saved this. */
+    public static boolean inOldWords(CompoundTag tag) {
+        return tag.getCompound(KEY).getBoolean(OLD);
     }
 
     /** The old name of what was saved as the present {@code id}, or null when nothing was noted or the tag says another one since. */

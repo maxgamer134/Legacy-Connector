@@ -3027,6 +3027,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
                 mcc$writeBase(tag);
                 mcc$saveExtended(tag);
                 mcc$callWrite(tag);
+                if (mcc$kind != null) org.kylebeep.legacyconnector.core.entity.SavedKind.give(tag.mcc$modern(), mcc$kind);
                 return;
             }
             mcc$entity.saveWithoutId(tag.mcc$modern());
@@ -3061,6 +3062,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
             org.kylebeep.legacyconnector.core.OldKeys.keepOwn(saved.mcc$modern(), tag.mcc$modern());
             mcc$readBase(tag);
             mcc$loadExtended(tag);
+            mcc$kind = org.kylebeep.legacyconnector.core.entity.SavedKind.kept(saved.mcc$modern());
             mcc$callRead(tag);
             if (shouldSetPosAfterLoading()) setPosition(mcc$local_posX, mcc$local_posY, mcc$local_posZ);
             return;
@@ -3080,6 +3082,9 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         }
         if (!mcc$hosted()) mcc$callRead(tag);
     }
+
+    /** What one in a mod's own world was made from, where 1.7.10 had no kind of its own for it (a husk, a glowing frame). */
+    private net.minecraft.nbt.CompoundTag mcc$kind;
 
     /** What 1.7.10's Entity wrote for every entity, for one with nothing of the game behind it. */
     private void mcc$writeBase(NBTTagCompound tag) {

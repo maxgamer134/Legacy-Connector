@@ -109,17 +109,29 @@ public class EntityPainting extends EntityHanging {
     @Override
     protected void writeEntityToNBT(NBTTagCompound tag) {
         tag.setString("Motive", mcc$get$art(this).title);
+        if (mcc$entity == null && mcc$today != null && mcc$todayArt == mcc$art) tag.setString("variant", mcc$today);
         super.writeEntityToNBT(tag);
     }
 
     @Override
     protected void readEntityFromNBT(NBTTagCompound tag) {
+        if (mcc$hasRead(tag, "Motive", "variant")) {
+            super.readEntityFromNBT(tag);
+            return;
+        }
         String motive = tag.getString("Motive");
         EnumArt found = EnumArt.KEBAB; // also for a title nobody has (any more)
         for (EnumArt a : EnumArt.values()) if (a.title.equals(motive)) found = a;
+        mcc$today = tag.hasKey("variant", 8) ? tag.getString("variant") : null;
+        if (mcc$today != null) for (EnumArt a : EnumArt.values()) if (a.mcc$variant().toString().equals(mcc$today)) found = a;
+        mcc$todayArt = found;
         mcc$set$art(this, found);
         super.readEntityFromNBT(tag);
     }
+
+    /** The picture of one of today's in a mod's own world, which the old version may have none for, and what stands for it there. */
+    private String mcc$today;
+    private EnumArt mcc$todayArt;
 
     /** The 1.12 paintings: title, size in pixels and texture offset on the painting sheet. */
     public enum EnumArt {

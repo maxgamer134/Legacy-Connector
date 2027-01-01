@@ -334,6 +334,12 @@ class OldFormMobs1710Test {
     @Test
     void aBuildingsOtherMobsAreWhatTheyWere() throws Exception {
         assertEquals(EntityType.ZOMBIE_VILLAGER, copied("{id:\"minecraft:zombie_villager\"}").getType());
+        // those of today keep their kind through a world that knows only the old ones
+        for (EntityType<?> kind : new EntityType<?>[] {EntityType.HUSK, EntityType.DROWNED, EntityType.STRAY, EntityType.BOGGED, EntityType.ZOMBIE, EntityType.SKELETON}) {
+            var mob = (net.minecraft.world.entity.LivingEntity) copied("{id:\"" + EntityType.getKey(kind) + "\",Health:7f}");
+            assertEquals(kind, mob.getType());
+            assertEquals(7.0F, mob.getHealth());
+        }
         var guard = assertInstanceOf(net.minecraft.world.entity.monster.Zombie.class, copied("{id:\"minecraft:zombie\",Health:25f,attributes:[{id:\"minecraft:generic.max_health\",base:30.0d}],"
                 + "ArmorItems:[{},{},{},{id:\"minecraft:iron_helmet\",count:1}],HandItems:[{id:\"minecraft:iron_sword\",count:1},{}],ArmorDropChances:[0.085f,0.085f,0.085f,0.5f],"
                 + "PersistenceRequired:1b,active_effects:[{id:\"minecraft:speed\",amplifier:1b,duration:600}]}"));

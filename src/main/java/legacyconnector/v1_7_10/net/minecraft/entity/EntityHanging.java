@@ -318,10 +318,24 @@ public abstract class EntityHanging extends Entity {
             case 2 -> 0;
             default -> dir;
         });
+        if (mcc$entity == null && mcc$flat != null && dir == 0) org.kylebeep.legacyconnector.core.OldHangings.saveFlat(tag.mcc$modern(), mcc$flat);
     }
+
+    /** On the floor or the ceiling, for one of today's in a mod's own world: it faces south there, and turned another way it hangs as the mod says. */
+    private Direction mcc$flat;
 
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
+        if (mcc$keepsOwn(tag)) return; // the game's own read them with its load
+        mcc$flat = org.kylebeep.legacyconnector.core.OldHangings.flat(tag.mcc$modern());
+        var today = org.kylebeep.legacyconnector.core.OldHangings.today(tag.mcc$modern(), true);
+        if (today != null) {
+            mcc$local_field_146063_b = today.tile().getX();
+            mcc$local_field_146064_c = today.tile().getY();
+            mcc$local_field_146062_d = today.tile().getZ();
+            setDirection(today.horizontal().get2DDataValue());
+            return;
+        }
         int dir;
         if (tag.hasKey("Direction", 99)) {
             dir = tag.getByte("Direction");

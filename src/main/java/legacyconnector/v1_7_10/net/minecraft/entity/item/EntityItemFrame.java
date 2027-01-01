@@ -16,6 +16,8 @@ import net.minecraft.world.entity.decoration.ItemFrame;
  */
 public class EntityItemFrame extends EntityHanging {
     private float itemDropChance = 1.0F;
+    /** The turn of one of today's in a mod's own world: 1.7.10 knew quarters, today has eighths. */
+    private int mcc$eighths = -1;
 
     public EntityItemFrame(World world) {
         super(world);
@@ -161,9 +163,18 @@ public class EntityItemFrame extends EntityHanging {
 
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
+        if (mcc$keepsOwn(tag)) { // the game's own read the rest with its load
+            if (tag.hasKey("Item") && tag.hasKey("ItemDropChance", 99)) itemDropChance = tag.getFloat("ItemDropChance");
+            // without a side nothing told the game's own that these are quarters
+            if (tag.hasKey("Item") && !tag.hasKey("Facing") && org.kylebeep.legacyconnector.core.OldHangings.eighths(tag.mcc$modern()) < 0) setItemRotation(tag.getByte("ItemRotation"));
+            return;
+        }
+        int eighths = org.kylebeep.legacyconnector.core.OldHangings.eighths(tag.mcc$modern());
+        mcc$eighths = eighths;
         if (tag.hasKey("Item")) {
             setDisplayedItem(ItemStack.loadItemStackFromNBT(tag.getCompoundTag("Item")));
-            setItemRotation(tag.getByte("ItemRotation"));
+            if (eighths >= 0 && mcc$entity instanceof net.minecraft.world.entity.decoration.ItemFrame own) own.setRotation(eighths);
+            else setItemRotation(eighths >= 0 ? eighths >> 1 : tag.getByte("ItemRotation"));
             if (tag.hasKey("ItemDropChance", 99)) itemDropChance = tag.getFloat("ItemDropChance");
         }
         super.readEntityFromNBT(tag);
@@ -176,6 +187,8 @@ public class EntityItemFrame extends EntityHanging {
             tag.setTag("Item", item.writeToNBT(new NBTTagCompound()));
             tag.setByte("ItemRotation", (byte) getRotation());
             tag.setFloat("ItemDropChance", itemDropChance);
+            int eighths = mcc$entity instanceof net.minecraft.world.entity.decoration.ItemFrame own ? own.getRotation() : mcc$eighths;
+            if (eighths >= 0 && eighths >> 1 == getRotation()) org.kylebeep.legacyconnector.core.OldHangings.saveEighths(tag.mcc$modern(), eighths);
         }
         super.writeEntityToNBT(tag);
     }

@@ -161,6 +161,15 @@ public class EntityList {
     }
 
     public static Entity createEntityFromNBT(NBTTagCompound tag, World world) {
+        if ("Minecart".equals(tag.getString("id"))) { // of 1.6 and older, one id for three
+            switch (tag.getInteger("Type")) {
+                case 0 -> tag.setString("id", "MinecartRideable");
+                case 1 -> tag.setString("id", "MinecartChest");
+                case 2 -> tag.setString("id", "MinecartFurnace");
+                default -> {}
+            }
+            tag.removeTag("Type");
+        }
         String id = tag.getString("id");
         if (world != null && world.mcc$ownWorld()) { // nothing of today's game is made there: today's ids stand for the old classes
             Entity own = mcc$create(stringToClassMapping.get(mcc$oldName(tag, id)), world);
@@ -229,9 +238,13 @@ public class EntityList {
                 org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.EXTENDED_KEY, tag.mcc$modern())) {
             net.minecraft.world.level.Level level = world == null ? null : world.mcc$fullLevel();
             if (level == null) return null;
-            Entity made = net.minecraft.world.entity.EntityType.create(org.kylebeep.legacyconnector.core.SavedName.present(Entity.mcc$present(tag.mcc$modern(), null), level.registryAccess()), level)
+            boolean old = org.kylebeep.legacyconnector.core.entity.SavedKind.inOldWords(tag.mcc$modern());
+            var from = tag.mcc$modern();
+            if (old) (from = new net.minecraft.nbt.CompoundTag()).putString("id", tag.getString("id")); // the view reads the rest
+            Entity made = net.minecraft.world.entity.EntityType.create(org.kylebeep.legacyconnector.core.SavedName.present(Entity.mcc$present(from, null), level.registryAccess()), level)
                     .map(org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge::wrap).orElse(null);
             if (made != null && org.kylebeep.legacyconnector.core.OldKeys.changed(tag.mcc$modern())) made.readFromNBT(tag); // the present game does not know those
+            else if (made != null && old) made.readFromNBT(tag);
             return made;
         } catch (RuntimeException | LinkageError e) {
             return null;
