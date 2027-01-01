@@ -63,7 +63,7 @@ public final class ReadWhileDrawn {
      * A copy of that rectangle alone, or one kept for the next draw, would show old content there.
      */
     static int toRead(int texture) {
-        if (texture <= 0 || !ATTACHED.contains(texture)) return texture;
+        if (texture != Integer.MIN_VALUE) return texture;
         int framebuffer = gl.drawFramebuffer();
         if (framebuffer == 0) return texture;
         for (int n = 0, outputs = Math.min(gl.outputs(), COPIES.length); n < outputs; n++) {
