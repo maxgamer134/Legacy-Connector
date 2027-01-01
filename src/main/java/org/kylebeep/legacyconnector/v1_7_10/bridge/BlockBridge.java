@@ -1050,6 +1050,71 @@ public final class BlockBridge {
         org.kylebeep.legacyconnector.core.TwinNames.note("1.7.10", BuiltInRegistries.BLOCK, twin, id);
     }
 
+    /**
+     * When every block and item is there: the deepslate names an earlier build may have given this block, its subtypes and their items, and which nothing has
+     * now ({@link org.kylebeep.legacyconnector.core.TwinNames#dropped}).
+     */
+    public static synchronized void formerTwins() {
+        int known = 0;
+        for (Block block : MOD_BLOCKS) {
+            try {
+                if (!(block.mcc$modern instanceof LegacyBlockAdapter base) || base.isDeepVariant() || base.isFlattenedMember()) continue;
+                ResourceLocation id = BuiltInRegistries.BLOCK.getKey(base.block());
+                if (id.getNamespace().equals("minecraft") || !BuiltInRegistries.BLOCK.containsKey(id)) continue;
+                ItemBlock item = Item.getItemFromBlock(block) instanceof ItemBlock ib ? ib : null;
+                if (mayHaveHadTwin(block, base, id, item)) known += formerTwins(base, id, item == null ? java.util.Map.of() : item.mcc$variants,
+                        item == null ? d -> d : item::getMetadata);
+            } catch (RuntimeException | LinkageError e) {
+                LOG.debug("The former deepslate names of {} are not known: {}", block.getClass().getName(), e.toString());
+            }
+        }
+        if (known > 0) LOG.info("{} deepslate name(s) that earlier builds may have saved read as what they were made from", known);
+    }
+
+    /** Whether any build's rule could have taken the block for an ore: rock that is called or listed as one, or of a mod with a world generator. */
+    private static boolean mayHaveHadTwin(Block block, LegacyBlockAdapter base, ResourceLocation id, ItemBlock item) {
+        if (base.deepVariant() != null || NON_STONE.contains(block)) return true;
+        if (block.getMaterial() != Material.rock && block.getMaterial() != Material.iron) return false;
+        if (GENERATOR_MODS.contains(id.getNamespace()) || oreNamed(block, id.getPath()) || org.kylebeep.legacyconnector.core.TwinNames.soundsLikeOre(id)) return true;
+        if (item == null) return false;
+        for (int damage : item.mcc$variants.keySet()) {
+            for (int ore : legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.getOreIDs(new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(item, 1, damage))) {
+                if (legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.getOreName(ore).startsWith("ore")) return true;
+            }
+        }
+        return false;
+    }
+
+    /** @param placed the metadata the item of a damage value places */
+    static int formerTwins(LegacyBlockAdapter base, ResourceLocation id, java.util.Map<Integer, ? extends net.minecraft.world.item.Item> items,
+            java.util.function.IntUnaryOperator placed) {
+        ResourceLocation form = id.withSuffix(org.kylebeep.legacyconnector.core.TwinNames.SUFFIX);
+        int known = formerTwin(BuiltInRegistries.BLOCK, form, id, id);
+        java.util.Set<Integer> numbers = new java.util.TreeSet<>();
+        for (LegacyBlockAdapter member : base.members()) numbers.add(member.keyMeta());
+        for (int damage : items.keySet()) numbers.add(org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.meta(placed.applyAsInt(damage)));
+        for (int meta : numbers) {
+            if (meta == 0) continue;
+            ResourceLocation numbered = form.withSuffix("_" + meta);
+            net.minecraft.world.level.block.Block now = base.stateForMeta(meta).getBlock();
+            if (now == base.block() && !BuiltInRegistries.BLOCK.containsKey(numbered)) {
+                // the subtype has no block of its own now: its block was saved without a metadata when it had only the one
+                org.kylebeep.legacyconnector.core.SwappedNames.add(numbered, saved -> base.stateForMeta(saved == 0 ? meta : saved));
+                org.kylebeep.legacyconnector.core.TwinNames.note("1.7.10", BuiltInRegistries.BLOCK, numbered, id);
+                known++;
+            } else known += formerTwin(BuiltInRegistries.BLOCK, numbered, BuiltInRegistries.BLOCK.getKey(now), id);
+        }
+        for (net.minecraft.world.item.Item item : items.values()) {
+            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(item);
+            known += formerTwin(BuiltInRegistries.ITEM, itemId.withSuffix(org.kylebeep.legacyconnector.core.TwinNames.SUFFIX), itemId, itemId);
+        }
+        return known;
+    }
+
+    private static int formerTwin(net.minecraft.core.Registry<?> registry, ResourceLocation form, ResourceLocation now, ResourceLocation stem) {
+        return org.kylebeep.legacyconnector.core.TwinNames.dropped("1.7.10", registry, form, now, stem) ? 1 : 0;
+    }
+
     /** After postInit, before the subtype blocks are made: the twins of the name-detected ores whose generators did not say another rock. */
     public static synchronized void registerNamedTwins() {
         List<Object[]> todo = new ArrayList<>(NAMED_CANDIDATES);

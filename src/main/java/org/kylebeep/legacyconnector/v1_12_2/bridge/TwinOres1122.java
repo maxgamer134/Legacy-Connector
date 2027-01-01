@@ -167,8 +167,43 @@ public final class TwinOres1122 {
                 LOG.warn("No deepslate variant for {}: {}", block.getRegistryName(), e.toString());
             }
         }
+        formerTwins(entries);
         if (!TWINS.isEmpty()) LOG.info("1.12.2 deepslate ore variants: {} blocks ({} items): {}", TWINS.size(), ITEMS.size(),
                 TWINS.stream().map(t -> BuiltInRegistries.BLOCK.getKey(t.block()).toString()).sorted().limit(40).toList());
+    }
+
+    /**
+     * The deepslate names an earlier build may have given a rock block that is called or listed as an ore, its parts and their items, and which nothing has now
+     * ({@link TwinNames#dropped}).
+     */
+    private static void formerTwins(Map<Block, Map<Integer, Set<String>>> entries) {
+        int known = 0;
+        for (Block block : BlockBridge1122.modBlocks()) {
+            try {
+                net.minecraft.world.level.block.Block base = BlockBridge1122.modern(block);
+                if (base == null || block.getMaterialLegacy() != Material.ROCK || base instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.TwinOreBlock1122) continue;
+                ResourceLocation id = BuiltInRegistries.BLOCK.getKey(base);
+                if ("minecraft".equals(id.getNamespace()) || "legacyconnector".equals(id.getNamespace())) continue;
+                if (!entries.containsKey(block) && !oreNamed(id.getPath()) && oreMaterial(block.getUnlocalizedName(), id.getPath()) == null) continue;
+                Item item = ItemBridge1122.itemOf(block);
+                known += formerTwins(base, SubtypeBlocks1122.parts(block), item == null ? List.of() : ItemBridge1122.variants(item).values());
+            } catch (RuntimeException | LinkageError e) {
+                LOG.debug("The former deepslate names of {} are not known: {}", block.getRegistryName(), e.toString());
+            }
+        }
+        if (known > 0) LOG.info("{} deepslate name(s) that earlier builds may have saved read as what they were made from", known);
+    }
+
+    static int formerTwins(net.minecraft.world.level.block.Block base, List<SubtypeBlocks1122.Part> parts,
+            java.util.Collection<? extends net.minecraft.world.item.Item> items) {
+        int known = formerTwin(BuiltInRegistries.BLOCK, BuiltInRegistries.BLOCK.getKey(base));
+        for (var part : parts) known += formerTwin(BuiltInRegistries.BLOCK, BuiltInRegistries.BLOCK.getKey(part.block()));
+        for (var item : items) known += formerTwin(BuiltInRegistries.ITEM, BuiltInRegistries.ITEM.getKey(item));
+        return known;
+    }
+
+    private static int formerTwin(net.minecraft.core.Registry<?> registry, ResourceLocation id) {
+        return TwinNames.dropped("1.12.2", registry, id.withSuffix(TwinNames.SUFFIX), id, id) ? 1 : 0;
     }
 
     /** A file of the mods' jars (both sides have them), or null. */
