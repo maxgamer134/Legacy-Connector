@@ -234,8 +234,9 @@ final class GameClassCompares {
         return new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, name, desc, false);
     }
 
+    /** An object held as an interface is asked through the interface by some compilers' code ({@code invokeinterface Container.getClass}). */
     static boolean isGetClass(AbstractInsnNode i) {
-        return i instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKEVIRTUAL && call.name.equals("getClass") && call.desc.equals("()" + CLASS);
+        return i instanceof MethodInsnNode call && (call.getOpcode() == Opcodes.INVOKEVIRTUAL || call.getOpcode() == Opcodes.INVOKEINTERFACE) && call.name.equals("getClass") && call.desc.equals("()" + CLASS);
     }
 
     /** A class of the shim or a synthesized one: the relocated classes of the game. */

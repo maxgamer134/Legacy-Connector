@@ -92,4 +92,23 @@ class IngredientClassCompare1201Test {
         assertEquals(0, helperCalls(cast), "getClass() then a cast to it: the own class, so the cast holds");
         assertEquals(0, helperCalls(same));
     }
+
+    /** malilib's InventoryOverlay holds the inventory as the interface and asks that for the class. */
+    @Test
+    void anObjectHeldAsAnInterfaceIsAskedToo() {
+        ClassNode node = new ClassNode();
+        node.version = Opcodes.V1_8;
+        node.name = "m/Overlay";
+        node.superName = "java/lang/Object";
+        LabelNode other = new LabelNode();
+        // static boolean isHorse(Container c) { return c.getClass() == SimpleContainer.class; }
+        MethodNode horse = method("isHorse", "(Lnet/minecraft/world/Container;)Z", 2, 1, new VarInsnNode(Opcodes.ALOAD, 0),
+                new MethodInsnNode(Opcodes.INVOKEINTERFACE, "net/minecraft/world/Container", "getClass", "()Ljava/lang/Class;", true),
+                new LdcInsnNode(Type.getObjectType("net/minecraft/world/SimpleContainer")), new JumpInsnNode(Opcodes.IF_ACMPNE, other),
+                new InsnNode(Opcodes.ICONST_1), new InsnNode(Opcodes.IRETURN), other, new InsnNode(Opcodes.ICONST_0), new InsnNode(Opcodes.IRETURN));
+        node.methods.add(horse);
+        assertEquals(1, ExactClassTests.apply(node, java.util.Set.of("net/minecraft/world/SimpleContainer"), IngredientClassCompare1201.HELPER));
+        assertEquals(1, helperCalls(horse));
+        assertEquals(0, plainGetClass(horse));
+    }
 }
