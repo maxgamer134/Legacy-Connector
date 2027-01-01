@@ -75,6 +75,49 @@ class ColouredName1122Test {
         assertEquals(Component.literal("Big Remy"), mob.mcc$entity.getCustomName(), "a mod that takes the colour away");
     }
 
+    /** In chat 1.12.2's name showed the entity's id, type and name, and a click with shift wrote the id. */
+    @Test
+    void theNameShowsItsEntityInChat() throws Exception {
+        var pigman = new net.minecraft.world.entity.monster.ZombifiedPiglin(EntityType.ZOMBIFIED_PIGLIN, BlocksLevel.of(Map.of()).withWorldData());
+        pigman.setCustomName(RED);
+        var name = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(pigman).getDisplayName();
+        var style = name.getStyle();
+        assertEquals(pigman.getStringUUID(), style.getInsertion());
+        assertNull(style.getClickEvent(), "only a player's has one");
+        assertSame(legacyconnector.v1_12_2.net.minecraft.util.text.event.HoverEvent.Action.SHOW_ENTITY, style.getHoverEvent().getAction());
+        var shown = net.minecraft.nbt.TagParser.parseTag(style.getHoverEvent().getValue().getUnformattedText());
+        assertEquals(pigman.getStringUUID(), shown.getString("id"));
+        assertEquals("minecraft:zombie_pigman", shown.getString("type"), "by the name of then");
+        assertEquals("\u00a7cBig Remy", shown.getString("name"));
+        var modern = name.mcc$modern().getStyle();
+        assertEquals(pigman.getStringUUID(), modern.getInsertion());
+        var info = modern.getHoverEvent().getValue(net.minecraft.network.chat.HoverEvent.Action.SHOW_ENTITY);
+        assertSame(EntityType.ZOMBIFIED_PIGLIN, info.type);
+        assertEquals(pigman.getUUID(), info.id);
+    }
+
+    /** A mob that answers itself what it is called and which id it has shows that. */
+    @Test
+    void aModsAnswersAreWhatIsShown() throws Exception {
+        var rat = HostedMob1122.of(Known.class);
+        var style = rat.getDisplayName().getStyle();
+        assertEquals("rat-1", style.getInsertion());
+        var shown = net.minecraft.nbt.TagParser.parseTag(style.getHoverEvent().getValue().getUnformattedText());
+        assertEquals("rat-1", shown.getString("id"));
+        assertEquals("Rat", shown.getString("name"));
+    }
+
+    public static class Known extends Named {
+        public Known(World world) {
+            super(world);
+        }
+
+        @Override
+        public String getCachedUniqueIdString() {
+            return "rat-1";
+        }
+    }
+
     /** The display name is what the mob answers, in its team's prefix, suffix and colour. */
     @Test
     void theTeamIsAroundIt() throws Exception {
