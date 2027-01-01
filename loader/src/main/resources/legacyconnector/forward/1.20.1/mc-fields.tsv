@@ -4,6 +4,7 @@
 # Most "value" rows come from tools/dev/gen_mc_fields_1201.py (gap report against the 1.21.1 jar).
 net/minecraft/world/entity/ai/attributes/Attributes	ATTACK_DAMAGE	Lnet/minecraft/world/entity/ai/attributes/Attribute;	-	Lnet/minecraft/core/Holder;	value
 net/minecraft/client/gui/screens/inventory/BookViewScreen	EMPTY_ACCESS	Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyBookAccess;	-	none	LegacyBookAccess.empty
+net/minecraft/commands/arguments/SlotArgument	SLOTS	Ljava/util/Map;	-	none	SlotNames1201.names
 net/minecraft/world/entity/ai/attributes/Attributes	MOVEMENT_SPEED	Lnet/minecraft/world/entity/ai/attributes/Attribute;	-	Lnet/minecraft/core/Holder;	value
 net/minecraft/world/entity/ai/attributes/Attributes	MAX_HEALTH	Lnet/minecraft/world/entity/ai/attributes/Attribute;	-	Lnet/minecraft/core/Holder;	value
 net/minecraft/world/level/gameevent/GameEvent	BLOCK_CHANGE	Lnet/minecraft/world/level/gameevent/GameEvent;	-	Lnet/minecraft/core/Holder$Reference;	value
