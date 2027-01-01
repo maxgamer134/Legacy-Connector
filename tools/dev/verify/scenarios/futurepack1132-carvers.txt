@@ -1,0 +1,18 @@
+# 1.13.2's carvers have a constructor without arguments and carve the world (v1_13_2/world/*1132); this mod extends the cave, the canyon and the plain one.
+# Before: "NoSuchMethodError: CaveWorldCarver1165.<init>()" in its Register handler, and its biomes and worlds were gone.
+failures: all
+mods: 1.13.2 Futurepack-1.13.2
+cmd /gamemode creative @s
+cmd /weather clear
+wait 40
+js var CARVERS=function(name){var R=Java.type('net.minecraft.core.registries.Registries'),L=Java.type('net.minecraft.resources.ResourceLocation'),S=Java.type('net.minecraft.world.level.levelgen.GenerationStep$Carving'),b=server.registryAccess().registryOrThrow(R.BIOME).get(L.parse(name)),out=[];if(b==null)return name+' no such biome';Java.from(S.values()).forEach(function(s){b.getGenerationSettings().getCarvers(s).forEach(function(h){out.push(String(h.value().worldCarver().getClass().getSimpleName()));});});return name+' '+out.sort().join(',');}
+expect ^futurepack:menelaus .*LargeMenelausCavesWorldCaver :: CARVERS('futurepack:menelaus')
+cmd /execute in futurepack:menelaus run tp @s 0.5 120 0.5
+wait 200
+expect within 60 ^IN futurepack:menelaus$ :: 'IN '+mc.level.dimension().location()
+js var HOLES=function(){var l=server.getLevel(mc.level.dimension()),P=Java.type('net.minecraft.core.BlockPos'),T=Java.type('net.minecraft.world.level.levelgen.Heightmap$Types'),n=0,c=0;for(var x=-48;x<48;x+=3)for(var z=-48;z<48;z+=3){var top=l.getHeight(T.WORLD_SURFACE,x,z)-6;c++;for(var y=5;y<top;y++)if(l.getBlockState(new P(x,y,z)).isAir()){n++;break;}}return 'HOLES '+(n>=20?'yes':'few')+' '+n+' of '+c+' columns';}
+expect within 30 ^HOLES yes :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return HOLES();})).get()
+look 30 40
+wait 20
+shot futurepack1132-menelaus
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|MixinApplyError|InvalidInjectionException|InjectionError|Reported exception thrown)

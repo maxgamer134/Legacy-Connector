@@ -1,0 +1,7 @@
+{"suite": "rei1182-tags",
+ "jars": [
+  {"line": ["1.18.2", "RoughlyEnoughItems-8"], "file": "RoughlyEnoughItems-8.4.778-forge.jar", "project": "nfn13YXA", "version": "YE3kk8tf", "size": 2351510, "sha1": "4357f228b1b8ba96b2cd21fcea9c43e00395b459", "sha512": "2ad2c4fcd3b87565c292a92b297e529268a7676eee0e087927698a603d293ad6321d74919f1efd669bb9dda8c1b75dc9694443e0f8b9ca83215763ab22a74508", "url": "https://cdn.modrinth.com/data/nfn13YXA/versions/YE3kk8tf/RoughlyEnoughItems-8.4.778-forge.jar"},
+  {"line": ["1.18.2", "architectury-4"], "file": "architectury-4.12.94-forge.jar", "project": "lhGA9TYQ", "version": "3ChyUkZQ", "size": 552356, "sha1": "a6705e4ae7acb91870cdb63bc86dadf3dd97ec08", "sha512": "c6e57cb00b5a05fec9ac621a2da49ae755586e48b3ad4d20538b247f843c3accf52adf8f9cf4b66b330c8170c8b1d1b31f949157952da86c12289263ae71d099", "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/3ChyUkZQ/architectury-4.12.94-forge.jar"},
+  {"line": ["1.18.2", "cloth-config-6"], "file": "cloth-config-6.5.102-forge.jar", "project": "9s6osm5g", "version": "ZbWG3eJW", "size": 1160183, "sha1": "9e4f45433e80eeeb634cac50549619f183f6b3a8", "sha512": "a278313471cd9563f716059cdab2fa3be11d002f44d1ffd57d025dfec336e3fe7dd2876501fb0ff5bc159c340e9ba5439a57d6d0607bcfda1a650f14e9852c4d", "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/ZbWG3eJW/cloth-config-6.5.102-forge.jar"}
+ ],
+ "missing": []}
