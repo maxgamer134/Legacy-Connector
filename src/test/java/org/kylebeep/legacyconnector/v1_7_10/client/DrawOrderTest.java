@@ -87,12 +87,15 @@ class DrawOrderTest {
     private static final net.minecraft.resources.ResourceLocation SKIN = net.minecraft.resources.ResourceLocation.withDefaultNamespace("skin"),
             SUIT = net.minecraft.resources.ResourceLocation.withDefaultNamespace("suit"), LIGHTS = net.minecraft.resources.ResourceLocation.withDefaultNamespace("lights");
 
+    private static final RenderType NEXT = RenderType.cutout();
+
     private static List<RenderType> drawn(RenderType before, boolean blend, RenderType... types) {
         Sorting source = new Sorting();
         source.getBuffer(before); // the game's own renderer, before the old one
         DrawOrder order = new DrawOrder();
         for (RenderType type : types) source.getBuffer(order.next(type, blend, source, source, MultiBufferSource.BufferSource::endLastBatch));
         order.end();
+        source.getBuffer(NEXT); // and after it: an item in the hand
         source.endLastBatch();
         return source.drawn;
     }
@@ -102,13 +105,21 @@ class DrawOrderTest {
     void aSeeThroughSuitIsDrawnAfterTheSkinUnderIt() {
         RenderType skin = RenderType.entityTranslucent(SKIN), suit = LegacyRenderTypes.armorTranslucent(SUIT), lights = LegacyRenderTypes.armorTranslucent(LIGHTS);
         org.junit.jupiter.api.Assertions.assertTrue(skin.sortOnUpload() && !suit.sortOnUpload());
-        assertEquals(List.of(skin, suit, lights, suit), drawn(skin, true, suit, lights, suit));
+        assertEquals(List.of(skin, suit, lights, suit, NEXT), drawn(skin, true, suit, lights, suit));
+    }
+
+    /** A light is sorted, the item the game draws next is not: the item came first and the light lay over it. */
+    @Test
+    void whatTheGameDrawsNextComesAfterALight() {
+        RenderType skin = RenderType.entityTranslucent(SKIN), light = RenderType.entityTranslucentEmissive(LIGHTS);
+        org.junit.jupiter.api.Assertions.assertTrue(light.sortOnUpload() && !NEXT.sortOnUpload());
+        assertEquals(List.of(skin, light, NEXT), drawn(skin, true, light));
     }
 
     /** What does not blend looks the same in any order, and stays in one batch. */
     @Test
     void solidPiecesAreStillCollected() {
         RenderType skin = RenderType.entityTranslucent(SKIN), plates = RenderType.armorCutoutNoCull(SUIT), legs = RenderType.armorCutoutNoCull(LIGHTS);
-        assertEquals(List.of(plates, legs, skin), drawn(skin, false, plates, legs, plates));
+        assertEquals(List.of(plates, legs, NEXT, skin), drawn(skin, false, plates, legs, plates));
     }
 }

@@ -18,7 +18,8 @@ import org.kylebeep.legacyconnector.compat.IrisState;
  *
  * <p>A source that batches without Iris sorts the types it holds: those not marked as sorted first, whether they blend or not. A see-through suit (not sorted, its
  * boxes keep the order the old model drew them in) came before the player's skin (sorted) and hid it by its depth: a head one could look through. So
- * before each blended type such a source draws what it holds. The game's own source does that at any change of type and needs no help.
+ * before each blended type such a source draws what it holds, and when the renderer is done its last blended type is drawn too: a light around a hand
+ * (sorted) came after the item the game draws into the hand next. The game's own source does both at any change of type and needs no help.
  *
  * <p>Blended types among themselves: Iris draws each type once for the whole level, in an order that fits the groups. A worn suit of see-through pieces
  * asks piece by piece for its texture, its overlay, its texture again; no order of the two fits that, and the overlay was drawn first, under the suit.
@@ -58,6 +59,8 @@ final class DrawOrder {
     private RenderType asked, given;
     /** The Iris buffer source whose group this renderer started. */
     private Object group;
+    /** Draws the blended type a sorting source still holds. */
+    private Runnable owed;
 
     /**
      * The type to draw with now that the renderer asks for {@code type}; {@code blend}: GL_BLEND is on. {@code buffers}: what the renderer draws
@@ -75,7 +78,9 @@ final class DrawOrder {
         given = type;
         if (source == null || !mixed && !blend && IrisState.group() == 0) return type;
         if (!batched) {
-            if (mixed || blend && source.getClass() != MultiBufferSource.BufferSource.class) flush.accept(source);
+            boolean sorts = blend && source.getClass() != MultiBufferSource.BufferSource.class;
+            if (mixed || sorts) flush.accept(source);
+            owed = sorts ? () -> flush.accept(source) : null;
             return type;
         }
         boolean first = false, solid = !mixed && solidType;
@@ -113,6 +118,9 @@ final class DrawOrder {
 
     /** The renderer is done. */
     void end() {
+        Runnable last = owed;
+        owed = null;
+        if (last != null) last.run();
         Object started = group;
         group = null;
         if (started != null) IrisState.endGroup(started);
