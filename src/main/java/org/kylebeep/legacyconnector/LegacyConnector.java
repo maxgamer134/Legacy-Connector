@@ -418,6 +418,7 @@ public final class LegacyConnector {
         modBus.addListener(LegacyLifecycle::onInterModEnqueue);
         modBus.addListener(GeneratedPack::onAddPackFinders);
         modBus.addListener(org.kylebeep.legacyconnector.core.pack.GameResourcesFolderPack::onAddPackFinders);
+        modBus.addListener(org.kylebeep.legacyconnector.core.pack.ItemGroupFiles::onAddPackFinders);
         modBus.addListener(org.kylebeep.legacyconnector.v1_7_10.LegacyModPacks::onAddPackFinders);
         modBus.addListener(LegacyNetwork::onRegisterPayloads);
         modBus.addListener(org.kylebeep.legacyconnector.core.numbers.NumbersSync::onRegisterPayloads);
@@ -595,6 +596,7 @@ public final class LegacyConnector {
             }
         });
         game.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> org.kylebeep.legacyconnector.core.numbers.SavedNumbers.onServerStopped());
+        org.kylebeep.legacyconnector.core.UsedUpHand.register(game);
         game.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
             var server = e.getServer();
             // numbers a mod asked for since the file was written: a chunk may be saved with one long before the game saves the file

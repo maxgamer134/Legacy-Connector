@@ -31,6 +31,9 @@ Back to [Home](Home.md); see also [Entities](Entities.md). The GL emulation is c
   Tile entity special renderers (`TileEntitySpecialRenderer`) run in the render context like entity renderers.
   A renderer a mod bound to the game's `TileEntitySign` draws the game's signs (`core/client/ReplacedSignRenderer`, 1.12.2 and 1.7.10 families); its `super`
   call draws the modern sign. For the game's other tile entities (chests, skulls, banners) a mod's renderer is not used yet.
+- **Cracks:** while such a block is being broken its handler is asked once more with the crack picture set (`hasOverrideBlockTexture`), as 1.7.10
+  did, and may draw another shape for them; no world pass runs then (`ForgeHooksClient.getWorldRenderPass()` is -1). One that fails then gets the
+  cracks of its usual look (`Cracks1710`, `BlockCracksHandlerMixin`).
 - **Items:** Forge `IItemRenderer`s and 3D `ISimpleBlockRenderingHandler` inventory renders draw through a
   `builtin/entity` model. `AdvancedModelLoader` loads Wavefront OBJ models for renderers. Items whose icon follows the stack
   draw through that model too; a tool among them (`isFull3D`, no item renderer) gets item/handheld's hand transforms, so it is held
@@ -92,6 +95,8 @@ Back to [Home](Home.md); see also [Entities](Entities.md). The GL emulation is c
   captured quad lies on is drawn as `RenderBlocks`' standard face with the block's world icon (logged once per block class). A face the handler
   skipped (its view of a neighbour, `isOpaqueCube`, disagreed with the modern occlusion shapes, or its pass logic left it out) showed the sky through
   the terrain (ChromatiCraft's crystalline stone under pylons and rune shrines).
+- **Unlit parts:** a face a block renderer drew itself with a dim light of its own keeps that light by day too, down to none (`setBrightness(0)`, a lamp
+  without power); a light it was given by the world is left to the game (`OwnLight`).
 - **Full-bright parts:** corners a block renderer drew with its own full block light (`setBrightness(240)`, the 1.7.10 idiom for glowing overlays) keep
   that light in the baked quad; the modern pipeline uses the larger of baked and world light, so they glow in the dark.
 - **Shadowed text has one depth:** the modern font puts letters 0.03 above their shadow; in 1.7.10 and 1.12.2 screens that step is scaled below the depth

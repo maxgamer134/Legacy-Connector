@@ -97,8 +97,15 @@ public final class Vanilla1122 {
     }
 
     public static Block block(String field) {
-        return block(field, field.endsWith("_STAIRS") ? new VanillaStairs() : new VanillaBlock(Material.ROCK));
+        return block(field, field.endsWith("_STAIRS") ? new VanillaStairs() : PLAIN.contains(field) ? new PlainBlock() : new VanillaBlock(Material.ROCK));
     }
+
+    /**
+     * The blocks 1.12.2 made of its class {@code Block} itself ({@code Block.registerBlocks}): one state without a property. Mods write a state's text into
+     * worlds and configs, and there it is the bare name ({@code minecraft:gold_block}).
+     */
+    public static final java.util.Set<String> PLAIN = java.util.Set.of("BRICK_BLOCK", "COAL_BLOCK", "COBBLESTONE", "DIAMOND_BLOCK", "EMERALD_BLOCK", "END_BRICKS", "END_STONE",
+            "GOLD_BLOCK", "IRON_BLOCK", "LAPIS_BLOCK", "MOSSY_COBBLESTONE", "NETHER_WART_BLOCK", "PURPUR_BLOCK");
 
     /** A vanilla block as the instance {@code Blocks} made of its 1.12.2 class (a mod asks {@code getBlock() instanceof BlockFence}). */
     public static Block block(String field, Block b) {
@@ -146,6 +153,7 @@ public final class Vanilla1122 {
         i.setRegistryName(id.getNamespace(), id.getPath());
         i.mcc$modern = modern;
         i.mcc$vanillaModern = modern;
+        i.mcc$later = oldName(modern) == null;
         STAND_INS.put(modern, i);
         return i;
     }
@@ -180,6 +188,7 @@ public final class Vanilla1122 {
         ITEM_REVERSE.put(modern, i);
         // the modern layer of snow is "snow", which was 1.12.2's block of it: that name stays free for the block
         String old = oldName(modern);
+        i.mcc$later = old == null;
         boolean others = old != null && !old.equals(id.getPath()) && VanillaNumbers1122.ITEMS.containsKey(id.getPath())
                 && Registries1122.ITEMS.mcc$has(i.getRegistryName()) == null;
         if (others) {
@@ -1443,8 +1452,25 @@ public final class Vanilla1122 {
         }
     }
 
+    /** One of {@link #PLAIN}: no property, every metadata is the one state, as 1.12.2's {@code Block} answers. */
+    private static final class PlainBlock extends VanillaBlock {
+        PlainBlock() {
+            super(Material.ROCK);
+        }
+
+        @Override
+        protected legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer createBlockState() {
+            return new legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer(this);
+        }
+
+        @Override
+        public legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState getStateFromMeta(int meta) {
+            return getDefaultState();
+        }
+    }
+
     /** A vanilla block as a legacy object. */
-    public static sealed class VanillaBlock extends Block implements StandIn permits LaterLeaves {
+    public static sealed class VanillaBlock extends Block implements StandIn permits LaterLeaves, PlainBlock {
         /**
          * The block's 1.12 metadata (facing, open, colour, age...), kept as is: this stand-in has none of the vanilla class's properties, so
          * without it getStateFromMeta answered the default state and a generator's open trapdoor, wall torch or east-facing ladder came out

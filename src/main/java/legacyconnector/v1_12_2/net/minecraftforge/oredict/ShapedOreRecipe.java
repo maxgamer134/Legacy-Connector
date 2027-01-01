@@ -136,6 +136,11 @@ public class ShapedOreRecipe extends IForgeRegistryEntry.Impl<IRecipe> implement
         return ShapedRecipes.mcc$matchAt(width, height, input, inv, startX, startY, mirror);
     }
 
+    /** Whether the mirrored pattern makes it too. */
+    public boolean mcc$mirrored() {
+        return mirrored;
+    }
+
     public ShapedOreRecipe setMirrored(boolean mirror) {
         this.mirrored = mirror;
         return this;

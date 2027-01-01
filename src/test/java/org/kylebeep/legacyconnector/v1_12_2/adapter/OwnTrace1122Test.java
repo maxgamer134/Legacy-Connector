@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.core.WorldPositions;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122;
 import testmod1122.OwnTrace1122;
 
@@ -85,6 +86,33 @@ class OwnTrace1122Test {
         assertEquals(4, own.subHit);
         assertEquals(5.5, own.hitVec.z, 1e-6);
         assertNull(((Legacy1122BlockHostBase) wall.mcc$modern).mcc$core().ownHit(level, met(new BlockPos(3, 70, 7), 8), new Vec3(3.5, 70.5, 9)), "a plain one says it all");
+    }
+
+    /** A block on a ship is stored far away: its own trace runs there, and the point it found is given where it shows in the world. */
+    @Test
+    void theHitOfABlockOnAShipIsInTheWorld() throws Exception {
+        var level = BlocksLevel.of(Map.of(new BlockPos(3, 70, 5), state(oneWay))).withWorldData().withServer();
+        WorldPositions.register(new WorldPositions.Projector() {
+            @Override
+            public net.minecraft.world.phys.Vec3 project(net.minecraft.world.level.Level l, net.minecraft.world.phys.Vec3 at) {
+                return at.add(1000, 20, 0);
+            }
+
+            @Override
+            public net.minecraft.world.phys.Vec3 toFrame(net.minecraft.world.level.Level l, BlockPos anchor, net.minecraft.world.phys.Vec3 at) {
+                return at.subtract(1000, 20, 0);
+            }
+        });
+        try {
+            var hit = new net.minecraft.world.phys.BlockHitResult(new Vec3(1003.5, 90.5, 5.5), net.minecraft.core.Direction.SOUTH, new BlockPos(3, 70, 5), false);
+            var own = Legacy1122BlockHostBase.class.cast(oneWay.mcc$modern).mcc$core().ownHit(level, hit, new Vec3(1003.5, 90.5, 9));
+            assertSame(oneWay.last, own);
+            assertEquals(1003.5, own.hitVec.x, 1e-6);
+            assertEquals(90.5, own.hitVec.y, 1e-6);
+            assertEquals(5.5, own.hitVec.z, 1e-6);
+        } finally {
+            WorldPositions.register(null);
+        }
     }
 
     private static net.minecraft.world.phys.BlockHitResult met(BlockPos pos, double z) {

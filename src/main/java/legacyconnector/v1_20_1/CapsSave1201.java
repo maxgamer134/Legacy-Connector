@@ -115,7 +115,7 @@ public final class CapsSave1201 {
     }
 
     private static void onChunkSave(ChunkDataEvent.Save event) {
-        if (event.getChunk() instanceof LevelChunk chunk) save(chunk, event.getData());
+        if (event.getChunk() instanceof LevelChunk chunk && !event.getData().contains(KEY)) save(chunk, event.getData()); // there already: ChunkSerializerCaps1201Mixin
     }
 
     /**

@@ -103,7 +103,7 @@ public final class AttributeView1122 extends legacyconnector.v1_12_2.net.minecra
     @Override
     public void setBaseValue(double value) {
         if (reach) org.kylebeep.legacyconnector.core.host.BlockReach.setBase(modern, value);
-        else modern.setBaseValue(value);
+        else org.kylebeep.legacyconnector.core.ModBaseValues.set(modern, value);
     }
 
     /** A live set, as 1.12's stored one: clearing it takes those modifiers off (mods set a base value that way). */

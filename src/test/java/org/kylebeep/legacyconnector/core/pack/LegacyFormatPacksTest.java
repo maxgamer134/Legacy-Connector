@@ -180,4 +180,27 @@ class LegacyFormatPacksTest {
     private static byte[] bytes(String text) {
         return text.getBytes(StandardCharsets.UTF_8);
     }
+
+    /** A mod id may hold a dot and its modern name may not: old code asks with one name, the files of the mod name each other with the other. */
+    @Test
+    void aFolderWithADotIsServedUnderBothNames(@TempDir Path dir) throws Exception {
+        Path zip = dir.resolve("dots.zip");
+        try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(zip))) {
+            put(out, "pack.mcmeta", "{\"pack\":{\"pack_format\":1,\"description\":\"old\"}}");
+            put(out, "assets/My.Mod/model/Blade.png", "blade");
+        }
+        PackLocationInfo info = new PackLocationInfo("file/dots.zip", Component.literal("dots"), PackSource.DEFAULT, Optional.empty());
+        Pack.ResourcesSupplier original = new Pack.ResourcesSupplier() {
+            @Override public PackResources openPrimary(PackLocationInfo location) { throw new AssertionError("the legacy pack must not use the game's supplier"); }
+            @Override public PackResources openFull(PackLocationInfo location, Pack.Metadata metadata) { throw new AssertionError(); }
+        };
+        try (PackResources pack = LegacyFormatPacks.adapt(zip, original).openPrimary(info)) {
+            for (String ns : new String[] {"my.mod", "my_mod"}) {
+                var data = pack.getResource(PackType.CLIENT_RESOURCES, ResourceLocation.fromNamespaceAndPath(ns, "model/blade.png"));
+                assertNotNull(data, ns);
+                assertEquals("blade", read(data));
+            }
+            assertEquals(java.util.Set.of("my.mod", "my_mod"), pack.getNamespaces(PackType.CLIENT_RESOURCES));
+        }
+    }
 }

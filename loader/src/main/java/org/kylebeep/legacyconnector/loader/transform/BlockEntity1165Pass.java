@@ -27,7 +27,7 @@ import org.objectweb.asm.tree.VarInsnNode;
  *   <li><b>Blocks.</b> 1.21.1 makes a block entity only for a block that is an {@code EntityBlock}, through {@code newBlockEntity(BlockPos, BlockState)}.
  *       A 1.16 block made it through Forge's {@code hasTileEntity(BlockState)} and {@code createTileEntity(BlockState, IBlockReader)}, or through
  *       {@code ITileEntityProvider.newBlockEntity(IBlockReader)}. A class that declares one of those gets the interface and the 1.21.1 method, which records
- *       the place and calls the mod's method (with no block getter: 1.21.1 has none to give). A mod's interface below the provider that declares
+ *       the place and calls the mod's method (with the world {@code BlockEntity1165.world} knows from the chunk that asks). A mod's interface below the provider that declares
  *       the 1.16 method (a default its blocks inherit) gets the 1.21.1 one as a default.</li>
  * </ul>
  */
@@ -158,11 +158,11 @@ final class BlockEntity1165Pass {
             }
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
             il.add(new VarInsnNode(Opcodes.ALOAD, 2));
-            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, "world", "()L" + GETTER + ";", false));
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, node.name, "createTileEntity", CREATE_DESC, false));
         } else {
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, "world", "()L" + GETTER + ";", false));
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, node.name, "newBlockEntity", OLD_NEW_DESC, false));
         }
         il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, "done", "(L" + BE + ";)L" + BE + ";", false));
@@ -188,7 +188,7 @@ final class BlockEntity1165Pass {
         il.add(new VarInsnNode(Opcodes.ALOAD, 2));
         il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, "next", "(L" + POS + ";L" + STATE + ";)V", false));
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        il.add(new InsnNode(Opcodes.ACONST_NULL));
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, "world", "()L" + GETTER + ";", false));
         il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, node.name, "newBlockEntity", OLD_NEW_DESC, true));
         il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, "done", "(L" + BE + ";)L" + BE + ";", false));
         il.add(new InsnNode(Opcodes.ARETURN));

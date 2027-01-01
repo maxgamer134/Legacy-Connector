@@ -1,0 +1,6 @@
+{"suite": "soul-vial-last-one",
+ "jars": [
+  {"line": ["1.7.10", "EnderCore-1.7.10-0.2.0.39"], "file": "EnderCore-1.7.10-0.2.0.39_beta.jar", "project": "curseforge", "version": "2331048", "size": 467824, "sha1": "ee6e69efdf487e02aeca400e3aedd132159c623b", "sha512": "ac7a651cc26d9a3c7173c5d14e6e3bc55737e8bb2bf70b3ae1a5bad838e59f5d05d0b90751743d58e84ec3df78e9c386425ed4a0353615ca166cd3e7a8ad7bf5", "url": "https://mediafilez.forgecdn.net/files/2331/48/EnderCore-1.7.10-0.2.0.39_beta.jar"},
+  {"line": ["1.7.10", "EnderIO-1.7.10-2.3.0.429"], "file": "EnderIO-1.7.10-2.3.0.429_beta.jar", "project": "curseforge", "version": "2322348", "size": 4756103, "sha1": "5530034feaec37e306c63b64a66689c8d69d7702", "sha512": "5b39381b6d0b3e38049ebd70e8a6bb4a88e450620ae0d72fda7de334d469d6db74ebdcc7baa2ff7c6ff2bf33a6960930d7b36cc0d601a8db90088e3c95f56afb", "url": "https://mediafilez.forgecdn.net/files/2322/348/EnderIO-1.7.10-2.3.0.429_beta.jar"}
+ ],
+ "missing": []}

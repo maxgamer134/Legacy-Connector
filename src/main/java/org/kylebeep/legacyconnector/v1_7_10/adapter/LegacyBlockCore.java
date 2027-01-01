@@ -2067,6 +2067,7 @@ public final class LegacyBlockCore {
             var own = ownTrace(world(level), pos, org.kylebeep.legacyconnector.core.TraceContext.entry(pos, from, to), to, () -> {});
             if (own == null || own.typeOfHit != legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition.MovingObjectType.BLOCK
                     || own.blockX != pos.getX() || own.blockY != pos.getY() || own.blockZ != pos.getZ()) return null;
+            if (!from.equals(eye)) LegacyRayContext.toWorld(own, level);
             return own.getClass() != legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition.class || own.subHit != -1 || own.hitInfo != null ? own : null;
         } catch (RuntimeException | LinkageError e) {
             shapeFailure(e);

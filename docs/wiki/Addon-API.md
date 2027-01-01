@@ -139,6 +139,7 @@ Use REGISTERED only when the legacy mod must see your data before its own loadCo
 | `LegacyWorlds` | `toLegacy(Level, version)`, `fromLegacy(legacyWorld)` |
 | `LegacyOreVeins` | `sinkBy(rule)`: an addon's own spread of legacy ore veins over the heights (0.5) |
 | `LegacyGenerators` | `answerWith(answer)`: an addon places what old mods ask the old game's generators for: ore veins, flowers, grass, dead bushes, lakes, springs (0.5) |
+| `LegacyItemGroups` | `findWith(finder)`: an addon finds more groups for EMI's list, which Reliable EMI folds into one entry each (0.5) |
 | `LegacyContentHooks` | `itemKey(id or stack, version)` -> `LegacyItemKey(version, legacyName, damage, legacyItem)`, `legacyStack(id, count, version)`, `legacyBlockStack(id, count, version)`, `modernItemId(legacyStack)`, `numericBlockId` / `numericItemId` / `legacyBlockById` / `legacyItemById` (numeric-id versions and Beta 1.7.3) |
 | `LegacyCapabilities` | `forTile(modId, className, capability, adapter)`, `forAnyTile(capability, adapter)`, adapter constants |
 | `LegacyFluids` | `modernFluid(legacyFluid)`, `legacyFluid(modern, version)`, `fromLegacy(legacyFluidStack)`, `toLegacy(FluidStack, version)`, `bucketOf(legacyFluid)` (added in 0.3) |
@@ -311,6 +312,9 @@ Helpers for addon code that runs inside legacy mods' code paths (hooks called fr
   world-generation region's view); null for anything else.
 - `LegacyOreVeins.sinkBy((y, choices, roll) -> choice)`: how far each ore vein of a legacy generator sinks into the deeper modern world (0 stays, `choices - 1`
   sinks all the way). Without a rule every choice has the same chance; the number of veins and their shape stay the mod's in any case.
+- `LegacyItemGroups.findWith((items, fileOfPack) -> groups)`: groups of items that Reliable EMI folds into one entry of EMI's list. The layer itself shows only those a pack's
+  NEI file or an old mod names. The finder gets every item of the list with its stacks, its ore dictionary names, the old item it is a kind of and whether it is in a group already;
+  items of a pack's group stay there. Only asked with EMI and Reliable EMI installed, each time EMI makes its list.
 - `LegacyGenerators.answerWith((generator, land, random, x, y, z) -> result)`: answers in the place of the old game's generators `WorldGenMinable`, `WorldGenFlowers`
   (1.12.2 also `WorldGenBush`), `WorldGenTallGrass`, `WorldGenDeadBush`, `WorldGenDoublePlant`, `WorldGenPumpkin`, `WorldGenLakes`,
   `WorldGenLiquids`, `WorldGenBigTree` and `WorldGenDesertWells`, wherever a mod uses one or its subclass calls `super.generate`. Answer `NOT_MINE` for a kind you do not know: more may come.
@@ -436,6 +440,7 @@ to rewrite this block).
 | `LegacyApi.minecraftClass` (API 0.5) | yes (1.6.4 layer, then 1.7.10 names) | yes (1.6.4 layer, then 1.7.10 names) | yes (1.6.4 layer, then 1.7.10 names) | yes | yes | yes | yes (Forge facades, else the modern class) | yes (1.6.4 layer, then 1.7.10 names) | yes (1.6.4 layer, then 1.7.10 names) | yes | yes | yes | yes | yes | yes (1.6.4 layer, then 1.7.10 names) | yes (1.6.4 layer, then 1.7.10 names) |
 | `LegacyOreVeins.sinkBy` (API 0.5) | limited (generators set to `shifted`; `split` is the default) | limited (generators set to `shifted`; `split` is the default) | limited (generators set to `shifted`; `split` is the default) | yes | yes | no-op (never asked) | n.a. (the mods' own placed features) | limited (generators set to `shifted`; `split` is the default) | limited (generators set to `shifted`; `split` is the default) | yes | yes | yes | yes | yes | limited (generators set to `shifted`; `split` is the default) | limited (generators set to `shifted`; `split` is the default) |
 | `LegacyGenerators.answerWith` (API 0.5) | yes | yes | yes | yes | yes | no-op (never asked) | n.a. (the mods' own placed features) | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| `LegacyItemGroups.findWith` (API 0.5) | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 
 <!-- support-matrix:end -->
 

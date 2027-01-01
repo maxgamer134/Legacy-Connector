@@ -43,4 +43,12 @@ class LenientJsonTest {
             assertEquals(List.of("a", "b"), LenientJson.modInfos(json).stream().map(m -> m.get("modid").getAsString()).toList(), json);
         }
     }
+
+    /** {@code "authors": ["a",]}: the reader of 1.7.10 took the extra comma, so the jar must not be refused for it. */
+    @Test
+    void anExtraCommaInModInfoLeavesNothingBehind() {
+        var infos = LenientJson.modInfos("[{\"modid\":\"a.b\",\"mcversion\":null,\"authors\":[\"x\",],\"screenshots\":[]},]");
+        org.junit.jupiter.api.Assertions.assertEquals(1, infos.size());
+        org.junit.jupiter.api.Assertions.assertEquals("{\"modid\":\"a.b\",\"authors\":[\"x\"],\"screenshots\":[]}", infos.get(0).toString());
+    }
 }

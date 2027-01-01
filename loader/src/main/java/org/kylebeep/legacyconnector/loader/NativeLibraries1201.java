@@ -272,10 +272,12 @@ public final class NativeLibraries1201 {
         return roots;
     }
 
+    /** A class in a package of fewer segments ({@code library/api/Point}) is a root of its own: the package's name would take in packages that are not the library's. */
     private static void addRoot(Set<String> roots, String name) {
         if (!name.endsWith(".class") || name.startsWith("META-INF/")) return;
         String[] parts = name.split("/");
         if (parts.length >= 4) roots.add(parts[0] + "/" + parts[1] + "/" + parts[2] + "/");
+        else if (parts.length > 1 && name.indexOf('$') < 0) roots.add(name.substring(0, name.length() - ".class".length()));
     }
 
     private static volatile Set<LegacyJar> replacedByNative = Set.of();

@@ -14,7 +14,9 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public abstract class BaseAttributeMap {
     protected final Map<IAttribute, IAttributeInstance> attributes = new LinkedHashMap<>();
-    protected final Map<String, IAttributeInstance> attributesByName = new LinkedHashMap<>();
+    /** Asked in any case of letters. */
+    @SuppressWarnings("unchecked")
+    protected final Map<String, IAttributeInstance> attributesByName = new legacyconnector.v1_7_10.net.minecraft.server.management.LowerStringMap();
     /** Registered attributes that the modern entity holds, by name: a horse's jump strength, which every living entity has today. */
     private final Map<String, IAttribute> mcc$held = new java.util.HashMap<>();
     private java.util.function.Supplier<LivingEntity> mcc$entity = () -> null;

@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.core.WorldPositions;
 
 /**
  * 1.7.10's {@code World.func_147447_a} walked the line cell by cell and asked each block for its {@code collisionRayTrace} (whose default sets the bounds for
@@ -138,6 +139,33 @@ class OwnTrace1710Test {
         assertEquals(0, posts.getBlockBoundsMinX(), "the bounds are as before");
         assertNull(((LegacyBlockAdapter) wall.mcc$modern).mcc$core().ownHit(level, new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(3.5, Y + 0.5, 7),
                 net.minecraft.core.Direction.NORTH, new BlockPos(3, Y, 7), false), new net.minecraft.world.phys.Vec3(3.5, Y + 0.5, 2.5)), "a plain one says it all");
+    }
+
+    /** A block on a ship is stored far away: its own trace runs there, and the point it found is given where it shows in the world. */
+    @Test
+    void theHitOfABlockOnAShipIsInTheWorld() throws ReflectiveOperationException {
+        var level = level(posts);
+        WorldPositions.register(new WorldPositions.Projector() {
+            @Override
+            public net.minecraft.world.phys.Vec3 project(net.minecraft.world.level.Level l, net.minecraft.world.phys.Vec3 at) {
+                return at.add(1000, 20, 0);
+            }
+
+            @Override
+            public net.minecraft.world.phys.Vec3 toFrame(net.minecraft.world.level.Level l, BlockPos anchor, net.minecraft.world.phys.Vec3 at) {
+                return at.subtract(1000, 20, 0);
+            }
+        });
+        try {
+            var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(1003.9, Y + 20.5, 5), net.minecraft.core.Direction.NORTH, new BlockPos(3, Y, 5), false);
+            var own = ((LegacyBlockAdapter) posts.mcc$modern).mcc$core().ownHit(level, hit, new net.minecraft.world.phys.Vec3(1003.9, Y + 20.5, 2.5));
+            assertSame(posts.last, own);
+            assertEquals(3, own.blockX, "the block as it is stored");
+            assertEquals(1003.9, own.hitVec.xCoord, 1e-6);
+            assertEquals(Y + 20.5, own.hitVec.yCoord, 1e-6);
+        } finally {
+            WorldPositions.register(null);
+        }
     }
 
     @Test
