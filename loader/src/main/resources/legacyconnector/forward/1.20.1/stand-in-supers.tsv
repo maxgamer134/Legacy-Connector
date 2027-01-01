@@ -4,6 +4,7 @@
 # Mc1201TablesAuditTest keeps it equal to the sources: add a row when a stand-in is added. Columns: stand-in, super class.
 org/kylebeep/legacyconnector/v1_20_1/migrate/CompatBufferBuilder	java/lang/Object
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyAdvancementList	java/lang/Object
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyAdvancementProgressSerializer	java/lang/Object
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyArmorMaterial	java/lang/Object
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyArmorMaterials	java/lang/Enum
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyArrowDamageEnchantment	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment

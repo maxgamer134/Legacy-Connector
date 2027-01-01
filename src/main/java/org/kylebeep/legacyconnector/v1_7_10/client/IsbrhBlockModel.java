@@ -162,6 +162,9 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
             translucent = org.kylebeep.legacyconnector.core.client.FrontmostLayer.seen(translucent,
                     org.kylebeep.legacyconnector.core.client.FrontmostLayer.sameAround(level, pos, state));
         }
+        // faces in one plane keep the renderer's order, also the translucent pass's over the cut-out pass's
+        translucent = IsbrhQuads.stacked(solid, translucent);
+        solid = IsbrhQuads.stacked(List.of(), solid);
         List<BakedQuad> underlays = IsbrhQuads.underlays(translucent, org.kylebeep.legacyconnector.core.client.AtlasSprites::opaque);
         if (!underlays.isEmpty()) {
             solid = new java.util.ArrayList<>(solid);

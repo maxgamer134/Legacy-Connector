@@ -201,7 +201,7 @@ public final class VanillaPages {
         }
     }
 
-    private static RecipeManager manager() {
+    static RecipeManager manager() {
         var manager = ReloadRecipes.manager();
         if (manager != null) return manager;
         var game = net.minecraft.client.Minecraft.getInstance();

@@ -5,7 +5,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -171,7 +170,7 @@ public final class LegacyApiDonors {
                     added++;
                 }
             }
-            Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            FileReplace.replace(tmp, target);
         } finally {
             Files.deleteIfExists(tmp);
         }
@@ -207,7 +206,7 @@ public final class LegacyApiDonors {
                     added++;
                 }
             }
-            Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            FileReplace.replace(tmp, target);
         } finally {
             Files.deleteIfExists(tmp);
         }

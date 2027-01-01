@@ -1049,6 +1049,8 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public void onDeath(DamageSource cause) {
+        // a mixed view's death forwarded from the modern one: what the mod's override adds has run, the entity dies on its own
+        if (org.kylebeep.legacyconnector.v1_12_2.entity.MixedViews1122.dying(this)) return;
         var h = mcc$livingHost();
         if (h != null) {
             if (cause != null) h.mcc$superDie(cause.mcc$modern(mcc$entity.level()));
@@ -2182,6 +2184,10 @@ public abstract class EntityLivingBase extends Entity {
      * reflection (Techguns' DamageSystem looks it up for every hit on its NPCs; without it the lookup got a placeholder and each melee hit failed).
      */
     protected void damageArmor(float damage) {
+    }
+
+    public final void mcc$damageArmor(float damage) {
+        damageArmor(damage);
     }
 
     protected void onChangedPotionEffect(PotionEffect effect, boolean reapply) {

@@ -1,0 +1,39 @@
+# Ripples of the Past (1.16.5) with PlayerAnimator 0.4.0 alone, no 1.21.1 build (#659): the library's mixins apply, and the ones on the model constructors of 1.16.5,
+# which 1.21.1 replaced, must run at the end of the new ones, or the first armour layer and the first animation find parts that were never made. A player and a
+# zombie in armour in third person; "model" lines count the vertices each is drawn with (armour adds to them), then the mod's barrage animation is started.
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b.jar
+mods: 1.16.5 player-animation-lib-forge-0.4.0+1.16.5.jar
+world: minecraft:flat
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /kill @e[type=!minecraft:player]
+cmd /tp @s 0.5 -60 0.5 0 0
+cmd /summon minecraft:zombie 2.5 -60 2.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);"camera"
+js function jjRec(){var o={n:0,lo:99,hi:-99,types:{}},vc=null,V3=Java.type('org.joml.Vector3f'),self=function(){return vc;};var C=Java.extend(Java.type('com.mojang.blaze3d.vertex.VertexConsumer'),{addVertex:function(){var a=arguments,y,v;if(typeof a[0]=='number')v=new V3(a[0],a[1],a[2]);else if(a.length==1)v=a[0];else{var m=typeof a[0].pose=='function'?a[0].pose():a[0];v=a.length==2?m.transformPosition(a[1],new V3()):m.transformPosition(a[1],a[2],a[3],new V3());}y=v.y();if(o.each)o.each(v.x(),y,v.z());o.n++;if(y<o.lo)o.lo=y;if(y>o.hi)o.hi=y;return vc;},setColor:self,setUv:self,setUv1:self,setUv2:self,setOverlay:self,setLight:self,setNormal:self});vc=new C();var B=Java.extend(Java.type('net.minecraft.client.renderer.MultiBufferSource'),{getBuffer:function(t){o.types[''+t]=1;return vc;}});o.source=new B();return o;}"recorder"
+js function jjModel(e){var o=jjRec();mc.executeBlocking(function(){mc.getEntityRenderDispatcher().getRenderer(e).render(e,e.getYRot(),1.0,new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))(),o.source,15728880);});return o;}function jjText(o){return 'model '+o.n+' vertices, '+o.lo.toFixed(2)+' to '+o.hi.toFixed(2);}"models"
+js function jjZombie(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if((''+e.getType()).indexOf('zombie')>=0)return e;}return null;}"zombie"
+wait 60
+expect ^handler \S*KosmXPlayerAnimatorInstalled$ :: 'handler '+Java.type('com.github.standobyte.jojo.client.playeranim.PlayerAnimationHandler').getPlayerAnimator().getClass().getName()
+js var jjBare=[jjModel(mc.player).n,jjModel(jjZombie()).n];"bare "+jjBare
+cmd /item replace entity @s armor.head with minecraft:iron_helmet
+cmd /item replace entity @s armor.chest with minecraft:iron_chestplate
+cmd /item replace entity @s armor.legs with minecraft:iron_leggings
+cmd /item replace entity @s armor.feet with minecraft:iron_boots
+cmd /item replace entity @e[type=minecraft:zombie,limit=1] armor.head with minecraft:diamond_helmet
+cmd /item replace entity @e[type=minecraft:zombie,limit=1] armor.chest with minecraft:diamond_chestplate
+cmd /item replace entity @e[type=minecraft:zombie,limit=1] armor.legs with minecraft:diamond_leggings
+cmd /item replace entity @e[type=minecraft:zombie,limit=1] armor.feet with minecraft:diamond_boots
+wait 40
+expect ^armour true true :: (function(){var p=jjModel(mc.player),z=jjModel(jjZombie());log.info('player '+jjText(p)+', zombie '+jjText(z));return 'armour '+(p.n>jjBare[0])+' '+(z.n>jjBare[1]);})()
+shot jojo1165-armor
+js Java.type('com.github.standobyte.jojo.client.playeranim.PlayerAnimationHandler').getPlayerAnimator().setBarrageAnim(mc.player,true);"barrage"
+wait 30
+expect ^animated [1-9] :: 'animated '+jjModel(mc.player).n
+shot jojo1165-armor-barrage
+logabsent VerifyError
+logabsent Mixin apply failed
+logabsent java.lang.NullPointerException
+logabsent NoClassDefFoundError: \S*(kosmx|playeranim)

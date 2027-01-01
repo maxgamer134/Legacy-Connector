@@ -159,3 +159,9 @@ org/ladysnake/cca/api/v3/component/ComponentProvider	fromWorld	(Lnet/minecraft/w
 # the accessor of SpawnRestriction.register (gone from Fabric API for 1.21.1)
 net/minecraft/world/entity/SpawnPlacements	callRegister	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/SpawnPlacementType;Lnet/minecraft/world/level/levelgen/Heightmap$Types;Lnet/minecraft/world/entity/SpawnPlacements$SpawnPredicate;)V	org/kylebeep/legacyconnector/v1_20_1/migrate/EntityCompat	registerSpawnPlacement
 net/minecraft/advancements/CriteriaTriggers	callRegister	(Lnet/minecraft/advancements/CriterionTrigger;)Lnet/minecraft/advancements/CriterionTrigger;	org/kylebeep/legacyconnector/v1_20_1/migrate/MiscCompat	registerTrigger
+# FabricParticleTypes.complex took the options' deserializer; 1.21.1's takes codecs
+net/fabricmc/fabric/api/particle/v1/FabricParticleTypes	complex	(Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyParticleDeserializer;)Lnet/minecraft/core/particles/ParticleType;	FabricObjects	complexParticle	-
+net/fabricmc/fabric/api/particle/v1/FabricParticleTypes	complex	(ZLorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyParticleDeserializer;)Lnet/minecraft/core/particles/ParticleType;	FabricObjects	complexParticle	-
+# FabricItem.getAttributeModifiers(stack, slot), gone from Fabric API
+net/minecraft/world/item/Item	getAttributeModifiers	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;)Lcom/google/common/collect/Multimap;	FabricObjects	attributeModifiers	-
+net/minecraft/world/item/Item	getAttributeModifiers	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;)Lcom/google/common/collect/Multimap;@special	FabricObjects	defaultAttributeModifiers	(Lnet/minecraft/world/item/Item;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;)Lcom/google/common/collect/Multimap;

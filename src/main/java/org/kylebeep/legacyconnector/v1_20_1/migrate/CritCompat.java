@@ -158,6 +158,45 @@ public final class CritCompat {
         return Any.ENTITY;
     }
 
+    // ---- the entity parts a mod reads from json of its own (FREX's material maps), 1.16 to 1.20.1 -------------------------------------------------
+
+    /** {@code EntityEquipmentPredicate.fromJson(json)}: read as the equipment of an entity predicate, whose items are converted like any other. */
+    public static net.minecraft.advancements.critereon.EntityEquipmentPredicate equipmentFromJson(JsonElement json) {
+        if (json == null || json.isJsonNull()) return RemovedCalls1201.anyEquipment();
+        JsonObject entity = new JsonObject();
+        entity.add("equipment", json);
+        return entityPredicateFromJson(entity).equipment().orElseGet(RemovedCalls1201::anyEquipment);
+    }
+
+    /** {@code FishingHookPredicate.fromJson(json)}. */
+    public static net.minecraft.advancements.critereon.FishingHookPredicate fishingHookFromJson(JsonElement json) {
+        if (json == null || json.isJsonNull() || !json.getAsJsonObject().has("in_open_water")) {
+            return net.minecraft.advancements.critereon.FishingHookPredicate.ANY;
+        }
+        return net.minecraft.advancements.critereon.FishingHookPredicate.inOpenWater(json.getAsJsonObject().get("in_open_water").getAsBoolean());
+    }
+
+    /** {@code PlayerPredicate.ANY}. */
+    public static net.minecraft.advancements.critereon.PlayerPredicate anyPlayerPredicate() {
+        return net.minecraft.advancements.critereon.PlayerPredicate.Builder.player().build();
+    }
+
+    /** {@code PlayerPredicate.fromJson(json)}: read with the codec, whose keys are the old ones. */
+    public static net.minecraft.advancements.critereon.PlayerPredicate playerFromJson(JsonElement json) {
+        if (json == null || json.isJsonNull()) return anyPlayerPredicate();
+        return net.minecraft.advancements.critereon.PlayerPredicate.CODEC.codec().parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow();
+    }
+
+    /** 1.16 to 1.18 {@code FishingHookPredicate.matches(entity)}. */
+    public static boolean fishingHookMatches(net.minecraft.advancements.critereon.FishingHookPredicate predicate, net.minecraft.world.entity.Entity entity) {
+        return predicate.matches(entity, null, null);
+    }
+
+    /** 1.16 to 1.18 {@code PlayerPredicate.matches(entity)}. */
+    public static boolean playerMatches(net.minecraft.advancements.critereon.PlayerPredicate predicate, net.minecraft.world.entity.Entity entity) {
+        return entity != null && predicate.matches(entity, entity.level() instanceof net.minecraft.server.level.ServerLevel level ? level : null, null);
+    }
+
     public static LocationPredicate anyLocation() {
         return Any.LOCATION;
     }

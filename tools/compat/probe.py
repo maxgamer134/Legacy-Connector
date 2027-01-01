@@ -2,7 +2,7 @@
 """Link probe: translates a directory of legacy mod jars offline (no game) and adds the result to docs/data/mods.json,
 like the Sinytra Connector compatibility checker does for Fabric.
 
-usage: probe.py <jar-dir> [--mc b1.7.3|1.0|1.1|1.2.1|1.2.2|1.2.3|1.2.4|1.2.5|1.3.1|1.3.2|1.4|1.4.1|1.4.2|1.4.3|1.4.4|1.4.5|1.4.6|1.4.7|1.5|1.5.1|1.5.2|1.6.1|1.6.2|1.6.3|1.6.4|1.7.2|1.7.10|1.8.9|1.9.4|1.10.2|1.11.2|1.12.2|1.13.2|1.14.4|1.15.2|1.16.5|1.17.1|1.18.2|1.19.2|1.20.1|"1.16.5 Fabric"|"1.18.2 Fabric"|"1.19.2 Fabric"|"1.20.1 Fabric"] [--date YYYY-MM-DD] [--version <layer version>] [--json out.json] [--dry-run] [--no-history] [--fail-on-regression]
+usage: probe.py <jar-dir> [--mc b1.7.3|1.0|1.1|1.2.1|1.2.2|1.2.3|1.2.4|1.2.5|1.3.1|1.3.2|1.4|1.4.1|1.4.2|1.4.3|1.4.4|1.4.5|1.4.6|1.4.7|1.5|1.5.1|1.5.2|1.6.1|1.6.2|1.6.3|1.6.4|1.7.2|1.7.10|1.8.9|1.9.4|1.10.2|1.11.2|1.12.2|1.13.2|1.14.4|1.15.2|1.16.5|1.17.1|1.18.2|1.19.2|1.20.1|1.20.2|1.20.3|1.20.4|1.20.5|1.20.6|"1.16.5 Fabric"|"1.18.2 Fabric"|"1.19.2 Fabric"|"1.20.1 Fabric"] [--date YYYY-MM-DD] [--version <layer version>] [--json out.json] [--dry-run] [--no-history] [--fail-on-regression]
        probe.py --from-json probe.json [...]     (convert an earlier run without translating again)
 
 The jars are only read (test-mods/ stays gitignored, never commit or redistribute them); only results are written.
@@ -13,18 +13,23 @@ All jars are translated as ONE mod set so mods that extend each other link. Per 
   gap_mod     missing another mod's API (NEI, Thaumcraft, AE2, ...)  -> status "fails"
   gap_lib     missing removed Java/library code                      -> status "fails"
   gap_version built for another Minecraft version (obfuscation fits none of 1.4.7/1.5.2/1.6.4) -> status "fails"
-  gap_dep     a required dependency mod is not in the set            -> "fails", or "loads" when the jar links apart from that
+  gap_dep     a mod or library it requires is not in the set         -> not listed; the dependency goes on docs/data/probe-wanted.json
+              (1.13.2-1.20.x: also a mandatory mods.toml dependency nobody answers, whether or not the jar links)
   obsolete    engine patch with nothing to do on 1.21.1 -> not listed
   engine      an engine/performance mod the layer never hosts (loader/.../engine-mods.tsv, any version), or a back-port of what 1.21.1 has
               (backport-mods.tsv, left out by default) -> status "engine", in no percentage
   native      no longer a category (since 2026-12-21): a mod with a NeoForge 1.21.1 version (Modrinth, cached in tools/compat/native-modrinth.tsv) is rated by
-              its own link result like the rest and gets the nativeUrl hint; older runs in probe.json still carry "native" counts
+              its own link result like the rest and gets the nativeUrl hint. A jar the layer itself skips for a native build (nativeLibrary, bridge) counts
+              as "native": in mods.json, not in probe.json
   soft        1.20.1 only: unresolved references that all sit where nothing runs (classes no @Mod/mixin class reaches, or optional integrations that are
               off; tools/compat/soft_links.py, the layer's SoftLink1201 stand-ins throw only when executed) -> status "loads" with a note
 --mc 1.20.1 (Forge 1.20.1 jars, remapped in place onto NeoForge 1.21.1) has no shim to link against: it runs ./gradlew gap1201 (loader tools Gap1201: SRG to
 Mojang and Forge to NeoForge renames, then every reference is resolved against Minecraft 1.21.1 + NeoForge + the other jars) and turns the unresolved symbols into the
 same records, so a jar is "loads" when nothing is left unresolved (a link check of the renamed jar, like the others). It needs build/moddev/artifacts/neoforge-*-merged.jar
 (any ./gradlew build) and the gradle cache libraries; GAP1201_TARGETS (comma separated jars) replaces that target list.
+With the jars at hand every unresolved reference is judged (gap_origin.py: ours, another mod's other build, a mod that is absent, a library, the
+mod's own defect), and any reference of ours makes the mod gap_shim whatever else is missing.
+With --resolve-deps, what docs/data/probe-wanted.json notes as missing is downloaded before the first pass.
 A jar whose translation failed counts as gap_shim, never as "links", also when nothing else is known about it.
 --mc "1.20.1 Fabric" (and the other Fabric versions) runs ./gradlew gapFabric: the Fabric mods go through the lane's translator as one set and are checked
 against 1.21.1, NeoForge, Forgified Fabric API and Sinytra Connector (fabric_probe.py downloads the two). A mod whose fabric.mod.json needs a mod that
@@ -37,13 +42,14 @@ import sys as _sys; [_s.reconfigure(encoding="utf-8", errors="replace") for _s i
 import argparse, datetime, glob, io, json, os, pathlib, re, subprocess, sys, tempfile, zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import compact_mods, engine_mods, fabric_probe, load_path, native_lookup, soft_links  # noqa: E402
+import compact_mods, engine_mods, fabric_probe, gap_origin, load_path, native_lookup, soft_links  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NATIVE = {"lookup": None}   # set by main(): the native_lookup.Lookup used for the mc versions in native_lookup.NATIVE_MC
 DATA = ROOT / "docs" / "data" / "mods.json"
 RESOURCES = ROOT / "docs" / "data" / "resources.json"   # the missing-resources tab: every unresolved model/texture reference of the latest run per Minecraft version
 HISTORY = ROOT / "docs" / "data" / "probe.json"   # one entry per run: the pie chart page (docs/probe.html) reads it
+WANTED = ROOT / "docs" / "data" / "probe-wanted.json"   # what was missing, per Minecraft version: downloaded first by the next run
 STUB_LIMIT = 10   # a mod that links but uses this many synthesized (empty) legacy API members is "stubs", not "links"
 KEEP_MODS = 10   # runs per Minecraft version that keep their per-mod list; older ones keep only the counts
 
@@ -393,6 +399,8 @@ FORWARD_GAP_TASKS = {
     "1.13.2": "gap1132",   # forward stage Y0 in front of the 1.14.4 stage (docs/wiki/Legacy-1.13.2.md)
     "1.14.4": "gap1144",   # forward stage Z0 in front of the 1.15.2 stage (docs/wiki/Legacy-1.14.4.md)
     "1.20.1": "gap1201",
+    # 1.20.2 to 1.20.6 (Forge and NeoForge) are 1.20.1 jars with a release of their own (Mc120xJars), which the gap tool reads from each jar
+    "1.20.2": "gap1201", "1.20.3": "gap1201", "1.20.4": "gap1201", "1.20.5": "gap1201", "1.20.6": "gap1201",
     "1.19.2": "gap1192",
     "1.18.2": "gap1182",
     "1.17.1": "gap1171",
@@ -528,6 +536,15 @@ def records_1201(jars, detail, out, keep_detail=None, translated=None, mc="1.20.
             jar, other, member = line.split("\t", 2)
             conflicts.setdefault(jar, {}).setdefault(other, []).append(member)
     defects = mod_defects()
+    beside = []
+    if fabric and missing:
+        try:
+            beside = fabric_probe.installed_mods()
+        except (Exception, SystemExit) as e:
+            print(f"  the native mods beside the set are not at hand: {e}", flush=True)
+    natives = [j for folder in os.environ.get("GAP1201_LIBS", "").split(";") if folder for j in pathlib.Path(folder).glob("*.jar")]
+    index = gap_origin.Index(jars, beside if fabric else natives)
+    answered = gap_origin.ANSWERED_IDS | gap_origin.library_ids()
     for j in jars:
         with zipfile.ZipFile(j) as z:
             classes = sum(1 for n in z.namelist() if n.endswith(".class"))
@@ -589,15 +606,20 @@ def records_1201(jars, detail, out, keep_detail=None, translated=None, mc="1.20.
                 print(f"  soft scan of {j.name} failed: {e}", flush=True)
         else:
             rec["result"] = "links"
-        if state.get("needs") and rec["result"] in ("links", "unresolved") and not rec.get("failed"):   # Fabric: ids nothing in the set and no installed mod answers to
+        needs = []
+        if rec["result"] in ("links", "unresolved") and not rec.get("failed"):   # ids nothing in the set, the layer or a mod beside it answers to
+            needs = sorted(set(state.get("needs") or []) | set([] if fabric else gap_origin.unmet_dependencies(j, index, answered)))
+        if needs:
             name = info[0]["name"] if info else j.name
-            rec["missingDependencies"] = [f"{name} requires {i} (not installed)" for i in state["needs"]]
-            if rec["result"] == "links" or rec.get("soft"):   # Connector stops the game at it, so the rest of the result does not matter yet
+            rec["missingDependencies"] = [f"{name} requires {i} (not installed)" for i in needs]
+            if rec["result"] == "links" or rec.get("soft"):   # the game stops at it, so the rest of the result does not matter yet
                 rec["result"] = "missing-dependency"
         if state.get("lost"):
             rec["lost"] = [x for x in state["lost"] if not x.endswith(" is used")]   # a library of the jar whose installed 1.21.1 build answers is no loss
         if rec.get("result") == "unresolved":
             annotate_mod_defects(rec, defects)
+        if miss and rec.get("result") in ("unresolved", "missing-dependency"):
+            gap_origin.annotate([rec], index, defects, {j.name: miss})   # all of them: the record's own list is cut short
         audit_file = pathlib.Path(translated) / (j.name + ".audit.json") if translated else None
         if audit_file and audit_file.exists() and rec.get("result") != "obsolete":   # the translation audit gap1201 wrote beside the translated jar (not for jars the layer skips)
             try:
@@ -610,15 +632,9 @@ def records_1201(jars, detail, out, keep_detail=None, translated=None, mc="1.20.
     pathlib.Path(out).write_text(json.dumps(records), encoding="utf-8")
 
 
-# what a missing symbol belongs to: our shim (old Minecraft/Forge not built yet), old Java/library code, or another mod's API
-LIB_PREFIXES = ("java.", "javax.", "sun.", "jdk.", "com.sun.", "com.google.", "org.apache.", "org.objectweb.", "org.lwjgl.", "io.netty.",
-                "joptsimple.", "org.spongepowered.", "com.mojang.", "org.slf4j.", "gnu.", "paulscode.", "org.w3c.", "org.xml.")
-# APIs the layer provides itself (LibraryBridges: NEI -> JEI, Baubles -> Curios, Waila -> Jade, CodeChickenLib), so a gap there is ours to close
-SHIM_PREFIXES = ("legacyconnector.v1_", "net.minecraft.", "net.minecraftforge.", "cpw.mods.",
-                 "codechicken.nei.", "codechicken.lib.", "baubles.", "mcp.mobius.waila.")
-
-
-INTERMEDIARY = re.compile(r"net\.minecraft\.(.*\.)?class_\d+")
+# what a missing symbol belongs to: our shim (old Minecraft/Forge not built yet), old Java/library code, or another mod's API (gap_origin.py)
+# SHIM_PREFIXES holds the APIs the layer provides itself (LibraryBridges: NEI -> JEI, Baubles -> Curios, Waila -> Jade, CodeChickenLib) too
+LIB_PREFIXES, SHIM_PREFIXES, INTERMEDIARY = gap_origin.LIB_PREFIXES, gap_origin.SHIM_PREFIXES, gap_origin.INTERMEDIARY
 
 
 def fabric_side(symbol):
@@ -686,13 +702,34 @@ def kind(rec):
         return "soft"
     if rec["result"] == "links":
         return "stubs" if rec.get("synthesizedMembers", 0) >= STUB_LIMIT else "links"
-    if rec["result"] == "missing-dependency":
-        return "gap_dep"
+    origin = rec.get("gapOrigin")
+    if rec["result"] == "missing-dependency":   # a layer gap beside the absent mod is not hidden by it
+        return "gap_shim" if origin and origin.get("shim") and not rec.get("soft") and not rec.get("linksWithoutDependency") else "gap_dep"
     if rec["result"] == "other-version":
         return "gap_version"
     if rec["result"] == "unresolved":
-        return "gap_shim" if rec.get("failed") else cause(rec.get("missing") or [], fabric_probe.is_fabric(rec.get("mc") or ""))
+        if rec.get("failed"):
+            return "gap_shim"
+        if not origin:   # no jars at hand when the record was made
+            return cause(rec.get("missing") or [], fabric_probe.is_fabric(rec.get("mc") or ""))
+        if origin.get("shim"):
+            return "gap_shim"
+        if origin.get("absent") or rec.get("missingDependencies"):
+            return "gap_dep"
+        if origin.get("mismatch"):
+            return "gap_mod"
+        return "gap_lib" if origin.get("lib") else "gap_shim"   # only the mod's own defects are left: not another mod's, the note says so
     return rec["result"]
+
+
+def left_out(rec):
+    """Why the results do not list this record at all, or "" (maintainer, 2027-01-01): a mod that needs one the set lacks is not rated, and what
+    the layer leaves alone is no result of the check. Engine mods stay listed."""
+    if rec.get("engine") or not rec.get("result"):
+        return ""
+    k = kind(rec)
+    return {"gap_dep": "a mod or library it needs is not installed", "native": "its native 1.21.1 build runs instead",
+            "obsolete": "not translated by the layer"}.get(k, "")
 
 
 GAP_TEXT = {
@@ -781,6 +818,9 @@ def note_links(rec, layer):
             text += f" For {rec.get('mc')} this is weak evidence: the layer for it still fills many game members with empty placeholders, so a jar can link and do nothing."
         return text + " The game was not started: this only shows the jar translates, not that it works."
     if k == "gap_dep":
+        absent = (rec.get("gapOrigin") or {}).get("absent")
+        if absent and not rec.get("missingDependencies"):
+            return f"{base}{GAP_TEXT[k]}: {', '.join(absent[:5])}."
         if rec.get("linksWithoutDependency"):
             ids = ", ".join(sorted({m.split(" requires ", 1)[-1].split(",", 1)[0].split(" (", 1)[0] for m in rec.get("missingDependencies", [])}))
             return f"{base}declares a mod that was not installed: {ids}. Everything else it uses links; the mod may still work without it."
@@ -792,6 +832,9 @@ def note_links(rec, layer):
     miss = ", ".join(rec.get("missing", [])[:5])
     more = f" (+{rec['unresolved'] - 5} more)" if rec.get("unresolved", 0) > 5 else ""
     reason = GAP_TEXT.get(k, "has missing pieces")
+    origin = rec.get("gapOrigin") or {}
+    if k == "gap_shim" and origin.get("defect") and not origin.get("shim"):
+        reason = "names classes of its own that it does not ship, which is the mod's own defect"
     if rec.get("missing") and all("<final" in m for m in rec["missing"]):
         reason = "has a class the game refuses to load, because it changes something declared final"
     text = f"{base}{reason}: {miss}{more}."
@@ -820,11 +863,19 @@ def merge(records, mc, date, layer):
             listed.setdefault(norm(e["name"]), []).append(e)
     hidden = {norm(h) for h in data.get("hidden", [])} | {norm(h) for h in data.get("hidden_by_mc", {}).get(mc, [])}
     added = refreshed = skipped = 0
+    rated, unrated = set(), set()
     for rec in records:
-        if rec.get("mc") != mc or not (rec["result"] in ("links", "unresolved", "missing-dependency") or rec.get("engine") or rec.get("nativeLibrary") or rec.get("bridge")):
+        if rec.get("mc") != mc or not (rec["result"] in ("links", "unresolved", "missing-dependency", "obsolete") or rec.get("engine")):
             continue
+        native = bool(rec.get("nativeLibrary") or rec.get("bridge"))   # kept: the mod search answers "use the native 1.21.1 version" with it
+        if left_out(rec) and not native:
+            unrated |= {norm((m.get("name") or m["id"]).strip()) for m in rec.get("mods") or []}
+            continue
+        if rec["result"] == "obsolete" and not rec.get("engine") and not native:
+            continue
+        rated |= {norm((m.get("name") or m["id"]).strip()) for m in rec["mods"]}
         k = kind(rec)
-        status = {"engine": "engine", "native": "native", "soft": "loads"}.get(k) or ("loads" if rec["result"] == "links" or rec.get("linksWithoutDependency") else "fails")
+        status = {"engine": "engine", "native": "native", "soft": "loads"}.get(k) or ("loads" if rec["result"] == "links" else "fails")
         for m in rec["mods"]:
             name = (m.get("name") or m["id"]).strip()
             key = norm(name)
@@ -851,9 +902,13 @@ def merge(records, mc, date, layer):
                 data["mods"].append(entry)
                 listed[key] = [entry]
                 added += 1
+    gone = unrated - rated   # another jar of the same mod that is rated keeps it
+    before = len(data["mods"])
+    data["mods"] = [e for e in data["mods"] if not (e.get("source") == "probe" and e.get("mc", "1.7.10") == mc and norm(e["name"]) in gone)]
+    removed = before - len(data["mods"])
     if added:
         data["mods"].sort(key=lambda e: e["name"].lower())
-    return data, added, refreshed, skipped
+    return data, added, refreshed, skipped, removed
 
 
 RANK = {"links": 0, "soft": 0, "stubs": 1, "gap_shim": 2, "gap_mod": 2, "gap_lib": 2, "gap_dep": 2, "gap_version": 2, "unresolved": 2}   # worse is higher; "obsolete" is not compared
@@ -987,17 +1042,33 @@ def self_test():
     assert set(older) == {"items_1.12.2-4.16.jar", "items_1.12.2-4.15.jar", "HadItems_1.12.2-4.28.jar", "tools-7.0.jar"}
     assert build_key("map-forge-1.12.2-26.6.0.jar", "1.12.2") == [26, 6, 0] > build_key("Map_21.8.0_Forge_1.12.jar", "1.12.2") == [21, 8, 0]
     assert compare(runs[0], [["A", "1", "stubs", ""]])["regressedCount"] == 1
+    recs = [{"mc": "1.6.4", "mods": [{}], "stubbed": ["x.b", "x.a", "x.a"]}, {"mc": "1.6.4", "mods": [{}], "stubbed": ["x.b"]},
+            {"mc": "1.5.2", "mods": [{}], "stubbed": ["x.a"]}, {"mc": "1.6.4", "mods": [], "stubbed": ["x.a"]}]
+    assert stub_ranking(recs, "1.6.4") == [["x.b", 2], ["x.a", 1]]
     print("self-test ok")
+
+
+STUB_TOP = 60   # names of empty placeholder members published per run: what to write next, ranked
+
+
+def stub_ranking(records, mc):
+    """[[member, number of mods that use it]] of the synthesized (empty) members of one version, most used first."""
+    n = {}
+    for r in records:
+        if r.get("mc") == mc and r.get("mods"):
+            for m in set(r.get("stubbed") or []):
+                n[m] = n.get(m, 0) + 1
+    return [[m, c] for m, c in sorted(n.items(), key=lambda kv: (-kv[1], kv[0]))[:STUB_TOP]]
 
 
 def history(records, mc, date, layer, source=""):
     """Appends this run to docs/data/probe.json: counts per result and the per-jar list (mod, result, first unresolved reference)."""
     records = newest_builds(records, mc)
-    rows, counts, seen = [], {"links": 0, "soft": 0, "stubs": 0, "gap_shim": 0, "gap_mod": 0, "gap_lib": 0, "gap_version": 0, "obsolete": 0, "native": 0, "engine": 0}, set()
+    rows, counts, seen = [], {"links": 0, "soft": 0, "stubs": 0, "gap_shim": 0, "gap_mod": 0, "gap_lib": 0, "gap_version": 0, "engine": 0}, set()
     assets = {"checked": 0, "modsWithLayerProblems": 0, "layerRefs": 0, "modsWithOwnProblems": 0, "ownRefs": 0}
     for r in records:
         k = kind(r) if r.get("result") else ""
-        if r.get("mc") != mc or k not in counts or not r.get("mods"):
+        if r.get("mc") != mc or k not in counts or not r.get("mods"):   # what left_out() names has no count and no row
             continue   # other versions, non-mod jars and libraries without a mod are not part of the statistics
         m = r["mods"][0]
         key = ((m.get("name") or m["id"]).strip().lower(), (m.get("version") or "").strip())
@@ -1007,9 +1078,7 @@ def history(records, mc, date, layer, source=""):
         counts[k] += 1
         stubs = r.get("synthesizedMembers", 0)
         detail = r.get("reason") or (r.get("missing") or [""])[0] if r["result"] != "links" else (f"{stubs} synthesized stub(s)" if stubs else "")
-        if k == "native":
-            detail = f"replaced by {r['bridge']}" if r.get("bridge") else "native 1.21.1 version" + (": " + r["nativeUrl"] if r.get("nativeUrl") else "")
-        elif k == "engine":
+        if k == "engine":
             detail = r.get("engineReplacement") or r.get("engineReason", "")
         elif k == "soft":
             detail = "soft: only optional integrations off" + ((" (" + ", ".join(r.get("softOff") or []) + ")") if r.get("softOff") else "")
@@ -1044,12 +1113,18 @@ def history(records, mc, date, layer, source=""):
         run["stubCounts"] = stub_counts
         run["stubMembers"] = sum(stub_counts.values())
         run["stubDistinct"] = len({m for r in records if r.get("mc") == mc and r.get("mods") for m in r.get("stubbed", [])})
+    stubbed = stub_ranking(records, mc)
+    if stubbed:
+        run["stubTop"] = stubbed
     if assets["checked"]:
         run["assets"] = assets
     if source:
         run["source"] = source
     if vs:
         run["vs"] = vs
+    for x in h["runs"]:
+        if x["mc"] == mc:
+            x.pop("stubTop", None)   # the list of names is kept for the newest run of a version only (size)
     h["runs"].append(run)
     h["runs"].sort(key=lambda x: (x["mc"], x["date"], x["version"], x.get("source", "")))
     seen = {}
@@ -1101,6 +1176,10 @@ def main():
                     run_gap1201(a.jar_dir, path, a.detail, mc=a.mc)
                 else:
                     run_probe(a.jar_dir, path, zips=old_zip_era(a.mc), mc=a.mc, only=a.only, all_builds=a.all_builds)
+            if a.resolve_deps and WANTED.exists() and a.mc in gap_origin.load_wanted(WANTED):   # what an earlier run noted as missing comes first
+                r = subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("resolve_probe_deps.py")), a.mc, str(a.jar_dir), "--wanted", str(WANTED)],
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+                print(r.stdout.rstrip(), flush=True)
             probe_once()
             for round_no in range(a.resolve_deps):   # missing mods: fetch them and probe again; stops as soon as a round finds nothing new
                 r = subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("resolve_probe_deps.py")), a.mc, str(a.jar_dir), path],
@@ -1137,6 +1216,13 @@ def main():
             if r.get("mc") == "1.7.10":
                 r["mc"] = "1.7.2"
     annotate_engine(records)
+    index = None
+    if a.jar_dir:   # where each unresolved reference comes from, judged with the jars at hand and kept in the records
+        jar_files = [j for pattern in ("*.jar", "*.zip") for j in pathlib.Path(a.jar_dir).rglob(pattern)]
+        index = gap_origin.Index(jar_files) if jar_files else None
+        if index:
+            gap_origin.annotate(records, index, mod_defects())
+            index.ids |= {m["id"].lower() for r in records for m in r.get("mods") or []}
     # the translation-time audit's ranked worklist (docs/wiki/Diagnostics.md): from the maintainer's corpus, or a labelled run that asks for it
     if not a.dry_run and (not a.source or a.audit_worklist):
         import audit_report
@@ -1155,9 +1241,19 @@ def main():
         for r in clashing:
             for c in r["sharedConflicts"]:
                 print(f"  {r['jar']} with {c['with']}: {c['count']} member(s), e.g. {c['members'][0]}")
-    data, added, refreshed, skipped = merge(records, a.mc, a.date, a.version)
-    print(f"{added} added, {refreshed} refreshed, {skipped} kept (better source), {len(data['mods'])} total")
-    if not a.dry_run and (added or refreshed):
+    why = {}
+    for r in records:
+        if r.get("mc") == a.mc and r.get("mods") and left_out(r):
+            why.setdefault(left_out(r), []).append(gap_origin.mod_name(r))
+    print(f"left out of the results: {sum(map(len, why.values()))}")
+    for reason, names in sorted(why.items()):
+        print(f"  {len(names)}: {reason}: {', '.join(sorted(names)[:15])}{' ...' if len(names) > 15 else ''}")
+    data, added, refreshed, skipped, removed = merge(records, a.mc, a.date, a.version)
+    print(f"{added} added, {refreshed} refreshed, {skipped} kept (better source), {removed} removed (left out), {len(data['mods'])} total")
+    if not a.dry_run and not a.no_history:
+        missing_deps = gap_origin.update_wanted(WANTED, a.mc, records, a.date, index, tried=a.resolve_deps > 0)
+        print(f"wanted next time for {a.mc}: {len(missing_deps)} (docs/data/{WANTED.name})")
+    if not a.dry_run and (added or refreshed or removed):
         compact_mods.compact(data)  # one entry per (mod, version, source, mod version): the newest
         DATA.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     if not a.no_history:

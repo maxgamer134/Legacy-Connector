@@ -61,9 +61,9 @@ def main():
     a = ap.parse_args()
 
     def mcp(ver):
-        found = list(pathlib.Path(a.gradle_cache).glob(f"caches/modules-2/files-2.1/de.oceanlabs.mcp/mcp_stable/{ver}/*/*.zip"))
+        found = list(pathlib.Path(a.gradle_cache).glob(f"legacyconnector-downloads/*/mcp_stable-{ver}.zip"))
         if not found:
-            sys.exit("no mcp_stable " + ver + " in the Gradle cache")
+            sys.exit("no mcp_stable " + ver + " stored (./gradlew :loader:fetchPinnedDownloads)")
         return fd.load_names(found[0])
 
     names = mcp(MCP[a.mc])

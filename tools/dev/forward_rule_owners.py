@@ -140,7 +140,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--srg", type=pathlib.Path, required=True)
     ap.add_argument("--jars", action="append", default=[], metavar="VERSION=DIR")
-    ap.add_argument("--mcp-dir", type=pathlib.Path, default=pathlib.Path.home() / ".gradle/caches/modules-2/files-2.1/de.oceanlabs.mcp/mcp_stable")
+    ap.add_argument("--mcp-dir", type=pathlib.Path, default=pathlib.Path.home() / ".gradle/legacyconnector-downloads")
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
     jars = collections.defaultdict(list)

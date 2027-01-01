@@ -257,6 +257,13 @@ public final class SideBySidePlanner {
                     o -> !own.contains(o) && (org.kylebeep.legacyconnector.loader.transform.NativeClasses1201.inLibraryPackage(o)
                             || org.kylebeep.legacyconnector.loader.transform.NativeClasses1201.presence(o) != null && packageNames(o, libIds)));
             if (un.isEmpty()) continue;
+            if (dep.sourceVersion != null && dep.sourceVersion != LegacyVersion.V1_20_1) {
+                // an older mod: its library's copy of that version runs side by side, so the native build stays for everything else
+                notes.merge(dep, "  note: references into the installed native build of " + String.join(", ", libs) + " do not link (e.g. " + un.iterator().next()
+                        + "); install the " + dep.sourceVersion.id() + " copy of the library too: it runs next to the 1.21.1 build, for the mods of that version\n",
+                        (a, b) -> a + b);
+                continue;
+            }
             // only the libraries whose package the references name: a screen helper of one library says nothing about the others the mod depends on
             List<String> named = new ArrayList<>();
             for (String lib : libIds) if (un.stream().anyMatch(u -> packageNames(ownerOf(u), Set.of(lib)))) named.add(libNames.get(lib));

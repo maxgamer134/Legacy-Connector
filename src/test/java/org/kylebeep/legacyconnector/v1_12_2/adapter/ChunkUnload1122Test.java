@@ -43,6 +43,13 @@ class ChunkUnload1122Test {
     private static class Tile extends TileEntity {
         int unloaded;
         int invalidated;
+        int told;
+
+        @Override
+        public void updateContainingBlockInfo() {
+            super.updateContainingBlockInfo();
+            told++;
+        }
 
         @Override
         public void onChunkUnload() {
@@ -72,6 +79,16 @@ class ChunkUnload1122Test {
         assertEquals(0, te.invalidated);
         assertFalse(te.isInvalid());
         assertTrue(host.isRemoved());
+    }
+
+    /** What a tile entity read about its block too early is cleared when the block stands. */
+    @Test
+    void aPlacedTileEntityIsToldItsBlock() {
+        Tile te = new Tile();
+        Legacy1122BlockEntity host = host(te);
+        int told = te.told;
+        host.mcc$toldItsBlock(false);
+        assertEquals(told + 1, te.told);
     }
 
     /** The other half of a machine may stand in the same chunk; without the chunk in reach the server loaded it again, which unloaded again. */

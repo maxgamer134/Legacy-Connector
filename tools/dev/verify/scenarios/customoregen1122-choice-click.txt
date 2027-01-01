@@ -76,5 +76,7 @@ js cRelease()
 wait 10
 expect ^BACK true$ :: 'BACK '+(cV('Show special rules')==cA)
 wait 5
+# What one change of such an option costs: the screen reads all the mod's config files again (the reporter's 'takes a long time').
+expect within 60 ^RELOAD \d+ ms$ :: (function(){var ms=-1;mc.executeBlocking(function(){var f=mc.screen.getClass().getDeclaredField('legacy');f.setAccessible(true);var g=f.get(mc.screen);var r=g.getClass().getDeclaredField('refreshGui');r.setAccessible(true);r.set(g,Java.type('java.lang.Integer').valueOf(2));var t=Java.type('java.lang.System').nanoTime();g.initGui();ms=Math.round((Java.type('java.lang.System').nanoTime()-t)/1e6);});var out='RELOAD '+ms+' ms';log.info('SCENARIO '+out);return out;})()
 shot
 logabsent NoSuchMethodError|AbstractMethodError

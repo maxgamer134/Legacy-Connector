@@ -27,6 +27,7 @@ public final class RenderEvents1710 {
         org.kylebeep.legacyconnector.client.WorldLastDepth.listens(() -> MinecraftForge.EVENT_BUS.mcc$hasListeners(RenderWorldLastEvent.class));
         NeoForge.EVENT_BUS.addListener(RenderEvents1710::onStage);
         NeoForge.EVENT_BUS.addListener(RenderEvents1710::onHighlight);
+        NeoForge.EVENT_BUS.addListener(RenderEvents1710::onEntityHighlight);
         HostedOutline.register(org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.class::isInstance);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) ->
                 legacyconnector.v1_7_10.net.minecraft.client.shader.ShaderGroup.mcc$newFrame());
@@ -252,9 +253,19 @@ public final class RenderEvents1710 {
                 && b.hidesOutline(level, e.getTarget().getBlockPos())) {
             e.setCanceled(true); // an aura node is targetable but has no outline, as in 1.7.10
         }
-        if (!MinecraftForge.EVENT_BUS.mcc$hasListeners(DrawBlockHighlightEvent.class) || Minecraft.getInstance().player == null) return;
+        if (postHighlight(e)) e.setCanceled(true);
+    }
+
+    /** Forge posted the event for an entity under the crosshair too (a mod draws its own box on a part or a frame); there is no outline to cancel then. */
+    private static void onEntityHighlight(RenderHighlightEvent.Entity e) {
+        if (!Minecraft.getInstance().options.hideGui) postHighlight(e);
+    }
+
+    /** True when a handler cancelled. */
+    private static boolean postHighlight(RenderHighlightEvent e) {
+        if (!MinecraftForge.EVENT_BUS.mcc$hasListeners(DrawBlockHighlightEvent.class) || Minecraft.getInstance().player == null) return false;
         MovingObjectPosition target = LegacyHits.of(e.getTarget());
-        if (target == null) return;
+        if (target == null) return false;
         EntityPlayer player = (EntityPlayer) EntityBridge.wrap(Minecraft.getInstance().player);
         ItemStack held = ItemStack.mcc$wrap(Minecraft.getInstance().player.getMainHandItem());
         var legacy = new DrawBlockHighlightEvent(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().renderGlobal, player, target, 0, held,
@@ -273,7 +284,7 @@ public final class RenderEvents1710 {
         RenderContext.beginWorld(pose, e.getMultiBufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         RenderContext.startHighlightEvent();
         try {
-            if (MinecraftForge.EVENT_BUS.post(legacy)) e.setCanceled(true);
+            return MinecraftForge.EVENT_BUS.post(legacy);
         } catch (RuntimeException | LinkageError ex) {
             RenderContext.failed();
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render").warn("A DrawBlockHighlightEvent handler failed: {}", ex.toString());
@@ -281,5 +292,6 @@ public final class RenderEvents1710 {
             RenderContext.end();
             pose.popPose();
         }
+        return false;
     }
 }

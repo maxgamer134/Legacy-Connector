@@ -3,6 +3,13 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.Map;
+import java.util.function.Consumer;
+import net.minecraft.core.DefaultedRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import org.kylebeep.legacyconnector.v1_20_1.client.EarlyClientExtensions1201;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -33,6 +40,35 @@ public abstract class ClientExtensionsDuplicateMixin {
     @Inject(method = "earlyInit", at = @At("RETURN"), require = 0)
     private static void legacyconnector$earlyEnd(CallbackInfo ci) {
         legacyconnector$early = false;
+    }
+
+    /** A hosted object that already answered while it was built ({@link EarlyClientExtensions1201}) is registered with that answer. */
+    @WrapOperation(method = "earlyInit", require = 0,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/core/DefaultedRegistry;forEach(Ljava/util/function/Consumer;)V"))
+    private static void legacyconnector$blocksAndItems(DefaultedRegistry<?> registry, Consumer<Object> asked, Operation<Void> original) {
+        original.call(registry, legacyconnector$unlessAnswered(asked));
+    }
+
+    @WrapOperation(method = "earlyInit", require = 0,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/core/Registry;forEach(Ljava/util/function/Consumer;)V"))
+    private static void legacyconnector$effectsAndFluids(Registry<?> registry, Consumer<Object> asked, Operation<Void> original) {
+        original.call(registry, legacyconnector$unlessAnswered(asked));
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Consumer<Object> legacyconnector$unlessAnswered(Consumer<Object> asked) {
+        return object -> {
+            Object answer = EarlyClientExtensions1201.taken(object);
+            if (answer == null) {
+                asked.accept(object);
+                return;
+            }
+            Map map = object instanceof Block ? ClientExtensionsManagerAccess.legacyconnector$blockExtensions()
+                    : object instanceof Item ? ClientExtensionsManagerAccess.legacyconnector$itemExtensions()
+                    : object instanceof MobEffect ? ClientExtensionsManagerAccess.legacyconnector$mobEffectExtensions()
+                    : ClientExtensionsManagerAccess.legacyconnector$fluidTypeExtensions();
+            map.put(object, answer);
+        };
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

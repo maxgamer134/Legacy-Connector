@@ -178,21 +178,7 @@ def sections(output):
     return dict(zip(parts[1::2], parts[2::2]))
 
 
-def dump_threads(path, after):
-    """The threads of every Java process, appended to {@code path}: a run that stalls says where. Never raises."""
-    try:
-        home = os.environ.get("JAVA_HOME", "")
-        jcmd = os.path.join(home, "bin", "jcmd") if home else "jcmd"
-        listed = subprocess.run([jcmd, "-l"], capture_output=True, text=True, timeout=60).stdout.splitlines()
-        with open(path, "a", encoding="utf-8") as out:
-            for line in listed:
-                pid = line.split()[0]
-                if "jdk.jcmd" in line:
-                    continue
-                out.write("=== after %d s: %s\n" % (after, line[:300]))
-                out.write(subprocess.run([jcmd, pid, "Thread.print"], capture_output=True, text=True, timeout=60).stdout)
-    except (OSError, subprocess.SubprocessError, IndexError) as e:
-        print("no thread dump: %s" % e)
+dump_threads = ci_suite.dump_threads
 
 
 def judge(name, sc, code, output, results, log, limit=RUN_TIMEOUT):
@@ -468,7 +454,9 @@ def run(names, scs, limit=RUN_TIMEOUT):
         t.cancel()
     read = ci_suite.read
     output, answers = read(printed), read(results)
-    crashes = [c for g in games + servers for c in sorted(glob.glob(os.path.join(g, "crash-reports", "*.txt")))]
+    wanted = {g for n, g in zip(names, games) if scs[n].crashes_allowed}
+    wanted |= {g + "-server" for g in wanted}
+    crashes = [c for g in games + servers if g not in wanted for c in sorted(glob.glob(os.path.join(g, "crash-reports", "*.txt")))]
     summary, rows_out, logs = "", [], {}
     for n, g in zip(names, games):
         log = read(os.path.join(work, n, "latest.log")) or read(os.path.join(g, "logs", "latest.log"))

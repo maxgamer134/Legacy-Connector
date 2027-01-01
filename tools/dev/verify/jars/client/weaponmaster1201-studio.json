@@ -1,0 +1,5 @@
+{"suite": "weaponmaster1201-studio",
+ "jars": [
+  {"line": ["1.20.1", "weaponmaster-1.4.3-1.20.1"], "file": "weaponmaster-1.4.3-1.20.1.jar", "project": "44bncbZS", "version": "yWyGyqxz", "size": 3027302, "sha1": "5208c6fea7c3654eeea439d87b21494b39791a8a", "sha512": "b65865351560e279e3a0f1dd078802be52e3f9627d999279a31a131198d8a36b763b70a13983889555f93906d112bb2d384c39f39c4f677256797a9cb813bd3f", "url": "https://cdn.modrinth.com/data/44bncbZS/versions/yWyGyqxz/weaponmaster-1.4.3-1.20.1.jar"}
+ ],
+ "missing": []}

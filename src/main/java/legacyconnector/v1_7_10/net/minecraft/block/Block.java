@@ -156,7 +156,27 @@ public class Block {
             this.needsRandomTick = mcc$row.randomTicks();
             if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaObjects1710.constant(Block.class, mcc$row.sound()) instanceof SoundType st) this.stepSound = st;
             if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaObjects1710.constant(CreativeTabs.class, mcc$row.tab()) instanceof CreativeTabs tab) this.displayOnCreativeTab = tab;
+        } else if (info.modern() instanceof net.minecraft.world.level.block.Block later) {
+            this.mcc$laterTraits(later.defaultBlockState());
         }
+    }
+
+    /** A block that came after 1.7.10: how it sounds and how slippery it is, which stone's values answered before. */
+    private void mcc$laterTraits(net.minecraft.world.level.block.state.BlockState state) {
+        this.stepSound = switch (org.kylebeep.legacyconnector.core.NewerSounds.of(state)) {
+            case WOOD -> soundTypeWood;
+            case GRAVEL -> soundTypeGravel;
+            case GRASS -> soundTypeGrass;
+            case METAL -> soundTypeMetal;
+            case GLASS -> soundTypeGlass;
+            case CLOTH -> soundTypeCloth;
+            case SAND -> soundTypeSand;
+            case SNOW -> soundTypeSnow;
+            case LADDER -> soundTypeLadder;
+            case ANVIL -> soundTypeAnvil;
+            case STONE, SLIME -> soundTypeStone;
+        };
+        this.slipperiness = state.getBlock().getFriction();
     }
 
     /** 1.7.10's values for a vanilla block (VanillaObjects1710), or null. */
@@ -710,6 +730,19 @@ public class Block {
             mcc$entityBlock = modern instanceof net.minecraft.world.level.block.EntityBlock && !(modern instanceof net.minecraft.world.level.block.BedBlock);
         }
         return mcc$entityBlock;
+    }
+
+    /**
+     * Forge's {@code Block.getTileEntity(metadata)} of 1.2.5: a new tile entity for a block that stands nowhere. RedPower's moving frame asks the block it
+     * carries for one on the client; with none the frame, and everything drawn from its tile entity, was invisible while it moved (#312).
+     */
+    public TileEntity getTileEntity(int metadata) {
+        if (!hasTileEntity(metadata)) return null;
+        try {
+            return createTileEntity(null, metadata);
+        } catch (RuntimeException e) {
+            return null; // a factory of a later version that reads its world
+        }
     }
 
     public TileEntity createTileEntity(World world, int metadata) {
@@ -1818,11 +1851,16 @@ public class Block {
         if (world == null || !mcc$vanillaShell()) return null;
         try {
             var state = world.mcc$modernState(x, y, z);
+            // a mod's own view of the world (the block a RedPower frame carries) has no modern state: its block and metadata say which one it shows,
+            // else a button asked there for its box kept the full cube
+            if (state == null && !(world instanceof World) && world.getBlock(x, y, z) == this) {
+                return org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.toModern(this, world.getBlockMetadata(x, y, z));
+            }
             // 1.7.10's classes answered for themselves wherever they were asked: a mod asking stone's box for an empty cell it is about to fill
             // (a placement check) got the cube, not the air's nothing. A cell that holds another block answers with this block's own default state.
             if (state != null && org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.legacyBlock(state) != this) state = mcc$plainVanillaState();
             return state;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | AbstractMethodError e) {
             return null;
         }
     }
@@ -2017,7 +2055,7 @@ public class Block {
         if (world.isRemote || World.mcc$get$restoringBlockSnapshots(world)) return;
         // the drops event sees iron and gold ore as the ore, as it does when a player breaks it; what is still that is spawned as raw metal
         ArrayList<ItemStack> drops = mcc$modernDrops(world, x, y, z, meta, fortune, true);
-        if (drops == null) drops = getDrops(world, x, y, z, meta, fortune);
+        if (drops == null) drops = mcc$dropsAt(this, world, x, y, z, meta, fortune);
         if (drops == null) return;
         // listed for the game, whose own drops event the listeners hear afterwards
         if (!mcc$isListed(this)) chance = legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.fireBlockHarvesting(drops, world, this, x, y, z, meta,
@@ -2025,6 +2063,15 @@ public class Block {
         for (ItemStack stack : drops) {
             if (world.rand.nextFloat() <= chance) dropBlockAsItem(world, x, y, z, stack);
         }
+    }
+
+    /**
+     * {@code block.getDrops} as a mod's machine asks it (the loader puts this in place of the call, {@code StackCopies}): where the deepslate variant of a
+     * mod's ore stands, the ore among the drops is the variant's item. The block's own getDrops builds it from the block it knows, which is the stone ore
+     * (#328: a mining machine filled its chest with stone ores).
+     */
+    public static ArrayList<ItemStack> mcc$dropsAt(Block block, World world, int x, int y, int z, int meta, int fortune) {
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.TwinOreItems1710.dropsAt(block.getDrops(world, x, y, z, meta, fortune), world, x, y, z);
     }
 
     /** The block whose drops the game is asking for a list of, and the list. */

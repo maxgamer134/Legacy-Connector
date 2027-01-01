@@ -1,0 +1,95 @@
+# Files the build reads that are not libraries: old Forge and MCP archives, Mojang's published names, the Ornithe, Babric and Fabric name tables.
+# gradle/pinned-downloads.gradle fetches them, checks each against the SHA-256 here and keeps them in <Gradle user home>/legacyconnector-downloads.
+# None of them is committed or published. The key of the GitHub Actions cache is made from this file.
+#   server  <name>  <address>
+#   file    <id>  <group>  <SHA-256>  <servers, asked in this order>  <path on the server>
+# Group build: any build needs it. Group tables: only the name tables of Minecraft 1.0 to 1.3.2 and of the releases next to 1.4.7, 1.5.2 and 1.6.4.
+# A second server is listed only where it has the very same bytes.
+server	forge	https://maven.minecraftforge.net/
+server	neoforged	https://maven.neoforged.net/releases/
+server	ornithe	https://maven.ornithemc.net/releases/
+server	fabric	https://maven.fabricmc.net/
+server	babric	https://maven.glass-launcher.net/babric/
+server	glass	https://maven.glass-launcher.net/releases/
+server	mojang	https://piston-data.mojang.com/
+file	betaBiny	build	83bea5ae390a85450d2b4a653e5db5a43a3f3c5e331df087d4c503c3047f8b0a	glass	net/glasslauncher/biny/b1.7.3+2f404bc/biny-b1.7.3+2f404bc-v2.jar
+file	betaIntermediary	build	f9807a8f06a7f76c0555759c0621eb135b8355a84faac982eab4f6d1504abc96	babric	babric/intermediary/b1.7.3/intermediary-b1.7.3-v2.jar
+file	forge147	build	237ec380a8b8f91a58c870f0c42c4aa5758a3e097cbbcd59f323a40b4eb27bc3	forge	net/minecraftforge/forge/1.4.7-6.6.2.534/forge-1.4.7-6.6.2.534-src.zip
+file	forge152	build	e9f102df248db5db59a9d88d519b03c10d2b883fbadea8441ffd057395be10c7	forge	net/minecraftforge/forge/1.5.2-7.8.1.738/forge-1.5.2-7.8.1.738-src.zip
+file	forge164	build	8543c4bbc02ace1fc72b9a85b38c01276eef07080f86bae847c1696af5ee749f	forge	net/minecraftforge/forge/1.6.4-9.11.1.1345/forge-1.6.4-9.11.1.1345-src.zip
+file	forge1710	build	6ed364c0defdb481a41ef2d99c02d382f16fc42a6ea0ea1c2b849848d8466e91	forge	net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/forge-1.7.10-10.13.4.1614-1.7.10-userdev.jar
+file	intermediary1165	build	81ce6ae1ac18393416227a0afb805b1923b88a3aed308966ccc3f1badf61d4e2	fabric	net/fabricmc/intermediary/1.16.5/intermediary-1.16.5.jar
+file	intermediary1182	build	c81ff5f544881baa84eb5b04720805bb9fed40494715688fc881655cdf4b352e	fabric	net/fabricmc/intermediary/1.18.2/intermediary-1.18.2.jar
+file	intermediary1192	build	a98525d120f1fca94c224253ebf6f0206a0e401f1797139c40977cc6bdf58e07	fabric	net/fabricmc/intermediary/1.19.2/intermediary-1.19.2.jar
+file	intermediary1201	build	caa3fd87dd353fc826a109a2d16f886d6519b47422e3a77cfa0ba8be5829a21e	fabric	net/fabricmc/intermediary/1.20.1/intermediary-1.20.1.jar
+file	intermediary1211	build	6059157dfb4a536ec151697004f74f6004b7d346b289c2f89849e0e585aa36fa	fabric	net/fabricmc/intermediary/1.21.1/intermediary-1.21.1.jar
+file	mcp1102	build	0df1f289ed8417db736ee36406204309ab65e516998fa8f4139235b9127c2b7b	neoforged,forge	de/oceanlabs/mcp/mcp_stable/29-1.10.2/mcp_stable-29-1.10.2.zip
+file	mcp1112	build	a4878373319ec0b86c53305001c251637570b3673c9c1f4e643405533cac9014	neoforged,forge	de/oceanlabs/mcp/mcp_stable/32-1.11/mcp_stable-32-1.11.zip
+file	mcp1122	build	13a31f28c11f8f395ffe7e8563ade459f5a0ee46493abbbde3ce6e9493ac4152	neoforged,forge	de/oceanlabs/mcp/mcp_stable/39-1.12/mcp_stable-39-1.12.zip
+file	mcp1710	build	83d303a80071582cd07d41b35aa77c178d609a27c69c8472b794636eb50905b0	neoforged,forge	de/oceanlabs/mcp/mcp_stable/12-1.7.10/mcp_stable-12-1.7.10.zip
+file	mcp189	build	aeed0aaba9d159b7ce60a21e2dcc36adb249fade65ce2f76c730dd0ec7270763	neoforged,forge	de/oceanlabs/mcp/mcp_stable/22-1.8.9/mcp_stable-22-1.8.9.zip
+file	mcp194	build	79c17c99e5a6a9ce92b4e2677abdec8ef5a13a6c38d89300aa29fd124504a005	neoforged,forge	de/oceanlabs/mcp/mcp_stable/26-1.9.4/mcp_stable-26-1.9.4.zip
+file	mcpconfig1132	build	6cce7b121f7e30c8bec08c5c5ed10e887fc5720a08fd6d698ea1f37ab127df8d	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.13.2-20190213.203750/mcp_config-1.13.2-20190213.203750.zip
+file	mcpconfig1144	build	1e2f2416a975b271e74bae7751afd0877a4d24f73f21a8756801eb4ee9aa522f	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.14.4-20201018.162339/mcp_config-1.14.4-20201018.162339.zip
+file	mcpconfig1152	build	17a1898f6a91ae61cc9a044fbec19e33f49b8a02e37e624fa762de156422a665	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.15.2-20200515.085601/mcp_config-1.15.2-20200515.085601.zip
+file	mcpconfig1161	build	2e158cbdc9c65afc50b89b649de84bace072f93f9062dc24561d68da592bd072	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.16.1-20200625.160719/mcp_config-1.16.1-20200625.160719.zip
+file	mcpconfig1165	build	80216a0f4ae79d81a5e11ceccaa97582a1f6a2cf079b7703b88a99a26547b342	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.16.5-20210115.111550/mcp_config-1.16.5-20210115.111550.zip
+file	mcpconfig1171	build	507f59441ccdba03c526f5484cd40559cf958340c0d8b7c0d6a0dfc37f511413	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.17.1-20210706.113038/mcp_config-1.17.1-20210706.113038.zip
+file	mcpconfig1181	build	891fd00d1ba9c762d8bcd3a82a65f81d5e9c3a29366d0e31caa9eec4ed3541cb	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.18.1-20211210.034407/mcp_config-1.18.1-20211210.034407.zip
+file	mcpconfig1182	build	f60527297dd4e81e3da93dc95981e426a81d3b03457cf2f94af8281e2db5a8f2	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.18.2-20220404.173914/mcp_config-1.18.2-20220404.173914.zip
+file	mcpconfig1192	build	fd4cf084b96492de87499b49d1ae5896ef14a3f85b5462d2842d7b193fba9135	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.19.2-20220805.130853/mcp_config-1.19.2-20220805.130853.zip
+file	mcpconfig1193	build	f080d79220911e034d913e5301c688278c0bf110dfa4baef5e957a595a7578d8	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.19.3-20221207.122022/mcp_config-1.19.3-20221207.122022.zip
+file	mcpconfig1194	build	c50b4070f92fbdaf00206b673b3669400abfb78b61baa13467b566468477ae8f	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.19.4-20230314.122934/mcp_config-1.19.4-20230314.122934.zip
+file	mcpconfig1204	build	345414d0b7b10fd57ef3c44c08fcb444ed49491cf6d12e3582ba5b881c17b161	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.20.4-20231207.112700/mcp_config-1.20.4-20231207.112700.zip
+file	mcpconfig1203	build	b6bb05197fb5ed89e565088266a153d76bac7c4609046b0101a2a89e0a79693e	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.20.3-20231205.124940/mcp_config-1.20.3-20231205.124940.zip
+file	mcpconfig1202	build	fcf9eccde006b343ab9e0406a20c79b9c8f8679cc2514b97b3674248dbd3fdd5	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.20.2-20230921.100330/mcp_config-1.20.2-20230921.100330.zip
+file	mcpconfig1201	build	f46d1050d8bed9046886b90a0d2fb80b4c6b5120fc35d32e5d37498dbe0a6d2a	neoforged,forge	de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/mcp_config-1.20.1-20230612.114412.zip
+file	mojang1144	build	2dd53a5e70ba493cf6e33c0fc52bbdf4c57f9429c7a13842565aa825fd44d910	mojang	v1/objects/6073e4ba6949217eb708c4512be2ccc1850a603f/client.txt
+file	mojang1152	build	65ad295b6cf63821f5d8f961c128128475e6d39386358d22eb238a3ce6e31777	mojang	v1/objects/1fbf9f0bc9c326af859b3ccf71c2a8f5edc47ef8/client.txt
+file	mojang1161	build	6cc374f819bca44d940f8912044b07bdac3e240a02e37117ae1d4ad63c21409b	mojang	v1/objects/ddf517a4f6750f4c15189de4e03246ae1f916cf5/client.txt
+file	mojang1165	build	7931ed6d723eceb1d621d05a76e10ddf643bf468c6ecf1c4ecf377bd72cf8b8c	mojang	v1/objects/374c6b789574afbdc901371207155661e0509e17/client.txt
+file	mojang1171	build	2b28ded68f8602aaf2f35ef92dd10ee41ba2cf9723e29570155d60e1723848e9	mojang	v1/objects/e4d540e0cba05a6097e885dffdf363e621f87d3f/client.txt
+file	mojang1181	build	a7a4109255dfb74b9552b339482f0714bb0e7e7143d1059b0bf62a526d2c2a84	mojang	v1/objects/99ade839eacf69b8bed88c91bd70ca660aee47bb/client.txt
+file	mojang1182	build	a2aa6ee1030bfef79e9b2e08e79de1637fdd7ecb5bf8891cf2e9a4b186042543	mojang	v1/objects/a661c6a55a0600bd391bdbbd6827654c05b2109c/client.txt
+file	mojang1192	build	c5db94c44c1ce6c5d3bfce64152831090310c202f4abe4375adbb3454afcec76	mojang	v1/objects/8e8c9be5dc27802caba47053d4fdea328f7f89bd/client.txt
+file	mojang1193	build	f72a4675ae77fa16966a0338567e30ee3a64bb7476932e264e8b25937f664a1b	mojang	v1/objects/42366909cc612e76208d34bf1356f05a88e08a1d/client.txt
+file	mojang1194	build	5ef270b938f89cfc77371e0deee9f9044c41d9a373fa11dcb1fd1923272c4606	mojang	v1/objects/f14771b764f943c154d3a6fcb47694477e328148/client.txt
+file	mojang1204	build	ad03c803d866062909dd378ed5f1611687dc0ed0a76cc7fd57e968a99d641e5f	mojang	v1/objects/be76ecc174ea25580bdc9bf335481a5192d9f3b7/client.txt
+file	mojang1203	build	ad03c803d866062909dd378ed5f1611687dc0ed0a76cc7fd57e968a99d641e5f	mojang	v1/objects/be76ecc174ea25580bdc9bf335481a5192d9f3b7/client.txt
+file	mojang1202	build	d4e2eb2b32ae7bd2e95ea3a8391813a7b6795e20884cf01d989dce68f906e2fd	mojang	v1/objects/5c292ff7d3161977041116698e295083fd5ec8f5/client.txt
+file	mojang1201	build	67bfc33ef0c7103f002d6ac134f8eddd3d67e2ce45d266e83816d1a2e2c9b01d	mojang	v1/objects/6c48521eed01fe2e8ecdadbd5ae348415f3c47da/client.txt
+file	terrablender	build	6f9b488dbfebe134b848d1a07f462fed711bb1c96b6bd50645eaa8b9569da0b1	forge	com/github/glitchfiend/TerraBlender-neoforge/1.21.1-4.1.0.8/TerraBlender-neoforge-1.21.1-4.1.0.8.jar
+file	forge140	tables	dca2d5f2bf52e3228bbfc01508beec2854858d27728d5ed5e305769a53fd7d0e	forge	net/minecraftforge/forge/1.4.0-5.0.0.326/forge-1.4.0-5.0.0.326-src.zip
+file	forge141	tables	c8a6aed565563dd1d83b9c7fec786a76b5631d7904a33a0cbba5a215ff9ead3c	forge	net/minecraftforge/forge/1.4.1-6.0.0.329/forge-1.4.1-6.0.0.329-src.zip
+file	forge142	tables	a94107dc7fbbb84ac50cf6abc5c63ed8fb9c37e664f9e59b6585df8e7318dfc7	forge	net/minecraftforge/forge/1.4.2-6.0.1.355/forge-1.4.2-6.0.1.355-src.zip
+file	forge143	tables	5497619d7141a61adfc7dad8ad1c1137627b2f02c1bba4db7b46e52eae5f97aa	forge	net/minecraftforge/forge/1.4.3-6.2.1.358/forge-1.4.3-6.2.1.358-src.zip
+file	forge144	tables	5b4341d53adbdf51c3c0e9ecbe3ef6c2f9969c070177bb3910c639cd02b02ae6	forge	net/minecraftforge/forge/1.4.4-6.3.0.378/forge-1.4.4-6.3.0.378-src.zip
+file	forge145	tables	4c2b4c9d882c9bccc209ab0c0d17ade2a27ac7cecbbf8cd1580c9e6b98a079ad	forge	net/minecraftforge/forge/1.4.5-6.4.2.448/forge-1.4.5-6.4.2.448-src.zip
+file	forge146	tables	1a94df0890e0d40317ea37fc95def8495dbf01351c5aa8b749c1d81cd146b11c	forge	net/minecraftforge/forge/1.4.6-6.5.0.489/forge-1.4.6-6.5.0.489-src.zip
+file	forge150	tables	5c00e2f05e0bbde8ba1112bb9b9771f36c9e7b2f97d9cd844f2a4c5fc62aed69	forge	net/minecraftforge/forge/1.5-7.7.0.598/forge-1.5-7.7.0.598-src.zip
+file	forge151	tables	1bab1051c21c0ec8bd937b072071beae42a2e7ba2252fd9a526ec8ff003832bc	forge	net/minecraftforge/forge/1.5.1-7.7.2.682/forge-1.5.1-7.7.2.682-src.zip
+file	forge161	tables	c77532bc56ef46b2e214b90ba0b2e765f94aca17caef1e685eb580eb04e1da45	forge	net/minecraftforge/forge/1.6.1-8.9.0.775/forge-1.6.1-8.9.0.775-src.zip
+file	forge162	tables	e2c1c00ff411f7c144f636f3593bb630d4c538d80d7a2a38fb137c7dda62a2ff	forge	net/minecraftforge/forge/1.6.2-9.10.1.871/forge-1.6.2-9.10.1.871-src.zip
+file	forge163	tables	601f4eba90d2e7021f6e979494af6d99b1eda3cbfbe1add1c0a6a6ad084a2715	forge	net/minecraftforge/forge/1.6.3-9.11.0.878/forge-1.6.3-9.11.0.878-src.zip
+file	mc10CalamusClient	tables	ae711db352cb1447c675ba361a6bc31eea7fed937a6996b7ca2ef9e9c453d77b	ornithe	net/ornithemc/calamus-intermediary/1.0.0-client/calamus-intermediary-1.0.0-client-v2.jar
+file	mc10CalamusServer	tables	e0699cd83d7e7406be0d998be5f914cb406154b41f4e2cf97f783a36711b75c6	ornithe	net/ornithemc/calamus-intermediary/1.0.1-server/calamus-intermediary-1.0.1-server-v2.jar
+file	mc10FeatherClient	tables	0deb9bbc8927bc2dc621a995837cc6c7adabfd28a8d5736ba554cf0bd6a05301	ornithe	net/ornithemc/feather/1.0.0-client+build.26/feather-1.0.0-client+build.26-v2.jar
+file	mc10FeatherServer	tables	018e33b8d4ffcee1ec0085d2239bc53d60458e7a38f5a61a733f55d56179572e	ornithe	net/ornithemc/feather/1.0.1-server+build.26/feather-1.0.1-server+build.26-v2.jar
+file	mc11CalamusClient	tables	7ec45487e881d4a97997e1bef51ac75184136a679c01a046a61999066226379c	ornithe	net/ornithemc/calamus-intermediary/1.1-client/calamus-intermediary-1.1-client-v2.jar
+file	mc11CalamusServer	tables	a7429b786d5eab90b9e8ccb2424e1384843c7300203a8888c4eca55ffa26ad6c	ornithe	net/ornithemc/calamus-intermediary/1.1-server/calamus-intermediary-1.1-server-v2.jar
+file	mc11FeatherClient	tables	2c9131b7e7e8574d982d0c583c586bf4c9ab3f919371e86e2aaab2408f7431e7	ornithe	net/ornithemc/feather/1.1-client+build.26/feather-1.1-client+build.26-v2.jar
+file	mc11FeatherServer	tables	c198b13a5818d2f81e5697f501f5882fc36af23386d299e4d56f385b2ce1761c	ornithe	net/ornithemc/feather/1.1-server+build.25/feather-1.1-server+build.25-v2.jar
+file	mc123CalamusClient	tables	2be75f33b5523218c88aa592a5fbbbfeb48491f2064424f989deaeea6afdb741	ornithe	net/ornithemc/calamus-intermediary/1.2.3-client/calamus-intermediary-1.2.3-client-v2.jar
+file	mc123CalamusServer	tables	d6f02f6dd61d53e0f561bb4d66e10dec090199b6a6b57e35bec1fbbca1635da4	ornithe	net/ornithemc/calamus-intermediary/1.2.3-server/calamus-intermediary-1.2.3-server-v2.jar
+file	mc123FeatherClient	tables	0ff67dbb69af9642ca8989607518d2164b68c2b5b68db8596321c60d1cec8494	ornithe	net/ornithemc/feather/1.2.3-client+build.26/feather-1.2.3-client+build.26-v2.jar
+file	mc123FeatherServer	tables	50c648a65a645b0c5abd05ca840a8f205fbd5376d23a1fcc5a2a0761895f9666	ornithe	net/ornithemc/feather/1.2.3-server+build.26/feather-1.2.3-server+build.26-v2.jar
+file	mc125CalamusClient	tables	90ac3f52c97085a9a8191106fe6c7f781fd92e5e35e3fe96cdd0cd03d4b67f23	ornithe	net/ornithemc/calamus-intermediary/1.2.5-client/calamus-intermediary-1.2.5-client-v2.jar
+file	mc125CalamusServer	tables	76bfdb88b289a9ed9a3796f683a856aabb9c71971c31cb62c5db89537a27cfcd	ornithe	net/ornithemc/calamus-intermediary/1.2.5-server/calamus-intermediary-1.2.5-server-v2.jar
+file	mc125FeatherClient	tables	e50ddbefa0538fd629835b7935b5856fb2a9ca6004e063405e523f7d6a1deb7b	ornithe	net/ornithemc/feather/1.2.5-client+build.26/feather-1.2.5-client+build.26-v2.jar
+file	mc125FeatherServer	tables	12d18726cbe65d5ca81e341aaa5458d2beb461fb44ee9dedca329ab17999960b	ornithe	net/ornithemc/feather/1.2.5-server+build.26/feather-1.2.5-server+build.26-v2.jar
+file	mc131Calamus	tables	bc9838f15560b463f946a5b946c3d0d6b03b128579c23b6f4a4815aa0a6336f3	ornithe	net/ornithemc/calamus-intermediary/1.3.1/calamus-intermediary-1.3.1-v2.jar
+file	mc131Feather	tables	3766aa15698c02a87c7446211e2814d859983d5ab1d92e343d3a254d795cbbc4	ornithe	net/ornithemc/feather/1.3.1+build.31/feather-1.3.1+build.31-v2.jar
+file	mc132Calamus	tables	b5675fa91a48a6b32bbba161377bc5f99573030c99fae1e57d2c5e749a212e52	ornithe	net/ornithemc/calamus-intermediary/1.3.2/calamus-intermediary-1.3.2-v2.jar
+file	mc132Feather	tables	94dad7d578e9430a1c6605f54afef2bef19ae9cb578407cffaede11e33398245	ornithe	net/ornithemc/feather/1.3.2+build.31/feather-1.3.2+build.31-v2.jar
+file	mc147Calamus	tables	ea236e1a1f6f6bf005a7bbe165c7c16c1f04eec6590b868d5a4879ce71271c37	ornithe	net/ornithemc/calamus-intermediary/1.4.7/calamus-intermediary-1.4.7-v2.jar
+file	mc147Feather	tables	6353f8c8d066999cba4c5abc6585bee7fcaccb007d5197f05c77e50b12c2c092	ornithe	net/ornithemc/feather/1.4.7+build.31/feather-1.4.7+build.31-v2.jar

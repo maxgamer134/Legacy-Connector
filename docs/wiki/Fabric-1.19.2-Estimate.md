@@ -2,7 +2,7 @@
 
 [Home](Home.md) | [Fabric 1.20.1](Fabric-1.20.1.md) | [Which Fabric mods no other build covers](Fabric-1.20.1-Estimate.md) | [Forge 1.19.2](Legacy-1.19.2.md)
 
-State (2026-12-23): **groundwork, off by default (`versions.fabric1192=true`), one server start so far** ([below](#in-a-game)). 13 small popular mods were translated offline; what they
+State (2026-12-23): **groundwork, one server start so far; on by default since 2027-01-01 (`versions.fabric1192=false` turns it off)** ([below](#in-a-game)). 13 small popular mods were translated offline; what they
 call of Minecraft, Fabric API and the layer is listed below. A Fabric 1.19.2 mod takes the way of a [Fabric 1.20.1](Fabric-1.20.1.md) mod with more steps in
 front, so everything that page says (Sinytra Connector and Forgified Fabric API have to be installed, the jar stays in Mojang names, a mod that ends the
 start is left out) holds here too.

@@ -307,6 +307,7 @@ net/neoforged/neoforge/fluids/FluidStack	<init>	(Lnet/minecraft/world/level/mate
 net/neoforged/neoforge/fluids/FluidStack	<init>	(Lnet/minecraft/world/level/material/Fluid;ILnet/minecraft/nbt/CompoundTag;)V	ApiCompat	fluidWithTag	-
 net/minecraft/world/level/block/Block	getLootTable	()Lnet/minecraft/resources/ResourceLocation;	ApiCompat	blockLootTable	-
 net/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket	create	(Lnet/minecraft/world/level/block/entity/BlockEntity;Ljava/util/function/Function;)Lnet/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket;	ApiCompat	blockEntityPacket	-
+net/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket	getTag	()Lnet/minecraft/nbt/CompoundTag;	ApiCompat	blockEntityTag	-
 net/minecraft/world/level/block/entity/BlockEntity	invalidateCaps	()V	ApiCompat	invalidateCaps	-
 net/minecraft/world/level/block/entity/BlockEntity	reviveCaps	()V	ApiCompat	noCapsLifecycle	(Ljava/lang/Object;)V
 net/minecraft/world/entity/Entity	invalidateCaps	()V	ApiCompat	invalidateEntityCaps	(Ljava/lang/Object;)V
@@ -1234,6 +1235,7 @@ net/neoforged/neoforge/event/entity/living/MobEffectEvent$Remove	<init>	(Lnet/mi
 net/neoforged/neoforge/common/conditions/OrCondition	<init>	([Lnet/neoforged/neoforge/common/conditions/ICondition;)V	=args	Round8Compat.conditions@0	(Ljava/util/List;)V
 net/neoforged/neoforge/common/conditions/AndCondition	<init>	([Lnet/neoforged/neoforge/common/conditions/ICondition;)V	=args	Round8Compat.conditions@0	(Ljava/util/List;)V
 net/neoforged/neoforge/common/util/BlockSnapshot	restore	(ZZ)Z	Round8Compat	restoreSnapshot
+net/neoforged/neoforge/common/util/BlockSnapshot	restoreToLocation	(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;ZZ)Z	Round8Compat	restoreSnapshotTo
 net/neoforged/neoforge/event/entity/living/FinalizeSpawnEvent	getSpawnTag	()Lnet/minecraft/nbt/CompoundTag;	Round8Compat	spawnTag
 net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect/MobEffect;IIZZZLnet/minecraft/world/effect/MobEffectInstance;)V	Round8Compat	newEffectHidden
 net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect/MobEffect;IIZZZLnet/minecraft/world/effect/MobEffectInstance;Ljava/util/Optional;)V	Round8Compat	newEffectFactor
@@ -2758,6 +2760,9 @@ net/minecraft/client/gui/Gui	$set$screenWidth	(I)V	org/kylebeep/legacyconnector/
 net/minecraft/client/gui/Gui	$set$screenHeight	(I)V	org/kylebeep/legacyconnector/v1_20_1/migrate/ShadowFields1201	setGuiScreenSize	(Ljava/lang/Object;I)V
 # LevelRenderer.playingRecords (1.20.1) is playingJukeboxSongs since 1.21 (Quark's ambient discs read it)
 net/minecraft/client/renderer/LevelRenderer	$get$playingRecords	()Ljava/util/Map;	org/kylebeep/legacyconnector/v1_20_1/migrate/ShadowFields1201	playingRecords	(Ljava/lang/Object;)Ljava/util/Map;
+# LevelRenderer.needsFullRenderChunkUpdate (gone: the occlusion graph is told instead) for mixin shadows and widened accesses
+net/minecraft/client/renderer/LevelRenderer	$get$needsFullRenderChunkUpdate	()Z	org/kylebeep/legacyconnector/v1_20_1/migrate/ShadowFields1201	needsTerrainUpdate	(Ljava/lang/Object;)Z
+net/minecraft/client/renderer/LevelRenderer	$set$needsFullRenderChunkUpdate	(Z)V	org/kylebeep/legacyconnector/v1_20_1/migrate/ShadowFields1201	setNeedsTerrainUpdate	(Ljava/lang/Object;Z)V
 # ItemFrameRenderer's own renderNameTag(ItemFrame, ...) (a frame renderer subclass calling it: Tinkers' fancy item frames); 1.21 added the partial tick
 net/minecraft/client/renderer/entity/ItemFrameRenderer	renderNameTag	(Lnet/minecraft/world/entity/decoration/ItemFrame;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V	=args	0,1,2,3,4,Round12ClientCompat.partialTick@0	(Lnet/minecraft/world/entity/decoration/ItemFrame;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V
 # the same for PlayerRenderer's (a player renderer subclass drawing the name itself)
@@ -3680,3 +3685,14 @@ net/minecraft/network/chat/HoverEvent	serialize	()Lcom/google/gson/JsonObject;	D
 
 # a base value a mod set is not carried over to the player who comes back from a death or the End (ModBaseValues)
 net/minecraft/world/entity/ai/attributes/AttributeInstance	setBaseValue	(D)V	org/kylebeep/legacyconnector/core/ModBaseValues	set	(Lnet/minecraft/world/entity/ai/attributes/AttributeInstance;D)V
+# 1.21 removed the "super secret settings" shader cycle
+net/minecraft/client/renderer/GameRenderer	cycleEffect	()V	SuperSecretClient1201	cycleEffect	-
+# advancement progress as a mod reads and fills it itself
+net/minecraft/advancements/AdvancementProgress	update	(Ljava/util/Map;[[Ljava/lang/String;)V	AdvancementCompat	updateProgress	-
+net/minecraft/advancements/CriterionProgress	getObtained	()Ljava/util/Date;	AdvancementCompat	obtained	-
+# equipment, fishing hook and player predicates read from a mod's own json, and matched with the entity alone (1.16 to 1.18)
+net/minecraft/advancements/critereon/EntityEquipmentPredicate	fromJson	(Lcom/google/gson/JsonElement;)Lnet/minecraft/advancements/critereon/EntityEquipmentPredicate;	CritCompat	equipmentFromJson	-
+net/minecraft/advancements/critereon/FishingHookPredicate	fromJson	(Lcom/google/gson/JsonElement;)Lnet/minecraft/advancements/critereon/FishingHookPredicate;	CritCompat	fishingHookFromJson	-
+net/minecraft/advancements/critereon/PlayerPredicate	fromJson	(Lcom/google/gson/JsonElement;)Lnet/minecraft/advancements/critereon/PlayerPredicate;	CritCompat	playerFromJson	-
+net/minecraft/advancements/critereon/FishingHookPredicate	matches	(Lnet/minecraft/world/entity/Entity;)Z	CritCompat	fishingHookMatches	-
+net/minecraft/advancements/critereon/PlayerPredicate	matches	(Lnet/minecraft/world/entity/Entity;)Z	CritCompat	playerMatches	-

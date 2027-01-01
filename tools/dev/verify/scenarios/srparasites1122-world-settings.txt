@@ -1,0 +1,21 @@
+# Scape and Run: Parasites 1.10.9 puts "SRP World Options..." on 1.12.2's world creation screen, above "More World Options..." (its difficulty and other
+# world settings are behind it). The modern screen has tabs instead of that button, so the mod found nothing to stand beside and hid its own
+# (KyleBeep/Legacy-Connector#749). Checks: the button is on the Game tab, not on the World tab, and opens the mod's screen.
+# judge: the world creation screen with "SRP World Options..." below "Allow Commands", overlapping nothing; then the mod's settings screen.
+mods: 1.12.2 SRParasites-1.10.9
+js VIS=function(b){return Java.type('net.minecraft.client.gui.components.AbstractWidget').class.getField('visible').getBoolean(b);};CW=Java.type('net.minecraft.client.gui.screens.worldselection.CreateWorldScreen');SRP=function(){for(var c of mc.screen.children()){if(c.getMessage&&c.getMessage().getString().startsWith('SRP World Options'))return c;}return null;};TAB=function(n){var f=CW.class.getDeclaredField('tabNavigationBar');f.setAccessible(true);f.get(mc.screen).selectTab(n,false);return 'tab';};mc.execute(function(){CW.openFresh(mc,null);});"open"
+wait 60
+expect ^button true$ :: (function(){var b=SRP();return 'button '+(b!=null&&VIS(b));})()
+shot srparasites1122-world-settings-button
+js TAB(1)
+wait 10
+expect ^button false$ :: (function(){var b=SRP();return 'button '+(b!=null&&VIS(b));})()
+js TAB(0)
+wait 10
+expect ^button true$ :: (function(){var b=SRP();return 'button '+(b!=null&&VIS(b));})()
+js var b=SRP();mc.screen.mouseClicked(b.getX()+3,b.getY()+3,0);"clicked"
+wait 20
+expect ^GuiSRPWorldSettings$ :: (function(){var s=mc.screen.getClass().getSimpleName();if(s=='LegacyScreen1122'){var f=mc.screen.getClass().getDeclaredFields();for(var x of f){x.setAccessible(true);var v=x.get(mc.screen);if(v!=null&&(''+v.getClass().getName()).indexOf('GuiSRPWorldSettings')>=0)return 'GuiSRPWorldSettings';}}return s;})()
+shot srparasites1122-world-settings
+logabsent A legacy button .* failed
+logabsent could not set up its buttons

@@ -1,0 +1,185 @@
+// The build inputs of gradle/pinned-downloads.tsv, fetched once, checked against their SHA-256 and kept.
+//
+// They are not Gradle dependencies on purpose. When a server says "not found" for a file of a module Gradle knows, Gradle keeps that answer for 24 hours
+// (DEFAULT_MISSING_ARTIFACT_RULE in DefaultCachePolicy, Gradle 9.9.0), so one bad answer of a server lasts a day, and a CI cache saved in that time hands it on to every
+// later build. Here only files are remembered.
+//
+// rootProject.ext.pinned.file('<id>'[, '<text its path must hold>'])   the file; a build that needs it fails when no server gives it
+// ./gradlew :loader:fetchPinnedDownloads                              fetches all of them (GitHub Actions: .github/actions/pinned-downloads)
+// Folder: -PdownloadsDir=<dir>, else LEGACYCONNECTOR_DOWNLOADS, else <Gradle user home>/legacyconnector-downloads (shared by all checkouts).
+
+class PinnedDownloads {
+    static final List<Integer> PAUSES = [0, 3, 10, 30] // seconds before each round of asking the servers
+    final Map<String, String> servers = [:]
+    final Map<String, Map> entries = [:]
+    final File store
+    final boolean offline
+    final def logger
+    private final Set<String> checked = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    private final Map<String, String> failed = new java.util.concurrent.ConcurrentHashMap<>()
+    int fetched = 0
+
+    PinnedDownloads(File list, File store, boolean offline, logger) {
+        this.store = store
+        this.offline = offline
+        this.logger = logger
+        list.eachLine('UTF-8') { line ->
+            if (line.isBlank() || line.startsWith('#')) return
+            def c = line.split('\t')
+            if (c[0] == 'server' && c.length == 3) servers[c[1]] = c[2]
+            else if (c[0] == 'file' && c.length == 6 && c[3] ==~ /[0-9a-f]{64}/ && !entries.containsKey(c[1])) {
+                entries[c[1]] = [id: c[1], group: c[2], sha: c[3], servers: c[4].split(',') as List, path: c[5], name: c[5].substring(c[5].lastIndexOf('/') + 1)]
+            } else throw new org.gradle.api.GradleException("${list.name}: not a row of this list: ${line}")
+        }
+        entries.values().each { e -> e.servers.each { if (!servers.containsKey(it)) throw new org.gradle.api.GradleException("${list.name}: ${e.id} names the unknown server ${it}") } }
+    }
+
+    File file(String id, String pathHolds = null) {
+        def e = entries[id]
+        if (e == null) throw new org.gradle.api.GradleException("gradle/pinned-downloads.tsv has no file '${id}'")
+        if (pathHolds != null && !e.path.contains(pathHolds)) throw new org.gradle.api.GradleException("gradle/pinned-downloads.tsv: ${id} is ${e.path}, but the build asks for ${pathHolds}")
+        def f = present(e)
+        if (f != null) return f
+        synchronized (this) {
+            // all missing files of the group at once: faster, and the message then names every one that could not be had
+            if (!failed.containsKey(id)) fetch(entries.values().findAll { it.group == e.group })
+            f = present(e)
+            if (f == null) throw new org.gradle.api.GradleException(message(e.group))
+            return f
+        }
+    }
+
+    /** Fetches what is missing; a file that fails does not keep the others from being fetched. Returns the ids that failed. */
+    synchronized List<String> fetch(Collection<Map> wanted) {
+        def missing = wanted.findAll { present(it) == null && !failed.containsKey(it.id) }
+        if (missing) {
+            logger.lifecycle("Fetching ${missing.size()} file(s) of gradle/pinned-downloads.tsv into ${store}")
+            def pool = java.util.concurrent.Executors.newFixedThreadPool(Math.min(6, missing.size()))
+            try {
+                missing.collect { e -> [e, pool.submit({ download(e) } as java.util.concurrent.Callable<String>)] }.each { e, result ->
+                    def why = result.get()
+                    if (why == null) fetched++
+                    else failed[e.id] = why
+                }
+            } finally {
+                pool.shutdownNow()
+            }
+        }
+        return wanted.findAll { failed.containsKey(it.id) }*.id
+    }
+
+    String message(String group = null) {
+        def lines = entries.values().findAll { failed.containsKey(it.id) && (group == null || it.group == group) }.collect { "  ${it.name} (${it.id}): ${failed[it.id]}" }
+        return "${lines.size()} file(s) the build needs could not be downloaded:\n${lines.join('\n')}\nRun the build again when the server answers; what was downloaded is kept in ${store}."
+    }
+
+    private File target(Map e) { new File(new File(store, e.sha), e.name) }
+
+    /** The stored file, or null. Its content is checked once per build; a damaged copy is fetched again. */
+    private File present(Map e) {
+        def f = target(e)
+        if (checked.contains(e.id)) return f
+        if (!f.isFile()) return null
+        if (sha256(f) != e.sha) {
+            logger.warn("${f} is damaged (another SHA-256), fetching it again")
+            return null
+        }
+        checked.add(e.id)
+        return f
+    }
+
+    /** null: fetched. Otherwise what each server answered last. */
+    private String download(Map e) {
+        if (offline) return 'not stored yet, and Gradle runs with --offline'
+        Map<String, String> answers = [:]
+        for (int pause : PAUSES) {
+            Thread.sleep(pause * 1000L)
+            for (String server : e.servers) {
+                def why = tryServer(e, servers[server] + e.path)
+                if (why == null) return null
+                answers[new URI(servers[server]).host] = why
+            }
+        }
+        return answers.collect { host, why -> "${host}: ${why}" }.join('; ') + " (asked ${PAUSES.size()} times)"
+    }
+
+    /**
+     * Java keeps a server's address for 30 seconds, also from one build to the next in the same daemon, and drops it in two steps (InetAddress: first from expirySet,
+     * then from cache). A second thread asking between the two is given the old address once more. One thread at a time here: by the last round the old one is gone for all.
+     */
+    private static void lookUp(String host) {
+        synchronized (PinnedDownloads) {
+            try {
+                InetAddress.getByName(host)
+            } catch (UnknownHostException x) {
+                // the connection says it
+            }
+        }
+    }
+
+    private String tryServer(Map e, String address) {
+        lookUp(new URI(address).host)
+        def f = target(e)
+        f.parentFile.mkdirs()
+        def part = File.createTempFile(e.name, '.part', f.parentFile)
+        try {
+            def connection = (HttpURLConnection) new URI(address).toURL().openConnection()
+            connection.connectTimeout = 20_000
+            connection.readTimeout = 60_000
+            connection.setRequestProperty('User-Agent', 'Gradle')
+            def until = System.nanoTime() + 300_000_000_000L
+            if (connection.responseCode != 200) return "answer ${connection.responseCode}"
+            connection.inputStream.withCloseable { input ->
+                part.withOutputStream { output ->
+                    byte[] buffer = new byte[64 * 1024]
+                    int count
+                    while ((count = input.read(buffer)) != -1) {
+                        output.write(buffer, 0, count)
+                        if (System.nanoTime() > until) throw new IOException('not finished within 5 minutes')
+                    }
+                }
+            }
+            def sha = sha256(part)
+            if (sha != e.sha) return "a file with SHA-256 ${sha}, expected ${e.sha}"
+            try {
+                java.nio.file.Files.move(part.toPath(), f.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            } catch (IOException busy) { // another build has just stored the same file and reads it
+                if (!f.isFile() || sha256(f) != e.sha) throw busy
+            }
+            return null
+        } catch (IOException x) {
+            return "${x.class.simpleName}: ${x.message}"
+        } finally {
+            part.delete()
+        }
+    }
+
+    static String sha256(File f) {
+        def digest = java.security.MessageDigest.getInstance('SHA-256')
+        f.withInputStream { input ->
+            byte[] buffer = new byte[64 * 1024]
+            int count
+            while ((count = input.read(buffer)) != -1) digest.update(buffer, 0, count)
+        }
+        return digest.digest().encodeHex().toString()
+    }
+}
+
+def folder = project.findProperty('downloadsDir') ?: System.getenv('LEGACYCONNECTOR_DOWNLOADS')
+def pinned = new PinnedDownloads(rootProject.file('gradle/pinned-downloads.tsv'),
+        folder ? rootProject.file(folder.toString()) : new File(gradle.gradleUserHomeDir, 'legacyconnector-downloads'), gradle.startParameter.offline, logger)
+rootProject.ext.pinned = pinned
+
+tasks.register('fetchPinnedDownloads') {
+    group = 'build setup'
+    description = 'Fetches every file of gradle/pinned-downloads.tsv that is not stored yet; names all that could not be had.'
+    def report = layout.buildDirectory.file('pinned-downloads.txt')
+    doLast {
+        def failed = pinned.fetch(pinned.entries.values())
+        def out = report.get().asFile
+        out.parentFile.mkdirs()
+        out.text = "complete=${failed.isEmpty()}\nfetched=${pinned.fetched}\n"
+        println "pinned downloads: ${pinned.entries.size() - failed.size()} of ${pinned.entries.size()} files stored in ${pinned.store}, ${pinned.fetched} fetched now"
+        if (failed) throw new GradleException(pinned.message())
+    }
+}

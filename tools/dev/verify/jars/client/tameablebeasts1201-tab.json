@@ -1,0 +1,6 @@
+{"suite": "tameablebeasts1201-tab",
+ "jars": [
+  {"line": ["1.20.1", "tameablebeasts-1.20.1-7.1.3"], "file": "tameablebeasts-1.20.1-7.1.3.jar", "project": "IOZULlo2", "version": "owLHRsun", "size": 1798574, "sha1": "8f00b42a60985b181ab034ab72937ef20c1fb62b", "sha512": "e285736d4588784fec5d97063d5ddf554bf3fd69df6947343cea7957439b93cb99d293bc24230da6857fa23b1a3cf90c25b699d943b3b4413494757dcee0767c", "url": "https://cdn.modrinth.com/data/IOZULlo2/versions/owLHRsun/tameablebeasts-1.20.1-7.1.3.jar"},
+  {"line": [".", "geckolib-neoforge-1.21.1-4.9.6"], "file": "geckolib-neoforge-1.21.1-4.9.6.jar", "project": "8BmcQJ2H", "version": "k7D9pAsm", "size": 639024, "sha1": "56a92ca535021e7ebcc55c51617500d708416ca0", "sha512": "71c0a40068fcaeae30d22aae098de107a50d3584aac38f38e0479bd299e7bc1529c8bbdcf1176a7b92ed95fb841e636f07afeb41ab205a5e9ee857231409cf33", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/k7D9pAsm/geckolib-neoforge-1.21.1-4.9.6.jar"}
+ ],
+ "missing": []}

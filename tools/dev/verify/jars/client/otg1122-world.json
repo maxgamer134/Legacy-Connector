@@ -1,0 +1,5 @@
+{"suite": "otg1122-world",
+ "jars": [
+  {"line": ["1.12.2", "OpenTerrainGenerator-1.12.2-v9.10"], "file": "OpenTerrainGenerator-1.12.2-v9.10.jar", "project": "curseforge", "version": "9857445", "size": 4123835, "sha1": "d9bb85ab05463f4a9db728c17abc3bc3a31a6584", "sha512": "0605a0924ffe4dc8ac9d704e9ae5bb51dc8903d16fb28cfc6df626857db836b4b42350c385d5a7dbf7c6ab823d100c729afccf9f641df5074f3c45d037ca54ac", "url": "https://mediafilez.forgecdn.net/files/9857/445/OpenTerrainGenerator-1.12.2-v9.10.jar"}
+ ],
+ "missing": []}

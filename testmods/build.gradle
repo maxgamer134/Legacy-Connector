@@ -24,11 +24,6 @@ dependencies {
 repositories {
     mavenCentral()
     maven { url = 'https://maven.neoforged.net/releases' }
-    maven {
-        url = 'https://maven.minecraftforge.net'
-        metadataSources { mavenPom(); artifact() } // ancient Forge artifacts have no POM
-        content { includeModule 'net.minecraftforge', 'forge' }
-    }
 }
 
 // The reobfuscator (a loader tool) and Forge 1.7.10's userdev jar, declared here: resolving the loader project's own configurations from
@@ -40,7 +35,7 @@ configurations {
 
 dependencies {
     reobfTool project(':loader')
-    forgeUserdev1710 "net.minecraftforge:forge:${forge_1_7_10}:userdev@jar"
+    forgeUserdev1710 files({ rootProject.ext.pinned.file('forge1710', forge_1_7_10) }) // kept with the other old files (gradle/pinned-downloads.gradle)
 }
 
 tasks.named('compileLegacy1710Java') {

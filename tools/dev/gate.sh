@@ -29,7 +29,7 @@ if [[ " ${steps[*]} " == *" check "* ]]; then
   if ./gradlew :loader:genMappings125 :loader:genMappings11 :loader:genMappings10 -q --no-build-cache >> "$LOG" 2>&1; then
     flags=(-PtestTables); tables="1.0 to 1.3.2 name tables: ready ($(( $(date +%s) - start )) s)"
   else
-    tables="WARNING: no 1.0 to 1.3.2 name tables (loader does not compile, or maven.ornithemc.net not reachable; see $LOG): the tests of those versions are SKIPPED"
+    tables="WARNING: no 1.0 to 1.3.2 name tables (the loader does not compile, or a file could not be downloaded; see $LOG): the tests of those versions are SKIPPED"
   fi
   echo "gate: $tables"
 fi

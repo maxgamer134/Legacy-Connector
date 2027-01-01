@@ -62,6 +62,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: Pinned downloads
+        uses: ./.github/actions/pinned-downloads
+
       - name: Build
         run: |
           chmod +x gradlew
@@ -69,6 +72,9 @@ jobs:
           mkdir -p out
           cp build/dist/legacyconnector-${{ steps.ver.outputs.version }}*.jar "out/legacyconnector-${{ steps.ver.outputs.version }}.jar"
           ls -la out
+
+      - name: Check the name tables
+        run: python3 tools/release/check_tables.py "out/legacyconnector-${{ steps.ver.outputs.version }}.jar"
 
       - name: Release notes
         env:

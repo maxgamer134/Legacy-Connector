@@ -1,0 +1,5 @@
+{"suite": "magic1710-dungeon848",
+ "jars": [
+  {"line": ["1.7.10", "magiccrusade-1.0"], "file": "magiccrusade-1.0.jar", "project": "curseforge", "version": "2215431", "size": 7835420, "sha1": "df94a442d326ed1a434a72bee930f7be0c64f8e0", "sha512": "0ba600614dbd6e0f6f1c8a198f19935034ea0e73a4d0c42e65bea502e84fd4a02f7c919a226c3066d6d5c19209a1c691e2de14f6a3430a7b6c4092ce92803d44", "url": "https://mediafilez.forgecdn.net/files/2215/431/magiccrusade-1.0.jar"}
+ ],
+ "missing": []}

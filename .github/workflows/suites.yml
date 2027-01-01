@@ -65,6 +65,9 @@ jobs:
         with:
           cache-read-only: true
 
+      - name: Pinned downloads
+        uses: ./.github/actions/pinned-downloads
+
       # Sinytra Connector (suites with Fabric mods) needs Minecraft without NeoForge's patches
       - name: Build the game this commit makes
         env:

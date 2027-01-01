@@ -75,7 +75,7 @@ public final class GeneratorOptions1122 {
             Path dat = root.resolve("level.dat");
             if (Files.isRegularFile(dat)) {
                 CompoundTag tag = NbtIo.readCompressed(dat, NbtAccounter.unlimitedHeap());
-                if (patch(tag, root)) NbtIo.writeCompressed(tag, dat);
+                if (patch(tag, root)) org.kylebeep.legacyconnector.core.WorldFolders.write(tag, dat);
             }
         } catch (IOException e) {
             LOG.warn("Could not store the world's 1.12 generator settings", e);

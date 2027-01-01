@@ -166,6 +166,63 @@ final class IsbrhQuads {
         return out == null ? List.of() : out;
     }
 
+    /**
+     * The faces of {@code quads} that lie in the plane of an earlier face of the same side (one of {@code below} or of these), pushed out by a
+     * hair each, so that they stay over it. 1.7.10 drew a block's faces in the renderer's order and passed equal depths, and left fully
+     * see-through texels out of the depth. Two faces in one plane with different corners (a connected glass's border, a little wider than the
+     * streaks under it: MineFactory Reloaded's stained glass) differ in depth by a rounding here, and the translucent layer writes the depth of
+     * its see-through texels too: the two flickered. The same list comes back when no face needs it.
+     */
+    static List<BakedQuad> stacked(List<BakedQuad> below, List<BakedQuad> quads) {
+        if (quads.isEmpty() || below.size() + quads.size() < 2) return quads;
+        List<float[]> seen = new ArrayList<>(below.size() + quads.size()); // side, plane, two in-plane extents, level
+        for (BakedQuad quad : below) {
+            float[] area = area(quad);
+            if (area != null) seen.add(area);
+        }
+        List<BakedQuad> out = null;
+        for (int q = 0; q < quads.size(); q++) {
+            BakedQuad quad = quads.get(q);
+            float[] area = area(quad);
+            if (area == null) continue;
+            for (float[] under : seen) {
+                if (under[0] == area[0] && Math.abs(under[1] - area[1]) < COPLANAR && Math.min(under[3], area[3]) - Math.max(under[2], area[2]) > COPLANAR
+                        && Math.min(under[5], area[5]) - Math.max(under[4], area[4]) > COPLANAR) area[6] = Math.max(area[6], Math.min(under[6] + 1, 8));
+            }
+            seen.add(area);
+            if (area[6] == 0) continue;
+            if (out == null) out = new ArrayList<>(quads);
+            Direction dir = quad.getDirection();
+            int axis = dir.getAxis().ordinal();
+            int[] data = quad.getVertices().clone();
+            for (int i = 0; i < 4; i++) data[i * 8 + axis] = Float.floatToRawIntBits(Float.intBitsToFloat(data[i * 8 + axis]) + dir.getAxisDirection().getStep() * area[6] * LIFT);
+            out.set(q, new BakedQuad(data, quad.getTintIndex(), dir, quad.getSprite(), quad.isShade(), quad.hasAmbientOcclusion()));
+        }
+        return out == null ? quads : out;
+    }
+
+    /** Faces this close along their axis are in one plane; a renderer's own offset (a thousandth or more) already orders its faces. */
+    private static final float COPLANAR = 1.0E-4F;
+    /** How far a face is pushed out for each one under it: more than the depth buffer confuses at a few dozen blocks, less than anyone sees. */
+    private static final float LIFT = 4.0E-4F;
+
+    /** {side, plane, min u, max u, min v, max v, 0} of a face lying flat along an axis; null for any other. */
+    private static float[] area(BakedQuad quad) {
+        int[] data = quad.getVertices();
+        int axis = quad.getDirection().getAxis().ordinal();
+        float[] min = {Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY}, max = {Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY};
+        for (int i = 0; i < 4; i++) {
+            for (int a = 0; a < 3; a++) {
+                float at = Float.intBitsToFloat(data[i * 8 + a]);
+                min[a] = Math.min(min[a], at);
+                max[a] = Math.max(max[a], at);
+            }
+        }
+        if (!(max[axis] - min[axis] < COPLANAR)) return null;
+        int u = axis == 0 ? 1 : 0, v = axis == 2 ? 1 : 2;
+        return new float[] {quad.getDirection().get3DDataValue(), (min[axis] + max[axis]) / 2, min[u], max[u], min[v], max[v], 0};
+    }
+
     /** Renderers that lift the upper face off the base do so by a few thousandths of a block. */
     private static final float SAME_PLANE = 0.01F;
 

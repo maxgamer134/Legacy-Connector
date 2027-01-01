@@ -24,6 +24,8 @@ slot 0
 expect ^HELD rs_ctr:signal_probe :: dHold(/^rs_ctr:signal_probe$/)
 wait 20
 shot draw138-hand
+# the panel: outside the right hands the renderer hands the game its parent model, which has the quads of the probe's icon
+expect ^PANEL [1-9] :: (function(){var m=mc.getItemRenderer().getModel(mc.player.getMainHandItem(),mc.level,mc.player,0),P=Java.type('com.mojang.blaze3d.vertex.PoseStack'),g=m.applyTransform(Java.type('net.minecraft.world.item.ItemDisplayContext').GUI,new P(),false);var r='PANEL '+g.getQuads(null,null,Java.type('net.minecraft.util.RandomSource').create(42)).size()+' quads in '+g.getClass().getSimpleName();log.info('DRAW '+r);return r;})()
 cmd /setblock 0 150 3 minecraft:gold_block
 cmd /tp @s 0.5 149 0.5 0 0
 wait 20
@@ -37,3 +39,4 @@ wait 10
 expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot draw138-slot
 js mc.setScreen(null); 'closed'
+logabsent a legacy model's perspective transform

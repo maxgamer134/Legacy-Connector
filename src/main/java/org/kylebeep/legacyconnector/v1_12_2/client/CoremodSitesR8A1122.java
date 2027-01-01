@@ -134,6 +134,38 @@ public final class CoremodSitesR8A1122 {
         }
     }
 
+    private static final String REEQUIP_METHOD =
+            "net/minecraftforge/client/ForgeHooksClient.shouldCauseReequipAnimation(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;I)Z";
+
+    /**
+     * ForgeHooksClient.shouldCauseReequipAnimation, where a coremod answers in the method's place: whether a hand is lowered for a new stack. The other
+     * half of {@link #EMPTY_HAND}: a coremod that has the empty off hand drawn keeps it lowered, out of the view, by answering true here (#928).
+     * Values: the answer so far, the stack shown, the stack held, the slot (-1: the off hand).
+     */
+    public static final Site HAND_REEQUIP = CoremodSites.site("held item re-equip (1.12.2)",
+            new Class<?>[] {boolean.class, ITEM_STACK, ITEM_STACK, int.class},
+            REEQUIP_METHOD + "#replace:func_77973_b()Lnet/minecraft/item/Item;", REEQUIP_METHOD + "#head").returns(boolean.class);
+
+    /**
+     * {@link #HAND_REEQUIP}: the hooks' answer, or the game's. Asked for empty hands, vanilla's items and legacy items, which the hooks' own fallback
+     * answers as 1.12.2 did; an item of a modern mod keeps the game's answer.
+     */
+    public static boolean reequips(net.minecraft.world.item.ItemStack shown, net.minecraft.world.item.ItemStack held, int slot, boolean answer) {
+        if (!HAND_REEQUIP.active() || !oldGameKnows(shown) || !oldGameKnows(held)) return answer;
+        try {
+            return HAND_REEQUIP.modify(0, answer, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(shown),
+                    org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(held), slot) instanceof Boolean b ? b : answer;
+        } catch (RuntimeException | LinkageError e) {
+            failed("held item re-equip", e);
+            return answer;
+        }
+    }
+
+    static boolean oldGameKnows(net.minecraft.world.item.ItemStack stack) {
+        return stack.isEmpty() || stack.getItem() instanceof org.kylebeep.legacyconnector.util.HeldStackSwap.Hosted
+                || "minecraft".equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace());
+    }
+
     /** GuiSleepMP.wakeFromSleep, last thing (the leave-bed request was sent): the hooks run. No values. */
     public static final Site SLEEP_CANCELLED = CoremodSites.site("leave bed button (1.12.2)", new Class<?>[0], MC + "client/gui/GuiSleepMP.func_146418_g()V#tail");
 

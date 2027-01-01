@@ -3,7 +3,7 @@ package legacyconnector.v1_7_10.net.minecraft.client.entity;
 import legacyconnector.v1_7_10.net.minecraft.util.MovementInput;
 import net.minecraft.world.entity.player.Player;
 
-public class EntityPlayerSP extends AbstractClientPlayer {
+public class EntityPlayerSP extends AbstractClientPlayer implements legacyconnector.v1_7_10.api.player.client.IClientPlayerAPI {
     /** The field-of-view multiplier of the player's speed and effects (1 when standing still). */
     public float getFOVMultiplier() {
         return mcc$entity instanceof net.minecraft.client.player.LocalPlayer p ? p.getFieldOfViewModifier() : 1.0F;

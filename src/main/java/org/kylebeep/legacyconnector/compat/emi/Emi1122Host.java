@@ -307,7 +307,7 @@ final class Emi1122Host extends Jei1122Host {
         wrappers.clear();
         int n = 0;
         for (String uid : List.of(VanillaRecipeCategoryUid.CRAFTING, VanillaRecipeCategoryUid.SMELTING, VanillaRecipeCategoryUid.ANVIL, VanillaRecipeCategoryUid.BREWING)) {
-            for (Object o : recipesOf(uid)) {
+            for (Object o : addedRecipes(uid)) {
                 try {
                     if (!viewer.vanillaHidden(o)) add(registry, o, VanillaRecipes.modern(o, uid, n), n);
                 } catch (RuntimeException | LinkageError e) {

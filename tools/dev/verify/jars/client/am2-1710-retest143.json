@@ -1,0 +1,6 @@
+{"suite": "am2-1710-retest143",
+ "jars": [
+  {"line": ["1.7.10", "1.7.10_AM2-1.4.0.009"], "file": "1.7.10_AM2-1.4.0.009.jar", "project": "curseforge", "version": "2280862", "size": 21575745, "sha1": "2d32666287cc0b565822f04421fc9e9c27b9afd4", "sha512": "9a7e6129c8cb910296abc3b722a7b049a6d5dd55056a0438965043b16c477c3eb4296282012acea2e961a90929c54f5a5db1bc167285d6d6f1b3514c796d1f07", "url": "https://mediafilez.forgecdn.net/files/2280/862/1.7.10_AM2-1.4.0.009.jar"},
+  {"line": ["1.7.10", "AnimationAPI-1.7.10-1.2.4"], "file": "AnimationAPI-1.7.10-1.2.4.jar", "project": "curseforge", "version": "2221721", "size": 14859, "sha1": "bc1698fbce79e6769d6c5f395fe692de3ce642b4", "sha512": "2045b77ef93650654e6d1a0ded6d721db7bfcf3e37dd61de84fd1a061ec37509f948d2c9aff985127fb324226907b152811a5f337cee72b1de1da3dbc2d4a2bb", "url": "https://mediafilez.forgecdn.net/files/2221/721/AnimationAPI-1.7.10-1.2.4.jar"}
+ ],
+ "missing": []}

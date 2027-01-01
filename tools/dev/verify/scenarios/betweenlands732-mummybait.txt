@@ -1,0 +1,8 @@
+# #732 The Betweenlands 3.9.6 (1.12.2) with JEI: the crafting recipe of the mummy bait (a recipe class of the mod, shown through its own JEI handler) is listed.
+#   SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh betweenlands732-mummybait
+mods: 1.12.2 TheBetweenlands-3.9.6
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge
+wait 100
+expect ^MUMMY crafting=\d+ bait=[1-9] :: (function(){var r='MUMMY';mc.executeBlocking(function(){try{var rt=Java.type('mezz.jei.common.Internal').getJeiRuntime(),rm=rt.getRecipeManager(),Role=Java.type('mezz.jei.api.recipe.RecipeIngredientRole');var cs=rm.createRecipeCategoryLookup().includeHidden().get().toList();for(var i=0;i<cs.size();i++){var c=cs.get(i),t=c.getRecipeType();if(''+t.getUid()!='minecraft:crafting')continue;var rs=rm.createRecipeLookup(t).get().toList(),n=0,ins='';for(var j=0;j<rs.size();j++){try{var s=rm.getRecipeIngredients(c,rs.get(j));var o=s.getIngredients(Role.OUTPUT),hit=false;for(var m=0;m<o.size();m++)if((''+o.get(m).getIngredient()).indexOf('mummy_bait')>=0)hit=true;if(!hit)continue;n++;var g=s.getIngredients(Role.INPUT);for(var k=0;k<g.size();k++)ins+=' ['+g.get(k).getIngredient()+']';}catch(x){}}r+=' crafting='+rs.size()+' bait='+n+ins;}}catch(e){r+=' error '+e;}});log.info(r);return r;})()
+logabsent 1.12.2 JEI plugin .* failed

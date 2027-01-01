@@ -6,7 +6,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.LinkedHashMap;
@@ -1183,6 +1182,16 @@ public final class LegacyJarTransformer {
             eventClasses1710(nodes.values(), hierarchy);
         }
 
+        // Old pictures of screens the game has laid out anew are the jar's own, not the game's (#934).
+        Map<String, String> oldScreens = org.kylebeep.legacyconnector.loader.resource.OldGuiLayouts.plan(other,
+                (jar.sourceVersion != null ? jar.sourceVersion : version).id(),
+                jar.hasMods() ? jar.mods.get(0).modernId() : LegacyModDecl.toModernId(stripJar(jar.fileName())));
+        if (!oldScreens.isEmpty()) {
+            for (ClassNode node : nodes.values()) org.kylebeep.legacyconnector.loader.resource.OldGuiLayouts.rewrite(node, oldScreens);
+            result.notes.add("Has pictures of screens the game has since laid out differently; they are used by its own screens only: "
+                    + oldScreens.keySet().stream().map(n -> n.substring(n.lastIndexOf('/') + 1)).collect(java.util.stream.Collectors.joining(", ")));
+        }
+
         // Pass 2: call-site fixes and link checking, then serialize.
         Map<String, byte[]> outClasses = new LinkedHashMap<>();
         if (side != null) {
@@ -1366,7 +1375,7 @@ public final class LegacyJarTransformer {
             intPools += IntArrayPools.apply(node);
             int entityLookups = EntityInstanceRegistry1122.apply(node, version);
             if (entityLookups > 0) result.notes.add(entityLookups + " instance-aware entity registry lookup(s)");
-            result.compatRedirects += StackCopies.apply(node);
+            result.compatRedirects += StackCopies.apply(node) + StackCopies.drops(node, owner -> hierarchy.isSubclassOf(owner, StackCopies.BLOCK));
             result.virtualFieldRedirects += ShimLinker.apply(node, hierarchy, result.links, shim.size() == 0 ? null : result.demand);
             result.compatRedirects += Wildcard147.apply(node, version);
             result.compatRedirects += SheetIndices147.apply(node, version);
@@ -1445,7 +1454,7 @@ public final class LegacyJarTransformer {
         else if (version == LegacyVersion.V1_12_2) resources.keepLaterVanilla(false);
         Map<String, byte[]> outResources = new LinkedHashMap<>();
         for (var e : other.entrySet()) {
-            String name = e.getKey();
+            String name = oldScreens.getOrDefault(e.getKey(), e.getKey());
             if (isSignatureFile(name)) continue;
             // JS coremods are Forge 1.13+'s: a legacy jar carries them for its modern half (one jar for several versions), and NeoForge would run them
             // against 1.21 classes. The legacy half's coremods are FML plugins, handled apart.
@@ -1825,7 +1834,7 @@ public final class LegacyJarTransformer {
         IOException last = null;
         for (int attempt = 0; attempt < 20; attempt++) {
             try {
-                Files.move(tmp, output, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                org.kylebeep.legacyconnector.loader.FileReplace.replace(tmp, output);
                 return;
             } catch (java.nio.file.FileSystemException e) {
                 last = e;

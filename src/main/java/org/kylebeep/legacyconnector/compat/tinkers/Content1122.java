@@ -100,10 +100,13 @@ final class Content1122 {
     /** After every preInit (the items of the Tinkers that runs are registered), before the 1.12.2 registry events in which add-ons read the fields. */
     static void bind() {
         ClassLoader loader = Thread.currentThread().getContextClassLoader();
-        String nativeId = ModList.get() == null ? null : NativeTinkers.id();
+        String nativeId = ModList.get() == null ? null : NativeTinkers.target();
+        boolean classic = NativeTinkers.classic();
         boolean onNative = nativeId != null && org.kylebeep.legacyconnector.core.LegacyConfig.bridgeEnabled("tconstruct1122");
         if (!onNative && (nativeId != null || !Tinkers1122On1710.active())) return;
         Source source = onNative ? nativeSource(nativeId) : source1710(loader);
+        List<ItemField> itemFields = classic ? ClassicData1122.items() : ITEMS;
+        List<BlockField> blockFields = classic ? ClassicData1122.blocks() : BLOCKS;
         try {
             Class.forName(API + "library.TinkerRegistry", false, loader);
         } catch (ClassNotFoundException | LinkageError absent) {
@@ -111,11 +114,11 @@ final class Content1122 {
         }
         int items = 0, blocks = 0;
         try {
-            items = items(Class.forName(API + COMMONS, true, loader), source, onNative);
+            items = items(Class.forName(API + COMMONS, true, loader), source, onNative, itemFields);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             LOG.warn("The items of Tinkers' Construct 1.12.2 stay empty for its add-ons", e);
         }
-        for (BlockField f : BLOCKS) {
+        for (BlockField f : blockFields) {
             try {
                 Class<?> holder = Class.forName(API + f.holder(), true, loader);
                 if (Tinkers1122On1710.asOriginal(() -> block(holder, f, source, onNative))) blocks++;
@@ -135,8 +138,12 @@ final class Content1122 {
 
     /** Fills the item fields that are still empty. @return how many */
     static int items(Class<?> holder, Source source, boolean onNative) throws ReflectiveOperationException {
+        return items(holder, source, onNative, ITEMS);
+    }
+
+    private static int items(Class<?> holder, Source source, boolean onNative, List<ItemField> fields) throws ReflectiveOperationException {
         int count = 0;
-        for (ItemField f : ITEMS) {
+        for (ItemField f : fields) {
             String name = onNative ? f.inNative() : f.in1710();
             Field field = field(holder, f.field());
             if (name == null || field == null || field.get(null) instanceof ItemStack s && !s.isEmpty()) continue;

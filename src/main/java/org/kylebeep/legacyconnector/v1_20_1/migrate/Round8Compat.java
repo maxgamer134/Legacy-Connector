@@ -50,8 +50,11 @@ public final class Round8Compat {
 
     /** {@code BlockSnapshot.restore(force, notifyNeighbors)}: the flags are one int now; without {@code force} the block must still be what the snapshot was taken after. */
     public static boolean restoreSnapshot(BlockSnapshot snapshot, boolean force, boolean notifyNeighbors) {
-        LevelAccessor level = snapshot.getLevel();
-        BlockPos pos = snapshot.getPos();
+        return restoreSnapshotTo(snapshot, snapshot.getLevel(), snapshot.getPos(), force, notifyNeighbors);
+    }
+
+    /** Forge's {@code restoreToLocation(level, pos, force, notifyNeighbors)}: the same, at another place. */
+    public static boolean restoreSnapshotTo(BlockSnapshot snapshot, LevelAccessor level, BlockPos pos, boolean force, boolean notifyNeighbors) {
         BlockState current = level.getBlockState(pos);
         if (!force && current.getBlock() != snapshot.getCurrentState().getBlock()) return false;
         return snapshot.restoreToLocation(level, pos, notifyNeighbors ? 3 : 2);

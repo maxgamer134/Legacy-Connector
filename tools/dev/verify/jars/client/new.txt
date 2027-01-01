@@ -134,3 +134,9 @@ old-land-border-switched
 legends1710-thrusters
 lucraft635-accelerator
 lucraft635-blade-jei
+unreadchunk1144-land
+unreadchunk1122-seals
+tinkers1122-classic
+jojo1165-playeranim
+smithing934
+customoregen1122-choice-click

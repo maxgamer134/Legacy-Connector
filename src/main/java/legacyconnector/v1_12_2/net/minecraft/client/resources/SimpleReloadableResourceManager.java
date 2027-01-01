@@ -116,12 +116,21 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
         for (var l : reloadListeners) notify(l, false);
     }
 
-    /** Called after the game reloaded its resources. */
+    /**
+     * Called after the game reloaded its resources. A model loader told at the start of this reload is left out: the models have been loaded and
+     * baked since, and 1.12 told it only before that (CD4017BE_lib drops what its models took from their parent, so they drew no geometry).
+     */
     public void mcc$reloaded() {
+        Set<IResourceManagerReloadListener> told;
         synchronized (toldBeforeStitch()) {
+            told = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+            told.addAll(toldBeforeStitch());
             toldBeforeStitch().clear();
         }
-        for (var l : reloadListeners) notify(l, false);
+        for (var l : reloadListeners) {
+            if (l instanceof legacyconnector.v1_12_2.net.minecraftforge.client.model.ICustomModelLoader && told.contains(l)) continue;
+            notify(l, false);
+        }
     }
 
     private void notify(IResourceManagerReloadListener listener, boolean registration) {

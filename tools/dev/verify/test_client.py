@@ -734,6 +734,23 @@ class JarTest(unittest.TestCase):
 
 
 class CrashTest(unittest.TestCase):
+    def test_a_crash_report_fails_the_scene_it_was_written_in(self):
+        def scene(name, extra=""):
+            return client.parse_scenario(name, extra + "shot a\n")
+        with tempfile.TemporaryDirectory() as game, tempfile.TemporaryDirectory() as server:
+            first, second, wanted = scene("first"), scene("second"), scene("wanted", "crashes: allowed\n")
+            self.assertTrue(wanted.crashes_allowed)
+            now = time.time()
+            for folder, name, when in ((game, "old.txt", now - 100), (server, "leave.txt", now + 15), (game, "meant.txt", now + 25)):
+                os.makedirs(os.path.join(folder, "crash-reports"), exist_ok=True)
+                path = os.path.join(folder, "crash-reports", name)
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write("Description: Saving entity NBT\n")
+                os.utime(path, (when, when))
+            results = client.crash_failures([("PASS", "")] * 3, [(first, now), (second, now + 10), (wanted, now + 20)], [game, server])
+        self.assertEqual(["PASS", "FAIL", "PASS"], [status for status, _ in results])
+        self.assertIn("crash report: Saving entity NBT", results[1][1])
+
     """A crash at mod loading leaves the game open on its error screen: the run fails on the crash report, not after the world timeout."""
 
     def test_crash_report_fails_a_waiting_send_at_once(self):

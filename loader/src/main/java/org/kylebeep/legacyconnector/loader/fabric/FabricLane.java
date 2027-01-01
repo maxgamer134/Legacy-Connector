@@ -35,8 +35,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Fabric mods of Minecraft 1.20.1, and first steps for 1.19.2, 1.18.2 and 1.16.5 ({@link FabricSource}), in the game (docs/wiki/Fabric-1.20.1.md; off unless
- * {@code versions.fabric1201} and {@code versions.fabric1165}, on by default, {@code versions.fabric1192=true}, {@code versions.fabric1182=true}). The jars of {@code mods/fabric-1.20.1/} (and {@code mods/fabric-1.19.2/}, {@code mods/fabric-1.18.2/}, {@code mods/fabric-1.16.5/}) are translated into the cache and handed to Sinytra Connector through its {@code connector.additionalModLocations} setting,
+ * Fabric mods of Minecraft 1.20.1, and first steps for 1.19.2, 1.18.2 and 1.16.5 ({@link FabricSource}), in the game (docs/wiki/Fabric-1.20.1.md; all on by
+ * default, {@code versions.fabric1201=false} and so on turn one off). The jars of {@code mods/fabric-1.20.1/} (and {@code mods/fabric-1.19.2/}, {@code mods/fabric-1.18.2/}, {@code mods/fabric-1.16.5/}) are translated into the cache and handed to Sinytra Connector through its {@code connector.additionalModLocations} setting,
  * which it reads after every mod locator has run, so in the same launch. Connector and Forgified Fabric API are the player's to install.
  */
 public final class FabricLane {

@@ -8,6 +8,7 @@ on:
     paths:
       - "docs/data/mods.json"
       - "docs/data/probe.json"
+      - "docs/data/probe-wanted.json"
       - "docs/data/reports.json"
       - "docs/data/resources.json"
   workflow_dispatch:

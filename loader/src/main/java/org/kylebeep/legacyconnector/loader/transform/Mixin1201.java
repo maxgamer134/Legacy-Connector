@@ -1191,6 +1191,7 @@ final class Mixin1201 {
         for (String done : classAccessorBodies(node, targets, t)) st.repair.notes.add("Mixin " + node.name + ": accessor " + done + " reads the field through its helper");
         // an @Accessor / @Invoker whose target member 1.21.1 lacks (renamed, retyped or reshaped) fails the WHOLE mixin at apply time ("No candidates were found")
         for (String done : resignCompatibleAccessors(node, targets, h, st)) st.repair.notes.add("Mixin " + node.name + ": accessor " + done);
+        for (String done : renamedInvokers(node, targets, t)) st.repair.notes.add("Mixin " + node.name + ": invoker " + done);
         List<MethodNode> declared = new ArrayList<>(node.methods);
         List<String> unresolvable = removeUnresolvableAccessors(node, targets, h);
         if (unresolvable.contains(STATIC_INIT_CALLS_REMOVED)) {
@@ -2955,15 +2956,20 @@ final class Mixin1201 {
             boolean setter = args.length == 1 && Type.getReturnType(m.desc).getSort() == Type.VOID;
             String desc = setter ? args[0].getDescriptor() : args.length == 0 ? Type.getReturnType(m.desc).getDescriptor() : null;
             if (desc == null || desc.equals("J") || desc.equals("D")) continue;
-            // only a field 1.21.1 still has under this name with another type (a field it lacks entirely is not a retyping), or one whose type is the same
-            // class with other type arguments that Forge had patched (REKEYED_FIELDS)
-            boolean rekeyed = REKEYED_FIELDS.contains(target + "." + field);
-            if (!rekeyed && (!Boolean.FALSE.equals(hasMember(target, field + ":" + desc, false, h, new java.util.HashSet<>()))
-                    || !Boolean.TRUE.equals(hasFieldNamed(target, field, h, new java.util.HashSet<>())))) continue;
             Mc1201Tables.Call row = t.calls.get(target + (setter ? ".$set$" + field + "(" + desc + ")V" : ".$get$" + field + "()" + desc));
             if (row == null || row.helper().startsWith("=")) continue;
+            // a field 1.21.1 still has under this name with another type, one whose type is the same class with other type arguments that Forge had
+            // patched (REKEYED_FIELDS), or one it lacks entirely when the row names the helper's own descriptor (1.16's
+            // SimpleReloadableResourceManager.namespacedPacks: Repurposed Structures reads every pack's copy of a file through it at server start)
+            boolean rekeyed = REKEYED_FIELDS.contains(target + "." + field);
+            if (!rekeyed && !(row.helperDesc() != null && Boolean.FALSE.equals(hasFieldNamed(target, field, h, new java.util.HashSet<>())))
+                    && (!Boolean.FALSE.equals(hasMember(target, field + ":" + desc, false, h, new java.util.HashSet<>()))
+                    || !Boolean.TRUE.equals(hasFieldNamed(target, field, h, new java.util.HashSet<>())))) continue;
             String hdesc = row.helperDesc() != null ? row.helperDesc() : setter ? "(L" + target + ";" + desc + ")V" : "(L" + target + ";)" + desc;
-            st.retypedAccessors.put(node.name + "." + m.name + m.desc, new Retyped(target, row.helper(), row.helperName(), hdesc, setter));
+            // the cast before the helper is to what the helper takes: the reader of a gone field may take a wider type than the mixin's target (the
+            // server's resource manager is not a ReloadableResourceManager)
+            String receiver = Type.getArgumentTypes(hdesc)[0].getInternalName();
+            st.retypedAccessors.put(node.name + "." + m.name + m.desc, new Retyped(receiver, row.helper(), row.helperName(), hdesc, setter));
             st.repair.notes.add("Mixin " + node.name + ": accessor " + m.name + m.desc + " of " + target + "." + field + " (another type in 1.21.1) goes to "
                     + row.helper().substring(row.helper().lastIndexOf('/') + 1) + "." + row.helperName());
             gone.add(m);
@@ -3224,6 +3230,42 @@ final class Mixin1201 {
             throw new java.io.UncheckedIOException(e);
         }
         return Map.copyOf(out);
+    }
+
+    /**
+     * An {@code @Invoker} of a method whose calls the tables only rename ({@code =} and the new name: 1.16's {@code ServerLevel.findAddedOrPendingEntity} is
+     * {@code getEntity}): the invoker names the new method. Without it the invoker was removed as one without a target and answered nothing.
+     */
+    static List<String> renamedInvokers(ClassNode node, List<String> targets, Mc1201Tables tables) {
+        List<String> out = new ArrayList<>();
+        if (tables == null || targets.size() != 1) return out;
+        String target = targets.get(0);
+        McMembers1201.Members host = ofTheGame(target) ? McMembers1201.get(target) : null;
+        if (host == null) return out;
+        for (MethodNode m : node.methods) {
+            AnnotationNode a = find(m.invisibleAnnotations, "Lorg/spongepowered/asm/mixin/gen/Invoker;");
+            if (a == null) a = find(m.visibleAnnotations, "Lorg/spongepowered/asm/mixin/gen/Invoker;");
+            if (a == null) continue;
+            String name = null;
+            if (a.values != null) for (int i = 0; i + 1 < a.values.size(); i += 2) if ("value".equals(a.values.get(i)) && a.values.get(i + 1) instanceof String v) name = v;
+            if (name == null) name = invokerTargetName(m.name);
+            if (name == null || name.startsWith("<") || host.methods().contains(name + m.desc)) continue;
+            Mc1201Tables.Call row = tables.calls.get(target + "." + name + m.desc);
+            if (row == null || !"=".equals(row.helper()) || row.helperDesc() != null && !row.helperDesc().equals(m.desc)
+                    || !host.methods().contains(row.helperName() + m.desc)) continue;
+            List<Object> values = new ArrayList<>();
+            values.add("value");
+            values.add(row.helperName());
+            for (int i = 0; a.values != null && i + 1 < a.values.size(); i += 2) {
+                if (!"value".equals(a.values.get(i))) {
+                    values.add(a.values.get(i));
+                    values.add(a.values.get(i + 1));
+                }
+            }
+            a.values = values;
+            out.add(m.name + m.desc + " names " + row.helperName() + " (" + name + " in the mod's version)");
+        }
+        return out;
     }
 
     static List<String> resignCompatibleAccessors(ClassNode node, List<String> targets, Mc1201Hierarchy h, Stats st) {

@@ -1068,7 +1068,7 @@ public final class SplitPackageResolver {
                     else if (kept.length != Files.size(file)) Files.write(file, kept);
                 }
             }
-            Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            FileReplace.replace(tmp, target);
         } catch (IOException | RuntimeException e) {
             Files.deleteIfExists(tmp);
             streamWithout(zip, target, packages);
@@ -1148,7 +1148,7 @@ public final class SplitPackageResolver {
                 jos.closeEntry();
             }
         }
-        Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        FileReplace.replace(tmp, target);
     }
 
     private static void writeJar(Path target, Manifest manifest, Map<String, byte[]> entries) throws IOException {
@@ -1163,7 +1163,7 @@ public final class SplitPackageResolver {
                 jos.closeEntry();
             }
         }
-        Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        FileReplace.replace(tmp, target);
     }
 
     private static String stripExt(String s) {

@@ -85,6 +85,17 @@ public final class AdvancementCompat {
         access(holder).legacyconnector$setRequirements(new net.minecraft.advancements.AdvancementRequirements(requirementLists(requirements)));
     }
 
+    /** 1.20.1's {@code progress.update(criteria, requirements)}: the requirements name the criteria, 1.21.1 takes them alone. */
+    public static void updateProgress(net.minecraft.advancements.AdvancementProgress progress, java.util.Map<?, ?> criteria, String[][] requirements) {
+        progress.update(new net.minecraft.advancements.AdvancementRequirements(requirementLists(requirements)));
+    }
+
+    /** 1.20.1's {@code CriterionProgress.getObtained()} answered a {@code Date}, 1.21.1's answers an {@code Instant}. */
+    public static java.util.Date obtained(net.minecraft.advancements.CriterionProgress progress) {
+        java.time.Instant at = progress.getObtained();
+        return at == null ? null : java.util.Date.from(at);
+    }
+
     /** The requirement arrays of 1.20.1 as 1.21.1's lists (null groups and null names are dropped, as the old codec never wrote them). */
     static java.util.List<java.util.List<String>> requirementLists(String[][] requirements) {
         java.util.List<java.util.List<String>> lists = new java.util.ArrayList<>();

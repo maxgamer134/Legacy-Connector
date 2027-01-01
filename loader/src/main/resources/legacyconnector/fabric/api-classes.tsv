@@ -1,5 +1,6 @@
 # Types of Fabric API 0.92 (1.20.1) that Forgified Fabric API for 1.21.1 no longer has, and the layer's stand-in of the same shape. Renamed before the 1.20.1
 # pipeline reads the mod, which puts java/lang/Object where a type is gone. The rows of forward/fabric-1.20.1/mc-classes.tsv come after the pipeline.
+net/fabricmc/fabric/api/client/model/ModelAppender	org/kylebeep/legacyconnector/fabric/v1_20_1/LegacyModelAppender
 net/fabricmc/fabric/api/client/model/ModelResourceProvider	org/kylebeep/legacyconnector/fabric/v1_20_1/LegacyModelResourceProvider
 net/fabricmc/fabric/api/client/model/ModelVariantProvider	org/kylebeep/legacyconnector/fabric/v1_20_1/LegacyModelVariantProvider
 net/fabricmc/fabric/api/client/model/ModelProviderContext	org/kylebeep/legacyconnector/fabric/v1_20_1/LegacyModelProviderContext

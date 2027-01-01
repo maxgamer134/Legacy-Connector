@@ -1,0 +1,34 @@
+# Classes NeoForge 20.5 removed (read by the stages of 1.20.2 to 1.20.4): the layer posts its Forge 1.20.1 facades of the tick events.
+net/neoforged/neoforge/event/TickEvent	legacyconnector/v1_20_1/net/minecraftforge/event/TickEvent
+net/neoforged/neoforge/event/TickEvent$Phase	legacyconnector/v1_20_1/net/minecraftforge/event/TickEvent$Phase
+net/neoforged/neoforge/event/TickEvent$Type	legacyconnector/v1_20_1/net/minecraftforge/event/TickEvent$Type
+net/neoforged/neoforge/event/TickEvent$ServerTickEvent	legacyconnector/v1_20_1/net/minecraftforge/event/TickEvent$ServerTickEvent
+net/neoforged/neoforge/event/TickEvent$ClientTickEvent	legacyconnector/v1_20_1/net/minecraftforge/event/TickEvent$ClientTickEvent
+net/neoforged/neoforge/event/TickEvent$LevelTickEvent	legacyconnector/v1_20_1/net/minecraftforge/event/TickEvent$LevelTickEvent
+net/neoforged/neoforge/event/TickEvent$PlayerTickEvent	legacyconnector/v1_20_1/net/minecraftforge/event/TickEvent$PlayerTickEvent
+net/neoforged/neoforge/event/TickEvent$RenderTickEvent	legacyconnector/v1_20_1/net/minecraftforge/event/TickEvent$RenderTickEvent
+net/neoforged/neoforge/common/util/NonNullLazy	legacyconnector/v1_20_1/net/minecraftforge/common/util/NonNullLazy
+net/neoforged/neoforge/common/util/NonNullSupplier	legacyconnector/v1_20_1/net/minecraftforge/common/util/NonNullSupplier
+# NeoForge 20.4 networking: its registration event, contexts and targets over 1.21.1's
+net/neoforged/neoforge/network/event/RegisterPayloadHandlerEvent	legacyconnector/v1_20_4/net/neoforged/neoforge/network/event/RegisterPayloadHandlerEvent
+net/neoforged/neoforge/network/registration/IPayloadRegistrar	legacyconnector/v1_20_4/net/neoforged/neoforge/network/registration/IPayloadRegistrar
+net/neoforged/neoforge/network/registration/IDirectionAwarePayloadHandlerBuilder	legacyconnector/v1_20_4/net/neoforged/neoforge/network/registration/IDirectionAwarePayloadHandlerBuilder
+net/neoforged/neoforge/network/handling/PlayPayloadContext	legacyconnector/v1_20_4/net/neoforged/neoforge/network/handling/PlayPayloadContext
+net/neoforged/neoforge/network/handling/IPlayPayloadHandler	legacyconnector/v1_20_4/net/neoforged/neoforge/network/handling/IPlayPayloadHandler
+net/neoforged/neoforge/network/handling/IPacketHandler	legacyconnector/v1_20_4/net/neoforged/neoforge/network/handling/IPacketHandler
+net/neoforged/neoforge/network/handling/ISynchronizedWorkHandler	legacyconnector/v1_20_4/net/neoforged/neoforge/network/handling/ISynchronizedWorkHandler
+net/neoforged/neoforge/network/PacketDistributor	legacyconnector/v1_20_4/net/neoforged/neoforge/network/PacketDistributor
+net/neoforged/neoforge/network/PacketDistributor$PacketTarget	legacyconnector/v1_20_4/net/neoforged/neoforge/network/PacketDistributor$PacketTarget
+net/neoforged/neoforge/network/PacketDistributor$TargetPoint	legacyconnector/v1_20_4/net/neoforged/neoforge/network/PacketDistributor$TargetPoint
+net/neoforged/neoforge/common/crafting/NBTIngredient	net/minecraft/world/item/crafting/Ingredient
+net/minecraft/world/effect/AttributeModifierTemplate	legacyconnector/v1_20_4/net/minecraft/world/effect/AttributeModifierTemplate
+net/neoforged/neoforge/network/event/OnGameConfigurationEvent	legacyconnector/v1_20_4/net/neoforged/neoforge/network/event/OnGameConfigurationEvent
+net/neoforged/neoforge/client/event/RegisterGuiOverlaysEvent	legacyconnector/v1_20_1/net/minecraftforge/client/event/RegisterGuiOverlaysEvent
+net/neoforged/neoforge/client/event/RenderGuiOverlayEvent	legacyconnector/v1_20_1/net/minecraftforge/client/event/RenderGuiOverlayEvent
+net/neoforged/neoforge/client/event/RenderGuiOverlayEvent$Pre	legacyconnector/v1_20_1/net/minecraftforge/client/event/RenderGuiOverlayEvent$Pre
+net/neoforged/neoforge/client/event/RenderGuiOverlayEvent$Post	legacyconnector/v1_20_1/net/minecraftforge/client/event/RenderGuiOverlayEvent$Post
+net/neoforged/neoforge/client/gui/overlay/IGuiOverlay	legacyconnector/v1_20_1/net/minecraftforge/client/gui/overlay/IGuiOverlay
+net/neoforged/neoforge/client/gui/overlay/NamedGuiOverlay	legacyconnector/v1_20_1/net/minecraftforge/client/gui/overlay/NamedGuiOverlay
+net/neoforged/neoforge/client/gui/overlay/VanillaGuiOverlay	legacyconnector/v1_20_1/net/minecraftforge/client/gui/overlay/VanillaGuiOverlay
+net/neoforged/neoforge/client/gui/overlay/GuiOverlayManager	legacyconnector/v1_20_1/net/minecraftforge/client/gui/overlay/GuiOverlayManager
+net/neoforged/neoforge/client/gui/overlay/ExtendedGui	legacyconnector/v1_20_1/net/minecraftforge/client/gui/overlay/ForgeGui

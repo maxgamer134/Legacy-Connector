@@ -40,7 +40,7 @@ public final class ForgeApiRewrites1201 {
      */
     static Map<String, String> table(String source) {
         List<ForwardStage> chain = ForwardStage.chainFrom(source);
-        if (chain.size() <= 1) return table();
+        if (chain.size() <= 1 && !org.kylebeep.legacyconnector.loader.Mc120xJars.isRelease(source)) return table();
         return CHAINS.computeIfAbsent(source, v -> {
             Map<String, String> map = new HashMap<>();
             for (ForwardStage stage : chain) {

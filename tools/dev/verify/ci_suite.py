@@ -15,6 +15,7 @@ A jar without a public source is named, the suite then runs without it and is NO
 Always a failure, whatever the baseline says: no result, a timeout, an exit code other than 0, a crash report, a server that did not finish its self
 tests. Published: metrics, this report and a log of the layer's own lines, errors and stack frames; never a jar or a translated class. A FAILED run
 also leaves the game's whole output, compressed (full/, uploaded with a short life): the trimmed log drops what a cause often needs.
+A server that writes nothing for QUIET seconds is stuck: the threads of the Java processes are taken (log.txt), the server is stopped and the run fails.
 """
 import glob
 import gzip
@@ -24,6 +25,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
@@ -37,12 +39,66 @@ import world_compare  # noqa: E402
 LINE_CHARS, FRAMES, SCRIPT_LINES, TEST_LINES, LOG_BYTES, AFTER, HITS = 300, 12, 200, 40, 2 << 20, 5, 40
 DUMP_FRAMES = 60  # of each thread of a hang report (StuckThreads): the frames that say why are below the JDK's waiting ones
 THREAD = re.compile(r"^  \S.* \[(?:NEW|RUNNABLE|BLOCKED|WAITING|TIMED_WAITING|TERMINATED)\]$")
+QUIET, POLL, DUMPS, DUMP_GAP = 300, 5, 2, 15  # seconds of silence that mean a hang; two dumps tell a loop from a wait
 STAMPED = re.compile(r"^\[[^\]]{4,40}\] \[")
 WANTED = re.compile(r"/(?:ERROR|FATAL)\]|Legacy ?Connector|Legacy mods|Legacy content|Legacy \d|\d content registered|SELF TEST|SUMMARY|SILENT FAILURE|"
                     r"SERVERSCRIPT|SOLIDITY|BEHAVIOUR TEST|REAL LEVEL GUARD|item placement|Loading \d+ legacy|\bDone \(|Test autostop|All dimensions are saved|"
                     r"marked as removed already|UUID of added entity already exists")
 SCRIPT_LOG = re.compile(r"^\[\d\d:\d\d:\d\d\] \[[A-Z]+ *\]")
 TRACE = re.compile(r"^(?:Caused by: |\s*Suppressed: |Exception in thread |[\w.$]+(?:Exception|Error)\b)")
+
+
+def dump_threads(path, after):
+    """The threads of every Java process, appended to {@code path}: a run that stalls says where. Never raises."""
+    try:
+        home = os.environ.get("JAVA_HOME", "")
+        jcmd = os.path.join(home, "bin", "jcmd") if home else "jcmd"
+        listed = subprocess.run([jcmd, "-l"], capture_output=True, text=True, timeout=60).stdout.splitlines()
+        with open(path, "a", encoding="utf-8") as out:
+            for line in listed:
+                pid = line.split()[0]
+                if "jdk.jcmd" in line:
+                    continue
+                out.write("=== after %d s: %s\n" % (after, line[:300]))
+                out.write(subprocess.run([jcmd, pid, "Thread.print"], capture_output=True, text=True, timeout=60).stdout)
+    except (OSError, subprocess.SubprocessError, IndexError) as e:
+        print("no thread dump: %s" % e)
+
+
+def stop_server():
+    """Kills the test server of this checkout and no other, as verify.sh does at a timeout."""
+    here = os.path.join(ROOT, "tools", "dev", "verify")
+    if os.name == "nt":
+        subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(here, "kill-server.ps1"), "-Root", ROOT])
+    else:
+        subprocess.run([sys.executable, os.path.join(here, "kill_java.py"), "server", ROOT])
+
+
+def watch(proc, logs, dump, stop, quiet=QUIET, clock=time.monotonic, sleep=time.sleep):
+    """Waits for {@code proc} (verify.sh). When the files {@code logs()} names exist and none has grown for {@code quiet} seconds, {@code dump(seconds)}
+    is called DUMPS times and then {@code stop()}. Returns the silence of each hang, in seconds."""
+    hangs, seen, since = [], None, clock()
+    while proc.poll() is None:
+        sleep(POLL)
+        sizes = []
+        for path in logs():
+            try:
+                sizes.append((path, os.path.getsize(path)))
+            except OSError:
+                pass
+        if sizes != seen or not sizes:  # before the game there is nothing to be silent
+            seen, since = sizes, clock()
+        elif clock() - since >= quiet:
+            silent = int(clock() - since)
+            print("ci_suite: nothing written for %d s: thread dump, then the server is stopped" % silent, flush=True)
+            for n in range(DUMPS):
+                if n:
+                    sleep(DUMP_GAP)
+                dump(silent + n * DUMP_GAP)
+            stop()
+            hangs.append(silent)
+            since = clock()
+    return hangs
 
 
 def suite_copy(text, doc):
@@ -316,16 +372,22 @@ def main(argv):
         with open(js, "w", encoding="utf-8", newline="\n") as f:
             f.write(script[0])
         env.update(AUTOSTOP=str(script[1]), VERIFY_SPRINT="0", GRADLE_EXTRA="-PserverTickScript=%s -PserverTickScriptFrom=%d" % (js, script[2]))
-    subprocess.run([owed_checks.bash(), "tools/dev/verify.sh", suite], cwd=ROOT, env=env)  # its own verdict knows neither exit codes nor missing jars
+    run = os.path.join(ROOT, "run-verify", suite)
+    threads = os.path.join(out, "hang-threads.txt")
+    proc = subprocess.Popen([owed_checks.bash(), "tools/dev/verify.sh", suite], cwd=ROOT, env=env)  # its own verdict knows neither exit codes nor missing jars
+    # each launch's console goes to its own verify-<suite>-gradle*.log: those are what a silent server stops writing
+    hangs = watch(proc, lambda: sorted(glob.glob(os.path.join(work, "verify-%s-gradle*.log" % suite))), lambda after: dump_threads(threads, after), stop_server)
     result = verify.read_result(work, suite)
     entry = result["result"] if result else None
     game = "".join(read(p) for p in sorted(glob.glob(os.path.join(work, "verify-%s-gradle*.log" % suite))))
-    run = os.path.join(ROOT, "run-verify", suite)
     log = game + read(os.path.join(run, "logs", "legacyconnector-report.txt"))
     checks = owed(suite, doc, sorted(glob.glob(os.path.join(ROOT, "docs", "agent-notes", "worker-*.md"))), text)
     status, problems, notes, rows = judge(suite, doc, entry, read(os.path.join(work, "verify-%s-exit.txt" % suite)).split(),
                                           verify.load(os.path.join(HERE, "baseline.json"), {}), checks, log, suites)
     metrics = (entry or {}).get("metrics") or {}
+    if hangs:
+        status = "FAIL"
+        problems = problems + ["the server wrote nothing for %d s and was stopped: its threads are at the end of log.txt" % s for s in hangs]
     worlds = []
     if headers(text, "fresh-world") == ["yes"]:
         launches = int((headers(text, "launches") or ["1"])[0])
@@ -348,8 +410,10 @@ def main(argv):
     left_out = "".join("start that ended early, %s:\n%s\n" % (os.path.basename(p), "\n".join(read(p).splitlines()[:400])[:LOG_BYTES // 8])
                        for p in sorted(glob.glob(os.path.join(work, "verify-%s-taken-out-*.txt" % suite))))
     build = "" if game else read(os.path.join(work, "verify-launch-gradle.log"))[-20000:]
+    stuck = read(threads)[:LOG_BYTES]
     with open(os.path.join(out, "log.txt"), "w", encoding="utf-8") as f:
-        f.write(left_out + "".join("two worlds, one seed: %s\n" % w for w in worlds) + complaints(log, checks) + trim(game) + script_logs(run) + ("\ncrash reports:\n" + crashes if crashes else "") + build)
+        f.write(left_out + "".join("two worlds, one seed: %s\n" % w for w in worlds) + complaints(log, checks) + trim(game) + script_logs(run) + ("\ncrash reports:\n" + crashes if crashes else "") + build
+                + ("\nthread dumps of the stuck server:\n" + stuck if stuck else ""))
     if status == "FAIL":
         keep_whole(out, {"latest.log": read(os.path.join(run, "logs", "latest.log")), "game-output.log": game})
     if os.environ.get("GITHUB_STEP_SUMMARY"):

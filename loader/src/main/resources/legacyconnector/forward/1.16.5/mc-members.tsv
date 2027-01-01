@@ -104,6 +104,31 @@ net/minecraft/client/model/QuadrupedModel	leg0	:Lnet/minecraft/client/model/geom
 net/minecraft/client/model/QuadrupedModel	leg1	:Lnet/minecraft/client/model/geom/ModelPart;	leftHindLeg	hand
 net/minecraft/client/model/QuadrupedModel	leg2	:Lnet/minecraft/client/model/geom/ModelPart;	rightFrontLeg	hand
 net/minecraft/client/model/QuadrupedModel	leg3	:Lnet/minecraft/client/model/geom/ModelPart;	leftFrontLeg	hand
+# the same for the models that are no QuadrupedModel (mods read them through accessors to draw arms for a shape-shifted player: nulls there)
+net/minecraft/client/model/LlamaModel	leg0	:Lnet/minecraft/client/model/geom/ModelPart;	rightHindLeg	hand
+net/minecraft/client/model/LlamaModel	leg1	:Lnet/minecraft/client/model/geom/ModelPart;	leftHindLeg	hand
+net/minecraft/client/model/LlamaModel	leg2	:Lnet/minecraft/client/model/geom/ModelPart;	rightFrontLeg	hand
+net/minecraft/client/model/LlamaModel	leg3	:Lnet/minecraft/client/model/geom/ModelPart;	leftFrontLeg	hand
+net/minecraft/client/model/LlamaModel	chest1	:Lnet/minecraft/client/model/geom/ModelPart;	rightChest	hand
+net/minecraft/client/model/LlamaModel	chest2	:Lnet/minecraft/client/model/geom/ModelPart;	leftChest	hand
+net/minecraft/client/model/RavagerModel	leg0	:Lnet/minecraft/client/model/geom/ModelPart;	rightHindLeg	hand
+net/minecraft/client/model/RavagerModel	leg1	:Lnet/minecraft/client/model/geom/ModelPart;	leftHindLeg	hand
+net/minecraft/client/model/RavagerModel	leg2	:Lnet/minecraft/client/model/geom/ModelPart;	rightFrontLeg	hand
+net/minecraft/client/model/RavagerModel	leg3	:Lnet/minecraft/client/model/geom/ModelPart;	leftFrontLeg	hand
+net/minecraft/client/model/SpiderModel	leg0	:Lnet/minecraft/client/model/geom/ModelPart;	rightHindLeg	hand
+net/minecraft/client/model/SpiderModel	leg1	:Lnet/minecraft/client/model/geom/ModelPart;	leftHindLeg	hand
+net/minecraft/client/model/SpiderModel	leg2	:Lnet/minecraft/client/model/geom/ModelPart;	rightMiddleHindLeg	hand
+net/minecraft/client/model/SpiderModel	leg3	:Lnet/minecraft/client/model/geom/ModelPart;	leftMiddleHindLeg	hand
+net/minecraft/client/model/SpiderModel	leg4	:Lnet/minecraft/client/model/geom/ModelPart;	rightMiddleFrontLeg	hand
+net/minecraft/client/model/SpiderModel	leg5	:Lnet/minecraft/client/model/geom/ModelPart;	leftMiddleFrontLeg	hand
+net/minecraft/client/model/SpiderModel	leg6	:Lnet/minecraft/client/model/geom/ModelPart;	rightFrontLeg	hand
+net/minecraft/client/model/SpiderModel	leg7	:Lnet/minecraft/client/model/geom/ModelPart;	leftFrontLeg	hand
+net/minecraft/client/model/OcelotModel	backLegL	:Lnet/minecraft/client/model/geom/ModelPart;	leftHindLeg	hand
+net/minecraft/client/model/OcelotModel	backLegR	:Lnet/minecraft/client/model/geom/ModelPart;	rightHindLeg	hand
+net/minecraft/client/model/OcelotModel	frontLegL	:Lnet/minecraft/client/model/geom/ModelPart;	leftFrontLeg	hand
+net/minecraft/client/model/OcelotModel	frontLegR	:Lnet/minecraft/client/model/geom/ModelPart;	rightFrontLeg	hand
+net/minecraft/world/level/block/DoublePlantBlock	preventCreativeTileDrops	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;)V	preventCreativeDropFromBottomPart	hand
+net/minecraft/world/entity/animal/MushroomCow	setMushroomType	(Lnet/minecraft/world/entity/animal/MushroomCow$MushroomType;)V	setVariant	hand
 # rendering round 10 (session mc1165-render): 1.16 model parts and offsets 1.17 renamed (ArmorStandModel's sticks, AgeableModel's baby head offsets)
 net/minecraft/client/model/ArmorStandModel	bodyStick1	:Lnet/minecraft/client/model/geom/ModelPart;	rightBodyStick	hand
 net/minecraft/client/model/ArmorStandModel	bodyStick2	:Lnet/minecraft/client/model/geom/ModelPart;	leftBodyStick	hand

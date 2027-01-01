@@ -299,6 +299,13 @@ public final class LegacyConfig {
             # Minecraft 1.8.9 mods (mods/1.8.9/; 1.8 and 1.8.8 too; translated as 1.12.2 through the forward tables 1.8.9 to 1.12.2; alpha). false runs such jars as plain
             # 1.12.2 (read by the loader at startup).
             versions.minecraft189 = true
+            # Forge and NeoForge mods of Minecraft 1.20.2 to 1.20.6 (mods/1.20.2/ ... mods/1.20.6/; translated in place with the changes made after their
+            # release; alpha). false leaves the mods of that release alone (read by the loader at startup; needs experimental.forge1201).
+            versions.minecraft1202 = true
+            versions.minecraft1203 = true
+            versions.minecraft1204 = true
+            versions.minecraft1205 = true
+            versions.minecraft1206 = true
             # Minecraft 1.19.2 Forge mods (mods/1.19.2/; translated in place with the 1.19.2 to 1.20.1 tables, then as Forge 1.20.1 mods; alpha). false
             # translates such jars as if they were 1.20.1 jars, as before (read by the loader at startup; needs experimental.forge1201).
             versions.minecraft1192 = true
@@ -324,12 +331,12 @@ public final class LegacyConfig {
             # Fabric mods of Minecraft 1.20.1 (mods/fabric-1.20.1/; Fabric 1.20.1 jars in mods/ are moved there): translated for 1.21.1 and handed to Sinytra
             # Connector. On by default; needs Sinytra Connector and Forgified Fabric API in mods/. Experimental (read by the loader at startup).
             versions.fabric1201 = true
-            # Fabric mods of Minecraft 1.19.2, 1.19.1 and 1.19 (mods/fabric-1.19.2/), the same way. First tables only, not tried in a game yet (read by
-            # the loader at startup).
-            versions.fabric1192 = false
-            # Fabric mods of Minecraft 1.18.2, 1.18.1 and 1.18 (mods/fabric-1.18.2/), the same way. First tables only, not tried in a game yet (read by
-            # the loader at startup).
-            versions.fabric1182 = false
+            # Fabric mods of Minecraft 1.19.2, 1.19.1 and 1.19 (mods/fabric-1.19.2/; such jars in mods/ are moved there), the same way.
+            # On by default; needs Sinytra Connector and Forgified Fabric API. Experimental, few mods tried (read by the loader at startup).
+            versions.fabric1192 = true
+            # Fabric mods of Minecraft 1.18.2, 1.18.1 and 1.18 (mods/fabric-1.18.2/; such jars in mods/ are moved there), the same way.
+            # On by default; needs Sinytra Connector and Forgified Fabric API. Experimental, few mods tried (read by the loader at startup).
+            versions.fabric1182 = true
             # Fabric mods of Minecraft 1.16.5 to 1.16.2 (mods/fabric-1.16.5/; 1.16 jars in mods/ that do not admit 1.21.1 are moved there), the same way.
             # On by default; needs Sinytra Connector and Forgified Fabric API. Experimental, few mods tried (read by the loader at startup).
             versions.fabric1165 = true

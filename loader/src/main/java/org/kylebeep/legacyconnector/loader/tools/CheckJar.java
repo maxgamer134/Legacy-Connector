@@ -414,6 +414,7 @@ public final class CheckJar {
         }
         // each jar linked against its own classes first; what a pack holding two of the jars would break in their shared packages is listed beside that
         sharedConflicts(outJars, recordsByOutJar);
+        openAbstracts(recordsByOutJar);
         checkAssets(recordsByOutJar, originals);
         if (!"false".equalsIgnoreCase(LoaderFlags.CHECK_VERIFY.get())) {
             System.out.println("verify: " + VERIFY_TOTALS[0] + " classes, " + VERIFY_TOTALS[1] + " methods, " + VERIFY_TOTALS[2] + " findings in " + VERIFY_TOTALS[3] + " groups (all jars)");
@@ -725,6 +726,47 @@ public final class CheckJar {
         } catch (Exception | LinkageError e) {
             System.out.println("  bytecode verification skipped: " + e);
         }
+    }
+
+    /**
+     * {@link OpenAbstracts} over every translated jar of the set, each seeing the others' classes: listed in the record as {@code abstractOpen}. The jar's
+     * result is not changed by it (the method may never be called).
+     */
+    private static void openAbstracts(Map<Path, JsonObject> records) {
+        Map<Path, List<byte[]>> classes = new java.util.LinkedHashMap<>();
+        Map<String, ClassInfo> known = new java.util.HashMap<>(MODERN_LIBS);
+        for (Path outJar : records.keySet()) {
+            if (!Files.isRegularFile(outJar)) continue;
+            List<byte[]> own = new ArrayList<>();
+            try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(outJar.toFile())) {
+                for (var en = zip.entries(); en.hasMoreElements(); ) {
+                    var entry = en.nextElement();
+                    if (!entry.getName().endsWith(".class") || entry.getName().startsWith("META-INF/")) continue;
+                    try (InputStream in = zip.getInputStream(entry)) {
+                        own.add(in.readAllBytes());
+                    }
+                }
+                for (byte[] b : own) {
+                    ClassInfo info = OpenAbstracts.read(b);
+                    known.put(info.name, info);
+                }
+                classes.put(outJar, own);
+            } catch (IOException | RuntimeException e) {
+                System.out.println(outJar.getFileName() + ": abstract method check skipped: " + e);
+            }
+        }
+        var others = OpenAbstracts.classpath(CheckJar.class.getClassLoader(), known);
+        classes.forEach((outJar, own) -> {
+            List<String> open = OpenAbstracts.find(own, others);
+            if (open.isEmpty()) return;
+            JsonObject rec = records.get(outJar);
+            JsonArray a = new JsonArray();
+            open.forEach(a::add);
+            rec.add("abstractOpen", a);
+            System.out.println(rec.get("jar").getAsString() + ": abstract methods left open (AbstractMethodError when called): " + open.size());
+            int limit = "-q".equals(LoaderFlags.CHECK_QUIET.get("")) ? 5 : open.size();
+            open.stream().limit(limit).forEach(o -> System.out.println("    " + o));
+        });
     }
 
     private static final org.kylebeep.legacyconnector.loader.audit.AuditAllowlist ALLOWLIST = org.kylebeep.legacyconnector.loader.audit.AuditAllowlist.load();

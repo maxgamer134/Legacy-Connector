@@ -3,7 +3,6 @@ package org.kylebeep.legacyconnector.loader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -131,7 +130,7 @@ public final class LegacyApiLibraries1122 {
             }
             extractAssets(path, workDir.resolve("assets"));
             if (!Files.exists(jarPath) || Files.mismatch(tmp, jarPath) != -1) {
-                Files.move(tmp, jarPath, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                FileReplace.replace(tmp, jarPath);
             }
         } finally {
             Files.deleteIfExists(tmp);

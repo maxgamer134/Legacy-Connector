@@ -3000,10 +3000,14 @@ public final class RenderContext {
         // glShadeModel(GL_FLAT): the primitive's provoking vertex colours all of it (taken before a texgen grid cuts the quad up)
         if (s.flat && !s.texGenSub) s.flatColor = color(s, s.provoking == 0 ? v0 : s.provoking == 1 ? v1 : s.provoking == 2 ? v2 : v3);
         if (s.cornerNormals && !s.texGenSub) s.litBy = s.smooth ? null : s.provoking == 0 ? v0 : s.provoking == 1 ? v1 : s.provoking == 2 ? v2 : v3;
+        // One q over the whole quad (the planes of an end portal's layers): dividing by it at the corners is exact, so the coordinates go into the
+        // vertices. Through the program each layer and block would be a render type of its own, drawn and set up alone (#308). Not while a list is
+        // baked: the coordinates hold the camera.
+        boolean oneQ = !s.texGenSub && s.capture == null && s.bakeProj == null && projectiveTexture(s) && oneQ(s, v0, v1, v2, v3);
         // projective texture coordinates divided per fragment by the fixed-function programs, as GL does: the corners keep their own UVs
-        boolean gpuTex = !s.texGenSub && s.capture == null && projectiveTexture(s) && !depthOnlyMask(s)
+        boolean gpuTex = !oneQ && !s.texGenSub && s.capture == null && projectiveTexture(s) && !depthOnlyMask(s)
                 && LegacyFixedFunction.projectiveAvailable(gui(s) == null);
-        if (!gpuTex && s.texture2d && s.texGenMask != 0 && s.texGenOn[3] && !s.texGenSub) {
+        if (!oneQ && !gpuTex && s.texture2d && s.texGenMask != 0 && s.texGenOn[3] && !s.texGenSub) {
             // GL divides the generated coordinates per pixel; here it happens per vertex, so a big quad is cut into a grid first
             s.texGenSub = true;
             try {
@@ -3022,7 +3026,7 @@ public final class RenderContext {
         if (s.bakeProj != null && !gpuTex && s.texture2d) s.bakeProjLost = true; // the caller's camera would be in the corners
         if (gpuTex) {
             // UVs stay the corners' own: LegacyFixedFunction applies the planes and the texture matrix per fragment
-        } else if (s.texture2d && s.texGenMask != 0) {
+        } else if (s.texture2d && (s.texGenMask != 0 || oneQ)) {
             v0 = texGenerated(s, v0, 0);
             v1 = texGenerated(s, v1, 1);
             v2 = texGenerated(s, v2, 2);
@@ -4765,6 +4769,26 @@ public final class RenderContext {
         if (out.length < v.length) out = s.uvScratch[slot] = new double[v.length];
         System.arraycopy(v, 0, out, 0, v.length);
         for (int k = v.length; k < out.length; k++) out[k] = 0.0D;
+        org.joml.Vector4f tc = generated(s, v);
+        float w = tc.w;
+        if (Math.abs(w) > 1.0E-6F && w != 1F) {
+            tc.x /= w;
+            tc.y /= w;
+        }
+        out[3] = tc.x;
+        out[4] = tc.y;
+        return out;
+    }
+
+    /** Whether the four corners' texture coordinates have the same w, not 0. */
+    private static boolean oneQ(State s, double[] v0, double[] v1, double[] v2, double[] v3) {
+        float q = generated(s, v0).w;
+        float off = Math.abs(q) * 1.0E-4F;
+        return Math.abs(q) > 1.0E-6F && Math.abs(generated(s, v1).w - q) <= off && Math.abs(generated(s, v2).w - q) <= off && Math.abs(generated(s, v3).w - q) <= off;
+    }
+
+    /** A corner's (s, t, r, q) from glTexGen and the texture matrix, not yet divided. */
+    private static org.joml.Vector4f generated(State s, double[] v) {
         float x = (float) v[0], y = (float) v[1], z = (float) v[2];
         float[] c = {(float) v[3], (float) v[4], 0F, 1F};
         org.joml.Vector4f eye = null;
@@ -4786,14 +4810,7 @@ public final class RenderContext {
         }
         org.joml.Vector4f tc = new org.joml.Vector4f(c[0], c[1], c[2], c[3]);
         if (s.textureMatrix != null) s.textureMatrix.transform(tc);
-        float w = tc.w;
-        if (Math.abs(w) > 1.0E-6F && w != 1F) {
-            tc.x /= w;
-            tc.y /= w;
-        }
-        out[3] = tc.x;
-        out[4] = tc.y;
-        return out;
+        return tc;
     }
 
     /**

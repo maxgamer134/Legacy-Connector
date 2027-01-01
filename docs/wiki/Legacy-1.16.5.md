@@ -520,9 +520,8 @@ Suite `mc1161` (server: 8 mods load, blocks placed), client scenario `mc1161-con
   converted to 1.21.1's cave or canyon. 1.17.1 asked the biome of each chunk a cave starts in; here its dimensions ask the carved chunk's, as 1.16.5.
 - 1.16 surface builders of code-built biomes run as surface rules and are followed by the settings' bedrock, as in 1.16; settings' structure lists become biome tags. A builder's code gets 1.16's own
   surface noise (simplex, or Perlin where the settings turned simplex off; from the dimension file's seed, else the world's; values checked against
-  1.16.5's classes in `SurfaceNoiseValues1165Test`). A mod structure keeps the spacing its dimension's settings give it; a vanilla structure keeps
-  vanilla's spacing in every dimension (Pixelmon's drowned world and ultra space, Allthemodium's the_beyond set their own), since 1.21.1 spaces
-  per structure set for all dimensions alike.
+  1.16.5's classes in `SurfaceNoiseValues1165Test`). Mod and vanilla structures keep the spacing a dimension's
+  settings give them (below, "A dimension's own grids").
 - 1.16 biome layers (`newbiome.area`, `newbiome.layer`, `newbiome.context`) are stand-ins with 1.16's algorithms (round 5), so a mod's own layer
   stack runs as it did. In a mod dimension its biome source answers from it; in the overworld a 1.16 world type's biomes join through the climate-based
   biome placement (each next to its nearest vanilla climate), not by the mod's layer layout. A mod's mixin of a vanilla layer (abnormals_core's
@@ -615,8 +614,14 @@ Suite `mc1161` (server: 8 mods load, blocks placed), client scenario `mc1161-con
   did. The 45 and 20 are seen in a world (client scenarios `sky-structure-wear1165` and `villagegrid1171`); the 26 and 6 and the outposts have unit tests only.
   A noise generator's `getSettings()` is one object for each noise settings object, as in 1.16 (before, all generators shared one): a mod that writes
   a map without its structure into one dimension's settings at world load takes the structure out of the dimensions with these noise settings only
-  (`Structures1171.settings`). A spacing written there for one dimension, and vanilla structures taken out there, are not covered (no 1.16.5 or 1.17.1 mod of the test sets does either). Seen in
+  (`Structures1171.settings`). Seen in
   a world (`sky-structure-wear1165`: End Remastered's castles start in the overworld and nowhere in two mod dimensions).
+- What a mod writes into a generator's settings while a world loads (#751): the usual `WorldEvent.Load` handler that puts its structure's grid,
+  often from a per-world server config, into `generator.getSettings().structureConfig()`, or takes structures out. After the mods' load handlers and
+  before any chunk, that level's sets are redone from what was written (`RuntimeGrids1165`): another grid for a vanilla or mod set, no set for a
+  vanilla structure taken out (the nether's set only when fortress and bastion are both out), a set for a structure that had no grid while mods loaded.
+  Not covered: writes made after the load event, writes to stronghold rings, and writes into the shared settings of a generator that is neither a noise
+  generator nor was given settings of its own. Unit tests (`RuntimeGrids1165Test`, `WrittenGrids1171Test`); not run on a server or seen in a client.
 - A superflat world's 1.16 structures. 1.16 built the flat biome with the configured structure (`FlatLevelGeneratorSettings.STRUCTURE_FEATURES`) of
   each feature the world's settings listed, and mods added theirs at world load (Structure Gel replaces the map with a copy holding its structure,
   then adds its structures to every superflat world's settings). A write of the map now reaches the layer's superflat map (`$put$STRUCTURE_FEATURES`,

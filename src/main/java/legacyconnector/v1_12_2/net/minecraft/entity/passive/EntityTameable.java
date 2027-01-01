@@ -200,6 +200,8 @@ public abstract class EntityTameable extends EntityAnimal implements IEntityOwna
     }
 
     public legacyconnector.v1_12_2.net.minecraft.entity.ai.EntityAISit getAISit() {
+        // a view of one of the game's animals never ran initEntityAI; 1.12 mods take its sit task all the same
+        if (aiSit == null && mcc$entity != null && !mcc$hosted()) aiSit = new legacyconnector.v1_12_2.net.minecraft.entity.ai.EntityAISit(this);
         return aiSit;
     }
 

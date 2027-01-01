@@ -13,7 +13,8 @@ dedicated server with the same jars, started before the client in its own folder
 and world: one check list for two jar sets, e.g. the same mod family on two Minecraft versions; only the steps are taken, a missing or circular
 reference fails the scenario) and `prop: legacyconnector.<name>=<value>` (a system property of the layer for the client and the scenario's server,
 e.g. an experimental lane that is off by default; such a scenario runs in a client of its own) and `heap: <class> ...` (ci_client.py: a failed heap count prints who holds the old instances, HeapPaths.java) and `failures: all` (a failed expect does not end
-the scenario: the steps after it run too and every failure is reported), and `later: <jar fragment>` (one of the `mods:` lines, not installed at the first start; see `restart`), then one step per line:
+the scenario: the steps after it run too and every failure is reported) and `crashes: allowed` (the scenario wants a crash report; without it a
+crash report of the game or its server, also one written while the world is saved on leaving, fails the scenario), and `later: <jar fragment>` (one of the `mods:` lines, not installed at the first start; see `restart`), then one step per line:
   any RemoteControl verb as is (cmd /..., wait n, slot n, look yaw pitch, use, useitem, holduse n, button 0|1|2 n, creative, ...)
   expect <regex> :: <JavaScript>   evaluate the JavaScript in the game; fails unless the answer matches the regex (re.search); retried for 15 s
   expect within <s> <regex> :: <JavaScript>   the same, asked once a second for up to <s> seconds (instead of a wait for something to happen);
@@ -129,6 +130,7 @@ class Scenario:
         self.player = None  # `player:` header: safe, mortal, falls or real; None: what its steps ask for (player_mode)
         self.later = []  # jar fragments of `mods:` that are not installed at the first start
         self.props = list(props)  # "legacyconnector.<name>=<value>"
+        self.crashes_allowed = False  # `crashes: allowed`: a crash report does not fail the scenario
         self.all_failures = all_failures  # goes on after a failed expect
         self.heap = list(heap)  # classes whose old instances a failed count of the heap (gcClassHistogram) has explained
         self.steps_from = list(steps_from)  # the scenarios whose steps a `steps:` line took, in order (nested ones too)
@@ -186,6 +188,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
     seen = list(seen) if seen else [name]
     steps_from, all_failures, heap = [], False, []
     original = kubejs = player = None
+    crashes_allowed = False
     server_only, later = [], []
     for no, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
@@ -221,6 +224,10 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
             if low[9:].strip() != "all":
                 raise ScenarioError("%s:%d: failures takes only 'all'" % (name, no))
             all_failures = True
+        elif low.startswith("crashes:"):
+            if low[8:].strip() != "allowed":
+                raise ScenarioError("%s:%d: crashes takes only 'allowed'" % (name, no))
+            crashes_allowed = True
         elif low.startswith("heap:"):
             heap = line[5:].split()
             if not heap or any(not re.match(r"[A-Za-z_][\w.$]*$", c) for c in heap):
@@ -307,6 +314,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
     scenario.server_only = server_only
     scenario.later = later
     scenario.player = player
+    scenario.crashes_allowed = crashes_allowed
     return scenario
 
 
@@ -605,6 +613,33 @@ def broken_start(text):
             if found:
                 return "%s; %s" % (found.group(1).strip()[:400], m.group(0))
     return m.group(0)
+
+
+def crash_failures(results, ran, dirs):
+    """A crash report fails the scenario it was written in, whatever its steps said (`crashes: allowed` aside): the server that cannot save a world when
+    the player leaves crashes after the last step. results: [(status, detail)]; ran: [(scenario, start time)] in the same order; a report belongs to
+    the last scenario that started before it."""
+    reports = []
+    for d in dirs:
+        folder = os.path.join(d, "crash-reports")
+        try:
+            reports += [os.path.join(folder, f) for f in os.listdir(folder) if f.endswith(".txt")]
+        except OSError:
+            pass
+    out = list(results)
+    for path in sorted(reports, key=os.path.getmtime):
+        when = os.path.getmtime(path)
+        owners = [i for i, (_, since) in enumerate(ran) if when >= since - MTIME_SLACK]
+        if not owners:
+            continue  # older than this run
+        i = owners[-1]
+        if ran[i][0].crashes_allowed:
+            continue
+        status, detail = out[i]
+        why = "crash report: %s" % (crash_summary(path) or os.path.basename(path))
+        if why not in detail:
+            out[i] = ("FAIL", " | ".join(x for x in (detail, why) if x))
+    return out
 
 
 def crash_summary(path):
@@ -1203,7 +1238,7 @@ def run_scenarios(scs, out_root, without=()):
     env.setdefault("JAVA_HOME", "C:/Program Files/Java/jdk-21")
     glog = open(os.path.join(shots, "gradle.log"), "w")
     start_game(cl, env, glog)
-    results, ran = [], []
+    results, ran, started = [], [], []
     current, since = first, time.time()
     try:
         failed = wait_for_world(cl, shots)
@@ -1214,6 +1249,7 @@ def run_scenarios(scs, out_root, without=()):
             launch_end = len(cl.log())
         for i, sc in enumerate(scs if not results else ()):
             current, since = sc, time.time()
+            started.append((sc, since))
             if i > 0:
                 # a new world: the log span of the scenarios before is left out of this one's logabsent checks (the launch part stays)
                 print("=== scenario %s (same client as %s, new world)" % (sc.name, first.name), file=sys.stderr, flush=True)
@@ -1268,6 +1304,7 @@ def run_scenarios(scs, out_root, without=()):
     finally:
         try:
             cl.send("quit", 15)
+            cl.proc.wait(timeout=60)  # the world is saved on the way out, and a crash there writes its report
         except Exception:
             pass
         time.sleep(3)
@@ -1286,6 +1323,10 @@ def run_scenarios(scs, out_root, without=()):
                     f.write("one client for: %s\n" % ", ".join(s.name for s in scs))
         if server is not None:
             server.stop()
+    if results:
+        dirs = [game_dir] + ([server.dir] if server is not None else [])
+        # a break out of the loop (a new world that could not be made) leaves a scenario in `started` without a result
+        results = crash_failures(results, started[:len(results)] or [(first, 0.0)], dirs)
     # the scenarios after a failure (or a new world that could not be made) run alone
     return results + [run_group([s], out_root)[0] for s in scs[len(results):]]
 

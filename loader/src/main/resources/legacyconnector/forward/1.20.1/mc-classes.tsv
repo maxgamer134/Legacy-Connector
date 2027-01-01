@@ -12,6 +12,8 @@ net/minecraft/world/level/block/EnchantmentTableBlock	net/minecraft/world/level/
 net/minecraft/world/level/block/entity/EnchantmentTableBlockEntity	net/minecraft/world/level/block/entity/EnchantingTableBlockEntity
 net/minecraft/client/gui/screens/GenericDirtMessageScreen	net/minecraft/client/gui/screens/GenericMessageScreen
 net/minecraft/network/chat/contents/LiteralContents	net/minecraft/network/chat/contents/PlainTextContents$LiteralContents
+# the Gson adapter of the players' advancement files: 1.21.1 has a codec
+net/minecraft/advancements/AdvancementProgress$Serializer	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyAdvancementProgressSerializer
 net/minecraft/advancements/FrameType	net/minecraft/advancements/AdvancementType
 net/minecraft/advancements/RequirementsStrategy	net/minecraft/advancements/AdvancementRequirements$Strategy
 net/minecraft/world/entity/SpawnPlacements$Type	net/minecraft/world/entity/SpawnPlacementType

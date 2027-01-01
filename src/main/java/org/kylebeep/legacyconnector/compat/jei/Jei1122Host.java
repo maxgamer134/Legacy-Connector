@@ -688,6 +688,44 @@ public abstract class Jei1122Host {
         return registry.info;
     }
 
+    /**
+     * What the game's viewer is given for one of JEI's own categories: what the plugins added there and, for crafting, the mod's recipes of a class of its
+     * own ({@link #leftOutCrafting}). JEI 4 listed every recipe of the crafting registry a handler takes.
+     */
+    public final List<Object> addedRecipes(String uid) {
+        List<Object> out = recipesOf(uid);
+        if (!VanillaRecipeCategoryUid.CRAFTING.equals(uid)) return out;
+        var manager = VanillaPages.manager();
+        if (manager == null) return out;
+        var known = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Object, Boolean>());
+        known.addAll(out);
+        for (Object o : leftOutCrafting(org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeViews1122.crafting(manager), manager)) if (known.add(o)) out.add(o);
+        return out;
+    }
+
+    /**
+     * The wrappers of the crafting recipes the game's viewer leaves out: a recipe that decides for itself in code is a special recipe of the game, and the
+     * viewer lists none of those. A recipe a data pack took away is not in the game at all and stays out.
+     */
+    final List<Object> leftOutCrafting(Iterable<legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe> recipes,
+            net.minecraft.world.item.crafting.RecipeManager manager) {
+        List<Object> out = new ArrayList<>();
+        for (var recipe : recipes) {
+            if (org.kylebeep.legacyconnector.v1_12_2.bridge.GameRecipes1122.isGame(recipe)) continue;
+            boolean special = false, listed = false;
+            for (var id : org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeViews1122.idsOf(recipe)) {
+                var holder = manager.byKey(id).orElse(null);
+                if (holder == null) continue;
+                if (holder.value().isSpecial()) special = true;
+                else listed = true;
+            }
+            if (!special || listed) continue;
+            IRecipeWrapper wrapper = registry.wrapper(recipe, VanillaRecipeCategoryUid.CRAFTING);
+            if (wrapper != null) out.add(wrapper);
+        }
+        return out;
+    }
+
     /** What the plugins added to a category of the viewer itself, as wrappers: the same ones each time. */
     public final List<Object> recipesOf(String uid) {
         List<Object> out = new ArrayList<>();
@@ -1852,8 +1890,9 @@ public abstract class Jei1122Host {
             return legacy == null ? List.of() : tooltipOfOwn((legacyconnector.v1_12_2.mezz.jei.api.ingredients.IIngredientRenderer) slot.renderer, legacy, advanced);
         }
 
+        /** At least 1: a slot given a renderer of the mod's own has no capacity, and the modern JEI refuses a fluid slot without one. */
         public int capacity() {
-            return slot.capacity;
+            return Math.max(1, slot.capacity);
         }
 
         public boolean showsCapacity() {

@@ -1,0 +1,66 @@
+# SwiftBoot (start-up accelerator: Java agent, cached scans, early menu, no bytecode verification on a repeated start) beside ModernFix, whose dynamic
+# resources it switches on. One game folder, started four times. Its DLL is Windows only: on Linux the Java code runs alone.
+# judge: the four pictures show the world; the run log names no failed start.
+mods: . swiftboot-0.5.42
+mods: . modernfix-neoforge-5.28.0
+mods: 1.7.10 IronChest-6.2.0
+mods: 1.7.10 ActuallyAdditions-1.7.10-r21
+mods: 1.12.2 Mantle-1.12-1.3.3.55
+mods: 1.12.2 TConstruct-1.12.2-2.13.0.183
+later: ActuallyAdditions-1.7.10-r21
+failures: all
+# first start: SwiftBoot has no caches yet
+wait 40
+expect ^logged$ :: (function(){var F=Java.type('java.nio.file.Files');var g=mc.gameDirectory.toPath();var o=['SERVERSCRIPT swiftboot start 1'];['mods','config'].forEach(function(d){var it=F.walk(g.resolve(d)).iterator();while(it.hasNext()){var p=it.next();if(F.isRegularFile(p)&&(d=='mods'||(''+p.getFileName()).toLowerCase().indexOf('mixin')>=0))o.push('key input '+g.relativize(p)+' '+F.size(p)+' '+F.getLastModifiedTime(p).toMillis());}});var c=g.resolve('.cache/swiftboot/classes.txt');o.push('classes.txt key '+(F.exists(c)?(''+F.readString(c)).split('\n')[0]:'(none)'));var f=g.resolve('logs/swiftboot.log');if(F.exists(f))(''+F.readString(f)).split('\n').slice(-31).forEach(function(l){o.push(l);});log.info(o.join('\n'));return 'logged';})()
+expect within 60 ^swiftboot active$ :: (function(){var F=Java.type('java.nio.file.Files');var f=mc.gameDirectory.toPath().resolve('logs/swiftboot.log');if(!F.exists(f))return 'no swiftboot.log';var t=''+F.readString(f);return t.indexOf('Starting Minecraft')>=0?'swiftboot active':'no such line';})()
+expect within 30 ^none failed$ :: (function(){var C=Java.type('org.kylebeep.legacyconnector.core.LegacyLifecycle');var G=Java.type('org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201');var s=''+C.failureSummary(),g=''+G.failed().keySet();return s==''&&g=='[]'?'none failed':'failed: '+s+' '+g;})()
+expect within 30 ^items ironchest=[1-9][0-9]* tconstruct=[1-9][0-9]*$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');return 'items '+['ironchest', 'tconstruct'].map(function(n){var c=0,it=R.ITEM.keySet().iterator();while(it.hasNext())if((''+it.next().getNamespace())==n)c++;return n+'='+c;}).join(' ');})()
+shot swiftboot-legacy-1
+logabsent AccessDeniedException
+logabsent VerifyError
+logabsent NoSuchMethodError
+logabsent NoClassDefFoundError
+logabsent The menu needs more resources
+logabsent failed and was closed
+# second start: ModernFix wrote config/modernfix-mixins.properties in the first, SwiftBoot keys its caches by that file too and records them anew
+restart
+wait 40
+expect ^logged$ :: (function(){var F=Java.type('java.nio.file.Files');var g=mc.gameDirectory.toPath();var o=['SERVERSCRIPT swiftboot start 2'];['mods','config'].forEach(function(d){var it=F.walk(g.resolve(d)).iterator();while(it.hasNext()){var p=it.next();if(F.isRegularFile(p)&&(d=='mods'||(''+p.getFileName()).toLowerCase().indexOf('mixin')>=0))o.push('key input '+g.relativize(p)+' '+F.size(p)+' '+F.getLastModifiedTime(p).toMillis());}});var c=g.resolve('.cache/swiftboot/classes.txt');o.push('classes.txt key '+(F.exists(c)?(''+F.readString(c)).split('\n')[0]:'(none)'));var f=g.resolve('logs/swiftboot.log');if(F.exists(f))(''+F.readString(f)).split('\n').slice(-31).forEach(function(l){o.push(l);});log.info(o.join('\n'));return 'logged';})()
+expect within 60 ^swiftboot active$ :: (function(){var F=Java.type('java.nio.file.Files');var f=mc.gameDirectory.toPath().resolve('logs/swiftboot.log');if(!F.exists(f))return 'no swiftboot.log';var t=''+F.readString(f);return t.indexOf('Starting Minecraft')>=0?'swiftboot active':'no such line';})()
+expect within 30 ^none failed$ :: (function(){var C=Java.type('org.kylebeep.legacyconnector.core.LegacyLifecycle');var G=Java.type('org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201');var s=''+C.failureSummary(),g=''+G.failed().keySet();return s==''&&g=='[]'?'none failed':'failed: '+s+' '+g;})()
+expect within 30 ^items ironchest=[1-9][0-9]* tconstruct=[1-9][0-9]*$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');return 'items '+['ironchest', 'tconstruct'].map(function(n){var c=0,it=R.ITEM.keySet().iterator();while(it.hasNext())if((''+it.next().getNamespace())==n)c++;return n+'='+c;}).join(' ');})()
+shot swiftboot-legacy-2
+logabsent AccessDeniedException
+logabsent VerifyError
+logabsent NoSuchMethodError
+logabsent NoClassDefFoundError
+logabsent The menu needs more resources
+logabsent failed and was closed
+# third start, nothing changed: from SwiftBoot's caches (it says so only when its key is the one of the start before)
+restart
+wait 40
+expect ^logged$ :: (function(){var F=Java.type('java.nio.file.Files');var g=mc.gameDirectory.toPath();var o=['SERVERSCRIPT swiftboot start 3'];['mods','config'].forEach(function(d){var it=F.walk(g.resolve(d)).iterator();while(it.hasNext()){var p=it.next();if(F.isRegularFile(p)&&(d=='mods'||(''+p.getFileName()).toLowerCase().indexOf('mixin')>=0))o.push('key input '+g.relativize(p)+' '+F.size(p)+' '+F.getLastModifiedTime(p).toMillis());}});var c=g.resolve('.cache/swiftboot/classes.txt');o.push('classes.txt key '+(F.exists(c)?(''+F.readString(c)).split('\n')[0]:'(none)'));var f=g.resolve('logs/swiftboot.log');if(F.exists(f))(''+F.readString(f)).split('\n').slice(-31).forEach(function(l){o.push(l);});log.info(o.join('\n'));return 'logged';})()
+expect within 60 ^swiftboot active$ :: (function(){var F=Java.type('java.nio.file.Files');var f=mc.gameDirectory.toPath().resolve('logs/swiftboot.log');if(!F.exists(f))return 'no swiftboot.log';var t=''+F.readString(f);return t.indexOf('classes early')>=0?'swiftboot active':'no such line';})()
+expect within 30 ^none failed$ :: (function(){var C=Java.type('org.kylebeep.legacyconnector.core.LegacyLifecycle');var G=Java.type('org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201');var s=''+C.failureSummary(),g=''+G.failed().keySet();return s==''&&g=='[]'?'none failed':'failed: '+s+' '+g;})()
+expect within 30 ^items ironchest=[1-9][0-9]* tconstruct=[1-9][0-9]*$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');return 'items '+['ironchest', 'tconstruct'].map(function(n){var c=0,it=R.ITEM.keySet().iterator();while(it.hasNext())if((''+it.next().getNamespace())==n)c++;return n+'='+c;}).join(' ');})()
+shot swiftboot-legacy-3
+logabsent AccessDeniedException
+logabsent VerifyError
+logabsent NoSuchMethodError
+logabsent NoClassDefFoundError
+logabsent The menu needs more resources
+logabsent failed and was closed
+# after the mod set changed: our cache is written again while SwiftBoot may hold the jars of the last start
+restart +ActuallyAdditions-1.7.10-r21
+wait 40
+expect ^logged$ :: (function(){var F=Java.type('java.nio.file.Files');var g=mc.gameDirectory.toPath();var o=['SERVERSCRIPT swiftboot start 4'];['mods','config'].forEach(function(d){var it=F.walk(g.resolve(d)).iterator();while(it.hasNext()){var p=it.next();if(F.isRegularFile(p)&&(d=='mods'||(''+p.getFileName()).toLowerCase().indexOf('mixin')>=0))o.push('key input '+g.relativize(p)+' '+F.size(p)+' '+F.getLastModifiedTime(p).toMillis());}});var c=g.resolve('.cache/swiftboot/classes.txt');o.push('classes.txt key '+(F.exists(c)?(''+F.readString(c)).split('\n')[0]:'(none)'));var f=g.resolve('logs/swiftboot.log');if(F.exists(f))(''+F.readString(f)).split('\n').slice(-31).forEach(function(l){o.push(l);});log.info(o.join('\n'));return 'logged';})()
+expect within 60 ^swiftboot active$ :: (function(){var F=Java.type('java.nio.file.Files');var f=mc.gameDirectory.toPath().resolve('logs/swiftboot.log');if(!F.exists(f))return 'no swiftboot.log';var t=''+F.readString(f);return t.indexOf('Starting Minecraft')>=0?'swiftboot active':'no such line';})()
+expect within 30 ^none failed$ :: (function(){var C=Java.type('org.kylebeep.legacyconnector.core.LegacyLifecycle');var G=Java.type('org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201');var s=''+C.failureSummary(),g=''+G.failed().keySet();return s==''&&g=='[]'?'none failed':'failed: '+s+' '+g;})()
+expect within 30 ^items ironchest=[1-9][0-9]* tconstruct=[1-9][0-9]* actuallyadditions=[1-9][0-9]*$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');return 'items '+['ironchest', 'tconstruct', 'actuallyadditions'].map(function(n){var c=0,it=R.ITEM.keySet().iterator();while(it.hasNext())if((''+it.next().getNamespace())==n)c++;return n+'='+c;}).join(' ');})()
+shot swiftboot-legacy-4
+logabsent AccessDeniedException
+logabsent VerifyError
+logabsent NoSuchMethodError
+logabsent NoClassDefFoundError
+logabsent The menu needs more resources
+logabsent failed and was closed

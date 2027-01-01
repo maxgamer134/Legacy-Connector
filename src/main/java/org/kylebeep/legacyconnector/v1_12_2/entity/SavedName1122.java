@@ -5,11 +5,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 
-/** The name in a saved entity that is not in the level (on a shoulder): 1.12.2 wrote the plain text, the modern game writes a text component as JSON. */
+/** The name in a saved entity: 1.12.2 wrote the plain text, the modern game writes a text component as JSON. */
 public final class SavedName1122 {
     private static final String KEY = "CustomName";
 
     private SavedName1122() {}
+
+    /** The tag as an entity's reader gets it, with the name as plain text: a copy, or the same one where there is no name to change. */
+    public static CompoundTag bare(CompoundTag modern, HolderLookup.Provider registries) {
+        return modern.contains(KEY, Tag.TAG_STRING) ? toLegacy(modern, registries) : modern;
+    }
 
     /** A copy with the name as plain text. */
     public static CompoundTag toLegacy(CompoundTag modern, HolderLookup.Provider registries) {

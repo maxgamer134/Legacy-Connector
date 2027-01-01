@@ -1885,12 +1885,18 @@ public final class CoremodSites {
                     if (answered != null) values[index] = answered[0];
                     continue;
                 }
-                Object r = call(b, values);
+                boolean duplicated = b.op.endsWith("_dup"), own = b.op.endsWith("_own");
+                Object[] asked = values;
+                if (own && takes(b, index)) {
+                    asked = withAnother(b, index, values);
+                    if (asked == null) continue;
+                }
+                Object r = call(b, asked);
                 if (r == null) continue;
-                boolean duplicated = b.op.endsWith("_dup");
-                String op = RETURNS_ON_FALSE.equals(b.op) || b.op.startsWith(ANSWERS) ? "" : duplicated ? b.op.substring(0, b.op.length() - 4) : b.op;
-                boolean useOp = !op.isEmpty() && (duplicated || !takes(b, index));
-                Bound combine = takes(b, index) || useOp ? null : combiner(all, b);
+                String op = RETURNS_ON_FALSE.equals(b.op) || b.op.startsWith(ANSWERS) ? "" : duplicated || own ? b.op.substring(0, b.op.length() - 4) : b.op;
+                boolean useOp = !op.isEmpty() && (duplicated || own || !takes(b, index));
+                Bound combine = useOp || takes(b, index) && !own ? null : combiner(all, b);
+                if (own && !useOp && combine == null) continue; // a factor whose helper was not bound: the value stays
                 if (useOp && values[index] instanceof Boolean v && r instanceof Boolean n) {
                     values[index] = booleanOperation(op, v, n);
                 } else if (useOp && values[index] instanceof Number v && r instanceof Number n) {
@@ -2073,6 +2079,22 @@ public final class CoremodSites {
     private static CoremodHookGuard guardOf(Class<?> owner, OwnMethods.Sig method, int[] from, Class<?>[] offered) {
         for (int i = 0; i < from.length; i++) {
             if (from[i] >= 0 && offered[from[i]].getName().endsWith(".net.minecraft.entity.Entity")) return CoremodHookGuard.of(owner, method, i);
+        }
+        return null;
+    }
+
+    /**
+     * The values for a hook whose arguments the transformer pushed itself (an {@code _own} op) but which the binding, going by type, gave the value at
+     * {@code index}: that one is replaced by the next offered value of the same class the hook does not take yet (the partial tick beside a float that is
+     * being changed). Null when there is none: the hook is then left out rather than fed the value it changes.
+     */
+    private static Object[] withAnother(Bound b, int index, Object[] values) {
+        for (int step = 1; step < values.length; step++) {
+            int other = (index + step) % values.length;
+            if (takes(b, other) || values[other] == null || values[index] == null || values[other].getClass() != values[index].getClass()) continue;
+            Object[] asked = values.clone();
+            asked[index] = values[other];
+            return asked;
         }
         return null;
     }

@@ -63,6 +63,13 @@ class Mc189JarsTest {
     }
 
     @Test
+    void theBirchGeneratorHasIts1122Name() {
+        // left to the synthesizer it is no WorldGenerator, and a method that keeps it in such a variable does not verify (TragicMC, #848)
+        assertEquals("net/minecraft/world/gen/feature/WorldGenBirchTree",
+                ForwardRenames.forVersion(LegacyVersion.V1_8_9).get("net/minecraft/world/gen/feature/WorldGenForest"));
+    }
+
+    @Test
     void classRenameTargetsExistInTheShim() throws Exception {
         Set<String> shim = new HashSet<>();
         try (InputStream in = getClass().getClassLoader().getResourceAsStream("legacyconnector/legacy/1.12.2/hierarchy.txt")) {

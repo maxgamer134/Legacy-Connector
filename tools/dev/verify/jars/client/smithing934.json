@@ -1,0 +1,5 @@
+{"suite": "smithing934",
+ "jars": [
+  {"line": [".", "legendaryswords-alpha-1.0.1"], "file": "legendaryswords-alpha-1.0.1-1.18.1.jar", "project": "curseforge", "version": "3669519", "size": 117471, "sha1": "cc2908e839cff02cbb5caf4f9f71ff2ba60f5080", "sha512": "4bda311d6d59887be6f1127da6e6ce1bf21235a4451cf1b3ababf5561b6e626ad2447ec713c578b088902e8df79995586dc1086940fb92c31f2956ebe2555819", "url": "https://mediafilez.forgecdn.net/files/3669/519/legendaryswords-alpha-1.0.1-1.18.1.jar"}
+ ],
+ "missing": []}
