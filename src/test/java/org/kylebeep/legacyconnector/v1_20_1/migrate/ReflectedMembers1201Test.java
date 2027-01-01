@@ -506,7 +506,11 @@ class ReflectedMembers1201Test {
         // No Chat Reports 1.19.2: the ServerData the server list's listener captured, under the parameter name of Forge's own game
         Class<?> listener = Class.forName("net.minecraft.client.multiplayer.ServerStatusPinger$1", false, loader);
         var captured = Early1201.classGetDeclaredField(listener, "val$p_105460_");
-        assertEquals("val$serverData", captured.getName());
+        // the one captured ServerData: val$data in the game players run, val$serverData in a recompiled development game
+        assertEquals(List.of(captured), java.util.Arrays.stream(listener.getDeclaredFields())
+                .filter(f -> f.isSynthetic() && f.getType() == net.minecraft.client.multiplayer.ServerData.class).toList());
+        assertTrue(java.util.Set.of("val$data", "val$serverData").contains(captured.getName()), captured.getName());
+        assertEquals(captured, Early1201.classGetDeclaredField(listener, "val$data"));
         assertEquals("net.minecraft.client.multiplayer.ServerData", captured.getType().getName());
         assertEquals(captured, Round7Compat.lookup(listener, "val$p_105460_"));
         assertEquals("serverViewDistance", Early1201.classGetDeclaredField(net.minecraft.server.level.ChunkMap.class, "viewDistance").getName());

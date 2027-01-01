@@ -516,6 +516,37 @@ final class Mixin1201 {
     }
 
     /**
+     * A {@code @Shadow} of a local an anonymous class captured ({@code val$data}) keeps the name players have and gets the one of a development game as
+     * its alias ({@link CompilerNames1201}): Mixin takes the alias only where the target lacks the name. Returns the number of aliases added.
+     */
+    static int aliasCapturedShadows(ClassNode node, List<String> targets) {
+        int added = 0;
+        for (FieldNode f : node.fields) {
+            if (!f.name.startsWith("val$")) continue;
+            AnnotationNode shadow = find(f.visibleAnnotations, SHADOW);
+            if (shadow == null) shadow = find(f.invisibleAnnotations, SHADOW);
+            if (shadow == null) continue;
+            for (String target : targets) {
+                String other = CompilerNames1201.recompiledField(target, f.name, f.desc);
+                if (other == null) continue;
+                if (shadow.values == null) shadow.values = new ArrayList<>();
+                int at = shadow.values.indexOf("aliases");
+                List<Object> aliases = new ArrayList<>();
+                if (at >= 0) aliases.addAll((List<?>) shadow.values.get(at + 1));
+                if (aliases.contains(other)) continue;
+                aliases.add(other);
+                if (at >= 0) shadow.values.set(at + 1, aliases);
+                else {
+                    shadow.values.add("aliases");
+                    shadow.values.add(aliases);
+                }
+                added++;
+            }
+        }
+        return added;
+    }
+
+    /**
      * The injectors of a method of which 1.21.1 moved a part to another method of the same class (C rows whose new owner is the old one:
      * {@code SignEditScreen.render} takes the sign's texture in {@code renderSignBackground}): each selector is renamed on its own, so the mixin keeps its
      * shadows and its other injectors. An injector whose locals the row does not vouch for stays as it is and is judged like any other. Returns the
@@ -1177,6 +1208,7 @@ final class Mixin1201 {
         for (String done : AccessorNames1201.rename(node, targets, h, st.renamedAccessors))
             st.repair.notes.add("Mixin " + node.name + ": accessor/invoker " + done + " renamed, 1.21.1 has a method of that name");
         st.shadowsRetargeted += renameShadowMembers(node, targets, t);
+        aliasCapturedShadows(node, targets);
         st.shadowsRetargeted += renameModTargetOverrides(node, targets, h, t);
         st.shadowsRetargeted += retargetInheritedShadowFields(node, targets, h);
         st.shadowsRetargeted += retargetInheritedShadowMethods(node, targets, h);
@@ -5061,8 +5093,7 @@ final class Mixin1201 {
         Map<String, String> fields = new java.util.HashMap<>();   // old name + desc -> new name
         Map<String, String> methods = new java.util.HashMap<>();
         for (org.objectweb.asm.tree.FieldNode f : node.fields) {
-            // names with '$' are skipped, except a local an anonymous class captured (val$data of ServerStatusPinger$1 is val$serverData now: the
-            // captured local was renamed)
+            // names with '$' are skipped, except a local an anonymous class captured
             if (!hasAnnotation(f.visibleAnnotations, f.invisibleAnnotations, SHADOW_DESC) || f.name.indexOf('$') >= 0 && !f.name.startsWith("val$")) continue;
             for (String target : targets) {
                 String r = t.renamedMember(target, f.name, ":" + f.desc);
