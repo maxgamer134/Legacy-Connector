@@ -430,12 +430,6 @@ public final class BridgeMethods {
             il.add(new TypeInsnNode(Opcodes.CHECKCAST, to.getInternalName()));
             return true;
         }
-        if (rule.oldName().equals("getBlockId") && from.getSort() == Type.INT && to.getSort() == Type.OBJECT) { // number 0 was air, and 1.7.10's getBlock never answers null
-            if (!convert(il, from, to, h)) return false;
-            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPERS147, "blockOrAir", "(Ljava/lang/Object;)Ljava/lang/Object;", false));
-            il.add(new TypeInsnNode(Opcodes.CHECKCAST, to.getInternalName()));
-            return true;
-        }
         String helper = valueHelper(from, to, rule, h);
         if (helper == null) return convert(il, from, to, h);
         // helpers take and return Object so the desc needs no shim types

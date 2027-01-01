@@ -400,11 +400,6 @@ public final class Redirects147 {
         return location instanceof legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation l && l.getResourcePath().equals("textures/atlas/blocks.png") ? "/terrain.png" : "/gui/items.png";
     }
 
-    /** The block of a number a mod's own block view answered: air for 0 and for a number without a block, as 1.7.10's getBlock, which never answers null. */
-    public static Object blockOrAir(Object block) {
-        return block != null ? block : legacyconnector.v1_7_10.net.minecraft.init.Blocks.air;
-    }
-
     /** The atlas for a sheet path a slot override answers; a sheet of the mod's own keeps its path (it has no atlas sprite, so the slot shows nothing). */
     public static Object sheetLocation(Object path) {
         if (!(path instanceof String s)) return null;

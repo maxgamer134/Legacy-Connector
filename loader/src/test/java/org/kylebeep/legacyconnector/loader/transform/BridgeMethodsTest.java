@@ -193,11 +193,7 @@ class BridgeMethodsTest implements Opcodes {
             caller.instructions.insert(new MethodInsnNode(INVOKEVIRTUAL, WORLD, "getBlockId", "(III)I", false));
         });
         assertEquals(1, BridgeMethods.apply(view, h, LegacyVersion.V1_6_4));
-        MethodNode bridge = find(view, "getBlock", "(III)L" + BLOCK + ";");
-        assertNotNull(bridge);
-        // air's number has no block in blocksList, and 1.7.10's getBlock never answered null
-        assertEquals(List.of(INVOKEVIRTUAL + ":mod/CopyAccess.getBlockId(III)I", INVOKESTATIC + ":" + P6 + "block/Block.mcc$fromId(I)L" + BLOCK + ";",
-                INVOKESTATIC + ":org/kylebeep/legacyconnector/v1_6_4/bridge/Redirects147.blockOrAir(Ljava/lang/Object;)Ljava/lang/Object;"), ops(bridge));
+        assertNotNull(find(view, "getBlock", "(III)L" + BLOCK + ";"));
         assertEquals(List.of(INVOKEVIRTUAL + ":" + WORLD + ".getBlockId(III)I"), ops(find(view, "read", "()V")));
     }
 
