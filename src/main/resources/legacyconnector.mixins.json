@@ -233,6 +233,8 @@
     "AttributeInstanceUncappedMixin",
     "GameDataRegisterGuardMixin",
     "LiquidBlockDeferredFluidMixin",
+    "GuestTilesState1710Mixin",
+    "GuestTileShown1710Mixin",
     "RegisterEventSideBySideMixin",
     "RegisterEventStandInMixin",
     "EntityAttributeCreationSideBySideMixin",

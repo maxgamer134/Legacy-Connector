@@ -1,0 +1,235 @@
+package org.kylebeep.legacyconnector.v1_7_10.bridge;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Map;
+import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
+import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFurnace;
+import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySkull;
+import legacyconnector.v1_7_10.net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.SkullBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.BlocksLevel;
+import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.core.data.TestComponents;
+import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
+
+/** {@code World.setTileEntity} with a mod's own furnace on the game's furnace block: 1.7.10's chunk took it, the world ticked it and it was saved under its own id. */
+class TileOnGameBlock1710Test {
+    private static final BlockPos AT = new BlockPos(1, 64, 2);
+
+    public static class ModFurnace extends TileEntityFurnace {
+        public int ticks, mark;
+
+        @Override
+        public void updateEntity() {
+            ticks++;
+        }
+
+        @Override
+        public void readFromNBT(NBTTagCompound tag) {
+            super.readFromNBT(tag);
+            mark = tag.getInteger("Mark");
+        }
+
+        @Override
+        public void writeToNBT(NBTTagCompound tag) {
+            super.writeToNBT(tag);
+            tag.setInteger("Mark", mark);
+        }
+    }
+
+    private static java.lang.reflect.Field type;
+    private static Object before;
+
+    @BeforeAll
+    static void boot() throws Exception {
+        GameForTests.living();
+        TestComponents.bindLegacyMeta();
+        TileEntityBridge.addMapping(ModFurnace.class, "legacytest:guest_furnace_1710");
+        TileEntityBridge.addMapping(ModHead.class, "legacytest:guest_head_1710");
+        ((net.minecraft.core.MappedRegistry<?>) BuiltInRegistries.BLOCK_ENTITY_TYPE).unfreeze();
+        type = TileEntityBridge.class.getDeclaredField("type");
+        type.setAccessible(true);
+        before = type.get(null);
+        type.set(null, BlockEntityType.Builder.of(LegacyBlockEntity::new, GuestTiles1710.blocks().toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+    }
+
+    @AfterAll
+    static void putBack() throws Exception {
+        if (type != null) type.set(null, before);
+    }
+
+    private static BlocksLevel level() throws Exception {
+        var level = BlocksLevel.withTiles(Map.of(AT, Blocks.FURNACE.defaultBlockState()), false);
+        level.recipes = new net.minecraft.world.item.crafting.RecipeManager(level.registryAccess());
+        return level;
+    }
+
+    private static ModFurnace put(BlocksLevel level) {
+        var tile = new ModFurnace();
+        tile.mark = 9;
+        tile.setInventorySlotContents(0, legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(new ItemStack(Items.IRON_ORE, 5)));
+        World.mcc$wrap((Level) level).setTileEntity(1, 64, 2, tile);
+        return tile;
+    }
+
+    @Test
+    void itStandsInTheBlockAndTicks() throws Exception {
+        var level = level();
+        var tile = put(level);
+        assertSame(tile, World.mcc$wrap((Level) level).getTileEntity(1, 64, 2));
+        assertInstanceOf(LegacyBlockEntity.class, level.getBlockEntity(AT)).tick();
+        assertEquals(1, tile.ticks);
+    }
+
+    @Test
+    void itIsSavedAndReadUnderItsOwnId() throws Exception {
+        var level = level();
+        put(level);
+        var saved = level.getBlockEntity(AT).saveWithoutMetadata(level.registryAccess());
+        assertEquals("legacytest:guest_furnace_1710", saved.getCompound("legacy").getString("id"));
+        var again = new LegacyBlockEntity(AT, Blocks.FURNACE.defaultBlockState());
+        again.loadWithComponents(saved, level.registryAccess());
+        again.setLevel(level);
+        var tile = assertInstanceOf(ModFurnace.class, again.legacy());
+        assertEquals(9, tile.mark);
+        assertEquals(5, tile.getStackInSlot(0).mcc$count());
+    }
+
+    private static World world(BlocksLevel level) {
+        return World.mcc$wrap((Level) level);
+    }
+
+    private static legacyconnector.v1_7_10.net.minecraft.item.ItemStack ore(int count) {
+        return legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(new ItemStack(Items.IRON_ORE, count));
+    }
+
+    /** A world saved while the mod's furnace was dropped: the player's ore is in the game's one. */
+    private static FurnaceBlockEntity filled(BlocksLevel level, int count) {
+        var game = assertInstanceOf(FurnaceBlockEntity.class, level.getBlockEntity(AT));
+        game.setItem(0, new ItemStack(Items.IRON_ORE, count));
+        return game;
+    }
+
+    @Test
+    void whatTheGamesFurnaceHeldGoesOverIntoAnEmptyOne() throws Exception {
+        var level = level();
+        filled(level, 7);
+        var tile = new ModFurnace();
+        world(level).setTileEntity(1, 64, 2, tile);
+        assertEquals(7, tile.getStackInSlot(0).mcc$count());
+        assertNull(tile.getStackInSlot(1));
+    }
+
+    /** The mod reads the old one first and writes the same slots after it has set its own: nothing is there twice. */
+    @Test
+    void aModThatMovesTheContentsItselfHasThemOnce() throws Exception {
+        var level = level();
+        filled(level, 7);
+        var old = assertInstanceOf(TileEntityFurnace.class, world(level).getTileEntity(1, 64, 2));
+        var held = old.getStackInSlot(0);
+        world(level).setTileEntity(1, 64, 2, new ModFurnace());
+        var now = assertInstanceOf(ModFurnace.class, world(level).getTileEntity(1, 64, 2));
+        now.setInventorySlotContents(0, held);
+        assertEquals(7, now.getStackInSlot(0).mcc$count());
+        assertNull(now.getStackInSlot(1));
+        assertNull(now.getStackInSlot(2));
+    }
+
+    @Test
+    void oneThatHoldsSomethingKeepsItsOwnContents() throws Exception {
+        var level = level();
+        filled(level, 7);
+        assertEquals(5, put(level).getStackInSlot(0).mcc$count());
+    }
+
+    /** The mod takes its furnace out again by setting one of the game's class: the game's block entity is back, and what is written later reaches it. */
+    @Test
+    void theGamesOwnClassBringsTheGamesBlockEntityBack() throws Exception {
+        var level = level();
+        var guest = put(level);
+        var plain = new TileEntityFurnace();
+        world(level).setTileEntity(1, 64, 2, plain);
+        var game = assertInstanceOf(FurnaceBlockEntity.class, level.getBlockEntity(AT));
+        assertTrue(guest.isInvalid());
+        assertEquals(5, game.getItem(0).getCount());
+        assertSame(plain, world(level).getTileEntity(1, 64, 2));
+        plain.setInventorySlotContents(0, ore(3));
+        assertEquals(3, game.getItem(0).getCount());
+    }
+
+    /** The mod is taken out of the pack: the ore is still in the furnace, and it is saved as one of the game's. */
+    @Test
+    void withoutTheModTheContentsStay() throws Exception {
+        var level = level();
+        put(level);
+        var saved = level.getBlockEntity(AT).saveWithoutMetadata(level.registryAccess());
+        saved.getCompound("legacy").putString("id", "legacytest:taken_out");
+        var again = new LegacyBlockEntity(AT, Blocks.FURNACE.defaultBlockState());
+        again.loadWithComponents(saved, level.registryAccess());
+        again.setLevel(level);
+        assertSame(TileEntityFurnace.class, again.legacy().getClass());
+        assertEquals(5, ((TileEntityFurnace) again.legacy()).getStackInSlot(0).mcc$count());
+        assertEquals("Furnace", again.saveWithoutMetadata(level.registryAccess()).getCompound("legacy").getString("id"));
+    }
+
+    public static class ModHead extends TileEntitySkull {}
+
+    @Test
+    void aModsHeadIsTheBlockItNames() throws Exception {
+        var level = BlocksLevel.withTiles(Map.of(AT, Blocks.SKELETON_SKULL.defaultBlockState()), false);
+        var head = new ModHead();
+        head.func_152107_a(2);
+        world(level).setTileEntity(1, 64, 2, head);
+        assertTrue(level.getBlockState(AT).is(Blocks.ZOMBIE_HEAD));
+        assertSame(head, world(level).getTileEntity(1, 64, 2));
+        head.func_152107_a(4);
+        assertTrue(level.getBlockState(AT).is(Blocks.CREEPER_HEAD));
+        assertSame(head, world(level).getTileEntity(1, 64, 2));
+        assertFalse(head.isInvalid());
+        assertInstanceOf(SkullBlockEntity.class, GuestTiles1710.shown(level.getBlockEntity(AT)));
+        head.func_152106_a(new com.mojang.authlib.GameProfile(new java.util.UUID(1, 2), "Somebody"));
+        assertTrue(level.getBlockState(AT).is(Blocks.PLAYER_HEAD));
+        var shown = assertInstanceOf(SkullBlockEntity.class, GuestTiles1710.shown(level.getBlockEntity(AT)));
+        assertEquals("Somebody", shown.getOwnerProfile().gameProfile().getName());
+        assertSame(head, world(level).getTileEntity(1, 64, 2)); // what is shown stands nowhere
+    }
+
+    @Test
+    void aBlockWithoutATileEntityTakesNone() throws Exception {
+        for (BlockState state : new BlockState[] {Blocks.STONE.defaultBlockState(), Blocks.RED_BED.defaultBlockState()}) {
+            var level = BlocksLevel.withTiles(Map.of(AT, state), false);
+            world(level).setTileEntity(1, 64, 2, new ModFurnace());
+            assertFalse(level.getBlockEntity(AT) instanceof LegacyBlockEntity, state.toString());
+        }
+    }
+
+    @Test
+    void itIsReadByAComparatorAndSpillsWhenTheBlockGoes() throws Exception {
+        var level = level().withWorldData();
+        var tile = put(level);
+        var state = level.getBlockState(AT);
+        assertEquals(1, GuestTiles1710.signal(state, level, AT));
+        GuestTiles1710.broken(state, level, AT, tile);
+        int ore = 0;
+        for (var e : level.added) if (e instanceof net.minecraft.world.entity.item.ItemEntity item && item.getItem().is(Items.IRON_ORE)) ore += item.getItem().getCount();
+        assertEquals(5, ore);
+    }
+}

@@ -3079,6 +3079,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             if (stand instanceof TileEntity te && be instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity host) {
                 te.worldObj = null; // the generation region is gone: the host gives it the real world
                 host.replaceLegacy(te);
+            } else if (stand instanceof TileEntity te && be.getLevel() != null && org.kylebeep.legacyconnector.v1_7_10.bridge.GuestTiles1710.put(mcc$wrap(be.getLevel()), be.getBlockPos(), te)) {
+                return; // a mod's own class stays what it is
             } else if (stand instanceof TileEntity te) {
                 // a vanilla block entity (spawner, chest, ...) got what the populator put into the stand-in: copy it over, else
                 // everything generated past the region came out empty (Roguelike Dungeons' spawners and chests, #124)

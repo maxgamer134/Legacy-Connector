@@ -212,8 +212,9 @@ public final class TileEntityBridge {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void registerType(List<LegacyBlockAdapter> adapters) {
         if (type != null) return;
-        // and the vanilla blocks that run a mod's block with its own tile entity
-        var blocks = java.util.stream.Stream.concat(adapters.stream().filter(a -> a instanceof LegacyEntityHost), VanillaSwap1710.tileBlocks().stream())
+        // and the vanilla blocks that run a mod's block with its own tile entity, or take one a mod sets
+        var blocks = java.util.stream.Stream.concat(java.util.stream.Stream.concat(adapters.stream().filter(a -> a instanceof LegacyEntityHost),
+                        VanillaSwap1710.tileBlocks().stream()), GuestTiles1710.blocks()).distinct()
                 .toArray(net.minecraft.world.level.block.Block[]::new);
         BlockEntityType<LegacyBlockEntity> built = BlockEntityType.Builder.of(LegacyBlockEntity::new, blocks).build(null);
         LegacyRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_tile_1_7_10"),
@@ -579,6 +580,12 @@ public final class TileEntityBridge {
         boolean late = org.kylebeep.legacyconnector.core.LateWrites.known(world.mcc$level(), pos);
         if (!late) be = blockEntityAt(world.mcc$level(), pos);
         if (be instanceof LegacyBlockEntity l) {
+            var game = GuestTiles1710.back(world, pos, l, te);
+            if (game != null) {
+                fill(game, te, world.mcc$level().registryAccess());
+                shows(game, te);
+                return;
+            }
             l.replaceLegacy(te);
             if (te != null && te.worldObj == null) te.worldObj = world;
         } else if (te != null && world.mcc$level() != null
@@ -609,6 +616,7 @@ public final class TileEntityBridge {
             te.validate();
         } else if (te != null) {
             if (be == null || legacyAt(world, pos) == null || !fill(be, te, world.mcc$level().registryAccess())) {
+                if (GuestTiles1710.put(world, pos, te)) return;
                 LOG.debug("Legacy setTileEntity at {} ignored: block there does not host legacy tile entities", pos);
                 return;
             }
@@ -654,7 +662,16 @@ public final class TileEntityBridge {
                 if (be == null) continue;
                 var level = te.worldObj == null ? null : te.worldObj.mcc$levelObject();
                 if (be instanceof LegacyBlockEntity host) host.replaceLegacy(te);
-                else if (!fill(be, te, level == null ? net.minecraft.core.RegistryAccess.EMPTY : level.registryAccess())) continue;
+                else if (!fill(be, te, level == null ? net.minecraft.core.RegistryAccess.EMPTY : level.registryAccess())) {
+                    if (!GuestTiles1710.modsOwn(te) || !type.isValid(state)) continue;
+                    if (te instanceof org.kylebeep.legacyconnector.core.flatten.ToldByTile.OfBlock says && says.mcc$told(state) != state) {
+                        state = says.mcc$told(state); // a head's kind is its block today
+                        chunk.setBlockState(pos, state, false);
+                    }
+                    var guest = new LegacyBlockEntity(pos, state);
+                    guest.replaceLegacy(te);
+                    be = guest;
+                }
                 chunk.setBlockEntity(be);
             } catch (RuntimeException | LinkageError e) {
                 org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(LOG, "a tile entity its generator placed", te, pos.toShortString(), e);
