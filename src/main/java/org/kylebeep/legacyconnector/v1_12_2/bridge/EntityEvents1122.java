@@ -113,7 +113,7 @@ public final class EntityEvents1122 {
             }
         });
         bus.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) -> {
-            if (!legacyconnector.v1_12_2.net.minecraft.world.World.mcc$anyListener) return;
+            if (!legacyconnector.v1_12_2.net.minecraft.world.World.mcc$anyListener || org.kylebeep.legacyconnector.core.LevelMoves.visiting(e.getEntity())) return;
             Entity entity = entity(e.getEntity());
             var world = WorldBridge1122.wrap(e.getLevel());
             if (entity == null || world == null || world.mcc$listeners().isEmpty()) return;

@@ -188,6 +188,16 @@ class OwnWorldEntities1122Test {
             assertTrue(real.spawnEntity(thing));
             var modern = thing.mcc$modern();
             Allocated.set(modern, net.minecraft.world.entity.Entity.class, "isAddedToLevel", true); // what the real level does
+            modern.setLevelCallback(new net.minecraft.world.level.entity.EntityInLevelCallback() {
+                @Override
+                public void onMove() {}
+
+                @Override
+                public void onRemove(net.minecraft.world.entity.Entity.RemovalReason reason) {
+                    modern.onRemovedFromLevel();
+                }
+            });
+            thing.told.clear();
             var world = building();
             Entity.mcc$set$world(thing, world);
             assertTrue(world.spawnEntity(thing));
@@ -195,7 +205,8 @@ class OwnWorldEntities1122Test {
             assertSame(world, Entity.mcc$get$world(thing));
             assertTrue(Entity.mcc$get$addedToChunk(thing));
             assertEquals(List.of(thing), World.mcc$get$loadedEntityList(world));
-            Allocated.set(modern, net.minecraft.world.entity.Entity.class, "isAddedToLevel", false);
+            assertFalse(modern.isAddedToLevel());
+            assertEquals(List.of("added"), thing.told, "moved by hand it is not told that it left");
             level.added.clear();
             Entity.mcc$set$world(thing, real);
             assertTrue(real.spawnEntity(thing));

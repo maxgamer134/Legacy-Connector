@@ -21,10 +21,17 @@ public final class LevelMoves {
     /** An entity of a level goes into a world a mod made itself: no level holds it there, and it lives on. Nothing happens to one that is in none. */
     public static void visit(Entity moved) {
         if (moved == null || moved instanceof Player) return;
-        if (moved.isAddedToLevel() && !moved.isRemoved()) moved.remove(Entity.RemovalReason.CHANGED_DIMENSION);
-        else if (!LEFT.remove(moved)) return;
+        if (moved.isAddedToLevel() && !moved.isRemoved()) {
+            VISITING.add(moved);
+            moved.remove(Entity.RemovalReason.CHANGED_DIMENSION);
+        } else if (LEFT.remove(moved)) VISITING.add(moved);
+        else return;
         moved.revive();
-        VISITING.add(moved);
+    }
+
+    /** Whether it is on its way into such a world or there: the lists a mod moved it by told nobody that it was removed. */
+    public static boolean visiting(Entity moved) {
+        return moved != null && VISITING.contains(moved);
     }
 
     /** The server's tick, else the level's time: what a list of the layer is rebuilt by. */
