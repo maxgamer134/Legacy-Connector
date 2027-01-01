@@ -1,0 +1,198 @@
+# A mod's own key in place of the attack and inventory keys (1.7.10 and 1.12.2 in one game): presses. The test puts the bindings in itself, as such a mod would.
+mods: 1.7.10 IronChest-6.2.0
+mods: 1.12.2 ChanceCubes-1.12.2
+world: minecraft:flat
+failures: all
+wait 40
+cmd /fill -3 148 -4 3 148 12 minecraft:stone
+cmd /fill 0 150 2 0 150 5 minecraft:gold_block
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+js kOn=false; kGame=function(v){return Java.type('legacyconnector.'+v+'.net.minecraft.client.Minecraft').mcc$get$gameSettings(null);}; kHand=function(){return Java.type('org.kylebeep.legacyconnector.core.input.MouseButtons').down(mc.getWindow().getWindow(),3);}; kMod=function(v,name,how){var K=Java.type('legacyconnector.'+v+'.net.minecraft.client.settings.KeyBinding'),f=how=='no'?function(){return false;}:how=='hand'||how=='press'?function(){return kHand();}:how=='behind'?function(){var k=kOld[v+name];return v=='v1_7_10'?k.getIsKeyPressed():k.isKeyDown();}:function(){return true;},g=how=='press'?function(){if(kLeft[v]>0){kLeft[v]--;return true;}return false;}:how=='behind'?function(){return kOld[v+name].isPressed();}:function(){return false;};return new (Java.extend(K,v=='v1_7_10'?{getIsKeyPressed:f,isPressed:g}:{isKeyDown:f,isPressed:g}))('key.lctest.'+v+'.'+name+'.'+(how||'yes'),0,'key.categories.misc');}; kOld={}; kLeft={v1_7_10:0,v1_12_2:0}; 'ready'
+js kPut=function(v,f,how){kOld[v+f]=kGame(v)[f];kGame(v)[f]=kMod(v,f,how);return 'PUT '+(kGame(v)[f]!=kOld[v+f]);}; kBack=function(v,f){kGame(v)[f]=kOld[v+f];return 'BACK '+(kGame(v)[f]==kOld[v+f]);}; 'ready'
+js kKey=Java.type('com.mojang.blaze3d.platform.InputConstants$Type').MOUSE.getOrCreate(3); kA=mc.options.keyAttack.getKey(); kI=mc.options.keyInventory.getKey(); kPress=function(){Java.type('net.minecraft.client.KeyMapping').click(kKey);return 'pressed';}; 'ready'
+js kGold=function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var n=0;for(var z=2;z<=5;z++)if(String(server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,150,z))).indexOf('gold_block')>=0)n++;return 'GOLD '+n;}})).join();}; kScreen=function(){return 'SCREEN '+(mc.screen==null?'none':mc.screen instanceof Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen')?'inventory':mc.screen.getClass().getSimpleName());}; kClose=function(){mc.executeBlocking(function(){if(mc.player!=null&&mc.screen!=null)mc.player.closeContainer();});return 'closed';}; 'ready'
+# attack: in creative mode each press breaks the next of four blocks in a row
+cmd /gamemode creative @s
+wait 10
+js mc.options.keyAttack.setKey(kKey); Java.type('net.minecraft.client.KeyMapping').resetMapping(); 'ready'
+wait 10
+expect ^GOLD 4$ :: kGold()
+# one mod's press counts beside another mod's binding that only repeats the player's hand, in both orders
+expect ^PUT true$ :: kPut('v1_7_10','keyBindAttack','press')
+expect ^PUT true$ :: kPut('v1_12_2','keyBindAttack','hand')
+js kLeft.v1_7_10=1; 'one'
+wait 10
+expect ^GOLD 3$ :: kGold()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindAttack')
+expect ^BACK true$ :: kBack('v1_12_2','keyBindAttack')
+expect ^PUT true$ :: kPut('v1_7_10','keyBindAttack','hand')
+expect ^PUT true$ :: kPut('v1_12_2','keyBindAttack','press')
+js kLeft.v1_12_2=1; 'one'
+wait 10
+expect ^GOLD 2$ :: kGold()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindAttack')
+expect ^BACK true$ :: kBack('v1_12_2','keyBindAttack')
+# the player's own press: a binding that asks the game's own passes it on, one that says no takes it away, and with the game's key back it counts again
+expect ^PUT true$ :: kPut('v1_12_2','keyBindAttack','behind')
+js kPress()
+wait 10
+expect ^GOLD 1$ :: kGold()
+expect ^BACK true$ :: kBack('v1_12_2','keyBindAttack')
+expect ^PUT true$ :: kPut('v1_7_10','keyBindAttack','no')
+js kPress()
+wait 10
+expect ^GOLD 1$ :: kGold()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindAttack')
+js kPress()
+wait 10
+expect ^GOLD 0$ :: kGold()
+js mc.options.keyAttack.setKey(kA); Java.type('net.minecraft.client.KeyMapping').resetMapping(); 'as before'
+# inventory: each press opens the player's inventory
+cmd /gamemode survival @s
+wait 10
+js mc.options.keyInventory.setKey(kKey); Java.type('net.minecraft.client.KeyMapping').resetMapping(); 'ready'
+wait 10
+expect ^SCREEN none$ :: kScreen()
+# one mod's press counts beside another mod's binding that only repeats the player's hand, in both orders
+expect ^PUT true$ :: kPut('v1_7_10','keyBindInventory','press')
+expect ^PUT true$ :: kPut('v1_12_2','keyBindInventory','hand')
+js kLeft.v1_7_10=1; 'one'
+wait 10
+expect ^SCREEN inventory$ :: kScreen()
+js kClose()
+wait 5
+expect ^SCREEN none$ :: kScreen()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindInventory')
+expect ^BACK true$ :: kBack('v1_12_2','keyBindInventory')
+expect ^PUT true$ :: kPut('v1_7_10','keyBindInventory','hand')
+expect ^PUT true$ :: kPut('v1_12_2','keyBindInventory','press')
+js kLeft.v1_12_2=1; 'one'
+wait 10
+expect ^SCREEN inventory$ :: kScreen()
+js kClose()
+wait 5
+expect ^SCREEN none$ :: kScreen()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindInventory')
+expect ^BACK true$ :: kBack('v1_12_2','keyBindInventory')
+# the player's own press: a binding that asks the game's own passes it on, one that says no takes it away, and with the game's key back it counts again
+expect ^PUT true$ :: kPut('v1_12_2','keyBindInventory','behind')
+js kPress()
+wait 10
+expect ^SCREEN inventory$ :: kScreen()
+js kClose()
+wait 5
+expect ^SCREEN none$ :: kScreen()
+expect ^BACK true$ :: kBack('v1_12_2','keyBindInventory')
+expect ^PUT true$ :: kPut('v1_7_10','keyBindInventory','no')
+js kPress()
+wait 10
+expect ^SCREEN none$ :: kScreen()
+js kClose()
+wait 5
+expect ^SCREEN none$ :: kScreen()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindInventory')
+js kPress()
+wait 10
+expect ^SCREEN inventory$ :: kScreen()
+js kClose()
+wait 5
+expect ^SCREEN none$ :: kScreen()
+js mc.options.keyInventory.setKey(kI); Java.type('net.minecraft.client.KeyMapping').resetMapping(); 'as before'
+reload
+wait 60
+cmd /fill -3 148 -4 3 148 12 minecraft:stone
+cmd /fill 0 150 2 0 150 5 minecraft:gold_block
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+js kOn=false; kGame=function(v){return Java.type('legacyconnector.'+v+'.net.minecraft.client.Minecraft').mcc$get$gameSettings(null);}; kHand=function(){return Java.type('org.kylebeep.legacyconnector.core.input.MouseButtons').down(mc.getWindow().getWindow(),3);}; kMod=function(v,name,how){var K=Java.type('legacyconnector.'+v+'.net.minecraft.client.settings.KeyBinding'),f=how=='no'?function(){return false;}:how=='hand'||how=='press'?function(){return kHand();}:how=='behind'?function(){var k=kOld[v+name];return v=='v1_7_10'?k.getIsKeyPressed():k.isKeyDown();}:function(){return true;},g=how=='press'?function(){if(kLeft[v]>0){kLeft[v]--;return true;}return false;}:how=='behind'?function(){return kOld[v+name].isPressed();}:function(){return false;};return new (Java.extend(K,v=='v1_7_10'?{getIsKeyPressed:f,isPressed:g}:{isKeyDown:f,isPressed:g}))('key.lctest.'+v+'.'+name+'.'+(how||'yes'),0,'key.categories.misc');}; kOld={}; kLeft={v1_7_10:0,v1_12_2:0}; 'ready'
+js kPut=function(v,f,how){kOld[v+f]=kGame(v)[f];kGame(v)[f]=kMod(v,f,how);return 'PUT '+(kGame(v)[f]!=kOld[v+f]);}; kBack=function(v,f){kGame(v)[f]=kOld[v+f];return 'BACK '+(kGame(v)[f]==kOld[v+f]);}; 'ready'
+js kKey=Java.type('com.mojang.blaze3d.platform.InputConstants$Type').MOUSE.getOrCreate(3); kA=mc.options.keyAttack.getKey(); kI=mc.options.keyInventory.getKey(); kPress=function(){Java.type('net.minecraft.client.KeyMapping').click(kKey);return 'pressed';}; 'ready'
+js kGold=function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var n=0;for(var z=2;z<=5;z++)if(String(server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,150,z))).indexOf('gold_block')>=0)n++;return 'GOLD '+n;}})).join();}; kScreen=function(){return 'SCREEN '+(mc.screen==null?'none':mc.screen instanceof Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen')?'inventory':mc.screen.getClass().getSimpleName());}; kClose=function(){mc.executeBlocking(function(){if(mc.player!=null&&mc.screen!=null)mc.player.closeContainer();});return 'closed';}; 'ready'
+# attack: in creative mode each press breaks the next of four blocks in a row
+cmd /gamemode creative @s
+wait 10
+js mc.options.keyAttack.setKey(kKey); Java.type('net.minecraft.client.KeyMapping').resetMapping(); 'ready'
+wait 10
+expect ^GOLD 4$ :: kGold()
+# one mod's press counts beside another mod's binding that only repeats the player's hand, in both orders
+expect ^PUT true$ :: kPut('v1_7_10','keyBindAttack','press')
+expect ^PUT true$ :: kPut('v1_12_2','keyBindAttack','hand')
+js kLeft.v1_7_10=1; 'one'
+wait 10
+expect ^GOLD 3$ :: kGold()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindAttack')
+expect ^BACK true$ :: kBack('v1_12_2','keyBindAttack')
+expect ^PUT true$ :: kPut('v1_7_10','keyBindAttack','hand')
+expect ^PUT true$ :: kPut('v1_12_2','keyBindAttack','press')
+js kLeft.v1_12_2=1; 'one'
+wait 10
+expect ^GOLD 2$ :: kGold()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindAttack')
+expect ^BACK true$ :: kBack('v1_12_2','keyBindAttack')
+# the player's own press: a binding that asks the game's own passes it on, one that says no takes it away, and with the game's key back it counts again
+expect ^PUT true$ :: kPut('v1_12_2','keyBindAttack','behind')
+js kPress()
+wait 10
+expect ^GOLD 1$ :: kGold()
+expect ^BACK true$ :: kBack('v1_12_2','keyBindAttack')
+expect ^PUT true$ :: kPut('v1_7_10','keyBindAttack','no')
+js kPress()
+wait 10
+expect ^GOLD 1$ :: kGold()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindAttack')
+js kPress()
+wait 10
+expect ^GOLD 0$ :: kGold()
+js mc.options.keyAttack.setKey(kA); Java.type('net.minecraft.client.KeyMapping').resetMapping(); 'as before'
+# inventory: each press opens the player's inventory
+cmd /gamemode survival @s
+wait 10
+js mc.options.keyInventory.setKey(kKey); Java.type('net.minecraft.client.KeyMapping').resetMapping(); 'ready'
+wait 10
+expect ^SCREEN none$ :: kScreen()
+# one mod's press counts beside another mod's binding that only repeats the player's hand, in both orders
+expect ^PUT true$ :: kPut('v1_7_10','keyBindInventory','press')
+expect ^PUT true$ :: kPut('v1_12_2','keyBindInventory','hand')
+js kLeft.v1_7_10=1; 'one'
+wait 10
+expect ^SCREEN inventory$ :: kScreen()
+js kClose()
+wait 5
+expect ^SCREEN none$ :: kScreen()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindInventory')
+expect ^BACK true$ :: kBack('v1_12_2','keyBindInventory')
+expect ^PUT true$ :: kPut('v1_7_10','keyBindInventory','hand')
+expect ^PUT true$ :: kPut('v1_12_2','keyBindInventory','press')
+js kLeft.v1_12_2=1; 'one'
+wait 10
+expect ^SCREEN inventory$ :: kScreen()
+js kClose()
+wait 5
+expect ^SCREEN none$ :: kScreen()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindInventory')
+expect ^BACK true$ :: kBack('v1_12_2','keyBindInventory')
+# the player's own press: a binding that asks the game's own passes it on, one that says no takes it away, and with the game's key back it counts again
+expect ^PUT true$ :: kPut('v1_12_2','keyBindInventory','behind')
+js kPress()
+wait 10
+expect ^SCREEN inventory$ :: kScreen()
+js kClose()
+wait 5
+expect ^SCREEN none$ :: kScreen()
+expect ^BACK true$ :: kBack('v1_12_2','keyBindInventory')
+expect ^PUT true$ :: kPut('v1_7_10','keyBindInventory','no')
+js kPress()
+wait 10
+expect ^SCREEN none$ :: kScreen()
+js kClose()
+wait 5
+expect ^SCREEN none$ :: kScreen()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindInventory')
+js kPress()
+wait 10
+expect ^SCREEN inventory$ :: kScreen()
+js kClose()
+wait 5
+expect ^SCREEN none$ :: kScreen()
+js mc.options.keyInventory.setKey(kI); Java.type('net.minecraft.client.KeyMapping').resetMapping(); 'as before'
