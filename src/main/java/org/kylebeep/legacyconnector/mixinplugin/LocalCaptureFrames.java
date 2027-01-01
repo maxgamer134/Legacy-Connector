@@ -66,7 +66,7 @@ final class LocalCaptureFrames {
         return false;
     }
 
-    private static String methodName(String selector) {
+    static String methodName(String selector) {
         String s = selector.replace(" ", "");
         int semi = s.indexOf(';');
         int paren = s.indexOf('(');

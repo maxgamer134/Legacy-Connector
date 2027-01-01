@@ -23,7 +23,7 @@ public final class StepHeightCompat {
     }
 
     public static void setRawMaxUpStep(Player player, float value) {
-        stepHeight(player).setBaseValue(value);
+        org.kylebeep.legacyconnector.core.ModBaseValues.set(stepHeight(player), value);
     }
 
     private static AttributeInstance stepHeight(Player player) {

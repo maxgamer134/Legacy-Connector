@@ -20,4 +20,11 @@ class EventsToldOnce1122Test {
         assertArrayEquals(new boolean[] {false, true, false}, seen);
         assertFalse(ForgeEvents1122.mcc$soundWasTold(null, null));
     }
+
+    /** {@code BlockEndPortal} called {@code changeDimension(1)} on both sides, for players and everything else. */
+    @Test
+    void theEndPortalAlwaysNamesDimensionOne() {
+        org.junit.jupiter.api.Assertions.assertEquals(1, ForgeEvents1122.dimensionAsked(true, () -> 0));
+        org.junit.jupiter.api.Assertions.assertEquals(-1, ForgeEvents1122.dimensionAsked(false, () -> -1));
+    }
 }

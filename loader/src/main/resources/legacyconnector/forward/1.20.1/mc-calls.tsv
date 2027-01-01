@@ -3669,3 +3669,6 @@ net/minecraft/world/level/block/entity/PotDecorations	right	()Lnet/minecraft/wor
 net/minecraft/world/level/block/entity/PotDecorations	front	()Lnet/minecraft/world/item/Item;	DroppedMembers1201	potFront	-
 net/minecraft/world/level/block/entity/PotDecorations	sorted	()Ljava/util/stream/Stream;	DroppedMembers1201	potSides	-
 net/minecraft/network/chat/HoverEvent	serialize	()Lcom/google/gson/JsonObject;	DroppedMembers1201	hoverToJson	-
+
+# a base value a mod set is not carried over to the player who comes back from a death or the End (ModBaseValues)
+net/minecraft/world/entity/ai/attributes/AttributeInstance	setBaseValue	(D)V	org/kylebeep/legacyconnector/core/ModBaseValues	set	(Lnet/minecraft/world/entity/ai/attributes/AttributeInstance;D)V
