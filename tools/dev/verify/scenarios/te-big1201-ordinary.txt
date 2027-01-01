@@ -77,6 +77,10 @@ js CE.start("1201-ordinary", CLASSES)
 expect within 1500 ^CENSUS DONE :: CE.done()
 js CE.find(/^(DAY|SPLASH)/)
 js CE.find(/-ERROR/)
+js CE.title()
+wait 20
+shot 1201-ordinary-title
+js CE.close()
 js TE.chat(/./)
 logabsent running the layer
 logabsent Legacy mod .* failed during

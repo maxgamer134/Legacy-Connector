@@ -115,6 +115,10 @@ shot 1122-halloween-10
 js CE.show(11)
 wait 40
 shot 1122-halloween-11
+js CE.title()
+wait 20
+shot 1122-halloween-title
+js CE.close()
 js TE.chat(/./)
 logabsent running the layer
 logabsent Legacy mod .* failed during

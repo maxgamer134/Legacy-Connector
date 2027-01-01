@@ -63,6 +63,38 @@ var CE = (function () {
         t.getAllKeys().forEach(function (k) { if (/variant|skin|texture|costume|holiday|christmas|hallo|season|special/i.test(String(k))) a.push(k + "=" + t.get(k)); });
         return a.length ? "{" + a.sort().join(",") + "}" : "";
     }
+    /** Which mod mobs the biomes let appear by themselves: in how many biomes, with which weights. */
+    function spawnLists() {
+        var all = {}, n = {};
+        server.registryAccess().registryOrThrow(T("core.registries.Registries").BIOME).forEach(function (b) {
+            var cs = T("world.entity.MobCategory").values();
+            for (var i = 0; i < cs.length; i++) b.getMobSettings().getMobs(cs[i]).unwrap().forEach(function (d) {
+                var k = id(BIR.ENTITY_TYPE, d.type); if (/^minecraft:/.test(k)) return;
+                var w = d.getWeight().asInt() + "x" + d.minCount + "-" + d.maxCount; all[k] = all[k] || {}; all[k][w] = (all[k][w] || 0) + 1;
+            });
+        });
+        Object.keys(all).sort().forEach(function (k) { line("SPAWNS", k, Object.keys(all[k]).sort().map(function (w) { return w + " in " + all[k][w]; }).join(", ")); });
+    }
+    /** The pictures and the tint of a block's model. */
+    function model(b) {
+        var s = b.defaultBlockState(), m = mc.getBlockRenderer().getBlockModel(s), seen = {}, D = T("core.Direction").values(), rnd = T("util.RandomSource").create(42), ds = [null];
+        for (var i = 0; i < D.length; i++) ds.push(D[i]);
+        ds.forEach(function (d) { rnd.setSeed(42); m.getQuads(s, d, rnd).forEach(function (q) { var k = String(q.getSprite().contents().name()); seen[k] = (seen[k] || 0) + 1; }); });
+        line("BLOCK", id(BIR.BLOCK, b), Object.keys(seen).sort().map(function (k) { return k + ":" + seen[k]; }).join(" ") || "-", mc.getBlockColors().getColor(s, mc.level, new BP(0, 149, 4), 0));
+    }
+    /** Opens the title screen over the game, as it opens by itself at the start: what stands there, and its words. */
+    function title() {
+        return R.client(function () {
+            mc.setScreen(new (T("client.gui.screens.TitleScreen"))());
+            var s = mc.screen, g = s && s.legacy ? s.legacy() : s, a = [];
+            for (var c = g.getClass(); c !== null && String(c.getName()) !== "java.lang.Object"; c = c.getSuperclass()) {
+                var f = c.getDeclaredFields();
+                for (var i = 0; i < f.length; i++) if (/String|Component|Splash|ResourceLocation/.test(String(f[i].getType().getName())) && !/\[/.test(String(f[i].getType().getName()))) try { f[i].setAccessible(true); var v = f[i].get(f[i].getModifiers() & 8 ? null : g); if (v !== null && /splash/i.test(String(f[i].getName()) + f[i].getType().getName() + v)) a.push(f[i].getName() + "=" + (/SplashRenderer/.test(String(v)) ? R.field(v, "splash") : v)); } catch (e) { }
+            }
+            return "TITLE " + g.getClass().getName() + " " + a.join(" ; ");
+        });
+    }
+    function close() { return R.client(function () { mc.setScreen(null); return "closed"; }); }
     /** What can be made: result and number of ways, per kind of recipe. */
     function recipes() {
         var n = {};
@@ -183,11 +215,12 @@ var CE = (function () {
                 onClient(function () { var s = mc.getSplashManager().getSplash(); line("SPLASH", s === null ? "-" : String(R.field(s, "splash"))); });
                 over("DATE", onClient, rows, dates);
                 over("WEARS", onServer, foreign(BIR.ENTITY_TYPE), spawns);
-                state = "RECIPE"; onServer(recipes);
+                state = "RECIPE"; onServer(recipes); state = "SPAWNS"; onServer(spawnLists);
                 onServer(tunnel); java.lang.Thread.sleep(3000);
                 over("RULE", onServer, foreign(BIR.ENTITY_TYPE), rules);
                 ["zombie", "skeleton", "creeper", "spider", "enderman", "witch", "pig", "cow", "sheep", "chicken"].forEach(function (k) { state = "DROPS " + k; drops(k); });
                 over("MOB", onClient, foreign(BIR.ENTITY_TYPE), entity);
+                over("BLOCK", onClient, foreign(BIR.BLOCK), model);
                 over("TILE", onClient, foreign(BIR.BLOCK), blockEntity);
                 over("ITEM", onClient, foreign(BIR.ITEM), item);
                 write(name);
@@ -200,20 +233,20 @@ var CE = (function () {
     /** Compares with the census of an ordinary day (a file beside the scenes); the changed mobs, blocks and items become pages for show(). */
     var pages = [], changes = [];
     function changed(file) {
-        var old = {}, key = function (r) { return /^(RECIPE|DATE)$/.test(r[0]) ? r.slice(0, 3).join("\t") : r.slice(0, 2).join("\t"); }, by = { MOB: [], TILE: [], ITEM: [] };
+        var old = {}, key = function (r) { return /^(RECIPE|DATE)$/.test(r[0]) ? r.slice(0, 3).join("\t") : r.slice(0, 2).join("\t"); }, by = { MOB: [], TILE: [], BLOCK: [], ITEM: [] };
         var path = mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/" + file).normalize().toAbsolutePath();
-        String(new (Java.type("java.lang.String"))(Files.readAllBytes(path), "UTF-8")).split("\n").forEach(function (l) { if (l) old[key(l.split("\t"))] = l; });
+        String(new (Java.type("java.lang.String"))(Files.readAllBytes(path), "UTF-8")).split("\n").forEach(function (l) { if (l) { old[key(l.split("\t"))] = l; if (/^BLOCK\t/.test(l)) old.BLOCKS = 1; } });
         changes = [];
         out.forEach(function (l) {
             var r = l.split("\t"), o = old[key(r)], plain = function (x) { return String(x).replace(/ #[0-9a-f]+/g, ""); };
-            if (o === l || r[0] === "DAY") return;
+            if (o === l || r[0] === "DAY" || o === undefined && /^(RECIPE|SPAWNS|BLOCK)$/.test(r[0]) && !old.BLOCKS) return;
             if (r[0] === "MOB" && o !== undefined && plain(o) === plain(l)) return; // legs and wings move: only other textures or parts count
             if (r[0] === "RULE" || r[0] === "WEARS" || r[0] === "DROPS") { changes.push(l); return; } // chance plays in these: they are read, not counted
             changes.push(l);
             if (by[r[0]]) by[r[0]].push(r[1]);
         });
         pages = [];
-        [["MOB", 4], ["TILE", 6], ["ITEM", 21]].forEach(function (k) { for (var i = 0; i < by[k[0]].length; i += k[1]) pages.push([k[0], by[k[0]].slice(i, i + k[1])]); });
+        [["MOB", 4], ["TILE", 6], ["BLOCK", 6], ["ITEM", 21]].forEach(function (k) { for (var i = 0; i < by[k[0]].length; i += k[1]) pages.push([k[0], by[k[0]].slice(i, i + k[1])]); });
         write(file.replace(/^te-ordinary-|\.txt$/g, "") + "-changes", changes);
         return "CHANGED mobs " + by.MOB.length + ", blocks " + by.TILE.length + ", items " + by.ITEM.length + ", pages " + pages.length;
     }
@@ -234,7 +267,7 @@ var CE = (function () {
                         if (e.setNoAi) { e.setNoAi(true); e.setPersistenceRequired(); e.yHeadRot = 180; e.yBodyRot = 180; }
                         e.setInvulnerable(true); e.setNoGravity(true);
                         l.addFreshEntity(e);
-                    } else if (pg[0] === "TILE") {
+                    } else if (pg[0] === "TILE" || pg[0] === "BLOCK") {
                         l.setBlockAndUpdate(new BP(5 - 2 * i, 149, 4), B.STONE.defaultBlockState());
                         l.setBlockAndUpdate(new BP(5 - 2 * i, 150, 4), BIR.BLOCK.get(rl(name)).defaultBlockState());
                     } else {
@@ -249,5 +282,5 @@ var CE = (function () {
         return r;
     }
     function find(re) { return "FOUND " + out.filter(function (l) { return re.test(l); }).map(function (l) { return l.replace(/\t/g, " ~ ").substring(0, 300); }).slice(0, 12).join(" || "); }
-    return { start: start, changed: changed, show: show, pages: function () { return pages; }, done: function () { return "CENSUS " + state; }, find: find, dates: dates, lines: function () { return out; } };
+    return { start: start, changed: changed, title: title, close: close, show: show, pages: function () { return pages; }, done: function () { return "CENSUS " + state; }, find: find, dates: dates, lines: function () { return out; } };
 })();

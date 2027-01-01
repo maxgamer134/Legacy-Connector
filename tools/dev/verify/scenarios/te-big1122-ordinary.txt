@@ -80,6 +80,10 @@ expect isChristmas\(\)=false :: CE.find(/^DATE\t34\t/)
 expect christmas=false :: CE.find(/^DATE\t106\t/)
 expect isDecember\(\)=false :: CE.find(/^DATE\t121\t/)
 expect isDateAroundHalloween\(\)=false :: CE.find(/^DATE\t77\t/)
+js CE.title()
+wait 20
+shot 1122-ordinary-title
+js CE.close()
 js TE.chat(/./)
 logabsent running the layer
 logabsent Legacy mod .* failed during

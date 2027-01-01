@@ -116,6 +116,10 @@ shot 1122-christmas-10
 js CE.show(11)
 wait 40
 shot 1122-christmas-11
+js CE.title()
+wait 20
+shot 1122-christmas-title
+js CE.close()
 js TE.chat(/./)
 logabsent running the layer
 logabsent Legacy mod .* failed during
