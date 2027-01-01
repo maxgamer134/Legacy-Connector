@@ -429,7 +429,8 @@ def end_endless_logs(games, stop, every=10):
 
 
 # what a player carries in the world that is handed over, as the release writes a stack: its name and how many
-POCKETS = {"forms1122-updated": ("tconstruct:slime", "immersiveengineering:stone_device", "tconstruct:slime_2", "biomesoplenty:dirt")}
+POCKETS = {"forms1122-updated": ("tconstruct:slime", "immersiveengineering:stone_device", "tconstruct:slime_2", "biomesoplenty:dirt"),
+           "forms1165-names-moved": ("minecraft:stone",), "forms1165-signs": ("minecraft:stone",)}  # a player who looks up: what is drawn first does not depend on the start point
 
 
 def pockets(level, names):
@@ -442,6 +443,7 @@ def pockets(level, names):
     items = b"".join(b"\x01" + name("Slot") + struct.pack(">b", 10 + i) + b"\x08" + name("id") + name(n) + b"\x03" + name("count") + struct.pack(">i", 7) + b"\x00" for i, n in enumerate(names))
     player = (b"\x0a" + name("Player") + b"\x03" + name("DataVersion") + struct.pack(">i", 3955) + b"\x08" + name("Dimension") + name("minecraft:overworld")
               + b"\x03" + name("playerGameType") + struct.pack(">i", 1) + b"\x09" + name("Pos") + b"\x06" + struct.pack(">i3d", 3, 0.5, 130.0, 0.5)
+              + b"\x09" + name("Rotation") + b"\x05" + struct.pack(">i2f", 2, 0.0, -90.0)
               + b"\x09" + name("Inventory") + b"\x0a" + struct.pack(">i", len(names)) + items + b"\x00")
     with gzip.open(level, "rb") as f:
         data = f.read()

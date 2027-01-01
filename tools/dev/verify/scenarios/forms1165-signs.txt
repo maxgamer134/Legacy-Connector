@@ -1,0 +1,58 @@
+# The signs of Tinkers' Construct 1.16.5 in a world of release 0.6.3: the client has a model for the wood of each, and draws each with the camera in front of it.
+# The player starts far above them and looks up, so that none is drawn before the first question.
+mods: 1.16.5 AutoRegLib-1.6-49
+mods: 1.16.5 BloodMagic-1.16.4
+mods: 1.16.5 Botania-1.16.5
+mods: 1.16.5 BrandonsCore-1.16.5
+mods: 1.16.5 CodeChickenLib-1.16.5
+mods: 1.16.5 Draconic-Evolution-1.16.5
+mods: 1.16.5 EnderStorage-1.16.5
+mods: 1.16.5 ImmersiveEngineering-1.16.5
+mods: 1.16.5 Mantle-1.16.5-1.6.157
+mods: 1.16.5 Mekanism-1.16.5-10.1.2.457
+mods: 1.16.5 MekanismAdditions-1.16.5
+mods: 1.16.5 MekanismGenerators-1.16.5
+mods: 1.16.5 MekanismTools-1.16.5
+mods: 1.16.5 Patchouli-1.16
+mods: 1.16.5 Quark-r2.4-322
+mods: 1.16.5 TConstruct-1.16.5-3.3.4.335
+mods: 1.16.5 alexsmobs-1.12.1
+mods: 1.16.5 citadel-1.8.1-1.16.5
+mods: 1.16.5 cofh_core-1.16.5
+mods: 1.16.5 ensorcellation-1.16.5
+mods: 1.16.5 cc-tweaked-1.16.5
+mods: 1.16.5 constructionwand-1.16.5
+mods: 1.16.5 supplementaries-1.16.5
+mods: 1.16.5 selene-1.16.5
+mods: 1.16.5 iceandfire-2.1.12
+mods: 1.16.5 structure_gel-1.16.5-1.7.8
+mods: 1.16.5 sophisticatedbackpacks-1.16.5
+mods: 1.16.5 mcw-doors-1.1.5-mc1.16.5forge.jar
+mods: 1.16.5 mcw-fences-1.2.0-1.16.5forge.jar
+mods: 1.16.5 mcw-roofs-2.3.2-mc1.16.5forge.jar
+mods: 1.16.5 curios-forge-1.16.5
+mods: . TerraBlender-neoforge-1.21.1-4.1.0.8
+world: minecraft:flat
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/old-worlds.js").normalize().toAbsolutePath())); "loaded"
+open old
+wait 200
+expect ^SIGNS 6 with model 6$ :: OW.signs()
+expect ^FACING tconstruct: :: OW.face(0)
+wait 30
+shot forms1165-signs-0
+expect ^FACING tconstruct: :: OW.face(1)
+wait 30
+shot forms1165-signs-1
+expect ^FACING tconstruct: :: OW.face(2)
+wait 30
+shot forms1165-signs-2
+expect ^FACING tconstruct: :: OW.face(3)
+wait 30
+shot forms1165-signs-3
+expect ^FACING tconstruct: :: OW.face(4)
+wait 30
+shot forms1165-signs-4
+expect ^FACING tconstruct: :: OW.face(5)
+wait 30
+shot forms1165-signs-5
