@@ -36,7 +36,8 @@ shot hands-again
 cmd /item replace entity @s hotbar.4 with minecraft:filled_map
 slot 4
 wait 30
-expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*filled_map .*air$ :: HA.say()
+# the mod's own rule: while a map is held the empty off hand is up (the map is drawn with both)
+expect ^HANDS main 1(\.0)? off 1(\.0)? shown .*filled_map .*air$ :: HA.say()
 shot hands-map
 slot 3
 cmd /item replace entity @s armor.chest with wings:angel_wings
@@ -44,14 +45,18 @@ cmd /item replace entity @s armor.legs with minecraft:iron_leggings
 wait 30
 expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
 shot hands-armour
+# high up: on the ground the mod ends a flight after a second
+cmd /tp @s 0.5 290 0.5 0 0
 expect ^fly true$ :: HA.fly(true)
-wait 30
+wait 15
 expect ^FLYING true$ :: HA.amount()
-expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
+expect ^HANDS main 1(\.0)? off 1(\.0)? shown .*air .*air$ :: HA.say()
 shot hands-flying
+cmd /tp @s 0.5 149 0.5 0 0
 expect ^fly false$ :: HA.fly(false)
 wait 60
 expect ^FLYING false$ :: HA.amount()
+expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
 shot hands-landed
 restart
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
