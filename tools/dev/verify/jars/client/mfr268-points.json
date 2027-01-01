@@ -1,0 +1,32 @@
+{
+ "suite": "mfr268-points",
+ "jars": [
+  {
+   "line": [
+    "1.7.10",
+    "MineFactoryReloaded-[1.7.10]2.8.1"
+   ],
+   "file": "MineFactoryReloaded-[1.7.10]2.8.1-174.jar",
+   "project": "mcarchive",
+   "version": "d59fb424c6fcdb312b7910691df81e0e6d781779358ac368ddb6da706d25adc0",
+   "size": 1756014,
+   "sha1": "5f1b2abdb0a1f1355bcceceec1430f39a50dc9e7",
+   "sha512": "6e5cab42696e7eb1a28c00767f856d67e78bd336f454dee9d3e892f4cdbb8c2441f843a1cbfb527504632691da77cf8be28363a149c5ccc31b32780a14c6fa86",
+   "url": "https://b2.mcarchive.net/file/mcarchive/d59fb424c6fcdb312b7910691df81e0e6d781779358ac368ddb6da706d25adc0/MineFactoryReloaded-%5B1.7.10%5D2.8.1-174.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "CoFHCore-[1.7.10]3.1.4"
+   ],
+   "file": "CoFHCore-[1.7.10]3.1.4-329.jar",
+   "project": "curseforge",
+   "version": "2388750",
+   "size": 1230511,
+   "sha1": "b7d66be19a6898232f5498a50ac0207109a3b2e6",
+   "sha512": "e5345958dd7f1bbf150937dc58e2da34a417210bc37a0b4866dae34917eef3c3af4270e24bcd5c58ec870986b57af861aac01265c7b510d8be2e4da89b54f891",
+   "url": "https://mediafilez.forgecdn.net/files/2388/750/CoFHCore-%5B1.7.10%5D3.1.4-329.jar"
+  }
+ ],
+ "missing": []
+}

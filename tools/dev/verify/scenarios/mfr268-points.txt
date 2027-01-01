@@ -1,0 +1,277 @@
+# rep: #268 MineFactory Reloaded 2.8.1: each machine the report names is placed by the player, powered and supplied through the block capabilities and
+# its own window, and its output read; then the held items, the stained glass and the cables for the pictures. A machine that does nothing fails its line.
+mods: 1.7.10 MineFactoryReloaded-[1.7.10]2.8.1
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /gamerule doWeatherCycle false
+cmd /fill -4 148 -14 100 148 8 minecraft:stone
+cmd /fill -4 147 -1 4 147 5 minecraft:stone
+cmd /tp @s 0.5 149 -3.5 0 20
+wait 40
+js lcT=Java.type;lcBR=lcT('net.minecraft.core.registries.BuiltInRegistries');lcBP=lcT('net.minecraft.core.BlockPos');lcSK=lcT('net.minecraft.world.item.ItemStack');lcCap=lcT('net.neoforged.neoforge.capabilities.Capabilities');lcFS=lcT('net.neoforged.neoforge.fluids.FluidStack');lcFA=lcT('net.neoforged.neoforge.fluids.capability.IFluidHandler$FluidAction');lcHit=lcT('net.minecraft.world.phys.BlockHitResult');lcV=lcT('net.minecraft.world.phys.Vec3');lcDir=lcT('net.minecraft.core.Direction');lcHand=lcT('net.minecraft.world.InteractionHand');lcAt={};lcPow=[];lcSnd=[];lcChat=[];lcFind=function(reg,name){for(var x of reg){var s=reg===lcBR.BLOCK?String(x.getName().getString()):String(new lcSK(x).getHoverName().getString());if(s==name)return x;}throw 'no '+name;};lcItem=function(n,c){var it;if(String(n).indexOf(':')>0)it=lcBR.ITEM.get(lcT('net.minecraft.resources.ResourceLocation').parse(n));else it=lcFind(lcBR.ITEM,n);var s=new lcSK(it);s.setCount(c||1);return s;};lcUseOn=function(p,l,stack,pos){p.setItemInHand(lcHand.MAIN_HAND,stack);return String(p.gameMode.useItemOn(p,l,p.getMainHandItem(),lcHand.MAIN_HAND,new lcHit(new lcV(pos.getX()+0.5,pos.getY()+1,pos.getZ()+0.5),lcDir.UP,pos,false)));};lcPlace=function(p,l,key,name,x,z){var under=new lcBP(x,148,z),at=new lcBP(x,149,z);p.teleportTo(x+0.5,149,z-1.5);p.setYRot(0);var res=lcUseOn(p,l,lcItem(name,1),under);lcAt[key]=at;var got=String(l.getBlockState(at).getBlock().getName().getString());return key+':'+got;};lcFill=function(l,key,fl,mb){var h=l.getCapability(lcCap.FluidHandler.BLOCK,lcAt[key],null);if(h==null)return -1;var f=lcBR.FLUID.get(lcT('net.minecraft.resources.ResourceLocation').parse(fl));return h.fill(new lcFS(f,mb),lcFA.EXECUTE);};lcTanks=function(l,key){var h=l.getCapability(lcCap.FluidHandler.BLOCK,lcAt[key],null);if(h==null)return 'nocap';var o=[];for(var i=0;i<h.getTanks();i++){var s=h.getFluidInTank(i);o.push(s.isEmpty()?'empty':String(lcBR.FLUID.getKey(s.getFluid()))+'='+s.getAmount());}return o.join(',');};lcIn=function(l,key,stack){var h=l.getCapability(lcCap.ItemHandler.BLOCK,lcAt[key],null);if(h==null)return 'nocap';var left=stack;for(var i=0;i<h.getSlots()&&!left.isEmpty();i++)left=h.insertItem(i,left,false);return 'left '+left.getCount();};lcSlots=function(l,key){var h=l.getCapability(lcCap.ItemHandler.BLOCK,lcAt[key],null);if(h==null)return 'nocap';var o=[];for(var i=0;i<h.getSlots();i++){var s=h.getStackInSlot(i);if(!s.isEmpty())o.push(i+':'+String(lcBR.ITEM.getKey(s.getItem()))+'x'+s.getCount());}return o.join(' ')||'empty';};lcDrops=function(l,x,z){var o=[];for(var e of l.getEntities(null,new (lcT('net.minecraft.world.phys.AABB'))(x-5,140,z-5,x+6,160,z+6))){var s=String(e.getType());if(s.indexOf('item')>=0)o.push(String(e.getItem().getHoverName().getString())+'x'+e.getItem().getCount());}return o.join(';')||'nothing';};lcT('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(lcT('net.neoforged.bus.api.EventPriority').NORMAL,false,lcT('net.neoforged.neoforge.event.tick.ServerTickEvent$Post').class,new (lcT('java.util.function.Consumer'))({accept:function(ev){for(var i=0;i<lcPow.length;i++){var e=server.overworld().getCapability(lcCap.EnergyStorage.BLOCK,lcAt[lcPow[i]],null);if(e!=null)e.receiveEnergy(100000,false);}}}));lcT('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(lcT('net.neoforged.bus.api.EventPriority').NORMAL,false,lcT('net.neoforged.neoforge.client.event.sound.PlaySoundEvent').class,new (lcT('java.util.function.Consumer'))({accept:function(ev){var n=String(ev.getName());if(/record|disc|jukebox/i.test(n))lcSnd.push(n);}}));lcT('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(lcT('net.neoforged.bus.api.EventPriority').NORMAL,false,lcT('net.neoforged.neoforge.client.event.ClientChatReceivedEvent').class,new (lcT('java.util.function.Consumer'))({accept:function(ev){lcChat.push(String(ev.getMessage().getString()));}}));'ready'
+js lcSaid=function(){var c=mc.gui.getChat(),f=c.getClass().getDeclaredField('allMessages');f.setAccessible(true);var l=f.get(c),o=[];for(var i=0;i<l.size()&&i<6;i++)o.push(String(l.get(i).content().getString()));var r='CHAT '+o.join(' / ');log.info('[REP] '+r);return r;};lcQuiet=function(){mc.executeBlocking(function(){mc.gui.getChat().clearMessages(false);});return 'ok';};'ready'
+expect ^fisher:Fisher$ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r=lcPlace(p,l,'fisher','Fisher',0,2);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+expect ^weather:Weather Collector$ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r=lcPlace(p,l,'weather','Weather Collector',12,2);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+expect ^grinder:Grinder$ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r=lcPlace(p,l,'grinder','Grinder',24,2);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+expect ^dsu:Deep Storage Unit$ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r=lcPlace(p,l,'dsu','Deep Storage Unit',36,2);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+expect ^boiler:Steam Boiler$ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r=lcPlace(p,l,'boiler','Steam Boiler',48,2);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+expect ^fountain:Fountain$ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r=lcPlace(p,l,'fountain','Fountain',60,2);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+expect ^jukebox:Auto-Jukebox$ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r=lcPlace(p,l,'jukebox','Auto-Jukebox',70,2);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+expect ^liqui:LiquiCrafter$ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r=lcPlace(p,l,'liqui','LiquiCrafter',80,2);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+expect ^spawner:Auto-Spawner$ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r=lcPlace(p,l,'spawner','Auto-Spawner',92,2);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+cmd /fill -1 148 1 1 148 3 minecraft:water
+cmd /fill 20 149 -2 28 149 6 minecraft:air replace minecraft:cow
+expect ^SUP :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var o=[];o.push('weather');o.push('dsu '+lcIn(l,'dsu',lcItem('minecraft:cobblestone',64)));o.push('boiler water '+lcFill(l,'boiler','minecraft:water',4000)+' coal '+lcIn(l,'boiler',lcItem('minecraft:coal',16)));o.push('fountain water '+lcFill(l,'fountain','minecraft:water',4000));o.push('jukebox disc '+lcIn(l,'jukebox',lcItem('minecraft:music_disc_13',1)));lcPow=['fisher','grinder','fountain','jukebox','liqui','spawner','weather'];for(var i=0;i<6;i++){var c=lcT('net.minecraft.world.entity.EntityType').COW.create(l);var a=i*1.05;c.moveTo(24.5+2*Math.cos(a),149,2.5+2*Math.sin(a),0,0);c.setNoAi(true);l.addFreshEntity(c);}r='SUP '+o.join(' | ');}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+cmd /weather rain
+wait 20
+expect ^PULSE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();l.setBlock(lcAt['jukebox'].east(),lcT('net.minecraft.world.level.block.Blocks').REDSTONE_BLOCK.defaultBlockState(),3);r='PULSE';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 600
+expect ^DSU\s.*cobblestone.*64|^DSU\s.*stored=64 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var h=l.getCapability(lcCap.ItemHandler.BLOCK,lcAt['dsu'],null);var sum=0;for(var i=0;h!=null&&i<h.getSlots();i++){var s=h.getStackInSlot(i);if(String(lcBR.ITEM.getKey(s.getItem())).indexOf('cobblestone')>=0)sum+=s.getCount();}var be=l.getBlockEntity(lcAt['dsu']);var nbt=String(be.saveWithoutMetadata(server.registryAccess()));r='DSU stored='+sum+' slots '+lcSlots(l,'dsu')+' nbt '+nbt.substring(0,300);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+expect ^WEATHER\s.*water=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='WEATHER '+lcTanks(l,'weather')+' raining '+l.isRaining();}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+expect ^GRINDER\s.*essence.*=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n=0;for(var e of l.getAllEntities())if(String(e.getType()).indexOf('cow')>=0&&e.getX()>18&&e.getX()<31&&e.isAlive())n++;r='GRINDER '+lcTanks(l,'grinder')+' cows left '+n+' drops '+lcDrops(l,24,2);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+# the boiler heats up for about ten minutes, the fisher needs 1800 of work for a fish
+cmd /tick sprint 16000
+wait 20
+expect within 400 ^sprint over$ :: server.tickRateManager().isSprinting()?'sprinting':'sprint over'
+expect ^BOILER\s.*steam=[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var o=[];for(var dy=0;dy<2;dy++){}r='BOILER '+lcTanks(l,'boiler')+' slots '+lcSlots(l,'boiler');}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+expect ^FOUNTAIN\swater :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n=0;for(var dy=1;dy<=3;dy++)for(var dx=-2;dx<=2;dx++)for(var dz=-2;dz<=2;dz++){if(String(lcBR.BLOCK.getKey(l.getBlockState(lcAt['fountain'].offset(dx,dy,dz)).getBlock()))=='minecraft:water')n++;}r=n>0?'FOUNTAIN water blocks '+n+' tank '+lcTanks(l,'fountain'):'FOUNTAIN dry, tank '+lcTanks(l,'fountain');}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+expect ^JUKE\ssounds\s[1-9] :: (function(){var r="JUKE sounds "+lcSnd.length+" "+lcSnd.join(",");log.info("[REP] "+r);return r;})()
+expect ^FISH\s(?!nothing) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='FISH '+lcDrops(l,0,2)+' tanks '+lcTanks(l,'fisher');}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 30.5 153 -8.5 0 25
+wait 10
+shot mfr-machines-row1
+cmd /tp @s 72.5 153 -8.5 0 25
+wait 10
+shot mfr-machines-row2
+cmd /weather clear
+expect ^NEAR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcSK.EMPTY);p.teleportTo(12.5,149,0.5);r='NEAR';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+look 0 30
+wait 10
+useat 12 149 2
+wait 15
+shot mfr-gui-weather
+close
+wait 5
+expect ^NEAR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcSK.EMPTY);p.teleportTo(48.5,149,0.5);r='NEAR';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+look 0 30
+wait 10
+useat 48 149 2
+wait 15
+shot mfr-gui-boiler
+close
+wait 5
+expect ^NEAR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcSK.EMPTY);p.teleportTo(60.5,149,0.5);r='NEAR';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+look 0 30
+wait 10
+useat 60 149 2
+wait 15
+shot mfr-gui-fountain
+close
+wait 5
+expect ^NEAR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcSK.EMPTY);p.teleportTo(24.5,149,0.5);r='NEAR';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+look 0 30
+wait 10
+useat 24 149 2
+wait 15
+shot mfr-gui-grinder
+close
+wait 5
+expect ^NEAR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcSK.EMPTY);p.teleportTo(36.5,149,0.5);r='NEAR';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+look 0 30
+wait 10
+useat 36 149 2
+wait 15
+shot mfr-gui-dsu
+close
+wait 5
+expect ^NEAR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcSK.EMPTY);p.teleportTo(80.5,149,0.5);r='NEAR';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+look 0 30
+wait 10
+useat 80 149 2
+wait 15
+shot mfr-gui-liqui
+expect ^LIQ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var m=p.containerMenu,M='minecraft:milk_bucket';var pat=[M,M,M,'minecraft:sugar','minecraft:egg','minecraft:sugar','minecraft:wheat','minecraft:wheat','minecraft:wheat'];for(var i=0;i<9;i++)m.getSlot(i).set(lcItem(pat[i],1));var st=['minecraft:sugar','minecraft:egg','minecraft:wheat'];for(var i=0;i<3;i++)m.getSlot(10+i).set(lcItem(st[i],16));m.broadcastChanges();var o=[];for(var k of lcBR.FLUID.keySet())if(String(k).indexOf('milk')>=0&&String(k).indexOf('flowing')<0&&String(k).indexOf('chocolate')<0)o.push(String(k));var f=0;for(var i=0;i<o.length&&f<=0;i++)f=lcFill(l,'liqui',o[i],4000);r='LIQ menu slots '+m.slots.size()+' milkfluid '+o.join(',')+' filled '+f;}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+shot mfr-liqui-set
+close
+expect ^PULSE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();l.setBlock(lcAt['liqui'].east(),lcT('net.minecraft.world.level.block.Blocks').REDSTONE_BLOCK.defaultBlockState(),3);r='PULSE';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 80
+expect ^CAKE\s.*cake :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='CAKE '+lcSlots(l,'liqui')+' drops '+lcDrops(l,80,2)+' tanks '+lcTanks(l,'liqui');}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 10.5 149 -3.5 180 20
+wait 10
+expect ^NET\scaptured\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var c=lcT('net.minecraft.world.entity.EntityType').COW.create(l);c.moveTo(10.5,149,-5.5,0,0);c.setNoAi(true);l.addFreshEntity(c);p.setGameMode(lcT('net.minecraft.world.level.GameType').SURVIVAL);p.getAbilities().invulnerable=true;p.setItemInHand(lcHand.MAIN_HAND,lcItem('Safari Net (Reusable)',1));var res=String(p.interactOn(c,lcHand.MAIN_HAND));lcCow=c;r='NET captured '+c.isRemoved()+' '+res+' hand '+String(p.getMainHandItem().getComponentsPatch()).substring(0,80);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+expect ^NET\sreleased\scows\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcUseOn(p,l,p.getMainHandItem(),new lcBP(10,148,-6));var n=0;for(var e of l.getAllEntities())if(String(e.getType()).indexOf('cow')>=0&&Math.abs(e.getX()-10.5)<3&&e.getZ()<-2)n++;r='NET released cows '+n+' drops '+lcDrops(l,10,-6);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+expect ^SPAWNNET :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var c=null;for(var e of l.getAllEntities())if(String(e.getType()).indexOf('cow')>=0&&Math.abs(e.getX()-10.5)<3&&e.getZ()<-2)c=e;p.interactOn(c,lcHand.MAIN_HAND);var net=p.getMainHandItem().copy();var fl=[];for(var k of lcBR.FLUID.keySet())if(/essence/i.test(String(k))&&!/flow/.test(String(k)))fl.push(String(k));var f=0;for(var i=0;i<fl.length&&f<=0;i++)f=lcFill(l,'spawner',fl[i],4000);r='SPAWNNET '+lcIn(l,'spawner',net)+' essence '+fl.join(',')+' filled '+f;p.setItemInHand(lcHand.MAIN_HAND,lcSK.EMPTY);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 400
+expect ^SPAWNED\s[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n=0;for(var e of l.getAllEntities())if(String(e.getType()).indexOf('cow')>=0&&e.getX()>85&&e.getX()<100)n++;r='SPAWNED '+n+' slots '+lcSlots(l,'spawner')+' tanks '+lcTanks(l,'spawner');}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 10.5 149 -3.5 0 40
+wait 10
+expect ^ok$ :: lcQuiet()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Spyglass',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+useitem
+wait 20
+expect ^CHAT .*Found .+ at :: lcSaid()
+shot mfr-spyglass
+look 0 -80
+useitem
+wait 20
+expect ^CHAT .*Nothing :: lcSaid()
+expect ^ok$ :: lcQuiet()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Safari Net Launcher',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+look 0 10
+wait 10
+js mc.options.keyShift.setDown(true); 'sneaks'
+wait 5
+useitem
+wait 20
+expect ^CHAT .*(capture|release) :: lcSaid()
+js mc.options.keyShift.setDown(false); 'stands'
+shot mfr-launcher
+close
+wait 5
+cmd /tp @s 14.5 149 -6.5 0 30
+cmd /setblock 14 149 -4 minecraft:spawner{SpawnData:{entity:{id:"minecraft:pig"}}}
+wait 10
+expect ^PORTA\sgone\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setGameMode(lcT('net.minecraft.world.level.GameType').SURVIVAL);p.getAbilities().invulnerable=true;p.giveExperienceLevels(60);var at=new lcBP(14,149,-4);lcUseOn(p,l,lcItem('PortaSpawner',1),at);lcPorta=p.getMainHandItem();r='PORTA gone '+l.getBlockState(at).isAir()+' hand '+String(lcPorta.getHoverName().getString())+' '+String(lcPorta.getComponentsPatch()).substring(0,200);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+cmd /tick sprint 900
+wait 20
+expect within 60 ^sprint over$ :: server.tickRateManager().isSprinting()?'sprinting':'sprint over'
+expect ^PLACED\s.*pig :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var under=new lcBP(17,148,-4);lcUseOn(p,l,p.getMainHandItem(),under);var at=under.above();var be=l.getBlockEntity(at);r='PLACED '+String(lcBR.BLOCK.getKey(l.getBlockState(at).getBlock()))+' '+(be==null?'no tile':String(be.saveWithoutMetadata(server.registryAccess())).substring(0,300));}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+cmd /gamemode creative @s
+cmd /tp @s 40.5 149 -3.5 180 10
+wait 10
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Conveyor Belt',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+shot mfr-held-conveyor
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot mfr-third-conveyor
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Milk Bucket',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+shot mfr-held-milkbucket
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot mfr-third-milkbucket
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Sewage Bucket',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+shot mfr-held-sewagebucket
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot mfr-third-sewagebucket
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Rubber Wood',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+shot mfr-held-rubberwood
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot mfr-third-rubberwood
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Empty Syringe',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+shot mfr-held-syringe
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot mfr-third-syringe
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Spyglass',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+shot mfr-held-spyglass
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot mfr-third-spyglass
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Safari Net Launcher',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+shot mfr-held-launcher
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot mfr-third-launcher
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Precision Sledgehammer',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+shot mfr-held-sledge
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot mfr-third-sledge
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Potato Cannon',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+shot mfr-held-potato
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot mfr-third-potato
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Needlegun',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+shot mfr-held-needlegun
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot mfr-third-needlegun
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('SPAMR Launcher',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+shot mfr-held-spamr
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot mfr-third-spamr
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Fishing Rod',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 10
+shot mfr-held-rod
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
+wait 10
+shot mfr-third-rod
+expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
+expect ^GLASS :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var names=['Stained Glass (White)','Stained Glass (Red)','Stained Glass (Blue)'];for(var i=0;i<6;i++)for(var j=0;j<3;j++){l.setBlock(new lcBP(47+i,149+j,-9),lcFind(lcBR.BLOCK,names[i%3]).defaultBlockState(),3);}for(var i=0;i<4;i++)l.setBlock(new lcBP(55+i,149,-9),lcFind(lcBR.BLOCK,'Stained Glass Pane (White)').defaultBlockState(),3);r='GLASS';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 50.5 150 -5.5 180 0
+wait 20
+shot mfr-glass-front
+cmd /tp @s 46.5 150 -6.5 -130 5
+wait 20
+shot mfr-glass-side
+expect ^CABLE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var items=['RedNet Cable','RedNet Energy Cable','Plastic Pipe'];var o=[];for(var k=0;k<3;k++){for(var i=0;i<6;i++){var under=new lcBP(60+i,148,-9+k*2);p.teleportTo(60.5+i,150,-11.5);lcUseOn(p,l,lcItem(items[k],1),under);}o.push(String(l.getBlockState(new lcBP(62,149,-9+k*2)).getBlock().getName().getString()));}r='CABLE '+o.join(',');}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 63 151 -12.5 0 35
+wait 40
+shot mfr-cables
+expect ^CONV :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var i=0;i<5;i++){p.teleportTo(70.5,150,-9.5+i);p.setYRot(0);lcUseOn(p,l,lcItem('Conveyor Belt',1),new lcBP(70,148,-9+i));}var it=new (lcT('net.minecraft.world.entity.item.ItemEntity'))(l,70.5,149.5,-8.5,lcItem('minecraft:diamond',1),0,0,0);l.addFreshEntity(it);lcIt=it;r='CONV '+String(l.getBlockState(new lcBP(70,149,-9)).getBlock().getName().getString());}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+wait 40
+expect ^CARRIED\s[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='CARRIED '+Number(Math.abs(lcIt.getZ()+8.5)).toFixed(2)+' to z '+Number(lcIt.getZ()).toFixed(2)+' x '+Number(lcIt.getX()).toFixed(2);}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 73 151 -10 55 35
+wait 20
+shot mfr-conveyor
+# the golden wires of energy cables laid one after another: each side as the server has it, and the chunk drawn with them
+cmd /gamemode creative @s
+js lcW=lcT('legacyconnector.v1_7_10.net.minecraft.world.World');lcField=function(o,n){var k=o.getClass();while(k!=null){try{var f=k.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){k=k.getSuperclass();}}throw 'no '+n;};lcFD=Java.from(lcT('legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection').VALID_DIRECTIONS);'ready'
+js lcGrid=function(){for(var x=84;x<89;x++)for(var z=-12;z<-7;z++){(function(x,z){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(86.5,152,-14.5);lcUseOn(p,p.serverLevel(),lcItem('RedNet Energy Cable',1),new lcBP(x,148,z));});})(x,z);lcT('java.lang.Thread').sleep(150);}return 'laid';}; 'ready'
+js lcSides=function(){var a=lcW.mcc$wrap(server.overworld()),b=lcW.mcc$wrap(mc.level),A=lcT('java.util.Arrays'),same=0,n=[0,0],bad=[];for(var x=84;x<89;x++)for(var z=-12;z<-7;z++){var s=a.getTileEntity(x,149,z),c=b.getTileEntity(x,149,z);if(s==null||c==null){bad.push(x+','+z+' none');continue;}var S=A.toString(lcField(s,'sideMode')),C=A.toString(lcField(c,'sideMode'));if(S==C)same++;else bad.push(x+','+z+' '+S+' '+C);lcFD.forEach(function(d){if(s.isInterfacing(d))n[0]++;if(c.isInterfacing(d))n[1]++;});}var r='GRID same '+same+' sides '+n[0]+' '+n[1]+' '+bad.slice(0,4).join(' ; ');log.info('[REP] '+r);return r;}; 'ready'
+js lcPix=function(){return mc.submit(new (lcT('java.util.function.Supplier'))({get:function(){var i=lcT('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),a=i.getPixelsRGBA();i.close();return a;}})).get();}; lcStale=function(){var a=lcPix();mc.executeBlocking(function(){mc.levelRenderer.allChanged();});lcT('java.lang.Thread').sleep(6000);var b=lcPix(),n=0;for(var i=0;i<a.length;i++){var p=a[i],q=b[i];if(Math.abs((p&255)-(q&255))>12||Math.abs((p>>8&255)-(q>>8&255))>12||Math.abs((p>>16&255)-(q>>16&255))>12)n++;}var r='MESH '+n+' of '+a.length+' pixels change when it is built again';log.info('[REP] '+r);return r;}; 'ready'
+expect ^laid$ :: lcGrid()
+cmd /tp @s 86.5 152 -13.5 0 50
+key 290
+wait 60
+expect ^GRID same 25 sides 80 80 $ :: lcSides()
+shot mfr-cable-grid
+expect ^MESH [0-9]{1,2} of :: lcStale()
+key 290
+reload
+wait 60
+cmd /tp @s 86.5 152 -13.5 0 50
+key 290
+wait 60
+expect ^GRID same 25 sides 80 80 $ :: lcSides()
+shot mfr-cable-grid-reopened
+expect ^MESH [0-9]{1,2} of :: lcStale()
+key 290
+logabsent Exception in rendering|failed to draw|stops ticking

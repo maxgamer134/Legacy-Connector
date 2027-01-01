@@ -1,0 +1,48 @@
+# MineFactory Reloaded's stained glass draws the frame of a block in the plane of its streaks, 0.003 larger. 1.7.10 wrote no depth for the see-through layer, so the frame was always
+# whole; with depth written, the two faces fight for each pixel and the frame breaks up. The frame is grey, the glass behind it red: a place of the frame that is not grey is a gap.
+# judge: an even grey frame on every block, from the front and from the side, also in the reopened world.
+mods: 1.7.10 MineFactoryReloaded-[1.7.10]2.8.1
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /gamerule sendCommandFeedback false
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -6 149 8 6 155 8 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+js gT=Java.type;gR=gT('net.minecraft.core.registries.BuiltInRegistries');gP=gT('net.minecraft.core.BlockPos');gS=gT('net.minecraft.world.item.ItemStack');gC=gT('java.util.function.Consumer');gM=null;gCam=null;gErr=null; gT('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(gT('net.neoforged.neoforge.client.event.RenderLevelStageEvent').class,new gC({accept:function(e){try{if(String(e.getStage()).indexOf('sky')<0)return;gM=new (gT('org.joml.Matrix4f'))(e.getProjectionMatrix()).mul(e.getModelViewMatrix());gCam=e.getCamera().getPosition();}catch(x){gErr=String(x);}}})); mc.executeBlocking(function(){mc.options.bobView().set(false);}); 'ready'
+js gPlace=function(name,x,y,z){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),it=null;for(var i of gR.ITEM)if(String(new gS(i).getHoverName().getString())==name){it=i;break;}var b=new gP(x,y-1,z),H=gT('net.minecraft.world.InteractionHand').MAIN_HAND;p.setItemInHand(H,new gS(it));p.gameMode.useItemOn(p,l,p.getMainHandItem(),H,new (gT('net.minecraft.world.phys.BlockHitResult'))(new (gT('net.minecraft.world.phys.Vec3'))(x+0.5,y,z+0.5),gT('net.minecraft.core.Direction').UP,b,false));p.setItemInHand(H,gS.EMPTY);r='PLACED '+l.getBlockState(new gP(x,y,z));}catch(e){r='error '+e;}});return r;}; 'ready'
+expect ^PLACED Block.minefactoryreloaded: :: gPlace('Stained Glass (Red)',0,149,4)
+expect ^PLACED Block.minefactoryreloaded: :: gPlace('Stained Glass (Red)',-3,149,4)
+expect ^PLACED Block.minefactoryreloaded: :: gPlace('Stained Glass (Red)',3,149,4)
+expect ^PLACED Block.minefactoryreloaded: :: gPlace('Stained Glass (Red)',4,149,4)
+# the middle of the frame along the four edges of the front face (z 4) of the block at 0, from nine places
+js gGaps=function(tag){var from=[[0.5,1.5,0,20],[0.53,1.47,0,20],[0.44,1.58,2,21],[-1.5,1.6,-40,20],[-1.55,1.52,-41,20],[2.4,1.7,40,20],[2.5,1.6,41,21],[0.5,-1,0,10],[-3,0,-40,10]],all=0,gaps=0,each=[];from.forEach(function(f){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(p.serverLevel(),f[0],149,f[1],f[2],f[3]);});gT('java.lang.Thread').sleep(900);var r=mc.submit(new (gT('java.util.function.Supplier'))({get:function(){var i=gT('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),n=0,g=0,m=0.5/16;for(var s=0;s<4;s++)for(var k=0;k<60;k++){var a=0.1+0.8*k/59,x=s==0||s==1?a:s==2?m:1-m,y=s==0?m:s==1?1-m:a,v=new (gT('org.joml.Vector4f'))(x-gCam.x,149+y-gCam.y,4-gCam.z,1);gM.transform(v);if(v.w<=0)continue;var X=Math.floor((v.x/v.w+1)/2*w),Y=Math.floor((1-v.y/v.w)/2*h);if(X<0||Y<0||X>=w||Y>=h)continue;var c=i.getPixelRGBA(X,Y),R=c&255,G=c>>8&255,B=c>>16&255;n++;if(Math.max(R,G,B)-Math.min(R,G,B)>40)g++;}i.close();return [n,g];}})).get();all+=r[0];gaps+=r[1];each.push(r[1]+'/'+r[0]);});var s='GAPS '+gaps+' of '+all+' '+each.join(' ')+' '+gErr;log.info('[REP] '+tag+' '+s);return s;}; 'ready'
+key 290
+wait 40
+expect ^GAPS [0-9] of [0-9]{4} :: gGaps('new world')
+cmd /tp @s 0.5 149 1.9 0 25
+wait 20
+shot glass-front
+cmd /tp @s -1.5 149 1.9 -42 22
+wait 20
+shot glass-side
+cmd /tp @s 3.9 150 1.5 0 25
+wait 20
+shot glass-two
+key 290
+reload
+wait 60
+key 290
+wait 20
+expect ^GAPS [0-9] of [0-9]{4} :: gGaps('reopened world')
+cmd /tp @s -1.5 149 1.9 -42 22
+wait 20
+shot glass-side-reopened
+key 290

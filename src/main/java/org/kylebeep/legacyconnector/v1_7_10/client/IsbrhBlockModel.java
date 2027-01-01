@@ -157,6 +157,7 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
             translucent = org.kylebeep.legacyconnector.core.client.FrontmostLayer.seen(translucent,
                     org.kylebeep.legacyconnector.core.client.FrontmostLayer.sameAround(level, pos, state));
         }
+        translucent = org.kylebeep.legacyconnector.core.client.SeeThroughLayers.apart(translucent);
         List<BakedQuad> underlays = IsbrhQuads.underlays(translucent, org.kylebeep.legacyconnector.core.client.AtlasSprites::opaque);
         if (!underlays.isEmpty()) {
             solid = new java.util.ArrayList<>(solid);

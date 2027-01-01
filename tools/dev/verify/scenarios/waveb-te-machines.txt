@@ -1,0 +1,173 @@
+# #293: every Thermal machine and dynamo works with power and its input; each screen opens; the reporter's furnace and sawmill inputs.
+# judge: the screens look like CoFH's, tabs on the right, the augment tab beside the window.
+failures: all
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5
+mods: 1.7.10 ThermalDynamics-[1.7.10]1.2.1
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge-0.7.5
+world: minecraft:flat
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/waveb-te.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 4 OF 4$ :: L751.loaded(["CoFHCore", "ThermalFoundation", "ThermalExpansion", "ThermalDynamics"])
+expect ^NAMES :: WB.names()
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /fill -20 149 -20 20 156 20 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 40
+expect ^BUILT 14 OF 14 :: WB.machinesBuild()
+expect ^DYNAMOS 5 OF 5 :: WB.dynamosBuild()
+wait 20
+expect ^FED :: WB.machinesFeed()
+expect ^DFED :: WB.dynamosFeed()
+wait 200
+cmd /tp @s -1.5 151 -0.5 0 30
+wait 20
+shot machines-working
+cmd /tp @s -6.5 151 0.5 180 30
+wait 20
+shot dynamos-working
+cmd /tp @s -1.5 149 0.5 0 20
+wait 400
+expect ^CHECKED :: WB.machinesCheck()
+expect ^DYNAMOS MAKING 5 OF 5 :: WB.dynamosCheck()
+expect ^SMELTS 30/30 SAW 35/35 :: WB.smelts()
+expect ^OPEN :: WB.open(-14, 149, 4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-furnace
+expect ^TAB (?!none) :: WB.tab(/Augment/)
+wait 30
+shot gui-furnace-tab
+close
+expect ^OPEN :: WB.open(-6, 149, 4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-pulverizer
+close
+expect ^OPEN :: WB.open(-4, 149, 4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-sawmill
+close
+expect ^OPEN :: WB.open(0, 149, 4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-smelter
+expect ^TAB (?!none) :: WB.tab(/Augment/)
+wait 30
+shot gui-smelter-tab
+close
+expect ^OPEN :: WB.open(2, 149, 4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-crucible
+close
+expect ^OPEN :: WB.open(4, 149, 4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-transposer
+close
+expect ^OPEN :: WB.open(6, 149, 4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-precipitator
+close
+expect ^OPEN :: WB.open(8, 149, 4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-extruder
+close
+expect ^OPEN :: WB.open(10, 149, 4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-charger
+close
+expect ^OPEN :: WB.open(12, 149, 4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-insolator
+close
+expect ^OPEN :: WB.open(-12, 149, -4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-steam
+close
+expect ^OPEN :: WB.open(-9, 149, -4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-magmatic
+close
+expect ^OPEN :: WB.open(-6, 149, -4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-compression
+close
+expect ^OPEN :: WB.open(-3, 149, -4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-reactant
+close
+expect ^OPEN :: WB.open(0, 149, -4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-enervation
+close
+expect ^OPEN :: WB.open(-14, 149, 4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-furnace-config
+expect ^TAB (?!none) :: WB.tab(/Config/)
+wait 30
+shot gui-furnace-config-tab
+close
+expect ^OPEN :: WB.open(-14, 149, 4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-furnace-redstone
+expect ^TAB (?!none) :: WB.tab(/Redstone/)
+wait 30
+shot gui-furnace-redstone-tab
+close
+expect ^OPEN :: WB.open(-14, 149, 4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-furnace-energy
+expect ^TAB (?!none) :: WB.tab(/Energy/)
+wait 30
+shot gui-furnace-energy-tab
+close
+expect ^OPEN :: WB.open(-14, 149, 4)
+wait 30
+mouse 2 2
+wait 5
+shot gui-furnace-info
+expect ^TAB (?!none) :: WB.tab(/Info|Tutorial/)
+wait 30
+shot gui-furnace-info-tab
+close
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError
+logabsent with its mod's block renderer
