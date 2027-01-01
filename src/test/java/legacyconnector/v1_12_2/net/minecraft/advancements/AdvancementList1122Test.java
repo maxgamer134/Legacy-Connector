@@ -216,6 +216,56 @@ class AdvancementList1122Test {
         assertEquals(4, names().size());
     }
 
+    private void write(java.nio.file.Path saves, String name, String json) throws Exception {
+        var file = saves.resolve("a").resolve("data/advancements").resolve(name);
+        java.nio.file.Files.createDirectories(file.getParent());
+        java.nio.file.Files.writeString(file, json);
+    }
+
+    /** The world's own folder, as the game goes: read when the world opens and when the game has read its data again. */
+    @Test
+    void theWorldsOwnFilesCount(@org.junit.jupiter.api.io.TempDir java.nio.file.Path saves) throws Exception {
+        String never = "{\"parent\": \"%s\", \"criteria\": {\"%s\": {\"trigger\": \"minecraft:impossible\"}}}";
+        try (var access = net.minecraft.world.level.storage.LevelStorageSource.createDefault(saves).createAccess("a")) {
+            Allocated.set(server, MinecraftServer.class, "storageSource", access);
+            AdvancementManager.mcc$worldOpens(server);
+            assertEquals(Set.of("root", "wire", "spool"), names());
+            org.junit.jupiter.api.Assertions.assertTrue(java.nio.file.Files.isDirectory(saves.resolve("a").resolve("data/advancements")), "1.12 made the folder");
+            var untouched = game.advancements;
+            AdvancementManager.mcc$worldOpens(server);
+            assertSame(untouched, game.advancements, "nothing to add");
+
+            write(saves, "coils/deep/below.json", never.formatted("coils:own", "one"));
+            write(saves, "coils/own.json", never.formatted("coils:root", "two"));
+            write(saves, "coils/wire.json", never.formatted("coils:root", "three"));
+            write(saves, "no_mod.json", never.formatted("coils:root", "four"));
+            AdvancementManager.mcc$worldOpens(server);
+            assertEquals(Set.of("root", "wire", "spool", "own", "deep/below"), names());
+            assertEquals(Set.of("three"), game.get(net.minecraft.resources.ResourceLocation.parse("coils:wire")).value().criteria().keySet());
+            org.junit.jupiter.api.Assertions.assertFalse(AdvancementManager.INSTANCE.hasErrored());
+
+            write(saves, "coils/broken.json", "{\"parent\": ");
+            write(saves, "coils/later.json", never.formatted("coils:spool", "five"));
+            java.nio.file.Files.delete(saves.resolve("a").resolve("data/advancements/coils/wire.json"));
+            AdvancementManager.mcc$gameHasRead(server);
+            assertEquals(Set.of("root", "wire", "spool", "own", "deep/below", "later"), names());
+            assertEquals(Set.of(), game.get(net.minecraft.resources.ResourceLocation.parse("coils:wire")).value().criteria().keySet());
+            org.junit.jupiter.api.Assertions.assertTrue(AdvancementManager.INSTANCE.hasErrored());
+        } finally {
+            Allocated.set(AdvancementManager.INSTANCE, AdvancementManager.class, "advancementsDir", null);
+            Allocated.set(AdvancementManager.INSTANCE, AdvancementManager.class, "hasErrored", false);
+        }
+    }
+
+    /** A manager a mod makes reads the folder it is given. */
+    @Test
+    void aManagerOfAModReadsItsOwnFolder(@org.junit.jupiter.api.io.TempDir java.nio.file.Path folder) throws Exception {
+        java.nio.file.Files.createDirectories(folder.resolve("coils"));
+        java.nio.file.Files.writeString(folder.resolve("coils/mine.json"), "{\"criteria\": {\"never\": {\"trigger\": \"minecraft:impossible\"}}}");
+        new AdvancementManager(folder.toFile());
+        assertEquals(Set.of("root", "wire", "spool", "mine"), names());
+    }
+
     /** Without a server the list is a mod's own, as one made with {@code new AdvancementList()}. */
     @Test
     void aListOfItsOwn() throws Exception {

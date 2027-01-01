@@ -60,6 +60,11 @@ public final class Advancements1122 {
         registered = true;
         GeneratedPack.addRecipeContributor(Advancements1122::contribute);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> report(e.getServer()));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.level.LevelEvent.Load e) -> {
+            if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel level && level.getServer().overworld() == level) {
+                legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager.mcc$worldOpens(level.getServer());
+            }
+        });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.TagsUpdatedEvent e) -> {
             var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server == null || e.getUpdateCause() != net.neoforged.neoforge.event.TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD) return;
