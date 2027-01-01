@@ -1,0 +1,57 @@
+# Hero packs of Fisk's Superheroes (1.7.10) as players install them: a folder, a zip, a zip with one folder too many (the mod repairs it), one whose script is faulty, one with its own words; switched off and on in the mod's screen.
+# The mod's shop stays unreachable in this scene.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+failures: all
+js LM=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft');cl=LM.class.getClassLoader(); T=function(n){return cl.loadClass('com.fiskmods.'+n).static;}; IS=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');LI=Java.type('legacyconnector.v1_7_10.net.minecraft.item.Item'); EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); BP=Java.type('net.minecraft.core.BlockPos');RL=Java.type('net.minecraft.resources.ResourceLocation');CT=Java.type('net.minecraft.world.inventory.ClickType'); MS=Java.type('net.minecraft.world.item.ItemStack'); out='none'; why=function(e){var c=e;while(c!=null&&c.getCause&&c.getCause()!=null)c=c.getCause();var s='err '+c;try{var t=c.getStackTrace();for(var i=0;i<4&&i<t.length;i++)s+=' @ '+t[i];}catch(x){}return s;}; srv=function(f){var r='none';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0));}catch(e){r=why(e);}});out=''+r;return out;}; cli=function(f){var r='none';mc.executeBlocking(function(){try{r=f();}catch(e){r=why(e);}});out=''+r;return out;}; name=function(s){if(s==null)return 'nothing';var m=(s instanceof MS)?s:s.mcc$modern();return m.isEmpty()?'nothing':BR.ITEM.getKey(m.getItem())+' x'+m.getCount();}; give=function(p,slot,s){p.getInventory().setItem(slot,s.mcc$modern());p.inventoryMenu.broadcastChanges();}; fld=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}throw 'no field '+n;}; menu=function(){var m=mc.player.containerMenu,a=[];for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i).getItem();if(!s.isEmpty())a.push(i+'='+name(s));}return a.join(' ');}; shift=function(i){return cli(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,CT.QUICK_MOVE,mc.player);return 'shift '+i;});}; at=function(x,y,b){return cli(function(){var s=mc.screen;if(s==null)return 'no screen';s.mouseMoved(x,y);var r=s.mouseClicked(x,y,b||0);if(mc.screen===s)s.mouseReleased(x,y,b||0);return 'clicked '+r;});}; slotAt=function(i,b){var s=mc.screen,q=mc.player.containerMenu.slots.get(i);return at(s.getGuiLeft()+q.x+8,s.getGuiTop()+q.y+8,b||0);}; legacyGui=function(){var s=mc.screen;if(s==null)return null;var c=s.getClass();while(c!=null){var fs=c.getDeclaredFields();for(var i=0;i<fs.length;i++){fs[i].setAccessible(true);if(java.lang.reflect.Modifier.isStatic(fs[i].getModifiers()))continue;var v=fs[i].get(s);if(v!=null&&v.getClass().getName().indexOf('com.fiskmods')==0)return v;}c=c.getSuperclass();}return null;}; gui=function(){var g=legacyGui();return g==null?(mc.screen==null?'none':mc.screen.getClass().getSimpleName()):g.getClass().getSimpleName();}; open=function(id,x,y,z){return srv(function(p){var l=EB.wrap(p);l.openGui('fiskheroes',id,l.worldObj,x,y,z);return 'asked '+id;});}; shut=function(){return cli(function(){if(mc.player!=null&&mc.screen!=null)mc.player.closeContainer();mc.setScreen(null);return 'shut';});}; put=function(n,x,y,z){return srv(function(p){var b=BR.BLOCK.get(RL.parse('fiskheroes:'+n));var l=EB.wrap(p).worldObj;var k=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block');var o=k.blockRegistry.getObject('fiskheroes:'+n);l.setBlock(x,y,z,o,2,3);return 'put '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new BP(x,y,z)).getBlock());});}; tile=function(x,y,z){return EB.wrap(server.getPlayerList().getPlayers().get(0)).worldObj.getTileEntity(x,y,z);}; 'library'
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 156 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 30
+wait 40
+expect ^loaded true running true$ :: 'loaded '+(Java.type('net.neoforged.fml.ModList').get().isLoaded('fiskheroes'))+' running '+!server.tickRateManager().isFrozen()
+js zipTo=function(path,m){var F=Java.type('java.nio.file.Files'),P=Java.type('java.nio.file.Paths').get(path),Str=Java.type('java.lang.String');F.createDirectories(P.toAbsolutePath().getParent());var z=new (Java.type('java.util.zip.ZipOutputStream'))(F.newOutputStream(P));for(var k in m){z.putNextEntry(new (Java.type('java.util.zip.ZipEntry'))(k));var b=m[k];z.write((typeof b=='string')?new Str(b).getBytes('UTF-8'):b);z.closeEntry();}z.close();return P;};'zip'
+js packs=T('heroes.pack.HeroPackEngine').INSTANCE;dirP=packs.getPackDir().toPath();F=Java.type('java.nio.file.Files');wr=function(f,t){var q=dirP.resolve(f);F.createDirectories(q.getParent());F.write(q,new (Java.type('java.lang.String'))(t).getBytes('UTF-8'));}; meta=function(d,n){return '{"domain":"'+d+'","name":"'+n+'","version":1,"packFormat":1}';}; suitJs=function(n){return 'function init(hero){hero.setName("'+n+'");hero.setTier(1);hero.setHelmet("item.superhero_armor.piece.helmet");hero.setChestplate("item.superhero_armor.piece.chestpiece");hero.setLeggings("item.superhero_armor.piece.pants");hero.setBoots("item.superhero_armor.piece.boots");hero.addPowers("fiskheroes:web_shooters");}';}; again=function(){return cli(function(){return 'reloaded '+packs.reloadClient(T('heroes.pack.HeroPackEngine$ResourceReloadScope').ALL,false);});}; heroes=function(){var H=T('heroes.common.hero.Hero'),it=H.REGISTRY.iterator(),a=[];while(it.hasNext()){var n=''+it.next().getName();if(/^lcp/.test(n))a.push(n);}a.sort();return 'suits '+(a.length?a.join(' '):'none');}; gl=function(g){return fld(g,'selectedList');};warn=function(){var l=packs.getWarnings(),a=[];for(var i=0;i<l.size();i++)a.push(''+l.get(i).message);return 'warnings '+l.size()+' '+a.join(' / ');};'pack helpers'
+js (function(){try{wr('lcpfolder/heropack.json',meta('lcpfolder','LC Folder'));wr('lcpfolder/assets/lcpfolder/data/heroes/one.js',suitJs('hero.lcpfolder.one.name'));wr('lcpfolder/assets/lcpfolder/lang/en_US.lang','hero.lcpfolder.one.name=Folder Suit\n'); wr('lcpbad/heropack.json',meta('lcpbad','LC Bad'));wr('lcpbad/assets/lcpbad/data/heroes/broken.js','function init(hero){hero.setName("x" hero.setTier(1);}');wr('lcpbad/assets/lcpbad/data/heroes/good.js',suitJs('Good')); zipTo(dirP.resolve('LC Zip.zip')+'',{'heropack.json':meta('lcpzip','LC Zip'),'assets/lcpzip/data/heroes/two.js':suitJs('Zip Suit')}); zipTo(dirP.resolve('nested.zip')+'',{'main-folder/heropack.json':meta('lcpnested','LC Nested'),'main-folder/assets/lcpnested/data/heroes/three.js':suitJs('Nested Suit')}); out='packs written';}catch(e){out=why(e);}})()
+expect ^packs written$ :: out
+js again()
+expect ^reloaded [4-9]$ :: out
+wait 100
+js heroes()
+expect ^suits lcpbad:good lcpfolder:one lcpnested:three lcpzip:two$ :: heroes()
+expect ^warnings [1-9] :: warn()
+shot packs-warning chat
+expect ^words Folder Suit$ :: 'words '+T('heroes.common.hero.Hero').getHeroFromName('lcpfolder:one').getLocalizedName()
+expect ^flat true$ :: (function(){var z=new (Java.type('java.util.zip.ZipFile'))(dirP.resolve('nested.zip').toFile());var r=z.getEntry('heropack.json')!=null;z.close();return 'flat '+r;})()
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'suit lcpzip:two');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).+ :: out
+wait 20
+shot packs-suit
+js cli(function(){var g=T('heroes.client.gui.heropacks.GuiScreenHeroPacks');LM.getMinecraft().displayGuiScreen(new g(null));return 'shown';})
+expect ^shown$ :: out
+wait 100
+shot packs-list
+expect ^screen GuiScreenHeroPacks chosen \d+ \| left \d+ :: (function(){var g=legacyGui();return 'screen '+gui()+' chosen '+gl(g).size()+' | left '+fld(g,'availableList').size();})()
+js cli(function(){var g=legacyGui(),n=-1;for(var i=0;i<gl(g).size();i++)if((''+gl(g).get(i).packInfo.fileLocation.getName())=='LC Zip.zip')n=i;if(n<0)return 'not listed';g.select(gl(g).get(n),false);return 'off '+!F.exists(dirP.resolve('LC Zip.zip'))+' '+F.exists(dirP.resolve('.deselected/LC Zip.zip'));})
+expect ^off true true$ :: out
+wait 60
+shot packs-list-off
+js cli(function(){var g=legacyGui(),b=fld(g,'doneButton');return 'done at '+b.enabled+' '+(doneX=b.xPosition+b.width/2)+' '+(doneY=b.yPosition+b.height/2);})
+expect ^done at true  :: out
+js at(doneX,doneY,0)
+expect ^clicked true$ :: out
+wait 200
+js heroes()
+expect ^suits lcpbad:good lcpfolder:one lcpnested:three$ :: heroes()
+shot packs-after-done
+js (function(){F.move(dirP.resolve('.deselected/LC Zip.zip'),dirP.resolve('LC Zip.zip'));out='back';})()
+expect ^back$ :: out
+js again()
+expect ^reloaded [4-9]$ :: out
+wait 100
+js heroes()
+expect ^suits lcpbad:good lcpfolder:one lcpnested:three lcpzip:two$ :: heroes()
+js cli(function(){var C=T('heroes.common.config.SHConfig');C.configFile.save();var p=C.configFile.getConfigFile().toPath(),s=''+new (Java.type('java.lang.String'))(F.readAllBytes(p));var w=['HeroRenderer Timeout','Use Miles','Show Keys','Gameboii Animations','HUD Align','Quiver Hotbar Align','Old Lightning Rendering','Controlled Flight Screen Tilting','Key Setup','Holding Id','Bottomless Id','Weapon Crate Rarity','Heart-Shaped Herb Rarity','Heart-Shaped Herb Patch Size','Unphasable Blocks'],m=[];for(var i=0;i<w.length;i++)if(s.indexOf(w[i])<0)m.push(w[i]);return 'settings missing '+m.length+' '+m.join(', ');})
+expect ^settings missing 0  :: out
+logabsent Exception caught during firing event
