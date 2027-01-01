@@ -9,7 +9,17 @@ function paOn(f) {
 }
 function paWorld(level) { return paOld ? paT('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(level) : paT('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(level); }
 function paAt(n) { return new paBP(paX + 3 * (n % paWide), 150, 3 * Math.floor(n / paWide)); }
-function paPos(p) { return paOld ? new (paT('codechicken.lib.vec.BlockCoord'))(p.getX(), p.getY(), p.getZ()) : new (paT('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(p.getX(), p.getY(), p.getZ()); }
+// CodeChickenLib's classes have another package when this layer brings them: the class a method of the mod takes
+function paArg(owner, name, count, at) {
+    var all = paT(owner).class.getMethods();
+    for (var i = 0; i < all.length; i++) if (String(all[i].getName()) === name && all[i].getParameterCount() === count) return all[i].getParameterTypes()[at];
+    throw 'no method ' + name + ' in ' + owner;
+}
+function paNew(owner, name, count, at, values, kind) {
+    var c = paT(kind === 'int' ? 'java.lang.Integer' : 'java.lang.Double').TYPE;
+    return paArg(owner, name, count, at).getConstructor(c, c, c).newInstance(values[0], values[1], values[2]);
+}
+function paPos(p) { return paOld ? paNew('codechicken.multipart.TileMultipart', 'addPart', 3, 1, [p.getX(), p.getY(), p.getZ()], 'int') : new (paT('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(p.getX(), p.getY(), p.getZ()); }
 function paTile(level, p) {
     return paOld ? paWorld(level).getTileEntity(p.getX(), p.getY(), p.getZ()) : paWorld(level).getTileEntity(paPos(p));
 }
@@ -90,7 +100,7 @@ function paWhole(part) { var tag = paTag(); part.save(tag); part.load(tag); retu
 function paPlayer(pl) { return paT(paOld ? 'org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge' : 'org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(pl); }
 // what the mods' items for parts make, each item with its first 40 subtypes: [name, maker]
 function paItems(pl, level) {
-    var B = paT('net.minecraft.core.registries.BuiltInRegistries').ITEM, MS = paT('net.minecraft.world.item.ItemStack'), maker = paT('codechicken.multipart.TItemMultiPart').class, V = paT('codechicken.lib.vec.Vector3');
+    var B = paT('net.minecraft.core.registries.BuiltInRegistries').ITEM, MS = paT('net.minecraft.world.item.ItemStack'), maker = paT('codechicken.multipart.TItemMultiPart').class;
     var seen = new (paT('java.util.HashSet'))(), out = [], it = B.iterator(), player = paPlayer(pl), w = paWorld(level);
     while (it.hasNext()) {
         var m = it.next(), id = String(B.getKey(m));
@@ -101,7 +111,7 @@ function paItems(pl, level) {
         var list = paOld ? new (paT('java.util.ArrayList'))() : paT('legacyconnector.v1_12_2.net.minecraft.util.NonNullList').create();
         if (paOld) item.getSubItems(item, item.getCreativeTab(), list); else item.getSubItems(item.getCreativeTab(), list);
         for (var i = 0; i < list.size() && i < 40; i++) (function(item, stack, name) {
-            out.push([name, function(p) { return item.newPart(stack, player, w, paPos(p), 1, new V(0.5, 1, 0.5)); }]);
+            out.push([name, function(p) { return item.newPart(stack, player, w, paPos(p), 1, paNew('codechicken.multipart.TItemMultiPart', 'newPart', 6, 5, [0.5, 1.0, 0.5], 'double')); }]);
         })(item, list.get(i), id + '#' + i);
     }
     return out;
