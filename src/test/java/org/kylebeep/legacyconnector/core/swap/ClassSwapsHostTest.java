@@ -26,4 +26,15 @@ class ClassSwapsHostTest {
         assertTrue(ClassSwaps.listed("1.7.10"));
         assertFalse(ClassSwaps.listed("1.12.2"));
     }
+
+    @Test
+    void codeBeforeTheReturnIsNoSwapButAnotherAnswer() {
+        String vanilla = "net/minecraft/item/TestOnlyEnds";
+        ClassSwaps.read("1.12.2", List.of("ends\t" + vanilla + "\t-\tisInfinite/3\t-"));
+        assertTrue(ClassSwaps.changed("1.12.2", vanilla).contains("isInfinite/3"));
+        assertTrue(ClassSwaps.changedClasses("1.12.2").contains(vanilla));
+        assertTrue(ClassSwaps.inPlace("1.12.2", vanilla).isEmpty());
+        assertFalse(ClassSwaps.inPlaceClasses("1.12.2").contains(vanilla));
+        assertFalse(ClassSwaps.listed("1.12.2"));
+    }
 }

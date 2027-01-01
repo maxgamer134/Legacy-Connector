@@ -66,6 +66,42 @@ class CoremodMethodEndsJarTest {
         return in;
     }
 
+    /** The run time learns which methods answer differently now: Forge's isInfinite with a call before its return. */
+    @Test
+    void theChangedMethodsAreListed() throws Exception {
+        String arrow = "net/minecraft/item/ItemArrow";
+        String desc = "(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;Lnet/minecraft/entity/player/EntityPlayer;)Z";
+        ClassNode[] made = new ClassNode[2];
+        for (int i = 0; i < 2; i++) {
+            ClassNode c = made[i] = new ClassNode();
+            c.name = arrow;
+            c.superName = "net/minecraft/item/Item";
+            c.version = Opcodes.V1_6;
+            for (String name : new String[] {"isInfinite", "another"}) {
+                MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, name, desc, null, null);
+                m.visitVarInsn(Opcodes.ALOAD, 0);
+                m.visitFieldInsn(Opcodes.GETFIELD, arrow, "endless", "Z");
+                if (i == 1) m.visitMethodInsn(Opcodes.INVOKESTATIC, "my/Hooks", "infinite", "(Z)Z", false);
+                m.visitInsn(Opcodes.IRETURN);
+                m.visitMaxs(1, 4);
+                c.methods.add(m);
+            }
+        }
+        for (LegacyVersion version : List.of(LegacyVersion.V1_12_2, LegacyVersion.V1_7_10, LegacyVersion.V1_6_4)) {
+            ClassInfo info = new ClassInfo(version.shimPrefix() + arrow, "java/lang/Object", List.of(), Opcodes.ACC_PUBLIC);
+            info.methods.put("isInfinite" + desc.replace("net/minecraft/", version.linkPrefix() + "net/minecraft/"), Opcodes.ACC_PUBLIC); // it does not declare the other one
+            Path list = temp.resolve("coremod-swaps-" + version.id() + ".txt");
+            CoremodInPlaceSwaps.useShim(new ShimIndex(Map.of(info.name, info)));
+            try {
+                CoremodInPlaceSwaps.list(List.of(new CoremodHookScan.Change("my.Transformer", arrow, false, made[0], made[1])), list, version.id());
+            } finally {
+                CoremodInPlaceSwaps.useShim(null);
+            }
+            assertEquals(version == LegacyVersion.V1_6_4 ? List.of() : List.of("ends\t" + arrow + "\t-\tisInfinite/3\t-"),
+                    Files.exists(list) ? Files.readAllLines(list) : List.of(), version.id());
+        }
+    }
+
     /** Of a class of Forge's own the code is taken as well, and nothing else: an added method stays out. */
     @Test
     void aClassOfForgesOwn() throws Exception {

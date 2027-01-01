@@ -43,6 +43,14 @@ class CoremodGetters1122Test {
         assertFalse(CoremodGetters1122.JUMP.any()); // no coremod in this run
     }
 
+    /** The loader's list names methods with code before their returns beside the replaced ones. */
+    @Test
+    void codeBeforeTheReturnCounts() {
+        org.kylebeep.legacyconnector.core.swap.SwapLists.read("1.12.2", "ends\tnet/minecraft/item/ItemBook\t-\ttestOnlyGetter/0\t-");
+        assertTrue(CoremodGetters1122.getter("net/minecraft/item/", "testOnlyGetter/0").of(ItemBook.class));
+        assertFalse(CoremodGetters1122.getter("net/minecraft/item/", "testOnlyGetter/1").any());
+    }
+
     @Test
     void theJumpKeepsWhatTheGameAdds() {
         assertEquals(0.52F, CoremodGetters1122.jumpPower(0.42F, 1.0F, 1.0F, 0.52F));

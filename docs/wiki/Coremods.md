@@ -182,7 +182,7 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
      (`ServerConfigurationManager.updateTimeAndWeatherForPlayer`, `PlayerList.sendLevelInfo`) and the start of `ModelRenderer.render` (the shim's).
      The connection offered is the shim's one `NetHandlerPlayClient`, which carries what the coremods added to it (generated mixins). Client
      scenario `xaero1710-net`.
-  - 1.12.2 getters of the game's own classes that a coremod changed in place on the shim class (`CoremodGetters1122`): the modern game asks the jump power
+  - 1.12.2 getters of the game's own classes that a coremod changed on the shim class, replaced or with code before the return (`CoremodGetters1122`): the modern game asks the jump power
     (`getJumpUpwardsMotion`; only `LivingEntity.jumpFromGround`, as only `EntityLivingBase.jump` did: slimes, magma cubes and jumping mounts keep numbers
     of their own), the enchantability of its items, how many items its blocks drop (`BlockDropsEvent`; explosions and a changed `getItemDropped`
     or `damageDropped` still follow the loot table; a changed plain number also counts without Fortune, where the table of 1.12.2's drops answers for the

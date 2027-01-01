@@ -198,16 +198,47 @@ public final class CoremodAdditionMixins {
      * versions with a shim of their own: an older one's hooks are listed under renamed places, which the run time could not tell from its own.
      */
     private static ClassNode ends(CoremodHookScan.Change c, LegacyJar jar, ShimIndex shim, Map<String, Integer> declared, java.util.function.Function<String, String> selector) {
-        if (jar.version != LegacyVersion.V1_7_10 && jar.version != LegacyVersion.V1_12_2) return null;
+        if (!hasOwnShim(jar.version)) return null;
+        return CoremodMethodEnds.mixin(c.before(), c.after(), packageOf(jar), declaredBy(declared), selector, swappedMethods(c, shim, jar.version), c.transformer());
+    }
+
+    private static boolean hasOwnShim(LegacyVersion version) {
+        return version == LegacyVersion.V1_7_10 || version == LegacyVersion.V1_12_2;
+    }
+
+    private static Set<String> swappedMethods(CoremodHookScan.Change c, ShimIndex shim, LegacyVersion version) {
         String name = c.before().name;
         Set<String> swapped = new HashSet<>();
-        for (CoremodInPlaceSwaps.Swap s : CoremodInPlaceSwaps.find(c.before(), c.after(), CoremodInPlaceSwaps.declares(shim, jar.version, name),
-                CoremodInPlaceSwaps.inherits(shim, jar.version, name), new ArrayList<>())) swapped.add(s.method());
-        return CoremodMethodEnds.mixin(c.before(), c.after(), packageOf(jar), m -> {
+        for (CoremodInPlaceSwaps.Swap s : CoremodInPlaceSwaps.find(c.before(), c.after(), CoremodInPlaceSwaps.declares(shim, version, name),
+                CoremodInPlaceSwaps.inherits(shim, version, name), new ArrayList<>())) swapped.add(s.method());
+        return swapped;
+    }
+
+    private static Predicate<String> declaredBy(Map<String, Integer> declared) {
+        return m -> {
             boolean isStatic = m.startsWith("static ");
             Integer access = declared.get(isStatic ? m.substring("static ".length()) : m);
             return access != null && (access & Opcodes.ACC_ABSTRACT) == 0 && (access & Opcodes.ACC_STATIC) != 0 == isStatic;
-        }, selector, swapped, c.transformer());
+        };
+    }
+
+    /**
+     * The instance methods ({@code name/arity}, the shim's names) of a Minecraft class that answer differently because of what the change put at their start or
+     * before their returns ({@link #ends}): the run time asks the shim's method where the modern game has a number of its own.
+     */
+    static Set<String> endsMethods(CoremodHookScan.Change c, ShimIndex shim, LegacyVersion version) {
+        Set<String> out = new java.util.TreeSet<>();
+        var info = !hasOwnShim(version) || (c.before().access & Opcodes.ACC_INTERFACE) != 0 ? null : shim.get(version.shimPrefix() + c.before().name);
+        if (info == null) return out;
+        var selector = CoremodInPlaceSwaps.selector(version, shim);
+        Set<String> swapped = swappedMethods(c, shim, version);
+        Predicate<String> declares = declaredBy(info.methods);
+        for (CoremodMethodEnds.Ends e : CoremodMethodEnds.find(c.before(), c.after(), m -> (m.access & Opcodes.ACC_STATIC) == 0 && !swapped.contains(m.name + m.desc)
+                && declares.test(selector.apply(m.name + m.desc)), selector, new ArrayList<>())) {
+            String readable = selector.apply(e.method().name + e.method().desc);
+            out.add(readable.substring(0, readable.indexOf('(')) + "/" + Type.getArgumentTypes(e.method().desc).length);
+        }
+        return out;
     }
 
     /** The mixin for one change, or null when it adds nothing that can be applied; {@code done} keeps members already taken from another pass over the class. */

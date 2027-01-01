@@ -33,6 +33,8 @@ public final class ClassSwaps {
      * ({@code name/arity}, shim names; loader {@code CoremodInPlaceSwaps}): the coremod mixin on the shim class runs the transformer's code there.
      */
     private static final Map<String, java.util.Set<String>> IN_PLACE = new HashMap<>();
+    /** Minecraft classes, as in {@link #IN_PLACE}, with the methods a coremod only put code into at the start or before the returns: no swap, but another answer. */
+    private static final Map<String, java.util.Set<String>> ENDS = new HashMap<>();
     /**
      * Whether any version has a swap the run time can replay (cheap test of the hot mixin handlers). Set while the lists are read, and by {@link #activate} when a
      * mod registers with a player hook API the layer provides itself (mods load before any player exists).
@@ -93,7 +95,22 @@ public final class ClassSwaps {
                 IN_PLACE.computeIfAbsent(host + "|" + swap.vanilla(), k -> new java.util.HashSet<>()).add(swap.site());
                 LISTED.add(host);
             }
+            if (swap.kind().equals("ends")) ENDS.computeIfAbsent(host + "|" + swap.vanilla(), k -> new java.util.HashSet<>()).add(swap.site());
         }
+    }
+
+    /** The methods ({@code name/arity}) of the Minecraft class that a coremod of the version replaced, or put code into at the start or before the returns. */
+    public static java.util.Set<String> changed(String mc, String vanilla) {
+        java.util.Set<String> out = new java.util.HashSet<>(inPlace(mc, vanilla));
+        out.addAll(ENDS.getOrDefault(mc + "|" + vanilla, java.util.Set.of()));
+        return out;
+    }
+
+    /** The Minecraft classes (internal names, SRG) of the version with such methods. */
+    public static List<String> changedClasses(String mc) {
+        java.util.Set<String> out = new java.util.TreeSet<>(inPlaceClasses(mc));
+        for (String key : ENDS.keySet()) if (key.startsWith(mc + "|")) out.add(key.substring(mc.length() + 1));
+        return new ArrayList<>(out);
     }
 
     /** The version whose shim hosts a version's mods: 1.7.10 for 1.6.4, 1.5.2 and 1.4.7; the version itself otherwise. */

@@ -449,6 +449,12 @@ public final class CoremodInPlaceSwaps {
                 continue; // an unreadable change: no slots
             }
             for (String m : methods) if (seen.add(c.before().name + " " + m)) text.append("inplace\t").append(c.before().name).append("\t-\t").append(m).append("\t-\n");
+            try {
+                methods = CoremodAdditionMixins.endsMethods(c, index, version);
+            } catch (RuntimeException e) {
+                continue; // the class stays as the shim has it
+            }
+            for (String m : methods) if (seen.add(c.before().name + " " + m)) text.append("ends\t").append(c.before().name).append("\t-\t").append(m).append("\t-\n");
         }
         if (text.isEmpty()) return;
         java.nio.file.Files.createDirectories(file.getParent());

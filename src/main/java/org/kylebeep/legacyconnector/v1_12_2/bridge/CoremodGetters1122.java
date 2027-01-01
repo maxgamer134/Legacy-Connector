@@ -18,7 +18,7 @@ import org.kylebeep.legacyconnector.core.swap.ClassSwaps;
 import org.kylebeep.legacyconnector.util.OwnMethods;
 
 /**
- * Getters of 1.12.2's own blocks, items, entities and providers that a coremod changed. The change is on the shim class ({@code CoremodInPlaceSwaps}), where
+ * Getters of 1.12.2's own blocks, items, entities and providers that a coremod changed. The change is on the shim class ({@code CoremodInPlaceSwaps}, {@code CoremodMethodEnds}), where
  * legacy callers meet it, but the modern game reads its own numbers and never asks the shim: at these places it does, and only for a class whose getter a
  * coremod changed. Which getters those are is known from the loader's list when this class is made, so a game without such a coremod tests one constant.
  */
@@ -43,8 +43,8 @@ public final class CoremodGetters1122 {
 
     private CoremodGetters1122() {}
 
-    private static Getter getter(String prefix, String method) {
-        return new Getter(prefix, method, ClassSwaps.inPlaceClasses(VERSION), c -> ClassSwaps.inPlace(VERSION, c));
+    static Getter getter(String prefix, String method) {
+        return new Getter(prefix, method, ClassSwaps.changedClasses(VERSION), c -> ClassSwaps.changed(VERSION, c));
     }
 
     /** One getter and the shim classes on which a coremod changed it. */
