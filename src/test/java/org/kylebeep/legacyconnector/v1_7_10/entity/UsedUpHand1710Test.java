@@ -7,6 +7,7 @@ import legacyconnector.v1_7_10.net.minecraft.init.Items;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.GameForTests;
 
 /** A mod uses up what is in the hand, gives the player something and writes the used-up stack back to the hand: nothing given is lost. */
@@ -17,6 +18,15 @@ class UsedUpHand1710Test {
     static void boot() {
         GameForTests.boot();
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
+    }
+
+    /** A full inventory asks its player whether he is in creative. */
+    private void ownedBySurvivalPlayer() throws Exception {
+        var player = Allocated.of(net.minecraft.server.level.ServerPlayer.class);
+        Allocated.set(player, net.minecraft.world.entity.player.Player.class, "abilities", new net.minecraft.world.entity.player.Abilities());
+        var field = InventoryPlayer.class.getDeclaredField("mcc$inv");
+        field.setAccessible(true);
+        Allocated.set(field.get(inventory), net.minecraft.world.entity.player.Inventory.class, "player", player);
     }
 
     private static int count(InventoryPlayer inventory, net.minecraft.world.item.Item item) {
@@ -50,7 +60,8 @@ class UsedUpHand1710Test {
 
     /** Nothing took the used-up stack out of the slot, and the rest is full: an item picked up later finds the room. */
     @Test
-    void aTickLaterTheSlotIsFree() {
+    void aTickLaterTheSlotIsFree() throws Exception {
+        ownedBySurvivalPlayer();
         var bus = net.neoforged.bus.api.BusBuilder.builder().build();
         org.kylebeep.legacyconnector.core.UsedUpHand.register(bus);
         for (int i = 1; i < 36; i++) inventory.setInventorySlotContents(i, new ItemStack(Items.paper, 64));
