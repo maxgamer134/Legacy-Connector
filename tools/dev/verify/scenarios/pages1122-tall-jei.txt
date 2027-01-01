@@ -1,0 +1,19 @@
+# A 1.12.2 recipe page taller than JEI's window is shown smaller, all of it, with its slots.
+# judge: the whole page is inside the window, the items are on its slots.
+mods: 1.12.2 gregtech_tj_fork
+mods: 1.12.2 CodeChickenLib-1.12.2
+mods: 1.12.2 appliedenergistics2-rv6
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge-0.7.5
+world: minecraft:flat
+cmd /gamemode creative
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /clear @s
+expect within 240 ^JEI ready$ :: (function(){var r="";mc.executeBlocking(function(){try{r=Java.type("mezz.jei.common.Internal").getJeiRuntime()!=null?"JEI ready":"no";}catch(x){r="error "+x;}});log.info("EM "+r);return r;})()
+js pgF=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}return null;};"ready"
+expect within 120 ^TALL :: (function(){var r="";mc.executeBlocking(function(){try{var R=Java.type("mezz.jei.common.Internal").getJeiRuntime(),l=R.getRecipeManager().createRecipeCategoryLookup().get().toList(),b=null,h=0;for(var i=0;i<l.size();i++){var c=l.get(i);if(String(c.getClass().getName()).indexOf("Jei1122Bridge")<0)continue;if(!R.getRecipeManager().createRecipeLookup(c.getRecipeType()).get().findFirst().isPresent())continue;var g=pgF(c,"background");if(g==null)continue;var k=g.getHeight();if(k>h){h=k;b=c;}}pgTall=b;pgNeed=h;R.getRecipesGui().showTypes(java.util.List.of(b.getRecipeType()));r="TALL "+b.getRecipeType().getUid();}catch(x){r="error "+x;}});log.info("EM "+r);return r;})()
+wait 40
+shot pt-jei-tall
+expect ^NEEDS .* gets .*, smaller$ :: (function(){var r="";mc.executeBlocking(function(){try{var g=pgTall.getHeight();r="NEEDS "+pgNeed+" gets "+g+(g<pgNeed?", smaller":", full");}catch(x){r="error "+x;}});log.info("EM "+r);return r;})()
+expect ^SLOTS [1-9]\d*, outside 0$ :: (function(){var r="";mc.executeBlocking(function(){try{var G=Java.type("mezz.jei.common.Internal").getJeiRuntime().getRecipesGui(),a=G.getArea(),v=G.getVisibleRecipeLayouts(),n=0,b=0,bottom=a.getY()+a.getHeight();for(var i=0;i<v.size();i++){var L=v.get(i),q=L.getRect(),l=L.getRecipeSlots().getSlots();if(q.getY()+q.getHeight()>bottom)b++;for(var j=0;j<l.size();j++){n++;var o=l.get(j).getRect();if(q.getY()+o.getY()+o.getHeight()>bottom)b++;}}r="SLOTS "+n+", outside "+b;}catch(x){r="error "+x;}});log.info("EM "+r);return r;})()

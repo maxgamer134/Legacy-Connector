@@ -1,0 +1,5 @@
+# STARTUP SMOKE (e): a mixin booter that writes its config while jars are translated, and a mod that uses it (#717: every legacy mod was lost on the
+# first launch). Two launches: the first with no config, world or cache. Jars in the gitignored test-mods-launch/ of the main checkout.
+# launches: 2
+1.12.2 00FermiumBooter-1.7.1.jar
+1.12.2 SoManyEnchantments-1.0.10-1.12.2.jar

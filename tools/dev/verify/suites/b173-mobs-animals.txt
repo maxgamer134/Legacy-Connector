@@ -1,0 +1,10 @@
+# Every living kind of Baby Animals, Fossil and Mars (Beta 1.7.3): made, watched for 30 seconds, and looked for again after a restart with the same world (beta-mobs.js says what the lines mean).
+# launches: 2
+# script: lib+beta-mobs 6000 100
+# expect-log: BETA MOBS DONE
+# reject-log: BETA MOB BROKEN
+# reject-log: BETA MOB LOST
+# reject-log: SERVERSCRIPT failed
+b1.7.3 BabyAnimals
+b1.7.3 mod_Fossil
+b1.7.3 marsmod

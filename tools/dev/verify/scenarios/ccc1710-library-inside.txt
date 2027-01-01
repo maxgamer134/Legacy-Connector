@@ -1,0 +1,44 @@
+# CodeChickenCore 1.5.2 (1.7.10) holds the whole CodeChickenLib. The layer took it for a jar without the library and put its stand-in in place of half of it:
+# the coremod plugin failed on ConfigTag.removeTag and no transformer of it ran. Beside it: mods that use the library for packets, coordinates, models and tooltips.
+# Checked: the library's own classes are used; the tweaks file is written; the default tweak (leaves grow into air only) is on the block class;
+# a packet goes through the library's channel from the server to the client (Thaumic Exploration sends such packets but never listens for them).
+# judge: ccc1710-world: rows of blocks of the mods on a stone floor with their textures; ccc1710-inventory: a normal inventory. Nothing missing or black.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh ccc1710-library-inside
+mods: 1.7.10 CodeChickenCore-1.5.2
+mods: 1.7.10 gtnhlib-
+mods: 1.7.10 Baubles-1.7.10
+mods: 1.7.10 Botania-1.13.7-GTNH
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 ThaumicExploration-1.7.10
+mods: 1.7.10 ThaumicTinkerer-2.5
+mods: 1.7.10 1.7.10-ASJCore
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+mods: 1.7.10 ThermalFoundation-[1.7.10]
+mods: 1.7.10 ThermalExpansion-[1.7.10]
+mods: 1.7.10 DragonAPI 1.7.10 V33b
+mods: 1.7.10 RotaryCraft 1.7.10 V33a
+cmd /gamemode creative @s
+wait 20
+expect ^LIBRARY codechicken\.lib\.config\.ConfigTag boolean$ :: (function(){try{var c=Java.type('java.lang.Class').forName('codechicken.lib.config.ConfigTag',false,Java.type('codechicken.lib.render.CCRenderState').class.getClassLoader()),m=c.getMethod('removeTag',Java.type('java.lang.String').class);return 'LIBRARY '+c.getName()+' '+m.getReturnType().getName();}catch(e){return 'error '+e;}})()
+expect ^TWEAKS true true$ :: (function(){try{var t=''+Java.type('java.nio.file.Files').readString(mc.gameDirectory.toPath().resolve('config').resolve('CodeChickenCore.cfg'));return 'TWEAKS '+/softLeafReplace=false/.test(t)+' '+/doFireTickOut=true/.test(t);}catch(e){return 'error '+e;}})()
+expect ^LEAVES air true grass false$ :: (function(){try{var B=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Blocks');return 'LEAVES air '+B.air.canBeReplacedByLeaves(null,0,0,0)+' grass '+B.tallgrass.canBeReplacedByLeaves(null,0,0,0);}catch(e){return 'error '+e;}})()
+expect ^LISTENING$ :: (function(){try{var I=Java.type('codechicken.lib.packet.PacketCustom$IClientPacketHandler'),S=Java.type('java.lang.System'),H=Java.extend(I,{handlePacket:function(p,m,h){S.setProperty('lctest.packet',p.getType()+' '+p.readInt()+' '+p.readString());}});S.setProperty('lctest.packet','nothing');Java.type('codechicken.lib.packet.PacketCustom').assignHandler('lctest',new H());return 'LISTENING';}catch(e){return 'error '+e;}})()
+expect ^SENT$ :: (function(){var out='not run';server.executeBlocking(function(){try{var P=Java.type('codechicken.lib.packet.PacketCustom'),p=new P('lctest',2);p.writeInt(7);p.writeString('air');p.sendToClients();out='SENT';}catch(e){out='error '+e;}});return out;})()
+expect ^RECEIVED 2 7 air$ :: 'RECEIVED '+Java.type('java.lang.System').getProperty('lctest.packet')
+cmd /fill -8 148 -6 8 148 8 minecraft:stone
+cmd /fill -8 149 -6 8 156 8 minecraft:air
+expect ^PLACED .*thermalfoundation=[1-9] :: (function(){var out='not run';server.executeBlocking(function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,P=Java.type('net.minecraft.core.BlockPos'),l=server.overworld(),ns=['botania','thermalfoundation','thermalexpansion','rotarycraft','thaumcraft','thaumictinkerer'],r=[];for(var k=0;k<ns.length;k++){var it=R.keySet().iterator(),n=0;while(it.hasNext()&&n<6){var id=it.next();if((''+id.getNamespace()).toLowerCase()!==ns[k])continue;var st=R.get(id).defaultBlockState();if((''+st.getRenderShape())!=='MODEL'||!st.isCollisionShapeFullBlock(l,new P(0,200,0)))continue;l.setBlock(new P(n-3,149+(k%3)*2,k<3?0:-2),st,2);n++;}r.push(ns[k]+'='+n);}out='PLACED '+r.join(' ');}catch(e){out='error '+e;}});return out;})()
+cmd /clear @s
+cmd /tp @s 0.5 150 6.5 180 0
+wait 60
+shot ccc1710-world
+cmd /gamemode survival @s
+wait 10
+inv
+wait 20
+mouse 2 2
+expect ^InventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+shot ccc1710-inventory
+logabsent coremod plugin codechicken\S+ of \S+ failed
+logabsent class transformer codechicken\S+ (failed|of \S+ could not be created)
+logabsent Legacy API codechicken\.lib\.\S+ is not implemented

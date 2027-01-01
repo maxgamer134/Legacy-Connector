@@ -1,0 +1,6 @@
+{"suite": "industrialforegoing1192-infinityscreen",
+ "jars": [
+  {"line": ["1.19.2", "industrial-foregoing-1.19.2"], "file": "industrial-foregoing-1.19.2-3.3.2.3-5.jar", "project": "lWxpUd04", "version": "fZMC747p", "size": 4494768, "sha1": "c8dad8b1dc279153418d71bed38ab8548870bab4", "sha512": "fc52990e8acb9431d9de158a69ff53f644d6160326f74a3a3a2f7357ced50eeb3afebce75afb904b42b05b034aa6522aca6fd1d6681a9a2fa8fea1dcb7ee594d", "url": "https://cdn.modrinth.com/data/lWxpUd04/versions/fZMC747p/industrial-foregoing-1.19.2-3.3.2.3-5.jar"},
+  {"line": ["1.19.2", "titanium-1.19.2"], "file": "titanium-1.19.2-3.7.3-27.jar", "project": "1Ro7m06l", "version": "C671K5PG", "size": 617902, "sha1": "ae3b918bfc1c03981af47a833780ba6a19ca6382", "sha512": "83bc6e0802e7857873cfa685fb2fba9fc50e7d8db3547648a080b22d9cb35349efe1cd70481c3f41e2094aca34d623c0f1decda7f6fbb47c874c3c8eeea310c0", "url": "https://cdn.modrinth.com/data/1Ro7m06l/versions/C671K5PG/titanium-1.19.2-3.7.3-27.jar"}
+ ],
+ "missing": []}

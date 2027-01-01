@@ -1,0 +1,30 @@
+# Infinite Void for 1.20.1, a mod made with MCreator: its portal there and back on foot. Every mod of that generator has the same portal classes (a block over
+# the game's NetherPortalBlock, a PortalShape, an ITeleporter with a point of interest of its own), so this stands for all of them. Owed since 2026-12-22:
+# "a generated mod's portal, there and back; one player, nothing doubled". The portal is lit by the mod's own code, as its lighter does.
+mods: 1.20.1 infinite_void-1.3.3
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /clear @s
+cmd /give @s minecraft:diamond 7
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /fill -1 149 4 2 153 4 minecraft:glass
+cmd /fill 0 150 4 1 152 4 minecraft:air
+wait 60
+expect ^LIT portal=6$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');Java.type('net.mcreator.infinitevoiddimension.block.InfiniteVoidDimensionPortalBlock').portalSpawn(l,new B(0,150,4));var n=0,R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;for(var x=0;x<=1;x++)for(var y=150;y<=152;y++)if((''+R.getKey(l.getBlockState(new B(x,y,4)).getBlock()))=='infinite_void:infinite_void_dimension_portal')n++;return 'LIT portal='+n;}catch(e){return 'error '+e;}}})).join()
+cmd /tp @s 1.0 150 4.5 0 0
+expect within 90 ^HERE infinite_void:infinite_void_dimension players=1 alive=true$ :: 'HERE '+mc.level.dimension().location()+' players='+mc.level.players().size()+' alive='+mc.player.isAlive()
+wait 100
+# the server agrees, the mod built a portal at this side, and the inventory came along once
+expect ^VOID infinite_void:infinite_void_dimension online=1 portal=true diamonds=7$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');var c=p.blockPosition(),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,q=null;for(var x=-4;x<=4;x++)for(var y=-4;y<=4;y++)for(var z=-4;z<=4;z++)if(q==null&&(''+R.getKey(l.getBlockState(c.offset(x,y,z)).getBlock()))=='infinite_void:infinite_void_dimension_portal')q=c.offset(x,y,z);return 'VOID '+l.dimension().location()+' online='+server.getPlayerList().getPlayerCount()+' portal='+(q!=null)+' diamonds='+p.getInventory().countItem(Java.type('net.minecraft.world.item.Items').DIAMOND);}catch(e){return 'error '+e;}}})).join()
+shot infinite-void
+# out of the portal until its cooldown is over, then in again
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');java.lang.System.getProperties().put('lc.portal',p.position());p.getAbilities().flying=true;p.onUpdateAbilities();p.connection.teleport(p.getX(),p.getY()+10,p.getZ()+6,0,0);return 'out';}catch(e){return 'error '+e;}}})).join()
+wait 100
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');var c=B.containing(java.lang.System.getProperties().get('lc.portal')),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,q=null;for(var x=-4;x<=4;x++)for(var y=-4;y<=4;y++)for(var z=-4;z<=4;z++)if(q==null&&(''+R.getKey(l.getBlockState(c.offset(x,y,z)).getBlock()))=='infinite_void:infinite_void_dimension_portal')q=c.offset(x,y,z);p.connection.teleport(q.getX()+0.5,q.getY(),q.getZ()+0.5,0,0);return 'in '+q;}catch(e){return 'error '+e;}}})).join()
+expect within 90 ^HERE minecraft:overworld players=1 alive=true$ :: 'HERE '+mc.level.dimension().location()+' players='+mc.level.players().size()+' alive='+mc.player.isAlive()
+wait 60
+# back at the portal it left by, not at a new one
+expect ^BACK true online=1 diamonds=7$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');return 'BACK '+(Math.abs(p.getX()-1)<6&&Math.abs(p.getZ()-4.5)<6)+' online='+server.getPlayerList().getPlayerCount()+' diamonds='+p.getInventory().countItem(Java.type('net.minecraft.world.item.Items').DIAMOND);}catch(e){return 'error '+e;}}})).join()
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)
+logabsent moved wrongly|Not generating a portal|Failed to handle packet

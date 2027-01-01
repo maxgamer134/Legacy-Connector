@@ -2,7 +2,7 @@
 // usage: LIBS=lib tools/dev/run-server-script.sh tools/dev/server-scripts/tf2-mob-probe.js 400 100   (TF2 Stuff Reloaded in run-subtest/mods/1.12.2)
 var RL = T("net.minecraft.resources.ResourceLocation");
 var BR = T("net.minecraft.core.registries.BuiltInRegistries");
-var EB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122");
+var EB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");
 if (typeof TFS === "undefined") {
   TFS = { n: 0 };
   var names = [];

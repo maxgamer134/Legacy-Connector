@@ -1,0 +1,5 @@
+{"suite": "fusion1192-overrides-folder",
+ "jars": [
+  {"line": ["1.19.2", "fusion-1.1.0b"], "file": "fusion-1.1.0b-forge-mc1.19.2.jar", "project": "p19vrgc2", "version": "y7AuL63e", "size": 216568, "sha1": "5a7f9ddf64d70fc3775744e39b851a3d80e17025", "sha512": "ebef72072c47470029b8f73116a29528e0b3d0c6ad0786491176323fa8502771a661c9cea1220e02545792586597907fb636ea972fa5dacdfb0bd8310d4e8dcf", "url": "https://cdn.modrinth.com/data/p19vrgc2/versions/y7AuL63e/fusion-1.1.0b-forge-mc1.19.2.jar"}
+ ],
+ "missing": []}

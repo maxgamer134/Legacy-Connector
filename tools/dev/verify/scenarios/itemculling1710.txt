@@ -1,0 +1,32 @@
+# 1.7.10 items drawn by an item renderer or a block handler hide their back faces where the old game did (slots, first-person hand, dropped, framed) and
+# keep them where it did not (held or worn by an entity, blocks of render pass 0). RotaryCraft's Blast Glass is a glass block with frame lines.
+# judge: no icon in the chests lacks a face; the glass shows its front frame only in the slot and the hand.
+#   SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh itemculling1710
+mods: 1.7.10 RotaryCraft
+mods: 1.7.10 ReactorCraft
+mods: 1.7.10 DragonAPI
+mods: 1.7.10 Botania-
+mods: 1.7.10 gtnhlib
+mods: 1.7.10 Mantle
+mods: 1.7.10 TConstruct
+mods: 1.7.10 Natura
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /tp @s 0.5 150 -2.5 0 25
+cmd /fill -6 149 -6 6 149 8 minecraft:stone
+wait 60
+expect ^FOUND [1-9]\d* :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,S=Java.type('net.minecraft.world.item.ItemStack');special=[];glass=null;R.forEach(function(i){var id=String(R.getKey(i));if(id.indexOf('minecraft:')==0)return;if(glass==null&&/blastglass|blast_glass/i.test(id))glass=i;var s=new S(i);if(mc.getItemRenderer().getModel(s,null,null,0).isCustomRenderer())special.push(i);});page=0;show=function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var C=new (Java.type('net.minecraft.world.SimpleContainer'))(54);for(var k=0;k<54&&page*54+k<special.length;k++)C.setItem(k,new S(special[page*54+k]));var M=Java.type('net.minecraft.world.inventory.ChestMenu');var p=server.getPlayerList().getPlayers().get(0);p.openMenu(new (Java.type('net.minecraft.world.SimpleMenuProvider'))(new (Java.type('net.minecraft.world.inventory.MenuConstructor'))({createMenu:function(n,inv,pl){return M.sixRows(n,inv,C);}}),Java.type('net.minecraft.network.chat.Component').literal('page '+page)));page++;return 'PAGE '+page+' of '+Math.ceil(special.length/54);}})).get();};return 'FOUND '+special.length+' glass '+(glass==null?'none':R.getKey(glass));})()
+expect ^PAGE 1 :: show()
+wait 40
+shot itemculling-page1
+expect ^PAGE 2 :: show()
+wait 40
+shot itemculling-page2
+expect ^PAGE 3 :: show()
+wait 40
+shot itemculling-page3
+expect ^GLASS .*blast :: (function(){mc.player.closeContainer();return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var S=Java.type('net.minecraft.world.item.ItemStack'),P=Java.type('net.minecraft.core.BlockPos'),l=server.overworld(),p=server.getPlayerList().getPlayers().get(0);p.getInventory().setItem(0,new S(glass));var A=new (Java.type('net.minecraft.world.entity.decoration.ArmorStand'))(l,-1.0,150,1.0);A.setShowArms(true);A.setYRot(180);A.setItemInHand(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new S(glass));l.addFreshEntity(A);var E=new (Java.type('net.minecraft.world.entity.item.ItemEntity'))(l,1.5,150.2,1.0,new S(glass));E.setNoGravity(true);E.setDeltaMovement(0,0,0);E.setNeverPickUp();l.addFreshEntity(E);l.setBlock(new P(0,150,2),glass.getBlock().defaultBlockState(),2);return 'GLASS '+glass;}})).get();})()
+slot 1
+slot 0
+wait 40
+shot itemculling-glass

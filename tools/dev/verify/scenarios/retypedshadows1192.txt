@@ -1,0 +1,29 @@
+# 1.19.2 mixins whose hooks read a private member of Minecraft that changed its type since (each hook was dropped as a whole):
+#  - the server's registries at the end of createLevels: a storage mod makes its cell dimension there;
+#  - the same registries in the server's constructor: a biome mod adds its global features to every biome (vanilla's plains have some);
+#  - a map's addDecoration(type, ...): a mod's saved item frame markers come back when the map is read;
+#  - an explorer map's decoration, zoom and radius: the search is handed to another thread, so the loot function answers a map without an id at once;
+#  - the creative screen's selected tab index: a button that belongs to the inventory tab only is hidden on another tab.
+# Not covered: the loom's flag preview and the recipe book's special recipes.
+# Run: SEARCH_EXTRA=<atm8 pack mods folder> tools/dev/verify-client.sh retypedshadows1192
+mods: 1.19.2 appliedenergistics2-forge-12.9.8
+mods: 1.19.2 Oh_The_Biomes_You'll_Go-forge-1.19.2
+mods: 1.19.2 TerraBlender-forge-1.19.2
+mods: 1.19.2 CorgiLib-forge-1.19.2
+mods: 1.19.2 geckolib-forge-1.19
+mods: 1.19.2 FramedBlocks-6.8.6
+mods: 1.19.2 async-locator-forge-1.19.2
+mods: 1.19.2 extremesoundmuffler-3.39
+wait 60
+expect ^SPATIAL level=true$ :: (function(){try{var K=Java.type('appeng.spatial.SpatialStorageDimensionIds').WORLD_ID;return 'SPATIAL level='+(server.getLevel(K)!=null);}catch(e){return 'error '+e;}})()
+expect ^GLOBAL plains=[1-9][0-9]*$ :: (function(){try{var RK=Java.type('net.minecraft.core.registries.Registries');var B=Java.type('net.minecraft.world.level.biome.Biomes');var b=server.registryAccess().registryOrThrow(RK.BIOME).get(B.PLAINS);var n=0;var steps=b.getGenerationSettings().features();for(var i=0;i<steps.size();i++){var it=steps.get(i).iterator();while(it.hasNext()){var k=it.next().unwrapKey();if(k.isPresent()&&(''+k.get().location()).indexOf('byg:')==0)n++;}}return 'GLOBAL plains='+n;}catch(e){return 'error '+e;}})()
+expect ^MARKERS 1 minecraft:frame$ :: (function(){try{var tag=Java.type('net.minecraft.nbt.TagParser').parseTag('{dimension:"minecraft:overworld",xCenter:0,zCenter:0,scale:0b,"framedblocks:frames":[{pos:1374389555264L,y_rot:0}]}');var d=Java.type('net.minecraft.world.level.saveddata.maps.MapItemSavedData').load(tag,server.registryAccess()).getDecorations();var t='',n=0;var it=d.iterator();while(it.hasNext()){n++;t+=' '+it.next().type().unwrapKey().get().location();}return 'MARKERS '+n+t;}catch(e){return 'error '+e;}})()
+expect ^EXPLORER minecraft:filled_map id=false$ :: (function(){var out='not run';server.executeBlocking(function(){try{var lv=server.overworld();var P=Java.type('net.minecraft.world.level.storage.loot.parameters.LootContextParams');var S=Java.type('net.minecraft.world.level.storage.loot.parameters.LootContextParamSets');var PB=Java.type('net.minecraft.world.level.storage.loot.LootParams$Builder');var CB=Java.type('net.minecraft.world.level.storage.loot.LootContext$Builder');var V=Java.type('net.minecraft.world.phys.Vec3');var IS=Java.type('net.minecraft.world.item.ItemStack');var I=Java.type('net.minecraft.world.item.Items');var params=new PB(lv).withParameter(P.ORIGIN,new V(0.5,64,0.5)).create(S.CHEST);var ctx=new CB(params).create(java.util.Optional.empty());var f=Java.type('net.minecraft.world.level.storage.loot.functions.ExplorationMapFunction').makeExplorationMap().build();var r=f.apply(new IS(I.MAP),ctx);out='EXPLORER '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(r.getItem())+' id='+r.has(Java.type('net.minecraft.core.component.DataComponents').MAP_ID);}catch(e){out='error '+e;}});return out;})()
+cmd /gamemode creative @s
+wait 20
+inv
+wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+expect ^BUTTON other tab visible=false$ :: (function(){try{var s=mc.screen;var C=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen');var M=C.class.getDeclaredMethods();var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB;var T=Java.type('net.minecraft.world.item.CreativeModeTabs');for(var i=0;i<M.length;i++)if(M[i].getName()=='selectTab'){M[i].setAccessible(true);M[i].invoke(s,R.get(T.BUILDING_BLOCKS));}s.render(new (Java.type('net.minecraft.client.gui.GuiGraphics'))(mc,mc.renderBuffers().bufferSource()),0,0,0);var F=C.class.getDeclaredFields();for(var i=0;i<F.length;i++)if((''+F[i].getName()).indexOf('esm_creativeInvButton')>=0){F[i].setAccessible(true);return 'BUTTON other tab visible='+F[i].get(s).visible;}return 'no button field';}catch(e){return 'error '+e;}})()
+expect ^BUTTON inventory tab visible=true$ :: (function(){try{var s=mc.screen;var C=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen');var M=C.class.getDeclaredMethods();var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB;var T=Java.type('net.minecraft.world.item.CreativeModeTabs');for(var i=0;i<M.length;i++)if(M[i].getName()=='selectTab'){M[i].setAccessible(true);M[i].invoke(s,R.get(T.INVENTORY));}s.render(new (Java.type('net.minecraft.client.gui.GuiGraphics'))(mc,mc.renderBuffers().bufferSource()),0,0,0);var F=C.class.getDeclaredFields();for(var i=0;i<F.length;i++)if((''+F[i].getName()).indexOf('esm_creativeInvButton')>=0){F[i].setAccessible(true);return 'BUTTON inventory tab visible='+F[i].get(s).visible;}return 'no button field';}catch(e){return 'error '+e;}})()
+shot creative-inventory-button

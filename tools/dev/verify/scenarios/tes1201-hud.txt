@@ -1,0 +1,37 @@
+# TslatEntityStatus 1.6.6 (Forge 1.20.1) draws its HUD (health bar of the mob under the crosshair) from a hook at the end of GameRenderer.render's level part:
+# the hook picks the mob (pickTES) and draws with a GuiGraphics of its own (renderTESHud). A HUD element of the scenario notes where the mod puts it: the pose,
+# the model view and the projection of that moment give the place on the screen, which must be the configured one in GUI pixels, not one of the world's
+# projection. With the mob gone nothing is drawn any more.
+failures: all
+mods: 1.20.1 tslatentitystatus-forge-1.20.1-1.6.6.jar
+wait 40
+cmd /gamemode creative
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /weather clear
+cmd /fill -6 148 -6 6 148 10 minecraft:stone
+cmd /fill -6 149 -6 6 160 10 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 10
+cmd /kill @e[type=!minecraft:player]
+wait 20
+js tesSeen=[];tesHud=Java.type('net.tslat.tes.core.hud.TESHud');tesFn=function(g,m,p,e,o,w){var M=Java.type('org.joml.Matrix4f'),R=Java.type('com.mojang.blaze3d.systems.RenderSystem'),a=new M(R.getProjectionMatrix()).mul(R.getModelViewMatrix()).mul(g.pose().last().pose()),v=a.transformProject(new (Java.type('org.joml.Vector3f'))(0,0,0));tesSeen.push([(v.x()+1)/2*mc.getWindow().getGuiScaledWidth(),(1-v.y())/2*mc.getWindow().getGuiScaledHeight(),v.z(),String(Java.type('net.minecraft.world.entity.EntityType').getKey(e.getType()))]);return 0;}
+js tesHud.addHudElement('lc-probe',tesFn)
+wait 20
+# nothing under the crosshair: no HUD
+expect ^drawn 0$ :: 'drawn '+tesSeen.length
+shot tes1201-hud-none
+cmd /summon minecraft:cow 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b}
+wait 40
+expect ^target minecraft:cow$ :: (function(){var e=tesHud.getTargetEntity();return 'target '+(e==null?'none':Java.type('net.minecraft.world.entity.EntityType').getKey(e.getType()));})()
+# where the mod's settings want it (top left): its offsets, 40 to the right of the mob's picture, below the elements before it
+expect ^place true .* minecraft:cow$ :: (function(){if(tesSeen.length==0)return 'nothing drawn';var s=tesSeen[tesSeen.length-1],c=Java.type('net.tslat.tes.api.TESAPI').getConfig(),x=c.hudPositionLeftAdjust()+(c.hudEntityRender()?40:0),y=c.hudPositionTopAdjust()+2,ok=String(c.hudRenderPosition().name())=='TOP_LEFT'&&Math.abs(s[0]-x)<1&&s[1]>=y-1&&s[1]<y+60&&Math.abs(s[2])<=1;return 'place '+ok+' at '+s[0].toFixed(1)+','+s[1].toFixed(1)+' depth '+s[2].toFixed(3)+', wanted '+x+','+y+' or lower, position '+c.hudRenderPosition().name()+' '+s[3];})()
+shot tes1201-hud-cow
+cmd /kill @e[type=!minecraft:player]
+wait 60
+js tesSeen=[]
+wait 20
+expect ^drawn after 0$ :: 'drawn after '+tesSeen.length
+js tesHud.removeHudElement('lc-probe')
+shot tes1201-hud-gone
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|tslat.*(NullPointerException|ClassCastException)

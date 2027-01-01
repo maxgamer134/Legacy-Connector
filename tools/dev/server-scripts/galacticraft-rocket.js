@@ -12,7 +12,7 @@ var type = ET.get(RL.parse("galacticraftcore:rocket_t1"));
 var e = type.create(lv);
 e.moveTo(X + 0.5, Y + 0.4, Z + 0.5, 0, 0);
 lv.addFreshEntity(e);
-var rocket = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(e);
+var rocket = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(e);
 o += "legacy " + rocket.getClass().getName() + " tank " + rocket.fuelTank + "\n";
 var GCF = Java.type("micdoodle8.mods.galacticraft.core.GCFluids");
 var FS = Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack");

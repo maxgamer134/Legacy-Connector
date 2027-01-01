@@ -1,0 +1,5 @@
+{"suite": "appleskin1165",
+ "jars": [
+  {"line": ["1.16.5", "appleskin-forge-mc1.16"], "file": "appleskin-forge-mc1.16.x-2.5.1.jar", "project": "EsAfCjCV", "version": "633NTwhH", "size": 47721, "sha1": "eedbba977def58ce87d23e32391c01692121da86", "sha512": "f7fec83bba6ae1ccb333a2da4f444fa2cb776e2771c43836b796b36f9b98632119e91241764f4cf9c0031d4d413004e2b2170a95e01d7123cf93ed51d9bab21f", "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/633NTwhH/appleskin-forge-mc1.16.x-2.5.1.jar"}
+ ],
+ "missing": []}

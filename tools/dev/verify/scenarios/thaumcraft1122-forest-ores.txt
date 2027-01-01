@@ -1,0 +1,12 @@
+# Thaumcraft 6 (1.12.2): the Magical Forest runs 1.12.2's own decorator, ore pass included, and has the ores of the modern overworld as well. Iron, coal
+# and redstone per chunk (16 chunks, above y 0) must be about what a vanilla biome of the same world has, not both added up.
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12
+world: minecraft:normal
+wait 60
+expect ^ORES AS THE GAME  :: (function(){var J=Java.type,BR=J("net.minecraft.core.registries.BuiltInRegistries"),BP=J("net.minecraft.core.BlockPos"),out="";server.executeBlocking(function(){try{var l=server.overworld();function count(re){ var at=l.findClosestBiome3d(function(h){var k=h.unwrapKey();return k.isPresent()&&re.test(String(k.get().location()));},new BP(0,64,0),6400,32,64); if(at==null)return null; var c=at.getFirst(),cx=c.getX()>>4,cz=c.getZ()>>4,n=0,r={iron:0,coal:0,redstone:0,cane:0,name:""}; for(var d=0;d<=6&&n<16;d++)for(var a=-d;a<=d&&n<16;a++)for(var b=-d;b<=d&&n<16;b++){  if(Math.max(Math.abs(a),Math.abs(b))!=d)continue;  var x=(cx+a)*16,z=(cz+b)*16,k=l.getBiome(new BP(x+8,l.getHeight(J("net.minecraft.world.level.levelgen.Heightmap$Types").WORLD_SURFACE,x+8,z+8),z+8)).unwrapKey().get().location();  if(!re.test(String(k)))continue;  r.name=String(k);  var ch=l.getChunk(cx+a,cz+b);n++;  for(var y=1;y<128;y++)for(var i=0;i<16;i++)for(var j=0;j<16;j++){   var s=ch.getBlockState(new BP(x+i,y,z+j));if(s.isAir())continue;var p=String(BR.BLOCK.getKey(s.getBlock()).getPath());   if(p=="iron_ore")r.iron++;else if(p=="coal_ore")r.coal++;else if(p=="redstone_ore")r.redstone++;else if(p=="sugar_cane")r.cane++;} } r.n=n;r.at=c;return r;}var m=count(/^thaumcraft:magical_forest$/),v=count(/^minecraft:(plains|forest)$/);if(m==null||v==null||m.n<8||v.n<8){out="TOO FEW "+(m&&m.n)+" "+(v&&v.n);return;}function per(o,k){return o[k]/o.n;}var same=["iron","coal","redstone"].every(function(k){var q=per(m,k)/per(v,k);return q>0.5&&q<1.6;});function say(o){return o.name+" x"+o.n+" iron "+per(o,"iron").toFixed(1)+" coal "+per(o,"coal").toFixed(1)+" redstone "+per(o,"redstone").toFixed(1)+" cane "+per(o,"cane").toFixed(1);}out=(same?"ORES AS THE GAME ":"ORES DIFFER ")+say(m)+" | "+say(v)+" | at "+m.at.toShortString();}catch(e){out="ERROR "+e;}});return out;})()
+cmd /time set 6000
+cmd /gamemode spectator
+cmd /execute in minecraft:overworld positioned 736 64 448 run tp @s 744 110 456 45 35
+wait 200
+shot magical-forest-plants

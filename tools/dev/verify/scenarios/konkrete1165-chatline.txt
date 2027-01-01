@@ -1,0 +1,29 @@
+# 1.16.5 Konkrete (Modrinth): its mixin at the head of LocalPlayer.chat runs its client commands and cancels the line. 1.21.1 has no such method: the layer puts it
+# back (LocalPlayerChat1165Mixin) and everything the player sends goes through it (ClientPacketListenerChat1165Mixin, ChatLine1165). Checked: a chat line, a command
+# and a clicked command each reach the server exactly once, and the mod's own client command runs once per use, typed and clicked, and is never sent
+# (the server would answer "Unknown or incomplete command"). The command the scenario gives the mod is registered in the mod's own dispatcher.
+#   NOPERF=1 SEARCH_EXTRA=<folder with the Konkrete jar> tools/dev/verify-client.sh konkrete1165-chatline
+mods: 1.16.5 konkrete_forge_1.6.1
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5
+cmd /scoreboard objectives add lcline dummy
+wait 40
+expect ^konkrete$ :: String(Java.type('net.neoforged.fml.ModList').get().getModContainerById('konkrete').map(function(c){ return c.getModId(); }).orElse('missing'))
+expect ^registered$ :: (function(){ var S=Java.type('java.lang.System'), H=Java.type('de.keksuccino.konkrete.command.ClientCommandHandler'), L=Java.type('com.mojang.brigadier.builder.LiteralArgumentBuilder'); S.setProperty('lc.ownCommand','0'); H.getDispatcher().register(L.literal('lcownprobe').executes(new (Java.type('com.mojang.brigadier.Command'))({run:function(c){ S.setProperty('lc.ownCommand', '' + (parseInt(S.getProperty('lc.ownCommand')) + 1)); return 1; }}))); return H.getDispatcher().getRoot().getChild('lcownprobe') == null ? 'none' : 'registered'; })()
+js mc.player.connection.sendChat('lc line probe'); 'sent'
+js mc.player.connection.sendCommand('scoreboard players add typed lcline 1'); 'sent'
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.ChatScreen'))('')); 'opened'
+wait 5
+js (function(){ var C=Java.type('net.minecraft.network.chat.ClickEvent'), A=Java.type('net.minecraft.network.chat.ClickEvent$Action'), T=Java.type('net.minecraft.network.chat.Style'); return 'clicked ' + mc.screen.handleComponentClicked(T.EMPTY.withClickEvent(new C(A.RUN_COMMAND, '/scoreboard players add clicked lcline 1'))); })()
+wait 40
+expect ^typed 1 clicked 1$ :: (function(){ var b=server.getScoreboard(), o=b.getObjective('lcline'), H=Java.type('net.minecraft.world.scores.ScoreHolder'); var v=function(n){ var i=b.getPlayerScoreInfo(H.forNameOnly(n), o); return i == null ? 0 : i.value(); }; return 'typed ' + v('typed') + ' clicked ' + v('clicked'); })()
+expect ^lines 1$ :: (function(){ var t=String(Java.type('java.nio.file.Files').readString(mc.gameDirectory.toPath().resolve('logs/latest.log'))); return 'lines ' + (t.match(/\[CHAT\] <[^>]*> lc line probe/g) || []).length; })()
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.ChatScreen'))('')); 'opened'
+wait 5
+expect ^own 1$ :: (function(){ mc.screen.handleChatInput('/lcownprobe', false); return 'own ' + Java.type('java.lang.System').getProperty('lc.ownCommand'); })()
+expect ^own 2$ :: (function(){ var C=Java.type('net.minecraft.network.chat.ClickEvent'), A=Java.type('net.minecraft.network.chat.ClickEvent$Action'), T=Java.type('net.minecraft.network.chat.Style'); mc.screen.handleComponentClicked(T.EMPTY.withClickEvent(new C(A.RUN_COMMAND, '/lcownprobe'))); return 'own ' + Java.type('java.lang.System').getProperty('lc.ownCommand'); })()
+wait 40
+expect ^connected own 2$ :: (mc.getConnection() != null && mc.player != null ? 'connected' : 'disconnected') + ' own ' + Java.type('java.lang.System').getProperty('lc.ownCommand')
+logabsent Unknown or incomplete command
+logabsent Not allowed to run command with signed argument from click event
+logabsent Legacy 1.16.5 mod 'konkrete' cannot run here

@@ -1,0 +1,31 @@
+# A 1.12.2 mod's portal whose teleporter looks for its place after the player was announced in the new dimension (Twilight Forest 3.11): the client waits on
+# the loading screen for the ground, as EntityPlayerSP.onUpdate of 1.12.2 did (it fell out of the world, seen at y -85 after five seconds), and the server
+# keeps the place the teleporter found from the end of that very tick (it went back to the height of the portal until the client answered).
+#   SEARCH_EXTRA=<folder with the Twilight Forest jar for 1.12.2> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh twilight1122-arrival
+mods: 1.12.2 twilightforest-1.12.2
+world: minecraft:normal
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /fill -4 199 -4 5 199 5 minecraft:dirt
+cmd /fill -4 200 -4 5 200 5 minecraft:grass_block
+cmd /fill 0 200 0 1 200 1 twilightforest:twilight_portal
+cmd /tp @s -2.5 201 -2.5 0 0
+# only now: in the air above the start the player would fall to its death first
+cmd /gamemode survival @s
+wait 60
+expect ^PORTAL 4$ :: (function(){var n=0,B=Java.type('net.minecraft.core.BlockPos');for(var x=0;x<2;x++)for(var z=0;z<2;z++)if((''+mc.level.getBlockState(new B(x,200,z)).getBlock()).indexOf('twilight_portal')>=0)n++;return 'PORTAL '+n;})()
+js ARR={low:9999,seen:0,sky:0}; "ready"
+cmd /tp @s 1 200.2 1
+# asked again and again while the server is busy: the lowest place of the client's player, and looks into a world without ground below it
+expect within 180 ^ARRIVED low (2[0-9]|[3-9][0-9]|1[0-9][0-9]|200)\.[0-9] seen [1-9][0-9]* without ground 0$ :: (function(){if((''+mc.level.dimension().location()).indexOf('twilight')<0)return 'not there';var p=mc.player,c=p.chunkPosition();ARR.seen++;ARR.low=Math.min(ARR.low,p.getY());if(mc.screen==null&&!mc.level.getChunkSource().hasChunk(c.x,c.z))ARR.sky++;var s=server.getPlayerList().getPlayers().get(0);if(mc.screen!=null||Math.abs(s.getY()-p.getY())>3||s.getY()>190)return 'waiting low '+ARR.low.toFixed(1)+' seen '+ARR.seen+' without ground '+ARR.sky+' server y '+s.getY().toFixed(1);return 'ARRIVED low '+ARR.low.toFixed(1)+' seen '+ARR.seen+' without ground '+ARR.sky;})()
+wait 40
+shot twilight1122-arrival
+expect ^ALIVE true$ :: 'ALIVE '+(mc.player.isAlive()&&mc.player.getHealth()>0)
+# the second journey, in one task of the server: where the player stands when the tick that touched the portal is over, before the client can answer
+cmd /execute in minecraft:overworld run tp @s -2.5 201 -2.5 0 0
+expect within 60 ^HERE minecraft:overworld null$ :: 'HERE '+mc.level.dimension().location()+' '+mc.screen
+wait 100
+expect ^TICK twilightforest:twilight_forest y ([0-9]|[1-9][0-9]|1[0-4][0-9])\.[0-9]$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(1.0,200.2,1.0);for(var i=0;i<60&&(''+p.level().dimension().location())=='minecraft:overworld';i++){p.setPos(1.0,200.2,1.0);p.connection.tick();}return 'TICK '+p.level().dimension().location()+' y '+p.getY().toFixed(1);}catch(e){return 'error '+e;}}})).join()
+wait 60
+expect ^ALIVE true$ :: 'ALIVE '+(mc.player.isAlive()&&mc.player.getHealth()>0)
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

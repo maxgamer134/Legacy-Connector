@@ -1,0 +1,7 @@
+{"suite": "original-numbers-forge1710",
+ "jars": [
+  {"line": ["1.7.10", "ActuallyAdditions-1.7.10"], "file": "ActuallyAdditions-1.7.10-r21.jar", "project": "4K7Q3nqd", "version": "VpM6JqVv", "size": 1774429, "sha1": "c35db666ed8c867d44eb630c72a19931ad3a99f9", "sha512": "19b016e7225b5371eb4ccc31a6497e46b782fea7d2e0c6324b11e66d30f9e2280180c1c056093699f6aa49c2c42965e966da1b79dda82c2abd55b962fe6e0334", "url": "https://cdn.modrinth.com/data/4K7Q3nqd/versions/VpM6JqVv/ActuallyAdditions-1.7.10-r21.jar"},
+  {"line": ["1.7.10", "buildcraft-7.1.23"], "file": "buildcraft-7.1.23.jar", "project": "6X5wjPTJ", "version": "8fK9j0oy", "size": 2705733, "sha1": "a7b0d9768a679f6098c002dfb212abe7450609f5", "sha512": "ce3065ef1fa9132348db78c54975660b5d72566f949cd505c9a24d830b733c1c558c0dd98da4d63d9005eb45f92bce0c859ad1ed5d6ff0bea811610f7f415772", "url": "https://cdn.modrinth.com/data/6X5wjPTJ/versions/8fK9j0oy/buildcraft-7.1.23.jar"},
+  {"line": ["1.7.10", "HBM-NTM-.1.0.27_X5853"], "file": "HBM-NTM-.1.0.27_X5853_H261.jar", "project": "LKOB3KzA", "version": "vy3YIHy2", "size": 105062095, "sha1": "0f9c376ae706777aa339f58aeab5cda94a90c109", "sha512": "6528f450b430aa08f9f1a489d1943a189fb97924e9592739ac9f7e9a2e915773663ea47efa1419134418bce48dad74bafdeb07e5e63e782288f8f787f2036438", "url": "https://cdn.modrinth.com/data/LKOB3KzA/versions/vy3YIHy2/HBM-NTM-.1.0.27_X5853_H261.jar"}
+ ],
+ "missing": []}

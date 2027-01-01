@@ -1,0 +1,21 @@
+# 1.12.2 tooltip drawing events (KyleBeep/Legacy-Connector#751): RenderTooltipEvent.PostText was never posted, so AppleSkin's hunger and saturation
+# icons for a food were missing. The mod draws them on a dark strip of its own directly below the tooltip box. Every inventory slot holds bread, so
+# the mouse is over one of them.
+# judge: directly below the tooltip "Bread" is a dark strip with a row of hunger shanks and, under it, a row of smaller saturation icons.
+#   SEARCH_EXTRA=<folder with AppleSkin-mc1.12-1.0.14.jar> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh appleskin1122-tooltip
+mods: 1.12.2 AppleSkin-mc1.12
+cmd /gamerule fallDamage false
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /give @s minecraft:bread 2304
+wait 20
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); "inv"
+wait 20
+mouse 320 200
+wait 20
+expect ^OPEN InventoryScreen :: "OPEN " + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())
+expect ^DRAWN [1-9] :: 'DRAWN ' + Java.type('org.kylebeep.legacyconnector.v1_12_2.client.ClientEvents1122').tooltipTexts
+shot appleskin1122-tooltip
+logabsent A legacy tooltip drawing handler failed
+logabsent IncompatibleClassChangeError
+logabsent NoSuchMethodError

@@ -1,0 +1,5 @@
+{"suite": "naturescompass1201-edittick",
+ "jars": [
+  {"line": ["1.20.1", "NaturesCompass-1.20.1"], "file": "NaturesCompass-1.20.1-1.12.0-forge.jar", "project": "fPetb5Kh", "version": "eRSDvCjN", "size": 227495, "sha1": "a8589de59cdd8fed9c29610e624063a2990e422b", "sha512": "885671553f322c3125557343a66260b0723e6ad474d6786b1f252712162fee6175666f6ec640969dd9e0e09a26e95a69c3ab3626d78341644d3c0c86a244939c", "url": "https://cdn.modrinth.com/data/fPetb5Kh/versions/eRSDvCjN/NaturesCompass-1.20.1-1.12.0-forge.jar"}
+ ],
+ "missing": []}

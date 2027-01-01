@@ -1,0 +1,6 @@
+{"suite": "utilitix1192-armedstand",
+ "jars": [
+  {"line": ["1.19.2", "UtilitiX-1.19.2"], "file": "UtilitiX-1.19.2-0.7.16.jar", "project": "MMMWYsjm", "version": "35ZqUXMI", "size": 546406, "sha1": "283f989e74727acf6dbc563825521dad28b6dbb2", "sha512": "650c095e38d5ef760085a21d2cf6e0990acea59fc1649e4c83d5c21ffd456e577db717e8effded32ecddfc10c083302747c9290f1854703071cc398f82a3f5bb", "url": "https://cdn.modrinth.com/data/MMMWYsjm/versions/35ZqUXMI/UtilitiX-1.19.2-0.7.16.jar"},
+  {"line": ["1.19.2", "LibX-1.19.2"], "file": "LibX-1.19.2-4.2.8.jar", "project": "qEH6GYul", "version": "MI1qef6z", "size": 971666, "sha1": "801a437603db11c6acf70253356dd5057c814d45", "sha512": "925e0d6fe61d22c30a6c4695076bc42c0fdcd4d871ea68c3df1a3d6a597d20e2217bbbbd25acf23ac859d903eaee0b8bc378771545ad8b38ac5f7434003ba2d6", "url": "https://cdn.modrinth.com/data/qEH6GYul/versions/MI1qef6z/LibX-1.19.2-4.2.8.jar"}
+ ],
+ "missing": []}

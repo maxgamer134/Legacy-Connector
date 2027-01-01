@@ -1,0 +1,18 @@
+# KyleBeep/Legacy-Connector#786: a mod of 1.5.2 or older. Its armor is drawn with the files its ModLoader.addArmor prefix names (armor/lc_1.png cyan, armor/lc_2.png yellow, checked with black), and its mob/pig.png (magenta), wolf.png (green) and zombie.png (red) are those mobs' textures, as the files replaced the game's then.
+#   SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh oldskin152
+mods: 1.5.2 lctestskin-1.0
+world: minecraft:flat
+failures: all
+wait 100
+expect ^ARMOR 4$ :: (function(){var n=0;server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),S=Java.type('net.minecraft.world.item.ItemStack'),it=R.ITEM.iterator();while(it.hasNext()){var i=it.next();if(!(''+R.ITEM.getKey(i)).startsWith('mod_lctestskin:'))continue;var s=new S(i),slot=p.getEquipmentSlotForItem(s);if(slot.isArmor()){p.setItemSlot(slot,s);n++;}}});return 'ARMOR '+n;})()
+cmd /difficulty easy
+cmd /gamemode creative @s
+cmd /time set midnight
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /tp @s 0.5 -60 0.5 0 15
+cmd /summon minecraft:pig 2.4 -60 1.0 {NoAI:1b,Rotation:[60f,0f]}
+cmd /summon minecraft:wolf -1.3 -60 1.0 {NoAI:1b,Rotation:[300f,0f]}
+cmd /summon minecraft:zombie -3.0 -60 0.5 {NoAI:1b,Rotation:[0f,0f],PersistenceRequired:1b}
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'cam';})()
+wait 100
+shot oldskin152

@@ -1,3 +1,8 @@
 # With JEI on the client, open dcs_climate.info recipes without a fluid output; the layout should still render.
+# The item of the baseline's placement_total that is not placed (the log's "1.12.2 item placement: ... failing"); the test puts it on a bare, dry stone. Another name is
+# a defect, also when the number fits.
+#   dcs_crop_seaweed   water above it and water or a solid block on its four sides, solid ground below (BlockSeaweed.isSuitablePlace)
+# The 24 blocks that flow away are the #1 states of the mod's 24 fluid blocks: a flowing state no source feeds removes itself (BlockFluidClassic.updateTick,
+# which DCFluidBlockBase leaves as it is).
 1.12.2 HeatAndClimateLib_1.12.2
 1.12.2 HeatAndClimateMod_1.12.2

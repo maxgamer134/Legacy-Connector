@@ -1,10 +1,13 @@
-# BuildCraft 3.4.6 for 1.4.7 (#329): the tank's markings sit flush with the block
+# BuildCraft 3.4.6 for 1.4.7 (#329): "the markings being 1 pixel distance from the rest of the block". In the original (BlockTank) the tank is a plain block with the
+# bounds 2/16 to 14/16: one face per side, in the plane of the bounds, with the middle twelve pixels of icon 96, or of icon 97 on a tank that stands on
+# another; the ends have icon 98. So every side quad lies in the plane of its side and there is no second one in front of it or behind it.
 mods: 1.4.7 buildcraft-A-1.4.7-3.4.6
 cmd /fill -6 148 -6 6 148 6 minecraft:stone
 cmd /tp @s 0.5 150 3.5
 cmd /setblock 0 149 0 buildcraft_factory:tankblock
 cmd /setblock 0 150 0 buildcraft_factory:tankblock
 wait 60
+expect ^faces east 0\.875, north 0\.125, south 0\.875, west 0\.125 \| east 0\.875, north 0\.125, south 0\.875, west 0\.125 \| texture 2-14 2-14 \| sides lower and upper \| ends own$ :: (function(){ var BP=Java.type('net.minecraft.core.BlockPos'), RS=Java.type('net.minecraft.util.RandomSource'), F=Java.type('java.lang.Float'), D=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())); function f(n){ return String(Math.round(n*1000)/1000); } function look(y){ var p=new BP(0,y,0), st=mc.level.getBlockState(p), m=mc.getBlockRenderer().getBlockModel(st), md=m.getModelData(mc.level, p, st, mc.level.getModelData(p)), o={ side:{}, top:{}, at:{}, u:{}, n:0 }; D.forEach(function(d){ Java.from(m.getQuads(st, d, RS.create(1), md, null).toArray()).forEach(function(q){ var v=q.getVertices(), s=v.length/4, g=q.getDirection(), t=q.getSprite(), a=g.getAxis().ordinal(); o.n++; var flat=[], us=[]; for (var c=0; c<4; c++) { flat.push(F.intBitsToFloat(v[c*s+a])); us.push((F.intBitsToFloat(v[c*s+4])-t.getU0())/(t.getU1()-t.getU0())*16); } (a==1 ? o.top : o.side)[String(t.contents().name())]=1; if (a!=1) { o.at[g.getName() + ' ' + f(Math.min.apply(null,flat)) + (Math.max.apply(null,flat)-Math.min.apply(null,flat) > 0.001 ? '..' : '')]=1; o.u[Math.round(Math.min.apply(null,us)) + '-' + Math.round(Math.max.apply(null,us))]=1; } }); }); return o; } var a=look(149), b=look(150), k=Object.keys, sa=k(a.side).join(), sb=k(b.side).join(); var r='faces ' + k(a.at).sort().join(', ') + ' | ' + k(b.at).sort().join(', ') + ' | texture ' + k(a.u).concat(k(b.u)).join(' ') + ' | sides ' + (k(a.side).length==1 && k(b.side).length==1 && sa!=sb ? 'lower and upper' : sa + ' / ' + sb) + ' | ends ' + (k(a.top).length==1 && k(a.top)[0]!=sa && k(a.top)[0]!=sb ? 'own' : k(a.top).join()); log.info('PROBE ' + r); return r; })()
 look 180 30
 wait 20
 shot bc147-tank

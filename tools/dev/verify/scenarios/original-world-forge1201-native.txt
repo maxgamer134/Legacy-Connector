@@ -1,0 +1,17 @@
+# A world of the original 1.20.1 Forge server with a mod that has a NeoForge 1.21.1 build, opened with that build: the iron chest keeps count and data.
+mods: 1.20.1 ironchest-1.20.1-14.4.4
+mods: . ironchest-1.21-neoforge-16.0.7
+server-only: ironchest-1.20.1-14.4.4
+world: minecraft:flat
+original: forge1201native
+failures: all
+wait 40
+open original-forge1201native
+wait 300
+cmd /tp @s 7 104 14 180 15
+wait 100
+expect ^CHEST.*count:40.*Old.friend|^CHEST.*Old.friend.*count:40 :: (function(){var out='none';server.executeBlocking(function(){try{var O=server.overworld();var reg=server.registryAccess();var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(1,100,1);var be=O.getBlockEntity(p);out='CHEST '+(be?String(be.saveWithFullMetadata(reg)):'no-be '+O.getBlockState(p));}catch(e){out='err '+e;}});return out;})()
+reload
+wait 400
+expect ^CHEST.*Old.friend :: (function(){var out='none';server.executeBlocking(function(){try{var O=server.overworld();var reg=server.registryAccess();var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(1,100,1);var be=O.getBlockEntity(p);out='CHEST '+(be?String(be.saveWithFullMetadata(reg)):'no-be '+O.getBlockState(p));}catch(e){out='err '+e;}});return out;})()
+shot original-world-forge1201-native

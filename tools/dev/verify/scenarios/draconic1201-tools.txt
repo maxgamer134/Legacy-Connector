@@ -1,0 +1,28 @@
+# Draconic Evolution's tools draw a vertex buffer of their own when their render type ends, and write nothing to the batch. 1.20.1 ended every batch that
+# was begun; 1.21.1 leaves an empty one out, and the tools were invisible.
+mods: 1.20.1 Draconic-Evolution-1.20.1-3.1.2
+mods: 1.20.1 BrandonsCore-1.20.1-3.2.1
+mods: 1.20.1 CodeChickenLib-1.20.1-4.4.0
+cmd /time set noon
+cmd /item replace entity @s hotbar.0 with draconicevolution:wyvern_pickaxe
+slot 0
+wait 40
+shot de-wyvern_pickaxe
+cmd /item replace entity @s hotbar.0 with draconicevolution:draconic_staff
+slot 0
+wait 40
+shot de-draconic_staff
+# the staff covers thousands of pixels at the lower right that are not sky; its particles alone about a hundred
+expect ^STAFF drawn :: (function(){var n=-1;mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),W=i.getWidth(),H=i.getHeight();n=0;for(var x=Math.floor(W*0.68);x<W;x++)for(var y=Math.floor(H*0.6);y<H*0.98;y++){var v=i.getPixelRGBA(x,y);if((v&255)+20>((v>>16)&255))n++;}n=n*230400/(W*H);i.close();});return 'STAFF '+(n>2000?'drawn ':'missing ')+Math.round(n);})()
+cmd /item replace entity @s hotbar.0 with draconicevolution:chaotic_chestpiece
+slot 0
+wait 40
+shot de-chaotic_chestpiece
+cmd /item replace entity @s hotbar.1 with draconicevolution:chaotic_pickaxe
+cmd /item replace entity @s hotbar.2 with draconicevolution:draconic_pickaxe
+wait 10
+inv
+wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+shot de-inventory
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|VerifyError|IllegalStateException

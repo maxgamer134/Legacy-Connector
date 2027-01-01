@@ -1,0 +1,5 @@
+{"suite": "fam152bc",
+ "jars": [
+  {"line": ["1.5.2", "buildcraft-A-1.5.2"], "file": "buildcraft-A-1.5.2-3.7.3.jar", "project": "6X5wjPTJ", "version": "rLUalQva", "size": 1199756, "sha1": "f2abc4a5d54d2c7b2771024da3c44dbb41beda7a", "sha512": "815f73dfe992dcc907b07dd95b6363da0151807c1cdf7c1ede2862f07770ee23778d5efe79c715319dd49299f7140b85545bf35b1a70da402d86c376f4e31ae5", "url": "https://cdn.modrinth.com/data/6X5wjPTJ/versions/rLUalQva/buildcraft-A-1.5.2-3.7.3.jar"}
+ ],
+ "missing": []}

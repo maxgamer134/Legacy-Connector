@@ -1,0 +1,46 @@
+# 1.16.5 layers a mod adds to the player renderer: Sophisticated Backpacks' backpack on the back, and Immersive Engineering's earmuffs and powerpack, which
+# are drawn on the worn player. The checks say what is worn; the pictures (from behind and in front) decide whether it is drawn, where and how large.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh layers1165-player
+mods: 1.16.5 sophisticatedbackpacks-1.16.5
+mods: 1.16.5 ImmersiveEngineering-1.16.5
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+wait 40
+cmd /fill -8 149 -8 8 149 8 minecraft:smooth_stone
+cmd /fill -8 150 -8 8 157 8 minecraft:air
+cmd /tp @s 0.5 150 0.5 180 10
+wait 20
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['sophisticatedbackpacks','immersiveengineering'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+expect ^LAYERS (?=.*sophisticatedbackpacks)(?=.*blusunrize) :: (function(){var r=mc.getEntityRenderDispatcher().getRenderer(mc.player),c=r.getClass(),o=[];while(c!=null&&c.getSimpleName()!='LivingEntityRenderer')c=c.getSuperclass();var f=c.getDeclaredField('layers');f.setAccessible(true);f.get(r).forEach(function(l){o.push(l.getClass().getName());});return 'LAYERS '+o.join(' ')+' ';})()
+expect ^CAM ok$ :: (function(){var C=Java.type('net.minecraft.client.CameraType');mc.execute(function(){mc.options.setCameraType(C.THIRD_PERSON_BACK);});return 'CAM ok';})()
+wait 30
+shot layers1165-nothing-worn
+cmd /item replace entity @s armor.chest with sophisticatedbackpacks:backpack
+wait 20
+expect ^WORN sophisticatedbackpacks:backpack$ :: 'WORN '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').CHEST).getItem())
+expect ^CAM ok$ :: (function(){var C=Java.type('net.minecraft.client.CameraType');mc.execute(function(){mc.options.setCameraType(C.THIRD_PERSON_BACK);});return 'CAM ok';})()
+wait 20
+shot layers1165-backpack-behind
+expect ^CAM ok$ :: (function(){var C=Java.type('net.minecraft.client.CameraType');mc.execute(function(){mc.options.setCameraType(C.THIRD_PERSON_FRONT);});return 'CAM ok';})()
+wait 20
+shot layers1165-backpack-front
+cmd /item replace entity @s armor.chest with immersiveengineering:powerpack
+wait 20
+expect ^WORN immersiveengineering:powerpack$ :: 'WORN '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').CHEST).getItem())
+expect ^CAM ok$ :: (function(){var C=Java.type('net.minecraft.client.CameraType');mc.execute(function(){mc.options.setCameraType(C.THIRD_PERSON_BACK);});return 'CAM ok';})()
+wait 20
+shot layers1165-powerpack-behind
+expect ^CAM ok$ :: (function(){var C=Java.type('net.minecraft.client.CameraType');mc.execute(function(){mc.options.setCameraType(C.THIRD_PERSON_FRONT);});return 'CAM ok';})()
+wait 20
+shot layers1165-powerpack-front
+cmd /item replace entity @s armor.head with immersiveengineering:earmuffs
+wait 20
+expect ^WORN immersiveengineering:earmuffs$ :: 'WORN '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').HEAD).getItem())
+expect ^CAM ok$ :: (function(){var C=Java.type('net.minecraft.client.CameraType');mc.execute(function(){mc.options.setCameraType(C.THIRD_PERSON_BACK);});return 'CAM ok';})()
+wait 20
+shot layers1165-earmuffs-behind
+expect ^CAM ok$ :: (function(){var C=Java.type('net.minecraft.client.CameraType');mc.execute(function(){mc.options.setCameraType(C.THIRD_PERSON_FRONT);});return 'CAM ok';})()
+wait 20
+shot layers1165-earmuffs-front
+expect ^CAM ok$ :: (function(){var C=Java.type('net.minecraft.client.CameraType');mc.execute(function(){mc.options.setCameraType(C.FIRST_PERSON);});return 'CAM ok';})()

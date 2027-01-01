@@ -1,0 +1,28 @@
+# DivineRPG 1.4.2.3 (1.7.10) as it is played: a cyclops is hurt with an Eden blade, Eden is islands of its own grass and trees.
+# judge: divine-cyclops: a one-eyed giant in front of the player, who holds the blade. divine-eden: an island of yellow grass and trees under the sky of Eden, not cut off at chunk borders.
+mods: 1.7.10 DivineRPG-1.4.2.3
+failures: all
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -6 149 -6 8 149 8 minecraft:stone
+cmd /fill -6 150 -6 8 156 8 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 40
+cmd /clear @s
+wait 20
+js tT=Java.type;tBP=tT('net.minecraft.core.BlockPos');tR=tT('net.minecraft.core.registries.BuiltInRegistries');tIS=tT('net.minecraft.world.item.ItemStack');tTE=tT('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');tLS=tT('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');tOn=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(e){o='error '+e;}});return o;};tId=function(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});if(f==null)throw 'nothing like '+re;return f;};tHand=function(p,re,n){var k=tId(tR.ITEM,re);p.getInventory().selected=0;p.getInventory().setItem(0,new tIS(tR.ITEM.get(k),n));p.connection.send(new (tT('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));return 'HAND '+k;};tTile=function(l,x,y,z){return tTE.viewOf(l.getBlockEntity(new tBP(x,y,z)));};tField=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f;}catch(e){c=c.getSuperclass();}}throw 'no field '+n;}; 'ready'
+expect ^HAND :: tOn(function(p,l){return tHand(p,/divinerpg:edenblade$/i,1);})
+expect ^MOB :: tOn(function(p,l){var k=tId(tR.ENTITY_TYPE,/divinerpg:.*cyclops$/i),e=tR.ENTITY_TYPE.get(k).create(l);e.moveTo(0.5,150,1.2,180,0);e.setNoAi(true);l.addFreshEntity(e);tMob=e;tHp=e.getHealth();return 'MOB '+k+' '+tHp;})
+cmd /tp @s 0.5 150 -1.5 0 0
+wait 40
+shot divine-cyclops
+attack 1
+wait 10
+expect ^HURT true$ :: tOn(function(p,l){return 'HURT '+(tMob.getHealth()<tHp-1);})
+expect ^EDEN :: tOn(function(p,l){var D=tT('legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager'),ids=D.getStaticDimensionIDs(),n=null;for(var i=0;i<ids.length;i++)if(D.createProviderFor(ids[i]).getDimensionName()=='Eden')n=ids[i];var L=server.getLevel(tT('org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions').levelKey(n));p.teleportTo(L,0.5,200,0.5,0,35);return 'EDEN '+n+' '+L.dimension().location();})
+cmd /gamemode spectator @s
+wait 200
+expect within 120 ^LAND [1-8][0-9] of 81 .*edengrass :: tOn(function(p,l){var n=0,b={};for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++){var c=l.getChunk(x,z),y=c.getHeight(tT('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,8,8);if(y>l.getMinBuildHeight()+5)n++;b[tR.BLOCK.getKey(c.getBlockState(new tBP(x*16+8,y,z*16+8)).getBlock())]=1;}return 'LAND '+n+' of 81 '+Object.keys(b).join(' ');})
+js tOn(function(p,l){var T=tT('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING;for(var r=0;r<=4;r++)for(var x=-r;x<=r;x++)for(var z=-r;z<=r;z++){var X=x*16+8,Z=z*16+8,y=l.getChunk(x,z).getHeight(T,8,8);if(y>l.getMinBuildHeight()+5){p.connection.teleport(X,y+30,Z-30,0,45);return y;}}return 'none';})
+wait 100
+shot divine-eden

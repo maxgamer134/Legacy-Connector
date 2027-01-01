@@ -1,11 +1,11 @@
-var thermalEntities = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122");
+var thermalEntities = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");
 var thermalData = Java.type("net.minecraft.core.component.DataComponents");
 var thermalPos = Java.type("net.minecraft.core.BlockPos");
 var thermalRegistry = Java.type("net.minecraft.core.registries.BuiltInRegistries");
 
 function thermalKey() {
     var legacyCode = Java.type("cofh.core.key.KeyBindingItemMultiMode").INSTANCE.getKey();
-    var glfwCode = Java.type("org.kylepitcock.legacyconnector.v1_7_10.client.KeyCodes").toGlfw(legacyCode);
+    var glfwCode = Java.type("org.kylebeep.legacyconnector.v1_7_10.client.KeyCodes").toGlfw(legacyCode);
     var keyboard = Java.type("legacyconnector.v1_7_10.org.lwjgl.input.Keyboard");
     // CoFH polls the physical key inside its input event; keep that state consistent with the injected press and release.
     keyboard.mcc$forceKey(legacyCode, true);
@@ -59,7 +59,7 @@ function thermalAttack() {
     if (target.getX() !== 0 || target.getY() !== 151 || target.getZ() !== 3) throw new Error("Unexpected mining target: " + target);
     server.executeBlocking(function () {
         var player = thermalEntities.wrap(server.getPlayerList().getPlayers().get(0));
-        var state = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.StatesBridge1122").toLegacy(server.overworld().getBlockState(target));
+        var state = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122").toLegacy(server.overworld().getBlockState(target));
         var pos = new (Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"))(target.getX(), target.getY(), target.getZ());
         var hardness = state.getBlockHardness(player.getEntityWorld(), pos);
         if (hardness <= 0) throw new Error("Mining fixture has no hardness: " + hardness);
@@ -84,7 +84,7 @@ function thermalCachePlace() {
         var tile = host.legacy();
         tile.setFacing(2, true);
         var stack = new (Java.type("net.minecraft.world.item.ItemStack"))(Java.type("net.minecraft.world.item.Items").DIAMOND, 64);
-        tile.insertItem(Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122").fromModern(stack), false);
+        tile.insertItem(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").fromModern(stack), false);
         host.setChanged();
         level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
         if (tile.getStoredCount() !== 64) throw new Error("Cache insert failed");
@@ -118,7 +118,7 @@ function thermalCacheGeometry() {
     });
     var Source = Java.extend(Java.type("net.minecraft.client.renderer.MultiBufferSource"));
     var source = new Source({getBuffer: function () { return sink; }});
-    var context = Java.type("org.kylepitcock.legacyconnector.v1_7_10.client.RenderContext");
+    var context = Java.type("org.kylebeep.legacyconnector.v1_7_10.client.RenderContext");
     var itemRenderer = Java.type("legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderItem").mcc$instance();
     var previousZ = itemRenderer.zLevel;
     context.beginWorld(new (Java.type("com.mojang.blaze3d.vertex.PoseStack"))(), source, 15728880, 655360);

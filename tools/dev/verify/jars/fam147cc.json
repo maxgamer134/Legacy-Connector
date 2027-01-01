@@ -1,0 +1,5 @@
+{"suite": "fam147cc",
+ "jars": [
+  {"line": ["1.4.7", "ComputerCraft1.5"], "file": "ComputerCraft1.5.zip", "project": "r7tyeVvQ", "version": "Ho18G0WO", "size": 850623, "sha1": "d9a6cf13e287e1ffaab422d3fa7350f722f45096", "sha512": "c5a9837650a2dcc1c2ee05ea5384da00a05723356491ba8b631b0b2b6597ac21f1fbd02320e0a107eb863c39f395f5be0289cb75197e9a37dcb521805b9bf6bc", "url": "https://cdn.modrinth.com/data/r7tyeVvQ/versions/Ho18G0WO/ComputerCraft1.5.zip"}
+ ],
+ "missing": []}

@@ -1,0 +1,18 @@
+# #124 Roguelike Dungeons 1.5.0 (1.7.10): what the potions of its chests do. A potion with CustomPotionEffects had only those in 1.7.10, not the effect of the bottle it was made from too
+# (the mod's Laudanum is made from a strength potion), is named and coloured, and no potion the mod can make is an "Uncraftable Potion"; its spawners give their mobs mining fatigue (effects by number)
+mods: 1.7.10 roguelike-1.7.10-1.5.0b
+cmd /difficulty normal
+cmd /execute at @s positioned over motion_blocking run tp @s ~ ~ ~ 0 0
+wait 20
+cmd /gamemode survival
+cmd /effect clear @s
+wait 20
+expect ^POTIONS 0 bad of [1-9]\d+$ :: (function(){try{var P=Java.type("greymerk.roguelike.treasure.loot.Potion"),T=Java.type("greymerk.roguelike.treasure.loot.PotionType"),I=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"),R=new java.util.Random(3),n=0,bad=[];Java.from(P.values()).forEach(function(p){Java.from(T.values()).forEach(function(t){for(var k=0;k<4;k++){var s=I.mcc$toModern(P.getSpecific(R,t,p,(k&1)!=0,(k&2)!=0)),d=String(s.getHoverName().getString()),c=s.get(Java.type("net.minecraft.core.component.DataComponents").POTION_CONTENTS);n++;if(d.indexOf("Uncraftable")>=0||d.indexOf("effect.")>=0||!c.hasEffects())bad.push(p+"/"+t+"="+d);}});});return "POTIONS "+bad.length+" bad of "+n+(bad.length?" "+bad.join(";"):"");}catch(e){return "ERR "+e;}})()
+expect ^GIVEN Laudanum$ :: (function(){var r="GIVEN";server.executeBlocking(function(){try{var M=Java.type("greymerk.roguelike.treasure.loot.PotionMixture"),I=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"),p=server.getPlayerList().getPlayers().get(0),s=I.mcc$toModern(M.getPotion(new java.util.Random(3),M.LAUDANUM));p.getInventory().selected=0;p.getInventory().setItem(0,s);r+=" "+s.getHoverName().getString();}catch(e){r+=" ERR "+e;}});return r;})()
+slot 0
+wait 20
+shot roguelike-laudanum-held
+holduse 45
+expect ^DRUNK mining_fatigue2 nausea0 regeneration2 slowness2 weakness2$ :: (function(){var r="DRUNK";server.executeBlocking(function(){try{var o=[];server.getPlayerList().getPlayers().get(0).getActiveEffects().forEach(function(e){o.push(e.getEffect().unwrapKey().get().location().getPath()+e.getAmplifier());});r+=" "+o.sort().join(" ");}catch(e){r+=" ERR "+e;}});return r;})()
+expect ^SPAWNER zombie mining_fatigue3$ :: (function(){var r="SPAWNER";server.executeBlocking(function(){try{var L="legacyconnector.v1_7_10.net.minecraft.",G=Java.type(L+"tileentity.MobSpawnerBaseLogic"),l=server.overworld(),p=server.getPlayerList().getPlayers().get(0).blockPosition().offset(3,0,3);l.setBlockAndUpdate(p,Java.type("net.minecraft.world.level.block.Blocks").SPAWNER.defaultBlockState());var b=l.getBlockEntity(p),g=new G(b);g.setEntityName("Zombie");Java.type("greymerk.roguelike.worldgen.Spawner").setRoguelike(g,3,"Zombie");var t=b.saveWithoutMetadata(l.registryAccess()).getCompound("SpawnData").getCompound("entity"),m=Java.type("net.minecraft.world.entity.EntityType").create(t,l).get();r+=" "+Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(m.getType()).getPath();m.getActiveEffects().forEach(function(e){r+=" "+e.getEffect().unwrapKey().get().location().getPath()+e.getAmplifier();});}catch(e){r+=" ERR "+e;}});return r;})()
+shot roguelike-laudanum-drunk

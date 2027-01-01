@@ -1,0 +1,17 @@
+# #673: back from a mod's own screen to the creative inventory. A mod's screen (JEI 4's recipe page) remembers the legacy stand-in of the screen it was
+# opened from and shows that again on Escape. The stand-in held the game's screen weakly: once the garbage collector had run, the stand-in itself was
+# shown, item stacks with no window, tabs or dark background. Here a blank legacy screen takes the place of the recipe page, with collections in between.
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2
+mods: . jei-1.21.1-neoforge-19.70
+cmd /gamemode creative
+wait 10
+expect ^OPEN .*CreativeModeInventoryScreen$ :: (function(){var out='not run';mc.executeBlocking(function(){try{if(mc.screen==null){var S=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen');mc.setScreen(new S(mc.player,mc.player.connection.enabledFeatures(),false));}out='OPEN '+mc.screen.getClass().getName();}catch(e){out='ERR '+e;}});return out;})()
+expect ^AWAY .*CreativeView LegacyScreen1122$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft'),P=Java.type('java.lang.System').getProperties(),l=M.getMinecraft();if(mc.screen.getClass().getSimpleName()!='LegacyScreen1122'){P.put('lc673.parent',M['mcc$get$currentScreen'](l));l.displayGuiScreen(new (Java.type('legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen'))());}out='AWAY '+P.get('lc673.parent').getClass().getSimpleName()+' '+mc.screen.getClass().getSimpleName();}catch(e){out='ERR '+e;}});return out;})()
+wait 20
+expect ^GC$ :: (function(){var S=Java.type('java.lang.System');for(var i=0;i<4;i++)S.gc();return 'GC';})()
+wait 20
+expect ^GC$ :: (function(){var S=Java.type('java.lang.System');for(var i=0;i<4;i++)S.gc();return 'GC';})()
+expect ^BACK .*CreativeModeInventoryScreen$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft'),P=Java.type('java.lang.System').getProperties();var parent=P.remove('lc673.parent');if(parent!=null)M.getMinecraft().displayGuiScreen(parent);out='BACK '+mc.screen.getClass().getName();log.info(out);}catch(e){out='ERR '+e;}});return out;})()
+wait 10
+shot screen1122-way-back

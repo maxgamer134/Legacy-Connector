@@ -1,0 +1,6 @@
+{"suite": "alexsmobs1201-leash",
+ "jars": [
+  {"line": ["1.20.1", "alexsmobs-1.22.9"], "file": "alexsmobs-1.22.9.jar", "project": "2cMuAZAp", "version": "XoIASRVU", "size": 26350793, "sha1": "dbf93d2f1da19e16739e91e8ea0fc6f4bc2f228f", "sha512": "b50280057926d750f9ffbf6a8df36deb37529356895f6bf59f25d272ecf69afccec65ec1a5c3a8bfad24f9475c15b93c5ec4666447b1fce26a90c41445bbfb04", "url": "https://cdn.modrinth.com/data/2cMuAZAp/versions/XoIASRVU/alexsmobs-1.22.9.jar"},
+  {"line": ["1.20.1", "citadel-2.6.3-1.20.1"], "file": "citadel-2.6.3-1.20.1.jar", "project": "jJfV67b1", "version": "lTAAe4sZ", "size": 3185275, "sha1": "fb0b1fa96ce28e4be77b38ad95d83c3da7ec8316", "sha512": "42e3fa0ddefb1ebdbba4242d81caede834cd0bbd96e4e90b12b2157a5b07c68b625f64046de1f9e1ad4d6056d3536e17207be5f4b24960582052d713b13f22c0", "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/lTAAe4sZ/citadel-2.6.3-1.20.1.jar"}
+ ],
+ "missing": []}

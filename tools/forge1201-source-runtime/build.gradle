@@ -3,7 +3,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '6.0.24'
 }
 
-group = 'org.kylepitcock.legacyconnector.tools'
+group = 'org.kylebeep.legacyconnector.tools'
 version = '1.0.0'
 
 java {

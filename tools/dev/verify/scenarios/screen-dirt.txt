@@ -1,0 +1,14 @@
+# Screens of old mods that call renderDirtBackground: the opaque dirt tile over the whole screen at a quarter of its brightness (colour 64 of 255 up to
+# 1.19.2, 0.25 in 1.20.1; read in the bytecode of Screen). Mouse Tweaks' settings screen does so with a world loaded too. The colour is read from the
+# drawn picture: brown, and the same at the top and the bottom of the screen, where the sky and the grass lie behind it, so nothing shines through.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh screen-dirt
+mods: 1.20.1 MouseTweaks-forge-mc1.20.1
+world: minecraft:flat
+cmd /time set day
+wait 40
+expect ^TWEAKS OK$ :: (function(){try{var S=Java.type('yalter.mousetweaks.ConfigScreen');mc.setScreen(new S(null));return 'TWEAKS OK';}catch(e){return 'TWEAKS '+e;}})()
+wait 20
+shot screendirt1201
+expect ^DIRT ok=true :: (function(){try{var o='';mc.executeBlocking(function(){var g=mc.getWindow().getGuiScale(),h=mc.getWindow().getGuiScaledHeight();var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var mean=function(y0){var r=0,gr=0,b=0,n=0;for(var y=Math.floor(y0*g);y<(y0+32)*g;y++)for(var x=0;x<32*g;x++){var p=im.getPixelRGBA(x,y);r+=p&255;gr+=(p>>8)&255;b+=(p>>16)&255;n++;}return [r/n,gr/n,b/n];};var a=mean(0),c=mean(Math.floor(h/32-1)*32);im.close();var ok=a[0]>a[1]&&a[1]>a[2]&&a[0]>20&&a[0]<50&&Math.abs(a[0]-c[0])<1&&Math.abs(a[2]-c[2])<1;o='DIRT ok='+ok+' top='+a.map(function(v){return v.toFixed(1);}).join('/')+' bottom='+c.map(function(v){return v.toFixed(1);}).join('/');});return o;}catch(e){return 'DIRT '+e;}})()
+js mc.setScreen(null); "closed"
+logabsent NoSuchMethodError

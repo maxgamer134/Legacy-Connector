@@ -1,0 +1,10 @@
+# BuildCraft puts its oil biomes on the old biome map with a layer of its own (WorldTypeEvent.InitBiomeGens) instead of listing them: both are placed and found.
+mods: 1.7.10 buildcraft-7.1.23
+failures: all
+world: minecraft:normal
+cmd /gamemode creative @s
+wait 200
+expect ^ENTRIES .*(oil_desert|desert_oil_field).*->desert .*ocean.*->ocean :: (function(){var a=[];Java.type('org.kylebeep.legacyconnector.core.worldgen.BiomePlacement').entries().forEach(function(e){a.push(e.biome().location()+'->'+e.analog().location().getPath()+' '+e.weight());});return 'ENTRIES '+a.sort().join(' ');})()
+expect within 58 ^FOUND 2 of 2 :: (function(){return String(server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,l=server.overworld(),BP=J('net.minecraft.core.BlockPos'),seen={},n=0,out=[];J('org.kylebeep.legacyconnector.core.worldgen.BiomePlacement').entries().forEach(function(e){seen[e.biome().location()+'']=e.biome();});for(var k in seen){var key=seen[k];var P=J('java.util.function.Predicate');var r=l.findClosestBiome3d(new P({test:function(h){return h.is(key);}}),new BP(0,64,0),25600,64,64);if(r!=null){n++;out.push(k+' at '+r.getFirst().toShortString());}else out.push(k+' none');}return 'FOUND '+n+' of '+Object.keys(seen).length+' '+out.join(' | ');}catch(e){return 'ERR '+e;}}})).get());})()
+expect ^TAGS true :: (function(){var J=Java.type,ok=true,out=[];var T=J('net.minecraft.tags.BiomeTags').IS_OVERWORLD,R=server.registryAccess().registryOrThrow(J('net.minecraft.core.registries.Registries').BIOME);J('org.kylebeep.legacyconnector.core.worldgen.BiomePlacement').entries().forEach(function(e){var t=R.getHolderOrThrow(e.biome()).is(T);out.push(e.biome().location()+' '+t);ok=ok&&t;});return 'TAGS '+ok+' '+out.join(' ');})()
+logabsent Could not read what mods change on the biome map

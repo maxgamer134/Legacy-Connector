@@ -1,0 +1,19 @@
+# The same in the Nether: a chunk loader a player placed there on an original 1.12.2 Forge server (spec forge1122nethertickets), with the ticket of the Nether's own
+# folder (DIM-1), loads its chunk after the conversion.
+#   SEARCH_EXTRA=<test jars> JAVA8_HOME=<Java 8> MINECRAFT_EULA=true tools/dev/verify-client.sh original-tickets-nether-forge1122
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal
+mods: 1.12.2 ChickenChunks-1.12.2-2.4.2.74-universal
+world: minecraft:flat
+original: forge1122nethertickets
+failures: all
+wait 40
+open original-forge1122nethertickets
+wait 300
+expect ^BLOCK .*chunk_loader :: (function(){var out='none';server.executeBlocking(function(){try{out='BLOCK '+String(server.getLevel(Java.type('net.minecraft.world.level.Level').NETHER).getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(1008,100,1009)));}catch(e){out='err '+e;}});return out;})()
+expect ^CHUNK true false$ :: (function(){var out='none';server.executeBlocking(function(){try{var s=server.getLevel(Java.type('net.minecraft.world.level.Level').NETHER).getChunkSource();out='CHUNK '+(s.getChunkNow(63,63)!=null)+' '+(s.getChunkNow(83,63)!=null);}catch(e){out='err '+e;}});return out;})()
+expect ^TICKETS true 0$ :: (function(){var out='none';try{var w=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1122nethertickets');var t=Java.type('net.minecraft.nbt.NbtIo').read(w.resolve('DIM-1/forcedchunks.dat'));if(t==null||!t.contains('TicketList'))t=Java.type('net.minecraft.nbt.NbtIo').readCompressed(w.resolve('DIM-1/forcedchunks.dat'),Java.type('net.minecraft.nbt.NbtAccounter').unlimitedHeap());out='TICKETS '+Java.type('java.nio.file.Files').exists(w.resolve('DIM-1/forcedchunks.dat.original'))+' '+t.getList('TicketList',10).size();}catch(e){out='err '+e;}return out;})()
+reload
+wait 400
+expect ^CHUNK true false$ :: (function(){var out='none';server.executeBlocking(function(){try{var s=server.getLevel(Java.type('net.minecraft.world.level.Level').NETHER).getChunkSource();out='CHUNK '+(s.getChunkNow(63,63)!=null)+' '+(s.getChunkNow(83,63)!=null);}catch(e){out='err '+e;}});return out;})()
+expect ^TICKETS true 0$ :: (function(){var out='none';try{var w=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1122nethertickets');var t=Java.type('net.minecraft.nbt.NbtIo').read(w.resolve('DIM-1/forcedchunks.dat'));if(t==null||!t.contains('TicketList'))t=Java.type('net.minecraft.nbt.NbtIo').readCompressed(w.resolve('DIM-1/forcedchunks.dat'),Java.type('net.minecraft.nbt.NbtAccounter').unlimitedHeap());out='TICKETS '+Java.type('java.nio.file.Files').exists(w.resolve('DIM-1/forcedchunks.dat.original'))+' '+t.getList('TicketList',10).size();}catch(e){out='err '+e;}return out;})()
+shot original-tickets-nether-forge1122

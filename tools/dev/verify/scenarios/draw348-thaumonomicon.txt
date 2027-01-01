@@ -1,0 +1,53 @@
+# KyleBeep/Legacy-Connector#348 (and #125), Thaumcraft 6.1 BETA26 (1.12.2): no category icons in the Thaumonomicon, "weird" items.
+# judge: -book-new: after all research was given, each round tab at the side shows its category's icon, and the small mark for new research lies on the icon's corner,
+#   not under it; -book-other: the same after another category was opened; -items: every slot shows an item in its own shape and texture.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw348-thaumonomicon
+failures: all
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12-1.5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dTab=function(re){return String(mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var l=[];try{Java.type('net.minecraft.world.item.CreativeModeTabs').tryRebuildTabContents(mc.level.enabledFeatures(),true,mc.level.registryAccess());var seen={};dReg.CREATIVE_MODE_TAB.forEach(function(t){if(String(t.getType())!='CATEGORY')return;t.getDisplayItems().forEach(function(s){var k=dReg.ITEM.getKey(s.getItem()).toString();if(!re.test(k))return;var c=k+' '+s.getComponentsPatch();if(seen[c])return;seen[c]=1;l.push(s.copy());});});dList=l;return 'LISTED '+l.length;}catch(e){return 'error '+e;}}})).get());}; 'ready'
+js dMiss=function(){return String(mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var ds=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())),R=Java.type('net.minecraft.util.RandomSource'),F=Java.type('java.lang.Float'),ms=mc.getModelManager().getMissingModel().getParticleIcon(),bad=[],own=0,none=0;var miss=function(q){var v=q.getVertices(),w=v.length/4,u=0,t=0;for(var c=0;c<4;c++){u+=F.intBitsToFloat(v[c*w+4])/4;t+=F.intBitsToFloat(v[c*w+5])/4;}return u>=ms.getU0()&&u<=ms.getU1()&&t>=ms.getV0()&&t<=ms.getV1();};dList.forEach(function(s){var name=dReg.ITEM.getKey(s.getItem())+' '+s.getHoverName().getString();try{var m=mc.getItemRenderer().getModel(s,mc.level,mc.player,0);if(m.isCustomRenderer()){own++;return;}var n=0,b=false;ds.forEach(function(d){var it=m.getQuads(null,d,R.create(1)).iterator();while(it.hasNext()){n++;if(miss(it.next()))b=true;}});if(n==0)none++;if(b)bad.push(name);if(n==0)bad.push(name+' (no quads)');}catch(e){bad.push(name+' '+e);}});log.info('DRAW missing: '+bad.slice(0,120).join(', '));return 'CHECKED '+dList.length+' missing '+bad.length+' own renderer '+own+' '+bad.slice(0,8).join(', ');}})).get());}; 'ready'
+js dFill=function(){return dS(function(w,p){var n=Math.min(36,dList.length);for(var i=0;i<36;i++)p.getInventory().setItem(i,i<n?dList[Math.floor(i*dList.length/n)].copy():Java.type('net.minecraft.world.item.ItemStack').EMPTY);return 'FILLED '+n;});}; 'ready'
+cmd /thaumcraft research @s all
+wait 40
+cmd /item replace entity @s weapon.mainhand with thaumcraft:thaumonomicon
+wait 10
+useitem
+wait 40
+expect ^BOOK .*GuiResearchBrowser :: 'BOOK '+(mc.screen!=null&&mc.screen.legacy?mc.screen.legacy().getClass().getName():mc.screen)
+shot draw348-book-new
+# the button's class is not public: its place is read through the game's class, else it is undefined and the click goes nowhere
+expect ^TABS [2-9] :: mc.executeBlocking(function(){var g=mc.screen.legacy(),f=null,c=g.getClass();while(c!=null&&f==null){try{f=c.getDeclaredField('buttonList');}catch(e){c=c.getSuperclass();}}f.setAccessible(true);var l=f.get(g),n=0,last=null;for(var i=0;i<l.size();i++)if(/CategoryButton/.test(l.get(i).getClass().getName())){n++;last=l.get(i);}var B=Java.type('legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton').class;dN=n;dX=B.getField('x').getInt(last)+6;dY=B.getField('y').getInt(last)+6;});'TABS '+dN
+js dCat=function(){var f=Java.type('thaumcraft.client.gui.GuiResearchBrowser').class.getDeclaredField('selectedCategory');f.setAccessible(true);return ''+f.get(null);}; dOld=dCat(); 'open '+dOld+' click at '+dX+' '+dY
+js mc.executeBlocking(function(){mc.screen.mouseClicked(dX,dY,0);mc.screen.mouseReleased(dX,dY,0);}); 'clicked'
+wait 30
+# the picture of the other category is worth something only when another one is open
+expect ^CATEGORY true :: 'CATEGORY '+(dCat()!=dOld)+' '+dOld+' -> '+dCat()
+shot draw348-book-other
+js mc.setScreen(null); 'closed'
+wait 10
+expect ^LISTED [1-9][0-9]+ :: dTab(/^thaumcraft:/)
+# the three effect blocks draw nothing in 1.12.2 either: their model (thaumcraft:empty) is a box of no size with the texture "missingtexture"
+expect ^CHECKED [1-9][0-9]* missing 3 own renderer 0 thaumcraft:effect_shock [^:]*thaumcraft:effect_sap [^:]*thaumcraft:effect_glimmer [^:]*$ :: dMiss()
+expect ^FILLED 36 :: dFill()
+wait 10
+cmd /gamemode survival @s
+wait 5
+inv
+wait 20
+shot draw348-items
+js mc.setScreen(null); 'closed'
+cmd /gamemode creative @s

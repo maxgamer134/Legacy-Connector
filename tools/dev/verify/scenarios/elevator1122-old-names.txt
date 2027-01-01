@@ -1,0 +1,22 @@
+# Elevator Mod 1.12.2 plays the game's sound by its old name (entity.endermen.teleport, since 1.13 entity.enderman.teleport) when a block is put on an
+# elevator as its cover: the client has to be asked for the sound of today's name. Then more old names, and the game's chest picture in the layout of the old
+# chest model, which mods of 1.12.2 and older draw. Sound is off in tests: the event the sound engine gets is what counts.
+mods: 1.12.2 ElevatorMod-1.12.2
+cmd /gamemode creative @s
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /setblock 0 149 3 elevatorid:elevator_white
+cmd /tp @s 0.5 149 0.5 0 25
+cmd /item replace entity @s weapon.mainhand with minecraft:gold_block
+wait 60
+js (function(){var h=new (Java.type('java.util.concurrent.CopyOnWriteArrayList'))();java.lang.System.getProperties().put('lc.heard',h);Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.neoforge.client.event.sound.PlaySoundEvent').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){h.add(''+e.getOriginalSound().getLocation());}}));return 'listening';})()
+use
+expect within 15 ^COVER true$ :: 'COVER '+java.lang.System.getProperties().get('lc.heard').contains('minecraft:entity.enderman.teleport')
+shot elevator-covered
+# names 1.13 changed, played by a mod's own SoundEvent object over the old name
+expect ^PLAYED 4$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l),N='legacyconnector.v1_12_2.net.minecraft.util.',k=0;['block.note.pling','entity.firework.launch','block.cloth.break','entity.irongolem.hurt'].forEach(function(n){W.playSound(null,0.5,150.0,0.5,new (Java.type(N+'SoundEvent'))(new (Java.type(N+'ResourceLocation'))('minecraft',n)),Java.type(N+'SoundCategory').BLOCKS,1.0,1.0);k++;});return 'PLAYED '+k;}catch(e){return 'error '+e;}}})).join()
+expect within 15 ^HEARD block.note_block.pling entity.firework_rocket.launch block.wool.break entity.iron_golem.hurt$ :: (function(){var h=java.lang.System.getProperties().get('lc.heard');return 'HEARD '+['block.note_block.pling','entity.firework_rocket.launch','block.wool.break','entity.iron_golem.hurt'].filter(function(n){return h.contains('minecraft:'+n);}).join(' ');})()
+# what a mod gets when it binds the game's chest picture: the single chest turned over (its old front's first pixel is today's 55,18), the double chest from
+# today's two halves (29,13 of the right one)
+expect ^CHEST single=true double=true size=128$ :: (function(){var I=Java.type('com.mojang.blaze3d.platform.NativeImage'),L=Java.type('net.minecraft.resources.ResourceLocation'),r=function(n){var s=mc.getResourceManager().open(L.parse('minecraft:textures/entity/'+n+'.png'));try{return I.read(s);}finally{s.close();}};var a=r('legacy_chest/normal'),b=r('chest/normal'),c=r('chest/normal_double'),d=r('chest/normal_right');return 'CHEST single='+(a.getPixelRGBA(14,14)==b.getPixelRGBA(55,18)&&a.getPixelRGBA(1,1)==b.getPixelRGBA(5,4))+' double='+(c.getPixelRGBA(14,0)==d.getPixelRGBA(29,13))+' size='+c.getWidth();})()
+expect ^BOUND true$ :: (function(){var out='not run';mc.executeBlocking(function(){Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft().getTextureManager().bindTexture(new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation'))('textures/entity/chest/normal.png'));out='BOUND '+(mc.getTextureManager().getTexture(Java.type('net.minecraft.resources.ResourceLocation').parse('minecraft:textures/entity/legacy_chest/normal.png'),null)!=null);});return out;})()
+logabsent Unable to play unknown soundEvent: minecraft:|The old .* chest texture could not be put together

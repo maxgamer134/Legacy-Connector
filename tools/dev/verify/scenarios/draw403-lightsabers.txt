@@ -1,0 +1,47 @@
+# KyleBeep/Legacy-Connector#403, Advanced Lightsabers 1.2.2 (1.7.10), at night: disassembly station glow, Fortify, the walk with a double saber, the white blade core.
+# judge: -station: small lights on the station shine at full brightness although it stands in the dark; -fortify: 360 lines that start in one point before the player and fade
+#   outwards: a round glow, brightest in the middle (colour 54+146a, 84-84a, 181+19a; a = a quarter of the amplifier: blue without one, violet here), not an
+#   even opaque disc, and the player and the ground beside it keep their normal shading; -walk1/2: both hands on the grip of the double saber while the legs walk; -core: white core in a coloured glow.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw403-lightsabers
+failures: all
+mods: 1.7.10 AdvancedLightsabers-1.7.10
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 18000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dHold=function(re){return dS(function(w,p){var l=dIds(dReg.ITEM,re);if(!l.length)return 'HELD none';p.setItemInHand(dHand,dReg.ITEM.get(dRL.parse(l[0])).getDefaultInstance());return 'HELD '+l[0]+' of '+l.length;});}; 'ready'
+js dUse=function(x,y,z){return String(mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var pos=new dPos(x,y,z);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos).add(0,0.5,0),Java.type('net.minecraft.core.Direction').UP,pos,false);return 'USED '+mc.gameMode.useItemOn(mc.player,dHand,hit);}})).get());}; 'ready'
+js dCam=function(n){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);return n;}; 'ready'
+expect ^HELD lightsabers:.*disassembly.* :: dHold(/^lightsabers:.*disassembly/)
+wait 10
+expect ^USED .*(SUCCESS|CONSUME) :: dUse(0,148,4)
+wait 20
+expect ^STATION [1-9] :: dS(function(w,p){var n=0;for(var x=-3;x<=3;x++)for(var z=1;z<=7;z++)if(/disassembly/.test(dReg.BLOCK.getKey(w.getBlockState(new dPos(x,149,z)).getBlock()).toString()))n++;return 'STATION '+n;})
+look 0 25
+wait 10
+shot draw403-station
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+expect ^DOUBLE [1-9][0-9]* active true$ :: dS(function(w,p){var C=Java.type('java.lang.Class'),L=Java.type('java.lang.Thread').currentThread().getContextClassLoader(),item=C.forName('com.fiskmods.lightsabers.common.item.ModItems',true,L).getField('doubleLightsaber').get(null),IB=C.forName('com.fiskmods.lightsabers.common.item.ItemLightsaberBase',true,L),list=new java.util.ArrayList();item.getSubItems(item,null,list);var s=list.get(0);IB.getMethod('setActive',s.getClass(),Java.type('java.lang.Boolean').TYPE).invoke(null,s,true);p.setItemInHand(dHand,s.mcc$modern());return 'DOUBLE '+list.size()+' active '+IB.getMethod('isActive',s.getClass()).invoke(null,s);})
+wait 20
+shot draw403-core
+js dCam('THIRD_PERSON_FRONT')
+look 0 10
+walk forward 9
+shot draw403-walk1
+walk forward 7
+shot draw403-walk2
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^FORTIFY true$ :: dS(function(w,p){var C=Java.type('java.lang.Class'),L=Java.type('java.lang.Thread').currentThread().getContextClassLoader(),E=C.forName('com.fiskmods.lightsabers.common.data.effect.Effect',true,L),SE=C.forName('com.fiskmods.lightsabers.common.data.effect.StatusEffect',true,L),old=null;var ms=SE.getMethods();var force=E.getField('FORTIFY').get(null);var Conv=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');old=Conv.wrap(p);for(var i=0;i<ms.length;i++)if(String(ms[i].getName())=='add'&&ms[i].getParameterCount()==4)ms[i].invoke(null,old,force,600,3);for(var k=0;k<ms.length;k++)if(String(ms[k].getName())=='has')return 'FORTIFY '+ms[k].invoke(null,old,force);return 'FORTIFY none';})
+wait 15
+shot draw403-fortify
+js dCam('FIRST_PERSON')
+logabsent A coremod hook failed

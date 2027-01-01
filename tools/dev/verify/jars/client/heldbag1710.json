@@ -1,0 +1,5 @@
+{"suite": "heldbag1710",
+ "jars": [
+  {"line": ["1.7.10", "lctestbag-1.0"], "file": "lctestbag-1.0.jar", "generator": "gen_heldbag_mod.py", "sha512": "gen_heldbag_mod.py"}
+ ],
+ "missing": []}

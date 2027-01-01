@@ -1,26 +1,28 @@
-# #553: Savitar blade drawn at its blockstate transform; an energy blast's first server ticks (constructed through the mod's class, kept for reading)
+# #553, the two causes behind the grey rectangle and the shots that hit their own weapon. The Savitar blade is an OBJ in large units that its blockstate file scales
+# down (first person 0.001, third 0.0005, gui 0.0007, ground 0.0003); without that it filled the screen. An energy blast compares its place with the last one
+# before its base update and removes itself when it did not move: it died in its first tick.
 mods: 1.12.2 LucraftCore-1.12.2
 mods: 1.12.2 SpeedsterHeroes-1.12.2
 mods: 1.12.2 HeroesExpansion-1.12.2
 wait 20
-cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill -8 148 -8 40 148 8 minecraft:stone
 cmd /tp @s 0.5 149 0.5 -90 0
 cmd /clear @s
+wait 20
+expect ^kept :: (function(){ var out='not run'; mc.executeBlocking(function(){ var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), h=im.getHeight(), a=[]; for (var y=0; y<h; y+=4) for (var x=0; x<w; x+=4) a.push(im.getPixelRGBA(x,y)); im.close(); java.lang.System.getProperties().put('lcframe', Java.to(a,'int[]')); out='kept ' + a.length; }); return out; })()
 cmd /give @s speedsterheroes:savitar_blade
 slot 0
 wait 20
 shot blade_fp
-expect .* :: (function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);return "ok";})()
+expect ^scale 10 5 7 3$ :: (function(){ var X=Java.type('net.minecraft.world.item.ItemDisplayContext'), m=mc.getItemRenderer().getModel(mc.player.getMainHandItem(), mc.level, mc.player, 0), o=[]; [X.FIRST_PERSON_RIGHT_HAND, X.THIRD_PERSON_RIGHT_HAND, X.GUI, X.GROUND].forEach(function(c){ var ps=new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))(); m.applyTransform(c, ps, false); o.push((ps.last().pose().getScale(new (Java.type('org.joml.Vector3f'))()).x()*10000).toFixed(0)); }); return 'scale ' + o.join(' '); })()
+# it is in the picture and leaves most of it free
+expect ^covered ([1-9]|[1-3]\d)%$ :: (function(){ var out='not run'; mc.executeBlocking(function(){ var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), h=im.getHeight(), a=java.lang.System.getProperties().get('lcframe'), n=0, d=0; for (var y=0; y<h; y+=4) for (var x=0; x<w; x+=4) { var p=a[n++], q=im.getPixelRGBA(x,y); if (Math.abs((p&255)-(q&255)) + Math.abs(((p>>8)&255)-((q>>8)&255)) + Math.abs(((p>>16)&255)-((q>>16)&255)) > 60) d++; } im.close(); out='covered ' + Math.round(100*d/n) + '%'; }); log.info('PROBE ' + out); return out; })()
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); 'camera'
 wait 10
 shot blade_tp
-expect .* :: (function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);return "ok";})()
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'camera'
 cmd /clear @s
 wait 5
-expect .* :: (function(){var S=Java.type("java.lang.System");server.execute(function(){try{var p=server.getPlayerList().getPlayers().get(0);var lp=Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);var W=lp.getEntityWorld();var B=Java.type("lucraft.mods.lucraftcore.superpowers.entities.EntityEnergyBlast");var b=new B(W,lp,4.0,new (Java.type("java.awt.Color"))(0,0,255));b.shoot(lp,0.0,-90.0,0.0,1.5,1.0);var ok=W.spawnEntity(b);S.getProperties().put("lc553blast",b);S.getProperties().put("lc553spawn",""+ok+" host="+b.mcc$entity);}catch(e){S.getProperties().put("lc553spawn","error "+e);}});return "queued";})()
-wait 1
-expect .* :: (function(){var S=Java.type("java.lang.System");var b=S.getProperties().get("lc553blast");var m=b==null?null:b.mcc$entity;return S.getProperties().get("lc553spawn")+" | t1 "+(m==null?"none":m.getClass().getSimpleName()+" pos="+m.position()+" xo="+m.xo+" tick="+m.tickCount+" removed="+m.getRemovalReason()+" motion="+m.getDeltaMovement());})()
-wait 1
-expect .* :: (function(){var S=Java.type("java.lang.System");var b=S.getProperties().get("lc553blast");var m=b==null?null:b.mcc$entity;return "t2 "+(m==null?"none":"pos="+m.position()+" tick="+m.tickCount+" removed="+m.getRemovalReason());})()
-wait 5
-expect .* :: (function(){var S=Java.type("java.lang.System");var b=S.getProperties().get("lc553blast");var m=b==null?null:b.mcc$entity;return "t7 "+(m==null?"none":"pos="+m.position()+" tick="+m.tickCount+" removed="+m.getRemovalReason());})()
+expect ^spawned true$ :: (function(){ var S=java.lang.System.getProperties(); if (S.get('lc553blast') != null) return S.get('lc553spawn'); var out='not run'; server.executeBlocking(function(){ try { var p=server.getPlayerList().getPlayers().get(0), lp=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p), w=lp.getEntityWorld(); var b=new (Java.type('lucraft.mods.lucraftcore.superpowers.entities.EntityEnergyBlast'))(w, lp, 4.0, new (Java.type('java.awt.Color'))(0,0,255)); b.shoot(lp, 0.0, -90.0, 0.0, 1.5, 1.0); out='spawned ' + w.spawnEntity(b); S.put('lc553blast', b); } catch (e) { out='error ' + e; } }); S.put('lc553spawn', out); return out; })()
+expect within 5 ^blast ticks enough flies x ([3-9]|\d{2,})$ :: (function(){ var m=java.lang.System.getProperties().get('lc553blast').mcc$entity; var o='blast ticks ' + (m.tickCount >= 5 ? 'enough' : m.tickCount) + ' ' + (m.isRemoved() ? 'removed' : 'flies') + ' x ' + Math.floor(m.getX()); log.info('PROBE ' + o); return o; })()
 shot blast

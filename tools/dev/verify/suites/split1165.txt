@@ -1,0 +1,5 @@
+# Two hosted 1.16.5 jars shipping one library unrelocated (Jackson 2.14 in Valkyrien Skies, 2.13 in TaC): the split package moves to the shared
+# library jar with the richer copy (SplitPackageResolver). Jars: gitignored test-mods-1165/, never committed.
+1.16.5 valkyrienskies-116-2.0.0
+1.16.5 tac-release-0.3.14.2
+1.16.5 obfuscate-0.6.3

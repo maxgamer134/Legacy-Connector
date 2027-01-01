@@ -1,0 +1,11 @@
+# A translated mod that uses something 1.21.1 lacks while a world loads puts a screen over the title screen that names it (WorldFailureClientScreen1201).
+# The error is made here: a NoSuchMethodError whose stack passes through the module of a translated mod, handed to FailureAttribution1201 as the log
+# filter hands it one. "title" leaves the world first (the screen is shown only outside a world), which also gives the scenario a client of its own.
+# Jars: <test jars>.
+mods: 1.20.1 ironfurnaces-1.20.1-4.1.6
+wait 40
+title
+expect within 30 ^left true TitleScreen$ :: 'left '+(mc.level==null)+' '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName())
+js var F=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.FailureAttribution1201');var e=new (Java.type('java.lang.NoSuchMethodError'))('net.minecraft.world.level.Level.lcScenarioMissing()V');var f=new (Java.type('java.lang.StackTraceElement'))('TRANSFORMER','ironfurnaces',null,'ironfurnaces.Scenario','run','Scenario.java',1);e.setStackTrace(Java.to([f],'java.lang.StackTraceElement[]'));log.info('ATTRIBUTED '+F.attribute(e,false,'scenario'));
+expect within 30 ^AlertScreen The world could not be loaded$ :: (mc.screen==null?'none':mc.screen.getClass().getSimpleName()+' '+mc.screen.getTitle().getString())
+shot worldfailure-screen

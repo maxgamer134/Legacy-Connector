@@ -1,0 +1,5 @@
+{"suite": "fam152forestry",
+ "jars": [
+  {"line": ["1.5.2", "forestry-2.2.8"], "file": "forestry-2.2.8.4.jar", "project": "MHni9gjy", "version": "oJ4NsVHY", "size": 3064223, "sha1": "08c928e39ba584b4d75960c4d0a25ff81a4c395b", "sha512": "859cbc21a18bf7ce164513cbf1a08c1a0e0b91abfa52a0d40ede244f5ba266aac4936aad44aac01435cc2ba80f772f1ae0d9641ce5d230ad72756b1615b46511", "url": "https://cdn.modrinth.com/data/MHni9gjy/versions/2.2.8.4/forestry-2.2.8.4.jar"}
+ ],
+ "missing": []}

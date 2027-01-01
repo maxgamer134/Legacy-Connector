@@ -1,0 +1,21 @@
+# Waila data of a 1.7.10 mod on a DEDICATED server: Ender IO's "stored / max RF" line prints what its NBT provider sends from the server. The provider was
+# registered by a Jade plugin that names client classes, which Jade cannot load on a dedicated server: there the client got no legacy data.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh jade1710-enderio-server
+mods: 1.7.10 EnderIO-1.7.10-2.3
+mods: 1.7.10 EnderCore-1.7.10-0.2
+mods: 1.7.10 CoFHLib-
+mods: 1.7.10 CodeChickenLib-1.7.10
+mods: . nvQzSEkH__Jade-1.21.1-NeoForge-15.11.0
+world: minecraft:flat
+server:
+connect
+wait 60
+cmd /gamemode creative @s
+cmd /tp @s 0.5 100 0.5 0 0
+cmd /fill -2 99 -2 2 99 4 minecraft:stone
+serverexpect ^placed :: (function(){var out='';var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var it=B.keySet().iterator(),id=null;while(it.hasNext()){var k=''+it.next();if(k.toLowerCase().indexOf('enderio:')==0&&k.indexOf('alloysmelter')>=0&&id==null)id=k;}if(id==null)return 'no block';var P=Java.type('net.minecraft.core.BlockPos'),p=new P(0,101,3),l=server.overworld();l.setBlockAndUpdate(p,B.get(Java.type('net.minecraft.resources.ResourceLocation').parse(id)).defaultBlockState());var te=l.getBlockEntity(p).legacy();te.setEnergyStored(1234);return 'placed '+te.getClass().getSimpleName()+' '+te.getEnergyStored();})()
+cmd /tp @s 0.5 100 0.5 0 0
+wait 60
+expect within 30 ^stored 1234 max [1-9][0-9]*$ :: (function(){var d=Java.type('snownee.jade.impl.ObjectDataCenter').getServerData();if(d==null||!d.contains('mcc_waila_1710'))return 'no legacy data: '+(d==null?'null':d.getAllKeys());var t=d.getCompound('mcc_waila_1710');return 'stored '+t.getInt('storedEnergyRF')+' max '+t.getInt('maxStoredRF');})()
+shot jade1710-enderio-server
+serverlogabsent Error loading plugin at org.kylebeep.legacyconnector.compat.jade.LegacyConnectorJadeCommonPlugin

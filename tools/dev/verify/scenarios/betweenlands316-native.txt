@@ -1,0 +1,256 @@
+# KyleBeep/Legacy-Connector#316, The Betweenlands 3.9.6 (1.12.2): what the reporter compared with native 1.12.2 and nobody had seen in a game since.
+# judge (the pictures, each named after its point):
+#   bucket-*: the swamp water in the held bucket hides the wall behind it; -base/-hit: the Sludge Menace has the mod's own boss bar, its hole is lined with the
+#   ground, and it is red in -hit; -root, -lamprey, -spawnerhole: holes lined with the wall's bricks; -fortress: no renderer shows a whole texture sheet;
+#   -greatsword*: sword in the hand, -draw in its swing, -sword: the plain weapon after it; -edgemoss: the whole plant in the hand; -draeton: placed with its item;
+#   -pebbles, -plants: pebbles inside water, no dents in the water around plants; -beam-*: the beam also behind the barrier with every graphics mode;
+#   -rift: overworld sky inside the crack, -sky-clouds: that sky with clouds; -entered: ground and plants in front of the sky.
+# The shader pack step takes the first pack of the game directory's shaderpacks folder and says NOPACK without Iris or a pack (that is no failure).
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands316-native
+failures: all
+mods: 1.12.2 TheBetweenlands-3.9.6
+js mc.options.renderDistance().set(8); mc.options.broadcastOptions(); 'as far as the native pictures'
+cmd /gamemode creative @s
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -30 148 -10 30 148 30 minecraft:stone
+cmd /fill -30 149 -10 30 165 30 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js shots316={}; grab316=function(n){mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var w=i.getWidth(),h=i.getHeight(),a=[];for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2)a.push(i.getPixelRGBA(x,y));i.close();shots316[n]={w:Math.floor((w+1)/2),h:Math.floor((h+1)/2),a:a};});return 'grabbed '+n;}; 'ready'
+# compares two pictures inside a part of the screen (0..1): pixels that differ, and the mean of red minus green of the first and of the second there
+js diff316=function(p,q,x0,y0,x1,y1){var s=shots316[p],t=shots316[q],n=0,rs=0,rt=0;for(var y=Math.floor(y0*s.h);y<Math.floor(y1*s.h);y++)for(var x=Math.floor(x0*s.w);x<Math.floor(x1*s.w);x++){var a=s.a[y*s.w+x],b=t.a[y*s.w+x],d=Math.abs((a&255)-(b&255))+Math.abs((a>>8&255)-(b>>8&255))+Math.abs((a>>16&255)-(b>>16&255));if(d>40){n++;rs+=(a&255)-(a>>8&255);rt+=(b&255)-(b>>8&255);}}return {n:n,p:n?rs/n:0,q:n?rt/n:0};}; 'ready'
+js entity316=function(id){var r=null;mc.level.entitiesForRendering().forEach(function(e){if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()))=='thebetweenlands:'+id)r=e;});return r;}; 'ready'
+# the held bucket before a red and before a lime wall: its pixels have to be the same (12 per cent of the wall showed through: about 22 apart)
+cmd /fill -5 149 3 5 155 3 minecraft:red_concrete
+expect ^BUCKET .*[1-9]\d* :: (function(){var out='';server.executeBlocking(function(){try{var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),I=Java.type('thebetweenlands.common.registries.ItemRegistry'),F=Java.type('thebetweenlands.common.registries.FluidRegistry');var m=S.toModern(I.BL_BUCKET.withFluid(0,F.SWAMP_WATER));server.getPlayerList().getPlayers().get(0).setItemInHand(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,m);out='BUCKET '+m;}catch(e){out='err '+e;}});return out;})()
+wait 30
+js mc.options.hideGui=true; 'hidden'
+wait 5
+js grab316('red')
+js mc.options.hideGui=false; 'shown'
+wait 5
+js grab316('red-item')
+shot betweenlands316-native-bucket-red
+cmd /fill -5 149 3 5 155 3 minecraft:lime_concrete
+wait 20
+js mc.options.hideGui=true; 'hidden'
+wait 5
+js grab316('lime')
+js mc.options.hideGui=false; 'shown'
+wait 5
+js grab316('lime-item')
+shot betweenlands316-native-bucket-lime
+expect ^OPAQUE true :: (function(){var s=shots316,w=s.red.w,h=s.red.h,n=0,sum=0,far=0;function d(a,b){return Math.abs((a&255)-(b&255))+Math.abs((a>>8&255)-(b>>8&255))+Math.abs((a>>16&255)-(b>>16&255));}function rg(a){return (a&255)-(a>>8&255);}for(var y=Math.floor(h*0.4);y<h;y++)for(var x=Math.floor(w*0.66);x<w;x++){var i=y*w+x;if(d(s.red.a[i],s['red-item'].a[i])>40&&d(s.lime.a[i],s['lime-item'].a[i])>40){n++;var e=rg(s['red-item'].a[i])-rg(s['lime-item'].a[i]);sum+=e;if(Math.abs(e)>12)far++;}}var r='OPAQUE '+(n>200&&Math.abs(sum/n)<4&&far<n*0.05)+' pixels '+Math.round(n)+' mean '+(n?(sum/n).toFixed(2):0)+' far '+Math.round(far);log.info(r);return r;})()
+cmd /fill -5 149 3 5 155 3 minecraft:air
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+# the Sludge Menace on grass
+cmd /fill -6 148 4 6 148 16 minecraft:grass_block
+# no free side below: it grows out of any side of a block that is open
+cmd /fill -6 144 4 6 147 16 minecraft:stone
+cmd /summon thebetweenlands:sludge_menace 0.5 149 10.5
+cmd /tp @s 0.5 151 0.5 0 5
+expect within 20 ^MENACE bars=1 own=([1-9]) listed=\1 :: (function(){try{var e=entity316('sludge_menace');if(e==null)return 'MENACE none';var o=mc.gui.getBossOverlay(),f=o.getClass().getDeclaredField('events');f.setAccessible(true);var ids=Java.from(f.get(o).keySet().toArray()).map(String),L=Java.from(Java.type('thebetweenlands.common.handler.BossHandler').BOSS_ENTITIES.toArray()),u=L.map(function(b){return String(b.getBossInfoUuid())+(b.field_70170_p&&b.field_70170_p.field_72995_K?'c':'?');});var own=0;ids.forEach(function(i){u.forEach(function(k){if(k.indexOf(i)==0)own++;});});var r='MENACE bars='+ids.length+' own='+own+' listed='+u.length+' ids '+ids.join(' ')+' bosses '+u.join(' ');log.info(r);return r;}catch(e){return 'err '+e;}})()
+# it can draw its arm back and come out of another block, as all the mod's wall mobs: ARM is how far it is out, in the client and on the server
+js arm316=function(id){var e=entity316(id);if(e==null)return 'ARM none';var B=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'),at=function(m){if(m==null)return 'none';var l=B.wrap(m);return l.getArmSize(1).toFixed(2)+' ticks '+m.tickCount+' anchored '+l.isAnchored()+' moving '+l.isMoving()+' block '+l.getAnchor()+' '+l.getFacing();},c=at(e),s='none',u=e.getUUID();server.executeBlocking(function(){s=at(server.overworld().getEntity(u));});var r='ARM '+c+' | '+s;log.info(r);return r;}; 'ready'
+wait 60
+js arm316('sludge_menace')
+expect within 20 ^ARM 1\.00 .* up \| 1\.00 .* up :: arm316('sludge_menace')
+shot betweenlands316-native-menace-base
+# time stands still from before the hit: the client is told of it (HURT) and stays in its first tick, and nothing but the colour changes
+cmd /tick freeze
+wait 10
+js grab316('calm')
+cmd /damage @e[type=thebetweenlands:sludge_menace,limit=1] 4 minecraft:generic
+expect ^HURT [1-9][0-9]* :: (function(){var e=entity316('sludge_menace'),r='HURT '+(e?e.hurtTime+' health '+e.getHealth():'none');log.info(r);return r;})()
+wait 5
+js grab316('hit')
+js arm316('sludge_menace')
+shot betweenlands316-native-menace-hit
+expect ^RED true :: (function(){var e=entity316('sludge_menace'),d=diff316('calm','hit',0.3,0.2,0.7,0.9),r='RED '+(d.n>150&&d.q-d.p>20)+' changed '+Math.round(d.n)+' red-green '+d.p.toFixed(1)+' -> '+d.q.toFixed(1)+' health '+(e?e.getHealth():'gone');log.info(r);return r;})()
+cmd /tick unfreeze
+cmd /kill @e[type=thebetweenlands:sludge_menace]
+wait 60
+cmd /kill @e[type=thebetweenlands:sludge_menace]
+cmd /fill -6 148 4 6 148 16 minecraft:stone
+# the other holes, in a wall of bricks: these mobs live inside a block of the wall (WHERE: their block and the side they look out of)
+js where316=function(id){var e=entity316(id);if(e==null)return 'none';var l=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(e),r='WHERE '+id+' '+l.getAnchor()+' '+l.getFacing();log.info(r);return r;}; 'ready'
+cmd /tp @s 0.5 150 4.0 0 0
+cmd /fill -8 149 8 8 157 9 minecraft:bricks
+cmd /summon thebetweenlands:wall_living_root 0.5 151 8.5
+expect within 20 ^ROOT true :: 'ROOT '+(entity316('wall_living_root')!=null)
+wait 60
+js where316('wall_living_root')
+shot betweenlands316-native-root
+cmd /kill @e[type=thebetweenlands:wall_living_root]
+cmd /summon thebetweenlands:wall_lamprey 0.5 151 8.5
+expect within 20 ^LAMPREY true :: 'LAMPREY '+(entity316('wall_lamprey')!=null)
+wait 60
+js where316('wall_lamprey')
+shot betweenlands316-native-lamprey
+cmd /kill @e[type=thebetweenlands:wall_lamprey]
+cmd /summon thebetweenlands:moving_spawner_hole 0.5 151 8.5
+expect within 20 ^HOLE true :: 'HOLE '+(entity316('moving_spawner_hole')!=null)
+wait 60
+shot betweenlands316-native-spawnerhole
+cmd /kill @e[type=thebetweenlands:moving_spawner_hole]
+cmd /fill -8 149 8 8 157 9 minecraft:air
+# the fortress boss and what belongs to it
+cmd /tp @s 0.5 151 -4.5 0 0
+cmd /summon thebetweenlands:fortress_boss 0.5 152 5.5 {NoAI:1b}
+cmd /summon thebetweenlands:fortress_boss_turret -5.5 152 5.5
+cmd /summon thebetweenlands:fortress_boss_blockade 5.5 150 5.5
+cmd /summon thebetweenlands:fortress_boss_projectile -2.5 151 3.5
+wait 30
+shot betweenlands316-native-fortress
+wait 40
+shot betweenlands316-native-fortress2
+cmd /kill @e[type=!minecraft:player]
+wait 30
+cmd /kill @e[type=!minecraft:player]
+# the greatsword: the picture in the hand, its swing, the damage of one full hit against the tooltip's value, and the weapon after it
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival @s
+cmd /item replace entity @s hotbar.0 with thebetweenlands:ancient_greatsword
+cmd /item replace entity @s hotbar.1 with minecraft:iron_sword
+cmd /summon minecraft:ravager 0.5 149 4.0 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+slot 0
+wait 60
+shot betweenlands316-native-greatsword
+js before316=null; server.executeBlocking(function(){server.overworld().getAllEntities().forEach(function(e){if(String(e.getType()).indexOf('ravager')>=0)before316=e.getHealth();});}); 'health '+before316
+button 0 2
+wait 1
+shot betweenlands316-native-greatsword-draw1
+wait 3
+shot betweenlands316-native-greatsword-draw
+wait 3
+shot betweenlands316-native-greatsword-draw3
+wait 30
+expect ^DAMAGE true :: (function(){var now=null,want=0,speed=0;server.executeBlocking(function(){var A=Java.type('net.minecraft.world.entity.ai.attributes.Attributes'),p=server.getPlayerList().getPlayers().get(0);want=p.getAttributeValue(A.ATTACK_DAMAGE);speed=p.getAttributeValue(A.ATTACK_SPEED);server.overworld().getAllEntities().forEach(function(e){if(String(e.getType()).indexOf('ravager')>=0)now=e.getHealth();});});var tip=Java.from(mc.player.getMainHandItem().getTooltipLines(Java.type('net.minecraft.world.item.Item').TooltipContext.of(mc.level),mc.player,Java.type('net.minecraft.world.item.TooltipFlag').NORMAL).toArray()).map(function(c){return c.getString();}).join(' / ');var r='DAMAGE '+(before316-now>=want-0.6&&before316-now<=want*1.6)+' took '+(before316-now)+' attribute '+want+' speed '+speed+' tooltip '+tip;log.info(r);return r;})()
+slot 1
+wait 20
+shot betweenlands316-native-sword
+cmd /kill @e[type=!minecraft:player]
+# edge moss in the hand, and the Draeton's item used on the ground
+cmd /item replace entity @s hotbar.0 with thebetweenlands:edge_moss
+slot 0
+wait 60
+shot betweenlands316-native-edgemoss
+cmd /item replace entity @s hotbar.0 with thebetweenlands:draeton
+cmd /tp @s 0.5 149 0.5 0 40
+wait 20
+use
+expect within 10 ^DRAETON true left 0 :: (function(){var e=entity316('draeton'),n=mc.player.getInventory().getItem(0).getCount();return 'DRAETON '+(e!=null)+' left '+Math.round(n)+(e?' at '+e.position():'');})()
+cmd /tp @s 0.5 150 -3.5 0 5
+wait 40
+shot betweenlands316-native-draeton
+cmd /kill @e[type=!minecraft:player]
+cmd /gamemode creative @s
+# pebbles in water, and a trough of swamp water that flows past water plants, under glass so that it can be seen from the side
+cmd /fill -6 148 5 6 148 19 thebetweenlands:mud
+cmd /fill -6 149 5 6 151 9 minecraft:glass
+cmd /fill -5 149 6 5 151 8 minecraft:air
+cmd /fill -5 149 6 -2 149 8 thebetweenlands:betweenstone_pebble_pile_water
+cmd /fill -1 149 6 -1 149 8 minecraft:glass
+cmd /setblock 5 149 7 thebetweenlands:swamp_water
+cmd /setblock 3 149 7 thebetweenlands:water_weeds
+cmd /setblock 2 149 6 thebetweenlands:water_weeds
+wait 200
+cmd /tp @s -3.0 150 2.5 0 25
+wait 20
+shot betweenlands316-native-pebbles
+cmd /tp @s 2.5 151 3.0 0 45
+wait 20
+shot betweenlands316-native-plants
+expect ^WATER :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),r='WATER';for(var z=6;z<=8;z++){r+=' |';for(var x=0;x<=5;x++){var p=new P(x,149,z),s=mc.level.getBlockState(p),f=s.getFluidState();r+=' '+(f.isEmpty()?'-':f.getHeight(mc.level,p).toFixed(2))+(String(s).indexOf('weeds')>=0?'w':'');}}log.info(r);return r;})()
+# the same from inside the water, which hides from outside what stands in it
+cmd /fill -6 149 11 6 153 19 minecraft:glass
+cmd /fill -5 149 12 5 152 18 thebetweenlands:swamp_water
+cmd /fill -3 149 16 -1 149 17 thebetweenlands:betweenstone_pebble_pile_water
+cmd /fill 1 149 16 3 149 17 thebetweenlands:water_weeds
+cmd /tp @s 0.5 149.5 13.0 0 15
+wait 40
+expect ^STAND 6 6 :: (function(){var n=0,w=0,P=Java.type('net.minecraft.core.BlockPos');for(var x=-3;x<=3;x++)for(var z=16;z<=17;z++){var s=String(mc.level.getBlockState(new P(x,149,z)));if(s.indexOf('pebble')>=0)n++;if(s.indexOf('water_weeds')>=0)w++;}return 'STAND '+Math.round(n)+' '+Math.round(w);})()
+# the piles themselves, in the cutout layer beside the water: at least one box each
+expect ^PILES 6 :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.neoforged.neoforge.client.model.data.ModelData'),R=Java.type('net.minecraft.util.RandomSource'),T=Java.type('net.minecraft.client.renderer.RenderType'),n=0,q='';for(var x=-3;x<=-1;x++)for(var z=16;z<=17;z++){var p=new P(x,149,z),s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),c=m.getQuads(s,null,R.create(s.getSeed(p)),m.getModelData(mc.level,p,s,D.EMPTY),T.cutout()).size();q+=' '+c;if(c>=6)n++;}var r='PILES '+Math.round(n)+' faces'+q;log.info(r);return r;})()
+# mud under water is bare or carries strands (45 of 145 in the mod's file): a state the block works out from its neighbours, with a list of looks
+expect ^STRANDS ([5-9]|[1-5][0-9]) of 77 kinds [2-4] :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.neoforged.neoforge.client.model.data.ModelData'),R=Java.type('net.minecraft.util.RandomSource'),n=0,all=0,q=0,kinds={};for(var x=-5;x<=5;x++)for(var z=12;z<=18;z++){var p=new P(x,148,z),s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),d=m.getModelData(mc.level,p,s,D.EMPTY),c=Java.from(m.getQuads(s,null,R.create(s.getSeed(p)),d,null));all++;if(c.length>0){n++;kinds[String(c[0].getSprite().contents().name())]=1;}}var r='STRANDS '+Math.round(n)+' of '+Math.round(all)+' kinds '+Object.keys(kinds).length+' '+Object.keys(kinds).join(' ');log.info(r);return r;})()
+# Forge's fluids take nothing from the light: the tint and the floor are as bright as the original's
+expect ^LIGHT 0 1[45]$ :: 'LIGHT '+(function(){var p=mc.player.blockPosition().above(),s=mc.level.getBlockState(p);return s.getLightBlock(mc.level,p)+' '+mc.level.getBrightness(Java.type('net.minecraft.world.level.LightLayer').SKY,p);})()
+shot betweenlands316-native-underwater
+# the mod's swamp water sets exponential fog of density 0.4; the original's floor in the lowest part of the picture is 146,158,199
+expect ^FLOOR true :: (function(){var r='';mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),c=[0,0,0],n=0;for(var y=Math.floor(h*0.75);y<h*0.9;y++)for(var x=Math.floor(w*0.44);x<w*0.72;x++){var p=i.getPixelRGBA(x,y);c[0]+=p&255;c[1]+=p>>8&255;c[2]+=p>>16&255;n++;}i.close();c=c.map(function(v){return Math.round(v/n);});r=(Math.abs(c[0]-146)<=15&&Math.abs(c[1]-158)<=15&&Math.abs(c[2]-199)<=15)+' '+c.join(',');});log.info('FLOOR '+r);return 'FLOOR '+r;})()
+cmd /tp @s 0.5 149 4.0 0 10
+cmd /fill -6 149 5 6 153 19 minecraft:air
+cmd /fill -6 148 5 6 148 19 minecraft:stone
+# the Beam Origin's mirror world, written out on every draw and drawn from the GPU: one moment, the same picture but for rounding
+cmd /setblock 0 149 7 thebetweenlands:mud_tower_beam_origin
+cmd /tp @s 0.5 149 4.0 0 10
+wait 100
+expect ^mirror: PICTURE (same|differs: off to on \d+ pixels by at most [0-3],) :: (function(){if(typeof mirror316=='undefined'){mirror316='not run';mc.executeBlocking(function(){mirror316=Java.type('org.kylebeep.legacyconnector.client.renderoracle.StillFrames').storedDraws('mirror');});}return mirror316;})()
+expect [1-9]\d* draws :: Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists').bakeStats()
+shot betweenlands316-native-mirror
+cmd /setblock 0 149 7 minecraft:air
+# the beam behind an energy barrier in every graphics mode: with and without the relays, the pixels inside the barrier have to differ
+js mc.options.hideGui=true; 'hidden'
+cmd /tp @s 0.5 149 -1.5 0 5
+js beam316=function(on){server.executeBlocking(function(){var c=server.createCommandSourceStack().withSuppressedOutput(),x=server.getCommands();(on?['setblock 6 150 4 thebetweenlands:mud_tower_beam_relay[meta=5]','setblock -6 150 4 thebetweenlands:mud_tower_beam_relay[meta=13]','fill -2 149 3 2 152 3 thebetweenlands:energy_barrier']:['setblock 6 150 4 minecraft:air','setblock -6 150 4 minecraft:air']).forEach(function(s){x.performPrefixedCommand(c,s);});});return 'beam '+on;}; mode316=function(g){mc.executeBlocking(function(){mc.options.graphicsMode().set(Java.type('net.minecraft.client.GraphicsStatus')[g]);mc.levelRenderer.allChanged();});return 'graphics '+mc.options.graphicsMode().get()+' own targets '+Java.type('net.minecraft.client.Minecraft').useShaderTransparency();}; 'ready'
+js seen316=function(n){var d=diff316(n+'-off',n+'-on',0.42,0.3,0.58,0.6),r='BEAM '+n+' '+(d.n>60)+' pixels '+Math.round(d.n);log.info(r);return r;}; 'ready'
+js mode316('FANCY')
+js beam316(true)
+wait 160
+js grab316('fancy-on')
+shot betweenlands316-native-beam-fancy
+js beam316(false)
+wait 60
+js grab316('fancy-off')
+expect ^BEAM fancy true :: seen316('fancy')
+# Fabulous graphics: betweenlands316-fabulous (Iris switches that setting off)
+js mode316('FANCY')
+wait 40
+expect ^(PACK on true|NOPACK) :: (function(){var r='NOPACK';mc.executeBlocking(function(){try{var I=Java.type('net.irisshaders.iris.Iris'),d=new (Java.type('java.io.File'))(mc.gameDirectory,'shaderpacks').list();if(d!=null&&d.length>0){var c=I.getIrisConfig();c.setShaderPackName(d[0]);c.setShadersEnabled(true);c.save();I.reload();pack316=true;r='PACK on '+I.isPackInUseQuick()+' '+d[0];}}catch(e){r='NOPACK '+e;}});log.info(r);return r;})()
+js beam316(true)
+wait 260
+js grab316('pack-on')
+shot betweenlands316-native-beam-pack
+js beam316(false)
+wait 80
+js grab316('pack-off')
+expect ^(BEAM pack true|NOPACK) :: typeof pack316=='undefined'?'NOPACK':seen316('pack')
+js mc.executeBlocking(function(){try{var I=Java.type('net.irisshaders.iris.Iris');var c=I.getIrisConfig();c.setShadersEnabled(false);c.save();I.reload();}catch(e){}}); 'plain again'
+wait 60
+expect ^PACK off :: (function(){var r='off';mc.executeBlocking(function(){try{if(Java.type('net.irisshaders.iris.Iris').isPackInUseQuick())r='still on';}catch(e){}});return 'PACK '+r;})()
+# a modifier an earlier version left on the player is gone after joining again
+expect ^STRAY put :: (function(){var r='';server.executeBlocking(function(){try{var A=Java.type('net.minecraft.world.entity.ai.attributes.Attributes'),M=Java.type('net.minecraft.world.entity.ai.attributes.AttributeModifier'),O=Java.type('net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation'),K=Java.type('net.minecraft.resources.ResourceLocation');var a=server.getPlayerList().getPlayers().get(0).getAttribute(A.ATTACK_SPEED);a.addPermanentModifier(new M(K.parse('legacyconnector:modifier/2b9ec2c2-bf9a-3727-b32d-263c40afbf4b'),-2.5,O.ADD_VALUE));r='STRAY put '+a.getValue();}catch(e){r='err '+e;}});return r;})()
+reload
+wait 40
+expect ^STRAY gone 4 :: (function(){var r='';server.executeBlocking(function(){var A=Java.type('net.minecraft.world.entity.ai.attributes.Attributes'),a=server.getPlayerList().getPlayers().get(0).getAttribute(A.ATTACK_SPEED);r='STRAY '+(a.getModifiers().isEmpty()?'gone ':'there ')+a.getValue();});return r;})()
+# the Betweenlands at noon: ground and plants, then the crack in the sky with the overworld's sky and clouds in it
+js mc.options.hideGui=true; mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').FANCY); 'clouds'
+expect ^moved to .*betweenlands :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}if(l==null)return 'no level';var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,0.5,150.0,0.5,0.0,30.0);return 'moved to '+l.dimension().location();}catch(e){return 'error '+e;}}})).get();})()
+expect within 180 ^client full .*betweenlands :: (function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-2;x<=2;x++)for(var z=-2;z<=2;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'client full ':'client missing ')+n+' of '+all+' in '+l.dimension().location();})()
+wait 100
+shot betweenlands316-native-entered
+cmd /blevent on thebetweenlands:rift
+js sky316=function(on){Java.type('thebetweenlands.common.config.BetweenlandsConfig').RENDERING.skyRiftClouds=on;return 'rift clouds '+on;}; 'ready'
+cmd /tp @s ~ 200 ~ 0 -60
+wait 450
+# the mod draws the whole overworld sky into a picture of its own and cuts the cracks out of it: the clouds are looked for in that picture (-sky-*)
+js rift316=function(n){mc.executeBlocking(function(){var F=Java.type('thebetweenlands.client.render.sky.RiftRenderer').class.getDeclaredField('overworldSkyFbo');F.setAccessible(true);var o=F.get(null),G=o.getClass().getDeclaredField('framebuffer');G.setAccessible(true);var t=G.get(o).mcc$target(),i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(t),w=i.getWidth(),h=i.getHeight(),a=[];for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2)a.push(i.getPixelRGBA(x,y));i.writeToFile(new (Java.type('java.io.File'))(mc.gameDirectory,'control/out/betweenlands316-native-sky-'+n+'.png'));i.close();shots316[n]={w:Math.floor((w+1)/2),h:Math.floor((h+1)/2),a:a};});return 'rift sky '+n;}; 'ready'
+js rift316('clouds')
+shot betweenlands316-native-rift
+js sky316(false)
+wait 10
+js rift316('noclouds')
+shot betweenlands316-native-rift-without
+wait 10
+js rift316('noclouds2')
+js sky316(true)
+expect ^CLOUDS true :: (function(){var d=diff316('clouds','noclouds',0,0,1,1),e=diff316('noclouds','noclouds2',0,0,1,1),r='CLOUDS '+(d.n>1000&&d.n>e.n*3)+' pixels '+Math.round(d.n)+' without them '+Math.round(e.n);log.info(r);return r;})()
+logabsent StackOverflowError
+logabsent (LevelRendererSecondViewMixin|WorldLastDepth).*(failed|error)

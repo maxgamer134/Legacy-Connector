@@ -1,0 +1,5 @@
+{"suite": "seatpart1710",
+ "jars": [
+  {"line": ["1.7.10", "lctestseat-1.0"], "file": "lctestseat-1.0.jar", "generator": "gen_seatparts_mod.py", "sha512": "gen_seatparts_mod.py"}
+ ],
+ "missing": []}

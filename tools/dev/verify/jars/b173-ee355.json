@@ -1,0 +1,5 @@
+{"suite": "b173-ee355",
+ "jars": [
+  {"line": ["b1.7.3", "EquivalentExchange_Forge_3.55"], "file": "EquivalentExchange_Forge_3.55.zip", "project": "jwK0Jivv", "version": "hl7y0fu8", "size": 383751, "sha1": "932b87043ecd88db7f0cdf246b962e00209647be", "sha512": "28ec1971f5985e61a7bdbcfd59175a550e5137716d787c9a595d38119dbd8a48cfb41348d8b44ad9d569f3bd966000e9a351df076f4d2f6f3eb6314a64fb79c2", "url": "https://cdn.modrinth.com/data/jwK0Jivv/versions/hl7y0fu8/ModEqEx3.55forge.zip"}
+ ],
+ "missing": []}

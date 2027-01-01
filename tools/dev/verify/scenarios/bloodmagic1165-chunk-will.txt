@@ -1,0 +1,31 @@
+# Blood Magic for 1.16 keeps the demon will of each chunk itself, writes it in the event of a saved chunk and reads it in the one of a loaded chunk. When it has
+# written a chunk that is no longer active it drops what it knew of it, so a second save of that chunk writes nothing over it. Every loaded chunk of three
+# rows gets an amount of its own, which has to be there after walking away and back, and after closing and opening the world, twice.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> [NOPERF=1] tools/dev/verify-client.sh bloodmagic1165-chunk-will
+mods: 1.16.5 BloodMagic-1.16.4-3.1.13-39
+mods: 1.16.5 Patchouli-1.16.4-53.3
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /tp @s 5000 10 8
+wait 200
+expect ^FILLED [1-9]\d+$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var L=server.overworld(),H=Java.type('wayoftime.bloodmagic.demonaura.WorldDemonWillHandler'),E=Java.type('wayoftime.bloodmagic.api.compat.EnumDemonWillType').DEFAULT,D=L.dimension().location(),S=Java.type('java.lang.System'),B=Java.type('net.minecraft.core.BlockPos');var o=[],k=0;for(var x=300;x<=324;x++)for(var z=-1;z<=1;z++){if(L.getChunkSource().getChunkNow(x,z)===null)continue;var v=10+(k++ % 80);H.fillWill(L,new B(x*16+8,4,z*16+8),E,v,true);o.push(x+','+z+','+v);}S.setProperty('lc.will',o.join(';'));return 'FILLED '+o.length;}catch(e){return 'ERR '+e}}})).get()
+wait 60
+expect ^CHUNKS \d+ unsaved \d+ ticking \d+$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var L=server.overworld(),H=Java.type('wayoftime.bloodmagic.demonaura.WorldDemonWillHandler'),E=Java.type('wayoftime.bloodmagic.api.compat.EnumDemonWillType').DEFAULT,D=L.dimension().location(),S=Java.type('java.lang.System'),B=Java.type('net.minecraft.core.BlockPos');var a=S.getProperty('lc.will').split(';'),u=0,t=0;for(var i=0;i<a.length;i++){var p=a[i].split(','),c=L.getChunkSource().getChunkNow(+p[0],+p[1]);if(c===null)continue;if(c.isUnsaved())u++;if(L.getChunkSource().isPositionTicking(c.getPos().toLong()))t++;}return 'CHUNKS '+a.length+' unsaved '+u+' ticking '+t;}catch(e){return 'ERR '+e}}})).get()
+expect ^WILL \d+ LOST none$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var L=server.overworld(),H=Java.type('wayoftime.bloodmagic.demonaura.WorldDemonWillHandler'),E=Java.type('wayoftime.bloodmagic.api.compat.EnumDemonWillType').DEFAULT,D=L.dimension().location(),S=Java.type('java.lang.System'),B=Java.type('net.minecraft.core.BlockPos');var a=S.getProperty('lc.will').split(';'),bad='',n=0;for(var i=0;i<a.length;i++){var p=a[i].split(',');L.getChunk(+p[0],+p[1]);var h=H.getWillHolder(D,+p[0],+p[1]);var v=h===null?'none':h.getWill(E);if(v!=+p[2]){n++;bad+=' '+a[i]+':'+v;}}return 'WILL '+a.length+' LOST'+(n?' '+n+bad:' none');}catch(e){return 'ERR '+e}}})).get()
+# away until the chunks are unloaded, and back
+cmd /tp @s 5000 10 9000
+wait 600
+expect ^LOADED 0 OF \d+$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var L=server.overworld(),H=Java.type('wayoftime.bloodmagic.demonaura.WorldDemonWillHandler'),E=Java.type('wayoftime.bloodmagic.api.compat.EnumDemonWillType').DEFAULT,D=L.dimension().location(),S=Java.type('java.lang.System'),B=Java.type('net.minecraft.core.BlockPos');var a=S.getProperty('lc.will').split(';'),n=0;for(var i=0;i<a.length;i++){var p=a[i].split(',');if(L.getChunkSource().getChunkNow(+p[0],+p[1])!==null)n++;}return 'LOADED '+n+' OF '+a.length;}catch(e){return 'ERR '+e}}})).get()
+cmd /tp @s 5000 10 8
+wait 200
+expect ^WILL \d+ LOST none$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var L=server.overworld(),H=Java.type('wayoftime.bloodmagic.demonaura.WorldDemonWillHandler'),E=Java.type('wayoftime.bloodmagic.api.compat.EnumDemonWillType').DEFAULT,D=L.dimension().location(),S=Java.type('java.lang.System'),B=Java.type('net.minecraft.core.BlockPos');var a=S.getProperty('lc.will').split(';'),bad='',n=0;for(var i=0;i<a.length;i++){var p=a[i].split(',');L.getChunk(+p[0],+p[1]);var h=H.getWillHolder(D,+p[0],+p[1]);var v=h===null?'none':h.getWill(E);if(v!=+p[2]){n++;bad+=' '+a[i]+':'+v;}}return 'WILL '+a.length+' LOST'+(n?' '+n+bad:' none');}catch(e){return 'ERR '+e}}})).get()
+reload
+wait 200
+expect ^WILL \d+ LOST none$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var L=server.overworld(),H=Java.type('wayoftime.bloodmagic.demonaura.WorldDemonWillHandler'),E=Java.type('wayoftime.bloodmagic.api.compat.EnumDemonWillType').DEFAULT,D=L.dimension().location(),S=Java.type('java.lang.System'),B=Java.type('net.minecraft.core.BlockPos');var a=S.getProperty('lc.will').split(';'),bad='',n=0;for(var i=0;i<a.length;i++){var p=a[i].split(',');L.getChunk(+p[0],+p[1]);var h=H.getWillHolder(D,+p[0],+p[1]);var v=h===null?'none':h.getWill(E);if(v!=+p[2]){n++;bad+=' '+a[i]+':'+v;}}return 'WILL '+a.length+' LOST'+(n?' '+n+bad:' none');}catch(e){return 'ERR '+e}}})).get()
+# a second time, with nothing touched since
+reload
+wait 200
+expect ^WILL \d+ LOST none$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var L=server.overworld(),H=Java.type('wayoftime.bloodmagic.demonaura.WorldDemonWillHandler'),E=Java.type('wayoftime.bloodmagic.api.compat.EnumDemonWillType').DEFAULT,D=L.dimension().location(),S=Java.type('java.lang.System'),B=Java.type('net.minecraft.core.BlockPos');var a=S.getProperty('lc.will').split(';'),bad='',n=0;for(var i=0;i<a.length;i++){var p=a[i].split(',');L.getChunk(+p[0],+p[1]);var h=H.getWillHolder(D,+p[0],+p[1]);var v=h===null?'none':h.getWill(E);if(v!=+p[2]){n++;bad+=' '+a[i]+':'+v;}}return 'WILL '+a.length+' LOST'+(n?' '+n+bad:' none');}catch(e){return 'ERR '+e}}})).get()
+logabsent NoSuchMethodError.*ChunkLevelTag
+title
+wait 40

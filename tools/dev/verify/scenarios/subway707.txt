@@ -1,0 +1,14 @@
+# #707 Subway 2.0 (1.8): the drink machine draws (a BlockContainer answering 1.8's render type 3) and items have their usual size in the hand
+# (1.8's firstperson scale 1.7 is 0.68 in the modern hand).
+# judge: a two block high drink machine stands in front; the sandwich in the hand is as large as a vanilla food item.
+#   SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh subway707
+mods: 1.8.9 Subway_2.0
+cmd /fill -8 148 -3 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 -1.5 0 -5
+wait 20
+expect ^PLACED [1-9]\d* invisible=0 .*$ :: (function(){var r='PLACED none';try{r=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var BP=Java.type('net.minecraft.core.BlockPos');var M=Java.type('net.minecraft.world.level.block.RenderShape').MODEL;var n=0,inv=[],all=[];var it=R.BLOCK.iterator();while(it.hasNext()){var b=it.next();var k=R.BLOCK.getKey(b);if(k.getNamespace()!='subway')continue;server.overworld().setBlock(new BP(6-2*(n%7),149+3*Math.floor(n/7),6),b.defaultBlockState(),2);all.push(k.getPath());if(b.defaultBlockState().getRenderShape()!=M)inv.push(k.getPath());n++;}return 'PLACED '+n+' invisible='+inv.length+' '+inv+' of '+all;}})).get();}catch(x){r='PLACED err '+x;}log.info(r);return r;})()
+cmd /setblock 0 149 2 subway:freestylemachine
+cmd /item replace entity @s weapon.mainhand with subway:cookedchickensubfootlong
+wait 40
+expect ^HANDSCALE 0\.68\d .*$ :: (function(){var r='HANDSCALE';try{var st=mc.player.getMainHandItem();var m=mc.getItemRenderer().getModel(st,mc.level,mc.player,0);var P=new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))();m.applyTransform(Java.type('net.minecraft.world.item.ItemDisplayContext').FIRST_PERSON_RIGHT_HAND,P,false);var v=new (Java.type('org.joml.Vector3f'))();P.last().pose().getScale(v);r+=' '+v.x.toFixed(3)+' '+st;}catch(x){r+=' err '+x;}log.info(r);return r;})()
+shot subway707-machine

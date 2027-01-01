@@ -30,21 +30,35 @@ KIND_ORDER = ["override-removed-method", "soft-link-hot", "mixin-dropped", "even
               "field-write-never-read", "call-to-stub", "reflection-unresolved", "reflection-phantom-field", "override-era-uncalled", "call-to-constant-stub", "override-shim-only", "field-write-self-read"]
 
 
-def load(paths, mc=""):
+def select(records, mc=""):
+    """One record with an audit per mod and version: [(mod name, record)]."""
     seen, mods = set(), []
-    for p in paths:
-        for r in json.loads(pathlib.Path(p).read_text(encoding="utf-8")):
-            if "audit" not in r or not r.get("mods"):
-                continue
-            if mc and r.get("mc") != mc:
-                continue
-            m = r["mods"][0]
-            key = ((m.get("name") or m["id"]).strip().lower(), (m.get("version") or "").strip(), r.get("mc"))
-            if key in seen:
-                continue
-            seen.add(key)
-            mods.append((m.get("name") or m["id"], r))
+    for r in records:
+        if "audit" not in r or not r.get("mods"):
+            continue
+        if mc and r.get("mc") != mc:
+            continue
+        m = r["mods"][0]
+        key = ((m.get("name") or m["id"]).strip().lower(), (m.get("version") or "").strip(), r.get("mc"))
+        if key in seen:
+            continue
+        seen.add(key)
+        mods.append((m.get("name") or m["id"], r))
     return mods
+
+
+def load(paths, mc=""):
+    return select([r for p in paths for r in json.loads(pathlib.Path(p).read_text(encoding="utf-8"))], mc)
+
+
+def write_worklist(records, mc, directory, top=150):
+    """Writes <directory>/audit-worklist-<mc>.tsv from a probe's records; returns (path, mods), or None when no record was audited."""
+    mods = select(records, mc)
+    if not mods:
+        return None
+    path = pathlib.Path(directory) / f"audit-worklist-{mc.replace(' ', '-')}.tsv"
+    write_tsv(rank(mods), path, top)
+    return path, len(mods)
 
 
 def rank(mods, kinds=None):

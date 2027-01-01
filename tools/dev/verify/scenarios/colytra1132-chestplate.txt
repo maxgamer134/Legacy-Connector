@@ -1,0 +1,27 @@
+# 1.13.2 in a real client: Colytra crafting and wearing only. NOT its main feature: gliding with the chestplate does not work (docs/wiki/Legacy-1.13.2.md).
+# Colytra's elytra chestplate, made by its recipe (diamond chestplate and elytra), is worn and seen from behind.
+# Gliding is not checked: Caelus's hooks are a coremod on 1.13's flight methods and its flight attribute is made after registration.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh colytra1132-chestplate
+mods: 1.13.2 colytra-1.13.2-2.0-beta2
+mods: 1.13.2 caelus-1.13.2-0.5
+failures: all
+cmd /gamerule fallDamage false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doImmediateRespawn true
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['colytra','caelus'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+cmd /fill -12 149 -12 12 149 12 minecraft:smooth_stone
+cmd /fill -12 150 -12 12 160 12 minecraft:air
+cmd /gamemode survival
+cmd /clear @s
+cmd /tp @s 0.5 150 0.5 0 0
+js var CRAFT=function(){var o='none';server.executeBlocking(function(){var I=Java.type('net.minecraft.world.item.Items'),S=Java.type('net.minecraft.world.item.ItemStack'),L=Java.type('java.util.ArrayList'),g=new L();g.add(new S(I.DIAMOND_CHESTPLATE));g.add(new S(I.ELYTRA));var input=Java.type('net.minecraft.world.item.crafting.CraftingInput').of(2,1,g),l=server.overworld(),r=server.getRecipeManager().getRecipeFor(Java.type('net.minecraft.world.item.crafting.RecipeType').CRAFTING,input,l);if(!r.isPresent())return;var out=r.get().value().assemble(input,l.registryAccess()),p=server.getPlayerList().getPlayers().get(0);p.setItemSlot(Java.type('net.minecraft.world.entity.EquipmentSlot').CHEST,out);o=''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(out.getItem());});return 'CRAFTED '+o;}; "defined"
+expect ^CRAFTED minecraft:diamond_chestplate$ :: CRAFT()
+wait 20
+js mc.execute(function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK);}); 'back'
+wait 30
+shot colytra1132-chestplate
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

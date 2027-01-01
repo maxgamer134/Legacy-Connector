@@ -1,0 +1,27 @@
+# #151 A 1.7.10 mod's bar drawn in the HOTBAR event, without and with armour. Forge 1.7.10's GuiIngameForge.renderArmor raises left_height by 10
+# whatever the armour value is, and Fisk's Superheroes counts on it: HudElementHotbar.renderArmorProtection draws its bar at height - left_height and
+# moves it down by 10 when ForgeHooks.getTotalArmorValue is 0, into the empty armour row. The bar is found in the
+# frame as the pixel rows left of the centre that are black or tinted over their width (the bar is black and bluish, stone and armour icons are grey), counted in GUI pixels above
+# the bottom edge (hearts end at 39): without armour it lies in the armour row (41..49), with armour one row higher (51..59), above the icons, and a
+# player without the suit has none. Judge the shots: the bar covers neither the hearts nor the armour icons.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /tp @s 0.5 149 0.5 0 60
+cmd /clear @s
+cmd /gamemode survival
+wait 60
+expect ^hudrow plain value 0 bar -1\.\.-1 rows 0$ :: (function(){var r="hudrow err";mc.executeBlocking(function(){try{var img=Java.type("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget()),g=mc.getWindow().getGuiScale(),h=img.getHeight(),cx=Math.floor(mc.getWindow().getGuiScaledWidth()/2),lo=-1,hi=-1,n=0;for(var up=40;up<=80;up++){var c=0;for(var x=cx-90;x<cx-12;x++){var p=img.getPixelRGBA(Math.floor((x+0.5)*g),Math.floor(h-(up-0.5)*g)),a=p&255,b=(p>>8)&255,d=(p>>16)&255,hiC=Math.max(a,b,d),loC=Math.min(a,b,d);if(hiC<20||hiC-loC>4)c++;}if(c>=60){if(lo<0)lo=up;hi=up;n++;}}img.close();r="hudrow plain value "+mc.player.getArmorValue()+" bar "+lo+".."+hi+" rows "+n;}catch(e){r="hudrow err "+e;}});log.info(r);return r;})()
+cmd /attribute @s minecraft:generic.armor base set 0
+expect ^suit 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Java.type('java.lang.String').class).invoke(null,'fiskheroes:falcon');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=EB.wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='suit '+k;}catch(e){r='err '+e;}});return r;})()
+wait 60
+shot fisk-bar-bare
+expect ^hudrow bare value 0 bar 41\.\.49 rows 9$ :: (function(){var r="hudrow err";mc.executeBlocking(function(){try{var img=Java.type("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget()),g=mc.getWindow().getGuiScale(),h=img.getHeight(),cx=Math.floor(mc.getWindow().getGuiScaledWidth()/2),lo=-1,hi=-1,n=0;for(var up=40;up<=80;up++){var c=0;for(var x=cx-90;x<cx-12;x++){var p=img.getPixelRGBA(Math.floor((x+0.5)*g),Math.floor(h-(up-0.5)*g)),a=p&255,b=(p>>8)&255,d=(p>>16)&255,hiC=Math.max(a,b,d),loC=Math.min(a,b,d);if(hiC<20||hiC-loC>4)c++;}if(c>=60){if(lo<0)lo=up;hi=up;n++;}}img.close();r="hudrow bare value "+mc.player.getArmorValue()+" bar "+lo+".."+hi+" rows "+n;}catch(e){r="hudrow err "+e;}});log.info(r);return r;})()
+cmd /attribute @s minecraft:generic.armor base set 10
+wait 20
+shot fisk-bar-armour
+expect ^hudrow armoured value 10 bar 51\.\.59 rows 9$ :: (function(){var r="hudrow err";mc.executeBlocking(function(){try{var img=Java.type("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget()),g=mc.getWindow().getGuiScale(),h=img.getHeight(),cx=Math.floor(mc.getWindow().getGuiScaledWidth()/2),lo=-1,hi=-1,n=0;for(var up=40;up<=80;up++){var c=0;for(var x=cx-90;x<cx-12;x++){var p=img.getPixelRGBA(Math.floor((x+0.5)*g),Math.floor(h-(up-0.5)*g)),a=p&255,b=(p>>8)&255,d=(p>>16)&255,hiC=Math.max(a,b,d),loC=Math.min(a,b,d);if(hiC<20||hiC-loC>4)c++;}if(c>=60){if(lo<0)lo=up;hi=up;n++;}}img.close();r="hudrow armoured value "+mc.player.getArmorValue()+" bar "+lo+".."+hi+" rows "+n;}catch(e){r="hudrow err "+e;}});log.info(r);return r;})()
+cmd /attribute @s minecraft:generic.armor base set 0
+logabsent A HUD overlay handler failed

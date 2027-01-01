@@ -1,0 +1,25 @@
+# Hooks whose target 1.21.1 renamed or moved, with the real mods that use them: 1.19.2 ClientPacketListener.queueLightUpdate is applyLightData (Xaero's World
+# Map marks the chunk of a light update and its neighbours as not drawn), AbstractSelectionList.render is renderWidget (EuphoriaPatcher hides the pointer from a
+# list while its prompt shows, so no row is
+# hovered; it applies that mixin only beside Iris). The map also asks every chat line for its PlayerChatMessage, which a system line answered with
+# null: the first one ended the connection. (Xaero's Minimap has the same hooks, but its compass does not draw yet.)
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh moved-hooks1192
+mods: 1.19.2 xaeroworldmap-forge-1.19.2
+mods: 1.19.2 EuphoriaPatcher-1.11.7-r5.10.1-forge.jar
+mods: . sodium-neoforge-0.8.13
+mods: . iris-neoforge
+wait 60
+# a system line reaches the chat and the player stays connected
+expect ^sent$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){server.getPlayerList().broadcastSystemMessage(Java.type('net.minecraft.network.chat.Component').literal('a system line'),false);return 'sent';}})).get()
+wait 40
+expect ^connected true$ :: 'connected '+(mc.getConnection()!=null&&mc.level!=null&&mc.getConnection().getConnection().isConnected())
+# the map's flag is set on the chunk two away from the light update's centre and on the one next to it, then the client's own light method runs for the centre: the
+# neighbour's flag is cleared, the far chunk's stays
+expect ^flags 1 near false far true$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var P=mc.player.chunkPosition();var lv=mc.level;var near=lv.getChunk(P.x+1,P.z),far=lv.getChunk(P.x+2,P.z);var fs=Java.type('net.minecraft.world.level.chunk.LevelChunk').class.getDeclaredFields();var k=[];for(var i=0;i<fs.length;i++)if((''+fs[i].getName()).toLowerCase().indexOf('chunkclean')>=0){fs[i].setAccessible(true);k.push(fs[i]);}k.forEach(function(f){f.set(near,true);f.set(far,true);});var D=Java.type('net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData');var d=new D(P,lv.getLightEngine(),null,null);var c=mc.getConnection();var ms=Java.type('net.minecraft.client.multiplayer.ClientPacketListener').class.getDeclaredMethods();for(var j=0;j<ms.length;j++)if(ms[j].getName()=='applyLightData'){ms[j].setAccessible(true);ms[j].invoke(c,P.x,P.z,d);}var n=false,r=true;k.forEach(function(f){n=n||f.get(near);r=r&&f.get(far);});out='flags '+k.length+' near '+n+' far '+r;}catch(e){out='error '+e;}});return out;})()
+# the language list, drawn with the pointer on its first row: hovered without the prompt, not with it
+expect ^plain true prompt false$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var L=Java.type('net.minecraft.client.gui.screens.options.LanguageSelectScreen');mc.setScreen(new L(null,mc.options,mc.getLanguageManager()));var A=Java.type('net.minecraft.client.gui.components.AbstractSelectionList');var list=null;var it=mc.screen.children().iterator();while(it.hasNext()){var c=it.next();if(c instanceof A)list=c;}list.setScrollAmount(0);var H=A.class.getDeclaredField('hovered');H.setAccessible(true);var G=Java.type('net.minecraft.client.gui.GuiGraphics');var draw=function(){list.render(new G(mc,mc.renderBuffers().bufferSource()),list.getX()+list.getWidth()/2,list.getY()+12,0);return H.get(list)!=null;};var a=draw();var J=Java.type('java.lang.Class');var cl=mc.getClass().getClassLoader();var n='com.euphoriapatches.euphoria_patcher.integration.sodium.SodiumDonationPrompt';var S=J.forName(n,true,cl);var K=J.forName(n+'$Handle',true,cl);var ctor=K.getDeclaredConstructors()[0];ctor.setAccessible(true);var h=ctor.newInstance(100,100,null);var p=K.getDeclaredField('prompt');p.setAccessible(true);p.set(h,'prompt');var o=K.getDeclaredField('open');o.setAccessible(true);o.get(h)[0]='open';var act=S.getDeclaredField('active');act.setAccessible(true);act.set(null,h);var b;try{b=draw();}finally{act.set(null,null);}out='plain '+a+' prompt '+b;}catch(e){out='error '+e;}});return out;})()
+wait 20
+shot moved-hooks1192-list
+js mc.execute(function(){mc.setScreen(null);});"closed"
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|Failed to capture|IllegalAccessError|ClassCastException|Network Protocol Error

@@ -1,0 +1,5 @@
+{"suite": "betternethermap1201-map",
+ "jars": [
+  {"line": ["1.20.1", "betternethermap-1.2-1.20.1"], "file": "betternethermap-1.2-1.20.1.jar", "project": "fdtm99de", "version": "ZItltU1C", "size": 42567, "sha1": "ce2a7075b4a522d802fba224d6f3581832818492", "sha512": "d6700881f050c72bc7e2b15f01be28e7acd48b4ae051d4077bee30825a054f86e991539f8ea7acb6a7d35d1e4c0f02724fb4517b8b474af0ed1e666ada40a7e0", "url": "https://cdn.modrinth.com/data/fdtm99de/versions/ZItltU1C/betternethermap-1.2-1.20.1.jar"}
+ ],
+ "missing": []}

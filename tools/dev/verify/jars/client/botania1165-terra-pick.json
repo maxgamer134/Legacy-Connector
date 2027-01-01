@@ -1,0 +1,7 @@
+{"suite": "botania1165-terra-pick",
+ "jars": [
+  {"line": ["1.16.5", "Botania-1.16.5"], "file": "Botania-1.16.5-420.3.jar", "project": "pfjLUfGv", "version": "r2awMhqz", "size": 15046675, "sha1": "561b20994937a19e800a96ee0c5708eaa0e46e7c", "sha512": "3a0f23b16e653f57266c397ce581e0e183ec7b4c3c2d62f7d4211cf1dc37403de2438dce92e1f465e3277d71f88558c32786943b98ea0e8682b5ce2b792707b1", "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/r2awMhqz/Botania-1.16.5-420.3.jar"},
+  {"line": ["1.16.5", "Patchouli-1.16"], "file": "Patchouli-1.16.4-53.3.jar", "project": "nU0bVIaL", "version": "swxCEODj", "size": 593352, "sha1": "cf7c2efc013a0247be4c2ce3f3d6a553643e00f7", "sha512": "761c1db33d3d81b077c5db9fadda57d213bd4b43e8e0a2678b3a8294ba0fbe5f45cef507c7d4b79d2dd165253925abddf837e7df2ff553d05987b97c4014e7bf", "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/1.16.4-53.3-forge/Patchouli-1.16.4-53.3.jar"},
+  {"line": ["1.16.5", "curios-forge-1.16.5"], "file": "curios-forge-1.16.5-4.1.0.0.jar", "project": "vvuO3ImH", "version": "5qPuCFYD", "size": 291897, "sha1": "5e2259e45877f3102a581b4b97a65355a0f9b36c", "sha512": "05adb1e0a1ae2a8b904577aa7432019c45a39aee0fc06a73eb091a6e852ec4a40d1416140344c9c106a1919d305d99f783296ccec2c20d8b7ccb5f020ad70d33", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/5qPuCFYD/curios-forge-1.16.5-4.1.0.0.jar"}
+ ],
+ "missing": []}

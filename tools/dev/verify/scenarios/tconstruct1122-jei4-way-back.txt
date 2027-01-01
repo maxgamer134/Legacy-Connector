@@ -1,0 +1,24 @@
+# #673: JEI 4.24 running itself (no modern JEI, as in the report): creative inventory, recipe page of a Tinkers' item, Escape: the creative inventory is back.
+# JEI 4 shows again the legacy stand-in of the screen the page was opened from. The stand-in held the game's screen weakly: after a garbage collection it was
+# itself shown, item stacks without a window. The collections in between make that certain instead of a matter of chance.
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2
+mods: 1.12.2 jei_1.12.2-4.24
+cmd /gamemode creative
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with tconstruct:pattern
+cmd /item replace entity @s hotbar.1 with tconstruct:tooltables
+cmd /item replace entity @s hotbar.2 with tconstruct:toolforge
+wait 100
+creative
+expect ^OPEN CreativeModeInventoryScreen$ :: "OPEN " + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())
+expect ^PAGE LegacyScreen1122 mezz.jei.gui.recipes.RecipesGui item [0-2]$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var rt=Java.type('mezz.jei.Internal').getRuntime(),M=Java.type('mezz.jei.api.recipe.IFocus$Mode'),F=Java.type('mezz.jei.gui.Focus'),S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),L=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.LegacyScreen1122');var used=-1;for(var i=0;i<3&&!(mc.screen instanceof L);i++){var s=mc.player.getInventory().getItem(i);if(s.isEmpty())continue;rt.getRecipesGui().show(new F(M.OUTPUT,S.fromModern(s)));used=i;}out='PAGE '+mc.screen.getClass().getSimpleName()+(mc.screen instanceof L?' '+mc.screen.legacy().getClass().getName()+' item '+used:'');}catch(e){out='ERR '+e;}});log.info(out);return out;})()
+wait 20
+shot tconstruct1122-jei4-page
+expect ^GC$ :: (function(){var S=Java.type('java.lang.System');for(var i=0;i<4;i++)S.gc();return 'GC';})()
+wait 20
+expect ^GC$ :: (function(){var S=Java.type('java.lang.System');for(var i=0;i<4;i++)S.gc();return 'GC';})()
+key 256
+wait 10
+expect ^BACK CreativeModeInventoryScreen$ :: "BACK " + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())
+shot tconstruct1122-jei4-way-back

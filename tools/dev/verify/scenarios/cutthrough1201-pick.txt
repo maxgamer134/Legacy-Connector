@@ -1,0 +1,19 @@
+# Cut Through 1.20.1 (its default "target alive only") keeps the crosshair off a mob that is dying: it hooks the lambda of GameRenderer.pick that says which
+# entities can be hit, which has another number in 1.21.1, so the hook ran nowhere. A pig in front of the player is hit while it lives and not at zero health.
+# Run: SEARCH_EXTRA=<folder with the 1.20.1 jars> tools/dev/verify-client.sh cutthrough1201-pick
+mods: 1.20.1 CutThrough-v8
+mods: 1.20.1 PuzzlesLib-v8
+world: minecraft:flat
+wait 40
+cmd /time set noon
+cmd /fill 0 -58 0 6 -58 6 minecraft:stone
+cmd /summon minecraft:pig 3.5 -57 3.5 {Invulnerable:1b,PersistenceRequired:1b,NoAI:1b,Rotation:[90f,0f]}
+cmd /tp @p 3.5 -57 1.5 0 40
+wait 30
+expect ^true true$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();return L.isLoaded('cutthrough')+' '+L.isLoaded('puzzleslib');})()
+cmd /tick freeze
+wait 5
+shot cutthrough1201-pig
+cmd /tick unfreeze
+expect ^ALIVE ENTITY DYING (MISS|BLOCK)$ :: (function(){var pig=null,it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(e.getType().toString()==='entity.minecraft.pig')pig=e;}if(pig===null)return 'no pig';mc.gameRenderer.pick(1.0);var a=mc.hitResult.getType(),h=pig.getHealth();pig.setHealth(0);mc.gameRenderer.pick(1.0);var d=mc.hitResult.getType();pig.setHealth(h);mc.gameRenderer.pick(1.0);return 'ALIVE '+a+' DYING '+d;})()
+logabsent (?i)InvalidInjectionException.*(GameRenderer|cutthrough)

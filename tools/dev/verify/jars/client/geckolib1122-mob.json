@@ -1,0 +1,6 @@
+{"suite": "geckolib1122-mob",
+ "jars": [
+  {"line": ["1.12.2", "geckolib-forge-1.12.2-3.0.31.jar"], "file": "geckolib-forge-1.12.2-3.0.31.jar", "project": "8BmcQJ2H", "version": "PePYVhnE", "size": 3702893, "sha1": "abab17e7e19cba9ab575425a32419eb9db9cb876", "sha512": "c8ed9400b4bf5a087d959878e4ddf16bb273b7b05cfb00b03f85757ff8b4348877e0b971bc8a69b11f8d01dc18274d14194dd221e6aa914689d53e81c3c91334", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/PePYVhnE/geckolib-forge-1.12.2-3.0.31.jar"},
+  {"line": ["1.12.2", "The Depths of Madness - 0.1.jar"], "file": "The Depths of Madness - 0.1.jar", "project": "JkMmEDAl", "version": "YfhecSnM", "size": 2763867, "sha1": "1c42bd032284c9d847b2577f7e8dfe4b51caeafe", "sha512": "ce65bb02cb332333d096ee4154140d65e8ecf24d2c8bb39fac299524aa4812341b8491c817af5f3dfd53571819987c06ca16e8af8035a0a8a1deff71f04a2e87", "url": "https://cdn.modrinth.com/data/JkMmEDAl/versions/YfhecSnM/The%20Depths%20of%20Madness%20-%200.1.jar"}
+ ],
+ "missing": []}

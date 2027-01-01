@@ -1,13 +1,13 @@
 import java.nio.file.*;
 import java.util.*;
-import org.kylepitcock.legacyconnector.loader.LegacyJar;
-import org.kylepitcock.legacyconnector.loader.LegacyJarInspector;
-import org.kylepitcock.legacyconnector.loader.LegacyVersion;
-import org.kylepitcock.legacyconnector.loader.LibraryBridges;
-import org.kylepitcock.legacyconnector.loader.transform.CoremodHookDiscovery;
-import org.kylepitcock.legacyconnector.loader.transform.CoremodHookScan;
-import org.kylepitcock.legacyconnector.loader.transform.ForgeBinPatches;
-import org.kylepitcock.legacyconnector.loader.transform.LegacyCoreModTransformers;
+import org.kylebeep.legacyconnector.loader.LegacyJar;
+import org.kylebeep.legacyconnector.loader.LegacyJarInspector;
+import org.kylebeep.legacyconnector.loader.LegacyVersion;
+import org.kylebeep.legacyconnector.loader.LibraryBridges;
+import org.kylebeep.legacyconnector.loader.transform.CoremodHookDiscovery;
+import org.kylebeep.legacyconnector.loader.transform.CoremodHookScan;
+import org.kylebeep.legacyconnector.loader.transform.ForgeBinPatches;
+import org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers;
 
 /** Offline: the 1.7.10 hook list of mod sets (one set = every jar of a run folder, as the game loads them). args: client.jar work-dir out-file groups-file [forge-universal.jar [binpatches-cache.jar]] */
 public final class HookList1710 {

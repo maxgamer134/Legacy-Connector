@@ -1,0 +1,27 @@
+# Fabric 1.20.1 creature mods, surveyed: Wildlife (with Patchouli) and Caracal, on GeckoLib.
+# Jars: tools/dev/verify/jars/client/survey-fabric1201.json.
+mods: fabric-1.20.1 wildlife-1.20.1-2.2.jar
+mods: fabric-1.20.1 caracal-1.20-2.3.3.jar
+mods: . geckolib-neoforge-1.21.1-4.9.6.jar
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+prop: legacyconnector.fabric1201=true
+failures: all
+wait 40
+expect ^loaded( true){2}$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'loaded '+['wildlife','aqupdcaracal'].map(function(i){return M.isLoaded(i);}).join(' ');})()
+cmd /gamerule doMobSpawning false
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /time set noon
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+wait 20
+wait 40
+survey entities mods=wildlife,aqupd
+shot survey-fabric1201-end
+logabsent NoSuchMethodError
+logabsent NoSuchFieldError
+logabsent AbstractMethodError
+logabsent could not be asked for
+logabsent cannot run here and is left out

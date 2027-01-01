@@ -1,0 +1,15 @@
+# The inventory's drawing of the player by angles (1.20.1: InventoryScreen.renderEntityInInventoryFollowsAngle): Yes Steve Model notes its begin and end.
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh inventory-angle1201
+mods: 1.20.1 ysm-2.6.5-forge+mc1.20.1
+wait 60
+# the end: a set note is taken back by one drawn frame of the inventory
+cmd /gamemode survival
+js Java.type('com.elfmcys.yesstevemodel.OoO00Oo00Ooo0OoOoo00o000')['Oo0Oo0o00O00Oo0OOoOOoooo(boolean)'](true)
+inv
+wait 10
+shot inventory-angle1201
+expect ^drawing false screen InventoryScreen$ :: 'drawing '+Java.type('com.elfmcys.yesstevemodel.OoO00Oo00Ooo0OoOoo00o000')['Oo0Oo0o00O00Oo0OOoOOoooo()']()+' screen '+mc.screen.getClass().getSimpleName()
+# the begin: a draw that fails right after it (no entity) leaves the note set
+expect ^before false failed true drawing true$ :: (function(){var F=Java.type('com.elfmcys.yesstevemodel.OoO00Oo00Ooo0OoOoo00o000');var b=F['Oo0Oo0o00O00Oo0OOoOOoooo()']();var g=new (Java.type('net.minecraft.client.gui.GuiGraphics'))(mc,mc.renderBuffers().bufferSource());var x=false;try{Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen').renderEntityInInventoryFollowsAngle(g,0,0,10,10,5,0,0,0,null);}catch(e){x=true;}var d=F['Oo0Oo0o00O00Oo0OOoOOoooo()']();if(x)g.disableScissor();F['Oo0Oo0o00O00Oo0OOoOOoooo(boolean)'](false);return 'before '+b+' failed '+x+' drawing '+d;})()
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|ClassCastException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Reported exception thrown

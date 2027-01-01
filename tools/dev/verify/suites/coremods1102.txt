@@ -1,0 +1,10 @@
+# Coremods of 1.9.4 and 1.10.2 jars hosted as 1.12.2. By SRG id (their hooks are looked up in 1.12.2's classes): Quark, Tough As Nails, Lucraft Core.
+# By their own version's obfuscated names (stays as it was, issue 704): Render Player API with the mod that needs it. Expected log lines:
+# docs/wiki/Coremods.md, "Coremods of 1.8.9 to 1.11.2 jars". Run with GRADLE_EXTRA=-PcoremodReport to list the hooks without a place. Never commit the jars:
+# test-mods-1102/1.10.2, test-mods-704/1.9.4 (SEARCH_EXTRA), AutoRegLib from tools/compat/fetch_curseforge.py autoreglib --mc 1.10.2.
+1.10.2 AutoRegLib-1.0
+1.10.2 Quark-r1.1
+1.10.2 ToughAsNails-1.9.4
+1.10.2 LucraftCore-1.10.2
+1.9.4 Render-Player-API-Core-1.9.4
+1.9.4 Skateboarding-Mod-1.9.4

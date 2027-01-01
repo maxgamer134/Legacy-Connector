@@ -1,0 +1,6 @@
+{"suite": "villages147",
+ "jars": [
+  {"line": ["1.4.7", "forestry-A-2.0"], "file": "forestry-A-2.0.0.11.jar", "project": "MHni9gjy", "version": "oCKQY1wF", "size": 2212626, "sha1": "609c6dd05bca76a064324ffc5e071039b5454b38", "sha512": "ac6809f9be9f6486c5bc7988b916e68d0f01ef64cb1f58b0773ee0bb5b96d01a2ffbbe3060845b988fae5556f4639bca58b1d972790fc644eda54f524b393eb0", "url": "https://cdn.modrinth.com/data/MHni9gjy/versions/oCKQY1wF/forestry-A-2.0.0.11.jar"},
+  {"line": ["1.4.7", "mystcraft-uni-1.4.7"], "file": "mystcraft-uni-1.4.7-0.10.1.00.zip", "project": "eXgdv1oC", "version": "9HY826cv", "size": 1481511, "sha1": "00da11824bbc3eba0fd095460960490d29cabeff", "sha512": "f393f9d83fc287f9dc85e5fbad8f18455639b3b47d9729be385f84b9157b6801c5ee30bf238ac9dbaef1ed350ed0b65c8ac5047a484e3d917d48a854adf05599", "url": "https://cdn.modrinth.com/data/eXgdv1oC/versions/9HY826cv/mystcraft-uni-1.4.7-0.10.1.00.zip"}
+ ],
+ "missing": []}

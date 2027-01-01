@@ -1,13 +1,13 @@
 import java.nio.file.*;
 import java.util.*;
-import org.kylepitcock.legacyconnector.loader.LegacyJar;
-import org.kylepitcock.legacyconnector.loader.LegacyJarInspector;
-import org.kylepitcock.legacyconnector.loader.LegacyVersion;
-import org.kylepitcock.legacyconnector.loader.LibraryBridges;
-import org.kylepitcock.legacyconnector.loader.transform.CoremodHookDiscovery;
-import org.kylepitcock.legacyconnector.loader.transform.CoremodHookScan;
-import org.kylepitcock.legacyconnector.loader.transform.ForgeBinPatches;
-import org.kylepitcock.legacyconnector.loader.transform.LegacyCoreModTransformers;
+import org.kylebeep.legacyconnector.loader.LegacyJar;
+import org.kylebeep.legacyconnector.loader.LegacyJarInspector;
+import org.kylebeep.legacyconnector.loader.LegacyVersion;
+import org.kylebeep.legacyconnector.loader.LibraryBridges;
+import org.kylebeep.legacyconnector.loader.transform.CoremodHookDiscovery;
+import org.kylebeep.legacyconnector.loader.transform.CoremodHookScan;
+import org.kylebeep.legacyconnector.loader.transform.ForgeBinPatches;
+import org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers;
 
 /** Offline: the 1.12.2 hook list of a set of coremod jars, one jar at a time. args: client.jar work-dir out-file jar-list-file [forge-universal.jar [binpatches-cache.jar]] */
 public final class HookList1122 {

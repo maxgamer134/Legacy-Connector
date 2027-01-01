@@ -1,0 +1,32 @@
+# 1.16.5 block models of Forge's own OBJ loader ("loader": "forge:obj"): Blood Magic's altar, alchemy table and demon crystals, Immersive Engineering's
+# charging station. The check only says that each block has a model with faces; the pictures decide whether shape and texture are right.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh obj1165-models (with the performance mods; NOPERF=1 for the second run without them)
+mods: 1.16.5 BloodMagic-1.16.4
+mods: 1.16.5 ImmersiveEngineering-1.16.5
+mods: 1.16.5 Patchouli-1.16
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+wait 40
+cmd /fill -12 149 -10 12 149 4 minecraft:smooth_stone
+cmd /fill -12 150 -10 12 157 4 minecraft:air
+wait 20
+cmd /setblock -6 150 -4 bloodmagic:altar
+# the table has two halves and no default state of its own: a bare setblock gives the hidden one, whose model is empty in the mod too
+cmd /setblock -3 150 -4 bloodmagic:alchemytable[direction=north,invisible=false]
+cmd /setblock 0 150 -4 bloodmagic:rawdemoncrystal
+cmd /setblock 3 150 -4 bloodmagic:corrosivedemoncrystal
+cmd /setblock 6 150 -4 immersiveengineering:charging_station
+wait 60
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['bloodmagic','immersiveengineering'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+expect ^BLOCKS ok 5$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var miss=mc.getModelManager().getMissingModel();var bad=[];var B=[[-6,150,-4,'bloodmagic:altar'],[-3,150,-4,'bloodmagic:alchemytable'],[0,150,-4,'bloodmagic:rawdemoncrystal'],[3,150,-4,'bloodmagic:corrosivedemoncrystal'],[6,150,-4,'immersiveengineering:charging_station']];B.forEach(function(c){var s=mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(c[0],c[1],c[2]));var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(s.getBlock()));if(k!=c[3])bad.push(c[3]+' is '+k);else{var m=mc.getBlockRenderer().getBlockModel(s);if(m===miss)bad.push(k+' missing model');var n=0;var R=Java.type('net.minecraft.util.RandomSource').create(1);var D=Java.type('net.minecraft.core.Direction').values();n+=m.getQuads(s,null,R).size();for(var i=0;i<6;i++)n+=m.getQuads(s,D[i],R).size();if(n==0)bad.push(k+' no quads');}});return 'BLOCKS '+(bad.length?bad.join(', '):'ok '+B.length);}catch(e){return 'ERR '+e;}}})).get()
+cmd /tp @s -4.5 151 0 180 20
+wait 40
+shot obj1165-left
+cmd /tp @s 3.5 151 0 180 20
+wait 40
+shot obj1165-right
+cmd /tp @s -5.5 151 -2 180 35
+wait 30
+shot obj1165-altar

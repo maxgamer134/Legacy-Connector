@@ -3,7 +3,7 @@
 var R = Java.type("net.minecraft.core.registries.BuiltInRegistries");
 var RL = Java.type("net.minecraft.resources.ResourceLocation");
 var MS = Java.type("net.minecraft.world.item.ItemStack");
-var St = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122");
+var St = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122");
 function out(s) { log.info("SERVERSCRIPT: " + s); }
 if (tick == 0) {
   var FM = Java.type("cofh.thermalexpansion.util.managers.machine.FurnaceManager");

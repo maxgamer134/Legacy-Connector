@@ -61,8 +61,7 @@ mods: 1.18.2 LegendaryTooltips-1.18.2-1.3.1
 mods: 1.18.2 Prism-1.18.2-1.0.1
 mods: . kotlinforforge
 world: minecraft:normal
-wait 100
-expect ^legacy [4-9][0-9]$ :: 'legacy ' + Java.type('org.kylepitcock.legacyconnector.v1_20_1.Forge1201Runtime').modIds().size()
+expect within 20 ^legacy [4-9][0-9]$ :: 'legacy ' + Java.type('org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime').modIds().size()
 expect ^create mekanism tconstruct twilightforest productivebees sophisticatedbackpacks$ :: ['create','mekanism','tconstruct','twilightforest','productivebees','sophisticatedbackpacks'].filter(function(m){ return Java.type('net.neoforged.fml.ModList').get().isLoaded(m); }).join(' ')
 cmd /gamemode creative @s
 cmd /tp @s 0.5 200 0.5
@@ -104,8 +103,7 @@ cmd /give @s botania:manasteel_ingot
 cmd /gamemode survival @s
 wait 20
 inv
-wait 100
-expect (?i)CreativeModeInventoryScreen|InventoryScreen :: mc.screen == null ? 'none' : mc.screen.getClass().getName()
+expect within 20 (?i)CreativeModeInventoryScreen|InventoryScreen :: mc.screen == null ? 'none' : mc.screen.getClass().getName()
 js (function(){ var s=mc.screen; var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); var slot=null; s.getMenu().slots.forEach(function(x){ if (slot == null && String(R.ITEM.getKey(x.getItem().getItem())) == 'botania:manasteel_ingot') slot=x; }); if (slot == null) return 'no ingot slot'; var w=mc.getWindow(); var gx=(s.getGuiLeft() + slot.x + 8) * w.getGuiScale(); var gy=(s.getGuiTop() + slot.y + 8) * w.getGuiScale(); Java.type('org.lwjgl.glfw.GLFW').glfwSetCursorPos(w.getWindow(), gx, gy); var L=Java.type('java.lang.Long').TYPE, D=Java.type('java.lang.Double').TYPE; var mv=Java.type('net.minecraft.client.MouseHandler').class.getDeclaredMethod('onMove', L, D, D); mv.setAccessible(true); mv.invoke(mc.mouseHandler, w.getWindow(), gx, gy); return 'hover ' + gx + ' ' + gy; })()
 wait 40
 shot atm7-tooltip
@@ -150,7 +148,7 @@ wait 20
 shot atm7-tinkers-pickaxe
 # Blue Skies' Everdawn generates with its own noise settings (its surface rules implement 1.18.2's codec(): KeyDispatch1182), not the overworld's;
 # a dimension made in code is written as LC's seeded wrapper, so the check reads the generator it built for this world's seed
-expect ^everdawn blue_skies:everdawn$ :: (function(){ var K=Java.type('net.minecraft.resources.ResourceKey'); var R=Java.type('net.minecraft.core.registries.Registries'); var lvl=server.getLevel(K.create(R.DIMENSION, Java.type('net.minecraft.resources.ResourceLocation').parse('blue_skies:everdawn'))); if (lvl == null) return 'no everdawn level'; var gen=lvl.getChunkSource().getGenerator(); if (gen instanceof Java.type('org.kylepitcock.legacyconnector.core.worldgen.SeededChunkGenerator')) gen=gen.forSeed(lvl.getSeed()); if (!(gen instanceof Java.type('net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator'))) return 'everdawn generator ' + gen.getClass().getName(); var key=gen.generatorSettings().unwrapKey(); return 'everdawn ' + (key.isPresent() ? String(key.get().location()) : 'inline settings'); })()
+expect ^everdawn blue_skies:everdawn$ :: (function(){ var K=Java.type('net.minecraft.resources.ResourceKey'); var R=Java.type('net.minecraft.core.registries.Registries'); var lvl=server.getLevel(K.create(R.DIMENSION, Java.type('net.minecraft.resources.ResourceLocation').parse('blue_skies:everdawn'))); if (lvl == null) return 'no everdawn level'; var gen=lvl.getChunkSource().getGenerator(); if (gen instanceof Java.type('org.kylebeep.legacyconnector.core.worldgen.SeededChunkGenerator')) gen=gen.forSeed(lvl.getSeed()); if (!(gen instanceof Java.type('net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator'))) return 'everdawn generator ' + gen.getClass().getName(); var key=gen.generatorSettings().unwrapKey(); return 'everdawn ' + (key.isPresent() ? String(key.get().location()) : 'inline settings'); })()
 # the rotation goes with the teleport: a change of dimension makes a new client player, which takes the server's rotation
 cmd /execute in blue_skies:everdawn run tp @s 0.5 220 0.5 0 50
 wait 400

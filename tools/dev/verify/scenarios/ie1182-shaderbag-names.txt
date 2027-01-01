@@ -1,0 +1,11 @@
+# 1.18.2 Twilight Forest and Immersive Engineering: a rarity a mod creates prints as the mod's own name, not as the field declared to NeoForge
+# (TWILIGHTFOREST_TWILIGHT). Twilight Forest registers a shader bag per rarity from name() and looks it up in its JEI plugin from "shader_bag_" + rarity:
+# with the declared name the lookup found nothing, and the plugin stopped on an empty stack.
+# Run: SEARCH_EXTRA=<atm7 pack mods folder> tools/dev/verify-client.sh ie1182-shaderbag-names
+mods: 1.18.2 twilightforest-1.18.2
+mods: 1.18.2 ImmersiveEngineering-1.18.2
+mods: 1.18.2 jei-1.18.2
+world: minecraft:flat
+wait 60
+expect ^BAGS wrong=0 COMMON,EPIC,IE_MASTERWORK,RARE,TWILIGHT,UNCOMMON$ :: (function(){try{var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,RL=Java.type('net.minecraft.resources.ResourceLocation'),R=Java.type('blusunrize.immersiveengineering.api.shader.ShaderRegistry').rarityWeightMap,o=[],w=0;for(var r of R.keySet()){var n=Java.type('java.lang.String').valueOf(r);o.push(n);if(!B.containsKey(RL.parse('twilightforest:shader_bag_'+n.toLowerCase())))w++;}o.sort();return 'BAGS wrong='+w+' '+o.join(',');}catch(e){return 'ERR '+e;}})()
+logabsent Caught an error from mod plugin: class twilightforest

@@ -1,0 +1,2 @@
+# Valkyrien Skies alone (compare with split1165). Jars: gitignored test-mods-1165/, never committed.
+1.16.5 valkyrienskies-116-2.0.0

@@ -1,0 +1,16 @@
+# Biomes O' Plenty (1.7.10): the bamboo forest's ground is podzol, which the biome asks for with dirt as its ground and 2 as the ground's metadata.
+# Before, that number went into a second field nothing read, and the ground was plain dirt.
+# judge: podzol (brown, speckled) as the forest's ground, bamboo and trees on it.
+mods: 1.7.10 BiomesOPlenty-1.7.10-2.1.0.2308
+world: biomesoplenty:biomesop
+wait 60
+cmd /gamemode creative @s
+js wood=/bamboo_?forest$/;woodAt=null;woodGo=function(){server.executeBlocking(function(){var l=server.overworld(),BP=Java.type("net.minecraft.core.BlockPos");var r=l.findClosestBiome3d(function(h){return wood.test(String(h.unwrapKey().get().location()));},new BP(0,64,0),12800,64,64);woodAt=r==null?null:r.getFirst();if(r!=null){var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(l,woodAt.getX(),130,woodAt.getZ(),0,60);}});return woodAt==null?"no forest":"forest found";}; "ready"
+expect within 50 ^forest found$ :: woodGo()
+wait 300
+js woodGround=function(){var o="none";server.executeBlocking(function(){try{var l=server.overworld(),BP=Java.type("net.minecraft.core.BlockPos"),H=Java.type("net.minecraft.world.level.levelgen.Heightmap$Types"),R=Java.type("net.minecraft.core.registries.BuiltInRegistries");var pod=0,dirt=0,ids={};for(var x=-32;x<32;x++)for(var z=-32;z<32;z++){var X=woodAt.getX()+x,Z=woodAt.getZ()+z,y=l.getHeight(H.MOTION_BLOCKING_NO_LEAVES,X,Z)-1,b=new BP(X,y,Z);if(!wood.test(String(l.getBiome(b).unwrapKey().get().location())))continue;var k=String(R.BLOCK.getKey(l.getBlockState(b).getBlock()));if(k=="minecraft:podzol")pod++;else if(k=="minecraft:dirt")dirt++;ids[k]=(ids[k]||0)+1;}o="podzol "+(pod>200&&pod>dirt*9)+" "+JSON.stringify(ids);}catch(e){o="error "+e;}});return o;}; "ready"
+expect within 25 ^podzol true :: woodGround()
+js (function(){server.executeBlocking(function(){var l=server.overworld(),y=l.getHeight(Java.type("net.minecraft.world.level.levelgen.Heightmap$Types").MOTION_BLOCKING_NO_LEAVES,woodAt.getX(),woodAt.getZ());server.getPlayerList().getPlayers().get(0).teleportTo(l,woodAt.getX()+0.5,y+2,woodAt.getZ()+0.5,45,40);});return "there";})()
+wait 100
+shot bop1710-bamboo-ground
+logabsent The surface pass of biome

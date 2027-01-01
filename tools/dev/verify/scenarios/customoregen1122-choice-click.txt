@@ -1,19 +1,80 @@
-# #295 (known failing, not in a suite): CustomOreGen 1.12.2's options screen. One click on a two-value choice option should change it once.
-# Its GuiOptionSlot.elementClicked is a press/release pair (press: value changes and the control becomes the click target; next call: release),
-# and the screen hands every mouse event to the list twice (mouseClicked and handleMouseInput), while GuiSlot.handleMouseInput itself calls
-# elementClicked from the event branch and again from the Mouse.isButtonDown branch. So a held click runs press, release, press: the value changes
-# twice. Vanilla 1.12.2's GuiSlot has the same two branches and Mouse.isButtonDown already reads down during the press event (polled at
-# Display.update), so this matches the original mod; the scenario records it. The press is a real held button: MouseButtons.force (the
-# forcebutton verb) makes GuiSlot's button read answer down, the press event goes through the screen, then the button lets go before the release.
+# #295: CustomOreGen 1.12.2's options screen. One click on a two-value option changes it once, for the three options the reporter named.
+# The mod's screen hands every mouse event to its list twice (mouseClicked and handleMouseInput). 1.12.2's GuiSlot.handleMouseInput calls elementClicked
+# from the event branch and, on the first pass of a press, again from the Mouse.isButtonDown branch: three changes, so a two-value option ends changed.
+# That second branch needs initialClickY == -1, which only an earlier mouse event with the button up sets. A new list starts at -2, and the mod builds a new
+# list after each change of these options. So the mouse has to move before each click, as a player's does, and frames have to pass in between: the list
+# takes the mouse's place from the last frame it was drawn in. A click without them changes the value twice and does nothing visible, in 1.12.2 as well.
+# The press is a held button: MouseButtons.force makes GuiSlot's button read answer down until the release.
 #   SEARCH_EXTRA=<folder with CustomOreGen-1.12-1.8.1.jar> tools/dev/verify-client.sh customoregen1122-choice-click
 mods: 1.12.2 CustomOreGen-1.12-1.8.1
 wait 20
 expect ^COG open \S+$ :: (function(){var r='';mc.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').class.getClassLoader();var G=cl.loadClass('CustomOreGen.Server.GuiCustomOreGenSettings');var g=G.getConstructors()[0].newInstance(null);Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(g);r='COG open '+g.getClass().getName();}catch(e){r='COG error '+e;}});return r;})()
+wait 20
+js cF=function(L){var GB=Java.type('legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton').class;var fi=function(o,n){return GB.getField(n).get(o);};var df=function(o,n){var f=o.getClass().getDeclaredField(n);f.setAccessible(true);return f.get(o);};var p=df(df(mc.screen,'legacy'),'_optionPanel');var v=df(p,'_optionControls');for(var i=0;i<v.size();i++){var c=v.get(i);if(''+c.getOption().getDisplayName()==L){var b=c.getControl();return {o:c.getOption(),x:fi(b,'x')+(fi(b,'width')>>1),y:fi(b,'y')+(fi(b,'height')>>1),seen:fi(b,'visible')&&fi(b,'y')>=p.top&&fi(b,'y')+fi(b,'height')<=p.bottom};}}throw 'no option '+L;}; 'ready'
+js cV=function(L){return ''+cF(L).o.getValue();}; 'ready'
+js cAim=function(L){cT=cF(L);if(!cT.seen)throw L+' is not on the screen';var D=Java.type('java.lang.Double').TYPE;var m=Java.type('net.minecraft.client.MouseHandler').class.getDeclaredMethod('onMove',Java.type('java.lang.Long').TYPE,D,D);m.setAccessible(true);var s=mc.getWindow().getGuiScale();m.invoke(mc.mouseHandler,mc.getWindow().getWindow(),cT.x*s,cT.y*s);return 'aimed '+cT.x+' '+cT.y;}; 'ready'
+js cMB=Java.type('org.kylebeep.legacyconnector.core.input.MouseButtons');cH=Java.type('net.neoforged.neoforge.client.ClientHooks');cMove=function(){mc.screen.mouseMoved(cT.x-1,cT.y);mc.screen.mouseMoved(cT.x,cT.y);return 'moved';}; 'ready'
+js cPress=function(){var s=mc.screen;cMB.force(0,true);if(!cH.onScreenMouseClickedPre(s,cT.x,cT.y,0))cH.onScreenMouseClickedPost(s,cT.x,cT.y,0,s.mouseClicked(cT.x,cT.y,0));return 'pressed';}; 'ready'
+js cRelease=function(){var s=mc.screen;cMB.force(0,false);if(!cH.onScreenMouseReleasedPre(s,cT.x,cT.y,0))cH.onScreenMouseReleasedPost(s,cT.x,cT.y,0,s.mouseReleased(cT.x,cT.y,0));return 'released';}; 'ready'
+expect ^START (true|false)$ :: 'START '+(cA=cV('Debugging Mode'))
+js cAim('Debugging Mode')
+wait 5
+js cMove()
+wait 3
+js cPress()
+wait 3
+js cRelease()
 wait 10
-expect ^COG target \S+ at \d+ \d+ value \S+$ :: (function(){var r='';mc.executeBlocking(function(){try{var s=mc.screen;var f=s.getClass().getDeclaredField('legacy');f.setAccessible(true);var g=f.get(s);var pf=g.getClass().getDeclaredField('_optionPanel');pf.setAccessible(true);var p=pf.get(g);var cf=p.getClass().getDeclaredField('_optionControls');cf.setAccessible(true);var v=cf.get(p);var GB=Java.type('legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton').class;function fi(o,n){return GB.getField(n).get(o);}for(var i=0;i<v.size();i++){var c=v.get(i);var o=c.getOption();if(o.getClass().getName()!='CustomOreGen.Server.ChoiceOption')continue;var b=c.getControl();var bx=fi(b,'x'),by=fi(b,'y'),bw=fi(b,'width'),bh=fi(b,'height');if(!fi(b,'visible')||by<p.top||by+bh>p.bottom)continue;var x=bx+(bw>>1),y=by+(bh>>1);java.lang.System.setProperty('cog.x',''+x);java.lang.System.setProperty('cog.y',''+y);java.lang.System.setProperty('cog.i',''+i);var sc=mc.getWindow().getGuiScale();var m=Java.type('net.minecraft.client.MouseHandler').class.getDeclaredMethod('onMove',java.lang.Long.TYPE,java.lang.Double.TYPE,java.lang.Double.TYPE);m.setAccessible(true);m.invoke(mc.mouseHandler,mc.getWindow().getWindow(),x*sc,y*sc);r='COG target '+o.getName()+' at '+x+' '+y+' value '+o.getValue();return;}var d=[];for(var k=0;k<v.size()&&k<8;k++){var c2=v.get(k);var b2=c2.getControl();d.push(c2.getOption().getClass().getSimpleName()+':'+fi(b2,'visible')+':'+fi(b2,'x')+','+fi(b2,'y')+','+fi(b2,'width')+'x'+fi(b2,'height'));}r='COG no visible choice option of '+v.size()+' top '+p.top+' bottom '+p.bottom+' '+d.join(' ');}catch(e){r='COG error '+e;}});return r;})()
+expect ^CHANGED true$ :: 'CHANGED '+(cV('Debugging Mode')!=cA)
+js cAim('Debugging Mode')
+wait 5
+js cMove()
+wait 3
+js cPress()
+wait 3
+js cRelease()
 wait 10
-expect ^COG click1 \S+ -> \S+ click2 \S+ -> \S+$ :: (function(){var MB=Java.type('org.kylepitcock.legacyconnector.core.input.MouseButtons');var H=Java.type('net.neoforged.neoforge.client.ClientHooks');function opt(){var s=mc.screen;var f=s.getClass().getDeclaredField('legacy');f.setAccessible(true);var g=f.get(s);var pf=g.getClass().getDeclaredField('_optionPanel');pf.setAccessible(true);var p=pf.get(g);var cf=p.getClass().getDeclaredField('_optionControls');cf.setAccessible(true);return cf.get(p).get(java.lang.Integer.parseInt(java.lang.System.getProperty('cog.i'))).getOption();}function click(){var x=java.lang.Double.parseDouble(java.lang.System.getProperty('cog.x')),y=java.lang.Double.parseDouble(java.lang.System.getProperty('cog.y'));mc.executeBlocking(function(){var s=mc.screen;MB.force(0,true);if(!H.onScreenMouseClickedPre(s,x,y,0))H.onScreenMouseClickedPost(s,x,y,0,s.mouseClicked(x,y,0));});java.lang.Thread.sleep(150);mc.executeBlocking(function(){var s=mc.screen;MB.force(0,false);if(!H.onScreenMouseReleasedPre(s,x,y,0))H.onScreenMouseReleasedPost(s,x,y,0,s.mouseReleased(x,y,0));});java.lang.Thread.sleep(150);}var r='';try{var a=''+opt().getValue();click();var b=''+opt().getValue();click();var c=''+opt().getValue();r='COG click1 '+a+' -> '+b+' click2 '+b+' -> '+c;log.info(r);}catch(e){r='COG error '+e;}return r;})()
-# the expectation a player has: one click changes the value once (fails while the press/release pair runs twice per click, as in 1.12.2)
-expect ^COG once (\S+) -> (?!\1)\S+$ :: (function(){var MB=Java.type('org.kylepitcock.legacyconnector.core.input.MouseButtons');var H=Java.type('net.neoforged.neoforge.client.ClientHooks');function opt(){var s=mc.screen;var f=s.getClass().getDeclaredField('legacy');f.setAccessible(true);var g=f.get(s);var pf=g.getClass().getDeclaredField('_optionPanel');pf.setAccessible(true);var p=pf.get(g);var cf=p.getClass().getDeclaredField('_optionControls');cf.setAccessible(true);return cf.get(p).get(java.lang.Integer.parseInt(java.lang.System.getProperty('cog.i'))).getOption();}var x=java.lang.Double.parseDouble(java.lang.System.getProperty('cog.x')),y=java.lang.Double.parseDouble(java.lang.System.getProperty('cog.y'));var a=''+opt().getValue();mc.executeBlocking(function(){var s=mc.screen;MB.force(0,true);if(!H.onScreenMouseClickedPre(s,x,y,0))H.onScreenMouseClickedPost(s,x,y,0,s.mouseClicked(x,y,0));});java.lang.Thread.sleep(150);mc.executeBlocking(function(){var s=mc.screen;MB.force(0,false);if(!H.onScreenMouseReleasedPre(s,x,y,0))H.onScreenMouseReleasedPost(s,x,y,0,s.mouseReleased(x,y,0));});var r='COG once '+a+' -> '+opt().getValue();log.info(r);return r;})()
+expect ^BACK true$ :: 'BACK '+(cV('Debugging Mode')==cA)
+wait 5
+expect ^START (true|false)$ :: 'START '+(cA=cV('Advanced Options'))
+js cAim('Advanced Options')
+wait 5
+js cMove()
+wait 3
+js cPress()
+wait 3
+js cRelease()
+wait 10
+expect ^CHANGED true$ :: 'CHANGED '+(cV('Advanced Options')!=cA)
+js cAim('Advanced Options')
+wait 5
+js cMove()
+wait 3
+js cPress()
+wait 3
+js cRelease()
+wait 10
+expect ^BACK true$ :: 'BACK '+(cV('Advanced Options')==cA)
+wait 5
+expect ^START (true|false)$ :: 'START '+(cA=cV('Show special rules'))
+js cAim('Show special rules')
+wait 5
+js cMove()
+wait 3
+js cPress()
+wait 3
+js cRelease()
+wait 10
+expect ^CHANGED true$ :: 'CHANGED '+(cV('Show special rules')!=cA)
+js cAim('Show special rules')
+wait 5
+js cMove()
+wait 3
+js cPress()
+wait 3
+js cRelease()
+wait 10
+expect ^BACK true$ :: 'BACK '+(cV('Show special rules')==cA)
+wait 5
 shot
 logabsent NoSuchMethodError|AbstractMethodError

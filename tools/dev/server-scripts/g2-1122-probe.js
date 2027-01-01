@@ -57,9 +57,9 @@ if (tick == 60 || tick == 100 || tick == 150) {
 // ---- worker g2 additions: IC2 Classic Nano saber / mower toggle (#233) and NTM-CE radiation (#114). Lines start with G2PROBE.
 function g2(s) { log.info("G2PROBE: " + s); }
 var G2_MS = Java.type("net.minecraft.world.item.ItemStack");
-var G2_St = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122");
+var G2_St = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122");
 var G2_RL = Java.type("net.minecraft.resources.ResourceLocation");
-var G2_WB = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122");
+var G2_WB = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122");
 function g2held(fp, hand) {
   var held = fp.getItemInHand(hand);
   var v = G2_St.fromModern(held);

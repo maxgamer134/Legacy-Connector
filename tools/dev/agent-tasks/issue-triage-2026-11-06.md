@@ -1,7 +1,7 @@
 # Open issue triage 2026-11-06 (#103-#152)
 
 Status: a = fixed on master / awaiting release or reporter retest, b = waiting on reporter, c = actionable, d = duplicate / low value / unreproducible / tracker.
-Shim paths: 1.7.10 `src/main/java/legacyconnector/v1_7_10`, 1.12.2 `src/main/java/legacyconnector/v1_12_2`, bridges `src/main/java/org/kylepitcock/legacyconnector/<ver>/bridge`.
+Shim paths: 1.7.10 `src/main/java/legacyconnector/v1_7_10`, 1.12.2 `src/main/java/legacyconnector/v1_12_2`, bridges `src/main/java/org/kylebeep/legacyconnector/<ver>/bridge`.
 Based on issue threads and `git log` (commit hashes cited).
 
 | # | Mod | St | Reason | Where to start |

@@ -1,0 +1,24 @@
+# Shulker Box Tooltip (1.18.2) hooks the calls Screen.renderTooltipInternal made for a tooltip's box and images: it notes the box's top and bottom there and draws the
+# preview of the box's contents at them. 1.21.1 draws tooltips in GuiGraphics (Tooltip1192). A negative top or a bottom above it would mean the calls had other numbers.
+# Run: SEARCH_EXTRA=<1.18.2 test jars> tools/dev/verify-client.sh shulkertooltip1182-hover
+mods: 1.18.2 shulkerboxtooltip-forge-3.4.6+1.18.2
+mods: 1.18.2 cloth-config-6
+world: minecraft:flat
+cmd /difficulty peaceful
+cmd /clear @s
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /tp @s 0.5 149 0.5
+wait 20
+cmd /gamemode survival @s
+cmd /give @s minecraft:shulker_box[container=[{slot:0,item:{id:"minecraft:diamond",count:5}},{slot:12,item:{id:"minecraft:apple",count:9}}]]
+wait 30
+inv
+wait 20
+js (function(){var s=mc.screen;var slot=null;s.getMenu().slots.forEach(function(x){if(slot==null&&x.getItem().getItem()==Java.type('net.minecraft.world.item.Items').SHULKER_BOX)slot=x;});if(slot==null)return 'no box slot';var w=mc.getWindow(),k=w.getGuiScale();var L=Java.type('java.lang.Long').TYPE,F=Java.type('java.lang.Double').TYPE;var m=Java.type('net.minecraft.client.MouseHandler').class.getDeclaredMethod('onMove',L,F,F);m.setAccessible(true);m.invoke(mc.mouseHandler,w.getWindow(),(s.getGuiLeft()+slot.x+8)*k,(s.getGuiTop()+slot.y+8)*k);return 'hover '+slot.x+' '+slot.y;})()
+wait 20
+shot shulkertooltip1182-hover
+expect ^box true$ :: (function(){try{var t=(function(){var g=mc.screen.getGuiGraphics();return 'box '+g.getTooltipTopYPosition()+' '+g.getTooltipBottomYPosition();})().split(' ');return 'box '+(parseInt(t[1])>=0&&parseInt(t[2])>parseInt(t[1])+8);}catch(e){return 'ERR '+e;}})()
+js mc.setScreen(null); "closed"
+logabsent InvalidInjectionException
+logabsent ClassCastException
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

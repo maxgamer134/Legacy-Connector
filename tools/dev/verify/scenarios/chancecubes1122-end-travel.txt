@@ -1,0 +1,23 @@
+# 1.12.2: a mod's code that sends a player to the End and back (Entity.changeDimension(1), then 0; PlayerList.transferPlayerToDimension for the way with a
+# teleporter), as mods' items and commands do. Chance Cubes is here only because the layer's 1.12.2 side needs a mod.
+mods: 1.12.2 ChanceCubes-1.12.2
+cmd /gamemode creative @s
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /clear @s
+cmd /give @s minecraft:diamond 7
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+expect ^SENT$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p).changeDimension(1);return 'SENT';}catch(e){return 'error '+e;}}})).join()
+expect within 90 ^HERE minecraft:the_end players=1 alive=true$ :: 'HERE '+mc.level.dimension().location()+' players='+mc.level.players().size()+' alive='+mc.player.isAlive()
+wait 60
+# on the obsidian platform
+expect ^END online=1 platform=true diamonds=7$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');var o=false;for(var y=-3;y<=0;y++)if((''+l.getBlockState(p.blockPosition().offset(0,y,0)).getBlock()).indexOf('obsidian')>=0)o=true;return 'END online='+server.getPlayerList().getPlayerCount()+' platform='+(o&&Math.abs(p.getX()-100)<4)+' diamonds='+p.getInventory().countItem(Java.type('net.minecraft.world.item.Items').DIAMOND);}catch(e){return 'error '+e;}}})).join()
+shot the-end
+expect ^HOME sent$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p).changeDimension(0);return 'HOME sent';}catch(e){return 'error '+e;}}})).join()
+expect within 90 ^HERE minecraft:overworld players=1 alive=true$ :: 'HERE '+mc.level.dimension().location()+' players='+mc.level.players().size()+' alive='+mc.player.isAlive()
+wait 100
+expect ^SENT$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');var q=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p),M=Java.type('legacyconnector.v1_12_2.net.minecraft.world.Teleporter'),W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.getLevel(Java.type('net.minecraft.world.level.Level').NETHER));q.getServer().getPlayerList().transferPlayerToDimension(q,-1,new M(W));return 'SENT';}catch(e){return 'error '+e;}}})).join()
+expect within 90 ^HERE minecraft:the_nether players=1 alive=true$ :: 'HERE '+mc.level.dimension().location()+' players='+mc.level.players().size()+' alive='+mc.player.isAlive()
+wait 60
+expect ^NETHER online=1 diamonds=7$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');return 'NETHER online='+server.getPlayerList().getPlayerCount()+' diamonds='+p.getInventory().countItem(Java.type('net.minecraft.world.item.Items').DIAMOND);}catch(e){return 'error '+e;}}})).join()
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

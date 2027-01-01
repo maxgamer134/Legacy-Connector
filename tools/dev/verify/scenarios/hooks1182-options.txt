@@ -1,0 +1,44 @@
+# Hooks of 1.18.2 mods at the options' old fields (sensitivity, gamma), at the end of the experience bar and in the ping icon: a mouse move turns less
+# while zoomed, the free camera sees in the dark, the level's number stands three pixels higher and the rest of the HUD where it was.
+# Run: SEARCH_EXTRA=<1.18.2 test jars> tools/dev/verify-client.sh hooks1182-options
+mods: 1.18.2 justzoom_forge_2.1.1_MC_1.18.2
+mods: 1.18.2 konkrete_forge_1.8.0_MC_1.18
+mods: 1.18.2 freecam-forge-1.6.1
+mods: 1.18.2 cloth-config-6.5.102-forge
+mods: 1.18.2 OverflowingBars-v3.0.0-1.18.2
+mods: 1.18.2 PuzzlesLib-v3.5.10-1.18.2
+mods: 1.18.2 watut-forge-1.18.2-1.0.14
+mods: 1.18.2 coroutil-forge-1.18.2-1.3.6
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill -8 149 -8 8 154 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 40
+
+expect ^turned true true :: (function(){try{var H=mc.mouseHandler;var C=Java.type('net.minecraft.client.MouseHandler').class;var x=C.getDeclaredField('accumulatedDX');x.setAccessible(true);var D=Java.type('java.lang.Double');var t=C.getDeclaredMethod('turnPlayer',D.TYPE);t.setAccessible(true);var K=Java.type('de.keksuccino.justzoom.KeyMappings').KEY_TOGGLE_ZOOM;function go(z){K.setDown(z);mc.player.setYRot(0);x.set(H,D.valueOf('100'));t.invoke(H,D.valueOf('0.05'));x.set(H,D.valueOf('0'));return mc.player.getYRot();}var a=go(false),b=go(true);K.setDown(false);return 'turned '+(a>1)+' '+(b>0&&b<a*0.9)+' '+a+' '+b;}catch(e){return 'ERR '+e;}})()
+
+# --- light 4 at midnight: dark, bright while the free camera is on with its full bright, dark again
+cmd /time set midnight
+wait 40
+expect ^light dark :: (function(){try{var T=mc.gameRenderer.lightTexture();var C=Java.type('net.minecraft.client.renderer.LightTexture').class;var f=C.getDeclaredField('lightPixels');f.setAccessible(true);var p=f.get(T).getPixelRGBA(4,0);return 'light '+((p&255)>200?'bright':'dark')+' '+(p&255);}catch(e){return 'ERR '+e;}})()
+# (full bright is off unless the player turns it on)
+js (function(){try{var c=Java.type('net.xolt.freecam.config.ModConfig').get();c.getData().visual.fullBright=true;return 'full bright '+c.isFullBrightEnabled();}catch(e){return 'ERR '+e;}})()
+js (function(){try{var F=Java.type('net.xolt.freecam.Freecam');F.toggle();return 'freecam '+F.isEnabled();}catch(e){return 'ERR '+e;}})()
+wait 10
+expect ^light bright :: (function(){try{var T=mc.gameRenderer.lightTexture();var C=Java.type('net.minecraft.client.renderer.LightTexture').class;var f=C.getDeclaredField('lightPixels');f.setAccessible(true);var p=f.get(T).getPixelRGBA(4,0);return 'light '+((p&255)>200?'bright':'dark')+' '+(p&255);}catch(e){return 'ERR '+e;}})()
+js (function(){Java.type('net.xolt.freecam.Freecam').toggle();return 'off';})()
+wait 10
+expect ^light dark :: (function(){try{var T=mc.gameRenderer.lightTexture();var C=Java.type('net.minecraft.client.renderer.LightTexture').class;var f=C.getDeclaredField('lightPixels');f.setAccessible(true);var p=f.get(T).getPixelRGBA(4,0);return 'light '+((p&255)>200?'bright':'dark')+' '+(p&255);}catch(e){return 'ERR '+e;}})()
+cmd /time set day
+
+# --- the bars and the level's number, then no level
+cmd /gamemode survival @s
+cmd /xp set @s 5 levels
+wait 100
+shot hooks1182-level
+cmd /xp set @s 0 levels
+wait 100
+shot hooks1182-no-level
+logabsent (Mixin apply for mod|InvalidInjectionException|InjectionError)[^\n]*
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Pose stack not empty)

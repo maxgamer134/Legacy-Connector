@@ -58,7 +58,7 @@ if (tick == 50) {
       var t = find(n); if (t == null) { _o("AVP no type " + n); return; }
       var e = t.create(lvl); e.setPos(5.5, 120, 5.5); lvl.addFreshEntity(e);
       var le = T("legacyconnector.v1_12_2.net.minecraft.entity.Entity");
-      var lv = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap ? T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(e) : null;
+      var lv = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap ? T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(e) : null;
       var entry = null; try { entry = T("legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.EntityRegistry").mcc$getEntryForInstance(lv); } catch (x) { entry = "EXC " + x; }
       _o("AVP " + n + " view " + (lv == null ? null : lv.getClass().getName()) + " entry " + entry + " IS_PARASITOID_TARGET " + (lv == null ? "?" : Pred.IS_PARASITOID_TARGET.test(lv)) + " selector " + (lv == null ? "?" : Sel.instance.test(lv)));
     });
@@ -76,7 +76,7 @@ if (tick >= 60 && (typeof NC === "undefined" || !NC.done)) {
       var it = chunk.getBlockEntities().values().iterator();
       while (it.hasNext()) {
         var be = it.next();
-        if (!(be instanceof T("org.kylepitcock.legacyconnector.v1_7_10.adapter.LegacyBlockEntity"))) continue;
+        if (!(be instanceof T("org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity"))) continue;
         var lt = be.legacy();
         if (lt != null && lt instanceof T("thaumcraft.common.tiles.TileNode")) {
           NC.nodes++;

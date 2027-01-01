@@ -1,0 +1,29 @@
+# #114 HBM Nuclear Tech CE 1.12.2: its power cables have the shape the mod's own table gives for the sides they are joined on (BlockCable.getBoundingBox takes
+# AABB_BY_MASK, one bit per side). Their height check failed while the game loaded, so no shape was known then. Pictures: the kinds of cable in rows, a
+# lone one, one that goes up; and the outline of one looked at.
+# <test jars> need the mod and CTM.
+mods: 1.12.2 NTM-CE-1.12.2-2.6.1.0
+mods: 1.12.2 CTM-MC1.12.2
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /fill -4 100 -14 12 100 8 minecraft:smooth_stone
+cmd /setblock 0 101 0 hbm:red_cable
+cmd /fill 4 101 0 6 101 0 hbm:red_cable
+cmd /setblock 4 101 4 hbm:red_cable
+cmd /setblock 5 101 4 hbm:red_cable
+cmd /setblock 4 102 4 hbm:red_cable
+cmd /fill 4 101 -3 6 101 -3 hbm:red_cable_classic
+cmd /fill 4 101 -6 6 101 -6 hbm:red_cable_box
+cmd /fill 4 101 -9 6 101 -9 hbm:red_cable_paintable
+cmd /tp @s 5.5 105 7.5 180 40
+wait 60
+expect ^BOXES wrong 0  :: (function(){var r='BOXES';server.executeBlocking(function(){try{var L=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),C=Java.type('com.hbm.blocks.network.energy.BlockCable').class,f=C.getDeclaredField('AABB_BY_MASK');f.setAccessible(true);var T=f.get(null),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,bad=0;[['alone',0,0,0],['end',4,0,32],['middle',5,0,48],['corner',4,4,34]].forEach(function(q){var p=new B(q[1],101,q[2]);var s=L.getBlockState(p),b=s.getShape(L,p).bounds(),o=Java.from(T)[q[3]];function n(v){return Number(v).toFixed(3);}var ours=[b.minX,b.minY,b.minZ,b.maxX,b.maxY,b.maxZ].map(n).join(' '),F=['field_72340_a','field_72338_b','field_72339_c','field_72336_d','field_72337_e','field_72334_f'],M=['minX','minY','minZ','maxX','maxY','maxZ'];var theirs=M.map(function(m){return n(o[m]);}).join(' ');if(ours!=theirs)bad++;r+=' '+q[0]+' ['+ours+(ours!=theirs?' WANT '+theirs:'')+']';});r=r.replace('BOXES','BOXES wrong '+bad);}catch(e){r+=' failed '+e;}});log.info(r);return r;})()
+expect ^KINDS red_cable_classic [0-9]\S+ red_cable_box [0-9]\S+ red_cable_paintable [0-9]\S+$ :: (function(){var L=mc.level,B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,r='KINDS';for(var i=0;i<3;i++){var p=new B(5,101,-3-3*i),s=L.getBlockState(p),h=s.getShape(L,p);r+=' '+R.getKey(s.getBlock()).getPath()+' '+(h.isEmpty()?'none':h.bounds().getYsize().toFixed(2)+'x'+h.bounds().getXsize().toFixed(2));}log.info(r);return r;})()
+shot ntm1122-cables
+cmd /tp @s 5.5 101 2.2 180 32
+wait 20
+expect ^LOOKS hbm:red_cable$ :: 'LOOKS '+(mc.hitResult&&mc.hitResult.getBlockPos?Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(mc.hitResult.getBlockPos()).getBlock()):'nothing')
+shot ntm1122-cable-outline
+logabsent (ClassCastException|legacyBox threw|getBoundingBox of)

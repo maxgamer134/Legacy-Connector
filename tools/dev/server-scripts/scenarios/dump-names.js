@@ -16,11 +16,11 @@ if (typeof ND === "undefined") ND = { tick: 0 };
     out.push(["NAMES", kind, String(mod).toLowerCase(), clean(key), clean(name), clean(display)].join("\t"));
     n[kind]++;
   }
-  var NM = Java.type("org.kylepitcock.legacyconnector.core.NameMappings");
-  var Kind = Java.type("org.kylepitcock.legacyconnector.core.NameMappings$Kind");
+  var NM = Java.type("org.kylebeep.legacyconnector.core.NameMappings");
+  var Kind = Java.type("org.kylebeep.legacyconnector.core.NameMappings$Kind");
   try {
     var DM = Java.type("legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager");
-    var LD = Java.type("org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyDimensions");
+    var LD = Java.type("org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions");
     var ids = DM.mcc$modDimensions().keySet().iterator();
     while (ids.hasNext()) {
       var d = ids.next(), owner = DM.mcc$owner(d), p = LD.provider(d), display = "";
@@ -44,7 +44,7 @@ if (typeof ND === "undefined") ND = { tick: 0 };
   } catch (e) { log.warn("biomes 1.7.10: " + e); }
   try {
     var BR = Java.type("net.minecraft.core.registries.BuiltInRegistries");
-    var LMods = Java.type("org.kylepitcock.legacyconnector.core.LegacyMods");
+    var LMods = Java.type("org.kylebeep.legacyconnector.core.LegacyMods");
     var seen = {}, legacyNs = {};
     var all = LMods.all();
     for (var i = 0; i < all.size(); i++) if (all.get(i).modernId != null) legacyNs[String(all.get(i).modernId)] = 1;
@@ -66,7 +66,7 @@ if (typeof ND === "undefined") ND = { tick: 0 };
     walk(BR.BLOCK, true);
     walk(BR.ITEM, false);
     // effects of legacy potions (key: the potion id; the id is <mod>:<name key> or <mod>:legacy_potion_<id>)
-    var PB = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.PotionBridge");
+    var PB = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.PotionBridge");
     var eff = BR.MOB_EFFECT.keySet().iterator();
     while (eff.hasNext()) {
       var id = eff.next(), potion = PB.legacyOf(BR.MOB_EFFECT.get(id));

@@ -1,0 +1,51 @@
+# KyleBeep/Legacy-Connector#316, The Betweenlands 3.9.6 (1.12.2): each part of the fortress boss alone and near, so a part that is not drawn is seen.
+# judge: -bossparts-turret: a wight's head, see-through and glowing; -bossparts-blockade: a glowing triangle that turns over the ground; -bossparts-projectile: a small glowing blade.
+#   Each expect counts the pixels the part changes on the screen; -none pictures are the same view without it.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands316-bossparts
+failures: all
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamemode creative @s
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+wait 20
+js mc.options.hideGui=true; mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); 'set'
+cmd /fill -12 149 -12 12 149 12 minecraft:stone
+cmd /tp @s 0.5 150 0.5 0 15
+wait 40
+js grab316=function(){var r=null;mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());r=i.getPixelsRGBA();i.close();});return r;}; diff316=function(a,b){var n=0;for(var i=0;i<a.length;i++){var p=a[i],q=b[i];if(Math.abs((p&255)-(q&255))+Math.abs((p>>8&255)-(q>>8&255))+Math.abs((p>>16&255)-(q>>16&255))>24)n++;}return n;}; seen316=function(k){var s='';var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();var id=''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType());if(id.indexOf('fortress')>=0)s+=id+' tick '+e.tickCount+' at '+e.getX().toFixed(1)+','+e.getY().toFixed(1)+','+e.getZ().toFixed(1)+' invisible '+e.isInvisible()+'; ';}return s;}; 'ready'
+shot betweenlands316-bossparts-turret-none
+js none316=grab316(); 'kept'
+# the client's copy keeps the delay of its constructor and is gone after 40 ticks, so the picture is taken early
+cmd /summon thebetweenlands:fortress_boss_turret 0.5 151 4.5 {attackDelay:100000}
+wait 3
+shot betweenlands316-bossparts-turret
+expect ^PART true .*fortress_boss_turret :: (function(){var n=diff316(none316,grab316());var r='PART '+(n>60)+' turret changed '+n+' client '+seen316();log.info(r);return r;})()
+cmd /kill @e[type=!minecraft:player]
+wait 30
+cmd /kill @e[type=!minecraft:player]
+wait 5
+shot betweenlands316-bossparts-blockade-none
+js none316=grab316(); 'kept'
+cmd /summon thebetweenlands:fortress_boss_blockade 0.5 150 4.5 {maxDespawnTicks:100000,triangleSize:1.0f}
+wait 12
+shot betweenlands316-bossparts-blockade
+expect ^PART true :: (function(){var n=diff316(none316,grab316());var r='PART '+(n>60)+' blockade changed '+n+' client '+seen316();log.info(r);return r;})()
+cmd /kill @e[type=!minecraft:player]
+wait 30
+cmd /kill @e[type=!minecraft:player]
+wait 5
+shot betweenlands316-bossparts-projectile-none
+js none316=grab316(); 'kept'
+cmd /summon thebetweenlands:fortress_boss_projectile 0.5 151 4.5
+wait 12
+shot betweenlands316-bossparts-projectile
+expect ^PART true :: (function(){var n=diff316(none316,grab316());var r='PART '+(n>60)+' projectile changed '+n+' client '+seen316();log.info(r);return r;})()
+cmd /kill @e[type=!minecraft:player]
+wait 30
+cmd /kill @e[type=!minecraft:player]
+wait 5

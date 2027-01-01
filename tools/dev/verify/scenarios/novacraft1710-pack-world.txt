@@ -1,0 +1,15 @@
+# The world makers of the pack whose world stood still at 18 percent of its spawn area (#770), with the server mods beside them, make a new world.
+# Doomlike Dungeons, Malisis Doors and Aquaculture of that pack are not on Modrinth.
+# judge: novacraft-land, novacraft-far: land without holes or walls, seen from above.
+mods: 1.7.10 IvToolkit-1.2.1
+mods: 1.7.10 RecurrentComplex-0.9.7.1.2
+mods: 1.7.10 NovaCraft V1.6.1
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+mods: 1.7.10 buildcraft-7.1.27
+mods: 1.7.10 AIImprovements-1.7.10
+mods: . lithium-neoforge-0.15.4
+mods: . modernfix-neoforge-5.28.0
+mods: . TerraBlender-neoforge-1.21.1-4.1.0.8
+mods: . moderner-beta-neoforge-5.0.0
+world: minecraft:normal
+steps: novacraft1710-recurrent-world

@@ -1,0 +1,52 @@
+# A 1.7.10 mod that registers its own player renderer (JinRyuu's JBRA, the look of Dragon Block C): a crouching player keeps the race's look. The game
+# moves a crouching player's pose 2/16 down before the render event; the bridge took it for a GUI draw and the plain skin came back.
+# The race is chosen through the mod's own handlers of its creation screen (Namekian, green body colours). A second player with the same name stands
+# to the right: the mod looks a race up by name, and 1.7.10 lowers another player in RenderPlayer.doRender, the client's own by its ySize.
+# Third person, back and front: standing, crouching, standing again; green pixels counted in the middle (own) and beside it (other).
+# Mods: JRMCore 1.3.51, JBRA Client 1.6.52, Dragon Block C 1.4.85.
+mods: 1.7.10 JRMCore-v1.3.51
+mods: 1.7.10 JBRA-Client-v1.6.52
+mods: 1.7.10 DragonBlockC-v1.4.85
+failures: all
+cmd /fill -8 148 -12 8 148 12 minecraft:stone
+cmd /tp @s 0.5 149 0.5 180 0
+cmd /gamemode survival
+cmd /time set noon
+cmd /effect give @s minecraft:night_vision 600 0 true
+wait 40
+expect ^race 3 accepted 1$ :: (function(){ var r='?'; server.executeBlocking(function(){ try { var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0)); var H=Java.type('JinRyuu.JRMCore.JRMCoreH'); var h=new (Java.type('JinRyuu.JRMCore.JRMCorePacHanS'))(); var g=H.numToLet5(0x40A030); h.handleChar(0,3,p); h.handleChar(2,1,p); h.handleChar(3,0,p); h.handleData(0,H.numToLet(3)+'0'+H.numToLet(0)+H.numToLet(0)+H.numToLet5(0)+'0'+'1'+H.numToLet(0)+g+g+g+g+H.numToLet(0)+H.numToLet(0)+H.numToLet(0)+H.numToLet5(0)+H.numToLet5(0),p); h.handleChar(4,1,p); r='race '+H.getByte(p,'jrmcRace')+' accepted '+H.getByte(p,'jrmcAccept'); } catch (e) { r='race failed '+e; } }); return r; })()
+expect ^other added$ :: (function(){ var r='?'; mc.executeBlocking(function(){ try { var R=Java.type('net.minecraft.client.player.RemotePlayer'); var o=new R(mc.level, mc.player.getGameProfile()); o.setId(-7001); o.setUUID(java.util.UUID.randomUUID()); o.moveTo(2.5,149,0.5,180,0); o.setYBodyRot(180); o.setYHeadRot(180); mc.level.addEntity(o); java.lang.System.getProperties().put('lc.crouch.other',o); r='other added'; } catch (e) { r='other failed '+e; } }); return r; })()
+wait 100
+expect ^cam ok$ :: (function(){ mc.executeBlocking(function(){ mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); }); return 'cam ok'; })()
+expect ^sneak set$ :: (function(){ mc.executeBlocking(function(){ mc.options.keyShift.setDown(false); var o=java.lang.System.getProperties().get('lc.crouch.other'); o.setShiftKeyDown(false); o.setPose(Java.type('net.minecraft.world.entity.Pose').STANDING); }); return 'sneak set'; })()
+wait 30
+expect ^own STANDING other STANDING$ :: (function(){ return 'own '+mc.player.getPose()+' other '+java.lang.System.getProperties().get('lc.crouch.other').getPose(); })()
+shot crouch-back-stand
+expect ^green own true other true :: (function(){ var r='?'; mc.executeBlocking(function(){ try { var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()); var w=img.getWidth(), h=img.getHeight(), front=mc.options.getCameraType().isMirrored(), own=0, other=0; for (var x=0;x<w;x+=2) for (var y=0;y<h;y+=2) { var c=img.getPixelRGBA(x,y), R=c&255, G=(c>>8)&255, B=(c>>16)&255; if (G>1.4*R && G>1.4*B && G>40) { if (Math.abs(x-w/2)<w*0.1) own++; else if ((x>w/2)!=front) other++; } } var f=w*h/4/230400*4; img.close(); r='green own '+(own>200*f)+' other '+(other>200*f)+' ('+own+', '+other+' of '+(w*h/4)+')'; } catch (e) { r='green failed '+e; } }); return r; })()
+expect ^sneak set$ :: (function(){ mc.executeBlocking(function(){ mc.options.keyShift.setDown(true); var o=java.lang.System.getProperties().get('lc.crouch.other'); o.setShiftKeyDown(true); o.setPose(Java.type('net.minecraft.world.entity.Pose').CROUCHING); }); return 'sneak set'; })()
+wait 30
+expect ^own CROUCHING other CROUCHING$ :: (function(){ return 'own '+mc.player.getPose()+' other '+java.lang.System.getProperties().get('lc.crouch.other').getPose(); })()
+shot crouch-back-crouch
+expect ^green own true other true :: (function(){ var r='?'; mc.executeBlocking(function(){ try { var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()); var w=img.getWidth(), h=img.getHeight(), front=mc.options.getCameraType().isMirrored(), own=0, other=0; for (var x=0;x<w;x+=2) for (var y=0;y<h;y+=2) { var c=img.getPixelRGBA(x,y), R=c&255, G=(c>>8)&255, B=(c>>16)&255; if (G>1.4*R && G>1.4*B && G>40) { if (Math.abs(x-w/2)<w*0.1) own++; else if ((x>w/2)!=front) other++; } } var f=w*h/4/230400*4; img.close(); r='green own '+(own>200*f)+' other '+(other>200*f)+' ('+own+', '+other+' of '+(w*h/4)+')'; } catch (e) { r='green failed '+e; } }); return r; })()
+expect ^sneak set$ :: (function(){ mc.executeBlocking(function(){ mc.options.keyShift.setDown(false); var o=java.lang.System.getProperties().get('lc.crouch.other'); o.setShiftKeyDown(false); o.setPose(Java.type('net.minecraft.world.entity.Pose').STANDING); }); return 'sneak set'; })()
+wait 30
+expect ^own STANDING other STANDING$ :: (function(){ return 'own '+mc.player.getPose()+' other '+java.lang.System.getProperties().get('lc.crouch.other').getPose(); })()
+shot crouch-back-stand-again
+expect ^green own true other true :: (function(){ var r='?'; mc.executeBlocking(function(){ try { var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()); var w=img.getWidth(), h=img.getHeight(), front=mc.options.getCameraType().isMirrored(), own=0, other=0; for (var x=0;x<w;x+=2) for (var y=0;y<h;y+=2) { var c=img.getPixelRGBA(x,y), R=c&255, G=(c>>8)&255, B=(c>>16)&255; if (G>1.4*R && G>1.4*B && G>40) { if (Math.abs(x-w/2)<w*0.1) own++; else if ((x>w/2)!=front) other++; } } var f=w*h/4/230400*4; img.close(); r='green own '+(own>200*f)+' other '+(other>200*f)+' ('+own+', '+other+' of '+(w*h/4)+')'; } catch (e) { r='green failed '+e; } }); return r; })()
+expect ^cam ok$ :: (function(){ mc.executeBlocking(function(){ mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); }); return 'cam ok'; })()
+expect ^sneak set$ :: (function(){ mc.executeBlocking(function(){ mc.options.keyShift.setDown(false); var o=java.lang.System.getProperties().get('lc.crouch.other'); o.setShiftKeyDown(false); o.setPose(Java.type('net.minecraft.world.entity.Pose').STANDING); }); return 'sneak set'; })()
+wait 30
+expect ^own STANDING other STANDING$ :: (function(){ return 'own '+mc.player.getPose()+' other '+java.lang.System.getProperties().get('lc.crouch.other').getPose(); })()
+shot crouch-front-stand
+expect ^green own true other true :: (function(){ var r='?'; mc.executeBlocking(function(){ try { var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()); var w=img.getWidth(), h=img.getHeight(), front=mc.options.getCameraType().isMirrored(), own=0, other=0; for (var x=0;x<w;x+=2) for (var y=0;y<h;y+=2) { var c=img.getPixelRGBA(x,y), R=c&255, G=(c>>8)&255, B=(c>>16)&255; if (G>1.4*R && G>1.4*B && G>40) { if (Math.abs(x-w/2)<w*0.1) own++; else if ((x>w/2)!=front) other++; } } var f=w*h/4/230400*4; img.close(); r='green own '+(own>200*f)+' other '+(other>200*f)+' ('+own+', '+other+' of '+(w*h/4)+')'; } catch (e) { r='green failed '+e; } }); return r; })()
+expect ^sneak set$ :: (function(){ mc.executeBlocking(function(){ mc.options.keyShift.setDown(true); var o=java.lang.System.getProperties().get('lc.crouch.other'); o.setShiftKeyDown(true); o.setPose(Java.type('net.minecraft.world.entity.Pose').CROUCHING); }); return 'sneak set'; })()
+wait 30
+expect ^own CROUCHING other CROUCHING$ :: (function(){ return 'own '+mc.player.getPose()+' other '+java.lang.System.getProperties().get('lc.crouch.other').getPose(); })()
+shot crouch-front-crouch
+expect ^green own true other true :: (function(){ var r='?'; mc.executeBlocking(function(){ try { var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()); var w=img.getWidth(), h=img.getHeight(), front=mc.options.getCameraType().isMirrored(), own=0, other=0; for (var x=0;x<w;x+=2) for (var y=0;y<h;y+=2) { var c=img.getPixelRGBA(x,y), R=c&255, G=(c>>8)&255, B=(c>>16)&255; if (G>1.4*R && G>1.4*B && G>40) { if (Math.abs(x-w/2)<w*0.1) own++; else if ((x>w/2)!=front) other++; } } var f=w*h/4/230400*4; img.close(); r='green own '+(own>200*f)+' other '+(other>200*f)+' ('+own+', '+other+' of '+(w*h/4)+')'; } catch (e) { r='green failed '+e; } }); return r; })()
+expect ^sneak set$ :: (function(){ mc.executeBlocking(function(){ mc.options.keyShift.setDown(false); var o=java.lang.System.getProperties().get('lc.crouch.other'); o.setShiftKeyDown(false); o.setPose(Java.type('net.minecraft.world.entity.Pose').STANDING); }); return 'sneak set'; })()
+wait 30
+expect ^own STANDING other STANDING$ :: (function(){ return 'own '+mc.player.getPose()+' other '+java.lang.System.getProperties().get('lc.crouch.other').getPose(); })()
+shot crouch-front-stand-again
+expect ^green own true other true :: (function(){ var r='?'; mc.executeBlocking(function(){ try { var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()); var w=img.getWidth(), h=img.getHeight(), front=mc.options.getCameraType().isMirrored(), own=0, other=0; for (var x=0;x<w;x+=2) for (var y=0;y<h;y+=2) { var c=img.getPixelRGBA(x,y), R=c&255, G=(c>>8)&255, B=(c>>16)&255; if (G>1.4*R && G>1.4*B && G>40) { if (Math.abs(x-w/2)<w*0.1) own++; else if ((x>w/2)!=front) other++; } } var f=w*h/4/230400*4; img.close(); r='green own '+(own>200*f)+' other '+(other>200*f)+' ('+own+', '+other+' of '+(w*h/4)+')'; } catch (e) { r='green failed '+e; } }); return r; })()
+expect ^cleaned$ :: (function(){ mc.executeBlocking(function(){ java.lang.System.getProperties().remove('lc.crouch.other').discard(); mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); }); return 'cleaned'; })()

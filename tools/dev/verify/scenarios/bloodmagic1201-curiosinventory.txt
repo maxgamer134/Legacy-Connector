@@ -1,0 +1,12 @@
+# 1.20.1 Curios (hosted, its own 5.x jar) gives a living entity an inventory only while Curios knows slots for its type; the client side reads
+# them from the SPacketSyncData Curios sends from OnDatapackSyncEvent on login. Blood Magic's data gives players the living_armour_socket
+# slot, and its HUD (ElementDemonAura -> InventoryHelper -> CuriosCompat.getCuriosInventory) calls resolve().get() on the client player's
+# inventory every frame. Both sides must know the player's slots and answer an inventory; the HUD must not throw.
+mods: 1.20.1 bloodmagic-1.20.1
+mods: 1.20.1 curios-forge-5.14.1
+mods: 1.20.1 Patchouli-1.20.1
+wait 60
+expect ^SERVER slots=[1-9][0-9]* inv=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var A=Java.type('top.theillusivec4.curios.api.CuriosApi');var p=server.getPlayerList().getPlayers().get(0);return 'SERVER slots='+A.getEntitySlots(p).size()+' inv='+A.getCuriosInventory(p).isPresent();}catch(e){return 'ERR '+e;}}})).get()
+expect ^CLIENT slots=[1-9][0-9]* inv=true$ :: (function(){try{var A=Java.type('top.theillusivec4.curios.api.CuriosApi');return 'CLIENT slots='+A.getEntitySlots(mc.player).size()+' inv='+A.getCuriosInventory(mc.player).isPresent();}catch(e){return 'ERR '+e;}})()
+logabsent An exception was thrown in the code of legacy 1.20.1 mod 'bloodmagic'
+logabsent An exception was thrown in the code of legacy 1.20.1 mod 'curios'

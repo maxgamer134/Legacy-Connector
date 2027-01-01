@@ -1,0 +1,7 @@
+{"suite": "fam164myst",
+ "jars": [
+  {"line": ["1.6.4", "mystcraft-uni-1.6.4"], "file": "mystcraft-uni-1.6.4-0.10.13.01.zip", "project": "eXgdv1oC", "version": "SDm14gpo", "size": 1866432, "sha1": "980eabf47487be924a2b9f0942e5e6ecb4f57e9d", "sha512": "33860589cc56aa32cb57b531a50cda1088bb3802e3591c19968932c1540d5bbba4ca21bcc423531be0a0a971933c5aaabeb638d9b0b1b446dd61ad6ab40e2856", "url": "https://cdn.modrinth.com/data/eXgdv1oC/versions/SDm14gpo/mystcraft-uni-1.6.4-0.10.13.01.zip"}
+ ],
+ "missing": [
+  {"line": ["1.6.4", "mystcraft-api"], "file": "mystcraft-api-1.6.4-0.10.13.00.zip", "why": "not on Modrinth"}
+ ]}

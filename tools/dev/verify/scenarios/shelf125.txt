@@ -1,0 +1,33 @@
+# KyleBeep/Legacy-Connector#779: a 1.2.5 tile entity renderer draws the items its tile holds (Risugami's Shelf). Single player of 1.2.5 had one world, so
+# such a mod sends nothing to its client: what the server's tile holds has to reach the client's. The test mod (gen_shelf_mod.py, in 1.2.5's own names) has a
+# block whose tile holds two stacks and whose renderer draws them above it: a diamond as a flat icon, cobblestone with renderBlockAsItem.
+#   SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh shelf125
+mods: 1.2.5 lctestshelf-1.0
+world: minecraft:flat
+failures: all
+wait 100
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -4 149 -4 4 149 4 minecraft:smooth_stone
+cmd /tp @s 0.5 150 0.5 0 10
+wait 20
+expect ^PLACED \S*lctestshelf\S+$ :: (function(){var out='none';server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),k=R.BLOCK.keySet().stream().filter(function(i){return String(i).indexOf('lctestshelf')>=0;}).findFirst().orElse(null);if(k==null)return;var p=new (Java.type('net.minecraft.core.BlockPos'))(0,150,3);server.overworld().setBlock(p,R.BLOCK.get(k).defaultBlockState(),3);out=String(k);});return 'PLACED '+out;})()
+wait 40
+# the picture without the items, to compare with
+js lcBefore=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()); 'kept'
+expect ^FILLED TileLcShelf$ :: (function(){var out='none';server.executeBlocking(function(){var p=new (Java.type('net.minecraft.core.BlockPos'))(0,150,3),t=server.overworld().getBlockEntity(p).legacy(),a=t.getClass().getField('items').get(t),S=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items'),L=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),A=Java.type('java.lang.reflect.Array');A.set(a,0,L.mcc$wrap(new S(I.DIAMOND)));A.set(a,1,L.mcc$wrap(new S(I.COBBLESTONE)));out=t.getClass().getSimpleName();});return 'FILLED '+out;})()
+wait 40
+expect ^CLIENT 2$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,150,3)).legacy(),a=t.getClass().getField('items').get(t),A=Java.type('java.lang.reflect.Array'),n=0;for(var i=0;i<2;i++){if(A.get(a,i)!=null)n++;}return 'CLIENT '+n;})()
+# pixels of the middle of the screen, above the block, that the two stacks changed: a renderer that is only called changes none
+expect ^ITEMS drawn :: (function(){var now=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=now.getWidth(),h=now.getHeight(),n=0;for(var x=Math.floor(w*0.25);x<w*0.75;x++){for(var y=Math.floor(h*0.2);y<h*0.65;y++){if(now.getPixelRGBA(x,y)!=lcBefore.getPixelRGBA(x,y))n++;}}now.close();lcTwo=n;return 'ITEMS '+(n>400?'drawn ':'missing ')+n;})()
+shot shelf125-items
+# a lever and a torch are blocks that are drawn as flat icons: they made every item on the reporter's shelf disappear
+expect ^FILLED2 ok$ :: (function(){server.executeBlocking(function(){var p=new (Java.type('net.minecraft.core.BlockPos'))(0,150,3),t=server.overworld().getBlockEntity(p).legacy(),a=t.getClass().getField('items').get(t),S=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items'),L=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),A=Java.type('java.lang.reflect.Array');A.set(a,2,L.mcc$wrap(new S(I.LEVER)));A.set(a,3,L.mcc$wrap(new S(I.TORCH)));});return 'FILLED2 ok';})()
+wait 80
+expect ^CLIENT 4$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,150,3)).legacy(),a=t.getClass().getField('items').get(t),A=Java.type('java.lang.reflect.Array'),n=0;for(var i=0;i<4;i++){if(A.get(a,i)!=null)n++;}return 'CLIENT '+n;})()
+shot shelf125-lever-torch
+expect ^FOUR drawn :: (function(){var now=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=now.getWidth(),h=now.getHeight(),n=0;for(var x=Math.floor(w*0.25);x<w*0.75;x++){for(var y=Math.floor(h*0.1);y<h*0.65;y++){if(now.getPixelRGBA(x,y)!=lcBefore.getPixelRGBA(x,y))n++;}}now.close();return 'FOUR '+(n>lcTwo+100?'drawn ':'missing ')+n+' two '+lcTwo;})()
+logabsent (Legacy renderer .* failed|Reported exception thrown|Rendering Block Entity|lctestshelf.*(Exception|Error))

@@ -1,0 +1,7 @@
+# CraftTweaker 4.1.19 (1.12.2) works on the ore dictionary's own lists: it finds the name of an ore ingredient by which list it holds, and
+# <ore:x>.remove takes the stack out of the list getOres answers. Its own classes are called, as a script does.
+mods: 1.12.2 CraftTweaker2-1.12
+world: minecraft:flat
+wait 60
+expect ^name lcScript before true true true after false true false left 1$ :: (function(){var O=Java.type("legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary"),I=Java.type("legacyconnector.v1_12_2.net.minecraft.init.Items"),S=Java.type("legacyconnector.v1_12_2.net.minecraft.item.ItemStack"),N=Java.type("legacyconnector.v1_12_2.net.minecraftforge.oredict.OreIngredient"),E=Java.type("crafttweaker.mc1120.oredict.MCOreDictEntry"),M=Java.type("crafttweaker.api.minecraft.CraftTweakerMC");function st(i){return new S(i);}O.registerOre("lcScript",st(I.STICK));O.registerOre("lcScript",st(I.APPLE));var ing=new N("lcScript"),gold=new N("ingotGold");var found=E.getFromIngredient(ing);var name=found==null?"none":found.getName();function has(){return ing.apply(st(I.STICK))+" "+ing.apply(st(I.APPLE))+" "+gold.apply(st(I.GOLD_INGOT));}var before=has();new E("lcScript").remove(Java.to([M.getIItemStack(st(I.STICK))],"crafttweaker.api.item.IItemStack[]"));new E("ingotGold").remove(Java.to([M.getIItemStack(st(I.GOLD_INGOT))],"crafttweaker.api.item.IItemStack[]"));return "name "+name+" before "+before+" after "+has()+" left "+O.getOres("lcScript").size();})()
+logabsent NoSuchFieldException: ores

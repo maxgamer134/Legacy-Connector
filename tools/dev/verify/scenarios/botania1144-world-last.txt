@@ -1,0 +1,51 @@
+# Botania 1.14.4 draws the outline of the block a wand is bound to after the level (RenderWorldLastEvent). 1.14.4 had the camera's turn on the matrix stack then:
+# without it (before 444050e80d) the outline hung in front of the camera and turned with it. The room is black, the outline is the only colour on
+# the screen: straight ahead it is in the middle, after a turn to the right by 20 degrees it is left of it, after a turn to the left right of it.
+# The wand keeps its binding only while the block has a tile it can be bound to (Botania unbinds it every tick otherwise): a mana spreader, behind a black wall
+# that hides its wood; the outline is drawn without depth and shows through. BOUND: Botania still wants to draw. HANDLERS/VERTICES: the event reached a mod and
+# it drew, so LINES 0 after both means the drawing was lost on its way (matrix, colour, depth).
+# only a picture shows: that the outline runs along the edges of the one block.
+failures: all
+mods: 1.14.4 Botania+r1.11
+mods: 1.14.4 Patchouli-1.14.4
+mods: 1.14.4 curios-FORGE-1.14.4
+cmd /gamemode creative @s
+cmd /fill -10 148 -10 10 160 10 minecraft:black_concrete hollow
+cmd /setblock 0 150 6 botania:mana_spreader
+cmd /fill -3 148 3 4 154 3 minecraft:black_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+js mc.options.hideGui = true; 'hidden'
+wait 60
+expect ^LINES 0 :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();var n=0,sx=0,sy=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(Math.max(r,g,b)-Math.min(r,g,b)>50){n++;sx+=x;sy+=y;}}im.close();out='LINES '+(n>=40?'many':n)+' x='+(n?(sx/n/w).toFixed(2):'-')+' y='+(n?(sy/n/h).toFixed(2):'-');});return out;})()
+# nothing to outline: the handlers run every frame and cost no copy of the depth (four per frame until #659)
+js mc.executeBlocking(function(){Java.type('org.kylebeep.legacyconnector.client.WorldLastCount').start();}); 'counting'
+wait 10
+expect ^HANDLERS called .* 0 depth copies\)$ :: Java.type('org.kylebeep.legacyconnector.client.WorldLastCount').answer()
+cmd /item replace entity @s weapon.mainhand with botania:twig_wand[custom_data={boundTileX:0,boundTileY:150,boundTileZ:6}]
+wait 40
+expect ^BOUND 0 150 6$ :: (function(){var d=mc.player.getMainHandItem().get(Java.type('net.minecraft.core.component.DataComponents').CUSTOM_DATA);if(d==null)return 'NO DATA '+mc.player.getMainHandItem();var t=d.copyTag();return 'BOUND '+t.getInt('boundTileX')+' '+t.getInt('boundTileY')+' '+t.getInt('boundTileZ');})()
+js mc.executeBlocking(function(){Java.type('org.kylebeep.legacyconnector.client.WorldLastCount').start();}); 'counting'
+wait 10
+expect ^HANDLERS called VERTICES sent .* [1-9]\d* depth copies\)$ :: Java.type('org.kylebeep.legacyconnector.client.WorldLastCount').answer()
+# the formats of the two depth buffers are asked for when one of them is new, not at every copy (about a dozen questions to the driver each time)
+expect ^DEPTH copies [1-9]\d* asked [01]$ :: Java.type('org.kylebeep.legacyconnector.client.WorldLastCount').depth()
+expect ^LINES many x=0\.(4[6-9]|5[0-4]) y=0\.(4[4-9]|5[0-7])$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();var n=0,sx=0,sy=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(Math.max(r,g,b)-Math.min(r,g,b)>50){n++;sx+=x;sy+=y;}}im.close();out='LINES '+(n>=40?'many':n)+' x='+(n?(sx/n/w).toFixed(2):'-')+' y='+(n?(sy/n/h).toFixed(2):'-');});return out;})()
+shot bound-ahead
+look 20 0
+wait 20
+expect ^LINES many x=0\.(3[1-9]|40) y=0\.(4[4-9]|5[0-7])$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();var n=0,sx=0,sy=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(Math.max(r,g,b)-Math.min(r,g,b)>50){n++;sx+=x;sy+=y;}}im.close();out='LINES '+(n>=40?'many':n)+' x='+(n?(sx/n/w).toFixed(2):'-')+' y='+(n?(sy/n/h).toFixed(2):'-');});return out;})()
+shot bound-left
+look -20 0
+wait 20
+expect ^LINES many x=0\.6\d y=0\.(4[4-9]|5[0-7])$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();var n=0,sx=0,sy=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(Math.max(r,g,b)-Math.min(r,g,b)>50){n++;sx+=x;sy+=y;}}im.close();out='LINES '+(n>=40?'many':n)+' x='+(n?(sx/n/w).toFixed(2):'-')+' y='+(n?(sy/n/h).toFixed(2):'-');});return out;})()
+look 0 0
+# a mod asks for a stencil: the screen gets another depth buffer, and the copy with it
+js mc.executeBlocking(function(){Java.type('org.kylebeep.legacyconnector.client.WorldLastCount').start();}); 'counting'
+js mc.executeBlocking(function(){mc.getMainRenderTarget().enableStencil();}); 'stencil ' + mc.getMainRenderTarget().isStencilEnabled()
+wait 40
+expect ^DEPTH copies [1-9]\d* asked [12]$ :: Java.type('org.kylebeep.legacyconnector.client.WorldLastCount').depth()
+expect ^LINES many x=0\.(4[6-9]|5[0-4]) y=0\.(4[4-9]|5[0-7])$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();var n=0,sx=0,sy=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(Math.max(r,g,b)-Math.min(r,g,b)>50){n++;sx+=x;sy+=y;}}im.close();out='LINES '+(n>=40?'many':n)+' x='+(n?(sx/n/w).toFixed(2):'-')+' y='+(n?(sy/n/h).toFixed(2):'-');});return out;})()
+shot bound-stencil
+js mc.options.hideGui = false; 'shown'
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

@@ -1,0 +1,5 @@
+{"suite": "hudrow1710-hotbar",
+ "jars": [
+  {"line": ["1.7.10", "FiskHeroes-1.7.10-2.4.0"], "file": "FiskHeroes-1.7.10-2.4.0.jar", "project": "eFDDpt8w", "version": "DdwTKPte", "size": 14375319, "sha1": "ee80cfcd31eecaad8e27f3787ceb2e2774d2a3d0", "sha512": "b21c69c690264a491226e6d2b044acb0f314f043e105854e9c1aa39d9d1c4dde724bba964c42ed372cca94c3b77fde0f98b41ae6cde5c26d8fb6d7ad293673ae", "url": "https://cdn.modrinth.com/data/eFDDpt8w/versions/DdwTKPte/FiskHeroes-1.7.10-2.4.0.jar"}
+ ],
+ "missing": []}

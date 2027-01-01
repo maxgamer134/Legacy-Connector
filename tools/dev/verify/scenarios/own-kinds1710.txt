@@ -1,0 +1,26 @@
+# What a mod's class keeps of the 1.7.10 class it extends. RotaryCraft's TNT has no movement of its own: the game's TNT lets it fall, bounce and blow up (it
+# hung in the air). A Village Names book is a written book: it is called by its title and names its author.
+mods: 1.7.10 DragonAPI 1.7.10 V33b
+mods: 1.7.10 RotaryCraft 1.7.10 V33a
+mods: 1.7.10 VillageNames-1.7.10-5.0
+failures: all
+cmd /gamemode creative
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /fill -6 148 -4 6 148 12 minecraft:stone
+cmd /fill -6 149 -4 6 165 12 minecraft:air
+cmd /tp @s 0.5 149 -3.5 0 -10
+wait 20
+expect ^LIT 158.5 :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{ var w=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld());var L=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var C=Java.type('java.lang.Class').forName('Reika.RotaryCraft.Entities.EntityCustomTNT',true,L);bomb=new (Java.type('Reika.RotaryCraft.Entities.EntityCustomTNT'))(w,0.5,158.5,6.5,null,100);w.spawnEntityInWorld(bomb);var r='LIT '+Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity').mcc$get$posY(bomb);log.info(r);return r; }catch(e){return 'FAILED '+e;}}})).get();})()
+wait 10
+shot tnt-falling
+wait 40
+expect ^LANDED 149.4 :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{ var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity');var r='LANDED '+(Math.floor(E.mcc$get$posY(bomb)*10)/10)+' fuse '+bomb.fuse;log.info(r);return r; }catch(e){return 'FAILED '+e;}}})).get();})()
+shot tnt-landed
+wait 80
+expect ^GONE true hole true :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{ var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity');var BP=Java.type('net.minecraft.core.BlockPos');var r='GONE '+E.mcc$get$isDead(bomb)+' hole '+server.overworld().getBlockState(new BP(0,148,6)).isAir();log.info(r);return r; }catch(e){return 'FAILED '+e;}}})).get();})()
+shot tnt-hole
+expect ^BOOK Deeds of the village :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{ var IS=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');var L=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var M=Java.type('astrotibs.villagenames.item.ModItems');var s=new IS(M.villageBook,1,0);var T=Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound');var t=new T();t.setString('title','Deeds of the village');t.setString('author','Somebody');s.setTagCompound(t);server.getPlayerList().getPlayers().get(0).getInventory().setItem(0,s.mcc$modern());var r='BOOK '+s.mcc$modern().getHoverName().getString();log.info(r);return r; }catch(e){return 'FAILED '+e;}}})).get();})()
+slot 0
+wait 10
+shot book-in-hand

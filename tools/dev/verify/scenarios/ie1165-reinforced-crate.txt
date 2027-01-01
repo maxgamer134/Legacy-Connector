@@ -1,0 +1,38 @@
+# Immersive Engineering 1.16.5: the reinforced crate is a second block of the wooden crate's tile type, which lists only the wooden one. 1.16 did not ask
+# the type when a tile was set or loaded; 1.21.1's chunk refuses such a tile, and the layer handed out a new one without a level at every call: items were
+# lost and the next neighbour update stopped the server (IEBaseTileEntity.getWorldNonnull). The wooden crate is the control.
+# judge: two closed crates, the right one with metal corners, stone beside them
+mods: 1.16.5 ImmersiveEngineering-1.16.5
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 156 6 minecraft:air
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /clear @s
+cmd /give @s immersiveengineering:crate
+cmd /give @s immersiveengineering:reinforced_crate
+cmd /tp @s -0.5 149 0.5 180 40
+wait 20
+slot 0
+use
+wait 10
+cmd /tp @s 1.5 149 0.5 180 40
+wait 20
+slot 1
+use
+wait 20
+expect ^TILES crate:same,level reinforced_crate:same,level$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var r='TILES';for(var x=-3;x<=3;x++)for(var z=-4;z<=0;z++){var p=new B(x,149,z),s=l.getBlockState(p);if(s.isAir()||String(R.getKey(s.getBlock()).getNamespace())!='immersiveengineering')continue;var n=R.getKey(s.getBlock()).getPath(),a=l.getBlockEntity(p);var b=l.getBlockEntity(p);r+=' '+n+':'+(a!=null&&a===b?'same':'new')+','+(a!=null&&a.getLevel()!=null?'level':'nolevel');}return r;}catch(e){return 'err '+e;}}})).join()
+expect ^PUT 2$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var I=Java.type('net.minecraft.world.item.ItemStack'),S=Java.type('net.minecraft.world.item.Items'),c=0;for(var x=-3;x<=3;x++)for(var z=-4;z<=0;z++){var p=new B(x,149,z),s=l.getBlockState(p);if(s.isAir()||String(R.getKey(s.getBlock()).getNamespace())!='immersiveengineering')continue;var n=R.getKey(s.getBlock()).getPath(),a=l.getBlockEntity(p);a.getInventory().set(0,new I(S.DIAMOND,3));a.setChanged();c++;}return 'PUT '+c;}catch(e){return 'err '+e;}}})).join()
+expect ^HELD crate:3xdiamond reinforced_crate:3xdiamond$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var r='HELD';for(var x=-3;x<=3;x++)for(var z=-4;z<=0;z++){var p=new B(x,149,z),s=l.getBlockState(p);if(s.isAir()||String(R.getKey(s.getBlock()).getNamespace())!='immersiveengineering')continue;var n=R.getKey(s.getBlock()).getPath(),a=l.getBlockEntity(p);var t=a.getInventory().get(0);r+=' '+n+':'+t.getCount()+'x'+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(t.getItem()).getPath();}return r;}catch(e){return 'err '+e;}}})).join()
+# a neighbour update beside each crate: the call that threw
+cmd /fill -3 149 -3 3 149 -3 minecraft:stone keep
+wait 20
+shot ie1165-reinforced-crate
+reload
+wait 60
+# after leaving the world and coming back
+expect ^HELD crate:3xdiamond reinforced_crate:3xdiamond$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var r='HELD';for(var x=-3;x<=3;x++)for(var z=-4;z<=0;z++){var p=new B(x,149,z),s=l.getBlockState(p);if(s.isAir()||String(R.getKey(s.getBlock()).getNamespace())!='immersiveengineering')continue;var n=R.getKey(s.getBlock()).getPath(),a=l.getBlockEntity(p);var t=a.getInventory().get(0);r+=' '+n+':'+t.getCount()+'x'+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(t.getItem()).getPath();}return r;}catch(e){return 'err '+e;}}})).join()
+expect ^TILES crate:same,level reinforced_crate:same,level$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var r='TILES';for(var x=-3;x<=3;x++)for(var z=-4;z<=0;z++){var p=new B(x,149,z),s=l.getBlockState(p);if(s.isAir()||String(R.getKey(s.getBlock()).getNamespace())!='immersiveengineering')continue;var n=R.getKey(s.getBlock()).getPath(),a=l.getBlockEntity(p);var b=l.getBlockEntity(p);r+=' '+n+':'+(a!=null&&a===b?'same':'new')+','+(a!=null&&a.getLevel()!=null?'level':'nolevel');}return r;}catch(e){return 'err '+e;}}})).join()
+logabsent Trying to set block entity
+logabsent Exception while updating neighbours
+logabsent Skipping BlockEntity

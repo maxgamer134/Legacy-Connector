@@ -1,0 +1,32 @@
+# The Betweenlands 3.9.6 (1.12.2): a peat mummy waiting in the ground has no shadow and no flames over it (RenderPeatMummy.doRenderShadowAndFire leaves both
+# out until it comes up). It is set burning beside a burning zombie, which has them.
+# judge: betweenlands1122-buried-mummy: flames on the zombie on the left, bare ground on the right
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh betweenlands1122-buried-mummy
+failures: all
+mods: 1.12.2 TheBetweenlands-3.9.6-universal
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 160 12 minecraft:air
+# it stays down on mud or peat only (EntityPeatMummy.inMud: 3x3 blocks under it, opaque ones below)
+cmd /fill -5 143 2 1 148 8 thebetweenlands:peat
+cmd /fill -12 149 9 12 158 9 minecraft:light_gray_concrete
+cmd /tp @s 0.5 149 0.5 0 5
+wait 40
+cmd /summon minecraft:zombie 2.5 149 5.5 {NoAI:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,HasVisualFire:1b,Rotation:[180f,0f]}
+cmd /summon thebetweenlands:peat_mummy -1.5 149 5.5 {NoAI:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,HasVisualFire:1b,Rotation:[180f,0f]}
+wait 20
+cmd /tick freeze
+wait 20
+expect ^mummy burning, up 0 of the way$ :: (function(){var o="no mummy";mc.level.entitiesForRendering().forEach(function(e){if(String(e.getEncodeId?e.getEncodeId():"")=="thebetweenlands:peat_mummy")o="mummy "+(e.displayFireAnimation()?"burning":"not burning")+", up "+Math.floor(R.field(e,"legacy").getSpawningProgress()*10)+" of the way";});return o;})()
+shot betweenlands1122-buried-mummy
+wait 20
+expect ^flames: left yes, right no$ :: (function(){var f=mc.gameDirectory.toPath().resolve("control/out/betweenlands1122-buried-mummy.png").toFile(),p=Java.type("javax.imageio.ImageIO").read(f),w=p.getWidth(),h=p.getHeight(),n=[0,0];for(var y=Math.floor(h*0.3);y<Math.floor(h*0.7);y+=2)for(var x=Math.floor(w*0.2);x<Math.floor(w*0.8);x+=2){var c=p.getRGB(x,y),r=(c>>16)&255,g=(c>>8)&255,b=c&255;if(r>200&&g>80&&b<90)n[x<w/2?0:1]++;}return "flames: left "+(n[0]>20?"yes":"no")+", right "+(n[1]>20?"yes":"no");})()
+cmd /tick unfreeze
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError

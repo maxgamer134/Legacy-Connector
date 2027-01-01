@@ -1,0 +1,8 @@
+{"suite": "bloodmagic1122",
+ "jars": [
+  {"line": ["1.12.2", "BloodMagic-1.12.2"], "file": "BloodMagic-1.12.2-2.3.3-101.jar", "project": "PbNc6qBY", "version": "eHzvvDZd", "size": 7064754, "sha1": "566e0c80136a93f9793b44d58b5ca0072822311a", "sha512": "399a45f45cfbf68562765fc69ec96150b578e4a234a9930a241c902c1f2dc58fd89da90b82fbdd2eb0d0db51d2bb02d9b057a2481b4767dcb5c1a5dda2ba9a0c", "url": "https://cdn.modrinth.com/data/PbNc6qBY/versions/eHzvvDZd/BloodMagic-1.12.2-2.3.3-101.jar"},
+  {"line": ["1.12.2", "Guide-API"], "file": "Guide-API-1.12-2.1.8-63.jar", "project": "EM9fahS3", "version": "2NQHu8oL", "size": 169528, "sha1": "095b3b85d05118602c7678beb1e56d26930fd0e7", "sha512": "0c15cbb6656bdb6cbb3c086f7a09acfa4c33b3d6354f2a798e0f082ccf522b39d123d096e129816c4f2d5a4205507ba9088eb54b9fb7c6c7e3c9ce332fcbaf40", "url": "https://cdn.modrinth.com/data/EM9fahS3/versions/2NQHu8oL/Guide-API-1.12-2.1.8-63.jar"}
+ ],
+ "missing": [
+  {"line": ["1.12.2", "Baubles-1.12-1.5.2.jar"], "file": "Baubles-1.12-1.5.2.jar", "why": "not on Modrinth"}
+ ]}

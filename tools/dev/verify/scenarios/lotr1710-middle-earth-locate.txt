@@ -1,0 +1,37 @@
+# The Lord of the Rings Mod (1.7.10): what the mod builds in its own dimension is found by /locate there, by its id and by its group; what has not been built yet gets the game's "could not find" at once.
+# The player goes to a few of the mod's own waypoints, so that chunks of lands with villages and ruins generate. No id is asked for by name: which buildings stand there depends on the seed.
+# judge: lotr-located: a building of the mod (house, ruin, tower, camp) in the middle of the picture, where /locate says the structure of the log line "AT" is.
+mods: 1.7.10 LOTRMod
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+cmd /time set 6000
+js mS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('MIDDLE '+o);return o;}; 'ready'
+js mReg=function(){return server.registryAccess().registryOrThrow(Java.type('net.minecraft.core.registries.Registries').STRUCTURE);}; mLocate=function(p,what){try{return server.getCommands().getDispatcher().execute('locate structure '+what,p.createCommandSourceStack().withPermission(4).withSuppressedOutput());}catch(e){return /could not find|not_found/i.test(String(e))?-1:-2;}}; 'ready'
+js mGo=function(name){return mS(function(w,p){var l=null,it=server.getAllLevels().iterator();while(it.hasNext()){var k=it.next();if(String(k.dimension().location())=='lotr:middle_earth')l=k;}if(l==null)return 'NO LEVEL';var at=Java.type('lotr.common.world.map.LOTRWaypoint')[name];p.teleportTo(l,at.getXCoord()+0.5,140,at.getZCoord()+0.5,0,60);return 'WENT '+name+' '+at.getXCoord()+' '+at.getZCoord();});}; 'ready'
+js mFull=function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-5;x<=5;x++)for(var z=-5;z<=5;z++){if(x*x+z*z>20)continue;all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'FULL ':'missing ')+n+' of '+all+' in '+l.dimension().location();}; 'ready'
+expect ^WENT :: mGo('HOBBITON')
+wait 40
+expect within 400 ^FULL .* in lotr:middle_earth :: mFull()
+expect ^WENT :: mGo('BREE')
+wait 40
+expect within 400 ^FULL .* in lotr:middle_earth :: mFull()
+expect ^WENT :: mGo('MINAS_TIRITH')
+wait 40
+expect within 400 ^FULL .* in lotr:middle_earth :: mFull()
+wait 100
+# every structure of the mod is asked for: some are found, none fails in another way than "could not find", and all the answers together take no walk over the chunks
+expect ^IDS found [1-9]\d* missing [1-9]\d* failed 0 quick true :: mS(function(w,p){mFound=[];var miss=0,bad=0,t=Date.now();mReg().keySet().forEach(function(k){if(k.getNamespace()!='lotr')return;var d=mLocate(p,String(k));if(d>=0)mFound.push([d,String(k)]);else if(d==-1)miss++;else bad++;});t=Date.now()-t;mFound.sort(function(a,b){return a[0]-b[0];});return 'IDS found '+mFound.length+' missing '+miss+' failed '+bad+' quick '+(t<5000)+' ms '+t+' '+mFound.slice(0,12).join(' ');})
+# a tag finds the nearest of its structures
+expect ^TAGS found [1-9]\d* wrong 0 :: mS(function(w,p){var by={},n=0,wrong=0;mFound.forEach(function(f){by[f[1]]=f[0];});mReg().getTags().forEach(function(t){var k=t.getFirst().location();if(k.getNamespace()!='lotr')return;var best=-1;t.getSecond().forEach(function(h){var d=by[String(h.unwrapKey().get().location())];if(d!==undefined&&(best<0||d<best))best=d;});var got=mLocate(p,'#'+k);if(got!=best)wrong++;if(got>=0)n++;});return 'TAGS found '+n+' wrong '+wrong;})
+# the places: something no terrain is made of stands around the middle of the nearest find
+js mAt=function(id){var L=Java.type('org.kylebeep.legacyconnector.core.worldgen.LegacyStructureIndex');return mS(function(w,p){var a=w.getDataStorage().get(L.factory(),'legacyconnector_structures').save(new (Java.type('net.minecraft.nbt.CompoundTag'))(),w.registryAccess()).getCompound('structures').getLongArray(id),B=Java.type('net.minecraft.core.BlockPos'),best=null,bd=1e18;for(var i=0;i<a.length;i++){var x=B.getX(a[i]),z=B.getZ(a[i]),d=(x-p.getX())*(x-p.getX())+(z-p.getZ())*(z-p.getZ());if(d<bd){bd=d;best=[x,z];}}mX=best[0];mZ=best[1];return 'AT '+id+' '+mX+' '+mZ;});}; 'ready'
+expect ^AT lotr: :: mAt(mFound[0][1])
+expect ^BUILT [1-9]\d+ :: mS(function(w,p){var B=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').WORLD_SURFACE,n=0;mTop=0;for(var x=-8;x<=8;x++)for(var z=-8;z<=8;z++){var h=w.getHeight(H,mX+x,mZ+z);mTop=Math.max(mTop,h);for(var y=h+1;y>h-16;y--){var s=w.getBlockState(new B(mX+x,y,mZ+z));if(/plank|brick|fence|stair|slab|door|chest|torch|wool|carpet|pillar|wall|glass|bed\b|thatch|beam|bars|table/i.test(String(s.getBlock())))n++;}}return 'BUILT '+n+' top '+mTop;})
+js mS(function(w,p){p.teleportTo(w,mX+0.5,mTop+16,mZ-15.5,0,45);return 'UP';})
+wait 60
+expect within 120 ^FULL :: mFull()
+key 290
+wait 20
+shot lotr-located
+key 290

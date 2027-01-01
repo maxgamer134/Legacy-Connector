@@ -1,0 +1,53 @@
+# Spartan Weaponry 1.12.2: weapons with their own transforms, a thrown javelin, a crossbow loaded and shot, the quiver's screen and its ammunition on the screen.
+# judge: spartan-stands has four long weapons in the stands' hands, held at the grip; spartan-crossbow a loaded crossbow in the hand; spartan-quiver a screen with four arrow slots;
+#        spartan-javelin a javelin sticking in the wall.
+failures: all
+mods: 1.12.2 SpartanWeaponry-1.12.2-1.6.1
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+cmd /fill -3 149 8 3 153 8 minecraft:oak_planks
+cmd /summon minecraft:armor_stand -3.5 149 5.5 {Rotation:[180f,0f],ShowArms:1b,HandItems:[{id:"spartanweaponry:halberd_iron",count:1},{}]}
+cmd /summon minecraft:armor_stand -1.7 149 5.5 {Rotation:[180f,0f],ShowArms:1b,HandItems:[{id:"spartanweaponry:greatsword_diamond",count:1},{}]}
+cmd /summon minecraft:armor_stand 1.7 149 5.5 {Rotation:[180f,0f],ShowArms:1b,HandItems:[{id:"spartanweaponry:katana_iron",count:1},{}]}
+cmd /summon minecraft:armor_stand 3.5 149 5.5 {Rotation:[180f,0f],ShowArms:1b,HandItems:[{id:"spartanweaponry:glaive_gold",count:1},{}]}
+look 0 8
+wait 20
+shot spartan-stands
+cmd /item replace entity @s hotbar.0 with spartanweaponry:javelin_iron
+slot 0
+wait 5
+button 1 25
+button 0 1
+wait 25
+expect ^THROWN [1-9] :: R.onServer(function(p){var n=0,t='',it=p.serverLevel().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(/spartan/.test(String(e.getType()))){n++;t+=' '+e.getType();}}return 'THROWN '+n+t;})
+shot spartan-javelin
+cmd /item replace entity @s hotbar.1 with spartanweaponry:crossbow_iron
+cmd /item replace entity @s hotbar.2 with spartanweaponry:bolt 16
+slot 1
+wait 5
+button 1 60
+wait 10
+shot spartan-crossbow
+cmd /item replace entity @s hotbar.3 with spartanweaponry:quiver_arrow
+cmd /give @s minecraft:arrow 32
+slot 3
+wait 5
+useitem
+wait 10
+expect ^OPEN .*GuiQuiverArrow :: R.open()
+expect ^pressed :: R.client(function(){return R.pressSlot(R.slot(function(s){return R.id(s.getItem())==='minecraft:arrow';}));})
+expect ^pressed :: R.client(function(){return R.pressSlot(0);})
+wait 5
+expect ^minecraft:arrow$ :: R.id(R.slots().get(0).getItem())
+shot spartan-quiver
+close
+logabsent (?i)(exception|failed).{0,80}spartanweaponry

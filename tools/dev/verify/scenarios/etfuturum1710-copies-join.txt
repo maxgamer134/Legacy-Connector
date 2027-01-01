@@ -1,0 +1,8 @@
+# A client joins a server that has another value of mods.disableBackportCopies: the message names the key, no bare registry mismatch. The server is started
+# apart (port 26962), since a scenario's own server gets the client's properties.
+mods: 1.7.10 etfuturum-2.6.2.jar
+title
+wait 40
+expect ^JOINING :: (function(){var J=Java.type,T=J("org.kylebeep.legacyconnector.v1_7_10.client.WorldScreenshotTest").class.getDeclaredField("switchingServer");T.setAccessible(true);T.set(null,true);mc.execute(function(){var a="127.0.0.1:26962";J("net.minecraft.client.gui.screens.ConnectScreen").startConnecting(new (J("net.minecraft.client.gui.screens.TitleScreen"))(),mc,J("net.minecraft.client.multiplayer.resolver.ServerAddress").parseString(a),new (J("net.minecraft.client.multiplayer.ServerData"))("etf",a,J("net.minecraft.client.multiplayer.ServerData").Type.OTHER),false,null);});return "JOINING";})()
+expect within 60 ^SCREEN .*mods.disableBackportCopies :: (function(){var s=mc.screen,r="SCREEN "+(s==null?"none":s.getClass().getSimpleName());if(s!=null){s.children().forEach(function(c){try{r+=" | "+c.getMessage().getString();}catch(e){}});try{var f=s.getClass().getDeclaredField("details");f.setAccessible(true);r+=" | "+f.get(s).reason().getString();}catch(e){r+=" ("+e+")";}}log.info(r);return r;})()
+shot copies-join

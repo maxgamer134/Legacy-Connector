@@ -1,0 +1,25 @@
+# The second half of naturesaura1122-crate: another start of the game, on the world that one filled.
+mods: 1.12.2 NaturesAura-r17
+mods: . Patchouli-1.21.1-93-NEOFORGE
+world: minecraft:flat
+wait 60
+expect ^5 minecraft:diamond$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld());var s=Java.type('de.ellpeck.naturesaura.api.misc.IWorldData').getOverworldData(w).getEnderStorage('check');var t=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').toModern(s.getStackInSlot(0));return t.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(t.getItem());}})).get()
+# a crate of that name, placed and opened by hand: it shows them
+# judge: the crate's window is open with 5 diamonds in its first slot
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 156 6 minecraft:air
+cmd /gamemode survival @s
+cmd /time set 6000
+cmd /clear @s
+cmd /give @s naturesaura:ender_crate[minecraft:custom_data={"naturesaura:ender_name":"check"}]
+cmd /tp @s -0.5 149 0.5 180 40
+wait 20
+slot 0
+use
+wait 20
+shot naturesaura1122-crate-placed
+slot 1
+use
+wait 20
+shot naturesaura1122-crate-open
+expect ^5 minecraft:diamond$ :: (function(){var m=mc.player.containerMenu;if(m===mc.player.inventoryMenu)return 'no window open';var s=m.getSlot(0).getItem();return s.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem());})()

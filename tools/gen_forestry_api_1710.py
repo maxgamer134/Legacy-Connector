@@ -38,6 +38,8 @@ HAND = {
     "forestry/api/farming/FarmDirection",
     # interfaces whose default methods have behaviour (the generator writes only constant-return defaults)
     "forestry/api/farming/IFarmableBasic",
+    # interfaces that grew in 4.x: hand-written defaults for implementers built against 3.x
+    "forestry/api/apiculture/IHiveFrame", "forestry/api/apiculture/IArmorApiarist",
     # enums with state (hand-written files of their own)
     "forestry/api/apiculture/EnumBeeChromosome", "forestry/api/apiculture/EnumBeeType", "forestry/api/arboriculture/EnumFruitFamily",
     "forestry/api/arboriculture/EnumGermlingType", "forestry/api/arboriculture/EnumTreeChromosome", "forestry/api/arboriculture/EnumWoodType",

@@ -1,0 +1,94 @@
+# 1.16.5 Ripples of the Past (#659, retest on nightly 701): the time stop had no effect on the picture, and mobs shook while time was stopped.
+# First the real time stop of The World (100 ticks): the mod's own post chain with its own pass runs and the picture changes, afterwards it is back.
+# Then a longer one over three mobs that were walking: 40 drawn frames each, "MOVES" names every value that is not the same in all of them
+# with its first and last value (pos, body and head yaw, walk = limb swing, partial = the partial tick the renderer was given, drawn = where the model was put, camera included).
+# On nightly 701 only the tick count moved, down by one a tick: the mod takes back the game's count once per client tick, and did it a second time in a
+# level tick event that Forge posted for the client's level only from 1.18 on.
+#   NOPERF=1 SEARCH_EXTRA=<folder with the jar> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh jojo1165-timestop
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b.jar
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set noon
+cmd /kill @e[type=!minecraft:player]
+cmd /tp @s 0.5 -60 0.5 0 0
+js mc.player.getAbilities().flying=false;mc.player.onUpdateAbilities();"on foot"
+cmd /difficulty easy
+cmd /fill -24 -60 16 24 -40 16 minecraft:orange_concrete
+cmd /fill -24 -60 15 24 -56 15 minecraft:lime_concrete
+js function jjPower(s){var I=Java.type('com.github.standobyte.jojo.power.impl.stand.IStandPower'),p=s=='server'?server.getPlayerList().getPlayers().get(0):mc.player,ms=I.class.getMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='getPlayerStandPower')return ms[i].invoke(null,p);return null;}function jjStand(s){return jjPower(s).getStandManifestation();}function jjServer(f){var r='not run';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0),jjPower('server'));}catch(e){r='error '+e;}});return r;}function jjInit(){return Java.type('com.github.standobyte.jojo.init.power.stand.ModStandsInit');}function jjEmpty(){return Java.type('com.github.standobyte.jojo.action.ActionTarget').EMPTY;}"helpers"
+js function jjSnap(x0,x1,y0,y1){var o=[];mc.executeBlocking(function(){var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var w=img.getWidth(),h=img.getHeight();for(var y=Math.floor(h*y0);y<h*y1;y+=4)for(var x=Math.floor(w*x0);x<w*x1;x+=4)o.push(img.getPixelRGBA(x,y));img.close();});return o;}function jjDiff(a,b){if(a.length!=b.length)return -1;var n=0;for(var i=0;i<a.length;i++){var p=a[i],q=b[i];if(Math.abs((p&255)-(q&255))+Math.abs(((p>>8)&255)-((q>>8)&255))+Math.abs(((p>>16)&255)-((q>>16)&255))>30)n++;}return n;}"pixels"
+js function jjClient(){return Java.type('com.github.standobyte.jojo.client.ClientTimeStopHandler').getInstance();}function jjEffect(){var f=mc.gameRenderer.currentEffect();if(f==null)return 'none';var p=Java.type('net.minecraft.client.renderer.PostChain').class.getDeclaredField('passes');p.setAccessible(true);var o=[],it=p.get(f).iterator();while(it.hasNext())o.push(it.next().getClass().getSimpleName());return f.getName()+' passes '+o.join(' ');}"time"
+cmd /stand give @s jojo:the_world
+wait 10
+expect ^summoned true :: jjServer(function(p,w){w.skipProgression();if(!w.isActive())w.toggleSummon();return 'summoned '+w.isActive()+' '+w.getName().getString();})
+look 0 -5
+wait 80
+expect ^before none false :: 'before '+jjEffect()+' '+jjClient().isTimeStopped()
+js var jjBase=jjSnap(0.4,0.6,0.1,0.45);"base "+jjBase.length
+wait 10
+js var jjNoise=jjDiff(jjBase,jjSnap(0.4,0.6,0.1,0.45));"noise "+jjNoise
+js jjServer(function(p,w){jjInit().THE_WORLD_TIME_STOP.get().onPerform(p.level(),p,w,jjEmpty());return 'time stopped';})
+wait 40
+expect within 4 ^effect true :: (function(){var d=jjDiff(jjBase,jjSnap(0.4,0.6,0.1,0.45)),e=jjEffect(),c=jjClient();return 'effect '+(c.isTimeStopped()&&e.indexOf('time_stop')>=0&&e.indexOf('TimeStopShader')>=0&&d>jjNoise+jjBase.length*0.5)+' stopped '+c.isTimeStopped()+' tick '+c.getTimeStopTicks()+' of '+c.getTimeStopLength()+' '+e+' changed '+d+' of '+jjBase.length+', before '+jjNoise;})()
+shot jojo1165-timestop-effect
+expect within 30 ^resumed true :: (function(){var d=jjDiff(jjBase,jjSnap(0.4,0.6,0.1,0.45)),e=jjEffect();return 'resumed '+(!jjClient().isTimeStopped()&&e=='none'&&d<=jjNoise+jjBase.length*0.05)+' stopped '+jjClient().isTimeStopped()+' effect '+e+' changed '+d+' of '+jjBase.length;})()
+# the same as a player does it: the ability is clicked through the mod's HUD, its packet goes to the server, the key is held until it fires (30 ticks)
+js function jjHold(name){var A=Java.type('com.github.standobyte.jojo.client.ui.actionshud.ActionsOverlayGui').getInstance(),r='';jjServer(function(p,w){w.resetCooldowns();return 'ready';});mc.executeBlocking(function(){var k=mc.options.keyPickItem,t=A.onActionClick(jjPower('client'),jjInit()[name].get(),false,k);k.setDown(true);r='held '+(t!=null&&t.wentOff)+' '+jjPower('client').getHeldAction();});return r;}"hold"
+expect ^held true :: jjHold('THE_WORLD_TIME_STOP')
+expect within 15 ^by key true :: 'by key '+jjClient().isTimeStopped()+' '+jjEffect()+', held '+jjPower('client').getHeldActionTicks()+' of '+jjInit().THE_WORLD_TIME_STOP.get().getHoldDurationToFire(jjPower('client'))+' ticks, server '+jjPower('server').getHeldActionTicks()
+js mc.options.keyPickItem.setDown(false);"released"
+expect within 30 ^over true :: 'over '+!jjClient().isTimeStopped()
+wait 20
+# five uses in a row with the real use key, as a player who keeps the button down for another second (vanilla clicks again every 4 ticks): each has to
+# start and to last its 100 server ticks (95 trained + 5) and about as long on the clock. "stopped 100 ticks 5.0 s" per use.
+js var jjU={on:false},jjS={now:null,all:[],slow:0};function jjStoppedServer(){var p=server.getPlayerList().getPlayers().get(0);return p!=null&&Java.type('com.github.standobyte.jojo.capability.world.TimeStopHandler').isTimeStopped(p.level(),p.blockPosition());}function jjServerTick(){var t=Java.type('java.lang.System').nanoTime();if(jjStoppedServer()){if(jjS.now==null)jjS.now={ticks:0,from:t};jjS.now.ticks++;}else if(jjS.now!=null){jjS.all.push({ticks:jjS.now.ticks,s:(t-jjS.now.from)/1e9});jjS.now=null;}}"server recorder"
+js function jjClientTick(){if(!jjU.on)return;var u=jjU,k=mc.options.keyUse,s=jjClient().isTimeStopped(),t=Java.type('java.lang.System').nanoTime();u.t++;if(u.phase=='press'){if(u.t==1)k.setDown(true);if(s){u.from=t;u.waited=u.t;u.phase='stopped';u.t=0;}else if(u.t==u.releaseAt)k.setDown(false);else if(u.t>u.limit){k.setDown(false);u.all.push(null);u.phase='rest';u.t=0;}}else if(u.phase=='stopped'){if(u.t==20||!s)k.setDown(false);if(!s){u.all.push({s:(t-u.from)/1e9,waited:u.waited});u.phase='rest';u.t=0;}}else if(u.t>=20&&jjS.now==null){if(u.all.length>=u.n)u.on=false;else{u.phase='press';u.t=0;}}}function jjUse(n,limit,releaseAt){jjS.all=[];jjU={n:n,limit:limit,releaseAt:releaseAt,all:[],phase:'press',t:0,on:true};return 'using';}"client recorder"
+js function jjSeen(){var o=[],ok=0;for(var i=0;i<jjU.all.length;i++){var c=jjU.all[i],v=c==null?null:jjS.all[o.filter(function(x){return x.indexOf('stopped')==0;}).length];if(c==null){o.push('no start');continue;}if(v!=null&&v.ticks>=95&&v.ticks<=105&&v.s>=3&&c.s>=3)ok++;o.push('stopped '+(v==null?'?':v.ticks+' ticks '+v.s.toFixed(1)+' s')+' (client '+c.s.toFixed(1)+' s, after '+c.waited+' ticks of holding)');}return {ok:ok,text:o.join(', ')};}"summary"
+js (function(){var E=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS,P=Java.type('net.neoforged.bus.api.EventPriority').LOWEST,C=Java.type('java.util.function.Consumer'),bad=function(x){log.error('jojo1165-timestop recorder '+x);jjU.on=false;jjS.slow=0;};E.addListener(P,true,Java.type('net.neoforged.neoforge.event.tick.ServerTickEvent$Post').class,new C(function(e){try{jjServerTick();}catch(x){bad(x);}}));E.addListener(P,true,Java.type('net.neoforged.neoforge.event.tick.ServerTickEvent$Pre').class,new C(function(e){try{if(jjS.slow>0&&jjS.now==null)Java.type('java.lang.Thread').sleep(jjS.slow);}catch(x){bad(x);}}));E.addListener(P,true,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,new C(function(e){try{jjClientTick();}catch(x){bad(x);}}));})();"listening"
+js function jjSelect(name){var r='';mc.executeBlocking(function(){var A=Java.type('com.github.standobyte.jojo.client.ui.actionshud.ActionsOverlayGui').getInstance(),M=Java.type('com.github.standobyte.jojo.power.IPower$PowerClassification').STAND,H=Java.type('com.github.standobyte.jojo.client.controls.ControlScheme$Hotbar').RIGHT_CLICK,a=jjInit()[name].get(),l=Java.type('com.github.standobyte.jojo.client.controls.HudControlSettings').getInstance().getControlScheme(M).getActionsHotbar(H).getEnabledActions();A.setMode(M);A.setHotbarsEnabled(true);A.selectAction(H,l.indexOf(a));r='selected '+(l.indexOf(a)>=0&&A.isActionSelectedAndEnabled(a))+' slot '+l.indexOf(a)+' of '+l.size();});return r;}"select"
+expect ^selected true :: jjSelect('THE_WORLD_TIME_STOP')
+js jjUse(5,200,0)
+expect within 120 ^done :: (jjU.on?'using ':'done ')+jjSeen().text
+expect ^five uses 5 good :: 'five uses '+jjSeen().ok+' good: '+jjSeen().text
+# What a slow server makes of it, for the record only: this is the mod's and the game's own logic, not a check of the layer. Every tick takes 150 ms more
+# until time stops. Released after 26 ticks, when the client's count of 20 is over and its next one has begun: no start. Kept down: it starts late, and
+# the server, seconds behind and with nothing left to tick, runs the 100 ticks without a pause.
+js jjS.slow=150;"slow"
+wait 100
+js jjUse(1,160,26)
+expect within 60 ^done :: (jjU.on?'using ':'done ')+jjSeen().text
+expect ^slow server, released early: :: 'slow server, released early: '+jjSeen().text
+js jjUse(1,400,0)
+expect within 90 ^done :: (jjU.on?'using ':'done ')+jjSeen().text
+expect ^slow server, kept down: :: 'slow server, kept down: '+jjSeen().text
+js jjS.slow=0;mc.options.keyUse.setDown(false);"normal speed"
+expect within 60 ^over true :: 'over '+!jjClient().isTimeStopped()+' '+(jjS.now==null)
+wait 100
+# three mobs that move: a husk after a villager who runs from it, and a chicken, in a pen of barriers
+js var jjMobs={},jjArmed=false;function jjRound(v){return Math.round(v*1000)/1000;}function jjFrame(e){var m=e.getEntity(),k=Java.type('net.minecraft.world.entity.EntityType').getKey(m.getType()).getPath();if(!jjArmed||!(k in jjMobs)||jjMobs[k].length>=40)return;var t=e.getPartialTick(),l=e.getPoseStack().last().pose(),c=mc.gameRenderer.getMainCamera().getPosition(),w=m.walkAnimation;jjMobs[k].push({x:m.getX(),y:m.getY(),z:m.getZ(),xOld:m.xOld,yOld:m.yOld,zOld:m.zOld,body:m.yBodyRot,bodyOld:m.yBodyRotO,head:m.yHeadRot,headOld:m.yHeadRotO,pitch:m.getXRot(),pitchOld:m.xRotO,walk:w.position(),walkSpeed:w.speed(),walkDrawn:w.position(t),walkSpeedDrawn:w.speed(t),attack:m.getAttackAnim(t),hurt:m.hurtTime,ticks:m.tickCount,partial:t,drawnX:l.m30()+c.x,drawnY:l.m31()+c.y,drawnZ:l.m32()+c.z,ticking:''+m['legacyconnector$canUpdate']()});}function jjArm(){jjMobs={husk:[],villager:[],chicken:[]};jjArmed=true;}"mobs"
+js function jjReport(){var full=true,still=true,out=[];for(var k in jjMobs){var f=jjMobs[k],v=[];if(f.length<40)full=false;if(f.length>0)for(var n in f[0]){var a=f[0][n],lo=a,hi=a,ch=0;for(var i=1;i<f.length;i++){var b=f[i][n];if(b!==f[i-1][n])ch++;if(b<lo)lo=b;if(b>hi)hi=b;}if(ch>0&&(typeof a!='number'||hi-lo>0.0005))v.push(n+' '+(typeof a=='number'?jjRound(lo)+'..'+jjRound(hi):lo+'..'+hi)+' ('+ch+' changes, first '+(typeof a=='number'?jjRound(a):a)+', last '+(typeof a=='number'?jjRound(f[f.length-1][n]):f[f.length-1][n])+')');}if(v.length>0)still=false;out.push(k+' '+f.length+' frames '+(v.length?'MOVES '+v.join(', '):'still')+(f.length?' [ticking '+f[0].ticking+' partial '+jjRound(f[0].partial)+']':''));}return {full:full,still:still,text:out.join(' | ')};}Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,true,Java.type('net.neoforged.neoforge.client.event.RenderLivingEvent$Pre').class,new (Java.type('java.util.function.Consumer'))(function(e){try{jjFrame(e);}catch(x){log.error('jojo1165-timestop recorder '+x);jjArmed=false;}}));"listening"
+cmd /fill -5 -60 5 5 -55 13 minecraft:barrier outline
+cmd /summon minecraft:villager 1.5 -59 10.5 {Invulnerable:1b,Silent:1b}
+cmd /summon minecraft:chicken -2.5 -59 8.5 {Silent:1b}
+cmd /summon minecraft:husk 3.5 -59 11.5 {Silent:1b}
+look 0 5
+wait 30
+# the recorder sees movement while time runs
+js jjArm();"armed"
+expect within 20 ^running true .*husk 40 frames MOVES .*villager 40 frames MOVES .*chicken 40 frames MOVES :: (function(){var r=jjReport();return 'running '+r.full+' '+r.text;})()
+expect ^stopping$ :: jjServer(function(p,w){var H=Java.type('com.github.standobyte.jojo.capability.world.TimeStopHandler'),I=Java.type('com.github.standobyte.jojo.capability.world.TimeStopInstance'),C=Java.type('net.minecraft.world.level.ChunkPos'),l=p.level();if(!H.isTimeStopped(l,p.blockPosition()))H.stopTime(l,new I(l,600,new C(p.blockPosition()),12,p,jjInit().THE_WORLD_TIME_STOP.get()));return 'stopping';})
+expect within 5 ^stopped true :: 'stopped '+jjClient().isTimeStopped()
+wait 20
+js jjArm();"armed"
+expect within 20 ^recorded true :: (function(){var r=jjReport();return 'recorded '+r.full+' '+r.text;})()
+expect ^still true true :: (function(){var r=jjReport();return 'still '+r.full+' '+r.still+' '+r.text;})()
+expect ^during true :: 'during '+jjClient().isTimeStopped()+' tick '+jjClient().getTimeStopTicks()
+shot jojo1165-timestop-mobs
+js jjArmed=false;"done"
+logabsent jojo1165-timestop recorder
+logabsent Using duplicate id jojo:
+logabsent VerifyError
+logabsent Exception in server tick loop

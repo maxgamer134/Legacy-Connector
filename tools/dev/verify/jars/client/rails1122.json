@@ -1,0 +1,6 @@
+{"suite": "rails1122",
+ "jars": [
+  {"line": ["1.12.2", "StevesCarts-1.12.2"], "file": "StevesCarts-1.12.2-2.4.32.137.jar", "project": "KmF562z8", "version": "fELgz3u1", "size": 2475522, "sha1": "4b51d6abd0236f7b4df39a897e91577ff415c355", "sha512": "400038e45e282fb5c692eef4f5111d897a5462c13a30d535a63ae09089fbfd9260b8d4d98e5e7b5e7adea6c6d31f11fbe17360c0dc76c9449df781efda7ca06d", "url": "https://cdn.modrinth.com/data/KmF562z8/versions/fELgz3u1/StevesCarts-1.12.2-2.4.32.137.jar"},
+  {"line": ["1.12.2", "RebornCore-1.12.2"], "file": "RebornCore-1.12.2-3.9.2.319-universal.jar", "project": "3NCrJdj3", "version": "4ethGPxW", "size": 560802, "sha1": "3d4e4f34054cb6f1878855dbdee599eab44502dc", "sha512": "9e3919f2bbc79ab7bf6b1e71efebd1cb6eda20c9a12f61a466030abba01b81489ffade45518448e93d55caf808cd1a79f26e78d7b272d6702e4ee63f67052978", "url": "https://cdn.modrinth.com/data/3NCrJdj3/versions/4ethGPxW/RebornCore-1.12.2-3.9.2.319-universal.jar"}
+ ],
+ "missing": []}

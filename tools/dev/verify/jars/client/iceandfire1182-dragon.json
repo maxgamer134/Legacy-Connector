@@ -1,0 +1,6 @@
+{"suite": "iceandfire1182-dragon",
+ "jars": [
+  {"line": ["1.18.2", "iceandfire-2.1.13"], "file": "iceandfire-2.1.13-1.18.2-beta-3.jar", "project": "LVnvHVBp", "version": "EkpdpGA3", "size": 21531214, "sha1": "a4630af26a3220d874af061edd4c4a732d400542", "sha512": "47a75e0041320275f28229496357916a7398d52f9547033042b5c0f685f7b54baa853e33ce024c2e350b1251976f6c841fd2cefbf80c1279f67eff8a431bb224", "url": "https://cdn.modrinth.com/data/LVnvHVBp/versions/EkpdpGA3/iceandfire-2.1.13-1.18.2-beta-3.jar"},
+  {"line": ["1.18.2", "citadel-1.11.3"], "file": "citadel-1.11.3-1.18.2.jar", "project": "jJfV67b1", "version": "ge8ra0kG", "size": 503137, "sha1": "ca5d46c752f10dae0d77d41a52527f6eacd1895e", "sha512": "e68dc01266a887238e2f26fba9534d78be6d816b34985c3d84a924f8110c1cb88d59f943e9be60900323985d4bab13f8d73f23afea02cc8a0b1b3050448df1c6", "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/ge8ra0kG/citadel-1.11.3-1.18.2.jar"}
+ ],
+ "missing": []}

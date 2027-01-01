@@ -21,8 +21,7 @@ shot fluiduct-world-reload
 cmd /tp @s 512 150 512
 wait 100
 cmd /tp @s 11.5 149 12.5 160 -18
-wait 100
-expect 48 matching fluids :: fluiductCheck()
+expect within 20 48 matching fluids :: fluiductCheck()
 shot fluiduct-chunk-reload
 expect queued :: fluiductQueueInitialThenUpdate()
 wait 20

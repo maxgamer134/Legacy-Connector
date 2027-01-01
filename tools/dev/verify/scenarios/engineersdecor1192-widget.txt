@@ -1,0 +1,15 @@
+# A 1.19.2 widget that draws itself and calls super.renderButton (Engineer's Decor, Guis$UiWidget: the base of its screens' widgets) gets the old button drawn.
+# renderWidget is abstract in 1.21.1; the layer's default for it asks the widget's own renderButton first, which made this very call.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh engineersdecor1192-widget
+mods: 1.19.2 engineersdecor-1.19.2
+world: minecraft:flat
+wait 40
+inv
+wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+expect ^added :: (function(){var W=Java.type('wile.engineersdecor.libmc.Guis$UiWidget'),T=Java.type('net.minecraft.network.chat.Component');mc.screen.renderables.add(new W(10,10,120,20,T.literal('old widget')));return 'added '+mc.screen.renderables.size();})()
+wait 20
+shot widget
+expect ^open true$ :: 'open '+(mc.screen!=null)
+logabsent StackOverflowError
+logabsent AbstractMethodError

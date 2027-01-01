@@ -1,0 +1,8 @@
+# Tinkers' Construct 1.20.1 keeps a stack of filled tanks as one tank whose own writeToNBT/readFromNBT divide and multiply the amount by the stack's
+# size: 2000 in a stack of two is 1000 in each item. With the plain FluidTank's save methods each item held the whole amount.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh tconstruct1201-tank-stack
+mods: 1.20.1 TConstruct-1.20.1
+mods: 1.20.1 Mantle-1.20.1
+world: minecraft:flat
+wait 40
+expect ^TANK two=2000/minecraft:water one=1000 three=3000 empty=0$ :: (function(){try{var F=Java.type('net.minecraft.world.level.material.Fluids'),S=Java.type('net.neoforged.neoforge.fluids.FluidStack'),T=Java.type('slimeknights.tconstruct.smeltery.item.TankItem'),I=Java.type('net.minecraft.world.item.ItemStack'),R=Java.type('net.minecraft.resources.ResourceLocation'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries');var two=new I(B.ITEM.get(R.parse('tconstruct:seared_fuel_tank')),2);var t=T.getTank(two,2);t.setFluid(new S(F.WATER,2000));T.setTank(two,t);var f=T.getTank(two,2).getFluid(),r='TANK two='+f.getAmount()+'/'+B.FLUID.getKey(f.getFluid())+' one='+T.getTank(two.copyWithCount(1),1).getFluidAmount()+' three='+T.getTank(two.copyWithCount(3),3).getFluidAmount();var e=T.getTank(two,2);e.setFluid(S.EMPTY);T.setTank(two,e);return r+' empty='+T.getTank(two,2).getFluidAmount();}catch(e){return 'TANK '+e;}})()

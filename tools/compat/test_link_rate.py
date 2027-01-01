@@ -17,7 +17,7 @@ e.jar\tmethod\tcom/example/Foo.bar(Lnet/minecraft/class_2338;)V
 e.jar\tfield\tnet/minecraft/world/entity/Entity.field_6002:Lnet/minecraft/world/level/Level;
 f.jar\trefs\t100
 f.jar\tclass\tnet/fabricmc/api/ModInitializer
-f.jar\tfield\torg/kylepitcock/legacyconnector/v1_16_5/Foo.bar:I
+f.jar\tfield\torg/kylebeep/legacyconnector/v1_16_5/Foo.bar:I
 f.jar\tmethod\tnet/minecraft/world/level/Level.foo()V
 """
 
@@ -26,7 +26,7 @@ class ClassifyTest(unittest.TestCase):
     def test_groups(self):
         self.assertEqual(lr.classify("net/minecraft/world/level/Level.getLogicalHeight()I"), "mc")
         self.assertEqual(lr.classify("legacyconnector/v1_17_1/X.y()V"), "layer")
-        self.assertEqual(lr.classify("org/kylepitcock/legacyconnector/v1_16_5/Foo.bar:I"), "layer")
+        self.assertEqual(lr.classify("org/kylebeep/legacyconnector/v1_16_5/Foo.bar:I"), "layer")
         self.assertEqual(lr.classify("net/minecraft/class_1937"), "intermediary")
         self.assertEqual(lr.classify("com/example/Foo.bar(Lnet/minecraft/class_2338;)V"), "intermediary")
         self.assertEqual(lr.classify("net/minecraft/world/entity/Entity.field_6002:Lnet/minecraft/world/level/Level;"), "intermediary")

@@ -1,0 +1,100 @@
+# Botania's Flower Bag for 1.12.2 keeps its flowers in a Forge item capability: they stay through moving the bag, leaving the world, a chest and a drop.
+# judge: the bag's screen shows the white and the red flowers with their numbers in every picture, the empty places as pale flowers.
+mods: 1.12.2 Botania r1.10-363
+mods: 1.12.2 Baubles-1.12-1.5
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+cmd /gamemode survival @s
+wait 20
+expect ^GIVEN true true true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,L=Java.type('net.minecraft.resources.ResourceLocation'),S=Java.type('net.minecraft.world.item.ItemStack');var v=p.getInventory(),a=['flowerbag','flower','flower14'],n=[1,10,7],r='GIVEN';v.clearContent();for(var i=0;i<3;i++){var k=L.fromNamespaceAndPath('botania',a[i]);r+=' '+R.containsKey(k);if(R.containsKey(k))v.setItem(i,new S(R.get(k),n[i]));}p.inventoryMenu.broadcastChanges();return r;}})).get();})()
+slot 0
+wait 10
+useitem
+wait 20
+shot flower-bag-empty
+expect ^MOVED 2$ :: (function(){var out='not run';mc.executeBlocking(function(){var T=Java.type('net.minecraft.world.inventory.ClickType'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,m=mc.player.containerMenu;function id(s){return s.isEmpty()?'-':R.getKey(s.getItem()).getPath();}function click(i,b,t){mc.gameMode.handleInventoryMouseClick(m.containerId,i,b,t,mc.player);}var n=0;for(var i=m.slots.size()-36;i<m.slots.size();i++)if(/^flower(14)?$/.test(id(m.slots.get(i).getItem()))){click(i,0,T.QUICK_MOVE);n++;}out='MOVED '+n;});log.info('SCENARIO '+out);return out;})()
+wait 10
+expect ^BAG 0:10 14:7$ :: (function(){var out='not run';mc.executeBlocking(function(){var T=Java.type('net.minecraft.world.inventory.ClickType'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,m=mc.player.containerMenu;function id(s){return s.isEmpty()?'-':R.getKey(s.getItem()).getPath();}function click(i,b,t){mc.gameMode.handleInventoryMouseClick(m.containerId,i,b,t,mc.player);}var a=[];if(mc.screen!=null&&m.slots.size()>=52)for(var i=0;i<16;i++){var s=m.slots.get(i).getItem();if(!s.isEmpty())a.push(i+':'+s.getCount());}out='BAG '+a.join(' ');});log.info('SCENARIO '+out);return out;})()
+shot flower-bag-filled
+close
+wait 10
+# moved to another place of the inventory and back, with the client's own clicks
+inv
+wait 10
+expect ^AT flowerbag$ :: (function(){var out='not run';mc.executeBlocking(function(){var T=Java.type('net.minecraft.world.inventory.ClickType'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,m=mc.player.containerMenu;function id(s){return s.isEmpty()?'-':R.getKey(s.getItem()).getPath();}function click(i,b,t){mc.gameMode.handleInventoryMouseClick(m.containerId,i,b,t,mc.player);}click(36,0,T.PICKUP);click(20,0,T.PICKUP);out='AT '+id(m.slots.get(20).getItem());});log.info('SCENARIO '+out);return out;})()
+wait 10
+expect ^AT flowerbag$ :: (function(){var out='not run';mc.executeBlocking(function(){var T=Java.type('net.minecraft.world.inventory.ClickType'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,m=mc.player.containerMenu;function id(s){return s.isEmpty()?'-':R.getKey(s.getItem()).getPath();}function click(i,b,t){mc.gameMode.handleInventoryMouseClick(m.containerId,i,b,t,mc.player);}click(20,0,T.PICKUP);click(36,0,T.PICKUP);out='AT '+id(m.slots.get(36).getItem());});log.info('SCENARIO '+out);return out;})()
+close
+wait 10
+useitem
+wait 20
+expect ^BAG 0:10 14:7$ :: (function(){var out='not run';mc.executeBlocking(function(){var T=Java.type('net.minecraft.world.inventory.ClickType'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,m=mc.player.containerMenu;function id(s){return s.isEmpty()?'-':R.getKey(s.getItem()).getPath();}function click(i,b,t){mc.gameMode.handleInventoryMouseClick(m.containerId,i,b,t,mc.player);}var a=[];if(mc.screen!=null&&m.slots.size()>=52)for(var i=0;i<16;i++){var s=m.slots.get(i).getItem();if(!s.isEmpty())a.push(i+':'+s.getCount());}out='BAG '+a.join(' ');});log.info('SCENARIO '+out);return out;})()
+close
+wait 10
+# out of the world and in again
+reload
+wait 100
+slot 0
+wait 10
+useitem
+wait 20
+expect ^BAG 0:10 14:7$ :: (function(){var out='not run';mc.executeBlocking(function(){var T=Java.type('net.minecraft.world.inventory.ClickType'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,m=mc.player.containerMenu;function id(s){return s.isEmpty()?'-':R.getKey(s.getItem()).getPath();}function click(i,b,t){mc.gameMode.handleInventoryMouseClick(m.containerId,i,b,t,mc.player);}var a=[];if(mc.screen!=null&&m.slots.size()>=52)for(var i=0;i<16;i++){var s=m.slots.get(i).getItem();if(!s.isEmpty())a.push(i+':'+s.getCount());}out='BAG '+a.join(' ');});log.info('SCENARIO '+out);return out;})()
+shot flower-bag-after-reload
+close
+wait 10
+# flowers from the ground go into a bag that is not in the hand
+slot 4
+wait 10
+cmd /execute at @s run summon minecraft:item ~ ~ ~ {Item:{id:"botania:flower",count:5}}
+wait 60
+slot 0
+wait 10
+useitem
+wait 20
+expect ^BAG 0:15 14:7$ :: (function(){var out='not run';mc.executeBlocking(function(){var T=Java.type('net.minecraft.world.inventory.ClickType'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,m=mc.player.containerMenu;function id(s){return s.isEmpty()?'-':R.getKey(s.getItem()).getPath();}function click(i,b,t){mc.gameMode.handleInventoryMouseClick(m.containerId,i,b,t,mc.player);}var a=[];if(mc.screen!=null&&m.slots.size()>=52)for(var i=0;i<16;i++){var s=m.slots.get(i).getItem();if(!s.isEmpty())a.push(i+':'+s.getCount());}out='BAG '+a.join(' ');});log.info('SCENARIO '+out);return out;})()
+close
+wait 10
+# in a chest, over another visit to the world, and back
+cmd /setblock 0 149 2 minecraft:chest
+wait 10
+useat 0 149 2
+wait 20
+expect ^MOVED 1$ :: (function(){var out='not run';mc.executeBlocking(function(){var T=Java.type('net.minecraft.world.inventory.ClickType'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,m=mc.player.containerMenu;function id(s){return s.isEmpty()?'-':R.getKey(s.getItem()).getPath();}function click(i,b,t){mc.gameMode.handleInventoryMouseClick(m.containerId,i,b,t,mc.player);}var n=0;for(var i=m.slots.size()-36;i<m.slots.size();i++)if(/^flowerbag$/.test(id(m.slots.get(i).getItem()))){click(i,0,T.QUICK_MOVE);n++;}out='MOVED '+n;});log.info('SCENARIO '+out);return out;})()
+wait 10
+close
+wait 10
+reload
+wait 100
+useat 0 149 2
+wait 20
+expect ^TAKEN 1$ :: (function(){var out='not run';mc.executeBlocking(function(){var T=Java.type('net.minecraft.world.inventory.ClickType'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,m=mc.player.containerMenu;function id(s){return s.isEmpty()?'-':R.getKey(s.getItem()).getPath();}function click(i,b,t){mc.gameMode.handleInventoryMouseClick(m.containerId,i,b,t,mc.player);}var n=0;for(var i=0;i<27;i++)if(id(m.slots.get(i).getItem())=='flowerbag'){click(i,0,T.SWAP);n++;}out='TAKEN '+n;});log.info('SCENARIO '+out);return out;})()
+wait 10
+close
+wait 10
+slot 0
+wait 10
+useitem
+wait 20
+expect ^BAG 0:15 14:7$ :: (function(){var out='not run';mc.executeBlocking(function(){var T=Java.type('net.minecraft.world.inventory.ClickType'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,m=mc.player.containerMenu;function id(s){return s.isEmpty()?'-':R.getKey(s.getItem()).getPath();}function click(i,b,t){mc.gameMode.handleInventoryMouseClick(m.containerId,i,b,t,mc.player);}var a=[];if(mc.screen!=null&&m.slots.size()>=52)for(var i=0;i<16;i++){var s=m.slots.get(i).getItem();if(!s.isEmpty())a.push(i+':'+s.getCount());}out='BAG '+a.join(' ');});log.info('SCENARIO '+out);return out;})()
+shot flower-bag-after-chest
+close
+wait 10
+# thrown down and picked up again
+look 0 60
+wait 5
+expect ^THROWN true$ :: (function(){var out='not run';mc.executeBlocking(function(){var T=Java.type('net.minecraft.world.inventory.ClickType'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,m=mc.player.containerMenu;function id(s){return s.isEmpty()?'-':R.getKey(s.getItem()).getPath();}function click(i,b,t){mc.gameMode.handleInventoryMouseClick(m.containerId,i,b,t,mc.player);}out='THROWN '+mc.player.drop(true);});log.info('SCENARIO '+out);return out;})()
+wait 5
+expect ^HAND -$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,L=Java.type('net.minecraft.resources.ResourceLocation'),S=Java.type('net.minecraft.world.item.ItemStack');var s=p.getMainHandItem();return 'HAND '+(s.isEmpty()?'-':''+s);}})).get();})()
+wait 60
+cmd /execute as @e[type=minecraft:item,distance=..10] at @p run tp @s ~ ~ ~
+wait 40
+expect ^BACK flowerbag$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,L=Java.type('net.minecraft.resources.ResourceLocation'),S=Java.type('net.minecraft.world.item.ItemStack');var s=p.getInventory().getItem(0);return 'BACK '+(s.isEmpty()?'-':R.getKey(s.getItem()).getPath());}})).get();})()
+useitem
+wait 20
+expect ^BAG 0:15 14:7$ :: (function(){var out='not run';mc.executeBlocking(function(){var T=Java.type('net.minecraft.world.inventory.ClickType'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,m=mc.player.containerMenu;function id(s){return s.isEmpty()?'-':R.getKey(s.getItem()).getPath();}function click(i,b,t){mc.gameMode.handleInventoryMouseClick(m.containerId,i,b,t,mc.player);}var a=[];if(mc.screen!=null&&m.slots.size()>=52)for(var i=0;i<16;i++){var s=m.slots.get(i).getItem();if(!s.isEmpty())a.push(i+':'+s.getCount());}out='BAG '+a.join(' ');});log.info('SCENARIO '+out);return out;})()
+shot flower-bag-after-drop
+close
+wait 10

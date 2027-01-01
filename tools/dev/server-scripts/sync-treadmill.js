@@ -52,7 +52,7 @@ if (tick == 3) {
   } else {
   // 1) right-click the treadmill with a pig spawn egg (creative)
   var egg = byName("minecraft:pig_spawn_egg");
-  var stk = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122").fromModern(egg);
+  var stk = T("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").fromModern(egg);
   var it = stk.getItem();
   out("egg legacy item class " + it.getClass().getName() + " isMonsterPlacer=" + (it instanceof T("legacyconnector.v1_12_2.net.minecraft.item.ItemMonsterPlacer")));
   try { out("getNamedIdFrom=" + T("legacyconnector.v1_12_2.net.minecraft.item.ItemMonsterPlacer").getNamedIdFrom(stk)); } catch (e) { out("getNamedIdFrom EXC " + e); }
@@ -69,7 +69,7 @@ if (tick == 3) {
 if (tick == 10 && G.tm && false) {
   var lw = G.tm.getWorld();
   var Ent = T("me.ichun.mods.sync.common.tileentity.TileEntityTreadmill");
-  var wp = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(G.pig);
+  var wp = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(G.pig);
   out("valid=" + Ent.isEntityValidForTreadmill(wp) + " wrapClass=" + wp.getClass().getName() + " isLiving=" + (wp instanceof T("legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving")));
   var AABB = T("legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB");
   var l = lw.getEntitiesWithinAABB(T("legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving").class, new AABB(9.0, 100.0, 7.0, 12.0, 104.0, 11.0));

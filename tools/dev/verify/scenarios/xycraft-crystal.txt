@@ -15,7 +15,6 @@ shot xycraft-crystals-reloaded
 cmd /tp @s 512 150 512
 wait 100
 cmd /tp @s 2 153 12 180 18
-wait 100
-expect 6 cyan crystal models :: crystalCheck()
+expect within 20 6 cyan crystal models :: crystalCheck()
 shot xycraft-crystals-chunk-reload
 logabsent Legacy block renderer .* failed|Legacy renderer .* failed

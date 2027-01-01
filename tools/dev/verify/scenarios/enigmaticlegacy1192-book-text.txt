@@ -1,0 +1,35 @@
+# The Acknowledgment's small text at whole pixels: a 1280x720 window with GUI scale 2 and 1.
+failures: all
+mods: 1.19.2 EnigmaticLegacy-2.26.5
+mods: . curios-neoforge-9.5.1
+mods: . caelus-neoforge-7.0.1+1.21.1.jar
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('enigmaticlegacy')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('patchouli')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /give @s enigmaticlegacy:the_acknowledgment 1
+wait 10
+expect ^HAS enigmaticlegacy:the_acknowledgment :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='enigmaticlegacy:the_acknowledgment')return 'HAS enigmaticlegacy:the_acknowledgment '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.getWindow().setWindowed(1280,720);return 'asked';}catch(e){return 'ERR '+e;}}})).get()
+wait 40
+expect ^WINDOW 1280x720 scale 2$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.getWindow().setWindowed(1280,720);mc.options.guiScale().set(2);mc.resizeDisplay();var w=mc.getWindow();return 'WINDOW '+w.getWidth()+'x'+w.getHeight()+' scale '+w.getGuiScale();}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+useitem
+wait 20
+expect ^GuiBook :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 10
+shot scale2
+expect ^WINDOW 1280x720 scale 1$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.getWindow().setWindowed(1280,720);mc.options.guiScale().set(1);mc.resizeDisplay();var w=mc.getWindow();return 'WINDOW '+w.getWidth()+'x'+w.getHeight()+' scale '+w.getGuiScale();}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^GuiBook :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 10
+shot scale1
+logabsent An exception was thrown in the code of legacy 1.19.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

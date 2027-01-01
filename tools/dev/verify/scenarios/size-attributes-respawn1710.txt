@@ -1,0 +1,16 @@
+# A size only the server gave a player (SizeAttributes) does not stay on the client when the player comes back from the End: the server's new player has
+# no size, the client's new one copied the old one's attributes. Then after a death (nothing copied) and a new size after the return.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+cmd /fill -4 148 -4 4 148 8 minecraft:stone
+cmd /spawnpoint @s 0 149 0
+cmd /gamerule doImmediateRespawn true
+js server.execute(function(){Java.type("org.kylebeep.legacyconnector.core.LegacyEntitySizes").setSize(server.getPlayerList().getPlayers().get(0),1.2,3.6,true);}); "sent"
+expect within 60 ^big client=3\.60 server=3\.60$ :: "big client="+mc.player.getBbHeight().toFixed(2)+" server="+server.getPlayerList().getPlayers().get(0).getBbHeight().toFixed(2)
+js var before=mc.player; server.execute(function(){var p=server.getPlayerList().getPlayers().get(0),P=Java.type("net.minecraft.network.protocol.game.ServerboundClientCommandPacket");p.wonGame=true;p.connection.handleClientCommand(new P(Java.type("net.minecraft.network.protocol.game.ServerboundClientCommandPacket$Action").PERFORM_RESPAWN));}); "back from the End"
+wait 60
+expect within 60 ^end new=true client=1\.80 server=1\.80$ :: "end new="+(mc.player!==before)+" client="+mc.player.getBbHeight().toFixed(2)+" server="+server.getPlayerList().getPlayers().get(0).getBbHeight().toFixed(2)
+js server.execute(function(){Java.type("org.kylebeep.legacyconnector.core.LegacyEntitySizes").setSize(server.getPlayerList().getPlayers().get(0),1.2,3.6,true);}); "sent"
+expect within 60 ^again client=3\.60 server=3\.60$ :: "again client="+mc.player.getBbHeight().toFixed(2)+" server="+server.getPlayerList().getPlayers().get(0).getBbHeight().toFixed(2)
+cmd /kill @s
+wait 60
+expect within 60 ^dead alive=true client=1\.80 server=1\.80$ :: "dead alive="+mc.player.isAlive()+" client="+mc.player.getBbHeight().toFixed(2)+" server="+server.getPlayerList().getPlayers().get(0).getBbHeight().toFixed(2)

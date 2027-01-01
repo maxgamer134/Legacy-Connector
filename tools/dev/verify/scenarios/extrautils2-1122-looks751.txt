@@ -1,0 +1,77 @@
+# #751: Extra Utilities 2 1.9.9 (1.12.2): every block and item model is made in code, with sprites the mod builds itself (compressed blocks, coloured blocks, glass that joins), also after a second loading of the resources.
+# judge: -items-N: every item has its own picture, none purple and black, no plain cube where the mod has a shape; -blocks: the placed blocks like their items;
+#        -items-again and -blocks-again, after the resources were loaded again (F3+T): the same as before.
+# MISSING is a lookup of the models; the pictures decide.
+mods: 1.12.2 extrautils2-1.12-1.9.9
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 1 OF 1$ :: L751.loaded(["extrautils2"])
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /fill -20 149 -20 20 156 20 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+js mc.options.gamma().set(java.lang.Double.valueOf(0)); mc.options.hideGui = false; "ok"
+expect ^MISSING 0 OF [1-9] :: L751.missing("extrautils2")
+expect ^PAGE 0 HAS [1-9] :: L751.fill(L751.stacks("extrautils2"), 0)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot extrautils2-1122-looks751-items-0
+js L751.keep("items")
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE 1 HAS [1-9] :: L751.fill(L751.stacks("extrautils2"), 1)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot extrautils2-1122-looks751-items-1
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE 2 HAS [1-9] :: L751.fill(L751.stacks("extrautils2"), 2)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot extrautils2-1122-looks751-items-2
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+cmd /clear @s
+expect ^PLACED 8 OF 8 :: L751.row("extrautils2", [/[|]Compressed Cobblestone/, /Octuple Compressed Cobblestone/, /[|]Compressed Dirt/, /Angel Block/, /Bedrock Bricks/, /Rainbow Stone/, /Cursed Earth/, /Mechanical Crafter/], -7, 149, 4, 2, 0)
+expect ^PLACED 8 OF 8 :: L751.row("extrautils2", [/Thickened Glass \(Bordered\)/, /Thickened Glass \(Bordered\)/, /Thickened Glass \(Bordered\)/, /Thickened Glass \(Patterned\)/, /Thickened Glass \(Patterned\)/, /Border Stone/, /Border Stone/, /Crossed Stone/], -4, 149, 1, 1, 0)
+cmd /tp @s 0.5 151.5 -3.5 0 32
+wait 80
+shot extrautils2-1122-looks751-blocks
+js L751.keep("blocks")
+expect ^PURPLE \d{1,2}$ :: L751.pink()
+js L751.mark()
+js (function(){mc.execute(function(){mc.reloadResourcePacks();});return "reloading";})()
+wait 60
+expect within 180 ^RELOADED$ :: L751.reloaded()
+wait 60
+shot extrautils2-1122-looks751-blocks-again
+expect ^CHANGED [0-5]$ :: L751.changed("blocks")
+expect ^PURPLE \d{1,2}$ :: L751.pink()
+expect ^MISSING 0 OF [1-9] :: L751.missing("extrautils2")
+expect ^PAGE 0 HAS [1-9] :: L751.fill(L751.stacks("extrautils2"), 0)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot extrautils2-1122-looks751-items-again
+expect ^CHANGED [0-5]$ :: L751.changed("items")
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+logabsent NoSuchMethodError|AbstractMethodError

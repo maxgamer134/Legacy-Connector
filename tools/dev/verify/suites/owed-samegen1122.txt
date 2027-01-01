@@ -1,0 +1,15 @@
+# Does one seed make one world? Two launches, each with a new world of the same seed, look at the same 21x21 chunks of the overworld and of the mods'
+# dimensions; the report lists the chunks, blocks and structures that differ (no failure, verify/world_compare.py) and the order the chunks were populated
+# in. A failure is a chunk that never gets finished, a launch without its fingerprint, or what fails every suite.
+# Generators that reach beyond their chunk: the Aether's dungeons and clouds (a dimension of its own), Doomlike Dungeons and Tinkers' slime islands (overworld).
+# launches: 2
+# fresh-world: yes
+# env: LC_POPULATE_AUDIT=1
+# script: world-fingerprint 24000 200
+# expect-log: WORLD FINGERPRINT DONE
+# reject-log: WORLD FINGERPRINT STUCK
+# reject-log: SERVERSCRIPT failed
+1.12.2 aether-1.12.2-v1.5.4.1.jar
+1.12.2 dldungeonsjbg-1.14.17-MC1.12.2.jar
+1.12.2 TConstruct-1.12.2-2.13.0.183.jar
+1.12.2 Mantle-1.12-1.3.3.55.jar

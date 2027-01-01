@@ -1,0 +1,17 @@
+{
+ "mc": "1.9.4",
+ "forge": "1.9.4-12.17.0.2317-1.9.4",
+ "level-type": "FLAT",
+ "seed": 1234,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "census": 5,
+ "commands": [
+  "setblock 3 4 3 minecraft:chest 0 replace {Items:[{Slot:0b,id:\"biomesoplenty:gem\",Count:17b,Damage:3s},{Slot:1b,id:\"minecraft:stone\",Count:7b,Damage:0s},{Slot:2b,id:\"minecraft:wool\",Count:3b,Damage:14s}]}",
+  "setblock 7 4 3 biomesoplenty:gem_ore 1",
+  "setblock 9 4 3 biomesoplenty:gem_block 2"
+ ]
+}

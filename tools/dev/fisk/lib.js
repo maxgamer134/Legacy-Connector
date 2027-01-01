@@ -12,7 +12,7 @@ var EquipmentSlot = Java.type("net.minecraft.world.entity.EquipmentSlot");
 var Vec3 = Java.type("net.minecraft.world.phys.Vec3");
 var BlockPos = Java.type("net.minecraft.core.BlockPos");
 var Blocks = Java.type("net.minecraft.world.level.block.Blocks");
-var EntityBridge = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge");
+var EntityBridge = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge");
 var LItemStack = Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack");
 var Vars = Java.type("com.fiskmods.heroes.common.data.var.Vars");
 var Hero = Java.type("com.fiskmods.heroes.common.hero.Hero");
@@ -29,7 +29,7 @@ var FAKES = [];          // every fake client: {p, conn, chan, out: [packet summ
 var KeepAliveS = Java.type("net.minecraft.network.protocol.common.ServerboundKeepAlivePacket");
 var KeepAliveC = Java.type("net.minecraft.network.protocol.common.ClientboundKeepAlivePacket");
 var CCPP = Java.type("net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket");
-var LP = Java.type("org.kylepitcock.legacyconnector.core.network.LegacyPayload");
+var LP = Java.type("org.kylebeep.legacyconnector.core.network.LegacyPayload");
 var BundleP = Java.type("net.minecraft.network.protocol.game.ClientboundBundlePacket");
 function summarize(m) {
   if (m instanceof BundleP) { var o = [], it = m.subPackets().iterator(); while (it.hasNext()) o.push(summarize(it.next())); return o.join(", "); }

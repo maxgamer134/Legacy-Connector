@@ -1,0 +1,35 @@
+# 1.13.2 in a real client: The Rings of Power's Vilya, carried in the inventory, gives its potion effects (the item's own inventory tick), and using
+# it gives more; its texture is in the hand.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh ringspower1132-rings
+mods: 1.13.2 [1.13.2] The Rings of Power 24.07.19 (Forge)
+failures: all
+cmd /gamerule fallDamage false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doImmediateRespawn true
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^LOADED all$ :: (function(){return 'LOADED '+(Java.type('net.neoforged.fml.ModList').get().isLoaded('trop')?'all':'without trop');})()
+cmd /fill -12 149 -12 12 149 12 minecraft:smooth_stone
+cmd /fill -12 150 -12 12 160 12 minecraft:air
+cmd /gamemode survival
+cmd /effect clear @s
+cmd /clear @s
+cmd /tp @s 0.5 150 0.5 0 40
+cmd /item replace entity @s weapon.mainhand with trop:ring_vilya
+wait 60
+js var FX=function(){var o=[];server.executeBlocking(function(){var it=server.getPlayerList().getPlayers().get(0).getActiveEffects().iterator();while(it.hasNext())o.push(String(it.next().getEffect().getRegisteredName()).split(':')[1]);});o.sort();return 'EFFECTS '+o.join(' ');}; 'defined'
+expect ^EFFECTS \w+.*$ :: FX()
+cmd /effect clear @s
+cmd /item replace entity @s inventory.0 with trop:ring_narya
+wait 60
+expect ^EFFECTS \w+.*$ :: FX()
+holduse 3
+wait 20
+expect ^EFFECTS .*regeneration.*$ :: FX()
+shot ringspower1132-held
+inv
+wait 20
+shot ringspower1132-inventory
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown|failed \(logged once\)|An exception was thrown in the code of legacy)

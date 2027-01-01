@@ -1,0 +1,5 @@
+{"suite": "lycanites1201-content",
+ "jars": [
+  {"line": ["1.20.1", "lycanitesmobs-0.1.1-alpha"], "file": "lycanitesmobs-0.1.1-alpha.jar", "project": "kESMTJSz", "version": "KBI6DZb1", "size": 120323625, "sha1": "643557d528fbff25af1090393548474a9422936c", "sha512": "67bf1a7e2ff51dafca1f1c63ae54616bf3cd8a6235c6ffcf48209f30e3b27be61c43d7aba1cacc84bcf0b03a8b1faeca324449c719109e7348cb875cec35ac19", "url": "https://cdn.modrinth.com/data/kESMTJSz/versions/KBI6DZb1/lycanitesmobs-0.1.1-alpha.jar"}
+ ],
+ "missing": []}

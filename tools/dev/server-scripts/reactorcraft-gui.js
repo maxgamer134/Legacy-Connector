@@ -5,9 +5,9 @@ var __p = String(java.lang.System.getProperty("legacyconnector.serverScript") ||
 load(__p.substring(0, __p.lastIndexOf("/") + 1) + "lib-reika.js");
 var Y = 100, X = 300, Z = 300;
 var RT = Java.type("Reika.ReactorCraft.Registry.ReactorTiles");
-var GB = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.GuiBridge");
-var LM = Java.type("org.kylepitcock.legacyconnector.v1_7_10.gui.LegacyMenu");
-var EB = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge");
+var GB = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.GuiBridge");
+var LM = Java.type("org.kylebeep.legacyconnector.v1_7_10.gui.LegacyMenu");
+var EB = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge");
 var LW = Java.type("legacyconnector.v1_7_10.net.minecraft.world.World");
 var out = "";
 var NAMES = Java.from(RT.values()).map(function (m) { return m.name(); });

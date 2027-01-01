@@ -1,0 +1,7 @@
+# Minecraft 1.15.2 (Forge 31, in-place pipeline with stage A0 before 1.16.5's; docs/wiki/Legacy-1.15.2.md): small jars that link fully in the offline
+# probe and need no other mod. Jars: gitignored test-mods-1152/ (tools/compat/fetch_probe_mods.py 1.15.2 test-mods-1152), never committed.
+1.15.2 xptome-1.15.2
+1.15.2 fantasy-weapons-1.0-1.15.2
+1.15.2 voidtotem-1.15.2
+1.15.2 BetterBurning-1.15.2
+1.15.2 AgeingSpawners-1.15.2

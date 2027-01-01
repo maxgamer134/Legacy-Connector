@@ -12,7 +12,7 @@ import jdk.jfr.consumer.*;
  * plus GC pauses, heap after GC, monitor contention and parks by layer frame.
  */
 public final class JfrLayer {
-    static final String[] LAYER = {"legacyconnector.", "org.kylepitcock.legacyconnector."};
+    static final String[] LAYER = {"legacyconnector.", "org.kylebeep.legacyconnector."};
 
     static boolean layer(String c) {
         for (String p : LAYER) if (c.startsWith(p)) return true;

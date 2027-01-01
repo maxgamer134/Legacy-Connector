@@ -1,0 +1,6 @@
+{"suite": "batch1201-offlinerows",
+ "jars": [
+  {"line": ["1.20.1", "StructureCompass-1.20.1"], "file": "StructureCompass-1.20.1-2.3.0.jar", "project": "e3aZHOyh", "version": "B63GJIMm", "size": 74131, "sha1": "af77be787434c540a3a825d4af2cfe1147c30a4b", "sha512": "a00aa93918ea2b83861d82fe150a8e23ad2776f7e695cac92514e876eaee3f2598d463519936d259a1043ddbe5146688868f0ba9f3a010361841ef93b914b828", "url": "https://cdn.modrinth.com/data/e3aZHOyh/versions/B63GJIMm/StructureCompass-1.20.1-2.3.0.jar"},
+  {"line": ["1.20.1", "deeperdarker-forge-1.20.1"], "file": "deeperdarker-forge-1.20.1-1.3.3.jar", "project": "fnAffV0n", "version": "e2oirgc2", "size": 17844266, "sha1": "12f95fa85c62123140d1962702a97a3bb746bbf5", "sha512": "fcf08e2d1bfb0bf40120f426826b25e6d483a83cf7f04d221798bcc8cb46cedb9065dc5c0d33213f5c708cebd0081aba4ca7265fcd96c76b16d2f99bd4297aae", "url": "https://cdn.modrinth.com/data/fnAffV0n/versions/e2oirgc2/deeperdarker-forge-1.20.1-1.3.3.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,28 @@
+# Botania 1.16.5: the Terra Shatterer breaks the blocks around the one that is hit in Forge's onBlockStartBreak, a hook NeoForge dropped. Switched on and
+# with 11,000,000 mana it takes 5x5 at once; switched off it takes the one block. Rank B (5x5) begins at 10,000,000, and a pick that is switched on uses
+# mana every tick: with exactly that much it is rank C (3x3) before it is swung.
+# judge: a stone wall with a square hole of five by five blocks and, beside it, a single missing block
+mods: 1.16.5 Botania-1.16.5
+mods: 1.16.5 Patchouli-1.16
+mods: 1.16.5 curios-forge-1.16.5
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill -12 148 -6 12 148 6 minecraft:stone
+cmd /fill -12 149 -6 12 158 6 minecraft:air
+cmd /fill -10 149 -2 10 157 -2 minecraft:stone
+cmd /item replace entity @s weapon.mainhand with botania:terra_pick[custom_data={enabled:1b,mana:11000000}]
+cmd /tp @s 0.5 149 0.5 180 -5
+wait 40
+attack
+wait 20
+expect ^HOLE 25$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),n=0;for(var x=-4;x<=5;x++)for(var y=149;y<=157;y++)if(l.isEmptyBlock(new B(x,y,-2)))n++;return 'HOLE '+n;}})).join()
+cmd /item replace entity @s weapon.mainhand with botania:terra_pick[custom_data={mana:10000000}]
+cmd /tp @s 8.5 149 0.5 180 -5
+wait 20
+attack
+wait 20
+expect ^HOLE 1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),n=0;for(var x=6;x<=10;x++)for(var y=149;y<=157;y++)if(l.isEmptyBlock(new B(x,y,-2)))n++;return 'HOLE '+n;}})).join()
+cmd /tp @s 4.5 150 4.5 170 0
+wait 20
+shot botania1165-terra-pick

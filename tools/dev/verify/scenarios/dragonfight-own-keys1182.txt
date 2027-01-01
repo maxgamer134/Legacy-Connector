@@ -1,0 +1,7 @@
+# A mod's own keys in the saved dragon fight (1.18.2: EndDragonFight(level, seed, tag) reads them, saveData() adds them) are still there after the world was
+# saved, closed and opened, twice: the second time they come from the loaded fight. YUNG's Better End Island counts the killed dragons in them.
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh dragonfight-own-keys1182
+mods: 1.18.2 YungsBetterEndIsland-1.18.2
+mods: 1.18.2 YungsApi-1.18.2
+steps: dragonfight-own-keys1192

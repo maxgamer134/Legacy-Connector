@@ -36,7 +36,7 @@ for line in report.read_text(encoding="utf-8", errors="replace").splitlines():
     m = re.match(r"^(\S.*\.(?:jar|zip))\s+\[(\d[\d.]*)?", line)
     if m:
         # a 1.2.5 jar is hosted as 1.4.7 and the report line says so ("[1.4.7, Minecraft 1.2.5, ...")
-        jar_ok = m.group(2) in (None, mc) or (mc == "1.2.5" and m.group(2) == "1.4.7" and "Minecraft 1.2.5" in line) or (mc == "1.7.2" and m.group(2) == "1.7.10" and "Minecraft 1.7.2" in line)
+        jar_ok = m.group(2) in (None, mc) or (mc in ("1.0", "1.1", "1.2.5", "1.3.2") and m.group(2) == "1.4.7" and "Minecraft %s," % mc in line) or (mc == "1.7.2" and m.group(2) == "1.7.10" and "Minecraft 1.7.2" in line)
         continue
     m = re.match(r"^  mod (.+?) -> (\S+)\s+\((.*)\)\s*$", line)
     if m and jar_ok:
@@ -71,8 +71,8 @@ if mc == "1.20.1":
         content[m.group(1)] = (int(m.group(3)), int(m.group(2)), int(m.group(4)))
     for m in re.finditer(r"Mod (\S+) threw in its (\w+) handler", text):
         failed.setdefault(norm(m.group(1)), f"{m.group(2)} (a handler threw; contained, the mod is incomplete)")
-    # the load-complete summary prints {modid=reason, ...}: mods that cannot run here (left out on the next launch) and mods kept after a contained throw
-    for kind, why in (("that cannot run here", "loading (uses something 1.21.1 lacks; left out on the next launch)"),
+    # the load-complete summary prints {modid=reason, ...}: mods that cannot run here and mods kept after a contained throw
+    for kind, why in (("that cannot run here", "loading (uses something 1.21.1 lacks)"),
                       ("whose load-phase handlers threw", "loading (a load-phase handler threw; contained, the mod is incomplete)")):
         m = re.search(r"Legacy 1\.20\.1 mods " + kind + r" \(.*?\): \{(.*)\}\s*$", text, re.M)
         for mid in (re.findall(r"(?:^|, )([A-Za-z0-9_.\-]+)=", m.group(1)) if m else []):

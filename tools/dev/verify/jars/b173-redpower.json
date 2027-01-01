@@ -1,0 +1,10 @@
+{"suite": "b173-redpower",
+ "jars": [
+  {"line": ["b1.7.3", "RedPowerWiring"], "file": "RedPowerWiring-2.0pr5b2.jar", "project": "suyT5PA6", "version": "hiLkFFSB", "size": 43693, "sha1": "54687ff69a3cc0c8555c81a24feaf3063ca9d1dc", "sha512": "f485fe9fa82b821afa6028f77de13cf07a6a1513bec9765c1eedf26d97b0083e8ca3df4653da94b26f02f7e57d40cf7156a123df85881cb0bc7f4eea14f23985", "url": "https://cdn.modrinth.com/data/suyT5PA6/versions/2.0pr5b2/RedPowerWiring-2.0pr5b2.zip"},
+  {"line": ["b1.7.3", "RedPowerLogic"], "file": "RedPowerLogic-2.0pr5b2.jar", "project": "gZ5BXQmu", "version": "pIz3Ex91", "size": 112454, "sha1": "e22ddacf75dd910c3a695dda2403a5169ebf0aa6", "sha512": "34efec61d968a4679197b32705554ca842c7f2c7b74d0ccf2b84a65b227b356646558e1de6f8733dc54352f1782e03748f1fbc6c9d47804923dc76c6e06ee2df", "url": "https://cdn.modrinth.com/data/gZ5BXQmu/versions/2.0pr5b2/RedPowerLogic-2.0pr5b2.zip"},
+  {"line": ["b1.7.3", "RedPowerLighting"], "file": "RedPowerLighting-2.0pr5b2.jar", "project": "5WfAV8yL", "version": "8RXXEoL6", "size": 12780, "sha1": "82718189324a235db837c88f35a29f7aec54e5db", "sha512": "84e0375643bc64897b0cd4b53170b82324645b6753b8b94a0e1ef62d43d2ec76a36c0b04440ba750d7eb255ab4713b6425d745d127f282a8c2d71d180c9d3f07", "url": "https://cdn.modrinth.com/data/5WfAV8yL/versions/2.0pr5b2/RedPowerLighting-2.0pr5b2.zip"}
+ ],
+ "missing": [
+  {"line": ["b1.7.3", "RedPowerCore"], "file": "", "why": "not on the machine that wrote this"},
+  {"line": ["b1.7.3", "RedPowerArray"], "file": "", "why": "not on the machine that wrote this"}
+ ]}

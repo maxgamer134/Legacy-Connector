@@ -56,7 +56,7 @@ jobs:
                   open("work/rt.jar", "wb").write(z.read(rt))
               rewrite("work/rt.jar", "work/rt2.jar",
                       lambda n: (n.startswith("META-INF/jarjar/") and n.endswith(".jar") and ("pehkui" in n.lower() or "terrablender" in n.lower()))
-                      or (n.startswith("org/kylepitcock/legacyconnector/core/") and "Script" in n.rsplit("/", 1)[-1]))
+                      or (n.startswith("org/kylebeep/legacyconnector/core/") and "Script" in n.rsplit("/", 1)[-1]))
               with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
                   for item in zin.infolist():
                       if item.filename.startswith("META-INF/legacyconnector/libs/") and item.filename.endswith(".jar"):

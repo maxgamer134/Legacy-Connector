@@ -1,0 +1,5 @@
+{"suite": "stalwartdungeons1192-mobs",
+ "jars": [
+  {"line": ["1.19.2", "stalwart-dungeons-1.19.2-1.2.8"], "file": "stalwart-dungeons-1.19.2-1.2.8.jar", "project": "BCLngNKp", "version": "C9b85FCZ", "size": 1051964, "sha1": "a970e7be6a8735306db2b040df60907187346b80", "sha512": "a564e3151f4e245d6e46b6ab83d03ca81eeee545a4e07ad0fbbbd7e7fabe04df6f6b7957fcd316d6a8c3505dc22d2ede79f02544292e11059c335246b275b443", "url": "https://cdn.modrinth.com/data/BCLngNKp/versions/C9b85FCZ/stalwart-dungeons-1.19.2-1.2.8.jar"}
+ ],
+ "missing": []}

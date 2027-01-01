@@ -1,0 +1,47 @@
+# The layer's mixins below priority 1000 with a hook inside a method body, and why they need the low number (tools/dev/check_layer_priority.py).
+# hook-point: the method the mixin adds and mods' translated mixins hook; Mixin lets a mod's hook into it only from a higher priority.
+# order: why the hook has to apply before the mods' ones.
+# mixin class	kind	method or reason
+BookPagesLegacy1201Mixin	hook-point	lc$signBook
+BubbleColumnDragLegacy1165Mixin	hook-point	getDrag
+CatTypesLegacy1182Mixin	hook-point	setCatType
+ChatListenerStandardLegacy1182Mixin	order	innermost: applied first, so another mod's wrap of the same call stays around the layer's, which gets the text the layer passes on
+ChorusFlowerGroundLegacy1165Mixin	hook-point	lc$legacyGround
+ChunkMapPlayerSectionLegacy1201Mixin	hook-point	lc$playerSection
+ClientPacketListenerBlockEntityDataLegacy1165Mixin	hook-point	lc$blockEntityData
+CrossbowLoadLegacy1201Mixin	hook-point	loadProjectile
+EnchantingTableEmptyLegacy1192Mixin	hook-point	lc$emptyBetween
+EnchantmentHelperLegacyCallbacksMixin	order	below the coremod sites on the same methods: their hooks get the total with these points; the hook in a body only leaves out the hurt side's own call (require = 0)
+EndPortalBlockEndPlatformLegacy1201Mixin	order	innermost: applied first, so another mod's wrap of the same call stays around the layer's, which also covers the platform the old method makes
+EntityPredicateLegacyMobType1201Mixin	order	innermost: applied first, so another mod's wrap of the same call stays around the layer's, which sees the answer with the old mob type
+FlowerPotUsedLegacy1201Mixin	hook-point	lc$legacyUsed
+FlyNodeStartLegacy1201Mixin	order	innermost: applied first, so another mod's wrap of the same call stays around the layer's, which sees the path type the old question answered
+GuiExperienceLevelLegacyMixin	hook-point	lc$experienceLevel
+HumanoidArmorLayerLegacy1182Mixin	hook-point	renderModel
+InventoryPreviewLegacy1201Mixin	hook-point	lc$legacyPreview
+ItemStackEnchantmentNamesLegacy1201Mixin	hook-point	appendEnchantmentNames
+ItemTooltipCallersLegacy1165Mixin	order	innermost: applied first, so another mod's wrap of the same call stays around the layer's, which also covers a tooltip drawn by the old method
+LegacyMerchantOfferMethodsMixin	hook-point	isRequiredItem
+LevelRendererNestedLayerMixin	order	innermost: applied first, so another mod's wrap of the same call stays around the layer's, which hands on the layer the nested view then replaces
+LivingEntityDepthStriderLegacy1201Mixin	order	innermost: applied first, so another mod's wrap of the same call stays around the layer's, which sees the value with the old enchantment answer
+MapDecoration1201Mixin	hook-point	render
+ModelBakeryBakeLegacy1192Mixin	hook-point	bake
+ModelManagerStepsLegacy1192Mixin	hook-point	prepare
+NetherPortalBlockExitPortalLegacy1201Mixin	order	innermost: applied first, so another mod's wrap of the same call stays around the layer's, which sees the portal the old question answered
+PlayerAquaAffinityLegacy1201Mixin	order	innermost: applied first, so another mod's wrap of the same call stays around the layer's, which sees the value with the old enchantment answer
+PlayerPostHurtEffectsLegacy1201Mixin	hook-point	lc$postHurtEffects
+PressurePlateEntityListLegacy1192Mixin	hook-point	lc$pressed
+RebuildTaskLegacy1201Mixin	hook-point	compile
+ScreenItemTooltipLegacy1165Mixin	order	innermost: applied first, so another mod's wrap of the same call stays around the layer's, which also covers a tooltip drawn by the old method
+SendBlockActionLegacy1182Mixin	hook-point	sendBlockAction
+ServerAdvancementLegacy1201Mixin	hook-point	lc$legacyApply
+ServerPlayerFudgeSpawnLegacy1201Mixin	hook-point	fudgeSpawnLocation
+SignRendererMaterialLegacy1192Mixin	hook-point	lc$signMaterial
+SkinScreenInitLegacy1182Mixin	hook-point	lc$legacyInit
+SmithingMenuSelectedRecipeLegacyMixin	order	innermost: applied first, so another mod's wrap of the same call stays around the layer's, which sees the recipe the field chose
+SpriteLoaderLegacy1201Mixin	hook-point	loadSprite
+VideoSettingsLegacy1182Mixin	hook-point	mouseReleased
+WalkNodeCacheLegacy1201Mixin	hook-point	getBlockPathType
+WorldListEntryLoadWorldLegacy1201Mixin	hook-point	loadWorld
+WorldOpenFlowsLoadLegacy1201Mixin	hook-point	doLoadLevel
+ContainerOpenCountLegacy1201Mixin	hook-point	getOpenCount

@@ -1,0 +1,63 @@
+# What an item a 1.12.2 mod wrote places, looked at in a client: a sign with its text, a spawner with its mob, a spawn egg whose mob has a name and
+# equipment, an armour stand; and an egg that becomes another mob's where it lies in the inventory. Creative mode: the game takes a sign's and a
+# spawner's data only from an operator in creative mode. Any 1.12.2 mod hosts the version.
+# Run: PASS (sign text, mob in the cage, pigman with name, sword and blue chestplate, small stand with its axe seen on the pictures).
+mods: 1.12.2 Thaumcraft-1.12.2
+mods: 1.12.2 Baubles-1.12
+cmd /fill -6 148 -12 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 -4.5 0 20
+cmd /gamemode creative @s
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/itemdata-look.js").normalize().toAbsolutePath())); "loaded"
+expect ^given 5$ :: give("1.12.2", [["SIGN", 0, '{BlockEntityTag:{Text1:\'{"text":"Old Sign","color":"dark_red"}\',Text2:\'{"text":"second"}\'}}'], ["MOB_SPAWNER", 0, '{BlockEntityTag:{MaxNearbyEntities:0s,SpawnData:{id:"minecraft:zombie_pigman"}}}'], ["SPAWN_EGG", 0, '{EntityTag:{id:"minecraft:zombie_pigman",NoAI:1b,CustomName:"Old Pigman",CustomNameVisible:1b,HandItems:[{id:"minecraft:diamond_sword",Count:1b,Damage:0s},{}],ArmorItems:[{},{},{id:"minecraft:leather_chestplate",Count:1b,Damage:0s,tag:{display:{color:255}}},{}]}}'], ["ARMOR_STAND", 0, '{EntityTag:{Small:1b,ShowArms:1b,HandItems:[{id:"minecraft:iron_axe",Count:1b,Damage:0s},{}]}}'], ["SPAWN_EGG", 0, '{EntityTag:{id:"minecraft:pig"}}']])
+wait 10
+js tips(9, 5)
+expect ^Pig Spawn Egg :: tip(13)
+expect ^changed$ :: change(13, '{EntityTag:{id:"minecraft:creeper"}}')
+wait 5
+expect ^Creeper Spawn Egg :: tip(13)
+expect ^Zombified Piglin Spawn Egg :: tip(11)
+slot 0
+expect ^held$ :: hold(9)
+cmd /tp @s -3.5 149 -0.5 0 45
+wait 10
+use
+expect ^none$ :: mc.screen == null ? "none" : mc.screen.getClass().getName()
+expect ^Old Sign/second// :: signText(-4)
+expect ^held$ :: hold(10)
+cmd /tp @s -0.5 149 -0.5 0 45
+wait 10
+use
+expect zombified_piglin :: inCage(-1)
+expect ^held$ :: hold(11)
+cmd /tp @s 2.5 149 -0.5 0 45
+wait 10
+use
+expect ^1: entity.minecraft.zombified_piglin Old Pigman 1 minecraft:diamond_sword 1 minecraft:leather_chestplate false :: standing(2)
+expect ^held$ :: hold(12)
+cmd /tp @s 5.5 149 -0.5 0 45
+wait 10
+use
+expect ^1: entity.minecraft.armor_stand .* 1 minecraft:iron_axe 0 minecraft:air true :: standing(5)
+cmd /tp @s 1 149 -4 0 15
+wait 20
+shot placed
+cmd /tp @s -3.5 149 -0.6 0 25
+wait 10
+shot sign
+cmd /tp @s -0.5 149 -0.9 0 35
+wait 10
+shot spawner
+cmd /tp @s 3.5 149 -1.5 0 15
+wait 10
+shot mobs
+cmd /gamemode survival @s
+wait 10
+inv
+expect ^on slot$ :: hover(13)
+wait 5
+shot egg
+close
+logabsent Reported exception|item renderer .* failed

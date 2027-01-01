@@ -1,4 +1,6 @@
-# #168: unpainted wall and fence-gate icons use the mod's original inventory renderer.
+# #168: unpainted wall, fence gate, fence and stairs icons use the mod's original inventory renderer, each in the shape 1.7.10 drew for an item.
+# judge: two walls, two gates, a fence and stairs in the hotbar, no cubes. The walls, the fence and the stairs have the mod's dark pattern; the gates look like
+# the vanilla oak fence gate (the mod's gate renderer draws Blocks.fence_gate for the item).
 mods: 1.7.10 EnderIO-1.7.10-2.3.0.429
 mods: 1.7.10 EnderCore-1.7.10-0.2.0.39
 mods: 1.7.10 CoFHCore-[1.7.10]
@@ -9,10 +11,13 @@ cmd /give @s enderio:blockpaintedwall
 cmd /give @s enderio:blockpaintedwall[legacyconnector:legacy_meta=3]
 cmd /give @s enderio:blockpaintedfencegate
 cmd /give @s enderio:blockpaintedfencegate[legacyconnector:legacy_meta=7]
+cmd /give @s enderio:blockpaintedfence
+cmd /give @s enderio:blockpaintedstair
 wait 20
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot enderio-painted-items
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/enderio-painted-items.js").normalize().toAbsolutePath())); "loaded"
-expect four original item renderers verified :: paintCheck()
+expect six original item renderers verified :: paintCheck()
 logabsent Legacy item renderer .* failed

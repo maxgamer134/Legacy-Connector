@@ -28,7 +28,6 @@ cmd /reload
 wait 60
 cmd /superpower set lctest:skin @s
 expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'cam';})()
-wait 200
-expect ^skin=loaded (default|slim) minecraft:skins/ :: (function(){var i=Java.type('net.threetag.palladium.client.renderer.entity.PlayerSkinFetcher').getLoadedPlayerSkinInfo('Notch');return i==null?'skin=null':(i.hasFailed()?'skin=failed':(i.isLoading()?'skin=loading':'skin=loaded '+i.getModelName()+' '+i.getTexture()));})()
+expect within 25 ^skin=loaded (default|slim) minecraft:skins/ :: (function(){var i=Java.type('net.threetag.palladium.client.renderer.entity.PlayerSkinFetcher').getLoadedPlayerSkinInfo('Notch');return i==null?'skin=null':(i.hasFailed()?'skin=failed':(i.isLoading()?'skin=loading':'skin=loaded '+i.getModelName()+' '+i.getTexture()));})()
 shot palladium1201-skin-change
 logabsent skipped on net.threetag.palladium|Failed to handle packet|NoSuchMethodError|AbstractMethodError|IncompatibleClassChangeError

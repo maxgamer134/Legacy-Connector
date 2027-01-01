@@ -1,0 +1,17 @@
+# #707 Subway 2.0 (1.8): the drink machine is one block with a model two blocks high; under smooth lighting its upper half was black at the top
+# (light extrapolated past the block's cell). The probe draws the model through the game's own renderer and reads the vertices above the block.
+# judge: the upper half of the machine is lit like the lower half, with no black shading at the top, by day and from both sides.
+#   SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh subway707-smooth (NOPERF=1 for the game's own renderer without Sodium)
+mods: 1.8.9 Subway_2.0
+cmd /time set noon
+cmd /fill -8 148 -3 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 -1.5 0 -5
+wait 20
+cmd /setblock 0 149 2 subway:freestylemachine
+wait 40
+expect ^SMOOTH true$ :: 'SMOOTH '+mc.options.ambientOcclusion().get()
+shot subway707-smooth-front
+expect ^TOPLIGHT dark=0 of [1-9]\d* :: (function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),BP=Java.type('net.minecraft.core.BlockPos'),p=new BP(0,149,2),st=mc.level.getBlockState(p),V=Java.type('com.mojang.blaze3d.vertex.VertexConsumer'),max=0,out=[],bad=0,n=0;var vc;vc=new (Java.extend(V,{addVertex:function(){if(arguments.length<11)return vc;var y=arguments[1],c=arguments[3],l=arguments[7];n++;if(y>1.01){var g=(c>>8)&255,sky=(l>>16)&255;if(g<100||sky<200){bad++;out.push(y.toFixed(1)+':'+(c>>>0).toString(16)+'/'+(l>>>0).toString(16));}}return vc;},setColor:function(){return vc;},setUv:function(){return vc;},setUv1:function(){return vc;},setUv2:function(){return vc;},setNormal:function(){return vc;}}))();var PS=Java.type('com.mojang.blaze3d.vertex.PoseStack'),RS=Java.type('net.minecraft.util.RandomSource');mc.getBlockRenderer().getModelRenderer().tesselateWithAO(mc.level,mc.getBlockRenderer().getBlockModel(st),st,p,new PS(),vc,false,RS.create(),0,0,Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,null);return 'TOPLIGHT dark='+bad+' of '+n+' '+st+' '+out;}catch(e){return 'TOPLIGHT error '+e;}})()
+cmd /tp @s 3.5 150 5.5 135 5
+wait 20
+shot subway707-smooth-back

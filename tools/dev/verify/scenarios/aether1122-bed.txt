@@ -1,0 +1,54 @@
+# 1.12.2 (Aether): what a bed does in the Aether. The mod cancels the click on a vanilla bed there, so it neither sleeps nor explodes; its own
+# Skyroot bed lets the player sleep and wake up, and the spawn point stays where it was. In the nether a vanilla bed still explodes.
+# The layer's own carrying out of WorldProvider.canSleepAt for vanilla beds is not reached here (DimensionBeds1122Test covers the mapping).
+# The Aether's eternal day (until the Sun Spirit is beaten) is switched off through the mod's own provider, else it is never night there.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh aether1122-bed
+mods: 1.12.2 aether-1.12.2
+world: minecraft:flat
+failures: all
+wait 40
+cmd /difficulty peaceful
+cmd /gamerule fallDamage false
+cmd /gamemode survival
+cmd /spawnpoint @s 5 -60 5
+cmd /time set midnight
+wait 10
+js (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var D=(function(){var it=server.getAllLevels().iterator();while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('aether_i')>=0)return k;}return null;})();var Props=Java.type('net.minecraft.world.level.block.state.properties.BlockStateProperties');var Part=Java.type('net.minecraft.world.level.block.state.properties.BedPart');var Dir=Java.type('net.minecraft.core.Direction');var Bs=Java.type('net.minecraft.world.level.block.Blocks');p.teleportTo(D,0.5,101,-0.5,0,47);for(var x=-3;x<=3;x++)for(var z=-3;z<=3;z++){D.setBlockAndUpdate(new BP(x,100,z),Bs.OBSIDIAN.defaultBlockState());for(var y=101;y<=104;y++)D.setBlockAndUpdate(new BP(x,y,z),Bs.AIR.defaultBlockState());}var bed=Bs.RED_BED.defaultBlockState().setValue(Props.HORIZONTAL_FACING,Dir.SOUTH);D.setBlock(new BP(0,101,0),bed.setValue(Props.BED_PART,Part.FOOT),18);D.setBlock(new BP(0,101,1),bed.setValue(Props.BED_PART,Part.HEAD),18);out='built';}catch(e){out='err '+e;}});return out;})()
+expect ^BED red_bed red_bed$ :: (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var D=p.serverLevel();out='BED '+R.BLOCK.getKey(D.getBlockState(new BP(0,101,0)).getBlock()).getPath()+' '+R.BLOCK.getKey(D.getBlockState(new BP(0,101,1)).getBlock()).getPath();}catch(e){out='err '+e;}});return out;})()
+wait 40
+cmd /clear @s
+look 0 47
+expect within 30 ^AIM minecraft:red_bed$ :: (function(){var h=mc.hitResult;return 'AIM '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(h.getBlockPos()).getBlock());})()
+# used while the eternal day lasts: whatever it answers, the bed stays
+use
+wait 20
+expect ^DAY bed=true$ :: (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var D=p.serverLevel();var bed=String(R.BLOCK.getKey(D.getBlockState(new BP(0,101,0)).getBlock()))=='minecraft:red_bed';var r=p.getRespawnPosition();out='DAY bed='+bed;}catch(e){out='err '+e;}});return out;})()
+js (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var D=p.serverLevel();var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(D);var m=Java.type('legacyconnector.v1_12_2.net.minecraft.world.World').mcc$get$provider(w).getEternalDayManager();m.setEternalDay(false);m.setShouldCycleCatchup(false);out='eternal day off';}catch(e){out='err '+e;}});return out;})()
+cmd /time set midnight
+expect within 20 ^night in \S*aether_i\S*$ :: (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var D=p.serverLevel();out=(D.isDay()?'day in ':'night in ')+D.dimension().location();}catch(e){out='err '+e;}});return out;})()
+# the mod itself cancels a right click on a vanilla bed in the Aether (AetherEventHandler.checkBlockBannedEvent): nothing happens, as in the original
+expect within 30 ^AIM minecraft:red_bed$ :: (function(){var h=mc.hitResult;return 'AIM '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(h.getBlockPos()).getBlock());})()
+use
+wait 20
+expect ^VANILLA sleeping=false minecraft:red_bed$ :: (function(){var out='none';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var D=p.serverLevel();var key=String(R.BLOCK.getKey(D.getBlockState(new BP(0,101,0)).getBlock()));var r=p.getRespawnPosition();out='VANILLA sleeping='+p.isSleeping()+' '+key;}catch(e){out='err '+e;}});return out;})()
+# the Aether's own bed: sleeps, and leaves the spawn point alone
+js (function(){var out='none';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var D=p.serverLevel();var B=R.BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse('aether_legacy:skyroot_bed'));var m=B.getStateDefinition().getProperty('meta');D.setBlock(new BP(0,101,0),B.defaultBlockState().setValue(m,0),18);D.setBlock(new BP(0,101,1),B.defaultBlockState().setValue(m,8),18);out='skyroot bed '+D.getBlockState(new BP(0,101,0));}catch(e){out='err '+e;}});return out;})()
+wait 20
+expect within 30 ^AIM aether_legacy:skyroot_bed$ :: (function(){var h=mc.hitResult;return 'AIM '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(h.getBlockPos()).getBlock());})()
+use
+expect within 10 ^sleeping true aether_legacy:skyroot_bed$ :: (function(){var out='none';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var D=p.serverLevel();var key=String(R.BLOCK.getKey(D.getBlockState(new BP(0,101,0)).getBlock()));var r=p.getRespawnPosition();out='sleeping '+p.isSleeping()+' '+key;}catch(e){out='err '+e;}});return out;})()
+shot aether1122-bed-asleep
+expect within 30 ^sleeping false alive=true spawn=minecraft:overworld 5,-60,5$ :: (function(){var out='none';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var D=p.serverLevel();var key=String(R.BLOCK.getKey(D.getBlockState(new BP(0,101,0)).getBlock()));var r=p.getRespawnPosition();out='sleeping '+p.isSleeping()+' alive='+p.isAlive()+' spawn='+p.getRespawnDimension().location()+' '+(r==null?'none':r.getX()+','+r.getY()+','+r.getZ());}catch(e){out='err '+e;}});return out;})()
+# the nether: the same bed explodes
+cmd /gamemode creative
+js (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var D=server.getLevel(Java.type('net.minecraft.world.level.Level').NETHER);var Props=Java.type('net.minecraft.world.level.block.state.properties.BlockStateProperties');var Part=Java.type('net.minecraft.world.level.block.state.properties.BedPart');var Dir=Java.type('net.minecraft.core.Direction');var Bs=Java.type('net.minecraft.world.level.block.Blocks');p.teleportTo(D,0.5,101,-0.5,0,47);for(var x=-3;x<=3;x++)for(var z=-3;z<=3;z++){D.setBlockAndUpdate(new BP(x,100,z),Bs.OBSIDIAN.defaultBlockState());for(var y=101;y<=104;y++)D.setBlockAndUpdate(new BP(x,y,z),Bs.AIR.defaultBlockState());}var bed=Bs.RED_BED.defaultBlockState().setValue(Props.HORIZONTAL_FACING,Dir.SOUTH);D.setBlock(new BP(0,101,0),bed.setValue(Props.BED_PART,Part.FOOT),18);D.setBlock(new BP(0,101,1),bed.setValue(Props.BED_PART,Part.HEAD),18);out='built';}catch(e){out='err '+e;}});return out;})()
+expect ^BED red_bed red_bed$ :: (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var D=p.serverLevel();out='BED '+R.BLOCK.getKey(D.getBlockState(new BP(0,101,0)).getBlock()).getPath()+' '+R.BLOCK.getKey(D.getBlockState(new BP(0,101,1)).getBlock()).getPath();}catch(e){out='err '+e;}});return out;})()
+wait 40
+cmd /clear @s
+look 0 47
+expect within 30 ^AIM minecraft:red_bed$ :: (function(){var h=mc.hitResult;return 'AIM '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(h.getBlockPos()).getBlock());})()
+use
+expect within 10 ^NETHER bed=false in minecraft:the_nether$ :: (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var D=p.serverLevel();var bed=String(R.BLOCK.getKey(D.getBlockState(new BP(0,101,0)).getBlock()))=='minecraft:red_bed';var r=p.getRespawnPosition();out='NETHER bed='+bed+' in '+D.dimension().location();}catch(e){out='err '+e;}});return out;})()
+shot aether1122-bed-nether
+logabsent Exception ticking world
+logabsent WorldProvider.canSleepAt

@@ -1,0 +1,198 @@
+# KyleBeep/Legacy-Connector#316, The Betweenlands 3.9.6 (1.12.2): the clouds a player sees through the crack in the sky, zoomed in.
+# time stands still; eight directions and three heights are looked at with the mod's skyRiftClouds on and off, and the one that differs most is pictured.
+# judge: -on: clouds of the overworld inside the crack; -off: plain sky there, the rest of the picture the same. VIEW/BEST: pixels that differ, and between two
+#   pictures of the same setting (noise).
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands316-rift
+failures: all
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+wait 40
+# the hole's sky is drawn 55 blocks away with fog from a quarter to half of the view distance (RiftMaskRenderer): with 4 chunks it is all fog, in the
+# original too. 12 chunks is what the game itself starts with.
+js mc.options.renderDistance().set(12); mc.options.broadcastOptions(); 'far'
+js mc.options.hideGui=true; mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').FANCY); mc.options.fov().set(30); mc.getWindow().setWindowed(1280,720); 'zoom'
+expect ^moved to .*betweenlands :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}if(l==null)return 'no level';var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,0.5,150.0,0.5,0.0,30.0);return 'moved to '+l.dimension().location();}catch(e){return 'error '+e;}}})).get();})()
+expect within 180 ^client full .*betweenlands :: (function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-2;x<=2;x++)for(var z=-2;z<=2;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'client full ':'client missing ')+n+' of '+all+' in '+l.dimension().location();})()
+cmd /blevent on thebetweenlands:rift
+cmd /tp @s ~ 200 ~ 0 -60
+wait 450
+# the mod has three rift shapes and takes one at random (rifts.json); here always the big hole (sky_rift_mask_3) in its largest size, 1.0
+expect ^BIG set :: (function(){var r='BIG no answer';server.executeBlocking(function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l),e=Java.type('thebetweenlands.common.world.storage.BetweenlandsWorldStorage').forWorld(w).getEnvironmentEventRegistry().rift,E=Java.type('thebetweenlands.common.world.event.EventRift'),C=Java.type('thebetweenlands.common.world.event.EventRift$RiftConfiguration'),v=Java.type('thebetweenlands.common.TheBetweenlands').proxy.getRiftVariants(),n=-1;for(var i=0;i<v.size();i++)if((''+v.get(i).getMaskTexture()).indexOf('mask_3')>=0)n=i;var f=E.class.getDeclaredField('RIFT_CONFIGURATION');f.setAccessible(true);e.getDataManager().set(f.get(null),new C(n,0.5,0.5,0.0,1.0,false,false)).syncImmediately();r='BIG '+(n>=0?'set':'missing')+' shape '+n+' of '+v.size();}catch(x){r='BIG error '+x;}});log.info(r);return r;})()
+wait 40
+expect ^CLIENT BIG .*mask_3.* scale 1 :: (function(){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level),e=Java.type('thebetweenlands.common.world.storage.BetweenlandsWorldStorage').forWorld(w).getEnvironmentEventRegistry().rift,r='CLIENT BIG '+e.getVariant().getMaskTexture()+' scale '+e.getRiftScale(1)+' visible '+e.getVisibility(1);log.info(r);return r;})()
+cmd /tick freeze
+expect ^FOG [0-9.]+ [0-9.]+$ :: (function(){var F=Java.type('thebetweenlands.client.handler.FogHandler'),r='FOG '+F.getCurrentFogStart()+' '+F.getCurrentFogEnd();log.info(r);return r;})()
+js grab316=function(){var r=null;mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),a=[];for(var y=0;y<h;y+=3)for(var x=0;x<w;x+=3)a.push(i.getPixelRGBA(x,y));i.close();r=a;});return r;}; count316=function(a,b){var n=0;for(var k=0;k<a.length;k++){var p=a[k],q=b[k];if(Math.abs((p&255)-(q&255))+Math.abs((p>>8&255)-(q>>8&255))+Math.abs((p>>16&255)-(q>>16&255))>15)n++;}return n;}; sky316=function(on){Java.type('thebetweenlands.common.config.BetweenlandsConfig').RENDERING.skyRiftClouds=on;return 'rift clouds '+on;}; views316=[]; 'ready'
+expect ^SIZE 1280 720 :: 'SIZE '+mc.getWindow().getWidth()+' '+mc.getWindow().getHeight()
+cmd /tp @s ~ 200 ~ 0 -40
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),0,-40]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 45 -40
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),45,-40]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 90 -40
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),90,-40]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 135 -40
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),135,-40]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 180 -40
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),180,-40]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 225 -40
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),225,-40]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 270 -40
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),270,-40]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 315 -40
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),315,-40]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 0 -60
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),0,-60]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 45 -60
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),45,-60]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 90 -60
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),90,-60]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 135 -60
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),135,-60]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 180 -60
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),180,-60]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 225 -60
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),225,-60]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 270 -60
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),270,-60]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 315 -60
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),315,-60]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 0 -80
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),0,-80]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 45 -80
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),45,-80]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 90 -80
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),90,-80]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 135 -80
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),135,-80]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 180 -80
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),180,-80]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 225 -80
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),225,-80]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 270 -80
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),270,-80]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+cmd /tp @s ~ 200 ~ 315 -80
+js sky316(true)
+wait 10
+js on316=grab316(); sky316(false)
+wait 6
+js var v=[count316(on316,grab316()),315,-80]; views316.push(v); log.info('VIEW yaw '+v[1]+' pitch '+v[2]+' clouds change '+v[0]); 'view'
+js views316.sort(function(a,b){return b[0]-a[0];}); best316=views316[0]; server.execute(function(){var p=server.getPlayerList().getPlayers().get(0);p.connection.teleport(p.getX(),p.getY(),p.getZ(),best316[1],best316[2]);}); sky316(true)
+wait 10
+js on316=grab316(); 'on'
+shot betweenlands316-rift-on
+wait 6
+js again316=grab316(); sky316(false)
+wait 10
+js off316=grab316(); 'off'
+shot betweenlands316-rift-off
+expect ^BEST true :: (function(){var n=count316(on316,off316),m=count316(on316,again316),r='BEST '+(n>200&&n>m*5)+' yaw '+best316[1]+' pitch '+best316[2]+' changed '+n+' noise '+m+' of '+on316.length;log.info(r);return r;})()
+# the same view as a player has it, not zoomed: the whole rift
+js mc.options.fov().set(70); 'wide off'
+wait 10
+shot betweenlands316-rift-wide-off
+js sky316(true)
+wait 10
+shot betweenlands316-rift-wide-on
+# the camera of the picture taken in 1.12.2 itself: the fog fades out softly below the hole, without a ring
+cmd /tp @s ~ 200 ~ 0 -60
+wait 10
+shot betweenlands316-rift-same-view
+expect ^LENS :: (function(){var m=Java.type('com.mojang.blaze3d.systems.RenderSystem').getProjectionMatrix(),r='LENS option '+mc.options.fov().get()+' modifier '+mc.player.getFieldOfViewModifier()+' effects '+mc.options.fovEffectScale().get()+' flying '+mc.player.getAbilities().flying+' fluid '+mc.gameRenderer.getMainCamera().getFluidInCamera()+' tan '+(1/m.m11());log.info(r);return r;})()

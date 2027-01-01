@@ -1,0 +1,58 @@
+# Quark r1.5-167 (1.12.2): blocks, half slabs and stairs of a mod on a map, and the half slabs seen in the world. Every colour is read from the mod's and
+# the game's 1.12.2 bytecode: the block's material gives it, stairs have their block's, the clay tiles name their own. A slab may differ from its block:
+# thatch is of grass (1) and its slab of plants (7), iron plate of iron (6) and its slab of rock (11). Reed is wood (13), duskbound rock (11), clay tiles 15.
+# judge: -map: five columns of three fields: greens (light, dark, light), greys (light, darker, light), brown, dark grey, orange, on green grass.
+# judge: -slabs: lower halves in front, upper halves behind, stairs last; own textures, no dark or missing faces, light falls on the ground beside them.
+mods: 1.12.2 Quark-r1.5-167
+mods: 1.12.2 AutoRegLib-1.3-26
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /kill @e[type=!minecraft:player]
+cmd /clear @s
+cmd /tp @s 0.5 -59 0.5 180 75
+wait 60
+# what is held, for the player on the screen and for the one the server keeps
+js hands=function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,r='',one=function(p){return ''+R.getKey(p.getMainHandItem().getItem());};server.executeBlocking(function(){r=one(server.getPlayerList().getPlayers().get(0));});r='HELD client '+one(mc.player)+' server '+r;log.info(r);return r;}; 'ready'
+js quarkFields=['thatch','iron_plate','reed_block','duskbound_block','hardened_clay_tiles']; 'ready'
+expect ^PLACED 15 absent$ :: (function(){var n=0,absent=[];server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,RL=Java.type('net.minecraft.resources.ResourceLocation'),B=Java.type('net.minecraft.core.BlockPos'),l=server.overworld();quarkFields.forEach(function(k,i){['','_slab','_stairs'].forEach(function(e,j){var id=RL.parse('quark:'+k+e);if(!R.containsKey(id)){absent.push(k+e);return;}var s=R.get(id).defaultBlockState();for(var x=0;x<12;x++)for(var z=0;z<12;z++)l.setBlock(new B((-40+16*i+x)|0,(-61)|0,(-24+16*j+z)|0),s,2);n++;});});});return 'PLACED '+n+' absent '+absent.join(',');})()
+cmd /give @s minecraft:map
+wait 20
+slot 0
+useitem
+wait 20
+# in creative the empty map stays in the hand and the drawn one goes to the next slot: it only fills in while it is held
+# Quark's hotbar swap keeps the slot to go back to in a field that starts as 0, not -1 (ChangeHotbarKeybind.currentHeldItem): the first change of slot in a
+# game is taken back once, in 1.12.2 as here. So the slot is chosen twice, and the first answer shows that it was taken back.
+slot 1
+wait 5
+expect ^HELD client minecraft:map server minecraft:map$ :: hands()
+slot 1
+wait 5
+expect within 10 ^HELD client minecraft:filled_map server minecraft:filled_map$ :: hands()
+wait 400
+expect ^MAP grass 1 thatch 1,7,1 iron_plate 6,11,6 reed_block 13,13,13 duskbound_block 11,11,11 hardened_clay_tiles 15,15,15$ :: (function(){var M=Java.type('net.minecraft.world.item.MapItem'),d=null;Java.from(mc.player.getInventory().items).forEach(function(s){if(!s.isEmpty()&&d===null)d=M.getSavedData(s,mc.level);});if(d===null)return 'MAP none';var at=function(x,z){return (d.colors[(x+64)+(z+64)*128]&255)>>2;},r='MAP grass '+at(50,50);quarkFields.forEach(function(k,i){r+=' '+k+' '+[0,1,2].map(function(j){return at(-34+16*i,-18+16*j);}).join(',');});log.info(r);return r;})()
+expect ^HELD client minecraft:filled_map server minecraft:filled_map$ :: hands()
+shot quark1122-map-slabs-map
+cmd /clear @s
+cmd /fill -8 -60 -45 8 -57 -34 minecraft:air
+cmd /fill -8 -61 -45 8 -61 -34 minecraft:smooth_stone
+js (function(){server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,RL=Java.type('net.minecraft.resources.ResourceLocation'),B=Java.type('net.minecraft.core.BlockPos'),l=server.overworld();quarkFields.forEach(function(k,i){var x=-4+2*i,slab=R.get(RL.parse('quark:'+k+'_slab')),states=slab.getStateDefinition().getPossibleStates();log.info('SLAB '+k+' '+states);l.setBlock(new B((x)|0,(-59)|0,(-38)|0),slab.defaultBlockState(),3);var P=slab.getStateDefinition().getProperty('meta');if(P!==null)l.setBlock(new B((x)|0,(-59)|0,(-40)|0),slab.defaultBlockState().setValue(P,java.lang.Integer.valueOf(8)),3);l.setBlock(new B((x)|0,(-59)|0,(-42)|0),R.get(RL.parse('quark:'+k+'_stairs')).defaultBlockState(),3);});});return 'slabs set'})()
+# full blocks at both ends of each row: a lower half ends in the middle of them, an upper half begins there
+cmd /setblock -6 -59 -38 minecraft:smooth_stone
+cmd /setblock 6 -59 -38 minecraft:smooth_stone
+cmd /setblock -6 -59 -40 minecraft:smooth_stone
+cmd /setblock 6 -59 -40 minecraft:smooth_stone
+cmd /tp @s 0.5 -59 -33.5 180 25
+wait 60
+shot quark1122-map-slabs-slabs
+# the upper halves alone, level with the eye
+cmd /fill -4 -59 -38 4 -59 -38 minecraft:air
+cmd /tp @s 0.5 -60 -34.5 180 5
+wait 40
+shot quark1122-map-slabs-upper

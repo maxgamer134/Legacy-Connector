@@ -1,0 +1,7 @@
+{"suite": "sonicraft1201-portal",
+ "jars": [
+  {"line": ["1.20.1", "sonicraft-1.10.1"], "file": "sonicraft-1.10.1-forge-1.20.1.jar", "project": "SpdllB1s", "version": "cqJshW9N", "size": 67451975, "sha1": "3bd229cd77a468c93b6744b0566fd28159682454", "sha512": "af73c65b58c164c745f7272c7cc0df4a36fea532183e388a44e97887ddaab48170e6f0ccab8591921d673ec4ab4263c4859b2423541122004be4aa390317c3c3", "url": "https://cdn.modrinth.com/data/SpdllB1s/versions/cqJshW9N/sonicraft-1.10.1-forge-1.20.1.jar"},
+  {"line": [".", "geckolib-neoforge-1.21.1"], "file": "geckolib-neoforge-1.21.1-4.9.6.jar", "project": "8BmcQJ2H", "version": "k7D9pAsm", "size": 639024, "sha1": "56a92ca535021e7ebcc55c51617500d708416ca0", "sha512": "71c0a40068fcaeae30d22aae098de107a50d3584aac38f38e0479bd299e7bc1529c8bbdcf1176a7b92ed95fb841e636f07afeb41ab205a5e9ee857231409cf33", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/k7D9pAsm/geckolib-neoforge-1.21.1-4.9.6.jar"},
+  {"line": [".", "curios-neoforge"], "file": "curios-neoforge-9.6.1+1.21.1.jar", "project": "vvuO3ImH", "version": "8lywiRts", "size": 411934, "sha1": "0655348ff267e114dff016332ea7ed4527b43284", "sha512": "da2b98fac6c9c01cddbc37e35392f9ba4ef430b580549297bfbff2f04632d31b63da66f5db281e28bc7828f7a0f31672c0a71008ac8f2f530fe43e78ae0c4bc0", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/8lywiRts/curios-neoforge-9.6.1%2B1.21.1.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,31 @@
+# Mobs that have no renderer of 1.12.2's own here (the game draws them) wearing a 1.12.2 mod's armour while they are hurt: the red flash colours the mob and
+# leaves the armour alone (LayerArmorBase.shouldCombineTextures is false), and nothing fails while the armour is drawn.
+# judge: -armour-calm: four mobs in the same two pieces of armour; -armour-hit: the same, three of them with red bodies, the armour as before.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands316-armour-hit
+failures: all
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamemode creative @s
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 14000
+cmd /weather clear
+cmd /fill -6 148 -6 8 148 8 minecraft:smooth_stone
+cmd /fill -6 149 -6 8 154 8 minecraft:air
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /summon minecraft:zombie 4.5 149 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],ArmorItems:[{},{},{id:"thebetweenlands:syrmorite_chestplate",count:1},{id:"thebetweenlands:syrmorite_helmet",count:1}]}
+cmd /summon minecraft:zombie 2.5 149 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],ArmorItems:[{},{},{id:"thebetweenlands:syrmorite_chestplate",count:1},{id:"thebetweenlands:syrmorite_helmet",count:1}]}
+cmd /summon minecraft:skeleton 0.5 149 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],ArmorItems:[{},{},{id:"thebetweenlands:syrmorite_chestplate",count:1},{id:"thebetweenlands:syrmorite_helmet",count:1}]}
+cmd /summon minecraft:zombie_villager -1.5 149 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],ArmorItems:[{},{},{id:"thebetweenlands:syrmorite_chestplate",count:1},{id:"thebetweenlands:syrmorite_helmet",count:1}]}
+cmd /tp @s 1.5 149 0.5 0 5
+js mc.options.hideGui=true; 'hidden'
+wait 40
+expect ^WORN 4$ :: (function(){var n=0,E=Java.type('net.minecraft.world.entity.EquipmentSlot');mc.level.entitiesForRendering().forEach(function(e){try{if(e!=mc.player&&!e.getItemBySlot(E.HEAD).isEmpty()&&!e.getItemBySlot(E.CHEST).isEmpty())n++;}catch(x){}});return 'WORN '+n;})()
+shot betweenlands316-armour-calm
+expect ^HURT 3$ :: (function(){var n=0;mc.executeBlocking(function(){mc.level.entitiesForRendering().forEach(function(e){try{if(e!=mc.player&&e.getX()<4){e.hurtTime=2000;e.hurtDuration=2000;n++;}}catch(x){}});});return 'HURT '+n;})()
+wait 5
+shot betweenlands316-armour-hit
+logabsent failed and was closed
+logabsent running the layer

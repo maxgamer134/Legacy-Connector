@@ -1,0 +1,14 @@
+# Forge's own mod read by 1.20.1 code answers as on Forge 1.20.1: ModList lookups of "forge" find NeoForge's mod, whose info reads as Forge's
+# (display name "Forge", a 47.x version). Tinkers' Util.isNeo() is getModContainerById("forge") with display name "NeoForge": it must stay false
+# (the Forge path). With the pack's own 1.20.1 Jade and JEI, a Tinkers pickaxe's tooltip runs the mod's hover text and the tooltip event the
+# viewers listen to; Jade loads its plugins (no "Error loading plugin").
+mods: 1.20.1 TConstruct-1.20.1
+mods: 1.20.1 Mantle-1.20.1
+mods: 1.20.1 Jade-1.20.1-Forge
+mods: 1.20.1 jei-1.20.1-forge
+wait 60
+expect ^FORGEPATH isNeo=false isForge=true$ :: (function(){try{var U=Java.type('slimeknights.tconstruct.library.utils.Util');return 'FORGEPATH isNeo='+U.isNeo()+' isForge='+U.isForge();}catch(e){return 'ERR '+e;}})()
+expect ^TOOLTIP lines=([2-9]|[1-9][0-9]+) ok$ :: (function(){try{var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var S=Java.type('net.minecraft.world.item.ItemStack');var I=Java.type('net.minecraft.world.item.Item');var F=Java.type('net.minecraft.world.item.TooltipFlag');var st=new S(BR.ITEM.get(RL.parse('tconstruct:pickaxe')));var lines=st.getTooltipLines(I.TooltipContext.of(mc.level),mc.player,F.ADVANCED);return 'TOOLTIP lines='+lines.size()+' ok';}catch(e){return 'ERR '+e;}})()
+logabsent Error loading plugin
+logabsent jade cannot run here
+logabsent An exception was thrown in the code of legacy 1.20.1 mod 'tconstruct'

@@ -1,0 +1,5 @@
+{"suite": "turnedtile1122-template",
+ "jars": [
+  {"line": ["1.12.2", "ImmersiveEngineering-0.12-98"], "file": "ImmersiveEngineering-0.12-98.jar", "project": "tIm2nV03", "version": "qklpKVVz", "size": 6360959, "sha1": "633070d9c447fdaf6a9ead59425017815c890c63", "sha512": "2e9a91d5102c476284525e53614f57b27e5cb91944b6db7aca0010b832d5d0cd545071ca4b92ac6e5d90086d03d544ae6da03f15eeea84ea82c59c1b958dfb67", "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/qklpKVVz/ImmersiveEngineering-0.12-98.jar"}
+ ],
+ "missing": []}

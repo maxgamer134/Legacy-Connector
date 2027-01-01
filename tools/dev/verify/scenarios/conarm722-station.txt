@@ -1,0 +1,18 @@
+# #722: the Armor Station's preview. The armor lying in the station is worn by the preview player (0.6.2 put it into its hand) and the preview has no name tag.
+# By eye: the preview figure wears the helmet, its hands are empty and no name stands over it.
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2
+mods: 1.12.2 conarm-1.12.2
+cmd /fill -4 148 -3 4 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode creative
+cmd /setblock 0 150 2 conarm:armorstation
+wait 20
+use
+wait 40
+expect ^SCREEN .*GuiArmorStation$ :: (function(){var s=mc.screen;return s==null?'no screen':'SCREEN '+s.legacy().getClass().getName();})()
+expect ^PUT true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type('slimeknights.tconstruct.library.TinkerRegistry');var C=Java.type('c4.conarm.common.ConstructsRegistry');function mk(i,a,b,c){return i.buildItem(Java.type('java.util.Arrays').asList(T.getMaterial(a),T.getMaterial(b),T.getMaterial(c)));}var M=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');var p=server.getPlayerList().getPlayers().get(0);p.containerMenu.getSlot(0).set(M.toModern(mk(C.helmet,'slime','stone','iron')));p.containerMenu.broadcastChanges();return 'PUT '+!p.containerMenu.getSlot(0).getItem().isEmpty();}catch(e){return 'PUT ERR '+e;}}})).get()
+wait 20
+expect ^PREVIEW head=true hand=true$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var g=mc.screen.legacy();g.updateDisplay();var f=Java.type('c4.conarm.client.gui.GuiArmorStation').class.getDeclaredField('armorPreview');f.setAccessible(true);var v=f.get(g);var h=Java.type('c4.conarm.client.gui.GuiPreviewPanel').class.getDeclaredField('previewPlayer');h.setAccessible(true);var q=h.get(v).mcc$player();var E=Java.type('net.minecraft.world.entity.EquipmentSlot');return 'PREVIEW head='+!q.getItemBySlot(E.HEAD).isEmpty()+' hand='+q.getItemBySlot(E.MAINHAND).isEmpty();}catch(e){return 'PREVIEW ERR '+e;}}})).get()
+wait 10
+shot conarm722-station

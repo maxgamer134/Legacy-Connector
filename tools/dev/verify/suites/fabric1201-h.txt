@@ -1,0 +1,23 @@
+# Fabric 1.20.1 mods without an official NeoForge 1.21.1 build, set h: small and middle-sized mods of the same ranking: a shop, weapons, a health system with its own HUD, new animals and changes to vanilla ones, with MavAPI, Satin and GeckoLib.
+# verify.sh turns the lane on and builds with -PvanillaClean; mods_loaded_fabric / mods_failed_fabric say what Sinytra Connector loaded (docs/wiki/Fabric-1.20.1.md)
+fabric-1.20.1 DailyShop-mc1.20.1-v1.0.10-fabric.jar
+fabric-1.20.1 elytra_recipe_vanilla_edition-1.0.0.jar
+fabric-1.20.1 wolf_port-1.0.3-1.20.1.jar
+fabric-1.20.1 eugenes_guan_dao-1.2.2.jar
+fabric-1.20.1 eugenes_lance-1.2.2.jar
+fabric-1.20.1 eugenes_horse_whistle-1.1.2.jar
+fabric-1.20.1 bodyhealthsystem-0.3.6.jar
+fabric-1.20.1 strawdummy-1.9.0.jar
+fabric-1.20.1 pickyourpoison-1.1.1.jar
+fabric-1.20.1 more-axolotl-2.0.1-1.20.jar
+fabric-1.20.1 crafter-1.0.2-1.20.1.jar
+fabric-1.20.1 respite-creators-1.3.0.jar
+lib connector-2.0.0-beta.17+1.21.1-full.jar
+lib forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+lib fabric-language-kotlin-1.13.14+kotlin.2.4.20.jar
+lib cardinal-components-api-6.1.3.jar
+lib cloth-config-15.0.166-neoforge.jar
+lib geckolib-neoforge-1.21.1-4.9.6.jar
+lib mavapi-fabric-1.3.0-mc1.21.1.jar
+lib satin-2.0.0.jar
+lib architectury-13.0.12-neoforge.jar

@@ -1,0 +1,65 @@
+# KyleBeep/Legacy-Connector#316, The Betweenlands 3.9.6 (1.12.2): how many batches the legacy drawing makes per frame at ten rune doors, at a Beam Origin with its
+# mirror world and under the open sky with the rift, and why (DrawStats). Each view is counted twice, -all with every uniform sent and -changed with only the
+# changed ones (legacyconnector.render.uniformCache, off in the game), and the same moment is drawn both ways: the picture has to be the same.
+# The numbers are for reading, nothing fails on them but none at all: the lines are in the output and in the log (VIEW, PICTURE). Counts hold under Mesa, frame
+# times do not. betweenlands316-batches-perf is the same with Sodium and ImmediatelyFast; on a desktop NOPERF=1 leaves run-perfmods out of this one.
+# The jar is not on Modrinth, so it has no pin and does not run on GitHub: SEARCH_EXTRA=<test jars> NOPERF=1 tools/dev/verify-client.sh betweenlands316-batches
+# only a picture shows: that the three views show ten doors, the mirror and the rift.
+mods: 1.12.2 TheBetweenlands-3.9.6
+prop: legacyconnector.memoryLog=true
+prop: legacyconnector.render.uniformCache=true
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /fill -14 148 -8 44 148 12 minecraft:stone
+cmd /tp @s 0.5 149 -3.5 0 -5
+wait 40
+# ten doors, facing the player (meta 2 = north); a door builds its other eight blocks itself
+cmd /setblock -8 150 6 thebetweenlands:dungeon_door_runes[meta=2]
+cmd /setblock -4 150 6 thebetweenlands:dungeon_door_runes[meta=2]
+cmd /setblock 0 150 6 thebetweenlands:dungeon_door_runes[meta=2]
+cmd /setblock 4 150 6 thebetweenlands:dungeon_door_runes[meta=2]
+cmd /setblock 8 150 6 thebetweenlands:dungeon_door_runes[meta=2]
+cmd /setblock -8 154 6 thebetweenlands:dungeon_door_runes[meta=2]
+cmd /setblock -4 154 6 thebetweenlands:dungeon_door_runes[meta=2]
+cmd /setblock 0 154 6 thebetweenlands:dungeon_door_runes[meta=2]
+cmd /setblock 4 154 6 thebetweenlands:dungeon_door_runes[meta=2]
+cmd /setblock 8 154 6 thebetweenlands:dungeon_door_runes[meta=2]
+wait 100
+expect ^DOORS 90$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),n=0;for(var x=-10;x<=10;x++)for(var y=149;y<=156;y++)if(String(mc.level.getBlockState(new P(x,y,6))).indexOf('dungeon_door_runes')>=0)n++;return 'DOORS '+Math.round(n);})()
+js Java.type('org.kylebeep.legacyconnector.core.glsl.UniformCache').setSkipping(false); Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats').startView()
+wait 100
+expect ^VIEW doors-all: Batches per frame over [1-9]\d* frames: (?!0\.0 )\d+\.\d uploaded.*; uniforms: :: (function(){var out='not run';mc.executeBlocking(function(){out=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats').endView('doors-all');});return out;})()
+js Java.type('org.kylebeep.legacyconnector.core.glsl.UniformCache').setSkipping(true); Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats').startView()
+wait 100
+expect ^VIEW doors-changed: Batches per frame over [1-9]\d* frames: (?!0\.0 )\d+\.\d uploaded.*; uniforms: :: (function(){var out='not run';mc.executeBlocking(function(){out=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats').endView('doors-changed');});return out;})()
+js mc.executeBlocking(function(){Java.type('org.kylebeep.legacyconnector.client.renderoracle.StillFrames').view('doors');}); 'compared'
+shot doors
+# the Beam Origin: the player and four braziers in each of its four mirrors
+cmd /setblock 30 149 4 thebetweenlands:mud_tower_beam_origin
+cmd /tp @s 30.5 149 1.5 0 10
+wait 100
+expect ^ORIGIN true$ :: 'ORIGIN '+(String(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(30,149,4))).indexOf('beam_origin')>=0)
+js Java.type('org.kylebeep.legacyconnector.core.glsl.UniformCache').setSkipping(false); Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats').startView()
+wait 100
+expect ^VIEW origin-all: Batches per frame over [1-9]\d* frames: (?!0\.0 )\d+\.\d uploaded.*; uniforms: :: (function(){var out='not run';mc.executeBlocking(function(){out=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats').endView('origin-all');});return out;})()
+js Java.type('org.kylebeep.legacyconnector.core.glsl.UniformCache').setSkipping(true); Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats').startView()
+wait 100
+expect ^VIEW origin-changed: Batches per frame over [1-9]\d* frames: (?!0\.0 )\d+\.\d uploaded.*; uniforms: :: (function(){var out='not run';mc.executeBlocking(function(){out=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats').endView('origin-changed');});return out;})()
+js mc.executeBlocking(function(){Java.type('org.kylebeep.legacyconnector.client.renderoracle.StillFrames').view('origin');}); 'compared'
+shot origin
+# the open sky of the Betweenlands with the rift (350 ticks to open)
+expect ^moved to .*betweenlands :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}if(l==null)return 'no level';var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,0.5,200.0,0.5,0.0,-50.0);return 'moved to '+l.dimension().location();}catch(e){return 'error '+e;}}})).get();})()
+expect within 180 ^client full .*betweenlands :: (function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-2;x<=2;x++)for(var z=-2;z<=2;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'client full ':'client missing ')+n+' of '+all+' in '+l.dimension().location();})()
+cmd /blevent on thebetweenlands:rift
+wait 450
+js Java.type('org.kylebeep.legacyconnector.core.glsl.UniformCache').setSkipping(false); Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats').startView()
+wait 100
+expect ^VIEW sky-all: Batches per frame over [1-9]\d* frames: (?!0\.0 )\d+\.\d uploaded.*; uniforms: :: (function(){var out='not run';mc.executeBlocking(function(){out=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats').endView('sky-all');});return out;})()
+js Java.type('org.kylebeep.legacyconnector.core.glsl.UniformCache').setSkipping(true); Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats').startView()
+wait 100
+expect ^VIEW sky-changed: Batches per frame over [1-9]\d* frames: (?!0\.0 )\d+\.\d uploaded.*; uniforms: :: (function(){var out='not run';mc.executeBlocking(function(){out=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats').endView('sky-changed');});return out;})()
+js mc.executeBlocking(function(){Java.type('org.kylebeep.legacyconnector.client.renderoracle.StillFrames').view('sky');}); 'compared'
+shot sky
+# last, so that every view is counted whatever the pictures say
+expect ^PICTURES 3 of 3 same :: Java.type('org.kylebeep.legacyconnector.client.renderoracle.StillFrames').summary()
+logabsent StackOverflowError

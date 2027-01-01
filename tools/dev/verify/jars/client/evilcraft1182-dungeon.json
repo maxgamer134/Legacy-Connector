@@ -1,0 +1,6 @@
+{"suite": "evilcraft1182-dungeon",
+ "jars": [
+  {"line": ["1.18.2", "CyclopsCore-1.18.2-1.17.9"], "file": "CyclopsCore-1.18.2-1.17.9.jar", "project": "Z9DM0LJ4", "version": "hQO6c52f", "size": 874962, "sha1": "ebd8babbc8ea9a5e5aed259fd9088fd226afc861", "sha512": "43c1106662c3b2432e937b3099943202fe8dbce8f41b641835ab83ac090caef9cb5520b1d46255a1148fc70078fcc521f40a7025157fa96f830f65118df8a044", "url": "https://cdn.modrinth.com/data/Z9DM0LJ4/versions/hQO6c52f/CyclopsCore-1.18.2-1.17.9.jar"},
+  {"line": ["1.18.2", "EvilCraft-1.18.2-1.2.23"], "file": "EvilCraft-1.18.2-1.2.23.jar", "project": "3ANq2btA", "version": "9A10CKm2", "size": 2684174, "sha1": "6c8d33720612ea34b04391181fe954ba6e73c629", "sha512": "ce354a30367b5775e8a73ad4d5344267d06461d5b7d0b2da33a4ece01a9b22921d8cd2472759d3892e042a467cd245546206cfe911b8c9ef99090fe4e3c98181", "url": "https://cdn.modrinth.com/data/3ANq2btA/versions/9A10CKm2/EvilCraft-1.18.2-1.2.23.jar"}
+ ],
+ "missing": []}

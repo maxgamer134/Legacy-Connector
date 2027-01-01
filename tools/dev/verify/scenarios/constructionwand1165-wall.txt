@@ -1,0 +1,29 @@
+# Construction Wand: the iron wand used on the face of a row of stone places a second row, taking the blocks from the inventory.
+# Run: SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh constructionwand1165-wall
+mods: 1.16.5 constructionwand-1.16.5
+world: minecraft:flat
+failures: all
+wait 40
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /time set day
+cmd /clear @a
+cmd /tp @a 0.5 -60 0.5
+look 0 0
+wait 40
+cmd /gamemode survival @a
+wait 20
+expect ^ALIVE true$ :: 'ALIVE '+mc.player.isAlive()
+expect ^RECIPE constructionwand:iron_wand$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var P=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var p=server.getPlayerList().getPlayers().get(0),lv=p.serverLevel();var r=server.getRecipeManager().byKey(RL.parse('constructionwand:iron_wand')).orElse(null);return 'RECIPE '+(r==null?'none':BR.ITEM.getKey(r.value().getResultItem(server.registryAccess()).getItem()).toString());}})).get()
+cmd /fill -1 -59 3 1 -59 3 minecraft:stone
+cmd /item replace entity @a weapon.mainhand with constructionwand:iron_wand
+cmd /give @a minecraft:stone 64
+wait 20
+shot constructionwand-before
+use
+wait 20
+expect ^PLACED 3$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var n=0;for(var x=-1;x<=1;x++)if(!mc.level.getBlockState(new P(x,-59,2)).isAir())n++;return 'PLACED '+n;})()
+expect ^STONE 61$ :: 'STONE '+mc.player.getInventory().countItem(Java.type('net.minecraft.world.item.Items').STONE)
+shot constructionwand-after
+logabsent (?i)NoSuchMethodError
+logabsent (?i)AbstractMethodError

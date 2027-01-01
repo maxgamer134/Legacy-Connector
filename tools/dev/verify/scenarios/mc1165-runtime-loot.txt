@@ -1,0 +1,11 @@
+# A 1.16.5 mod that writes its data pack at run time, its blocks' loot tables included, with BlockLoot's static helpers. createSinglePropConditionTable
+# (beds and bathtubs drop from one half) was taken for data generation and answered null; the mod's loot table run ended there, before writing a file, so
+# none of its blocks had a table. Every block is asked for its drops over all its states: one that never drops anything is listed.
+# The shower handle is the mod's own omission: it registers that block without adding it to the list its loot tables are made from (1.16.5 alike).
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<dir with the jar> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh mc1165-runtime-loot
+mods: 1.16.5 paladin-furniture-mod-1.5.1-forge-mc1.16.5
+wait 40
+expect ^dropping [1-9][0-9]+ never 1: basic_shower_handle$ :: (function(){ try { var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK; var B=Java.type('net.minecraft.world.level.block.Block'); var P=Java.type('net.minecraft.core.BlockPos'); var pos=new P(0,150,0); var lvl=server.overworld(); var ok=0, none=[]; var it=R.iterator(); while (it.hasNext()) { var b=it.next(); if (String(R.getKey(b).getNamespace())!='pfm') continue; var hit=false; var st=b.getStateDefinition().getPossibleStates(); for (var i=0;i<st.size() && !hit;i++) hit=!B.getDrops(st.get(i), lvl, pos, null).isEmpty(); if (hit) ok++; else none.push(String(R.getKey(b).getPath())); } return 'dropping '+ok+' never '+none.length+': '+none.slice(0,20).join(' '); } catch (e) { return 'failed: '+e; } })()
+logabsent Missing loottable
+shot mc1165-runtime-loot

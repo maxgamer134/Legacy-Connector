@@ -1,0 +1,17 @@
+# A 1.20.1 menu that cannot be built on the client (its block is gone by the time the packet comes) stays closed and the player stays in the world, as in Forge
+# 47.4.0; NeoForge disconnects. The furnace is placed, opened and taken away in one call, so the client never has it. Afterwards a furnace that stays opens.
+# Jars: <test jars>.
+mods: 1.20.1 ironfurnaces-1.20.1-4.1.6
+wait 40
+cmd /gamerule fallDamage false
+cmd /tp @a 0.5 -60 0.5
+wait 5
+expect ^OPENED sent=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var N='net.minecraft.',T=function(n){return Java.type(N+n);};var lv=server.overworld(),p=server.getPlayerList().getPlayers().get(0);var q=new (T('core.BlockPos'))(3,-60,3),b=T('core.registries.BuiltInRegistries').BLOCK.get(T('resources.ResourceLocation').parse('ironfurnaces:iron_furnace'));var MH=T('world.InteractionHand').MAIN_HAND;p.setItemInHand(MH,T('world.item.ItemStack').EMPTY);lv.setBlockAndUpdate(q,b.defaultBlockState());p.gameMode.useItemOn(p,lv,p.getItemInHand(MH),MH,new (T('world.phys.BlockHitResult'))(new (T('world.phys.Vec3'))(3.5,-59.5,3.5),T('core.Direction').UP,q,false));var sent=p.containerMenu!=p.inventoryMenu;lv.removeBlock(q,false);return 'OPENED sent='+sent;}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^STILL world=true screen=true$ :: 'STILL world='+(mc.level!=null&&mc.player!=null)+' screen='+(mc.screen==null)
+expect ^PLACED true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var T=function(n){return Java.type('net.minecraft.'+n);};var b=T('core.registries.BuiltInRegistries').BLOCK.get(T('resources.ResourceLocation').parse('ironfurnaces:iron_furnace'));return 'PLACED '+server.overworld().setBlockAndUpdate(new (T('core.BlockPos'))(3,-60,3),b.defaultBlockState());}})).get()
+wait 10
+expect ^USED true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var T=function(n){return Java.type('net.minecraft.'+n);};var lv=server.overworld(),p=server.getPlayerList().getPlayers().get(0),MH=T('world.InteractionHand').MAIN_HAND,q=new (T('core.BlockPos'))(3,-60,3);p.gameMode.useItemOn(p,lv,p.getItemInHand(MH),MH,new (T('world.phys.BlockHitResult'))(new (T('world.phys.Vec3'))(3.5,-59.5,3.5),T('core.Direction').UP,q,false));return 'USED '+(p.containerMenu!=p.inventoryMenu);}})).get()
+wait 20
+expect ^SCREEN .*[Ff]urnace :: 'SCREEN '+(mc.screen==null?'none':mc.screen.getClass().getName())
+shot failedmenu

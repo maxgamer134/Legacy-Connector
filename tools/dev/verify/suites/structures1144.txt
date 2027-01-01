@@ -1,0 +1,9 @@
+# Minecraft 1.14.4 structure mods; jars: gitignored test-mods-1144. Run like structures1165 (SEARCH_EXTRA=test-mods-1144).
+1.14.4 DungeonCrawl-1.14.4-1.6.0.jar
+1.14.4 flying_castles_1.14.4_knight_1.jar
+1.14.4 more_underground_structures_1.14.4_2.jar
+1.14.4 need-more-structures-5.1.jar
+1.14.4 eugenes-wealthy-plains-village-1.0.1.jar
+1.14.4 Tropicraft-8.0.0.jar
+1.14.4 illagers_plus-2.1.jar
+1.14.4 themidnight-0.4.7.jar

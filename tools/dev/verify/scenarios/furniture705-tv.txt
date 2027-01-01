@@ -1,0 +1,25 @@
+# #705 MrCrayfish's Furniture Mod 4.0.1 (1.8.9): the television plays its channel. The mod starts the sound on the click and once more on the server's message
+# (stop, play), in single player within one client tick; the restart was merged into the sound just stopped, and nothing was heard.
+# After two seconds the engine has let go of stopped sounds, so what it still holds is what plays. At a very low frame rate the message comes a tick later
+# and the old fault does not show; SameTickSoundsTest is the exact check.
+# Only on a separate test machine: it raises the master volume to 0.01 (the engine starts nothing at 0) and refuses without OpenAL's null backend.
+#   SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh furniture705-tv
+mods: 1.8.9 cfm-4.0.1
+world: minecraft:flat
+cmd /gamemode creative
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /fill -6 149 -6 6 153 8 minecraft:air
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 25
+cmd /setblock 0 149 2 cfm:tv
+wait 30
+expect ^volume set$ :: (function(){try{if(String(Java.type('java.lang.System').getenv('ALSOFT_DRIVERS'))!='null')return 'refused: not the silent sound backend';var S=Java.type('net.minecraft.sounds.SoundSource'),D=Java.type('java.lang.Double');mc.options.getSoundSourceOptionInstance(S.RECORDS).set(D.valueOf(1.0));mc.options.getSoundSourceOptionInstance(S.MASTER).set(D.valueOf(0.01));mc.options.save();return 'volume set';}catch(e){return 'failed '+e;}})()
+wait 20
+useat 0 149 2
+wait 40
+expect ^TV playing 1: cfm:channel_\d at 0 149 2\s*$ :: (function(){try{var M=mc.getSoundManager(),f=M.getClass().getDeclaredField('soundEngine');f.setAccessible(true);var E=f.get(M),g=E.getClass().getDeclaredField('instanceToChannel');g.setAccessible(true);var n=0,r='';Java.from(g.get(E).keySet().toArray()).forEach(function(s){if(String(s.getLocation()).indexOf('cfm:channel_')!=0)return;n++;r+=' '+s.getLocation()+' at '+Math.floor(s.getX())+' '+Math.floor(s.getY())+' '+Math.floor(s.getZ());});var o='TV playing '+n+':'+r;log.info(o);return o;}catch(e){log.info('TV err '+e);return 'TV err '+e;}})()
+useat 0 149 2
+wait 40
+expect ^TV playing 1: cfm:channel_\d at 0 149 2\s*$ :: (function(){try{var M=mc.getSoundManager(),f=M.getClass().getDeclaredField('soundEngine');f.setAccessible(true);var E=f.get(M),g=E.getClass().getDeclaredField('instanceToChannel');g.setAccessible(true);var n=0,r='';Java.from(g.get(E).keySet().toArray()).forEach(function(s){if(String(s.getLocation()).indexOf('cfm:channel_')!=0)return;n++;r+=' '+s.getLocation()+' at '+Math.floor(s.getX())+' '+Math.floor(s.getY())+' '+Math.floor(s.getZ());});var o='TV playing '+n+':'+r;log.info(o);return o;}catch(e){log.info('TV err '+e);return 'TV err '+e;}})()
+shot furniture705-tv
+expect ^volume back at 0$ :: (function(){try{var S=Java.type('net.minecraft.sounds.SoundSource');mc.options.getSoundSourceOptionInstance(S.MASTER).set(Java.type('java.lang.Double').valueOf(0.0));mc.options.save();return 'volume back at '+mc.options.getSoundSourceVolume(S.MASTER);}catch(e){return 'failed '+e;}})()

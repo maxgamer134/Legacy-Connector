@@ -1,0 +1,23 @@
+# The wire frame of an item icon is as thin as the old game drew it: around the ball of the Avolite Defence Beam it was a thick smear.
+# judge: chroma-icon-lines: a red ball with thin pale edges, its far edges hidden, in the icon as on a placed one.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh chromaticraft1710-icon-lines
+mods: 1.7.10 DragonAPI
+mods: 1.7.10 ChromatiCraft
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /tp @s 0.5 150 0.5 0 0
+wait 40
+expect ^gave 3$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,S=Java.type('net.minecraft.world.item.ItemStack'),it=R.iterator(),w={'Avolite Defence Beam':3,'Aura Locus':4,'Power Crystal':5},n=0;while(it.hasNext()){var s=new S(it.next());if(!/^chromaticraft:/.test(''+R.getKey(s.getItem())))continue;var k=w[''+s.getHoverName().getString()];if(k){mc.player.getInventory().setItem(k,s);mc.gameMode.handleCreativeModeItemAdd(s,36+k);n++;}}return 'gave '+n;}catch(e){return 'ERR '+e;}}})).get()
+js (function(){mc.executeBlocking(function(){mc.getWindow().setWindowed(1280,720);});return 'asked';})()
+expect within 10 ^window 1280x720 :: 'window '+mc.getWindow().getWidth()+'x'+mc.getWindow().getHeight()
+js (function(){mc.executeBlocking(function(){mc.options.guiScale().set(3);mc.resizeDisplay();});return 'asked';})()
+expect within 10 ^window 1280x720 scale 3 :: 'window '+mc.getWindow().getWidth()+'x'+mc.getWindow().getHeight()+' scale '+mc.getWindow().getGuiScale()
+slot 0
+wait 40
+shot chroma-icon-lines
+slot 3
+wait 40
+shot chroma-beam-held
+inv
+wait 40
+shot chroma-icon-lines-window

@@ -1,0 +1,5 @@
+{"suite": "journeymap1192-sliderbg",
+ "jars": [
+  {"line": ["1.19.2", "journeymap-1.19.2"], "file": "journeymap-1.19.2-5.9.8-forge.jar", "project": "lfHFW1mp", "version": "aSblGSXj", "size": 7091961, "sha1": "3ec70f290666ad87a6e9571d9aba53d89caf23a8", "sha512": "023368ff9dfac74706ef4031834443e3bdb34a2f6b8da0296e62a4abb456b13fe9c9a64111088783187f05b2e5ae64f347640a0990ed96572ffe1ac1b08f5300", "url": "https://cdn.modrinth.com/data/lfHFW1mp/versions/aSblGSXj/journeymap-1.19.2-5.9.8-forge.jar"}
+ ],
+ "missing": []}

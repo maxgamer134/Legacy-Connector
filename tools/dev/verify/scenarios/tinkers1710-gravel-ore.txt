@@ -1,0 +1,17 @@
+# Gravel ore of Tinkers' Construct 1.7.10: the generator sets it into the air around the ground on purpose (SurfaceOreGen) and the block is sand, so it falls
+# as soon as the chunk runs. Counts the ore blocks with nothing under them in 17x17 chunks; before the fix whole veins hung in the air.
+# Run: SEARCH_EXTRA=<folder of these jars> tools/dev/verify-client.sh tinkers1710-gravel-ore
+mods: 1.7.10 TConstruct-1.14.11-GTNH-pre.jar
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
+world: minecraft:normal
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /gamerule doMobSpawning false
+wait 40
+expect asked$ :: (function(){var r='ASK';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),L=server.overworld(),SY=Java.type('java.lang.System');var cp=new (Java.type('net.minecraft.world.level.ChunkPos'))(0,0);L.getChunkSource().addRegionTicket(Java.type('net.minecraft.server.level.TicketType').FORCED,cp,12,cp);r+=' asked';}catch(x){r+=' err '+x;}});log.info(r);return r;})()
+expect within 6000 ^LOADED 441$ :: (function(){var r='LOADED';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),L=server.overworld(),SY=Java.type('java.lang.System');var n=0;for(var x=-10;x<=10;x++)for(var z=-10;z<=10;z++)if(L.getChunkSource().getChunkNow(x,z)!=null)n++;r+=' '+n;}catch(x){r+=' err '+x;}});log.info(r);return r;})()
+wait 900
+expect ^FALL ore=[1-9]\d* hanging=0  :: (function(){var r='FALL';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),L=server.overworld(),SY=Java.type('java.lang.System');var F=Java.type('net.minecraft.world.level.block.FallingBlock'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,all=0,air=0,at='none',kinds={};function ore(s){var id=''+R.getKey(s.getBlock());return /^tconstruct:.*gravel/i.test(id);}for(var cx=-8;cx<=8;cx++)for(var cz=-8;cz<=8;cz++){var C=L.getChunkSource().getChunkNow(cx,cz);if(C==null)continue;var S=C.getSections();for(var i=0;i<S.length;i++){if(S[i].hasOnlyAir()||!S[i].maybeHas(function(s){return ore(s);}))continue;var y0=C.getSectionYFromSectionIndex(i)*16;for(var y=0;y<16;y++)for(var x=0;x<16;x++)for(var z=0;z<16;z++){var s=S[i].getBlockState(x,y,z);if(!ore(s))continue;all++;var id=''+R.getKey(s.getBlock());kinds[id]=(kinds[id]||0)+1;var p=new BP(cx*16+x,y0+y,cz*16+z);if(F.isFree(L.getBlockState(p.below()))){air++;at=p.getX()+' '+p.getY()+' '+p.getZ();}else if(at=='none'||at.charAt(0)=='~')at='~'+p.getX()+' '+p.getY()+' '+p.getZ();}}}SY.setProperty('lc.fall',at.replace('~',''));r+=' ore='+all+' hanging='+air+' at '+at+' '+JSON.stringify(kinds);}catch(x){r+=' err '+x;}});log.info(r);return r;})()
+expect ^GO -?\d :: (function(){var r='GO';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),L=server.overworld(),SY=Java.type('java.lang.System');var a=(''+SY.getProperty('lc.fall')).split(' '),P=server.getPlayerList().getPlayers().get(0);P.getAbilities().flying=true;P.onUpdateAbilities();P.teleportTo(L,+a[0]-6.5,+a[1]+4,+a[2]-6.5,-45,25);r+=' '+a.join(' ');}catch(x){r+=' err '+x;}});log.info(r);return r;})()
+wait 100
+shot tinkers1710-gravel-ore

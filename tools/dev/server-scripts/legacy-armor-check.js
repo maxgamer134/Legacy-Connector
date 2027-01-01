@@ -1,7 +1,7 @@
 // Spawns nothing: after the entity self test has populated the overworld, finds hosted legacy mobs with a non-zero armour value and hurts a
 // few of each type with generic damage, comparing the health lost with the 1.7.10 formula damage*(25-armor)/25 (#283).
 // run: ./gradlew runServerSubTest -PsubTestDir=run-wb -PautostopTicks=1800 -PserverTickScriptFrom=900 -PserverTickScript=<abs path>
-var Mob = Java.type("org.kylepitcock.legacyconnector.v1_7_10.entity.LegacyMobHost");
+var Mob = Java.type("org.kylebeep.legacyconnector.v1_7_10.entity.LegacyMobHost");
 var level = server.overworld();
 if (typeof done === "undefined") { done = 0; }
 if (tick % 20 == 0 && done < 8) {

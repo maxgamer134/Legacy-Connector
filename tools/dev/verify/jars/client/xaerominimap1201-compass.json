@@ -1,0 +1,5 @@
+{"suite": "xaerominimap1201-compass",
+ "jars": [
+  {"line": ["1.20.1", "xaerominimap-forge-1.20.1"], "file": "xaerominimap-forge-1.20.1-26.6.0.jar", "project": "1bokaNcj", "version": "dB6E0CY9", "size": 2196194, "sha1": "ee73886f2f5f27bf28cffa7cc8f2b9b4540df2aa", "sha512": "9c566a2b9537c37b438a38a060cc251187e6643e96522466c50c90c7fa747a4e4edc3a5fff0f31fb042e1eeefd047df2a57d1bbe6a3d741837cef8cdb6426a25", "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/dB6E0CY9/xaerominimap-forge-1.20.1-26.6.0.jar"}
+ ],
+ "missing": []}

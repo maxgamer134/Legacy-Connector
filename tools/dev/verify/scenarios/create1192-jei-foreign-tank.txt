@@ -1,0 +1,13 @@
+# 1.19.2: Create's JEI plugin fills every tank item of the pack for its spout recipes. Industrial Foregoing's tank items first set {BlockEntityTag:{}} and
+# then write into it through getTag(); when the empty compound was not kept, getTag() answered null, and the plugin stopped with the rest of Create's
+# recipes unregistered. The plugin runs to its end, and a tank item keeps the fluid it was filled with.
+# Run: SEARCH_EXTRA=<atm8 pack mods folder> tools/dev/verify-client.sh create1192-jei-foreign-tank
+mods: 1.19.2 create-1.19.2-0.5.1.f
+mods: 1.19.2 industrial-foregoing-1.19.2
+mods: 1.19.2 titanium-1.19.2
+mods: 1.19.2 jei-1.19.2-forge-11.6.0.1018
+world: minecraft:flat
+wait 100
+expect ^TANKS filled=[1-9]\d* lost=0 :: (function(){try{var B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),IS=Java.type('net.minecraft.world.item.ItemStack'),C=Java.type('net.neoforged.neoforge.capabilities.Capabilities').FluidHandler.ITEM,F=Java.type('net.neoforged.neoforge.fluids.FluidStack'),A=Java.type('net.neoforged.neoforge.fluids.capability.IFluidHandler').FluidAction,W=Java.type('net.minecraft.world.level.material.Fluids').WATER;var f=0,lost=[];for(var k of B.ITEM.keySet()){if(k.getNamespace()!='industrialforegoing')continue;var s=new IS(B.ITEM.get(k));var h=s.getCapability(C);if(h==null)continue;var n=h.fill(new F(W,1000),A.EXECUTE);if(n<=0)continue;f++;var h2=h.getContainer().getCapability(C);var got=0;for(var i=0;i<h2.getTanks();i++)got+=h2.getFluidInTank(i).getAmount();if(got<n)lost.push(k.getPath()+':'+got+'/'+n);}return 'TANKS filled='+f+' lost='+lost.length+' '+lost.join(',');}catch(e){return 'ERR '+e;}})()
+logabsent Caught an error from mod plugin: class com\.simibubi\.create
+logabsent An exception was thrown in the code of legacy 1\.19\.2 mod '(industrialforegoing|titanium|create)'

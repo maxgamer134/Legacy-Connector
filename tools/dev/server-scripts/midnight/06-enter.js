@@ -1,7 +1,7 @@
 // spawns a rift in the overworld at night, steps a survival player into it and watches the trip to the Midnight
 var res = "";
-EB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122");
-WB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122");
+EB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");
+WB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122");
 LBP = T("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos");
 RSH = T("com.mushroom.midnight.common.world.RiftSpawnHandler");
 ow = server.overworld();

@@ -39,7 +39,7 @@ if (typeof B === "undefined") {
     B.phases.push({ kind: "gen", level: server.overworld() });
     var it = server.getAllLevels().iterator();
     // every legacy mod dimension (legacyconnector:dim/<id> or a configured name such as lotr:middle_earth) and a replaced End
-    var LCG = Java.type("org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator");
+    var LCG = Java.type("org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator");
     while (it.hasNext()) {
       var l = it.next();
       if (l != server.overworld() && (LCG.class.isInstance(l.getChunkSource().getGenerator()) || l.dimension().location().getNamespace() == "legacyconnector")) B.phases.push({ kind: "gen", level: l });

@@ -1,0 +1,15 @@
+# Issue 519, test 10: the advancement icons of Alex's Caves 2.0.2 (1.20.1, on the layer) beside Citadel's native 1.21.1 build. The report shows a pig's
+# head for them, Citadel's picture for an icon without a location. All 39 icons that use one of Citadel's items must carry what they show.
+# The pictures must show no pig's head in a green frame: the screen with every advancement granted, on Alex's Caves' tab.
+mods: 1.20.1 alexscaves-2.0.2
+mods: . citadel-2.7.1-1.21.1
+wait 40
+expect ^icons 39 bare 0 *$ :: (function(){var n=0,bare='';var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var it=server.getAdvancements().getAllAdvancements().iterator();while(it.hasNext()){var a=it.next();if(String(a.id().getNamespace())!='alexscaves')continue;var d=a.value().display();if(!d.isPresent())continue;var s=d.get().getIcon();if(String(BR.ITEM.getKey(s.getItem()).getNamespace())!='citadel')continue;n++;var own=false;var c=s.getComponentsPatch().entrySet().iterator();while(c.hasNext()){if(String(BR.DATA_COMPONENT_TYPE.getKey(c.next().getKey())).indexOf('citadel:')==0)own=true;}if(!own)bare+=' '+a.id();}return 'icons '+n+' bare '+(bare==''?0:bare);})()
+cmd /advancement grant @s everything
+wait 200
+expect ^open$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var S=Java.type('net.minecraft.client.gui.screens.advancements.AdvancementsScreen');mc.setScreen(new S(mc.player.connection.getAdvancements()));return 'open';}})).get()
+wait 10
+expect ^tab .*alexscaves.*$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var h=null;var it=mc.player.connection.getAdvancements().getTree().roots().iterator();while(it.hasNext()){var r=it.next();if(String(r.holder().id()).indexOf('alexscaves:')==0)h=r.holder();}if(h==null)return 'no tab';mc.player.connection.getAdvancements().setSelectedTab(h,true);return 'tab '+h.id();}})).get()
+wait 20
+shot draw519-alexscaves-icons
+logabsent Exception in thread|Couldn't parse data file 'alexscaves:

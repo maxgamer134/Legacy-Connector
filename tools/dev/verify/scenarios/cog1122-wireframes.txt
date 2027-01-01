@@ -1,0 +1,17 @@
+# #295 Custom Ore Generation 1.8.1 (1.12.2): "wireframes don't match the ores": with /cogEnableDebugging true the mod draws the veins it computed (client overlay mode).
+# Goes to the place with the most ore near the player and takes everything but the ore away around it. In cog1122-wires the lines must run around the ores;
+# cog1122-wires-unmoved is the same view with the drawing left where the mod draws it (64 blocks higher), as reported. The pictures decide; the lines below say that there is something to see.
+world: minecraft:normal
+mods: 1.12.2 CustomOreGen-1.12
+wait 60
+cmd /gamemode spectator
+cmd /cogEnableDebugging true
+wait 100
+expect ^VEIN ores=[0-9]{2,} at .*$ :: (function(){var r="VEIN";server.executeBlocking(function(){try{var lvl=server.overworld(),R=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK,BP=Java.type("net.minecraft.core.BlockPos"),A=Java.type("net.minecraft.world.level.block.Blocks").AIR.defaultBlockState(),pl=server.getPlayerList().getPlayers().get(0),pc=pl.chunkPosition();var ore=function(s){return /(^|_)(iron|gold|coal|redstone|diamond|lapis)_ore$/.test(String(R.getKey(s.getBlock()).getPath()));},best=null;for(var cx=pc.x-3;cx<=pc.x+3;cx++)for(var cz=pc.z-3;cz<=pc.z+3;cz++){var c=lvl.getChunk(cx,cz),ss=c.getSections();for(var i=0;i<ss.length;i++){var sy=c.getMinBuildHeight()+i*16;if(sy>40||sy< -48||ss[i].hasOnlyAir())continue;var n=0,a=0,b=0,d=0;for(var x=0;x<16;x++)for(var y=0;y<16;y++)for(var z=0;z<16;z++)if(ore(ss[i].getBlockState(x,y,z))){n++;a+=x;b+=y;d+=z;}if(n>0&&(best===null||n>best[0]))best=[n,cx*16+Math.round(a/n),sy+Math.round(b/n),cz*16+Math.round(d/n)];}}if(best===null){r="VEIN none";return;}var left=0;for(var x=best[1]-20;x<=best[1]+20;x++)for(var y=Math.max(-63,best[2]-20);y<=best[2]+20;y++)for(var z=best[3]-20;z<=best[3]+20;z++){var p=new BP(x,y,z),s=lvl.getBlockState(p);if(s.isAir())continue;if(ore(s))left++;else lvl.setBlock(p,A,18);}pl.teleportTo(lvl,best[1]+0.5,best[2]-1,best[3]-15.5,java.util.Set.of(),0,0);r="VEIN ores="+left+" at "+best.slice(1).join(" ");}catch(e){r="VEIN failed "+e;}});log.info(r);return r;})()
+wait 200
+expect within 200 ^WIRES lists=[1-9][0-9]* enabled=true moved=true$ :: (function(){try{var S=Java.type("CustomOreGen.Client.ClientState"),f=S.class.getDeclaredField("_dgListMap");f.setAccessible(true);var n=0,it=f.get(null).values().iterator();while(it.hasNext())if(it.next()!=0)n++;return "WIRES lists="+n+" enabled="+S.dgEnabled+" moved="+Java.type("org.kylebeep.legacyconnector.v1_12_2.client.RenderShift1122").shiftsWorldLast("CustomOreGen",true);}catch(e){return "WIRES "+e;}})()
+shot cog1122-wires
+expect ^MOVE off$ :: (function(){var S=Java.type("org.kylebeep.legacyconnector.v1_12_2.client.RenderShift1122");java.lang.System.getProperties().put("cog.move",S.generationSpaceDrawing);S.generationSpaceDrawing=new java.util.function.Predicate({test:function(m){return false;}});return "MOVE off";})()
+wait 20
+shot cog1122-wires-unmoved
+expect ^MOVE on$ :: (function(){var S=Java.type("org.kylebeep.legacyconnector.v1_12_2.client.RenderShift1122");S.generationSpaceDrawing=java.lang.System.getProperties().get("cog.move");return "MOVE on";})()

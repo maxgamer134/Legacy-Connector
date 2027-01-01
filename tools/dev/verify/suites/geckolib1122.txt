@@ -1,0 +1,15 @@
+# GeckoLib 3 for 1.12.2 and two mods on it start (#730: the jar's left-over mods.toml made it a 1.15.2 mod and the game ended while starting; without it both
+# mods failed). Unseen's Dungeon Additions 1.7.5 (da) and The Depths of Madness 0.2 (db) of the report are not on Modrinth: da is left out, with its 234
+# recipes, and db is 0.1. Into The End (ee) stands in for da: by the same authors, with the same structure block class, on GeckoLib 3 and Nether API, 46 JSON recipes.
+# expect: mods_failed == 0
+# expect: launcher_fatal == 0
+# expect: crash_reports == 0
+# expect-log: Loading \d+ legacy mod\(s\): (?=.*\bgeckolib3\b)(?=.*\bnether_api\b)(?=.*\bdb\b)(?=.*\bee\b)
+# expect-log: 1\.12\.2 items/blocks per mod:(?=.*\bdb\b)(?=.*\bee\b)
+# expect-log: 1\.12\.2 JSON recipes of ee: 46 loaded, 0 failed, 0 skipped
+# reject-log: NoClassDefFoundError: software[/.]bernie[/.]geckolib3
+# reject-log: needs GeckoLib 3 for Minecraft
+1.12.2 geckolib-forge-1.12.2-3.0.31.jar
+1.12.2 Nether-API-v1.5.4-mc1.12.2.jar
+1.12.2 The Depths of Madness - 0.1.jar
+1.12.2 Into The End - 1.1.jar

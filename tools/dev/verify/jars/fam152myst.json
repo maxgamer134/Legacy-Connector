@@ -1,0 +1,5 @@
+{"suite": "fam152myst",
+ "jars": [
+  {"line": ["1.5.2", "mystcraft-uni-1.5.2"], "file": "mystcraft-uni-1.5.2-0.10.5.00.zip", "project": "eXgdv1oC", "version": "lpdzFew2", "size": 1661691, "sha1": "de93694b9defcd2baeff0d079913551aa8cab676", "sha512": "b287f542f763a9420154cd0152cf5a3148e6d33eb411c465bd49c52524168155442fac926051ed33f208b8e148edfa4bffc7e16003ed856fdbe2862a720351c1", "url": "https://cdn.modrinth.com/data/eXgdv1oC/versions/lpdzFew2/mystcraft-uni-1.5.2-0.10.5.00.zip"}
+ ],
+ "missing": []}

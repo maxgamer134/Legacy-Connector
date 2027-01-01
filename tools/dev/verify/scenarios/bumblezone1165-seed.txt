@@ -5,8 +5,7 @@
 #   NOPERF=1 SEARCH_EXTRA=<test jars>/test-mods-1165/modrinth VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh bumblezone1165-seed
 mods: 1.16.5 the_bumblezone_forge-3.2.1
 world: minecraft:normal
-wait 100
-expect ^reseeded true .*bzchunkgenerator :: (function(){ return server.submit(new (Java.type('java.util.function.Supplier'))({ get: function(){ var RL=Java.type('net.minecraft.resources.ResourceLocation'); var RK=Java.type('net.minecraft.resources.ResourceKey'); var R=Java.type('net.minecraft.core.registries.Registries'); var lvl=server.getLevel(RK.create(R.DIMENSION, RL.parse('the_bumblezone:the_bumblezone'))); if (lvl == null) return 'no level'; var stem=server.registryAccess().registryOrThrow(R.LEVEL_STEM).get(RL.parse('the_bumblezone:the_bumblezone')); var g=lvl.getChunkSource().getGenerator(); return 'reseeded ' + (g !== stem.generator()) + ' ' + g.getClass().getName().toLowerCase(); } })).get(); })()
+expect within 20 ^reseeded true .*bzchunkgenerator :: (function(){ return server.submit(new (Java.type('java.util.function.Supplier'))({ get: function(){ var RL=Java.type('net.minecraft.resources.ResourceLocation'); var RK=Java.type('net.minecraft.resources.ResourceKey'); var R=Java.type('net.minecraft.core.registries.Registries'); var lvl=server.getLevel(RK.create(R.DIMENSION, RL.parse('the_bumblezone:the_bumblezone'))); if (lvl == null) return 'no level'; var stem=server.registryAccess().registryOrThrow(R.LEVEL_STEM).get(RL.parse('the_bumblezone:the_bumblezone')); var g=lvl.getChunkSource().getGenerator(); return 'reseeded ' + (g !== stem.generator()) + ' ' + g.getClass().getName().toLowerCase(); } })).get(); })()
 logabsent withSeed failed
 logabsent IncompatibleClassChangeError
 logabsent NoSuchMethodError

@@ -1,0 +1,21 @@
+# #799: Lucraft Core casts its Infinity Gauntlet from molten gold-titanium alloy in a cast of its own (TinkerRegistry.registerTableCasting, a stack with a tag).
+# Beside Modern Foundry, with the 1.12.2 jars of Tinkers' Construct and Mantle as class libraries, the recipe is a native one, keeps the tag, and the table casts it.
+# judge: lucraft-gauntlet: a seared table with a golden gauntlet or its cast on it.
+mods: . ModernFoundry-1.21.1-4.1.6-NeoForge
+mods: . Hilt-1.21.1-1.13
+mods: 1.12.2 LucraftCore-1.12.2-2.4.17
+mods: 1.12.2 TConstruct-1.12.2-2.13.0.183
+mods: 1.12.2 Mantle-1.12-1.3.3.55
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative
+cmd /fill -3 150 -1 3 150 6 minecraft:smooth_stone
+cmd /setblock 0 151 3 modernfoundry:seared_table
+cmd /tp @s 0.5 151 1.2 0 40
+wait 20
+expect ^RECIPE cast lucraftcore:infinity_gauntlet_cast fluid \S*goldtitaniumalloy\S* 3750 tag \{Fist:1b\}$ :: (function(){var o='';server.executeBlocking(function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),R=null;server.getRecipeManager().getRecipes().forEach(function(r){var v=r.value();if((''+B.RECIPE_TYPE.getKey(v.getType()))=='modernfoundry:casting_table'&&v.getOutput&&(''+B.ITEM.getKey(v.getOutput().getItem()))=='lucraftcore:infinity_gauntlet')R=v;});if(R==null){o='RECIPE none';return;}var f=R.getFluids().get(0),D=Java.type('net.minecraft.core.component.DataComponents').CUSTOM_DATA,t=R.getOutput().get(D);o='RECIPE cast '+B.ITEM.getKey(R.getCastItems().get(0).getItem())+' fluid '+B.FLUID.getKey(f.getFluid())+' '+f.getAmount()+' tag '+(t==null?'none':t.copyTag());});return o;})()
+expect ^POURED (\d+) of \1$ :: (function(){var o='';server.executeBlocking(function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),R=null;server.getRecipeManager().getRecipes().forEach(function(r){var v=r.value();if((''+B.RECIPE_TYPE.getKey(v.getType()))=='modernfoundry:casting_table'&&v.getOutput&&(''+B.ITEM.getKey(v.getOutput().getItem()))=='lucraftcore:infinity_gauntlet')R=v;});if(R==null){o='POURED none';return;}var X=Java.type('net.neoforged.neoforge.fluids.capability.IFluidHandler$FluidAction').EXECUTE,T=server.overworld().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,151,3));T.setItem(0,R.getCastItems().get(0).copy());var f=R.getFluids().get(0);o='POURED '+T.getTank().fill(f.copy(),X)+' of '+f.getAmount();});return o;})()
+expect within 120 ^MADE lucraftcore:infinity_gauntlet \{Fist:1b\}$ :: (function(){var o='';server.executeBlocking(function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),T=server.overworld().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,151,3)),s=T.getItem(1),t=s.get(Java.type('net.minecraft.core.component.DataComponents').CUSTOM_DATA);o='MADE '+B.ITEM.getKey(s.getItem())+' '+(t==null?'none':t.copyTag());});return o;})()
+wait 10
+shot lucraft-gauntlet

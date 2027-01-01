@@ -11,12 +11,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 FWD = ROOT / "loader/src/main/resources/legacyconnector/forward"
 SRC = FWD / "1.17.1/mc-fields.tsv"
 OUT = FWD / "1.15.2/mc-fields.tsv"
-NAMED = "Lorg/kylepitcock/legacyconnector/v1_17_1/migrate/Tag1171$Named;"
-TAG = "Lorg/kylepitcock/legacyconnector/v1_17_1/migrate/Tag1171;"
+NAMED = "Lorg/kylebeep/legacyconnector/v1_17_1/migrate/Tag1171$Named;"
+TAG = "Lorg/kylebeep/legacyconnector/v1_17_1/migrate/Tag1171;"
 HELPERS = {"Tags1171.blockField": "blockField", "Tags1171.itemField": "itemField", "Tags1171.fluidField": "fluidField",
            "Tags1171.entityTypeField": "entityTypeField", "Tags1171.forgeItemField": "forgeItemField",
            "Tags1171.forgeBlockField": "forgeBlockField", "Tags1171.forgeFluidField": "forgeFluidField"}
-HELPER = "org/kylepitcock/legacyconnector/v1_15_2/migrate/LegacyTagWrapper1152."
+HELPER = "org/kylebeep/legacyconnector/v1_15_2/migrate/LegacyTagWrapper1152."
 BEGIN, END = "# BEGIN gen_tag_fields_1152.py", "# END gen_tag_fields_1152.py"
 
 rows = []

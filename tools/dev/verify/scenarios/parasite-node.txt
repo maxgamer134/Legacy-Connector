@@ -1,0 +1,32 @@
+# KyleBeep/Legacy-Connector#466, Scape and Run: Parasites 1.9.21 (1.12.2): a node made no parasite biome.
+# judge: -node: the report's view of a working node: the parasite biome's ground and colours around the node and its biome in the F3 screen; -after: the same later, wider.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh parasite-node
+failures: all
+mods: 1.12.2 SRParasites-1.12.2v1.9.21
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+cmd /fill -20 146 -20 20 148 20 minecraft:grass_block
+cmd /tp @s 0.5 151 -10.5 0 25
+wait 40
+# how many of the columns within 16 blocks are of the parasite biome: in the client, and on the server
+js biomes466=function(at){var P=Java.type('net.minecraft.core.BlockPos'),count=function(l){var n=0,o={};for(var x=-16;x<=16;x+=4)for(var z=-16;z<=16;z+=4){var k=String(l.getBiome(new P(x,149,z)).getRegisteredName());o[k]=1;if(/srparasites:/.test(k))n++;}return Math.round(n)+' '+Object.keys(o).join(',');};var c=count(mc.level),s='';server.executeBlocking(function(){s=count(server.overworld());});var r='BIOME '+c+' | '+s;log.info(r);return r;}; 'ready'
+expect ^BIOME 0 .*\| 0 :: biomes466()
+cmd /srpevolution setphase 7
+cmd /srpnodes setnode 0 149 0
+wait 100
+js biomes466()
+shot parasite-node-first
+expect within 60 ^BIOME [1-9].*\| [1-9] :: biomes466()
+js mc.gui.getDebugOverlay().toggleOverlay(); 'F3'
+wait 20
+shot parasite-node
+js mc.gui.getDebugOverlay().toggleOverlay(); 'F3'
+wait 1200
+js biomes466()
+shot parasite-node-after

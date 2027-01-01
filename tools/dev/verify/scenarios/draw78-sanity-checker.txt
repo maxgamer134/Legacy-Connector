@@ -1,0 +1,38 @@
+# KyleBeep/Legacy-Connector#78, Thaumcraft 4.2.3.5 (1.7.10): "The sanity checker shows nothing."
+# Held in the first person it draws a 20 by 76 gauge in the upper left corner (read from ClientTickEventsFML.renderSanityHud): its frame always, the filling from the warp the player has,
+# permanent, normal and temporary in shades of their own. The warp is given with the mod's own command; GAUGE counts the changed pixels of that corner.
+# judge: -empty: the gauge's frame at the upper left; -warp: filled from below, the eye's shades visible; -without: nothing there.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw78-sanity-checker
+failures: all
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Baubles
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dHold=function(re){return dS(function(w,p){var l=dIds(dReg.ITEM,re);if(!l.length)return 'HELD none';p.setItemInHand(dHand,dReg.ITEM.get(dRL.parse(l[0])).getDefaultInstance());return 'HELD '+l[0]+' of '+l.length;});}; 'ready'
+js dCorner=function(){return mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),g=mc.getWindow().getGuiScale(),l=[];for(var x=0;x<22*g;x++)for(var y=0;y<78*g;y++)l.push(i.getPixelRGBA(x,y));i.close();return l;}})).get();}; 'ready'
+js dGauge=function(a,b){var n=0;for(var i=0;i<a.length;i++)if(Math.abs((a[i]&255)-(b[i]&255))+Math.abs((a[i]>>8&255)-(b[i]>>8&255))+Math.abs((a[i]>>16&255)-(b[i]>>16&255))>30)n++;return 'GAUGE '+Math.round(100*n/a.length)+' percent';}; 'ready'
+cmd /fill -6 149 4 6 158 4 minecraft:white_concrete
+cmd /tp @s 0.5 149 1.5 0 0
+cmd /clear @s
+wait 40
+js dNone=dCorner(); 'grabbed'
+shot draw78-without
+expect ^HELD .*sanity :: dHold(/^thaumcraft:.*sanity/i)
+wait 40
+expect ^GAUGE ([1-9][0-9]) percent$ :: dGauge(dNone,dEmpty=dCorner())
+shot draw78-empty
+js dS(function(w,p){var c=server.getCommands(),s=server.createCommandSourceStack().withSuppressedOutput();['30 PERM','20','20 TEMP'].forEach(function(a){c.performPrefixedCommand(s,'thaumcraft warp '+p.getGameProfile().getName()+' add '+a);});return 'warp given';})
+wait 40
+expect ^GAUGE ([4-9]|[1-9][0-9]) percent$ :: dGauge(dEmpty,dCorner())
+shot draw78-warp

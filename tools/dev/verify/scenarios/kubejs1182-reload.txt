@@ -1,0 +1,13 @@
+# KubeJS 1.18.2: a server script written while the game runs works after /reload. Its tag events are named after the tag folder as 1.18.2 had it
+# (tags.items, and the older item.tags); 1.21 renamed the folders (tags/item), so no script got them. Recipes too.
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh kubejs1182-reload
+mods: 1.18.2 kubejs-forge-1802
+mods: 1.18.2 rhino-forge-1802
+mods: 1.18.2 architectury-4
+wait 60
+js (function(){var F=java.nio.file.Files,P=java.nio.file.Paths;F.createDirectories(P.get('kubejs/server_scripts'));F.write(P.get('kubejs/server_scripts/lc_probe.js'),new java.lang.String("onEvent('tags.items', function (event) { event.add('lcprobe:items', 'minecraft:stick'); });\nonEvent('item.tags', function (event) { event.add('lcprobe:old_items', 'minecraft:stick'); });\nonEvent('tags.blocks', function (event) { event.add('lcprobe:blocks', 'minecraft:stone'); });\nonEvent('recipes', function (event) { event.shapeless('minecraft:diamond', ['minecraft:dirt', 'minecraft:stick']).id('lcprobe:recipe'); });").getBytes());return 'script written';})()
+cmd /reload
+wait 200
+expect within 30 ^items true old true blocks true recipe true$ :: (function(){try{var T=Java.type('net.minecraft.tags.TagKey'),R=Java.type('net.minecraft.core.registries.Registries'),L=Java.type('net.minecraft.resources.ResourceLocation'),i=Java.type('net.minecraft.world.item.Items').STICK.builtInRegistryHolder(),b=Java.type('net.minecraft.world.level.block.Blocks').STONE.builtInRegistryHolder();return 'items '+i.is(T.create(R.ITEM,L.parse('lcprobe:items')))+' old '+i.is(T.create(R.ITEM,L.parse('lcprobe:old_items')))+' blocks '+b.is(T.create(R.BLOCK,L.parse('lcprobe:blocks')))+' recipe '+server.getRecipeManager().byKey(L.parse('lcprobe:recipe')).isPresent();}catch(e){return 'error '+e;}})()
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|ClassCastException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Reported exception thrown

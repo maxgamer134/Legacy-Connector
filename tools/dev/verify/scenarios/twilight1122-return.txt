@@ -1,0 +1,30 @@
+# A mod's dimension left and entered again on a fixed seed (#751): 9x9 chunks around the player are written down, block by block, the player goes back to the overworld
+# until they are unloaded, comes back, and they have to be the same. Twilight Forest 3.11 for 1.12.2; two pictures from one place.
+#   SEARCH_EXTRA=<folder with the Twilight Forest jar for 1.12.2> VERIFY_EXTRA="-PshotSeed=7075129770057340151" VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh twilight1122-return
+mods: 1.12.2 twilightforest-1.12.2
+world: minecraft:normal
+failures: all
+cmd /gamemode spectator
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule doDaylightCycle false
+js HASH=function(level,ax,az,bx,bz){var B=Java.type('net.minecraft.world.level.block.Block').BLOCK_STATE_REGISTRY,S=Java.type('net.minecraft.world.level.chunk.PalettedContainer$Strategy').SECTION_STATES; var h={},n=0;for(var x=ax;x<=bx;x++)for(var z=az;z<=bz;z++){var c=level.getChunkSource().getChunkNow(x,z);if(c==null)continue;n++;var t='',ss=c.getSections(); for(var i=0;i<ss.length;i++){var p=ss[i].getStates().pack(B,S);t+=i+':'+p.paletteEntries()+(p.storage().isPresent()?Java.type('java.util.Arrays').hashCode(p.storage().get().toArray()):'-');} h[x+','+z]=Java.type('java.util.Objects').hashCode(t);}return {n:n,h:h};}; DIFF=function(a,b){var o=[];for(var k in a.h)if(a.h[k]!=b.h[k])o.push(k);return o;}; 'ready'
+cmd /execute in twilightforest:twilight_forest run tp @s 8.5 70 8.5 30 20
+js TF=function(){var it=server.getAllLevels().iterator();while(it.hasNext()){var l=it.next();if((''+l.dimension().location()).indexOf('twilight')>=0)return l;}}; NOW=null; FIRST=null; 'ready'
+expect within 240 ^LOADED 81$ :: (function(){var out="not run";server.executeBlocking(function(){try{out=(function(){return 'LOADED '+HASH(TF(),-4,-4,4,4).n;})();}catch(e){out="failed "+e;}});return out;})()
+# water that was let loose while the world was made comes to rest first
+wait 600
+js (function(){var out="not run";server.executeBlocking(function(){try{out=(function(){NOW=HASH(TF(),-4,-4,4,4);return 'taken '+NOW.n;})();}catch(e){out="failed "+e;}});return out;})()
+wait 100
+js (function(){var out="not run";server.executeBlocking(function(){try{out=(function(){FIRST=NOW;NOW=HASH(TF(),-4,-4,4,4);return 'taken '+NOW.n;})();}catch(e){out="failed "+e;}});return out;})()
+expect ^SETTLED 81 other 0 ?$ :: 'SETTLED '+NOW.n+' other '+DIFF(FIRST,NOW).length+' '+DIFF(FIRST,NOW).slice(0,6).join(' ')
+shot return-before
+cmd /execute in minecraft:overworld run tp @s 0.5 200 0.5 0 0
+expect within 120 ^LEFT 0$ :: (function(){var out="not run";server.executeBlocking(function(){try{out=(function(){return 'LEFT '+HASH(TF(),-4,-4,4,4).n;})();}catch(e){out="failed "+e;}});return out;})()
+wait 100
+cmd /execute in twilightforest:twilight_forest run tp @s 8.5 70 8.5 30 20
+expect within 120 ^LOADED 81$ :: (function(){var out="not run";server.executeBlocking(function(){try{out=(function(){return 'LOADED '+HASH(TF(),-4,-4,4,4).n;})();}catch(e){out="failed "+e;}});return out;})()
+wait 200
+expect ^BACK 81 other 0 ?$ :: (function(){var out="not run";server.executeBlocking(function(){try{out=(function(){var b=HASH(TF(),-4,-4,4,4),d=DIFF(FIRST,b);return 'BACK '+b.n+' other '+d.length+' '+d.slice(0,6).join(' ');})();}catch(e){out="failed "+e;}});return out;})()
+shot return-after
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

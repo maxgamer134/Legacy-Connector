@@ -1,0 +1,15 @@
+# RFTools 4.23 (1.8.9): the redstone receiver's item calls super.onItemUse, and its placeBlockAt turns the block by the spot that was clicked (read in
+# LogicItemBlock.placeBlockAt, LogicFacing): on a floor the output goes away from the nearest edge, on a wall away from the upper or lower edge.
+# LogicFacing: 0 north, 1 south, 2 west, 3 east on the floor; 11 down on a wall to the north. The block's metadata holds the last two bits.
+mods: 1.8.9 rftools-1.8.9
+mods: 1.8.9 mcjtylib-1.8.9
+world: minecraft:flat
+cmd /gamemode creative
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /setblock 0 149 -4 minecraft:stone
+cmd /tp @s 0.5 149 5.5 180 35
+wait 40
+expect ^south edge 0/0 north edge 1/1 west edge 3/3 east edge 2/2 wall 11/3$ :: (function(){var J=Java.type,BP=J("net.minecraft.core.BlockPos"),D=J("net.minecraft.core.Direction"),V=J("net.minecraft.world.phys.Vec3"),H=J("net.minecraft.world.phys.BlockHitResult"),IH=J("net.minecraft.world.InteractionHand"),S=J("net.minecraft.world.item.ItemStack"),BR=J("net.minecraft.core.registries.BuiltInRegistries"),RL=J("net.minecraft.resources.ResourceLocation"),out="";server.executeBlocking(function(){try{var l=server.overworld(),p=server.getPlayerList().getPlayers().get(0),item=BR.ITEM.get(RL.parse("rftools:redstone_receiver_block"));function put(name,on,side,hx,hy,hz){var at=on.relative(side);l.removeBlock(at,false);var s=new S(item);p.setItemInHand(IH.MAIN_HAND,s);p.gameMode.useItemOn(p,l,s,IH.MAIN_HAND,new H(new V(on.getX()+hx,on.getY()+hy,on.getZ()+hz),side,on,false));var be=l.getBlockEntity(at),tag=be==null?"no tile":String(be.saveWithoutMetadata(l.registryAccess())),m=/\blf:(\d+)/.exec(tag),st=/meta=(\d+)/.exec(String(l.getBlockState(at)));out+=(out?" ":"")+name+" "+(m?m[1]:"none("+tag+")")+"/"+(st?st[1]:String(l.getBlockState(at)));} put("south edge",new BP(-4,148,0),D.UP,0.5,1,0.9);put("north edge",new BP(-2,148,0),D.UP,0.5,1,0.1);put("west edge",new BP(0,148,0),D.UP,0.1,1,0.5);put("east edge",new BP(2,148,0),D.UP,0.9,1,0.5);put("wall",new BP(0,149,-4),D.SOUTH,0.5,0.9,1);}catch(e){out="threw "+e;}});return out;})()
+wait 40
+shot rftools-facing

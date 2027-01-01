@@ -1,0 +1,44 @@
+# Scape and Run: Parasites 1.10.9 (1.12.2) with TerraBlender and Dynamic Surroundings, a new normal world (#749). The mod puts a layer of its own on 1.12's biome map
+# (WorldTypeEvent.InitBiomeGens), which the layer reads to place such biomes: in the background while the game starts, so TerraBlender's setup does not wait for it.
+# Its fog is an exponential one (EXP, EntityViewRenderEvent.FogDensity): Dynamic Surroundings must not call the fog range the layer passes on invalid, once per frame.
+# judge: srpterra-world shows land and a clear view (srpterra-dsfog the same with the biome fog of Dynamic Surroundings); srpterra-fog the same place in a black fog that thickens evenly with the distance (outside its own biomes the mod sets the colour to black while the fog goes).
+mods: 1.12.2 SRParasites-1.10.9
+mods: . TerraBlender-neoforge-1.21.1-4.1.0.8
+mods: . dynamicsurroundings-neoforge-1.21.1-0.4.6
+mods: . architectury-13.0.12-neoforge
+world: minecraft:normal
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+expect within 60 ^TICKS true :: 'TICKS '+(server.getTickCount()>200)+' '+server.getTickCount()
+expect ^BOTH true true$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();return 'BOTH '+L.isLoaded('terrablender')+' '+L.isLoaded('dsurround');})()
+expect ^AHEAD .*\(read ahead, waited \d{1,3} ms\) :: (function(){var F=Java.type('java.nio.file.Files'),t=String(F.readString(mc.gameDirectory.toPath().resolve('logs/latest.log'))),m=/layers of their own: .{0,300}\(read \w+, waited \d+ ms\)/.exec(t),r=/TerraBlender region registered.{0,120}/.exec(t);return 'AHEAD '+(m?m[0]:'no line')+' | '+(r?r[0]:'no region');})()
+expect within 60 ^CHUNKS true :: (function(){var n=0,c=mc.player.chunkPosition();for(var x=-3;x<=3;x++)for(var z=-3;z<=3;z++)if(mc.level.getChunkSource().hasChunk(c.x+x,c.z+z))n++;return 'CHUNKS '+(n==49)+' '+n;})()
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode spectator @s
+cmd /execute at @s positioned over motion_blocking run tp @s ~ ~12 ~ 45 15
+js mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(8)); 'far'
+# the range the ground is drawn with, read while a frame is drawn: Dynamic Surroundings has a fog of its own for biomes, which would hide the land
+js var FOG='none'; Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent').class, function(e){if(String(e.getStage()).indexOf('after_solid')<0)return;var RS=Java.type('com.mojang.blaze3d.systems.RenderSystem');FOG=RS.getShaderFogStart().toFixed(1)+' '+RS.getShaderFogEnd().toFixed(1);}); 'listening'
+js function DS(on){return R.client(function(){var o=R.type('org.orecruncher.dsurround.lib.di.ContainerManager').resolve(R.type('org.orecruncher.dsurround.Configuration').class).fogOptions;o.enableFogEffects=on;return 'fog effects '+on;});} 'switch'
+wait 160
+expect ^RANGE \d :: 'RANGE '+FOG+' with the fog of Dynamic Surroundings in '+mc.level.getBiome(mc.player.blockPosition()).unwrapKey().get().location()+' at '+mc.player.position()
+shot srpterra-dsfog
+js DS(false)
+wait 10
+expect ^CLEAR (true) :: 'CLEAR '+(Number(FOG.split(' ')[1])>=100&&Number(FOG.split(' ')[0])<Number(FOG.split(' ')[1]))+' '+FOG
+shot srpterra-world
+js DS(true)
+# the mod raises its fog in an infested biome with a colony core; the value is set here as its packet does, and the mod lowers it again tick by tick
+expect ^FOG 0\.0[234] :: R.client(function(){var f=R.type('com.dhanantry.scapeandrunparasites.util.handlers.SRPEventHandlerBus').class.getDeclaredField('fog');f.setAccessible(true);f.setFloat(null,0.035);return 'FOG '+f.getFloat(null).toFixed(3);})
+wait 6
+shot srpterra-fog
+expect ^DRAWN true :: R.client(function(){return 'DRAWN '+(Number(FOG.split(' ')[0])<Number(FOG.split(' ')[1]))+' '+FOG;})
+wait 60
+logabsent invalid fog range
+logabsent Could not read what mods change on the biome map
+logabsent TerraBlender regions could not be registered
+logabsent (?i)exception.{0,80}scapeandrun

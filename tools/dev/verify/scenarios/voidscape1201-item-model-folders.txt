@@ -4,5 +4,19 @@
 # the item model shaper (what the inventory draws) and at the item's own inventory location.
 mods: 1.20.1 Voidscape-1.20.1-1.5.389
 wait 40
-expect ^vs [1-9][0-9]* 0 0$ :: (function(){var BI=Java.type('net.minecraft.core.registries.BuiltInRegistries');var MRL=Java.type('net.minecraft.client.resources.model.ModelResourceLocation');var mm=mc.getModelManager();var miss=mm.getMissingModel();var shaper=mc.getItemRenderer().getItemModelShaper();var n=0,bad=0,badLoc=0;var it=BI.ITEM.keySet().iterator();while(it.hasNext()){var k=it.next();if(k.getNamespace()!='voidscape')continue;n++;if(shaper.getItemModel(BI.ITEM.get(k))==miss)bad++;if(mm.getModel(MRL.inventory(k))==miss)badLoc++;}return 'vs '+n+' '+bad+' '+badLoc;})()
+# also with a performance mod that loads models on demand: no item is listed while the bakery loads, so the redirected ones were skipped (48 items)
+expect ^vs [1-9][0-9]* 0 0$ :: (function(){var BI=Java.type('net.minecraft.core.registries.BuiltInRegistries');var MRL=Java.type('net.minecraft.client.resources.model.ModelResourceLocation');var mm=mc.getModelManager();var miss=mm.getMissingModel();var shaper=mc.getItemRenderer().getItemModelShaper();var D=Java.type('net.minecraft.core.Direction').values();var rnd=Java.type('net.minecraft.util.RandomSource').create(1);function gone(m){if(m==null||m==miss)return true;for(var i=-1;i<6;i++){var q=m.getQuads(null,i<0?null:D[i],rnd);for(var j=0;j<q.size();j++)if(String(q.get(j).getSprite().contents().name())=='minecraft:missingno')return true;}return false;}var names='';var n=0,bad=0,badLoc=0;var it=BI.ITEM.keySet().iterator();while(it.hasNext()){var k=it.next();if(k.getNamespace()!='voidscape')continue;n++;var a=shaper.getItemModel(BI.ITEM.get(k)),b=mm.getModel(MRL.inventory(k));if(gone(a)){bad++;names+=' '+k;}if(gone(b)){badLoc++;names+=' @'+k;}}return 'vs '+n+' '+bad+' '+badLoc+names;})()
+cmd /give @s voidscape:corrupt_sword
+cmd /give @s voidscape:corrupt_bow
+cmd /give @s voidscape:ichor_sword
+cmd /give @s voidscape:ichor_helmet
+cmd /give @s voidscape:titanite_helmet
+cmd /give @s voidscape:voidic_crystal_sword
+cmd /give @s voidscape:voidic_crystal_bow
+cmd /give @s voidscape:ichor_boots
+wait 20
+inv
+wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+shot voidscape1201-items
 logabsent member missing in 1.21.1, no-op .*ModelBakery.loadTopLevel

@@ -1,0 +1,17 @@
+# A 1.19.2 container screen adds lines to the hovered item's tooltip in its own getTooltipFromItem(stack); 1.21.1 asks getTooltipFromContainerItem.
+# The storage screen's line on how to lock a slot is among the lines the game draws.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh dankstorage1192-tooltip-lines
+mods: 1.19.2 dankstorage-1.19.2
+world: minecraft:flat
+wait 40
+cmd /give @s dankstorage:dank_1
+cmd /give @s minecraft:cobblestone 64
+cmd /give @s minecraft:iron_pickaxe[damage=100]
+wait 10
+expect ^DANK used .*$ :: (function(){var H=Java.type('net.minecraft.world.InteractionHand');var inv=mc.player.getInventory();for(var k=0;k<9;k++){if(inv.getItem(k).getItem().toString().indexOf('dank')>=0){inv.selected=k;break;}}var r='DANK used '+mc.gameMode.useItem(mc.player,H.MAIN_HAND);log.info('SCENARIO '+r);return r;})()
+wait 20
+expect ^SCREEN (?!none).*$ :: (function(){var s=mc.screen;var r='SCREEN '+(s==null?'none':s.getClass().getName());log.info('SCENARIO '+r);return r;})()
+expect ^MOVED [1-9][0-9]*$ :: (function(){var CT=Java.type('net.minecraft.world.inventory.ClickType');var m=mc.player.containerMenu;var moved=0;for(var i=0;i<m.slots.size();i++){var it=m.slots.get(i).getItem();var n=it.getItem().toString();if(n.indexOf('cobblestone')>=0||n.indexOf('pickaxe')>=0){if(m.slots.get(i).container===mc.player.getInventory()){mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,CT.QUICK_MOVE,mc.player);moved++;}}}var r='MOVED '+moved;log.info('SCENARIO '+r);return r;})()
+wait 10
+expect ^LINES .*text\.dankstorage\.lock :: (function(){try{var A=Java.type('net.minecraft.client.gui.screens.inventory.AbstractContainerScreen').class,L=Java.type('net.minecraft.world.item.ItemStack').class,s=mc.screen,m=mc.player.containerMenu,sl=null;for(var i=0;i<m.slots.size();i++){var x=m.slots.get(i);if(x.container!==mc.player.getInventory()&&!x.getItem().isEmpty()){sl=x;break;}}var f=A.getDeclaredField('hoveredSlot');f.setAccessible(true);f.set(s,sl);var g=A.getDeclaredMethod('getTooltipFromContainerItem',L);g.setAccessible(true);var k=[],t=g.invoke(s,sl.getItem());for(var j=0;j<t.size();j++){var c=t.get(j).getContents();if(c.getKey)k.push(c.getKey());}return 'LINES '+k.join(',');}catch(e){return 'LINES '+e;}})()
+logabsent Exception.*dankstorage

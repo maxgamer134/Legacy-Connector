@@ -1,0 +1,68 @@
+# The world effects of 1.7.10 (playAuxSFX) and 1.12.2 (playEvent) as the old games showed them: SHOWN is the most particles there were in a tick after each effect and
+# the sounds it made. 2005 growth: 15 and no sound (1.21.1's bone meal event has one); 2000 dispenser smoke: 10; 2006 of 1.7.10 the dust of a landing: 180;
+# doors make a door's sound; 1009 and 1004 a hiss whatever the data; the broadcasts of 1.7.10 the wither's and the dragon's sounds.
+mods: 1.7.10 FastLeafDecay-1.7.10
+mods: 1.12.2 modnametooltip_1.12.2
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 20
+cmd /setblock 0 -59 4 minecraft:stone
+wait 30
+js (function(){java.lang.System.setProperty('lc.heard','');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.client.event.sound.PlaySoundEvent').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){var P=java.lang.System,n=''+e.getOriginalSound().getLocation().getPath();if(/door|wither|dragon|extinguish|ender_eye|bone_meal|stray/.test(n))P.setProperty('lc.heard',P.getProperty('lc.heard')+n+' ');}}));Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){var P=java.lang.System,n=parseInt(mc.particleEngine.countParticles());if(n>parseInt(P.getProperty('lc.most')||'0'))P.setProperty('lc.most',''+n);}}));return 'listening';})()
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.particleEngine.setLevel(mc.level);java.lang.System.setProperty('lc.heard','');java.lang.System.setProperty('lc.most','0');return 'cleared';}})).get()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=function(n){return Java.type(n);},l=server.overworld();T('legacyconnector.v1_7_10.net.minecraft.world.World')['mcc$wrap'](l).playAuxSFX(2005,0,-59,4,0);return 'sent';}catch(e){return 'error '+e;}}})).get();})()
+wait 5
+expect ^SHOWN growth17 15 heard=$ :: 'SHOWN growth17 '+java.lang.System.getProperty('lc.most')+' heard='+java.lang.System.getProperty('lc.heard')
+shot level-events-growth17
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.particleEngine.setLevel(mc.level);java.lang.System.setProperty('lc.heard','');java.lang.System.setProperty('lc.most','0');return 'cleared';}})).get()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=function(n){return Java.type(n);},l=server.overworld();T('legacyconnector.v1_7_10.net.minecraft.world.World')['mcc$wrap'](l).playAuxSFX(2000,0,-59,4,1);return 'sent';}catch(e){return 'error '+e;}}})).get();})()
+wait 5
+expect ^SHOWN smoke17 10 heard=$ :: 'SHOWN smoke17 '+java.lang.System.getProperty('lc.most')+' heard='+java.lang.System.getProperty('lc.heard')
+shot level-events-smoke17
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.particleEngine.setLevel(mc.level);java.lang.System.setProperty('lc.heard','');java.lang.System.setProperty('lc.most','0');return 'cleared';}})).get()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=function(n){return Java.type(n);},l=server.overworld();T('legacyconnector.v1_7_10.net.minecraft.world.World')['mcc$wrap'](l).playAuxSFX(2006,0,-59,4,15);return 'sent';}catch(e){return 'error '+e;}}})).get();})()
+wait 5
+expect ^SHOWN landing17 180 heard=$ :: 'SHOWN landing17 '+java.lang.System.getProperty('lc.most')+' heard='+java.lang.System.getProperty('lc.heard')
+shot level-events-landing17
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.particleEngine.setLevel(mc.level);java.lang.System.setProperty('lc.heard','');java.lang.System.setProperty('lc.most','0');return 'cleared';}})).get()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=function(n){return Java.type(n);},l=server.overworld();T('legacyconnector.v1_7_10.net.minecraft.world.World')['mcc$wrap'](l).playAuxSFX(1003,0,-59,4,0);return 'sent';}catch(e){return 'error '+e;}}})).get();})()
+wait 5
+expect ^SHOWN door17 0 heard=block.wooden_door.(open|close)$ :: 'SHOWN door17 '+java.lang.System.getProperty('lc.most')+' heard='+java.lang.System.getProperty('lc.heard')
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.particleEngine.setLevel(mc.level);java.lang.System.setProperty('lc.heard','');java.lang.System.setProperty('lc.most','0');return 'cleared';}})).get()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=function(n){return Java.type(n);},l=server.overworld();T('legacyconnector.v1_7_10.net.minecraft.world.World')['mcc$wrap'](l).playAuxSFX(1004,0,-59,4,1);return 'sent';}catch(e){return 'error '+e;}}})).get();})()
+wait 5
+expect ^SHOWN fizz17 0 heard=block.fire.extinguish$ :: 'SHOWN fizz17 '+java.lang.System.getProperty('lc.most')+' heard='+java.lang.System.getProperty('lc.heard')
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.particleEngine.setLevel(mc.level);java.lang.System.setProperty('lc.heard','');java.lang.System.setProperty('lc.most','0');return 'cleared';}})).get()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=function(n){return Java.type(n);},l=server.overworld();T('legacyconnector.v1_7_10.net.minecraft.world.World')['mcc$wrap'](l).playBroadcastSound(1013,0,-59,4,0);return 'sent';}catch(e){return 'error '+e;}}})).get();})()
+wait 5
+expect ^SHOWN wither17 0 heard=entity.wither.spawn$ :: 'SHOWN wither17 '+java.lang.System.getProperty('lc.most')+' heard='+java.lang.System.getProperty('lc.heard')
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.particleEngine.setLevel(mc.level);java.lang.System.setProperty('lc.heard','');java.lang.System.setProperty('lc.most','0');return 'cleared';}})).get()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=function(n){return Java.type(n);},l=server.overworld();T('legacyconnector.v1_7_10.net.minecraft.world.World')['mcc$wrap'](l).playBroadcastSound(1018,0,-59,4,0);return 'sent';}catch(e){return 'error '+e;}}})).get();})()
+wait 5
+expect ^SHOWN dragon17 0 heard=entity.ender_dragon.death$ :: 'SHOWN dragon17 '+java.lang.System.getProperty('lc.most')+' heard='+java.lang.System.getProperty('lc.heard')
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.particleEngine.setLevel(mc.level);java.lang.System.setProperty('lc.heard','');java.lang.System.setProperty('lc.most','0');return 'cleared';}})).get()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=function(n){return Java.type(n);},l=server.overworld();T('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l).playEvent(2005,new (T('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(0,-59,4),0);return 'sent';}catch(e){return 'error '+e;}}})).get();})()
+wait 5
+expect ^SHOWN growth12 15 heard=$ :: 'SHOWN growth12 '+java.lang.System.getProperty('lc.most')+' heard='+java.lang.System.getProperty('lc.heard')
+shot level-events-growth12
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.particleEngine.setLevel(mc.level);java.lang.System.setProperty('lc.heard','');java.lang.System.setProperty('lc.most','0');return 'cleared';}})).get()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=function(n){return Java.type(n);},l=server.overworld();T('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l).playEvent(2000,new (T('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(0,-59,4),1);return 'sent';}catch(e){return 'error '+e;}}})).get();})()
+wait 5
+expect ^SHOWN smoke12 10 heard=$ :: 'SHOWN smoke12 '+java.lang.System.getProperty('lc.most')+' heard='+java.lang.System.getProperty('lc.heard')
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.particleEngine.setLevel(mc.level);java.lang.System.setProperty('lc.heard','');java.lang.System.setProperty('lc.most','0');return 'cleared';}})).get()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=function(n){return Java.type(n);},l=server.overworld();T('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l).playEvent(1011,new (T('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(0,-59,4),0);return 'sent';}catch(e){return 'error '+e;}}})).get();})()
+wait 5
+expect ^SHOWN door12 0 heard=block.iron_door.close$ :: 'SHOWN door12 '+java.lang.System.getProperty('lc.most')+' heard='+java.lang.System.getProperty('lc.heard')
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.particleEngine.setLevel(mc.level);java.lang.System.setProperty('lc.heard','');java.lang.System.setProperty('lc.most','0');return 'cleared';}})).get()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=function(n){return Java.type(n);},l=server.overworld();T('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l).playEvent(1003,new (T('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(0,-59,4),0);return 'sent';}catch(e){return 'error '+e;}}})).get();})()
+wait 5
+expect ^SHOWN eye12 0 heard=entity.ender_eye.launch$ :: 'SHOWN eye12 '+java.lang.System.getProperty('lc.most')+' heard='+java.lang.System.getProperty('lc.heard')
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.particleEngine.setLevel(mc.level);java.lang.System.setProperty('lc.heard','');java.lang.System.setProperty('lc.most','0');return 'cleared';}})).get()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=function(n){return Java.type(n);},l=server.overworld();T('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l).playEvent(1009,new (T('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(0,-59,4),1);return 'sent';}catch(e){return 'error '+e;}}})).get();})()
+wait 5
+expect ^SHOWN fizz12 0 heard=block.fire.extinguish$ :: 'SHOWN fizz12 '+java.lang.System.getProperty('lc.most')+' heard='+java.lang.System.getProperty('lc.heard')
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){mc.particleEngine.setLevel(mc.level);java.lang.System.setProperty('lc.heard','');java.lang.System.setProperty('lc.most','0');return 'cleared';}})).get()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=function(n){return Java.type(n);},l=server.overworld();T('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l).playEvent(1048,new (T('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(0,-59,4),0);return 'sent';}catch(e){return 'error '+e;}}})).get();})()
+wait 5
+expect ^SHOWN stray12 0 heard=$ :: 'SHOWN stray12 '+java.lang.System.getProperty('lc.most')+' heard='+java.lang.System.getProperty('lc.heard')

@@ -1,0 +1,26 @@
+# F1 hides the overlays of 1.20.1 mods: AppleSkin's saturation and Xaero's minimap.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh hidden-hud1201
+mods: 1.20.1 appleskin-forge-mc1.20.1
+mods: 1.20.1 xaerominimap-forge-1.20.1
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /fill -24 148 -24 24 148 24 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+# F1: the sky straight above, nothing else in the picture
+js mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); 'no clouds'
+cmd /time set 1000
+cmd /gamemode survival @s
+look 0 -90
+wait 60
+expect ^PIXELS drawn :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),r=im.getPixelRGBA(Math.floor(w*0.5),Math.floor(h*0.3)),n=0;for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2){var c=im.getPixelRGBA(x,y);if(Math.abs((c&255)-(r&255))+Math.abs(((c>>8)&255)-((r>>8)&255))+Math.abs(((c>>16)&255)-((r>>16)&255))>60)n++;}im.close();out='PIXELS '+(n>200?'drawn ':n<5?'none ':'few ')+Math.round(n);});return out;})()
+shot hidden-hud1201-shown
+js mc.options.hideGui = true; 'hidden'
+wait 20
+shot hidden-hud1201-hidden
+expect ^PIXELS none :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),r=im.getPixelRGBA(Math.floor(w*0.5),Math.floor(h*0.3)),n=0;for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2){var c=im.getPixelRGBA(x,y);if(Math.abs((c&255)-(r&255))+Math.abs(((c>>8)&255)-((r>>8)&255))+Math.abs(((c>>16)&255)-((r>>16)&255))>60)n++;}im.close();out='PIXELS '+(n>200?'drawn ':n<5?'none ':'few ')+Math.round(n);});return out;})()
+js mc.options.hideGui = false; 'shown'
+wait 10
+expect ^PIXELS drawn :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),r=im.getPixelRGBA(Math.floor(w*0.5),Math.floor(h*0.3)),n=0;for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2){var c=im.getPixelRGBA(x,y);if(Math.abs((c&255)-(r&255))+Math.abs(((c>>8)&255)-((r>>8)&255))+Math.abs(((c>>16)&255)-((r>>16)&255))>60)n++;}im.close();out='PIXELS '+(n>200?'drawn ':n<5?'none ':'few ')+Math.round(n);});return out;})()

@@ -1,0 +1,6 @@
+# A server that gets slower and slower (#659): Fisk's Superheroes 1.7.10 alone, with natural spawning; what is measured and judged is said in slow659-nospawn.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+world: minecraft:normal
+failures: all
+cmd /gamerule doMobSpawning true
+steps: slow659-nospawn

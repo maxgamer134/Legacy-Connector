@@ -19,11 +19,14 @@ curl -sfo "$D/srg164.zip" $M/de/oceanlabs/mcp/mcp/1.6.4/mcp-1.6.4-srg.zip
 # Forge 1.5.2 and 1.4.7 ship their patched classes whole (no binary patches): the field order of 1.5.2 / 1.4.7 mods (tools/gen_field_order.py)
 curl -sfo "$D/forge152-universal.zip" $M/net/minecraftforge/forge/1.5.2-7.8.1.738/forge-1.5.2-7.8.1.738-universal.zip
 curl -sfo "$D/forge147-universal.zip" $M/net/minecraftforge/forge/1.4.7-6.6.2.534/forge-1.4.7-6.6.2.534-universal.zip
+# Forge 1.2.5 had no universal zip: its client zip holds the patched client classes whole (the field order of 1.2.5 mods)
+curl -sfo "$D/forge125-client.zip" $M/net/minecraftforge/forge/1.2.5-3.4.9.171/forge-1.2.5-3.4.9.171-client.zip
 curl -sfo "$D/forge152-src.zip" $M/net/minecraftforge/forge/1.5.2-7.8.1.738/forge-1.5.2-7.8.1.738-src.zip
 curl -sfo "$D/forge147-src.zip" $M/net/minecraftforge/forge/1.4.7-6.6.2.534/forge-1.4.7-6.6.2.534-src.zip
 mkdir -p build/devtools/mojang
 curl -sfo build/devtools/mojang/client-1.5.2.jar https://launcher.mojang.com/v1/objects/465378c9dc2f779ae1d6e8046ebc46fb53a57968/client.jar
 curl -sfo build/devtools/mojang/client-1.4.7.jar https://launcher.mojang.com/v1/objects/53ed4b9d5c358ecfff2d8b846b4427b888287028/client.jar
+curl -sfo build/devtools/mojang/client-1.2.5.jar https://launcher.mojang.com/v1/objects/4a2fac7504182a97dcbcd7560c6392d7c8139928/client.jar
 curl -sfo build/devtools/mojang/client-1.6.4.jar https://launcher.mojang.com/v1/objects/1703704407101cf72bd88e68579e3696ce733ecd/client.jar
 curl -sfo build/devtools/mojang/client-1.7.10.jar https://launcher.mojang.com/v1/objects/e80d9b3bf5085002218d4be59e668bac718abbc6/client.jar
 # Beta 1.7.3 (tools/extract_beta_signatures.py): the game jars, Risugami's ModLoader, ModLoaderMP and Forge 1.0.7 (names and

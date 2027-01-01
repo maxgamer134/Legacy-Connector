@@ -2,10 +2,11 @@
 """Builds build/devtools/legacy-<ver>.sig: every vanilla class/field/method of a legacy Minecraft version with
 deobfuscated (MCP) names and descriptors. Reference data for the shim audit; never shipped.
 
-usage: tools/extract_legacy_signatures.py <1.4.7|1.5.2|1.6.4|1.7.10|1.12.2>
-Requires tools/fetch_devtools.sh data plus build/devtools/mojang/client-<ver>.jar.
+usage: tools/extract_legacy_signatures.py <1.4.7|1.5.2|1.6.4|1.7.10|1.8.9|1.12.2>
+Requires tools/fetch_devtools.sh data plus build/devtools/mojang/client-<ver>.jar; 1.8.9 also build/devtools/mcp/forge189-universal.jar and
+mcp_stable-22-1.8.9.zip (not fetched by that script).
 """
-import csv, io, os, re, struct, sys, zipfile
+import csv, io, lzma, os, re, struct, sys, zipfile
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build", "devtools")
 ver = sys.argv[1]
@@ -110,6 +111,15 @@ elif ver == "1.6.4":
         if p[0] == "CL:": cmap[p[1]] = p[2]
         elif p[0] == "FD:": fmap[p[1]] = p[2].rsplit("/", 1)[1]
         elif p[0] == "MD:": mmap[p[1] + p[2]] = p[3].rsplit("/", 1)[1]
+elif ver == "1.8.9":
+    load_csv("mcp_stable-22-1.8.9.zip", "methods.csv"); load_csv("mcp_stable-22-1.8.9.zip", "fields.csv")
+    # the obfuscated to SRG table Forge renamed classes with at run time
+    data = zipfile.ZipFile(os.path.join(ROOT, "mcp", "forge189-universal.jar")).read("deobfuscation_data-1.8.9.lzma")
+    for line in lzma.decompress(data).decode().splitlines():
+        p = line.split()
+        if p[0] == "CL:": cmap[p[1]] = p[2]
+        elif p[0] == "FD:": fmap[p[1]] = p[2].rsplit("/", 1)[1]
+        elif p[0] == "MD:": mmap[p[1] + p[2]] = p[3].rsplit("/", 1)[1]
 else:
     load_csv("mcp_stable-39-1.12.zip", "methods.csv"); load_csv("mcp_stable-39-1.12.zip", "fields.csv")
     cur = None
@@ -136,7 +146,7 @@ with zipfile.ZipFile(os.path.join(ROOT, "mojang", "client-%s.jar" % ver)) as jar
             notch.append("C %s %s %s %s" % (name, cmap[name], sup or "-", ",".join(ifaces) or "-"))
         for fn, fd, fa in fields:
             srg = fmap.get(name + "/" + fn, fn)
-            if name in cmap and (name + "/" + fn) in fmap: notch.append("F %s %s %s" % (name, fn, srg))
+            if name in cmap and (name + "/" + fn) in fmap: notch.append("F %s %s %s" % (name, fn, srg) + (" " + fd if ver == "1.8.9" else ""))
             out.append("F %s %s %d %s" % (names.get(srg, srg), remap(fd), fa, srg))
         for mn, md, ma in methods:
             srg = mmap.get(name + "/" + mn + md, mn)
@@ -144,7 +154,8 @@ with zipfile.ZipFile(os.path.join(ROOT, "mojang", "client-%s.jar" % ver)) as jar
             out.append("M %s %s %d %s" % (names.get(srg, srg), remap(md), ma, srg))
 dst = os.path.join(ROOT, "legacy-%s.sig" % ver)
 open(dst, "w").write("\n".join(out) + "\n")
-if ver in ("1.4.7", "1.5.2", "1.6.4", "1.7.10", "1.12.2"):
+if ver in ("1.4.7", "1.5.2", "1.6.4", "1.7.10", "1.8.9", "1.12.2"):
     nd = os.path.join(ROOT, "..", "..", "loader", "src", "main", "resources", "legacyconnector", "legacy", ver)
+    os.makedirs(nd, exist_ok=True)
     open(os.path.join(nd, "notch.txt"), "w").write("\n".join(notch) + "\n")
 print("wrote", dst, sum(1 for l in out if l.startswith("C ")), "classes")

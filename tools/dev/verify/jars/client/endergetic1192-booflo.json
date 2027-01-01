@@ -1,0 +1,6 @@
+{"suite": "endergetic1192-booflo",
+ "jars": [
+  {"line": ["1.19.2", "endergetic-1.19.2-4.0.0"], "file": "endergetic-1.19.2-4.0.0.jar", "project": "cPle5Z8G", "version": "VDTdGjUK", "size": 15306851, "sha1": "a41ab4bae916505aed615bb6fbb0ee303ded0cc6", "sha512": "8deaea223f7f9bbd47f6a494f0642d279df6ea776ac9e537cd82d290ced6eafbf7d9dbe36545cbdf4f84acb1048c1fb497691794f0e0defc7d4e606f33665f06", "url": "https://cdn.modrinth.com/data/cPle5Z8G/versions/VDTdGjUK/endergetic-1.19.2-4.0.0.jar"},
+  {"line": ["1.19.2", "blueprint-1.19.2-6.2.0"], "file": "blueprint-1.19.2-6.2.0.jar", "project": "VsM5EDoI", "version": "SnLXbWe9", "size": 992248, "sha1": "5ca0f02b058e42d6dd33051e5b4b1d928b6b7e16", "sha512": "97687a8a006c61c198fb15a3a6194625390b7e12d831b7026f376b797546fa60efef014f313fc9ac028c103fead85e496bef10d8f8dae226cf4ff6564b22d53b", "url": "https://cdn.modrinth.com/data/VsM5EDoI/versions/SnLXbWe9/blueprint-1.19.2-6.2.0.jar"}
+ ],
+ "missing": []}

@@ -1,2 +1,8 @@
+# Thaumcraft 6. The 6 blocks of the baseline's placement_total that are not placed, by name (the log's "1.12.2 item placement: ... failing"):
+# the test puts each on top of a bare stone, and the original refuses each there too (read in its classes). Another name is a defect, also when the number fits.
+#   arcane_workbench_charger                      an arcane workbench or a wand workbench below
+#   smelter_aux, smelter_vent                     placed against the side of a smelter, not its front
+#   brain_box                                     placed against a thaumatorium, not its front
+#   condenser_lattice, condenser_lattice_dirty    placed, but falls off at once unless lattices lead down to a condenser (BlockCondenserLattice.triggerUpdate)
 1.12.2 Thaumcraft-1.12.2
 1.12.2 Baubles-1.12-1.5.2.jar

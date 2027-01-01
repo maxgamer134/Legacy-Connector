@@ -1,0 +1,37 @@
+# 1.15.2 in a real client: Wireless Redstone's transmitter next to a redstone block powers its receiver, which lights a lamp; without the block the
+# lamp goes out. Right-clicking the transmitter opens the mod's frequency screen.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh wirelessredstone1152-signal
+mods: 1.15.2 WirelessRedstone-1.15.2-1.0.1
+failures: all
+cmd /gamerule fallDamage false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doImmediateRespawn true
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['wirelessredstone'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+cmd /fill -12 149 -12 12 149 12 minecraft:smooth_stone
+cmd /fill -12 150 -12 12 160 12 minecraft:air
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /setblock -3 150 3 wirelessredstone:wireless_transmitter
+cmd /setblock 3 150 3 wirelessredstone:wireless_receiver
+cmd /setblock 4 150 3 minecraft:redstone_lamp
+wait 10
+cmd /setblock -4 150 3 minecraft:redstone_block
+wait 30
+expect ^LAMP true$ :: (function(){var o='';server.executeBlocking(function(){o='LAMP '+server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(4,150,3)).getValue(Java.type('net.minecraft.world.level.block.RedstoneLampBlock').LIT);});return o;})()
+cmd /tp @s 0.5 150 -1.5 0 20
+wait 20
+shot wirelessredstone1152-on
+cmd /setblock -4 150 3 minecraft:air
+wait 30
+expect ^LAMP false$ :: (function(){var o='';server.executeBlocking(function(){o='LAMP '+server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(4,150,3)).getValue(Java.type('net.minecraft.world.level.block.RedstoneLampBlock').LIT);});return o;})()
+cmd /tp @s -2.5 150 1.5 0 40
+wait 20
+use
+wait 20
+expect ^SCREEN GuiFrequency$ :: (function(){return 'SCREEN '+(mc.screen==null?'none':String(mc.screen.getClass().getName()).split('.').pop());})()
+shot wirelessredstone1152-screen
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

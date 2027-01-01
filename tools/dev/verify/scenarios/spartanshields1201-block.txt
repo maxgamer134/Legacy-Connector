@@ -1,0 +1,39 @@
+# Spartan Shields: the iron tower shield's sibling is made from its recipe, held up with the use key it blocks, a hit from the front costs the shield durability and
+# the player no health.
+failures: all
+mods: 1.20.1 SpartanShields-1.20.1-forge-3.1.1
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('spartanshields')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+expect ^RECIPE spartanshields:iron_basic_shield :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('spartanshields:iron_basic_shield'));return o.isPresent()?'RECIPE spartanshields:iron_basic_shield '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+expect ^RECIPE spartanshields:iron_tower_shield :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('spartanshields:iron_tower_shield'));return o.isPresent()?'RECIPE spartanshields:iron_tower_shield '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+cmd /give @s spartanshields:iron_basic_shield 1
+wait 10
+expect ^HAS spartanshields:iron_basic_shield :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='spartanshields:iron_basic_shield')return 'HAS spartanshields:iron_basic_shield '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+cmd /gamemode survival @s
+wait 10
+expect ^UP true$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.options.keyUse.setDown(true);if(!mc.player.isUsingItem())mc.gameMode.useItem(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND);return 'UP '+mc.player.isUsingItem();}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^BLOCKING true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');return 'BLOCKING '+p.isBlocking();}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot shield-up
+cmd /damage @s 7 minecraft:mob_attack at 0.5 149 4.5
+wait 10
+expect ^HIT 20 damage [1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');return 'HIT '+Math.round(p.getHealth())+' damage '+p.getMainHandItem().getDamageValue();}catch(e){return 'ERR '+e;}}})).get()
+expect ^DOWN$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.options.keyUse.setDown(false);return 'DOWN';}catch(e){return 'ERR '+e;}}})).get()
+cmd /gamemode creative @s
+cmd /give @s spartanshields:iron_tower_shield 1
+wait 10
+expect ^HAS spartanshields:iron_tower_shield :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='spartanshields:iron_tower_shield')return 'HAS spartanshields:iron_tower_shield '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 1
+wait 10
+shot tower-shield
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

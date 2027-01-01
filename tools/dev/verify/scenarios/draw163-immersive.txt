@@ -1,0 +1,42 @@
+# KyleBeep/Legacy-Connector#163, Immersive Engineering 0.12-98 (1.12.2): devices and connectors were huge magenta shapes in the world and in the inventory.
+# judge: -hand: the connector in the hand and the items in the hotbar have their own textures; -sides: a connector on all six sides of the block stands away
+#   from that side; -devices: no magenta, no shape larger than its block except multiblocks.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw163-immersive
+failures: all
+mods: 1.12.2 ImmersiveEngineering-0.12-98
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dHold=function(re){return dS(function(w,p){var l=dIds(dReg.ITEM,re);if(!l.length)return 'HELD none';p.setItemInHand(dHand,dReg.ITEM.get(dRL.parse(l[0])).getDefaultInstance());return 'HELD '+l[0]+' of '+l.length;});}; 'ready'
+js dRow=function(re,z,n){return dS(function(w,p){var l=dIds(dReg.BLOCK,re);for(var i=0;i<l.length&&i<n;i++)w.setBlock(new dPos(-n+i*2,149,z),dReg.BLOCK.get(dRL.parse(l[i])).defaultBlockState(),3);return 'ROW '+Math.min(n,l.length)+' of '+l.length+' '+l.slice(0,n).join(' ');});}; 'ready'
+expect ^HELD immersiveengineering: :: dHold(/^immersiveengineering:connector$/)
+expect ^ITEMS [1-9] :: dS(function(w,p){var l=dIds(dReg.ITEM,/^immersiveengineering:(connector|metal_device|metal_decoration|wooden_device)/);for(var i=1;i<9;i++)p.getInventory().setItem(i,dReg.ITEM.get(dRL.parse(l[Math.floor(i*l.length/9)])).getDefaultInstance());return 'ITEMS '+l.length;})
+wait 20
+shot draw163-hand
+cmd /setblock 0 151 4 minecraft:stone
+expect ^SIDES [1-6]$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var D=Java.type('net.minecraft.core.Direction').values(),n=0,pos=new dPos(0,151,4),V=Java.type('net.minecraft.world.phys.Vec3');for(var i=0;i<D.length;i++){var s=D[i],at=V.atCenterOf(pos).add(s.getStepX()*0.5,s.getStepY()*0.5,s.getStepZ()*0.5);var r=mc.gameMode.useItemOn(mc.player,dHand,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(at,s,pos,false));if(/SUCCESS|CONSUME/.test(String(r)))n++;}return 'SIDES '+n;}})).get()
+wait 20
+# the tile's facing is the side it is fastened to; the drawn model has to touch that side of its block space
+js dFacing=function(l){var D=Java.type('net.minecraft.core.Direction').values(),o=[];for(var i=0;i<D.length;i++){var b=l.getBlockEntity(new dPos(0,151,4).relative(D[i]));try{o.push(b==null?'none':String(b.legacy().getFacing().getName()));}catch(e){o.push('error');}}return o.join(' ');}; 'ready'
+expect ^SERVER up down south north east west$ :: dS(function(w,p){return 'SERVER '+dFacing(w);})
+expect ^CLIENT up down south north east west$ :: (function(){var r='CLIENT '+dFacing(mc.level);log.info(r);return r;})()
+js dTouch=function(){var D=Java.type('net.minecraft.core.Direction').values(),RS=Java.type('net.minecraft.util.RandomSource'),F=Java.type('java.lang.Float'),n=0,o=[];for(var i=0;i<D.length;i++){var s=D[i],p=new dPos(0,151,4).relative(s),st=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(st),md=m.getModelData(mc.level,p,st,mc.level.getModelData(p)),lo=[9,9,9],hi=[-9,-9,-9];[null].concat(Java.from(D)).forEach(function(d){Java.from(m.getQuads(st,d,RS.create(1),md,null).toArray()).forEach(function(q){var v=q.getVertices(),w=v.length/4;for(var k=0;k<4;k++)for(var a=0;a<3;a++){var f=F.intBitsToFloat(v[k*w+a]);lo[a]=Math.min(lo[a],f);hi[a]=Math.max(hi[a],f);}});});var a=s.getAxis().ordinal(),up=s.getAxisDirection().getStep()>0,ok=up?Math.abs(lo[a])<0.02:Math.abs(hi[a]-1)<0.02;if(ok)n++;o.push(s.getName()+' '+lo.map(function(x){return x.toFixed(2);}).join('/')+' to '+hi.map(function(x){return x.toFixed(2);}).join('/'));}var r='TOUCH '+n+' of 6 '+o.join(', ');log.info(r);return r;}; 'ready'
+expect ^TOUCH 6 of 6 :: dTouch()
+wait 20
+look 0 -15
+wait 5
+shot draw163-sides
+expect ^ROW [1-9] :: dRow(/^immersiveengineering:(metal_d|wooden_d)/,8,8)
+look 0 15
+wait 30
+shot draw163-devices

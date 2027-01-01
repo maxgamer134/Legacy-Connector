@@ -1,0 +1,15 @@
+{"suite": "smoke-old",
+ "jars": [
+  {"line": ["1.5.2", "CodeChickenCore 0.8.7.3.jar"], "file": "CodeChickenCore 0.8.7.3.jar", "project": "AtposSQj", "version": "fuL1kjTC", "size": 314452, "sha1": "9c056f55a28b56e7150f0fa924d7f769b6900f24", "sha512": "66ee40cb5f0c33d3cff7951494e3785b8f32cb67b74ca28ff4f7a019f581b4524537dc97de52e64923626f7523b15ca8efe50745743ab7a57813106f9491e35a", "url": "https://cdn.modrinth.com/data/AtposSQj/versions/fuL1kjTC/CodeChickenCore%200.8.7.3.jar"},
+  {"line": ["1.5.2", "NotEnoughItems 1.5.2.28"], "file": "NotEnoughItems 1.5.2.28.jar", "project": "TmYVaklx", "version": "MnXBfImW", "size": 378337, "sha1": "e605ff22fb9f937b8189f61cb1045b03d41a6bca", "sha512": "89a45b4df8ec308cbc3f339a9e134abf7378295721e1157db3002ddf0cbe75724541ce4b7ac699602c69c391c5ebdc2929fed7c13595065cd140cde2168eac97", "url": "https://cdn.modrinth.com/data/TmYVaklx/versions/MnXBfImW/NotEnoughItems%201.5.2.28.jar"},
+  {"line": ["1.4.7", "ChickenChunks 1.3.1.2.jar"], "file": "ChickenChunks 1.3.1.2.jar", "project": "2JkvF271", "version": "uW8FFNi1", "size": 96344, "sha1": "b49c6ca4a340f8f5fffbede0e56d0441ab366499", "sha512": "5308f4e1bcdcdd670eb558aa8655a926062c786f92fdcf9ec290a87181df76d10a64eb1949959676f4a40f3fd6ddd897fd4a0d27c80a6a6beafbeafad0d667d6", "url": "https://cdn.modrinth.com/data/2JkvF271/versions/uW8FFNi1/ChickenChunks%201.3.1.2.jar"},
+  {"line": ["1.4.7", "CodeChickenCore 0.8.1.6.jar"], "file": "CodeChickenCore 0.8.1.6.jar", "project": "AtposSQj", "version": "tHDtt4Mh", "size": 222839, "sha1": "ba0a5da5feee6afca0783ff9f72ec0228780e565", "sha512": "1e8d37a5749dbb91318ae7a846678c3a07bf977ae5a4d212555a6e0a41d0a540ea3441aa63b81cc86ec363f501a668f11a74e87132d68c8afa79a981687edba6", "url": "https://cdn.modrinth.com/data/AtposSQj/versions/tHDtt4Mh/CodeChickenCore%200.8.1.6.jar"},
+  {"line": ["1.4.7", "NotEnoughItems 1.4.7.4.jar"], "file": "NotEnoughItems 1.4.7.4.jar", "project": "TmYVaklx", "version": "vqhwlzMQ", "size": 348492, "sha1": "ea43f00cb9b452f2b46bdd248b9d7808071ef4e1", "sha512": "1c7c88f387eff5c5aa91f96787a745729cbea36715373492197f365675baf8cd1ef3b5387c037c54bedd689136e0ceeaf3611d976b18edb4d2838c6699c3c1f0", "url": "https://cdn.modrinth.com/data/TmYVaklx/versions/vqhwlzMQ/NotEnoughItems%201.4.7.4.jar"}
+ ],
+ "missing": [
+  {"line": ["1.6.4", "BiomesOPlenty-universal-1.6.4-1.2.1.416"], "file": "BiomesOPlenty-universal-1.6.4-1.2.1.416.jar", "why": "not on Modrinth"},
+  {"line": ["1.6.4", "Natura_mc1.6.X_2.1.14"], "file": "Natura_mc1.6.X_2.1.14.jar", "why": "not on Modrinth"},
+  {"line": ["1.5.2", "Natura_1.5.2_2.1.5.1"], "file": "Natura_1.5.2_2.1.5.1.jar", "why": "not on Modrinth"},
+  {"line": ["1.2.5", "MagicWands_Server"], "file": "MagicWands_Server_1.2.5_v1.zip", "why": "not on Modrinth"},
+  {"line": ["1.2.5", "ElementalCreepers_v2.3_server"], "file": "ElementalCreepers_v2.3_server_MC1.2.5.zip", "why": "not on Modrinth"}
+ ]}

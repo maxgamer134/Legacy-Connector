@@ -1,0 +1,16 @@
+# Global Packs (1.18.2) adds its folders to a world's data packs at the end of PackRepository's constructor: it walks the set of sources (cast to the old RepositorySource),
+# finds the world's folder source and puts two sources of its own into the set. The set is 1.21.1's own (Packs1192, FolderSourceLegacy1192Mixin).
+# Run: SEARCH_EXTRA=<1.18.2 test jars> tools/dev/verify-client.sh globalpacks1182-data
+mods: 1.18.2 global_packs-forge-1.18.2
+world: minecraft:flat
+cmd /gamemode creative @s
+wait 20
+js (function(){try{var Fi=Java.type('java.nio.file.Files');var root=mc.gameDirectory.toPath().resolve('global_packs/required_data/lcpack');var f={"pack.mcmeta":"{\"pack\":{\"pack_format\":48,\"description\":\"hook test\"}}","data/lctest/function/mark.mcfunction":"scoreboard objectives add lcmark dummy"};for(var k in f){var p=root.resolve(k);Fi.createDirectories(p.getParent());Fi.writeString(p,f[k]);}return 'written';}catch(e){return 'ERR '+e;}})()
+expect ^pack available true selected true$ :: (function(){var out='?';server.executeBlocking(function(){try{var r=server.getPackRepository();r.reload();var S=Java.type('java.util.ArrayList');var ids=new S(r.getSelectedIds());server.reloadResources(ids);var id='';r.getAvailableIds().forEach(function(i){if(String(i).indexOf('lcpack')>=0)id=i;});out='pack available '+(id!='')+' selected '+r.getSelectedIds().contains(id);}catch(e){out='ERR '+e;}});return out;})()
+wait 100
+cmd /function lctest:mark
+wait 10
+expect ^mark true$ :: 'mark '+(server.getScoreboard().getObjective('lcmark')!==null)
+logabsent InvalidInjectionException
+logabsent ClassCastException
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

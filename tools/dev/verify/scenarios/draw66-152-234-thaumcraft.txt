@@ -1,0 +1,71 @@
+# KyleBeep/Legacy-Connector#66, #152 and #234, Thaumcraft 4.2.3.5 (1.7.10): jars far too big in the hand, "Air" for the lava of the Infernal Furnace page,
+# infusion altar pillars inside out.
+# judge #66: -jar-first/-jar-third: the warded jar is as big as the stone block of -stone-first/-stone-third or smaller; -filled-*: the filled jar is held tilted,
+#   half as big again as the empty one (Forge's item matrix), and does not cover the screen or the body.
+# judge #152: -furnace: the lava slots of the structure drawn on the page show lava, not a hole.
+# judge #234: -altar-1 to -4: four curved pillars, each with its outer side in front of its inner one, from all four sides; -altar-active: the same below a running matrix.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw66-152-234-thaumcraft
+failures: all
+mods: 1.7.10 Thaumcraft-1.7.10
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dHold=function(re){return dS(function(w,p){var l=dIds(dReg.ITEM,re);if(!l.length)return 'HELD none';p.setItemInHand(dHand,dReg.ITEM.get(dRL.parse(l[0])).getDefaultInstance());return 'HELD '+l[0]+' of '+l.length;});}; 'ready'
+js dCam=function(n){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);return n;}; 'ready'
+js dTc=function(n,f){var C=Java.type('java.lang.Class'),L=Java.type('java.lang.Thread').currentThread().getContextClassLoader(),c=C.forName(n,true,L);return f?c.getField(f).get(null):c;};dStack=function(o,m){return new (Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'))(o,1,m);};dLegacy=function(w){return Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(w);}; 'ready'
+expect ^HELD minecraft:stone :: dHold(/^minecraft:stone$/)
+wait 20
+shot draw66-stone-first
+js dCam('THIRD_PERSON_FRONT')
+wait 10
+shot draw66-stone-third
+js dCam('FIRST_PERSON')
+expect ^HELD jar :: dS(function(w,p){p.setItemInHand(dHand,dStack(dTc('thaumcraft.common.config.ConfigBlocks','blockJar'),0).mcc$modern());return p.getMainHandItem().isEmpty()?'HELD none':'HELD jar';})
+wait 20
+shot draw66-jar-first
+js dCam('THIRD_PERSON_FRONT')
+wait 10
+shot draw66-jar-third
+js dCam('FIRST_PERSON')
+expect ^HELD filled :: dS(function(w,p){p.setItemInHand(dHand,dStack(dTc('thaumcraft.common.config.ConfigItems','itemJarFilled'),0).mcc$modern());return p.getMainHandItem().isEmpty()?'HELD none':'HELD filled';})
+wait 20
+shot draw66-filled-first
+js dCam('THIRD_PERSON_FRONT')
+wait 10
+shot draw66-filled-third
+js dCam('FIRST_PERSON')
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+expect ^OPEN true$ :: mc.executeBlocking(function(){var R=dTc('thaumcraft.api.research.ResearchCategories').getMethod('getResearch',Java.type('java.lang.String').class).invoke(null,'INFERNALFURNACE');var c=dTc('thaumcraft.client.gui.GuiResearchRecipe').getConstructors()[0];Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(c.newInstance(R,Java.type('java.lang.Integer').valueOf(0),Java.type('java.lang.Double').valueOf(0),Java.type('java.lang.Double').valueOf(0)));});'OPEN '+(mc.screen!=null)
+wait 30
+shot draw152-furnace
+# (Escape goes back to the page before, as in the original)
+js mc.setScreen(null); 'closed'
+wait 5
+expect ^ALTAR true$ :: dS(function(w,p){var l=dLegacy(w),d=dTc('thaumcraft.common.config.ConfigBlocks','blockStoneDevice'),s=dTc('thaumcraft.common.config.ConfigBlocks','blockCosmeticSolid');l.setBlock(0,151,6,d,2,3);l.setBlock(0,149,6,d,1,3);[-1,1].forEach(function(x){[5,7].forEach(function(z){l.setBlock(x,150,z,s,6,3);l.setBlock(x,149,z,s,7,3);});});var W=dTc('thaumcraft.common.items.wands.WandManager'),fit=null,rep=null;Java.from(W.getMethods()).forEach(function(m){if(m.getName()=='fitInfusionAltar')fit=m;if(m.getName()=='replaceInfusionAltar')rep=m;});var i=function(v){return Java.type('java.lang.Integer').valueOf(v);};var ok=fit.invoke(null,l,i(-1),i(149),i(5));if(ok)rep.invoke(null,l,i(-1),i(149),i(5));return 'ALTAR '+ok;})
+wait 20
+cmd /tp @s 0.5 150 1.5 0 10
+wait 20
+shot draw234-altar-1
+cmd /tp @s 5.5 150 6.5 90 10
+wait 20
+shot draw234-altar-2
+cmd /tp @s 0.5 150 11.5 180 10
+wait 20
+shot draw234-altar-3
+cmd /tp @s -4.5 150 6.5 -90 10
+wait 20
+shot draw234-altar-4
+expect ^ACTIVE true$ :: dS(function(w,p){var t=dLegacy(w).getTileEntity(0,151,6);t.getClass().getField('active').set(t,true);dLegacy(w).markBlockForUpdate(0,151,6);return 'ACTIVE '+t.getClass().getField('active').get(t);})
+cmd /tp @s 0.5 150 1.5 0 10
+wait 80
+shot draw234-altar-active

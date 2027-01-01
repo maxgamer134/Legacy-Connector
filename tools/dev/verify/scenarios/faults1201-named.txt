@@ -1,0 +1,39 @@
+# KyleBeep/Legacy-Connector#751: one 1.20.1 test mod with a fault of each kind and a hook in each state, in the running game. The report has to tell them apart.
+#   calls       a member the game lacks, a method of the old Forge API that does nothing, a handler whose event has not come: each in its own list and in no other,
+#               nothing listed before it was called, and the handler off the list once the player picked something up
+#   hooks       applied (its answer counts), waiting for a class that is not loaded (named nowhere, applies when the screen opens), lost (named in the report)
+# The offline link report of the same jar names the same member, method and hooks: ./gradlew gap1201 -Pgap.translate=true ... writes it beside the translated jar.
+# The test mod is built by tools/dev/verify/gen_three_faults_mod.py <test jars dir>:
+#   SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh faults1201-named
+mods: 1.20.1 lctestfaults-1.0
+failures: all
+cmd /gamerule doMobSpawning false
+wait 40
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('lctestfaults')
+# soft, stub and never (did not come in this session): how often each list names the member, the method and the event, in this order
+expect ^LEDGER soft=000 stub=000 never=001$ :: (function(){var D=Java.type('org.kylebeep.legacyconnector.core.degraded.Degraded'),C=Java.type('org.kylebeep.legacyconnector.core.degraded.Degraded$Category');D.flushForReport();function n(c,p){return D.totals(c,function(k){return k.contains(p);})[0];}var o='LEDGER';[[C.SOFT_LINK,'soft'],[C.STUB_HIT,'stub'],[C.EVENT_NOT_SEEN,'never']].forEach(function(c){o+=' '+c[1]+'='+n(c[0],'lcGone')+n(c[0],'ListenerList.register')+n(c[0],'ItemPickupEvent');});return o;})()
+expect ^threw SoftLinkException$ :: Java.type('lctest.faults.Faults').missing()
+expect ^called$ :: Java.type('lctest.faults.Faults').stub()
+expect ^LEDGER soft=100 stub=010 never=001$ :: (function(){var D=Java.type('org.kylebeep.legacyconnector.core.degraded.Degraded'),C=Java.type('org.kylebeep.legacyconnector.core.degraded.Degraded$Category');D.flushForReport();function n(c,p){return D.totals(c,function(k){return k.contains(p);})[0];}var o='LEDGER';[[C.SOFT_LINK,'soft'],[C.STUB_HIT,'stub'],[C.EVENT_NOT_SEEN,'never']].forEach(function(c){o+=' '+c[1]+'='+n(c[0],'lcGone')+n(c[0],'ListenerList.register')+n(c[0],'ItemPickupEvent');});return o;})()
+cmd /fill -4 149 -4 4 149 4 minecraft:smooth_stone
+cmd /tp @s 0.5 150 0.5 180 10
+wait 20
+cmd /gamemode survival @s
+cmd /execute at @s run summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:stick",count:1}}
+wait 60
+expect ^picked up [1-9] :: 'picked up '+Java.type('lctest.faults.Faults').pickups
+expect ^LEDGER soft=100 stub=010 never=000$ :: (function(){var D=Java.type('org.kylebeep.legacyconnector.core.degraded.Degraded'),C=Java.type('org.kylebeep.legacyconnector.core.degraded.Degraded$Category');D.flushForReport();function n(c,p){return D.totals(c,function(k){return k.contains(p);})[0];}var o='LEDGER';[[C.SOFT_LINK,'soft'],[C.STUB_HIT,'stub'],[C.EVENT_NOT_SEEN,'never']].forEach(function(c){o+=' '+c[1]+'='+n(c[0],'lcGone')+n(c[0],'ListenerList.register')+n(c[0],'ItemPickupEvent');});return o;})()
+# the hooks
+expect ^APPLIED (?!.*Waiting).*AppliedMixin :: 'APPLIED '+Java.type('java.lang.System').getProperty('lctestfaults.applied','')
+expect ^NAMED lambda plain others 0$ :: (function(){var l=Java.type('org.kylebeep.legacyconnector.core.problems.LegacyProblems').reportLines(),o=[];l.forEach(function(s){s=String(s);if(s.indexOf('lcGoneHook')>=0)o.push(s.indexOf('lambda$')>=0?'lambda':'plain');});o.sort();var w=0;l.forEach(function(s){if(String(s).indexOf('EditServer')>=0||String(s).indexOf('getMaxAirSupply')>=0)w++;});return 'NAMED '+o.join(' ')+' others '+w;})()
+js Java.type('lctest.faults.Faults').air = 1234; "armed"
+expect ^AIR 1234 asked true$ :: 'AIR '+mc.player.getMaxAirSupply()+' asked '+(Java.type('lctest.faults.Faults').airCalls>0)
+js Java.type('lctest.faults.Faults').air = 0; "off"
+expect ^AIR 300$ :: 'AIR '+mc.player.getMaxAirSupply()
+js mc.submit(new (Java.type('java.lang.Runnable'))({run:function(){mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.EditServerScreen'))(null,new (Java.type('it.unimi.dsi.fastutil.booleans.BooleanConsumer'))({accept:function(x){mc.setScreen(null);}}),new (Java.type('net.minecraft.client.multiplayer.ServerData'))('lctest','localhost',Java.type('net.minecraft.client.multiplayer.ServerData$Type').OTHER)));}})); "opened"
+wait 20
+shot faults1201-screen
+expect ^APPLIED .*WaitingMixin :: 'APPLIED '+Java.type('java.lang.System').getProperty('lctestfaults.applied','')
+js mc.submit(new (Java.type('java.lang.Runnable'))({run:function(){mc.screen.onClose();}})); "closed"
+wait 10
+expect ^closed 1 lost 0$ :: 'closed '+Java.type('lctest.faults.Faults').closed+' lost '+Java.type('lctest.faults.Faults').lost

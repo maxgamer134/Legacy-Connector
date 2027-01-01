@@ -16,7 +16,7 @@ if (typeof nbPlayer === "undefined") { nbPlayer = null; nbT0 = -1; }
 function nbRun(label, fn) { try { fn(); } catch (e) { nbOut(label + " threw " + e); } }
 function nbLegacy(e) {
   try {
-    var w = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(e);
+    var w = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(e);
     return w.getClass().getName() + " item=" + w.getItem() + " displayName=[" + w.getItem().getDisplayName() + "] dimension=" + w.dimension + " dead=" + w.isDead + " age=" + w.age;
   } catch (x) { return "unreadable " + x; }
 }
@@ -39,7 +39,7 @@ if (tick == 60 && nbPlayer != null) nbRun("toss", function () {
   stack.set(Java.type("net.minecraft.core.component.DataComponents").CUSTOM_NAME, Java.type("net.minecraft.network.chat.Component").literal("Netherbane"));
   nbT0 = tick;
   var inv = nbPlayer.getInventory();
-  inv.setItem(inv.selected, stack);
+  inv.setItem(Java.type('net.minecraft.world.entity.player.Inventory').class.getField('selected').getInt(inv), stack);
   var item = nbPlayer.drop(true); // the Q key: ServerPlayer.drop(boolean) posts ItemTossEvent (CommonHooks.onPlayerTossEvent)
   nbOut("drop returned " + item + (item ? " legacy: " + nbLegacy(item) : ""));
 });

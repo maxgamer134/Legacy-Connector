@@ -1,0 +1,10 @@
+# A 1.18.2 block entity that writes its tank into its own tag (Powah's thermo generator and magmator: tank.writeToNBT(tag)) keeps the fluid over a save.
+# The stack was written with 1.21.1's keys, and the game's own "id" of the block entity went over the fluid's: the tank was empty after every reload.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh powah1182-tank-save
+mods: 1.18.2 Powah-3.0
+mods: 1.18.2 architectury-4
+mods: 1.18.2 cloth-config-6
+world: minecraft:flat
+wait 40
+expect ^TANK thermo_gen=1000/minecraft:water magmator=1000/minecraft:lava$ :: (function(){var out='TANK not run';server.executeBlocking(function(){try{var RL=Java.type('net.minecraft.resources.ResourceLocation'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),P=Java.type('net.minecraft.core.BlockPos'),F=Java.type('net.minecraft.world.level.material.Fluids'),S=Java.type('dev.architectury.fluid.FluidStack'),BE=Java.type('net.minecraft.world.level.block.entity.BlockEntity');var l=server.overworld(),reg=l.registryAccess(),r=[];[['thermo_gen',F.WATER],['magmator',F.LAVA]].forEach(function(e,i){var p=new P(3*i,120,0),it=B.BLOCK.keySet().iterator(),id=null;while(it.hasNext()){var k=''+it.next();if(k.indexOf('powah:'+e[0])==0&&id==null)id=k;}var st=B.BLOCK.get(RL.parse(id)).defaultBlockState();l.setBlockAndUpdate(p,st);var be=l.getBlockEntity(p);be.getTank().setFluid(S.create(e[1],1000));var back=BE.loadStatic(p,st,be.saveWithFullMetadata(reg),reg);var f=back.getTank().getFluid();r.push(e[0]+'='+f.getAmount()+'/'+B.FLUID.getKey(f.getFluid()));l.removeBlock(p,false);});out='TANK '+r.join(' ');}catch(e){out='TANK '+e;}});return out;})()
+logabsent Tried to load invalid fluid

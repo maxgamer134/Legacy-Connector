@@ -8,8 +8,7 @@
 mods: 1.16.5 twilightforest-1.16.5
 cmd /gamemode creative @s
 cmd /execute in twilightforest:twilightforest run tp @s 0.5 120 0.5
-wait 160
-expect twilightforest:twilightforest :: String(mc.level.dimension().location())
+expect within 23 twilightforest:twilightforest :: String(mc.level.dimension().location())
 # columns of the 5x5 chunks around the player: the surface height of each (WORLD_SURFACE), how many stand above y 10, and the top blocks seen
 expect ^ground 25 of 25 :: (function(){ try { var H=Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').WORLD_SURFACE; var BP=Java.type('net.minecraft.core.BlockPos'); var ground=0, tops={}; for (var cx=-2; cx<=2; cx++) for (var cz=-2; cz<=2; cz++) { var x=cx*16+8, z=cz*16+8; var y=mc.level.getHeight(H, x, z); if (y > 10) ground++; var top=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new BP(x, y-1, z)).getBlock())); tops[top]=(tops[top]||0)+1; } return 'ground ' + ground + ' of 25 tops ' + JSON.stringify(tops); } catch (x) { return 'js error ' + x; } })()
 cmd /tp @s 0.5 100 0.5 0 60

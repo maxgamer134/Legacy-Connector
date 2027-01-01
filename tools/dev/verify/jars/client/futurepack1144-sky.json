@@ -1,0 +1,5 @@
+{"suite": "futurepack1144-sky",
+ "jars": [
+  {"line": ["1.14.4", "Futurepack-1.14.4"], "file": "Futurepack-1.14.4-28.0.164.jar", "project": "PQswOZLO", "version": "bL8Dcqaj", "size": 28309895, "sha1": "24ad1eb95e3abaf6baf58183d2e64cd58a9edb81", "sha512": "76ce3047c8e314d375b3825b82c6d8e1b0d6edf0a1e8c80c19853201d093a7a907aacb3f0b60e3fd7ee22ca709d60e18fca6991037765f51f6faf55f998ac27d", "url": "https://cdn.modrinth.com/data/PQswOZLO/versions/28.0.164/Futurepack-1.14.4-28.0.164.jar"}
+ ],
+ "missing": []}

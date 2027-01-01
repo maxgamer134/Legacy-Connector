@@ -1,0 +1,33 @@
+# Scape and Run: Parasites 1.9.21 for 1.12.2. The Gluttonous Cyst holds 40 stacks and opens as the four full rows of nine its ContainerChest makes, under a
+# GUI id of its own; and its own spawner (SRPWorldEntitySpawner, in the world tick) asks for the mobs of the evolution phase: buglins only in phase 0 (a buglin grows into a rupter, EntityLodo.growStage, and that one infests other mobs), rupters and
+# assimilated animals too in phase 2 (SRPConfigSystems.phaseSpawnEntryZero/Two).
+mods: 1.12.2 SRParasites-1.12.2v1.9.21
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /difficulty hard
+cmd /time set midnight
+cmd /fill -60 99 -60 60 99 60 minecraft:stone
+cmd /tp @s 0.5 100 0.5
+wait 40
+cmd /gamemode creative
+cmd /clear @s
+expect ^set 40$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld());var P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos');var B=Java.type('com.dhanantry.scapeandrunparasites.init.SRPBlocks');var S=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack');var I=Java.type('legacyconnector.v1_12_2.net.minecraft.init.Items');var p=new P(0,100,2);W.setBlockState(p,B.ParasiteCanisterActive.getDefaultState(),3);var t=W.getTileEntity(p);if(t==null)return 'no tile';t.setInventorySlotContents(35,new S(I.DIAMOND,7));return 'set '+t.getSizeInventory();}})).get()
+look 0 40
+use
+wait 20
+shot srp-cyst
+expect ^ChestMenu 4 rows, 7 diamond$ :: (function(){var m=mc.player.containerMenu;var s=m.slots.size()>35?m.slots.get(35).getItem():null;return m.getClass().getSimpleName()+' '+(m.getRowCount?m.getRowCount():0)+' rows, '+(s==null?'':s.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()).getPath());})()
+logabsent displayGui with the GUI id srparasites
+close
+wait 10
+cmd /kill @e[type=!player]
+expect ^phase 0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld());var D=Java.type('com.dhanantry.scapeandrunparasites.world.SRPSaveData').get(W);D.setEvolutionPhase(0,0,true,W,true);return 'phase '+D.getEvolutionPhase(0);}})).get()
+cmd /gamerule doMobSpawning true
+wait 1200
+expect ^phase 0: (?=.*\bbuglin [1-9])((buglin|rupter|sim_[a-z]+) [0-9]+\s*)+$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var T=Java.type('net.minecraft.world.entity.EntityType');var n={};var i=server.overworld().getAllEntities().iterator();while(i.hasNext()){var k=T.getKey(i.next().getType());if(k.getNamespace()=='srparasites')n[k.getPath()]=(n[k.getPath()]||0)+1;}var o='phase 0: ';for(var k in n)o+=k+' '+n[k]+' ';return o;}})).get()
+shot srp-phase0
+cmd /kill @e[type=!player]
+expect ^phase 2$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld());var D=Java.type('com.dhanantry.scapeandrunparasites.world.SRPSaveData').get(W);D.setEvolutionPhase(0,2,true,W,true);return 'phase '+D.getEvolutionPhase(0);}})).get()
+wait 1200
+expect ^phase 2: .*(rupter|sim_).*$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var T=Java.type('net.minecraft.world.entity.EntityType');var n={};var i=server.overworld().getAllEntities().iterator();while(i.hasNext()){var k=T.getKey(i.next().getType());if(k.getNamespace()=='srparasites')n[k.getPath()]=(n[k.getPath()]||0)+1;}var o='phase 2: ';for(var k in n)o+=k+' '+n[k]+' ';return o;}})).get()
+shot srp-phase2

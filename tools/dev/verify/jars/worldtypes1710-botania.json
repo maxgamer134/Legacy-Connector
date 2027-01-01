@@ -1,0 +1,7 @@
+{"suite": "worldtypes1710-botania",
+ "jars": [
+  {"line": ["1.7.10", "Botania+r1.8"], "file": "Botania+r1.8-249.jar", "project": "pfjLUfGv", "version": "Vez9CKSz", "size": 15977344, "sha1": "eee543e33c0f57c93d3d83815576cc96236f56f4", "sha512": "6ef7e504051323a7099482b7584279b0d2534a110cf629c4b78d40bfc8aaa0d7037f517f787d2bb1e7c761ceb0509b3e528bddc229faa50e48362c5e1d6b0e3c", "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/1.8-249-forge/Botania%2Br1.8-249.jar"}
+ ],
+ "missing": [
+  {"line": ["1.7.10", "GardenOfGlass"], "file": "GardenOfGlass.jar", "why": "not on Modrinth"}
+ ]}

@@ -152,9 +152,41 @@ class PickerTest(unittest.TestCase):
             st, _, _ = picker.pick("1.7.10", "Traincraft-4.4.1_021.jar", roots)
             self.assertEqual(st, "missing")
 
+    def test_a_match_at_the_start_of_the_name_wins(self):
+        with tempfile.TemporaryDirectory() as t:
+            roots = roots_for(t, [("1.12.2", ["ActuallyBaubles-1.12-1.1.jar", "Baubles-1.12-1.5.2.jar"])])
+            st, path, note = picker.pick("1.12.2", "Baubles-1.12", roots)
+            self.assertEqual((st, os.path.basename(path)), ("ok", "Baubles-1.12-1.5.2.jar"))
+            self.assertIn("passed over", note)
+            self.assertIn("ActuallyBaubles", note)
+
+    def test_an_inside_match_stays_the_fallback(self):
+        with tempfile.TemporaryDirectory() as t:
+            roots = roots_for(t, [("1.12.2", ["ActuallyBaubles-1.12-1.1.jar"])])
+            st, path, _ = picker.pick("1.12.2", "Baubles-1.12", roots)
+            self.assertEqual((st, os.path.basename(path)), ("ok", "ActuallyBaubles-1.12-1.1.jar"))
+
+    def test_a_leading_tag_or_minecraft_version_still_counts_as_the_start(self):
+        with tempfile.TemporaryDirectory() as t:
+            roots = roots_for(t, [("1.7.10", ["AddonForThaumcraft.jar", "[1.7.10] Thaumcraft-4.jar"])])
+            st, path, _ = picker.pick("1.7.10", "Thaumcraft", roots)
+            self.assertEqual(os.path.basename(path), "[1.7.10] Thaumcraft-4.jar")
+
+    def test_the_version_still_comes_before_the_start_of_the_name(self):
+        with tempfile.TemporaryDirectory() as t:
+            roots = roots_for(t, [("misc", ["Baubles-a.jar"]), ("1.12.2", ["ActuallyBaubles-1.1.jar"])])
+            st, path, _ = picker.pick("1.12.2", "Baubles", roots)
+            self.assertEqual(os.path.basename(path), "ActuallyBaubles-1.1.jar")
+
     def test_beta_173_is_not_confused_with_a_mod_version(self):
         self.assertIsNone(picker.infer("mowziesmobs-1.7.3.jar"))
         self.assertEqual(picker.infer("Y:/r/test-mods-b173/Aether_1.7.3_v1.01.zip"), "b1.7.3")
+
+    def test_a_full_file_name_beats_a_mod_version_that_reads_as_a_minecraft_one(self):
+        with tempfile.TemporaryDirectory() as t:
+            roots = roots_for(t, [("pack", ["Botania-1.13.7-GTNH-pre.jar"])])
+            self.assertEqual(picker.pick("1.7.10", "Botania-1.13.7-GTNH-pre.jar", roots)[0], "ok")
+            self.assertEqual(picker.pick("1.7.10", "Botania", roots)[0], "missing")
 
 
 if __name__ == "__main__":

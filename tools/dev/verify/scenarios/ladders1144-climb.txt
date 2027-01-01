@@ -1,0 +1,36 @@
+# 1.14.4: a mod's own ladder class is climbable without the tag climbable (Forge 28's LadderBlock.isLadder answered true; 1.21.1 asks the tag only, which such mods
+# do not have), and with The Midnight, whose coremod patched Entity.move, the steps on it are heard (moveDist counts the climb).
+# judge (ladders1144-climb-*): the player stands high up at the ladder.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh ladders1144-climb
+failures: all
+mods: 1.14.4 themidnight-0.4.7
+mods: 1.14.4 Tropicraft-8.0.0
+world: minecraft:flat
+cmd /gamemode survival @s
+cmd /difficulty peaceful
+cmd /gamerule fallDamage false
+cmd /fill -4 148 -4 14 148 4 minecraft:stone
+cmd /fill -4 149 -1 14 164 -1 minecraft:stone
+cmd /fill 0 149 0 0 163 0 midnight:shadowroot_ladder[facing=south]
+cmd /fill 5 149 0 5 163 0 tropicraft:bamboo_ladder[facing=south]
+cmd /fill 10 149 0 10 163 0 minecraft:ladder[facing=south]
+wait 20
+expect ^LADDERS midnight true tropicraft true vanilla true stone false$ :: (function(){var B=Java.type('net.minecraft.core.BlockPos');var f=function(x,z){var p=new B(x,150,z);return mc.level.getBlockState(p).isLadder(mc.level,p,mc.player);};return 'LADDERS midnight '+f(0,0)+' tropicraft '+f(5,0)+' vanilla '+f(10,0)+' stone '+f(3,-1);})()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 20
+js mc.player.moveDist=0
+walk forward 45
+expect ^CLIMBED midnight high=true heard=true$ :: 'CLIMBED midnight high='+(mc.player.getY()>152)+' heard='+(mc.player.moveDist>2)
+shot midnight
+cmd /tp @s 5.5 149 0.5 180 0
+wait 20
+js mc.player.moveDist=0
+walk forward 45
+expect ^CLIMBED tropicraft high=true heard=true$ :: 'CLIMBED tropicraft high='+(mc.player.getY()>152)+' heard='+(mc.player.moveDist>2)
+shot tropicraft
+cmd /tp @s 10.5 149 0.5 180 0
+wait 20
+js mc.player.moveDist=0
+walk forward 45
+expect ^CLIMBED vanilla high=true heard=true$ :: 'CLIMBED vanilla high='+(mc.player.getY()>152)+' heard='+(mc.player.moveDist>2)
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError|InvalidInjectionException|MixinApplyError)

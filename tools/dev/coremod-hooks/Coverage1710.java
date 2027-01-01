@@ -83,7 +83,7 @@ public final class Coverage1710 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void main(String[] args) throws Exception {
         CL = Coverage1710.class.getClassLoader();
-        Class<?> cs = Class.forName("org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites", true, CL);
+        Class<?> cs = Class.forName("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites", true, CL);
         Field sf = cs.getDeclaredField("SITES");
         sf.setAccessible(true);
         SITES = (List<?>) sf.get(null);
@@ -97,8 +97,8 @@ public final class Coverage1710 {
             u.putObject(u.staticFieldBase(f), u.staticFieldOffset(f), new Rec(m, name.equals("EXACT")));
         }
         int firstRecorded = SITES.size();
-        List<String> classes = new ArrayList<>(List.of("org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesWorld",
-                "org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSites1122", "org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites$Client", "org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesMobs", "org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesGen", "org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesServer", "org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesBlockRender", "org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesRender", "org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesClientGui", "org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesSprite", "org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesClient", "org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesWorld$Client"));
+        List<String> classes = new ArrayList<>(List.of("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld",
+                "org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122", "org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client", "org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesMobs", "org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesGen", "org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesServer", "org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesBlockRender", "org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesRender", "org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesClientGui", "org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesSprite", "org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesClient", "org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld$Client"));
         for (String extra : System.getProperty("extraSites", "").split(",")) if (!extra.isBlank()) classes.add(extra);
         for (String n : classes) {
             try { Class.forName(n, true, CL); } catch (Throwable e) { System.err.println("init " + n + ": " + e); e.printStackTrace(); }
@@ -119,7 +119,7 @@ public final class Coverage1710 {
                 sitesOfKeyHook.computeIfAbsent(key + "|" + hook, k -> new HashSet<>()).add(i);
             }
         }
-        Class<?> w = Class.forName("org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesWorld", true, CL);
+        Class<?> w = Class.forName("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld", true, CL);
         Method nat = w.getMethod("handledNatively", String.class);
         StringBuilder out = new StringBuilder();
         int site = 0, nat0 = 0, none = 0, listedOnly = 0;

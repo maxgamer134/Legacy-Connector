@@ -1,0 +1,22 @@
+# Apotheosis 1.19.2 gives a player a step height addition of 0.6 and replaces Forge's getStepHeight(), so that a player's step is that number alone. Without its mixin the
+# two add up to 1.2 and a player walks up whole blocks. A slab is climbed, a block is not; the numbers are those of its classes.
+# Jars: <test jars>.
+mods: 1.19.2 Apotheosis-1.19.2-6.4.1
+mods: 1.19.2 Placebo-1.19.2-7.3.4
+wait 40
+cmd /fill -2 -60 4 2 -60 14 minecraft:stone
+cmd /fill 8 -60 4 12 -60 14 minecraft:smooth_stone_slab
+expect ^AIR :: (function(){var p=Java.type('net.minecraft.client.Minecraft').getInstance().player;return 'AIR flying='+p.getAbilities().flying+' ground='+p.onGround();})()
+cmd /gamemode survival @a
+cmd /tp @a 10.5 -60 0.5 0 0
+wait 10
+walk forward 40
+wait 10
+expect ^SLAB step=0.6 y=-59.5 moved=true ground=true$ :: (function(){var mc=Java.type('net.minecraft.client.Minecraft').getInstance();var p=mc.player;var F=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.ForgeStepHeight1201');return 'SLAB step='+F.of(p).toFixed(1)+' y='+p.getY().toFixed(1)+' moved='+(p.getZ()>2)+' ground='+p.onGround();})()
+cmd /tp @a 0.5 -60 0.5 0 0
+wait 10
+walk forward 40
+wait 10
+expect ^BLOCK step=0.6 y=-60.0 moved=true ground=true$ :: (function(){var mc=Java.type('net.minecraft.client.Minecraft').getInstance();var p=mc.player;var F=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.ForgeStepHeight1201');return 'BLOCK step='+F.of(p).toFixed(1)+' y='+p.getY().toFixed(1)+' moved='+(p.getZ()>2)+' ground='+p.onGround();})()
+shot stepheight1192-block
+logabsent (?i)(MixinApplyError|InvalidMixinException|InvalidInjectionException).*IForgeEntityMixin

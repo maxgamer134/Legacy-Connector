@@ -1,0 +1,10 @@
+# Astral Sorcery 1.12.2 names its only class transformer in getAccessTransformerClass, which FML registered as a transformer too; the layer never asked for
+# it, so none of the mod's patches of Minecraft did anything (prism amulet levels, mantle effects, the light of a solar eclipse).
+# Places: CoremodSitesResults1122. Checks: the hooks are bound; at the middle of an eclipse the level's sky light is darkened nearly as far as at night, and not
+# at all without one; the client's sky brightness falls with it.
+mods: 1.12.2 astralsorcery-1.12.2-1.10.27
+mods: 1.12.2 Baubles-1.12
+wait 40
+expect ^places true true true true true$ :: (function(){var C=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesResults1122');return 'places '+C.ENCHANTMENT_LEVEL.active()+' '+C.ENCHANTMENT_MAP.active()+' '+C.SUN_FACTOR.active()+' '+C.WATER_SLOW_DOWN.active()+' '+C.EFFECT_NEW.active();})()
+expect ^darkened 0 10$ :: (function(){var r='';server.executeBlocking(function(){try{var C=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesResults1122'),W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122'),H=Java.type('hellfirepvp.astralsorcery.common.constellation.distribution.ConstellationSkyHandler');var l=server.overworld(),h=H.getInstance().getWorldHandler(W.wrap(l));if(h==null){r='no sky handler';return;}var a=[h.dayOfSolarEclipse,h.solarEclipse,h.solarEclipseTick];h.solarEclipse=false;var off=C.skyDarken(l,0);h.dayOfSolarEclipse=true;h.solarEclipse=true;h.solarEclipseTick=H.getSolarEclipseHalfDuration();r='darkened '+off+' '+C.skyDarken(l,0);h.dayOfSolarEclipse=a[0];h.solarEclipse=a[1];h.solarEclipseTick=a[2];}catch(e){r='err '+e;}});return r;})()
+logabsent A coremod hook failed

@@ -1,0 +1,20 @@
+# #722: the guide books. The list bullets' colour is named "dark red" (the book printed the word null), and colours inside titles are private-use characters
+# that have no width when the book measures a line one character at a time (the title lost its last letter to the next line).
+# By eye: the material's name stands on one line ("Copper"; iron's page where the pack has no copper material); no "null" in the lists.
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2
+mods: 1.12.2 conarm-1.12.2
+wait 20
+expect ^TEXT DARK_RED 0$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var F=Java.type('legacyconnector.v1_12_2.net.minecraft.util.text.TextFormatting');var G=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft();var c=Java.type('java.lang.String').valueOf(Java.type('java.lang.Character').toChars(0xE7AA));return 'TEXT '+F.getValueByName('dark red').name()+' '+G.fontRenderer.getStringWidth(c);}catch(e){return 'TEXT ERR '+e;}}})).get()
+expect ^PAGE [0-9]+$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var G=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft');var b=Java.type('c4.conarm.lib.book.ArmoryBook').INSTANCE;b.openGui(Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack').EMPTY);var g=G.mcc$get$currentScreen(G.getMinecraft());var n=b.findPageNumber('materials.copper');if(n<0)n=b.findPageNumber('materials.iron');g.openPage(n);return 'PAGE '+n;}catch(e){return 'PAGE ERR '+e;}}})).get()
+wait 20
+shot conarm722-book-copper
+expect ^PAGE [0-9]+$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var G=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft');var b=Java.type('c4.conarm.lib.book.ArmoryBook').INSTANCE;b.openGui(Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack').EMPTY);var g=G.mcc$get$currentScreen(G.getMinecraft());var n=b.findPageNumber('modifiers.modifiers');if(n<0)n=b.findPageNumber('materials.iron');g.openPage(n);return 'PAGE '+n;}catch(e){return 'PAGE ERR '+e;}}})).get()
+wait 20
+shot conarm722-book-modifiers
+expect ^PAGE [0-9]+$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var G=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft');var b=Java.type('slimeknights.tconstruct.library.book.TinkerBook').INSTANCE;b.openGui(Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack').EMPTY);var g=G.mcc$get$currentScreen(G.getMinecraft());var n=b.findPageNumber('materials.copper');if(n<0)n=b.findPageNumber('materials.iron');g.openPage(n);return 'PAGE '+n;}catch(e){return 'PAGE ERR '+e;}}})).get()
+wait 20
+shot conarm722-tinkers-book-copper
+expect ^PAGE [0-9]+$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var G=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft');var b=Java.type('slimeknights.tconstruct.library.book.TinkerBook').INSTANCE;b.openGui(Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack').EMPTY);var g=G.mcc$get$currentScreen(G.getMinecraft());var n=b.findPageNumber('modifiers.modifiers');if(n<0)n=b.findPageNumber('materials.iron');g.openPage(n);return 'PAGE '+n;}catch(e){return 'PAGE ERR '+e;}}})).get()
+wait 20
+shot conarm722-tinkers-book-modifiers

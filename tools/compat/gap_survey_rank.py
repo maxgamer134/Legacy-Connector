@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import link_rate_1192 as lr
 
 AREAS = [
-    ("Layer stand-ins and facades", ("legacyconnector/", "org/kylepitcock/")),
+    ("Layer stand-ins and facades", ("legacyconnector/", "org/kylebeep/")),
     ("Rendering and client", ("net/minecraft/client/", "com/mojang/blaze3d/", "com/mojang/math/", "com/mojang/realmsclient/",
                               "net/neoforged/neoforge/client/", "net/minecraftforge/client/")),
     ("World generation", ("net/minecraft/world/level/levelgen/", "net/minecraft/world/level/biome/", "net/minecraft/data/worldgen/",

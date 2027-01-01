@@ -1,0 +1,42 @@
+# Ender Zoo 1.0.15.32 (1.7.10): the game's splash potion and wither skull when a mod makes them. 1.7.10 (EntityPotion.onImpact, EntityWitherSkull.onImpact, read in the original):
+# a potion gives its effects to everything alive within four blocks, shorter with the distance; a skull hurts, withers for ten seconds on normal, and blows up with strength 1.
+# Before the fix both only vanished where they landed. The mod's Wither Witch throws such potions at whoever it is after.
+# judge: swirls around two of the three cows; a hole in the glass; the witch, and the player with an effect or hurt.
+mods: 1.7.10 EnderZoo-1.7.10-1.0.15.32
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule fallDamage false
+cmd /difficulty normal
+cmd /time set 6000
+cmd /fill -14 148 -6 14 148 14 minecraft:obsidian
+cmd /fill -14 149 -6 14 162 14 minecraft:air
+cmd /tp @s 0.5 149 -3.5 0 15
+wait 40
+js lcT=Java.type; lcL="legacyconnector.v1_7_10.net.minecraft."; lcR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcE=lcT("net.minecraft.world.effect.MobEffects"); lcW=lcT(lcL+"world.World"); lcBP=lcT("net.minecraft.core.BlockPos"); lcEB=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge"); lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel(),lcW.mcc$wrap(p.serverLevel())));}catch(x){o="failed "+x;}});return o;}; lcTag=function(l,t){for(var e of l.getAllEntities())if(e.getTags().contains(t))return e;return null;}; lcDur=function(l,t,k){var e=lcTag(l,t);if(e==null)return -1;var m=e.getEffect(k);return m==null?0:m.getDuration();}; lcId=function(l,x,y,z){return String(lcR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcCount=function(l,c){var n=0;for(var e of l.getAllEntities()){var v=lcEB.wrap(e);if(v!=null&&v instanceof c)n++;}return n;}; "ready"
+cmd /summon minecraft:cow 0.5 149 3.5 {NoAI:1b,Tags:["lchit"]}
+cmd /summon minecraft:cow 3.0 149 3.5 {NoAI:1b,Tags:["lcnear"]}
+cmd /summon minecraft:cow 9.5 149 3.5 {NoAI:1b,Tags:["lcfar"]}
+wait 20
+expect ^thrown true$ :: lcOn(function(p,l,w){return "thrown "+w.spawnEntityInWorld(new (lcT(lcL+"entity.projectile.EntityPotion"))(w,0.5,152.5,3.5,16388));})
+expect within 10 ^splashed$ :: lcOn(function(p,l,w){var a=lcDur(l,"lchit",lcE.POISON),b=lcDur(l,"lcnear",lcE.POISON),c=lcDur(l,"lcfar",lcE.POISON);return a>b&&b>0&&c==0?"splashed":"hit "+a+", near "+b+", far "+c;})
+wait 5
+shot ez1710-splash
+cmd /kill @e[type=minecraft:cow]
+cmd /fill -3 149 5 3 151 5 minecraft:glass
+cmd /summon minecraft:iron_golem 6.5 149 5.5 {NoAI:1b,Tags:["lcgolem"]}
+wait 20
+expect ^shot true true$ :: lcOn(function(p,l,w){var S=lcT(lcL+"entity.projectile.EntityWitherSkull");return "shot "+w.spawnEntityInWorld(new S(w,0.5,150.5,1.5,0.0,0.0,1.0))+" "+w.spawnEntityInWorld(new S(w,6.5,150.5,1.5,0.0,0.0,1.0));})
+expect within 10 ^withered, hurt, glass gone$ :: lcOn(function(p,l,w){var g=lcTag(l,"lcgolem"),d=lcDur(l,"lcgolem",lcE.WITHER);return (d>0&&d<=200?"withered":"wither "+d)+", "+(g!=null&&g.getHealth()<g.getMaxHealth()?"hurt":"whole")+", glass "+(lcId(l,0,150,5)=="minecraft:air"?"gone":"there");})
+wait 5
+shot ez1710-skull
+cmd /kill @e[type=minecraft:iron_golem]
+cmd /fill -3 149 5 3 151 5 minecraft:air
+cmd /effect clear @s
+cmd /gamemode survival @s
+wait 10
+expect ^witch true$ :: lcOn(function(p,l,w){for(var k of lcR.ENTITY_TYPE.keySet())if(/enderzoo/i.test(k.getNamespace())&&/wither_?witch/i.test(k.getPath())){var e=lcR.ENTITY_TYPE.get(k).spawn(l,new lcBP(0,149,4),lcT("net.minecraft.world.entity.MobSpawnType").COMMAND);if(e==null)return "none made";e.addTag("lcwitch");lcEB.wrap(e).setAttackTarget(lcEB.wrap(p));return "witch true";}return "no such mob";})
+expect within 40 ^struck$ :: lcOn(function(p,l,w){return p.getHealth()<p.getMaxHealth()||!p.getActiveEffects().isEmpty()?"struck":"health "+p.getHealth()+", witch "+(lcTag(l,"lcwitch")!=null);})
+shot ez1710-witch
+logabsent NullPointerException

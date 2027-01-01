@@ -1,0 +1,19 @@
+# The maintainer's set of nightly 709 (a black picture on a Mac): PortalMod with the Lucraft mods and Pehkui. The checks of portalmod1165-light; run it
+# with the macOS runner too (client-scenario.yml, macos): Apple's OpenGL 4.1 is stricter than Mesa. AdvancedRocketry has no pin (not on Modrinth).
+mods: 1.16.5 portalmod-1.3.2-forge-1.16.5
+mods: 1.12.2 LucraftCore-1.12.2-2.4.17
+mods: 1.12.2 HeroesExpansion-1.12.2-1.3.5
+mods: 1.12.2 SpeedsterHeroes-1.12.2-2.2.1
+mods: 1.12.2 PymTech-1.12.2-1.0.2
+mods: . Pehkui-3.8.3+1.21-neoforge
+mods: 1.12.2 IronMan-1.12.2-Beta-1.12.2-1.2.6
+world: minecraft:normal
+failures: all
+expect within 20 ^numbers fine :: (function(){var out='not run';mc.executeBlocking(function(){try{var G=Java.type('net.minecraft.client.renderer.GameRenderer').class;var g=mc.gameRenderer;var c=g.getMainCamera();var m=null,ms=G.getDeclaredMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='getFov'&&ms[i].getParameterCount()==3)m=ms[i];m.setAccessible(true);var F=Java.type('java.lang.Float');var fov=m.invoke(g,c,F.valueOf('1.0'),true);var p=g.getProjectionMatrix(fov);var fz=G.getDeclaredField('zoom');fz.setAccessible(true);var fr=G.getDeclaredField('renderDistance');fr.setAccessible(true);var t=mc.getMainRenderTarget();var L=Java.type('net.minecraft.client.renderer.LevelRenderer').class;var ff=L.getDeclaredField('cullingFrustum');ff.setAccessible(true);var s='fov '+fov+' zoom '+fz.get(g)+' far '+fr.get(g)+' target '+t.width+'x'+t.height+' view '+t.viewWidth+'x'+t.viewHeight+' matrix '+(''+p).replace(/\s+/g,' ')+' rotation '+c.rotation()+' at '+c.getPosition()+' yaw '+c.getYRot()+' pitch '+c.getXRot()+' health '+mc.player.getHealth();out='numbers '+(p.isFinite()&&c.rotation().isFinite()&&Math.abs(p.determinant())>0&&fov>1&&fov<179?'fine ':'BAD ')+s;}catch(e){out='ERR '+e;}});return out;})()
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+wait 200
+shot portalmod1165-heroes-normal
+expect within 20 ^numbers fine :: (function(){var out='not run';mc.executeBlocking(function(){try{var G=Java.type('net.minecraft.client.renderer.GameRenderer').class;var g=mc.gameRenderer;var c=g.getMainCamera();var m=null,ms=G.getDeclaredMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='getFov'&&ms[i].getParameterCount()==3)m=ms[i];m.setAccessible(true);var F=Java.type('java.lang.Float');var fov=m.invoke(g,c,F.valueOf('1.0'),true);var p=g.getProjectionMatrix(fov);var fz=G.getDeclaredField('zoom');fz.setAccessible(true);var fr=G.getDeclaredField('renderDistance');fr.setAccessible(true);var t=mc.getMainRenderTarget();var L=Java.type('net.minecraft.client.renderer.LevelRenderer').class;var ff=L.getDeclaredField('cullingFrustum');ff.setAccessible(true);var s='fov '+fov+' zoom '+fz.get(g)+' far '+fr.get(g)+' target '+t.width+'x'+t.height+' view '+t.viewWidth+'x'+t.viewHeight+' matrix '+(''+p).replace(/\s+/g,' ')+' rotation '+c.rotation()+' at '+c.getPosition()+' yaw '+c.getYRot()+' pitch '+c.getXRot()+' health '+mc.player.getHealth();out='numbers '+(p.isFinite()&&c.rotation().isFinite()&&Math.abs(p.determinant())>0&&fov>1&&fov<179?'fine ':'BAD ')+s;}catch(e){out='ERR '+e;}});return out;})()
+expect within 20 ^picture true :: (function(){var out='not run';mc.executeBlocking(function(){var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var g=0,n=0;for(var y=0;y<img.getHeight()/2;y+=4)for(var x=0;x<img.getWidth();x+=4){var c=img.getPixelRGBA(x,y);n++;if((c&255)+((c>>8)&255)+((c>>16)&255)>60)g++;}out='picture '+(g>n/4)+' '+g+' of '+n;});return out;})()

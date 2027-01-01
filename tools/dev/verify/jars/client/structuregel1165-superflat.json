@@ -1,0 +1,6 @@
+{"suite": "structuregel1165-superflat",
+ "jars": [
+  {"line": ["1.16.5", "structure_gel-1.16.5-1.7.8"], "file": "structure_gel-1.16.5-1.7.8.jar", "project": "T8TGycIQ", "version": "rrIuQG5f", "size": 261390, "sha1": "ee06be23ae3184d2a89ea70c8ab0f5c95118f07f", "sha512": "4d33b3f72eea75215acc01dd4e65648446cd5b056ca0471d1a37374136bf2fb2de08ced9cfc65c691c97dad4e7ca8bc979937fd695aa1426bf32ccef2db84414", "url": "https://cdn.modrinth.com/data/T8TGycIQ/versions/rrIuQG5f/structure_gel-1.16.5-1.7.8.jar"},
+  {"line": ["1.16.5", "dungeons_plus-1.16.5"], "file": "dungeons_plus-1.16.5-1.1.5.jar", "project": "5fNJnSba", "version": "RDgEQFqK", "size": 389176, "sha1": "700cde5afe55963df9e0eb70d6ac85418e1137d4", "sha512": "958e78f146f249dddfc623adc48520667a3075bfe978d0a746700f778b840404716fab7364df14e7639add37a2efb0cb60a165ef33ef44e0e07ef2f7a41e7b6e", "url": "https://cdn.modrinth.com/data/5fNJnSba/versions/RDgEQFqK/dungeons_plus-1.16.5-1.1.5.jar"}
+ ],
+ "missing": []}

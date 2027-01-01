@@ -1,0 +1,6 @@
+{"suite": "copycats1182-sprite-parts",
+ "jars": [
+  {"line": ["1.18.2", "copycats-2.2.2+mc.1.18.2-forge"], "file": "copycats-2.2.2+mc.1.18.2-forge.jar", "project": "UT2M39wf", "version": "PAs43lPf", "size": 1942546, "sha1": "08974c30d6b09daef3ae02ac15477db53b5ca921", "sha512": "a79fa4494bd11e2eb05473c0e9c268f51505b93a6673b41cf3d012c96639cb137a08d1c5c9255743fe272313463cc8f38a9f1d48f733d3e99d62829364becaef", "url": "https://cdn.modrinth.com/data/UT2M39wf/versions/PAs43lPf/copycats-2.2.2%2Bmc.1.18.2-forge.jar"},
+  {"line": ["1.18.2", "create-1.18.2-0.5.1.i"], "file": "create-1.18.2-0.5.1.i.jar", "project": "LNytGWDc", "version": "7BIftSin", "size": 15517713, "sha1": "e40c46604993ff775cd98dd5eb7c95ec1bfe6893", "sha512": "5b0c5686b043238a10e8bc32e27875da3b478b6c93d33e7086ead7982d1781ec8cdbd99459afdec5f99d1a6336596844f30dc6016fcb56717f1469bfb65de714", "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/7BIftSin/create-1.18.2-0.5.1.i.jar"}
+ ],
+ "missing": []}

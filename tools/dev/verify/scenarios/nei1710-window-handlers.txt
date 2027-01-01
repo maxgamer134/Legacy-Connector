@@ -1,0 +1,77 @@
+# The handlers a 1.7.10 mod registers with NEI's GuiContainerManager (compat/nei/ContainerHooks) in the game's chest and in the mod's own window: each is told once of a key,
+# a click, its release and the wheel, and each changes a stack's tooltip once; the draw handlers are asked once a slot and once a window in every frame. The handlers are made here, one in the shape of 1.7.10 (guihook), one of 1.6.4 and older (forge).
+# judge: every picture: a red square under the item of each filled slot, a green mark at the top left of it over the item, a blue bar above the window's top left corner;
+#   -tip: the item's tooltip with the lines NAME, STACK and OLD once each; -own: only the line OWN, no tooltip of the item.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh nei1710-window-handlers
+mods: 1.7.10 TConstruct-1.7.10-1.8.8.jar
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /fill -4 148 -3 4 148 6 minecraft:stone
+cmd /fill -4 149 -3 4 152 6 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 30
+cmd /gamemode survival @s
+cmd /clear @s
+slot 8
+js nT=function(n){return Java.type('legacyconnector.v1_7_10.codechicken.nei.'+n);};nC=[];nOwn=false;nTell=function(k){nC.push(k);};nWith=function(l,s){var a=new (Java.type('java.util.ArrayList'))(l);a.add(s);return a;}; 'ready'
+js nIn=function(m){var I=nT(m+'.IContainerInputHandler');return new (Java.extend(I,{onKeyTyped:function(g,c,k){nTell(m+'.onKeyTyped '+c+' '+k);},keyTyped:function(g,c,k){nTell(m+'.keyTyped '+c+' '+k);return false;},lastKeyTyped:function(g,c,k){nTell(m+'.lastKeyTyped '+c+' '+k);return false;},onMouseClicked:function(g,x,y,b){nTell(m+'.onMouseClicked '+b);},mouseClicked:function(g,x,y,b){nTell(m+'.mouseClicked '+b);return false;},onMouseUp:function(g,x,y,b){nTell(m+'.onMouseUp '+b);},onMouseScrolled:function(g,x,y,s){nTell(m+'.onMouseScrolled '+s);},mouseScrolled:function(g,x,y,s){nTell(m+'.mouseScrolled '+s);return false;},onMouseDragged:function(g,x,y,b,t){}}))();}; 'ready'
+js nTip=new (Java.extend(nT('guihook.IContainerTooltipHandler'),{handleTooltip:function(g,x,y,l){return nOwn?nWith(l,'OWN'):l;},handleItemDisplayName:function(g,s,l){return nWith(l,'NAME');},handleItemTooltip:function(g,s,x,y,l){return s==null?l:nWith(l,'STACK');}}))();nOld=new (Java.extend(nT('forge.IContainerTooltipHandler'),{handleTooltipFirst:function(g,x,y,l){return l;},handleItemTooltip:function(g,s,l){return nWith(l,'OLD');}}))(); 'ready'
+js nT('guihook.GuiContainerManager').addInputHandler(nIn('guihook'));nT('forge.GuiContainerManager').addInputHandler(nIn('forge'));nT('guihook.GuiContainerManager').addTooltipHandler(nTip);nT('forge.GuiContainerManager').addTooltipHandler(nOld); 'ready'
+# what the draw handlers do: counted between two onPreDraw, drawn with NEI's own helpers
+js nR=Java.type('legacyconnector.v1_7_10.codechicken.lib.gui.GuiDraw');nN={u:0,o:0,b:0,p:0};nF='none';nAt=function(s,n){return Java.type('legacyconnector.v1_7_10.net.minecraft.inventory.Slot').class.getField(n).getInt(s);};nDraw=new (Java.extend(nT('guihook.IContainerDrawHandler'),{onPreDraw:function(g){nF='SLOTS '+(nN.u>0&&nN.u==nN.o)+' OBJECTS '+nN.b+' AFTER '+nN.p;nN={u:0,o:0,b:0,p:0};},renderObjects:function(g,x,y){nN.b++;nR.drawRect(mc.screen.getGuiLeft(),mc.screen.getGuiTop()-12,40,8,-16776961);},postRenderObjects:function(g,x,y){nN.p++;},renderSlotUnderlay:function(g,s){nN.u++;if(s.getHasStack())nR.drawRect(nAt(s,'xDisplayPosition'),nAt(s,'yDisplayPosition'),16,16,-65536);},renderSlotOverlay:function(g,s){nN.o++;if(s.getHasStack())nR.drawRect(nAt(s,'xDisplayPosition'),nAt(s,'yDisplayPosition'),5,5,-16711936);}}))();nT('guihook.GuiContainerManager').addDrawHandler(nDraw); 'ready'
+# the lines of the last tooltip drawn
+js nSeen=[];nG=Java.type('net.neoforged.neoforge.client.event.RenderTooltipEvent.GatherComponents');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,false,nG.class,new (Java.type('java.util.function.Consumer'))({accept:function(e){var o=[],l=e.getTooltipElements();for(var i=0;i<l.size();i++)if(l.get(i).left().isPresent())o.push(String(l.get(i).left().get().getString()));nSeen=o;}})); 'ready'
+js nMH=mc.mouseHandler;nW=mc.getWindow().getWindow();nM=function(n,types){var a=[];for(var i=0;i<types.length;i++)a.push(Java.type(types[i]).class);var m=nMH.getClass().getDeclaredMethod(n,Java.to(a,'java.lang.Class[]'));m.setAccessible(true);return m;};nL=java.lang.Long.valueOf(nW);nD=function(d){return java.lang.Double.valueOf(d);};nI=function(i){return java.lang.Integer.valueOf(i);};nMove=nM('onMove',['long','double','double']);nPress=nM('onPress',['long','int','int','int']);nRoll=nM('onScroll',['long','double','double']); 'ready'
+# puts the pointer on the first slot with (full) or without an item
+js nTo=function(full){var s=mc.screen,l=s.getMenu().slots,k=mc.getWindow().getGuiScale();for(var i=0;i<l.size();i++){var t=l.get(i);if(t.hasItem()!=full||!t.isActive())continue;nMove.invoke(nMH,nL,nD((s.getGuiLeft()+t.x+8)*k),nD((s.getGuiTop()+t.y+8)*k));return 'AT '+t.getItem();}return 'no slot';}; 'ready'
+js nDo=function(what){nC=[];if(what=='key'){mc.keyboardHandler.keyPress(nW,71,0,1,0);mc.keyboardHandler.keyPress(nW,71,0,0,0);}else if(what=='click'){nPress.invoke(nMH,nL,nI(2),nI(1),nI(0));nPress.invoke(nMH,nL,nI(2),nI(0),nI(0));}else nRoll.invoke(nMH,nL,nD(0),nD(-1));return 'HEARD '+nC.join(', ');}; 'ready'
+js nLines=function(){function n(w){return nSeen.filter(function(x){return x==w;}).length;}return 'TIP '+(nSeen.length>0?nSeen[0]:'none')+' NAME '+n('NAME')+' STACK '+n('STACK')+' OLD '+n('OLD')+' OWN '+n('OWN');}; 'ready'
+# the game's chest
+cmd /setblock 0 149 2 minecraft:chest[facing=north]{Items:[{Slot:1b,id:"minecraft:diamond",count:5}]}
+wait 5
+use
+wait 10
+expect within 10 ^ContainerScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+expect ^AT 0 minecraft:air$ :: nTo(false)
+wait 5
+expect ^HEARD guihook.onKeyTyped g 34, forge.onKeyTyped g 34, guihook.keyTyped g 34, forge.keyTyped g 34, guihook.lastKeyTyped g 34, forge.lastKeyTyped g 34$ :: nDo('key')
+expect ^HEARD guihook.onMouseClicked 2, forge.onMouseClicked 2, guihook.mouseClicked 2, forge.mouseClicked 2, guihook.onMouseUp 2, forge.onMouseUp 2$ :: nDo('click')
+expect ^HEARD guihook.onMouseScrolled -1, forge.onMouseScrolled -1, guihook.mouseScrolled -1, forge.mouseScrolled -1$ :: nDo('wheel')
+expect ^AT \d+ minecraft: :: nTo(true)
+wait 10
+expect ^TIP Diamond NAME 1 STACK 1 OLD 1 OWN 0$ :: nLines()
+expect ^SLOTS true OBJECTS 1 AFTER 1$ :: nF
+shot nei1710-chest-tip
+js nOwn=true; 'ready'
+wait 10
+expect ^TIP OWN NAME 0 STACK 0 OLD 0 OWN 1$ :: nLines()
+shot nei1710-chest-own
+js nOwn=false; 'ready'
+key 256
+wait 5
+# the mod's own window: Tinkers' crafting station
+cmd /setblock 0 149 2 tconstruct:craftingstation
+cmd /give @s minecraft:oak_planks 4
+wait 10
+use
+wait 10
+expect within 10 Legacy :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+expect ^AT 0 minecraft:air$ :: nTo(false)
+wait 5
+expect ^HEARD guihook.onKeyTyped g 34, forge.onKeyTyped g 34, guihook.keyTyped g 34, forge.keyTyped g 34, guihook.lastKeyTyped g 34, forge.lastKeyTyped g 34$ :: nDo('key')
+expect ^HEARD guihook.onMouseClicked 2, forge.onMouseClicked 2, guihook.mouseClicked 2, forge.mouseClicked 2, guihook.onMouseUp 2, forge.onMouseUp 2$ :: nDo('click')
+expect ^HEARD guihook.onMouseScrolled -1, forge.onMouseScrolled -1, guihook.mouseScrolled -1, forge.mouseScrolled -1$ :: nDo('wheel')
+expect ^AT \d+ minecraft: :: nTo(true)
+wait 10
+expect ^TIP Oak Planks NAME 1 STACK 1 OLD 1 OWN 0$ :: nLines()
+expect ^SLOTS true OBJECTS 1 AFTER 1$ :: nF
+shot nei1710-station-tip
+js nOwn=true; 'ready'
+wait 10
+expect ^TIP OWN NAME 0 STACK 0 OLD 0 OWN 1$ :: nLines()
+shot nei1710-station-own
+js nOwn=false; 'ready'
+key 256
+wait 5
+logabsent The window handler .* failed

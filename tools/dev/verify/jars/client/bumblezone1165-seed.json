@@ -1,0 +1,5 @@
+{"suite": "bumblezone1165-seed",
+ "jars": [
+  {"line": ["1.16.5", "the_bumblezone_forge-3.2.1"], "file": "the_bumblezone_forge-3.2.1+1.16.5.jar", "project": "38tpSycf", "version": "zWgjhwUG", "size": 4531345, "sha1": "5c5d267999884525f8168b9ea0f31f1dc50183ae", "sha512": "2691d7e15865d8e39b861878f2350ae9d7d1698bae2a8402f273a3c77e3cd72dd309c3bbe45369468d7780666fc593a0a629367031a1794162e4e1ac3afe9c8d", "url": "https://cdn.modrinth.com/data/38tpSycf/versions/3.2.1%2B1.16.5/the_bumblezone_forge-3.2.1%2B1.16.5.jar"}
+ ],
+ "missing": []}

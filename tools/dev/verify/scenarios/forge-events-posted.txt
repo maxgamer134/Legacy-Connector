@@ -1,0 +1,24 @@
+# Forge events nothing posted before: 1.12.2 PotionEvent (applicable, added, expiry, remove), EntityEvent.EnteringChunk and GameRuleChangeEvent; 1.7.10
+# EntityEvent.EnteringChunk and AchievementEvent. The scenario listens on both legacy buses itself, does what causes them and reads what came.
+# The two mods only switch the two versions on.
+mods: 1.12.2 AutoRegLib-1.3-32
+mods: 1.7.10 IronChest-6.2.0
+cmd /gamemode creative
+wait 20
+expect ^listening$ :: (function(){try{var SY=Java.type('java.lang.System'),L=Java.type('java.util.concurrent.ConcurrentLinkedQueue'),seen=new L();SY.getProperties().put('lc.events',seen);function listen(root,bus,id,sample,name){var I=Java.type(root+'.IEventListener'),P=Java.type(root+'.EventPriority');var l=new I({invoke:function(e){try{var s=name(e);if(s!=null)seen.add(s);}catch(x){seen.add('error '+x);}}});sample.getListenerList().register(id,P.NORMAL,l);}var A='legacyconnector.v1_12_2.net.minecraftforge.',B='legacyconnector.v1_7_10.net.minecraftforge.',RA=A+'fml.common.eventhandler',RB='legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler';var SP=Java.type('net.minecraft.server.level.ServerPlayer');function mine(v){return v!=null&&v.mcc$entity instanceof SP;}var ba=Java.type(A+'common.MinecraftForge').EVENT_BUS,bb=Java.type(B+'common.MinecraftForge').EVENT_BUS;var f=ba.getClass().getDeclaredField('busID');f.setAccessible(true);var ia=f.getInt(ba),ib=bb.mcc$busId();var PE=Java.type(A+'event.entity.living.PotionEvent'),CA=Java.type(A+'event.entity.EntityEvent$EnteringChunk'),CB=Java.type(B+'event.entity.EntityEvent$EnteringChunk'),GR=Java.type(A+'event.GameRuleChangeEvent'),AE=Java.type(B+'event.entity.player.AchievementEvent');listen(RA,ba,ia,new PE(null,null),function(e){return mine(e.getEntity())?e.getClass().getSimpleName():null;});listen(RA,ba,ia,new CA(null,0,0,0,0),function(e){return mine(e.getEntity())?'Chunk1122 '+(e.getNewChunkX()-e.getOldChunkX()):null;});listen(RA,ba,ia,new GR(null,null,null),function(e){return 'GameRule '+e.getRuleName()+'='+e.getRules().getString(e.getRuleName());});listen(RB,bb,ib,new CB(null,0,0,0,0),function(e){return mine(e.entity)?'Chunk1710 '+(e.newChunkX-e.oldChunkX):null;});listen(RB,bb,ib,new AE(null,null),function(e){return mine(e.entity)?'Achievement '+e.achievement.statId:null;});return 'listening';}catch(e){return 'error '+e;}})()
+cmd /gamerule keepInventory true
+expect within 60 GameRule keepInventory=true :: (function(){return 'saw '+Java.type('java.lang.System').getProperties().get('lc.events');})()
+cmd /effect give @s minecraft:speed 1 1
+expect within 60 PotionApplicableEvent.*PotionAddedEvent :: (function(){return 'saw '+Java.type('java.lang.System').getProperties().get('lc.events');})()
+expect within 100 PotionExpiryEvent :: (function(){return 'saw '+Java.type('java.lang.System').getProperties().get('lc.events');})()
+cmd /effect give @s minecraft:speed 100 1
+wait 10
+cmd /effect clear @s
+expect within 60 PotionRemoveEvent :: (function(){return 'saw '+Java.type('java.lang.System').getProperties().get('lc.events');})()
+cmd /tp @s ~32 ~ ~
+expect within 60 Chunk1122 2 :: (function(){return 'saw '+Java.type('java.lang.System').getProperties().get('lc.events');})()
+expect within 60 Chunk1710 2 :: (function(){return 'saw '+Java.type('java.lang.System').getProperties().get('lc.events');})()
+cmd /advancement grant @s only minecraft:story/mine_diamond
+expect within 60 Achievement achievement.diamonds :: (function(){return 'saw '+Java.type('java.lang.System').getProperties().get('lc.events');})()
+expect ^clean$ :: (function(){return (''+Java.type('java.lang.System').getProperties().get('lc.events')).indexOf('error')<0?'clean':'dirty';})()
+logabsent GameRuleCommandChangeMixin.*(failed|error)

@@ -1,0 +1,120 @@
+# #732: a crafting table that keeps its grid in its tile entity (The Betweenlands' weedwood workbench) gave its result again and again. The generated 1.12.2 mod
+# (tools/dev/verify/gen_tilegrid_mod.py) has such a table; a real client clicks in it in the ways a player does: slowly, several clicks in one frame, shift-click,
+# double click, closing and opening it again. A flint makes nine clay balls, an iron ingot nine nuggets: flint x 9 + clay is always the same, on the server and in
+# what the client shows.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh tilegrid1122
+mods: 1.12.2 lctestgrid-1.0
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /setblock 0 -59 2 lctestgrid:table
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 10
+cmd /gamemode survival @s
+slot 0
+js lgT=function(s){return Java.type(s);};lgSum=function(add){var f=0,c=0,i=0,n=0;add(function(s){var k=''+s.getItem(),m=s.getCount();if(k.indexOf('flint')>=0&&k.indexOf('steel')<0)f+=m;if(k.indexOf('clay_ball')>=0)c+=m;if(k.indexOf('iron_ingot')>=0)i+=m;if(k.indexOf('iron_nugget')>=0)n+=m;});return 'flint '+f+' clay '+c+' ingot '+i+' nugget '+n;}; 'ready'
+js lgServer=function(){var o='';server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),g=p.serverLevel().getBlockEntity(new (lgT('net.minecraft.core.BlockPos'))(0,-59,2)).legacy().grid,S=lgT('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');o=lgSum(function(a){for(var k=0;k<p.getInventory().getContainerSize();k++)a(p.getInventory().getItem(k));a(p.containerMenu.getCarried());for(var k=0;k<g.size();k++)a(S.toModern(g.get(k)));})+' result '+(p.containerMenu.equals(p.inventoryMenu)?'closed':p.containerMenu.getSlot(0).getItem());});return o;};lgClient=function(){var o='';mc.executeBlocking(function(){var p=mc.player,m=p.containerMenu;o=lgSum(function(a){for(var k=0;k<p.getInventory().getContainerSize();k++)a(p.getInventory().getItem(k));a(m.getCarried());if(!m.equals(p.inventoryMenu))for(var k=1;k<10;k++)a(m.getSlot(k).getItem());})+' result '+(m.equals(p.inventoryMenu)?'closed':m.getSlot(0).getItem());});return o;}; 'ready'
+js lgDo=function(l){mc.executeBlocking(function(){var C=lgT('net.minecraft.world.inventory.ClickType');l.forEach(function(c){mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,c[0],c[1],C.valueOf(c[2]||'PICKUP'),mc.player);});});return 'clicked';};lgSay=function(w){var s=lgServer(),c=lgClient(),r=w+' '+(s==c?'BOTH ':'DIFFERENT client '+c+' server ')+s;log.info('TILEGRID '+r);return r;}; 'ready'
+js lgGive=function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),I=lgT('net.minecraft.world.item.Items'),S=lgT('net.minecraft.world.item.ItemStack');p.getInventory().clearContent();var g=p.serverLevel().getBlockEntity(new (lgT('net.minecraft.core.BlockPos'))(0,-59,2)).legacy().grid;for(var k=0;k<g.size();k++)g.set(k,lgT('legacyconnector.v1_12_2.net.minecraft.item.ItemStack').EMPTY);p.getInventory().setItem(0,new S(I.FLINT,8));p.getInventory().setItem(1,new S(I.IRON_INGOT,8));});return 'given';}; 'ready'
+js lgGive()
+wait 10
+useat 0 -59 2
+wait 15
+expect ^open BOTH flint 8 clay 0 ingot 8 nugget 0 result (0|1) minecraft:air$ :: lgSay('open')
+# one click after the other
+js lgDo([[37, 0]])
+wait 10
+js lgDo([[1, 1]])
+wait 10
+js lgDo([[37, 0]])
+wait 10
+expect ^laid BOTH flint 8 clay 0 ingot 8 nugget 0 result 9 minecraft:clay_ball :: lgSay('laid')
+shot tilegrid1122-laid
+js lgDo([[0, 0]])
+wait 10
+expect ^taken BOTH flint 7 clay 9 ingot 8 nugget 0 result (0|1) minecraft:air$ :: lgSay('taken')
+js lgDo([[0, 0]])
+wait 10
+expect ^again BOTH flint 7 clay 9 ingot 8 nugget 0 result (0|1) minecraft:air$ :: lgSay('again')
+js lgDo([[0, 0], [0, 0]])
+wait 10
+expect ^twice BOTH flint 7 clay 9 ingot 8 nugget 0 result (0|1) minecraft:air$ :: lgSay('twice')
+js mc.executeBlocking(function(){mc.player.closeContainer();}); 'closed'
+wait 10
+expect ^shut BOTH flint 7 clay 9 ingot 8 nugget 0 result closed$ :: lgSay('shut')
+useat 0 -59 2
+wait 15
+expect ^reopened BOTH flint 7 clay 9 ingot 8 nugget 0 result (0|1) minecraft:air$ :: lgSay('reopened')
+js lgDo([[0, 0]])
+wait 10
+expect ^nothing BOTH flint 7 clay 9 ingot 8 nugget 0 result (0|1) minecraft:air$ :: lgSay('nothing')
+# all of it in one frame, and the game's own recipe
+js lgDo([[38, 0], [5, 1], [38, 0], [0, 0], [0, 0], [0, 0]])
+wait 10
+expect ^fast BOTH flint 7 clay 9 ingot 7 nugget 9 result (0|1) minecraft:air$ :: lgSay('fast')
+js mc.executeBlocking(function(){mc.player.closeContainer();}); 'closed'
+wait 10
+useat 0 -59 2
+wait 15
+expect ^fastopened BOTH flint 7 clay 9 ingot 7 nugget 9 result (0|1) minecraft:air$ :: lgSay('fastopened')
+# left in the table, closed, opened, taken, closed at once and opened
+js lgDo([[37, 0], [3, 1], [37, 0]])
+wait 10
+js mc.executeBlocking(function(){mc.player.closeContainer();}); 'closed'
+wait 10
+# a closed table tells the client nothing of what lies in it
+expect ^left DIFFERENT client flint 6 clay 9 ingot 7 nugget 9 result closed server flint 7 clay 9 ingot 7 nugget 9 result closed$ :: lgSay('left')
+useat 0 -59 2
+wait 15
+expect ^found BOTH flint 7 clay 9 ingot 7 nugget 9 result 9 minecraft:clay_ball :: lgSay('found')
+js lgDo([[0,0]]);mc.executeBlocking(function(){mc.player.closeContainer();}); 'taken and closed'
+wait 10
+useat 0 -59 2
+wait 15
+expect ^foundagain BOTH flint 6 clay 18 ingot 7 nugget 9 result (0|1) minecraft:air$ :: lgSay('foundagain')
+js lgDo([[0, 0]])
+wait 10
+expect ^foundnothing BOTH flint 6 clay 18 ingot 7 nugget 9 result (0|1) minecraft:air$ :: lgSay('foundnothing')
+# shift-click takes until the grid is empty
+js lgDo([[38, 0], [1, 1], [1, 1], [38, 0]])
+wait 10
+js lgDo([[0, 0, "QUICK_MOVE"]])
+wait 10
+expect ^shift BOTH flint 6 clay 18 ingot 5 nugget 27 result (0|1) minecraft:air$ :: lgSay('shift')
+js lgDo([[0, 0, "QUICK_MOVE"]])
+wait 10
+expect ^shiftagain BOTH flint 6 clay 18 ingot 5 nugget 27 result (0|1) minecraft:air$ :: lgSay('shiftagain')
+js mc.executeBlocking(function(){mc.player.closeContainer();}); 'closed'
+wait 10
+useat 0 -59 2
+wait 15
+expect ^shiftopened BOTH flint 6 clay 18 ingot 5 nugget 27 result (0|1) minecraft:air$ :: lgSay('shiftopened')
+# a double click on the result: the second gathers equal stacks, never from the result slot
+js lgDo([[37, 0], [1, 1], [1, 1], [1, 1], [37, 0]])
+wait 10
+js lgDo([[0, 0], [0, 0, "PICKUP_ALL"]])
+wait 10
+expect ^double BOTH flint 5 clay 27 ingot 5 nugget 27 result 9 minecraft:clay_ball :: lgSay('double')
+# at an empty slot it gathers what lies about, and leaves the result
+js lgDo([[20, 0, "PICKUP_ALL"]])
+wait 10
+expect ^gathered BOTH flint 5 clay 27 ingot 5 nugget 27 result 9 minecraft:clay_ball :: lgSay('gathered')
+js mc.executeBlocking(function(){mc.player.closeContainer();}); 'closed'
+wait 10
+useat 0 -59 2
+wait 15
+js lgDo([[0, 0, "QUICK_MOVE"]])
+wait 10
+expect ^doubleend BOTH flint 3 clay 45 ingot 5 nugget 27 result (0|1) minecraft:air$ :: lgSay('doubleend')
+js lgDo([[0, 0], [0, 0]])
+wait 10
+expect ^end BOTH flint 3 clay 45 ingot 5 nugget 27 result (0|1) minecraft:air$ :: lgSay('end')
+js mc.executeBlocking(function(){mc.player.closeContainer();}); 'closed'
+wait 10
+expect ^over BOTH flint 3 clay 45 ingot 5 nugget 27 result closed$ :: lgSay('over')
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError|Exception in legacy

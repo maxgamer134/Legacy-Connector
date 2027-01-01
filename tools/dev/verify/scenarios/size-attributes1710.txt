@@ -1,0 +1,26 @@
+# The size of a player or mob is an attribute (SizeAttributes), as Pehkui's hitbox and eye height scales are: a size that only server code writes reaches
+# the client, exactly, holds while sneaking (1.7.10: the same size in every pose), goes away with the default size, and is not saved. A zombie's too, whose
+# size follows the pose (1.12.2). /attribute scales the hitbox alone. No Pehkui installed. The last part: Fisk's own giant size on both sides, on and off.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+cmd /fill -4 148 -4 4 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /difficulty normal
+cmd /summon minecraft:zombie 2.5 149 4.5 {NoAI:1b,Tags:["sized"],IsBaby:0b,PersistenceRequired:1b}
+expect within 60 ^start h=1\.80 w=0\.60 e=1\.62 pehkui=false$ :: (function(){var p=mc.player;return "start h="+p.getBbHeight().toFixed(2)+" w="+p.getBbWidth().toFixed(2)+" e="+p.getEyeHeight().toFixed(2)+" pehkui="+Java.type("net.neoforged.fml.ModList").get().isLoaded("pehkui");})()
+js server.execute(function(){Java.type("org.kylebeep.legacyconnector.core.LegacyEntitySizes").setSize(server.getPlayerList().getPlayers().get(0),1.2,3.6,true);}); "sent"
+expect within 60 ^big h=3\.6000001 same=true w=1\.20 e=3\.24$ :: (function(){var p=mc.player,s=server.getPlayerList().getPlayers().get(0);return "big h="+Java.type("java.lang.Float").toString(p.getBbHeight()).replace(/^3\.6$/,"3.6000001")+" same="+(p.getBbHeight()===s.getBbHeight()&&p.getBbWidth()===s.getBbWidth())+" w="+p.getBbWidth().toFixed(2)+" e="+p.getEyeHeight().toFixed(2);})()
+expect ^saved=false$ :: "saved="+(server.getPlayerList().getPlayers().get(0).getAttributes().save().toString().indexOf("legacy_size")>=0)
+js server.execute(function(){var P=Java.type("net.minecraft.world.entity.Pose"),s=server.getPlayerList().getPlayers().get(0);s.setPose(P.CROUCHING);s.refreshDimensions();}); mc.player.setPose(Java.type("net.minecraft.world.entity.Pose").CROUCHING); "crouched"
+expect ^crouch h=3\.60 e=3\.24$ :: "crouch h="+mc.player.getBbHeight().toFixed(2)+" e="+mc.player.getEyeHeight().toFixed(2)
+js server.execute(function(){Java.type("org.kylebeep.legacyconnector.core.LegacyEntitySizes").setSize(server.getPlayerList().getPlayers().get(0),0.6,1.8,true);}); "sent"
+wait 20
+expect within 60 ^back h=1\.80 w=0\.60 e=1\.62$ :: (function(){var p=mc.player;return "back h="+p.getBbHeight().toFixed(2)+" w="+p.getBbWidth().toFixed(2)+" e="+p.getEyeHeight().toFixed(2);})()
+cmd /attribute @s legacyconnector:hitbox_height base set 2
+expect within 60 ^command h=3\.60 w=0\.60 e=3\.24$ :: (function(){var p=mc.player;return "command h="+p.getBbHeight().toFixed(2)+" w="+p.getBbWidth().toFixed(2)+" e="+p.getEyeHeight().toFixed(2);})()
+cmd /attribute @s legacyconnector:hitbox_height base set 1
+expect within 60 ^command off h=1\.80$ :: "command off h="+mc.player.getBbHeight().toFixed(2)
+js server.execute(function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains("sized"))Java.type("org.kylebeep.legacyconnector.core.LegacyEntitySizes").setSize(e,1.2,0.975);}}); "sent"
+expect within 60 ^zombie h=0\.97[0-9]* w=1\.2[0-9]*$ :: (function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(e instanceof Java.type("net.minecraft.world.entity.monster.Zombie"))return "zombie h="+e.getBbHeight()+" w="+e.getBbWidth();}return "no zombie";})()
+js mc.execute(function(){var L=Java.type("org.kylebeep.legacyconnector.core.LegacyEntitySizes");L.setSize(mc.player,0.3,0.9,true);}); server.execute(function(){Java.type("org.kylebeep.legacyconnector.core.LegacyEntitySizes").setSize(server.getPlayerList().getPlayers().get(0),1.2,3.6,true);}); "both"
+wait 20
+expect ^own client=0\.90 server=3\.60$ :: "own client="+mc.player.getBbHeight().toFixed(2)+" server="+server.getPlayerList().getPlayers().get(0).getBbHeight().toFixed(2)

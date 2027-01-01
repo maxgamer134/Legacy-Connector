@@ -1,7 +1,7 @@
 // #485: does Caveworld's own check accept modern-only (netherite) tools as base tools? CaveUtils.isItemPickaxe(Item) etc. on the legacy view of the modern item.
 var __p = String(java.lang.System.getProperty("legacyconnector.serverTickScript")).split("\\").join("/");
 load(__p.substring(0, __p.lastIndexOf("/") + 1) + "lib-reika.js");
-var IB = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge");
+var IB = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge");
 var Items = Java.type("net.minecraft.world.item.Items");
 if (tick == 2) {
   var out = [];

@@ -1,0 +1,25 @@
+# Recurrent Complex 0.9.7.1.2 (1.7.10): its buildings themselves, on plains, with the blocks it turns while they generate (#770).
+# judge: building-1, building-2, building-3: a building each, whole, its stairs, doors, logs and torches the right way round.
+mods: 1.7.10 IvToolkit-1.2.1
+mods: 1.7.10 RecurrentComplex-0.9.7.1.2
+world: minecraft:normal
+expect within 400 ^GENERATED 81$ :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld(),o=server.getPlayerList().getPlayers().get(0).chunkPosition();for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++)if(l.getChunkSource().getChunkNow(o.x+x,o.z+z)!=null)n++;});return 'GENERATED '+n;})()
+cmd /gamemode spectator @s
+cmd /time set 6000
+js Java.type('ivorius.reccomplex.RCConfig').structureSpawnChanceModifier=200; 'many'
+expect ^PLAINS :: (function(){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=server.overworld(),f=l.findClosestBiome3d(function(h){return h.is(Java.type('net.minecraft.world.level.biome.Biomes').PLAINS);},p.blockPosition().offset(1200,0,0),6400,32,64);var b=f.getFirst();p.teleportTo(b.getX(),130,b.getZ());o='PLAINS '+b.getX()+' '+b.getZ();}catch(e){o='error '+e;}});return o;})()
+wait 40
+expect within 400 ^GENERATED 81$ :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld(),o=server.getPlayerList().getPlayers().get(0).chunkPosition();for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++)if(l.getChunkSource().getChunkNow(o.x+x,o.z+z)!=null)n++;});return 'GENERATED '+n;})()
+wait 100
+expect ^FOUND [3-9] :: (function(){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=server.overworld(),c=p.chunkPosition(),d=Java.type('ivorius.reccomplex.worldgen.StructureGenerationData').get(Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l)),f=d.class.getDeclaredField('entryMap');f.setAccessible(true);var a=[];for each(var e in f.get(d).values()){var b=e.boundingBox();if(b==null||Math.abs((b.minX>>4)-c.x)>4||Math.abs((b.minZ>>4)-c.z)>4||b.minY<50||b.maxY<68||b.maxY-b.minY<5||b.maxX-b.minX>40||b.maxZ-b.minZ>40)continue;a.push({n:''+e.getStructureID(),x:b.minX,X:b.maxX,y:b.minY,Y:b.maxY,z:b.minZ,Z:b.maxZ});}a.sort(function(q,r){return (r.Y-r.y)-(q.Y-q.y);});tB=[];a.forEach(function(e){if(tB.length<9&&tB.every(function(g){return g.n!=e.n&&(Math.abs(g.x-e.x)>16||Math.abs(g.z-e.z)>16);}))tB.push(e);});o='FOUND '+tB.length+' '+tB.map(function(e){return e.n+'@'+e.x+','+e.y+','+e.z+'-'+e.X+','+e.Y+','+e.Z;}).join(' ');}catch(e){o='error '+e;}});return o;})()
+js server.executeBlocking(function(){var e=tB[0],p=server.getPlayerList().getPlayers().get(0),r=Math.max(e.X-e.x,e.Z-e.z)/2+9,cx=(e.x+e.X)/2,cz=(e.z+e.Z)/2;p.connection.teleport(cx+r*0.7,e.Y+4,cz+r,145,30);}); tB[0].n
+wait 100
+shot building-1
+js server.executeBlocking(function(){var e=tB[1],p=server.getPlayerList().getPlayers().get(0),r=Math.max(e.X-e.x,e.Z-e.z)/2+9,cx=(e.x+e.X)/2,cz=(e.z+e.Z)/2;p.connection.teleport(cx+r*0.7,e.Y+4,cz+r,145,30);}); tB[1].n
+wait 100
+shot building-2
+js server.executeBlocking(function(){var e=tB[2],p=server.getPlayerList().getPlayers().get(0),r=Math.max(e.X-e.x,e.Z-e.z)/2+9,cx=(e.x+e.X)/2,cz=(e.z+e.Z)/2;p.connection.teleport(cx+r*0.7,e.Y+4,cz+r,145,30);}); tB[2].n
+wait 100
+shot building-3
+logabsent LegacyConnector/GenerationStall
+logabsent LegacyConnector/GenerationWait

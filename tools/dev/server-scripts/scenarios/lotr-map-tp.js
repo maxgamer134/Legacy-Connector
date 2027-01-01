@@ -17,7 +17,7 @@ if (typeof LM === "undefined") LM = { tick: 0 };
     server.getPlayerList().op(sp.getGameProfile());
     sp.teleportTo(me, 0.5, 120, 0.5, 0, 0);
     var lp = legacy(sp);
-    var LD = T("org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyDimensions");
+    var LD = T("org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions");
     var DM = T("legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager");
     var loader = null, ids = DM.mcc$modDimensions().keySet().iterator();
     while (ids.hasNext()) { var d = ids.next(); if (LD.levelKey(d).equals(me.dimension()) && LD.provider(d) != null) loader = LD.provider(d).getClass().getClassLoader(); }

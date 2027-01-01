@@ -1,0 +1,26 @@
+# KyleBeep/Legacy-Connector#316, The Betweenlands 3.9.6 (1.12.2): the beam of the Beam Relays behind an energy barrier with Fabulous graphics, as betweenlands316-native
+# looks at it with Fancy ones. Iris switches Fabulous off, so this one runs without the performance mods (NOPERF=1).
+# judge: -beam-fabulous: the beam is seen behind the barrier too.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands316-fabulous
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -30 148 -10 30 148 30 minecraft:stone
+cmd /fill -30 149 -10 30 165 30 minecraft:air
+js shots316={}; grab316=function(n){mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var w=i.getWidth(),h=i.getHeight(),a=[];for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2)a.push(i.getPixelRGBA(x,y));i.close();shots316[n]={w:Math.floor((w+1)/2),h:Math.floor((h+1)/2),a:a};});return 'grabbed '+n;}; 'ready'
+js diff316=function(p,q,x0,y0,x1,y1){var s=shots316[p],t=shots316[q],n=0,rs=0,rt=0;for(var y=Math.floor(y0*s.h);y<Math.floor(y1*s.h);y++)for(var x=Math.floor(x0*s.w);x<Math.floor(x1*s.w);x++){var a=s.a[y*s.w+x],b=t.a[y*s.w+x],d=Math.abs((a&255)-(b&255))+Math.abs((a>>8&255)-(b>>8&255))+Math.abs((a>>16&255)-(b>>16&255));if(d>40){n++;rs+=(a&255)-(a>>8&255);rt+=(b&255)-(b>>8&255);}}return {n:n,p:n?rs/n:0,q:n?rt/n:0};}; 'ready'
+js mc.options.hideGui=true; 'hidden'
+cmd /tp @s 0.5 149 -1.5 0 5
+js beam316=function(on){server.executeBlocking(function(){var c=server.createCommandSourceStack().withSuppressedOutput(),x=server.getCommands();(on?['setblock 6 150 4 thebetweenlands:mud_tower_beam_relay[meta=5]','setblock -6 150 4 thebetweenlands:mud_tower_beam_relay[meta=13]','fill -2 149 3 2 152 3 thebetweenlands:energy_barrier']:['setblock 6 150 4 minecraft:air','setblock -6 150 4 minecraft:air']).forEach(function(s){x.performPrefixedCommand(c,s);});});return 'beam '+on;}; mode316=function(g){mc.executeBlocking(function(){mc.options.graphicsMode().set(Java.type('net.minecraft.client.GraphicsStatus')[g]);mc.levelRenderer.allChanged();});return 'graphics '+mc.options.graphicsMode().get()+' own targets '+Java.type('net.minecraft.client.Minecraft').useShaderTransparency();}; 'ready'
+js seen316=function(n){var d=diff316(n+'-off',n+'-on',0.42,0.3,0.58,0.6),r='BEAM '+n+' '+(d.n>60)+' pixels '+Math.round(d.n);log.info(r);return r;}; 'ready'
+wait 40
+expect ^graphics fabulous own targets true :: mode316('FABULOUS')
+js beam316(true)
+wait 200
+js grab316('fabulous-on')
+shot betweenlands316-fabulous-beam-fabulous
+js beam316(false)
+wait 60
+js grab316('fabulous-off')
+expect ^BEAM fabulous true :: seen316('fabulous')

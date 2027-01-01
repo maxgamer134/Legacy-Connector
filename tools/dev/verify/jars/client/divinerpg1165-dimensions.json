@@ -1,0 +1,5 @@
+{"suite": "divinerpg1165-dimensions",
+ "jars": [
+  {"line": ["1.16.5", "DivineRPG-1.8"], "file": "DivineRPG-1.8.jar", "project": "F3kLpGw6", "version": "gu5Ss3PP", "size": 17006178, "sha1": "aca7efbd2f329090c9ab7b60cd918119aa638aca", "sha512": "81416fb0b0a83d3aa3f8660778276dbb87dab9e0b0cc94bfdd7cb8cb8509c54e7fc7f9154bda21acafaad89e00a83867659e8270173d1b1b2e0330281daa146f", "url": "https://cdn.modrinth.com/data/F3kLpGw6/versions/gu5Ss3PP/DivineRPG-1.8.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,3 @@
+# mc1182 with the jars that are on Modrinth: Corail Tombstone 7.8.0 for 7.6.8. Not covered: Aquaculture (its 1.18.2 files are not there).
+1.18.2 everythingcopper-1.18.2-0.1.1.0.jar
+1.18.2 tombstone-1.18.2-7.8.0.jar

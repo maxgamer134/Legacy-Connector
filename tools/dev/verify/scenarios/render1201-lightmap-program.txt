@@ -4,5 +4,5 @@
 # Any 1.20.1 mod enables the 1.20.1 client hooks. Jars: <test jars>.
 mods: 1.20.1 citadel-2.6.3-1.20.1
 wait 40
-expect ^lightmap=Blending attrs=\[Position, UV0, UV2, Color\] name=legacyconnector:position_tex_lightmap_color_1201$ :: (function(){try{var P=Java.type('org.kylepitcock.legacyconnector.v1_20_1.migrate.PositionTexLightmapColorClient1201');var sh=P.get();return 'lightmap='+sh.getClass().getSimpleName()+' attrs='+sh.getVertexFormat().getElementAttributeNames()+' name='+sh.getName();}catch(e){return 'error '+e;}})()
+expect ^lightmap=Blending attrs=\[Position, UV0, UV2, Color\] name=legacyconnector:position_tex_lightmap_color_1201$ :: (function(){try{var P=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.PositionTexLightmapColorClient1201');var sh=P.get();return 'lightmap='+sh.getClass().getSimpleName()+' attrs='+sh.getVertexFormat().getElementAttributeNames()+' name='+sh.getName();}catch(e){return 'error '+e;}})()
 logabsent Could not load the 1.20.1 position_tex_lightmap_color shader

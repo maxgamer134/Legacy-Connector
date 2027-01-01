@@ -5,9 +5,11 @@
 mods: 1.16.5 TerraForged-1.16.5
 world: minecraft:normal
 cmd /gamemode creative @s
-wait 200
-expect ^terraforged biomes [1-9] :: (function(){ return server.submit(new (Java.type('java.util.function.Supplier'))({ get: function(){ var R=Java.type('net.minecraft.core.registries.Registries'); var n=0; var it=server.registryAccess().registryOrThrow(R.BIOME).keySet().iterator(); while (it.hasNext()) { if (String(it.next().getNamespace())=='terraforged') n++; } return 'terraforged biomes ' + n; } })).get(); })()
+expect within 25 ^terraforged biomes [1-9] :: (function(){ return server.submit(new (Java.type('java.util.function.Supplier'))({ get: function(){ var R=Java.type('net.minecraft.core.registries.Registries'); var n=0; var it=server.registryAccess().registryOrThrow(R.BIOME).keySet().iterator(); while (it.hasNext()) { if (String(it.next().getNamespace())=='terraforged') n++; } return 'terraforged biomes ' + n; } })).get(); })()
 expect ^surface [0-9]+ above [1-9] :: (function(){ return server.submit(new (Java.type('java.util.function.Supplier'))({ get: function(){ var lvl=server.overworld(); var p=server.getPlayerList().getPlayers().get(0).blockPosition(); var y=lvl.getHeight(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING, p.getX(), p.getZ()); return 'surface ' + y + ' above ' + (y > lvl.getMinBuildHeight() + 1 ? 1 : 0); } })).get(); })()
+# the test starts the player high up, where the short view distance shows the sky only
+cmd /execute positioned over world_surface run tp @s ~ ~10 ~ 0 35
+wait 40
 shot terraforged-normal
 logabsent Feature order cycle found
 logabsent Exception generating new chunk

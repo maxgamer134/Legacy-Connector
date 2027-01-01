@@ -1,0 +1,7 @@
+# #151: until 1.20.1 a player's body yaw was in the same whole turn as the look yaw, so mods subtract the two fields as they are (the shoulder gun of
+# Soul Industries' War Machine, a hero pack of Fisk's Superheroes, stood at its right stop). 1.21.1 lets them drift apart by whole turns.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+wait 60
+expect ^set$ :: (function(){var p=mc.player;p.setYRot(200);p.yRotO=200;p.yBodyRot=-160;p.yBodyRotO=-160;return 'set';})()
+wait 10
+expect ^near true prev true$ :: (function(){var p=mc.player;return 'near '+(Math.abs(p.getYRot()-p.yBodyRot)<=75)+' prev '+(Math.abs(p.yBodyRot-p.yBodyRotO)<=180);})()

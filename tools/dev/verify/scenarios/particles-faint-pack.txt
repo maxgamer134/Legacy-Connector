@@ -1,0 +1,33 @@
+# Under a shader pack, particles weaker than a tenth of 1.14.4 (on the game's translucent sheet) and of 1.16.5 (a type of the mod's own) are drawn too: until 1.16.5
+# a pack's program was cut by the game's alpha test, GL_GREATER 0.003921569 for both. 6% strong, before a light grey wall: a pack may darken what is behind such a
+# particle, and before a black wall it is too dark to see.
+# judge: particles-faint-pack: a faint patch on the left and a faint upright streak on the right; particles-faint-pack-none: the grey wall alone.
+# Run with a shader pack in the scene's game folder: SEARCH_EXTRA=<test jars> PERFMODS=<Sodium, Iris> tools/dev/verify-client.sh particles-faint-pack
+mods: 1.14.4 The-Endergetic-Expansion-1.14.4
+mods: 1.16.5 Mekanism-1.16.5
+failures: all
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -8 149 -8 8 149 4 minecraft:light_gray_concrete
+cmd /fill -8 150 -8 8 158 4 minecraft:air
+cmd /fill -8 150 -6 8 158 -6 minecraft:light_gray_concrete
+cmd /tp @s 0.5 150 0.5 180 0
+wait 100
+js lcOn=function(f){var r="none";mc.executeBlocking(function(){try{r=String(f());}catch(e){r="error "+e;}});return r;}; lcPic=function(){var m=Java.type("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget()),w=m.getWidth(),h=m.getHeight(),o=[];for(var y=Math.floor(h*0.03);y<h*0.62;y+=2)for(var x=Math.floor(w*0.15);x<w*0.85;x+=2)o.push([x<w/2?0:1,(m.getPixelRGBA(x,y)>>8)&255]);m.close();return o;}; lcDiff=function(){var n=lcPic(),c=[0,0];for(var i=0;i<n.length;i++)if(Math.abs(n[i][1]-lcOld[i][1])>=4)c[n[i][0]]++;return c;}; lcAlpha=function(v){var a=lcP.getDeclaredField("alpha");a.setAccessible(true);lcMine.forEach(function(p){a.set(p,Java.type("java.lang.Float").valueOf(v));});return "set "+lcMine.length;}; lcP=Java.type("net.minecraft.client.particle.Particle").class; lcMine=[]; lcSprite=function(){return mc.getTextureManager().getTexture(Java.type("net.minecraft.client.renderer.texture.TextureAtlas").LOCATION_PARTICLES).getSprite(Java.type("net.minecraft.resources.ResourceLocation").withDefaultNamespace("generic_7"));}; lcMake=function(name,args){var c=Java.type(name).class.getDeclaredConstructors(),i;for(i=0;i<c.length;i++)if(c[i].getParameterCount()==args.length){c[i].setAccessible(true);return c[i].newInstance(Java.to(args,"java.lang.Object[]"));}throw "no constructor of "+args.length;}; lcPut=function(p){var s=Java.type("net.minecraft.client.particle.TextureSheetParticle").class.getDeclaredMethod("setSprite",Java.type("net.minecraft.client.renderer.texture.TextureAtlasSprite").class);s.setAccessible(true);s.invoke(p,lcSprite());p.setLifetime(1000);p.setColor(1,1,1);mc.particleEngine.add(p);lcMine.push(p);return "put "+p.getRenderType();}; "defined"
+expect ^put (PARTICLE_SHEET_TRANSLUCENT|MEK_LASER_PARTICLE_TYPE)$ :: lcOn(function(){var S=Java.extend(Java.type("net.minecraft.client.particle.SpriteSet"),{get:function(){return lcSprite();}}),D=Java.type("java.lang.Double");var p=lcMake("endergeticexpansion.client.particle.ParticlePoiseBubble",[new S(),mc.level,D.valueOf(-1.5),D.valueOf(151.6),D.valueOf(-3.5),D.valueOf(0),D.valueOf(0),D.valueOf(0),Java.type("java.lang.Boolean").FALSE]);p.scale(6);return lcPut(p);})
+expect ^put (PARTICLE_SHEET_TRANSLUCENT|MEK_LASER_PARTICLE_TYPE)$ :: lcOn(function(){var V=Java.type("net.minecraft.world.phys.Vec3");return lcPut(lcMake("mekanism.client.particle.LaserParticle",[mc.level,new V(2.5,150.9,-3.5),new V(2.5,152.3,-3.5),Java.type("net.minecraft.core.Direction").UP,Java.type("java.lang.Float").valueOf(0.4)]));})
+wait 3
+cmd /tick freeze
+wait 5
+expect ^set 2$ :: lcOn(function(){return lcAlpha(0);})
+wait 10
+expect ^old$ :: lcOn(function(){lcOld=lcPic();return "old";})
+shot particles-faint-pack-none
+expect ^set 2$ :: lcOn(function(){return lcAlpha(0.06);})
+wait 10
+shot particles-faint-pack
+expect ^changed true true :: lcOn(function(){var c=lcDiff();return "changed "+(c[0]>200)+" "+(c[1]>40)+" ("+c+")";})
+logabsent NoSuchMethodError|AbstractMethodError

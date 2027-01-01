@@ -1,0 +1,7 @@
+{"suite": "owed-runtime-dims194",
+ "jars": [
+  {"line": ["1.9.4", "mcjtylib-1.10-1.9.9.jar"], "file": "mcjtylib-1.10-1.9.9.jar", "project": "1Zu0uTEE", "version": "8xPJ51NM", "size": 257016, "sha1": "c67125f2540f2af6568e99157eade58893027c13", "sha512": "7d1ab1c674884da1b2b16c8061d1cbecbdba65ab8bd60d3af087fc5c1f79f10e32f71d1f278c4796c7822720cbb2a85a529671ed68997613078b4b161874daed", "url": "https://cdn.modrinth.com/data/1Zu0uTEE/versions/8xPJ51NM/mcjtylib-1.10-1.9.9.jar"},
+  {"line": ["1.9.4", "rftools-1.9.4-5.07b.jar"], "file": "rftools-1.9.4-5.07b.jar", "project": "FwyGRcXc", "version": "xKgeuSwm", "size": 2639412, "sha1": "643a496273a9f0a31eb99394908fdadcf1ce868a", "sha512": "342e2e5602fcd28f52917b320ec8861aa2c68e312635fd4a5dceb67504432bc714aaf687f997b8f17329e127688721d6510d3f40e81150261600e26062f65e4d", "url": "https://cdn.modrinth.com/data/FwyGRcXc/versions/xKgeuSwm/rftools-1.9.4-5.07b.jar"},
+  {"line": ["1.9.4", "rftoolsdim-1.9.4-4.30beta46.jar"], "file": "rftoolsdim-1.9.4-4.30beta46.jar", "project": "N4D9AicU", "version": "2uHmWGXU", "size": 933745, "sha1": "edfc6726ffa09232ac8e99acc63d37439bc7072d", "sha512": "69ecf052726e0a00806df9cf8d021c666a5c82b7876f3f753abaa7005275b3019bd2661c57604fc2249160105a77bfb0e4fa6b33d8fc3cef75acab4584096ec7", "url": "https://cdn.modrinth.com/data/N4D9AicU/versions/2uHmWGXU/rftoolsdim-1.9.4-4.30beta46.jar"}
+ ],
+ "missing": []}

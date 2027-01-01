@@ -1,0 +1,21 @@
+# A world whose mods are gone is asked about before it opens, as Forge did up to 1.15.2 (core/WorldQuestion). Two runs on one kept world, both with
+# VERIFY_EXTRA=-PworldQuestion=ask (test runs answer the question beforehand otherwise):
+#   1. missing-content-save: a world with a chest of Iron Chests (1.7.10) and a drawer of Storage Drawers (1.12.2), saved as "lcgone"
+#   2. copy <game folder of 1>/saves into the game folder of missing-content (both under VERIFY_CLIENT_DIR), then VERIFY_KEEP_SAVES=1 missing-content:
+#      without the two mods
+mods: 1.7.10 ironchest-1.7.10-6.0.62.742
+mods: 1.7.10 Ganys Surface-1.12.8
+mods: 1.12.2 StorageDrawers-1.12.2
+mods: 1.12.2 Chameleon-1.12
+world: minecraft:flat
+wait 20
+cmd /setblock 3 -59 3 ironchest:blockironchest
+cmd /setblock 5 -59 3 storagedrawers:basicdrawers
+wait 20
+expect (?i)ironchest.*drawer :: (function(){var out="";server.executeBlocking(function(){var B=Java.type("net.minecraft.core.BlockPos");var l=server.overworld();out=String(l.getBlockState(new B(3,-59,3)).getBlock())+" "+String(l.getBlockState(new B(5,-59,3)).getBlock());});return out;})()
+expect ok :: (server.executeBlocking(function () { server.saveEverything(false, true, true); }), "ok")
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+# keep it under a name of its own
+expect ^moved$ :: (function(){var F=Java.type("java.nio.file.Files");var b=mc.getLevelSource().getBaseDir();var n=b.toFile().list();for(var i=0;i<n.length;i++)if(F.exists(b.resolve(n[i]).resolve("level.dat"))){F.move(b.resolve(n[i]),b.resolve("lcgone"));return "moved";}return "no world";})()

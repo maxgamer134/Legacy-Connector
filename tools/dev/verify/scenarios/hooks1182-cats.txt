@@ -1,0 +1,23 @@
+# Create: Copycats+ (1.18.2) adds a twelfth cat type: a copycat block used on a cat turns it into a copycat, a wrench gives the block back and the cat its
+# old look, and at full moon one new cat in twelve is one. 1.21.1's cats have variants in place of numbers (CatTypes1182).
+# Run: SEARCH_EXTRA=<1.18.2 test jars> tools/dev/verify-client.sh hooks1182-cats
+mods: 1.18.2 copycats-2.2.2+mc.1.18.2-forge
+mods: 1.18.2 create-1.18.2-0.5.1.i
+world: minecraft:flat
+cmd /difficulty peaceful
+cmd /time set 18000
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill -8 149 -8 8 154 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 25
+wait 20
+cmd /gamemode survival @s
+wait 40
+expect ^variants 12 texture copycats:textures/entity/cat/copy_cat\.png$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').CAT_VARIANT;var k=Java.type('net.minecraft.resources.ResourceLocation').parse('copycats:cat_type_11');return 'variants '+R.size()+' texture '+(R.get(k)===null?'none':R.get(k).texture());})()
+# --- the block, the block again, the wrench
+expect ^cat copycats:cat_type_11 left 4; again copycats:cat_type_11 left 4; wrench minecraft:siamese dropped 1$ :: (function(){var out='?';server.executeBlocking(function(){try{var L=server.overworld();var P=server.getPlayerList().getPlayers().get(0);var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var IS=Java.type('net.minecraft.world.item.ItemStack');var H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;var V=Java.type('net.minecraft.world.entity.animal.CatVariant');var c=Java.type('net.minecraft.world.entity.EntityType').CAT.create(L);c.setPos(2.5,149,2.5);c.setNoAi(true);c.setVariant(R.CAT_VARIANT.getHolderOrThrow(V.SIAMESE));L.addFreshEntity(c);var name=function(){return String(c.getVariant().unwrapKey().get().location());};P.setItemInHand(H,new IS(R.ITEM.get(RL.parse('copycats:copycat_block')),5));P.interactOn(c,H);out='cat '+name()+' left '+P.getItemInHand(H).getCount();P.interactOn(c,H);out+='; again '+name()+' left '+P.getItemInHand(H).getCount();P.setItemInHand(H,new IS(R.ITEM.get(RL.parse('create:wrench')),1));P.interactOn(c,H);var n=L.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,c.getBoundingBox().inflate(2)).size();out+='; wrench '+name()+' dropped '+n;}catch(e){out='ERR '+e;}});return out;})()
+# --- 2400 new cats at full moon: about 200 copycats (one in twelve); none at the fifth night
+expect ^full (1[3-9][0-9]|2[0-7][0-9]) of 2400$ :: (function(){var out='?';server.executeBlocking(function(){try{var L=server.overworld();var n=0;var B=new (Java.type('net.minecraft.core.BlockPos'))(0,149,0);for(var i=0;i<2400;i++){var c=Java.type('net.minecraft.world.entity.EntityType').CAT.create(L);c.setPos(0.5,149,0.5);c.finalizeSpawn(L,L.getCurrentDifficultyAt(B),Java.type('net.minecraft.world.entity.MobSpawnType').NATURAL,null);if(String(c.getVariant().unwrapKey().get().location())=='copycats:cat_type_11')n++;}out='full '+n+' of 2400';}catch(e){out='ERR '+e;}});return out;})()
+cmd /time set 114000
+wait 5
+expect ^new 0 of 2400$ :: (function(){var out='?';server.executeBlocking(function(){try{var L=server.overworld();var n=0;var B=new (Java.type('net.minecraft.core.BlockPos'))(0,149,0);for(var i=0;i<2400;i++){var c=Java.type('net.minecraft.world.entity.EntityType').CAT.create(L);c.setPos(0.5,149,0.5);c.finalizeSpawn(L,L.getCurrentDifficultyAt(B),Java.type('net.minecraft.world.entity.MobSpawnType').NATURAL,null);if(String(c.getVariant().unwrapKey().get().location())=='copycats:cat_type_11')n++;}out='new '+n+' of 2400';}catch(e){out='ERR '+e;}});return out;})()
+logabsent InvalidInjectionException

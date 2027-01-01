@@ -1,0 +1,7 @@
+{"suite": "naturesaura1201-trident",
+ "jars": [
+  {"line": ["1.20.1", "NaturesAura-39.4"], "file": "NaturesAura-39.4.jar", "project": "4cJkN3aF", "version": "8UiPp0gC", "size": 1435571, "sha1": "c0f6e2421088f06abf5c1be2f49f39639552b1d0", "sha512": "db075a28ff6e6c7775f3a9dcc62fb781b699965cdfb2ef9586b19c652df800feaf4e6e841c1aa574f9d593f402a790018534c220e6564a05dd56716315ae8075", "url": "https://cdn.modrinth.com/data/4cJkN3aF/versions/8UiPp0gC/NaturesAura-39.4.jar"},
+  {"line": ["1.20.1", "Patchouli-1.20.1-84.1-FORGE"], "file": "Patchouli-1.20.1-84.1-FORGE.jar", "project": "nU0bVIaL", "version": "8Qyw08ld", "size": 642711, "sha1": "e91d2e2f251375d647d592b670ea6f310c2554eb", "sha512": "d87143ae5dc979e8d65dd35ff0916077a355c503c4a906bed0d9dbe600ff0602e5296800cbdf2260d47033f664691b54e1b18a1b9835339c4e13d69fc4251f1b", "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/8Qyw08ld/Patchouli-1.20.1-84.1-FORGE.jar"},
+  {"line": ["1.20.1", "curios-forge-5.14.1"], "file": "curios-forge-5.14.1+1.20.1.jar", "project": "vvuO3ImH", "version": "IPQlZkz1", "size": 398066, "sha1": "452175b95ad3db6ff58bb8968f6bf7a9d1e0f480", "sha512": "1373f95fd111c977db2f6adcef8e4eb486a2d926a3e17374692dee4ac3d65857de6446c16922b531aa5ace2c23c666a7fcc28c720b2917c1e04808d15648ba87", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/IPQlZkz1/curios-forge-5.14.1%2B1.20.1.jar"}
+ ],
+ "missing": []}

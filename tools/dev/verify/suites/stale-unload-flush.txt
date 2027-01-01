@@ -1,0 +1,8 @@
+# /save-all flush while an unload order of a chunk that is wanted again is still queued (server-scripts/scenarios/stale-unload-flush.js): without
+# ChunkMapStaleUnloadMixin the command never comes back and the launch runs into its time limit.
+# script: stale-unload-flush 200 100
+# no-mods: yes
+# expect-log: STALE FLUSH command came back, claims 1
+# expect-log: Saved the game
+# expect-log: STALE FLUSH claim given back
+# expect-log: All dimensions are saved

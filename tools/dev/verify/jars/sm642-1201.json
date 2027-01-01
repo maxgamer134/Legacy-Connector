@@ -1,0 +1,7 @@
+{"suite": "sm642-1201",
+ "jars": [
+  {"line": ["1.20.1", "supermartijn642corelib-1.1.18-forge-mc1.20.1.jar"], "file": "supermartijn642corelib-1.1.18-forge-mc1.20.1.jar", "project": "rOUBggPv", "version": "VWJoqHin", "size": 515362, "sha1": "d37e1148b512c67cee704635b4f07d1f9ea8c31c", "sha512": "dedde27b0e1cd24c006c840bf4d0028689670f1fe9cbde16134e7c08cce58a88f431b39346b7a6847348cafec09638b2c14b2e6dcb4c14a23127e90c5ba9d362", "url": "https://cdn.modrinth.com/data/rOUBggPv/versions/VWJoqHin/supermartijn642corelib-1.1.18-forge-mc1.20.1.jar"},
+  {"line": ["1.20.1", "supermartijn642configlib-1.1.8-forge-mc1.20.jar"], "file": "supermartijn642configlib-1.1.8-forge-mc1.20.jar", "project": "LN9BxssP", "version": "ZKor79dR", "size": 206584, "sha1": "f80f9eed728966adcfbcc848633e789645057281", "sha512": "476595aacc7c66a0cf7bcd56143975122ea54ae4c5b61a232d3b0b9b1e3c013575efcc05de31a5d2c4e129542bfd8ae255a25d1486a4e08961cc4a303940fd19", "url": "https://cdn.modrinth.com/data/LN9BxssP/versions/ZKor79dR/supermartijn642configlib-1.1.8-forge-mc1.20.jar"},
+  {"line": ["1.20.1", "trashcans-1.0.18b-forge-mc1.20.jar"], "file": "trashcans-1.0.18b-forge-mc1.20.jar", "project": "4QrnfueM", "version": "Q0Ym1HHm", "size": 158164, "sha1": "4bc991b861a981921d06b731368239ce6ea571d3", "sha512": "fc8f2bc217bdfa9d7a7902159cefb091d768ab6f05cf0c2343d1f3066fec9525d044ddf46454142699366341188f87fdb1340d5cedd9b535ed7bf4109f3b996a", "url": "https://cdn.modrinth.com/data/4QrnfueM/versions/Q0Ym1HHm/trashcans-1.0.18b-forge-mc1.20.jar"}
+ ],
+ "missing": []}

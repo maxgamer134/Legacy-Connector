@@ -1,0 +1,25 @@
+# Forge 1.12.2 blockstate files: a weighted alternative with a list part of its own, turned with the block. The Betweenlands' spirit tree log has one in
+# six logs carved: its ends are the model, its four sides the part; a part that does not turn leaves a lying log open on two sides.
+# judge: 24 logs in three rows, along x (near), along z, upright (far): every log closed on all sides, some with a carved face on a side, none see-through.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh list-part-turned
+failures: all
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 25 minecraft:smooth_stone
+cmd /fill -14 149 -6 14 156 25 minecraft:air
+js mc.options.hideGui=true; logs=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse('thebetweenlands:log_spirit_tree')).getStateDefinition().getPossibleStates(); axis=function(s){return String(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122').toLegacy(s)).replace(/.*axis=([a-z]+).*/,'$1');}; seen={}; for(var i=0;i<logs.size();i++){var a=axis(logs.get(i));if(!seen[a])seen[a]=logs.get(i);} log.info('AXES '+Object.keys(seen)); 'ready'
+expect ^PLACED 24 :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),n=0,o='';server.executeBlocking(function(){var w=server.overworld(),R=['x','z','y'];for(var r=0;r<3;r++)for(var i=0;i<8;i++){if(seen[R[r]]&&w.setBlock(new P(7-2*i,149,5+3*r),seen[R[r]],2))n++;}});return 'PLACED '+n+' '+Object.keys(seen);})()
+# every pick has one face to each of the six sides, and a carved one is among them
+expect ^CLOSED true :: (function(){var D=Java.type('net.minecraft.core.Direction'),E=Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,S=Java.type('net.minecraft.util.RandomSource'),r='',ok=true;['x','z','y'].forEach(function(a){var st=seen[a],m=mc.getBlockRenderer().getBlockModel(st),open=0,carved={};for(var i=0;i<200;i++)for(var d of D.values()){var q=m.getQuads(st,d,S.create(i*7919),E,null);if(q.size()!=1)open++;else if(String(q.get(0).getSprite().contents().name()).indexOf('carved')>=0)carved[d]=1;}var c=Object.keys(carved).sort();if(open||c.length!=4)ok=false;r+=' '+a+' open '+open+' carved '+c.join('/');});log.info('CLOSED'+r);return 'CLOSED '+ok+r;})()
+cmd /tp @s 0.5 152 0.5 0 25
+wait 60
+shot list-part-turned-front
+cmd /tp @s 0.5 152 16 180 25
+wait 40
+shot list-part-turned-back

@@ -1,0 +1,41 @@
+# #730: a mob animated by GeckoLib 3 for 1.12.2 draws and moves. GeckoLib sets its client side up in a task it hands to FMLCommonHandler.callFuture; the shim
+# ran nothing, so no model was ever loaded. One claw of The Depths of Madness 0.1 (0.2 and Dungeon Additions of the report are not on Modrinth) without AI in
+# front of the player: the models are loaded, a real frame draws the claw's vertices (render trace), and between two moments its idle animation (a loop of 3
+# seconds, the jaws open and close in the first half) moves the jaws' vertices and leaves those of its base. The vertices are taken in the model's own space
+# from the bones the game's last frame left, so a mob that walks or turns does not count as movement, and nothing moves without a frame that animates.
+failures: all
+mods: 1.12.2 geckolib-forge-1.12.2-3.0.31.jar
+mods: 1.12.2 The Depths of Madness - 0.1.jar
+wait 40
+cmd /gamemode creative
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /weather clear
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /fill -6 149 -6 6 160 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 10
+cmd /kill @e[type=!minecraft:player]
+cmd /summon db:claw 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,NoGravity:1b,Rotation:[180f,0f]}
+wait 60
+# GeckoLib lists models through FML's private list of mod packs and each jar pack's open zip: the list holds both mods with an open zip that has the claw's model,
+# and GeckoLib's reload listener is registered and was told (the answers name what is missing when the models are not there)
+expect ^packs [1-9][0-9]* db zip true model true geckolib3 zip true :: (function(){try{var H=Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.client.FMLClientHandler'),f=H.class.getDeclaredField('resourcePackList'),F=Java.type('legacyconnector.v1_12_2.net.minecraft.client.resources.FileResourcePack'),z=F.class.getDeclaredField('resourcePackZipFile'),names=[],s={},model=false;f.setAccessible(true);z.setAccessible(true);var it=f.get(H.instance()).iterator();while(it.hasNext()){var p=it.next(),n=p.getClass().getSimpleName();if(p instanceof F){var zip=z.get(p),d=p.getResourceDomains();n+=':'+d+(zip==null?':closed':':open');if(d.contains('db')){s.db=zip!=null;model=model||(zip!=null&&zip.getEntry('assets/db/geo/entity/claw/geo.claw.json')!=null);}if(d.contains('geckolib3'))s.g=zip!=null;}names.push(n);}return 'packs '+names.length+' db zip '+(s.db===true)+' model '+model+' geckolib3 zip '+(s.g===true)+' '+names.join(' ');}catch(e){return 'ERR '+e;}})()
+expect ^gecko listener told [1-9][0-9]* times :: (function(){try{var M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft().getResourceManager(),r=M.mcc$listenerRuns(),n='not registered,';for(var i=0;i<r.size();i++){var m=/GeckoLibCache.*=(\d+)$/.exec(String(r.get(i)));if(m)n='told '+m[1]+' times,';}return 'gecko listener '+n+' all '+r;}catch(e){return 'ERR '+e;}})()
+expect ^models [1-9][0-9]* claw true animations true$ :: (function(){try{var c=Java.type('software.bernie.geckolib3.resource.GeckoLibCache').getInstance(),k=function(m,s){var i=m.keySet().iterator();while(i.hasNext())if(String(i.next())==s)return true;return false;};return 'models '+c.getGeoModels().size()+' claw '+k(c.getGeoModels(),'db:geo/entity/claw/geo.claw.json')+' animations '+k(c.getAnimations(),'db:animations/animation.claw.json');}catch(e){return 'ERR '+e;}})()
+js function gkMob(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(Java.type('net.minecraft.world.entity.EntityType').getKey(e.getType()))=='db:claw')return Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(e);}throw 'no claw in the client';}function gkRenderer(e){return Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager').mcc$instance().getEntityRenderObject(e);}"claw"
+js function gkVertices(){var out=[],err=null;mc.executeBlocking(function(){try{var e=gkMob(),r=gkRenderer(e),p=r.getGeoModelProvider(),B=Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.BufferBuilder'),V=Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.DefaultVertexFormats'),F=Java.type('java.lang.Float'),b=new B(2097152);b.begin(7,V.POSITION_TEX_COLOR_NORMAL);var it=p.getModel(p.getModelLocation(e)).topLevelBones.iterator();while(it.hasNext())r.renderRecursively(b,it.next(),1.0,1.0,1.0,1.0);var n=b.getVertexCount();if(n>0){var d=b.getVertexState().getRawBuffer(),s=d.length/n;for(var i=0;i<n;i++)out.push([F.intBitsToFloat(d[i*s]),F.intBitsToFloat(d[i*s+1]),F.intBitsToFloat(d[i*s+2])]);}b.mcc$abort();}catch(x){err=x;}});if(err)throw err;return out;}function gkMoved(a,b){var m=0,far=0;if(a.length!=b.length)throw 'vertices '+a.length+' then '+b.length;for(var i=0;i<a.length;i++){var x=a[i][0]-b[i][0],y=a[i][1]-b[i][1],z=a[i][2]-b[i][2],q=Math.sqrt(x*x+y*y+z*z);if(q>0.005)m++;if(q>far)far=q;}return {n:m,far:far};}var gkBase=[],gkTrace='';"vertices"
+expect ^renderer com\.unseen\.db\.entity\.render\.RenderClaw$ :: (function(){try{return 'renderer '+gkRenderer(gkMob()).getClass().getName();}catch(e){return 'ERR '+e;}})()
+# a real frame: the trace of the legacy draw calls holds one draw with exactly the model's vertices
+js gkTrace=String(Java.type('org.kylebeep.legacyconnector.client.renderoracle.RenderOracle').traceFrames(1))
+wait 10
+expect ^frame draws the claw true, [1-9][0-9]* vertices :: (function(){try{var t=String(Java.type('java.nio.file.Files').readString(Java.type('java.nio.file.Path').of(gkTrace))),re=/BB\.draw\(vertices\(mode 7, (\d+)/g,m,all=[],n=gkVertices().length;while((m=re.exec(t))!=null)all.push(Number(m[1]));return 'frame draws the claw '+(n>0&&all.indexOf(n)>=0)+', '+n+' vertices, draws of the frame '+all.join(' ');}catch(e){return 'ERR '+e;}})()
+# the measure itself: the same moment twice does not move
+expect ^base [1-9][0-9]* vertices, moved 0$ :: (function(){try{var o='';mc.executeBlocking(function(){gkBase=gkVertices();o='base '+gkBase.length+' vertices, moved '+gkMoved(gkBase,gkVertices()).n;});return o;}catch(e){return 'ERR '+e;}})()
+shot geckolib1122-mob-first
+wait 13
+expect ^moved true :: (function(){try{var m=gkMoved(gkBase,gkVertices());return 'moved '+(m.n>0&&m.n<gkBase.length&&m.far>0.01)+', '+m.n+' of '+gkBase.length+' vertices, farthest '+m.far.toFixed(3)+' blocks';}catch(e){return 'ERR '+e;}})()
+shot geckolib1122-mob-second
+logabsent GeckoLibException|software[/.]bernie[/.].*(NoSuchMethodError|NoClassDefFoundError)
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError|Error rendering entity|Rendering entity in world
+logabsent db: .*failed during

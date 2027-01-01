@@ -5,7 +5,7 @@
 if (typeof TRAVEL === "undefined") TRAVEL = { step: 0, p: null, ticks: 0, done: false };
 function onTick(n) {
   var o = "";
-  var EB = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122");
+  var EB = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");
   var WU = Java.type("micdoodle8.mods.galacticraft.core.util.WorldUtil");
   if (TRAVEL.step == 0) {
     TRAVEL.p = realPlayer("Traveller");

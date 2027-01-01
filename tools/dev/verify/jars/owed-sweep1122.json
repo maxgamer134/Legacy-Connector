@@ -1,0 +1,5 @@
+{"suite": "owed-sweep1122",
+ "jars": [
+  {"line": ["1.12.2", "SpartanWeaponry-1.12.2-1.6.1.jar"], "file": "SpartanWeaponry-1.12.2-1.6.1.jar", "project": "icU5P2Mk", "version": "x2dB3EKv", "size": 2371089, "sha1": "0f4c533dbd1a9f6e9383bac0f6fef4cb80354fc3", "sha512": "10f446286aa79136fc4a0d98d0e96eb29c7e9b76b9bf49d5a162fcf63cb12355305d5d0d0d8a2d9842607e43a9b93770da3872e3abf13f6bb40187e820614706", "url": "https://cdn.modrinth.com/data/icU5P2Mk/versions/x2dB3EKv/SpartanWeaponry-1.12.2-1.6.1.jar"}
+ ],
+ "missing": []}

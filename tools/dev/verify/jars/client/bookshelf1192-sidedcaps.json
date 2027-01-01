@@ -1,0 +1,6 @@
+{"suite": "bookshelf1192-sidedcaps",
+ "jars": [
+  {"line": ["1.19.2", "Bookshelf-Forge-1.19.2-16.3.20"], "file": "Bookshelf-Forge-1.19.2-16.3.20.jar", "project": "uy4Cnpcm", "version": "IL6yVQcP", "size": 320523, "sha1": "0129da71db70f19703cd594d6d931b465e6a963f", "sha512": "6ec3aa96c4bdb725503366e201ad9807bbff060725047622e5e2c2d9016471ee3276114de16190a4bbe6796145cb8e67dde0ca1b9a2885648de3728b754feedd", "url": "https://cdn.modrinth.com/data/uy4Cnpcm/versions/IL6yVQcP/Bookshelf-Forge-1.19.2-16.3.20.jar"},
+  {"line": ["1.19.2", "BotanyPots-Forge-1.19.2-9.0.41"], "file": "BotanyPots-Forge-1.19.2-9.0.41.jar", "project": "U6BUTZ7K", "version": "OZ7gw2mx", "size": 972890, "sha1": "698d10d328124841df472f2d4598d0398641db54", "sha512": "2022482f602bb403cf947d9aa757fd556b77178aaa8d3337936136dba23a34ac5766f642dbc1b1cc72393a439a2d05fc74e2e537e68c39ddae218b7b78152a37", "url": "https://cdn.modrinth.com/data/U6BUTZ7K/versions/OZ7gw2mx/BotanyPots-Forge-1.19.2-9.0.41.jar"}
+ ],
+ "missing": []}

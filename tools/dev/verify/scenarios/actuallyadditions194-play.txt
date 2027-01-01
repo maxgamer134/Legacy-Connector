@@ -1,0 +1,44 @@
+# Actually Additions r45 (1.9.4, #751 item 15): registration, a recipe, a model and the empty stack, by a player's own clicks. Read in the mod: BlockCrafting makes
+# the display stand of " R ", "EEE", "GGG" (advanced coil, green and white wall); BlockDisplayStand.onBlockActivated puts one of the held item on an empty stand and
+# gives it back to an empty hand. Its empty stack is null, for the hand and for the stand.
+# judge: the stand with its own texture; in the second picture a turning cobblestone block above it, in the third nothing.
+mods: 1.9.4 ActuallyAdditions-1.9.4-r45
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /fill -4 149 -4 4 153 6 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 45
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcRL=lcT("net.minecraft.resources.ResourceLocation"); lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcX=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"); lcLS=lcT("legacyconnector.v1_12_2.net.minecraft.item.ItemStack"); lcLP=lcT("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"); lcTile=function(){return lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld()).getTileEntity(new lcLP(0,149,0));}; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcCraft=function(cells){var L=new (lcT("java.util.ArrayList"))();for(var i=0;i<9;i++)L.add(cells[i]);var C=lcT("net.minecraft.world.item.crafting.CraftingInput").of(3,3,L),l=server.overworld(),h=server.getRecipeManager().getRecipeFor(lcT("net.minecraft.world.item.crafting.RecipeType").CRAFTING,C,l);return h.isPresent()?h.get().value().assemble(C,l.registryAccess()):lcS.EMPTY;}; lcHas=function(s){return s!=null&&!s.isEmpty();}; "ready"
+expect ^crafted actuallyadditions: :: lcOn(function(p){var B=lcT("de.ellpeck.actuallyadditions.mod.blocks.InitBlocks"),M=lcT("de.ellpeck.actuallyadditions.mod.items.InitItems").itemMisc,c=lcT("de.ellpeck.actuallyadditions.mod.items.metalists.TheMiscItems").COIL_ADVANCED.ordinal(),e=lcS.EMPTY,g=lcX.toModern(new lcLS(B.blockTestifiBucksGreenWall)),w=lcX.toModern(new lcLS(B.blockTestifiBucksWhiteWall)),r=lcCraft([e,lcX.toModern(new lcLS(M,1,c)),e,g,g,g,w,w,w]);lcMade=r.copy();p.getInventory().setItem(0,r);return "crafted "+(r.isEmpty()?"nothing":lcBR.ITEM.getKey(r.getItem()));})
+wait 10
+shot aa194-item
+use
+wait 20
+expect ^actuallyadditions:[a-z_]*displaystand hand empty true$ :: lcOn(function(p){return lcBR.BLOCK.getKey(server.overworld().getBlockState(new lcBP(0,149,0)).getBlock())+" hand empty "+p.getMainHandItem().isEmpty();})
+expect ^block and item have their own model$ :: (function(){var s=mc.level.getBlockState(new lcBP(0,149,0)),m=mc.getModelManager().getMissingModel(),a=mc.getBlockRenderer().getBlockModel(s),i=mc.getItemRenderer().getModel(lcMade,mc.level,null,0);if(s.isAir())return "no block";if(a==m)return "block without a model";if(i==m)return "item without a model";if(String(a.getParticleIcon().contents().name()).indexOf("missingno")>=0)return "block without a texture";return "block and item have their own model";})()
+cmd /item replace entity @s hotbar.0 with minecraft:cobblestone 1
+look 0 37
+wait 10
+use
+wait 10
+expect ^stand true hand empty true$ :: lcOn(function(p){return "stand "+lcHas(lcTile().getStackInSlot(0))+" hand empty "+p.getMainHandItem().isEmpty();})
+wait 20
+shot aa194-full
+use
+wait 10
+expect ^stand false hand 1$ :: lcOn(function(p){return "stand "+lcHas(lcTile().getStackInSlot(0))+" hand "+p.getMainHandItem().getCount();})
+wait 20
+shot aa194-empty
+cmd /clear @s
+wait 10
+use
+wait 10
+expect ^stand false hand 0$ :: lcOn(function(p){return "stand "+lcHas(lcTile().getStackInSlot(0))+" hand "+p.getMainHandItem().getCount();})
+logabsent NullPointerException

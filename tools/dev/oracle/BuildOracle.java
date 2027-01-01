@@ -39,7 +39,7 @@ public class BuildOracle {
     static final Set<String> inners = new TreeSet<>();
     static final String PREFIX = "lcoracle/";
     /** The runtime's collector for the oracle's registries (the shim's registries are read-only views of the modern game's). */
-    static final String HELPER = "org/kylepitcock/legacyconnector/v1_7_10/entity/OracleRegistry";
+    static final String HELPER = "org/kylebeep/legacyconnector/v1_7_10/entity/OracleRegistry";
     static final Set<String> REGISTRY_TYPES = Set.of("net/minecraft/util/RegistryNamespaced", "net/minecraft/util/RegistrySimple",
             "net/minecraft/util/RegistryNamespacedDefaultedByKey", "net/minecraft/util/IRegistry");
     static final Map<String, String> REGISTRY_CALLS = Map.of("func_148756_a", "add", "func_148742_b", "keys", "func_82594_a", "get",

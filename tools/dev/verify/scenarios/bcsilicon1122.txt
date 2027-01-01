@@ -1,0 +1,25 @@
+# #751: BuildCraft Silicon (1.12.2, with the other BuildCraft modules in one jar) loads: its four machines are registered (the charging and programming tables only
+# in the mod's development mode, BCLib.DEV), stand in the world with
+# their tile entities and tick, and the assembly table opens its screen.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh bcsilicon1122
+mods: 1.12.2 buildcraft-all-7.99.24.8
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative
+expect ^silicon true 4 \[\]$ :: (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var p=server.getPlayerList().getPlayers().get(0);var names=['laser','assembly_table','advanced_crafting_table','integration_table'];var missing=names.filter(function(n){return !R.BLOCK.containsKey(RL.parse('buildcraftsilicon:'+n));});out='silicon '+Java.type('net.neoforged.fml.ModList').get().isLoaded('buildcraftsilicon')+' '+(4-missing.length)+' ['+missing+']';}catch(e){out='err '+e;}});return out;})()
+js (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var p=server.getPlayerList().getPlayers().get(0);var names=['laser','assembly_table','advanced_crafting_table','integration_table'];for(var i=0;i<4;i++)L.setBlockAndUpdate(new BP(2+2*i,-60,4),R.BLOCK.get(RL.parse('buildcraftsilicon:'+names[i])).defaultBlockState());L.setBlockAndUpdate(new BP(0,-60,2),R.BLOCK.get(RL.parse('buildcraftsilicon:assembly_table')).defaultBlockState());out='placed';}catch(e){out='err '+e;}});return out;})()
+wait 100
+expect ^tiles 4$ :: (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var p=server.getPlayerList().getPlayers().get(0);var names=['laser','assembly_table','advanced_crafting_table','integration_table'];var n=0;for(var i=0;i<4;i++){var b=L.getBlockState(new BP(2+2*i,-60,4)).getBlock();if(String(R.BLOCK.getKey(b))=='buildcraftsilicon:'+names[i]&&L.getBlockEntity(new BP(2+2*i,-60,4))!=null)n++;}out='tiles '+n;}catch(e){out='err '+e;}});return out;})()
+cmd /tp @s 0.5 -60 0.5 0 40
+wait 20
+expect ^AIM buildcraftsilicon:assembly_table$ :: (function(){var h=mc.hitResult;return 'AIM '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(h.getBlockPos()).getBlock());})()
+shot bcsilicon1122-machines
+use
+expect within 10 ^screen open$ :: (function(){return 'screen '+(mc.screen==null?'none':'open');})()
+wait 40
+shot bcsilicon1122-table
+logabsent failed to load
+logabsent Exception ticking
+logabsent NoSuchMethodError
+logabsent NoClassDefFoundError

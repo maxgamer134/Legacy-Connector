@@ -1,0 +1,40 @@
+# hfr 1.0.2.2 (1.7.10): its world type "earthmap" says isCustomizable, and onCustomizeButton opens the mod's own screen (GuiXFEarthCustomize): three packs, Select and Cancel.
+# Select writes the pack's id into the private field field_146334_a of GuiCreateWorld by reflection (ReflectionHelper) and goes back; opened again the screen reads it from there. The mod makes
+# such worlds only with a map pack that is not in its jar, so no world is made here.
+# judge: -type: the type's name with an active Customize button; -screen: the mod's three packs, Select, Cancel; -again: the second pack is the chosen one.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh hfr1710-customize-type
+mods: 1.7.10 hfr-1.0.2.2
+world: minecraft:flat
+failures: all
+js T=Java.type;SY=function(f){var o=['none'];server.executeBlocking(function(){try{o[0]=''+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]='failed '+e;log.warn('SY',e);}});return o[0];};CL=function(f){var o=['none'];mc.executeBlocking(function(){try{o[0]=''+f();}catch(e){o[0]='failed '+e;log.warn('CL',e);}});return o[0];};CW=T("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen");I18=T("net.minecraft.client.resources.language.I18n");CUR=function(v){var M=T("legacyconnector."+v+".net.minecraft.client.Minecraft");return M["mcc$get$currentScreen"](M.getMinecraft());};KIDS=function(){var o=[],go=function(l){for(var c of l){o.push(c);if(c.children&&!(c.getMessage))go(c.children());}};go(mc.screen.children());return o;};CLICKON=function(text){return CL(function(){for(var c of KIDS())if(c.getMessage&&c.getMessage().getString()==text){if(!c.active)return "grey "+text;mc.screen.mouseClicked(c.getX()+3,c.getY()+3,0);if(mc.screen!=null)mc.screen.mouseReleased(c.getX()+3,c.getY()+3,0);return "clicked "+text;}return "no "+text;});};TAB=function(n){return CL(function(){var f=CW.class.getDeclaredField("tabNavigationBar");f.setAccessible(true);f.get(mc.screen).selectTab(n,false);return "tab";});};TYPE=function(re){return CL(function(){var s=mc.screen.getUiState();for(var e of s.getNormalPresetList()){var k=""+e.preset().unwrapKey().get().location();if(re.test(k)){s.setWorldType(e);return "type "+k;}}return "no type";});};OPEN=function(){mc.execute(function(){CW.openFresh(mc,null);});return "opened";};LEAVE=function(){mc.execute(function(){var G=T("net.minecraft.client.gui.screens.GenericMessageScreen"),C=T("net.minecraft.network.chat.Component"),S=T("net.minecraft.client.gui.screens.TitleScreen");mc.level.disconnect();mc.disconnect(new G(C.translatable("menu.savingLevel")));mc.setScreen(new S());});return "left";};NAME=function(n){return CL(function(){mc.screen.getUiState().setName(n);return "named";});};OBTN=function(v,re){return CL(function(){for(var b of CUR(v)["mcc$buttons"]()){if(!re.test(b.displayString))continue;var x=v=="v1_7_10"?b.xPosition:b.x,y=v=="v1_7_10"?b.yPosition:b.y;mc.screen.mouseClicked(x+3,y+3,0);if(mc.screen!=null)mc.screen.mouseReleased(x+3,y+3,0);return "pressed "+b.displayString;}return "no button";});};OPT=function(){return CL(function(){var g=CUR("v1_7_10");for(var f of T("legacyconnector.v1_7_10.net.minecraft.client.gui.GuiCreateWorld").class.getDeclaredFields())if(/field_146334_a/.test(f.getName())){f.setAccessible(true);return "options '"+f.get(g)+"'";}return "no field";});};BUTTONS=function(){return CL(function(){var o=[];for(var b of CUR("v1_7_10")["mcc$buttons"]())o.push(b.id+"="+b.displayString);return o.join("|");});};"ready"
+wait 20
+js OPEN()
+wait 60
+expect ^type \S*earthmap$ :: TYPE(/earthmap/)
+js TAB(1)
+wait 10
+shot hfr-customize-type
+expect ^clicked :: CLICKON(I18.get("selectWorld.customizeType"))
+wait 20
+expect ^GuiXFEarthCustomize$ :: CUR("v1_7_10").getClass().getSimpleName()
+expect Populated.*External :: BUTTONS()
+expect ^pressed .*Populated :: OBTN("v1_7_10",/Populated/)
+wait 5
+shot hfr-customize-screen
+expect ^pressed Select$ :: OBTN("v1_7_10",/^Select$/)
+wait 10
+expect ^true$ :: ""+(mc.screen instanceof CW)
+expect xf-earth-16k-populated :: OPT()
+expect ^clicked :: CLICKON(I18.get("selectWorld.customizeType"))
+wait 20
+expect ^chosen 1$ :: CL(function(){var g=CUR("v1_7_10"),f=g.getClass().getDeclaredField("selected");f.setAccessible(true);return "chosen "+f.get(g);})
+shot hfr-customize-again
+expect ^pressed Cancel$ :: OBTN("v1_7_10",/^Cancel$/)
+wait 10
+expect xf-earth-16k-populated :: OPT()
+# another type starts without settings
+expect ^type minecraft:normal$ :: TYPE(/^minecraft:normal$/)
+wait 5
+expect ^options ''$ :: OPT()
+js mc.execute(function(){mc.setScreen(null);});"closed"
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError

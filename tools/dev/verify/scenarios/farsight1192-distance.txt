@@ -1,0 +1,10 @@
+# Farsight widens the game's render distance; Sodium's settings screen ended at 32 and put a larger value back to 12 when it was opened.
+# Without C2ME (it registers a range of its own, by heap size).
+mods: 1.19.2 farsight-1.19.2
+mods: 1.19.2 cupboard-1.19.2
+wait 40
+js (function(){var o=mc.options.renderDistance();o.set(Java.type('java.lang.Integer').valueOf(48));java.lang.System.setProperty('lc.distance',''+parseInt(o.get()));mc.setScreen(Java.type('net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen').createScreen(null));return 'opened';})()
+wait 20
+shot settings
+expect ^DISTANCE 48 after 48$ :: 'DISTANCE '+java.lang.System.getProperty('lc.distance')+' after '+parseInt(mc.options.renderDistance().get())
+js (function(){mc.setScreen(null);mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(4));return 'closed';})()

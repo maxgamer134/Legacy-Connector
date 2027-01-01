@@ -1,0 +1,19 @@
+# A data pack for 1.20.1 that a converter wrapped in a jar for every loader (mods.toml and a neoforge.mods.toml that names no Minecraft version, no code):
+# Slimes and Slimebooks. It is hosted by its pack format: its 5 recipes (types of Splendid Slimes) and its chest loot tables are in the game.
+# (21 of its 22 tables: mountain_tower writes a map's name under a key that Iron's Spells rejects on 1.20.1 too. Its 2 slimes list a food, arcane_debris, that Iron's Spells
+# removed for 1.21.1; Splendid Slimes rejects the whole file.)
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh datapack1201-wrapped
+mods: . irons_spellbooks-1.21.1
+mods: . irons_lib-1.21.1
+mods: . curios-neoforge
+mods: . geckolib__geckolib-neoforge
+mods: . player-animation-lib
+mods: . caelus-neoforge
+mods: 1.20.1 Placebo-1.20.1
+mods: 1.20.1 splendid_slimes
+mods: 1.20.1 slimes_and_slimebooks
+wait 40
+expect ^5 recipes: 1 1 1 5 \d+$ :: (function(){var RL=Java.type('net.minecraft.resources.ResourceLocation');var rm=server.getRecipeManager();var o=[];['plort_pressing/ink_plort_pressing','plort_pressing/ink_plort_pressing2','plort_pressing/runic_plort_pressing','plort_ripping/ink_plort_ripping','plort_ripping/runic_plort_ripping'].forEach(function(n){var r=rm.byKey(RL.parse('splendid_slimes:'+n));if(!r.isPresent())return;var v=r.get().value();o.push(n.indexOf('ripping')>0?v.getResults(server.registryAccess()).size():v.getResultItem(server.registryAccess()).getCount());});return o.length+' recipes: '+o.join(' ');})()
+expect ^21 loot tables$ :: (function(){var Reg=Java.type('net.minecraft.core.registries.Registries');var RK=Java.type('net.minecraft.resources.ResourceKey');var LT=Java.type('net.minecraft.world.level.storage.loot.LootTable');var rm=server.getResourceManager();var n=0;rm.listResources('loot_table/chests',function(x){return x.getNamespace()=='irons_spellbooks';}).entrySet().forEach(function(e){if((''+e.getValue().sourcePackId()).indexOf('slimes_and_slimebooks')<0)return;var p=e.getKey().getPath();var id=e.getKey().withPath(p.substring(11,p.length()-5));if(server.reloadableRegistries().getLootTable(RK.create(Reg.LOOT_TABLE,id))!=LT.EMPTY)n++;});return n+' loot tables';})()
+logabsent Parsing error loading recipe splendid_slimes:plort_(pressing|ripping)/(ink|runic)

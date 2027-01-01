@@ -1,0 +1,6 @@
+{"suite": "iceandfire1165-dragon",
+ "jars": [
+  {"line": ["1.16.5", "iceandfire-2.1.12"], "file": "iceandfire-2.1.12-1.16.5-patch-1.jar", "project": "LVnvHVBp", "version": "hk9Ds2Ek", "size": 21463531, "sha1": "5c5f01f1273f52be48fbcff6487e9d0f1e3a7ae0", "sha512": "48cc26607c25184f12ab840eca72a706681ad6d236a9a017ea410a72fff9f6b3887784569cbb66406e3466ce8dc1893f25321a22316c5984503cc5683df57fb8", "url": "https://cdn.modrinth.com/data/LVnvHVBp/versions/hk9Ds2Ek/iceandfire-2.1.12-1.16.5-patch-1.jar"},
+  {"line": ["1.16.5", "citadel-1.8.1"], "file": "citadel-1.8.1-1.16.5.jar", "project": "jJfV67b1", "version": "AEa5lIzx", "size": 482439, "sha1": "cf60d0fc6b6d1357832c64d665870f555f23e19b", "sha512": "6e158ecf8181c14de68df35aa81042f45b44c247316d71eb0bac66e0dfbda47f0d6c03286f1e4be63b5955c5430bc0daf9f6ab7d0d105cd9fd3c41315000a3e0", "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/AEa5lIzx/citadel-1.8.1-1.16.5.jar"}
+ ],
+ "missing": []}

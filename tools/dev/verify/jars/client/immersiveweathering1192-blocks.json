@@ -1,0 +1,6 @@
+{"suite": "immersiveweathering1192-blocks",
+ "jars": [
+  {"line": ["1.19.2", "immersive_weathering-1.19.2-1.2.10-forge"], "file": "immersive_weathering-1.19.2-1.2.10-forge.jar", "project": "jkskOO9i", "version": "LQ2O7I0J", "size": 2694403, "sha1": "5f8cc8713a117dd9751da1768b8e2f616d8a8d93", "sha512": "319d3c38a29ec38f618538d74be327bdf8c2c321001d87f12b701f7b98de8cf257c94dd56b4a80cea6e7ed7e5ea274a86e11f4ae913f8a44e72dbb0eae986c0e", "url": "https://cdn.modrinth.com/data/jkskOO9i/versions/LQ2O7I0J/immersive_weathering-1.19.2-1.2.10-forge.jar"},
+  {"line": ["1.19.2", "moonlight-1.19.2-2.3.7-forge"], "file": "moonlight-1.19.2-2.3.7-forge.jar", "project": "twkfQtEc", "version": "4R7I44b3", "size": 836351, "sha1": "088769d428106abf7c9de9bb8729b291cfa35392", "sha512": "6942818c060f461281765d60fec9c9f43680b4e16d3a0ecc5649541a0b25779969d53978873dade73b3011e660208d5488d743d0ca029084912235b471e564f0", "url": "https://cdn.modrinth.com/data/twkfQtEc/versions/4R7I44b3/moonlight-1.19.2-2.3.7-forge.jar"}
+ ],
+ "missing": []}

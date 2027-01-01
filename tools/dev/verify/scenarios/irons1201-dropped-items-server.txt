@@ -1,0 +1,24 @@
+# The items the 1.21.1 build of Iron's Spells 'n Spellbooks dropped (irons1201-dropped-items) on a DEDICATED server: server and client decide from the same
+# jars, so both have them and NeoForge's registry check lets the client in.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh irons1201-dropped-items-server
+mods: . irons_spellbooks-1.21.1
+mods: . irons_lib-1.21.1
+mods: . curios-neoforge
+mods: . geckolib__geckolib-neoforge
+mods: . player-animation-lib
+mods: . caelus-neoforge
+mods: . create-1.21.1
+mods: 1.20.1 enhancedmastery
+mods: 1.20.1 atlas_additions
+mods: 1.20.1 splendid_slimes
+mods: 1.20.1 slimes_and_slimebooks-1.0.2
+mods: 1.20.1 Placebo-1.20.1
+world: minecraft:flat
+server:
+connect
+wait 40
+expect ^remote=true salvage=true debris=true$ :: (function(){var I=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;var RL=Java.type('net.minecraft.resources.ResourceLocation');return 'remote='+(mc.getSingleplayerServer()==null&&mc.getConnection()!=null&&mc.player!=null)+' salvage='+I.containsKey(RL.parse('irons_spellbooks:arcane_salvage'))+' debris='+I.containsKey(RL.parse('irons_spellbooks:arcane_debris'));})()
+# the server's recipes reach the client with the item in them
+expect ^beads=[1-9]\d*$ :: (function(){var BI=Java.type('net.minecraft.core.registries.BuiltInRegistries');var IS=Java.type('net.minecraft.world.item.ItemStack');var RL=Java.type('net.minecraft.resources.ResourceLocation');var s=new IS(BI.ITEM.get(RL.parse('irons_spellbooks:arcane_salvage')));var n=0;var i=mc.getConnection().getRecipeManager().getRecipes().iterator();while(i.hasNext()){var h=i.next();if(h.id().getNamespace()!='atlas_additions')continue;var g=h.value().getIngredients().iterator();while(g.hasNext())if(g.next().test(s)){n++;break;}}return 'beads='+n;})()
+logabsent Couldn't parse data file 'splendid_slimes
+serverlogabsent Couldn't parse data file 'splendid_slimes|Adding duplicate key

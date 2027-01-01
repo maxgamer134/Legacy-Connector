@@ -1,0 +1,15 @@
+# #667 MalisisDoors 1.7.10: the placed mixed block shows both of its blocks. Its renderer keeps Tessellator.instance in a field.
+# judge (mixed-world): two blocks, planks fading into gold, in two directions; neither is invisible, also with Sodium (the base faces are in the cut-out layer, drawn before the fading ones).
+#   SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh mixed667
+mods: 1.7.10 malisiscore-1.7.10-0.14.3
+mods: 1.7.10 malisisdoors-1.7.10-1.13.2
+world: minecraft:flat
+cmd /gamemode creative
+cmd /time set 6000
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /tp @s -0.5 149 0.0 0 30
+cmd /setblock -2 149 3 malisisdoors:mixed_block[meta=2]{legacy:{block1:5,block2:41,id:"mixedBlockTileEntity",metadata1:0,metadata2:0,x:-2,y:149,z:3}}
+cmd /setblock 0 149 3 malisisdoors:mixed_block[meta=1]{legacy:{block1:5,block2:41,id:"mixedBlockTileEntity",metadata1:0,metadata2:0,x:0,y:149,z:3}}
+wait 60
+expect ^MIXED cutout=7 oak=7 translucent=10 oak=2$ :: (function(){try{var P=Java.type('net.minecraft.core.BlockPos'),RT=Java.type('net.minecraft.client.renderer.RenderType');var c=[0,0,0,0];[[-2,149,3],[0,149,3]].forEach(function(q){var pos=new P(q[0],q[1],q[2]);var st=mc.level.getBlockState(pos);var m=mc.getBlockRenderer().getBlockModel(st);var data=m.getModelData(mc.level,pos,st,mc.level.getModelData(pos));var rnd=Java.type('net.minecraft.util.RandomSource').create(42);[RT.cutout(),RT.translucent()].forEach(function(t,i){Java.from(m.getQuads(st,null,rnd,data,t).toArray()).forEach(function(b){c[i*2]++;if(String(b.getSprite().contents().name()).indexOf('oak_planks')>=0)c[i*2+1]++;});});});var r='MIXED cutout='+c[0]+' oak='+c[1]+' translucent='+c[2]+' oak='+c[3];log.info(r);return r;}catch(e){log.info('MIXED err '+e);return 'MIXED err '+e;}})()
+shot mixed-world

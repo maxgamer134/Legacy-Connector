@@ -1,0 +1,67 @@
+# Proof for the name-only rows of forward/*/call-redirects.tsv, written by tools/dev/forward_rule_owners.py (see there): name, descriptor, the methods
+# of the source versions with that name and descriptor, and for more than one method how the helper tells them apart (by hand).
+addCrashSectionCallable	(Ljava/lang/String;Ljava/util/concurrent/Callable;)V	func_71500_a CrashReportCategory
+addRecipe	(Lnet/minecraft/item/ItemStack;[Ljava/lang/Object;)Lnet/minecraft/item/crafting/ShapedRecipes;	func_92103_a CraftingManager
+attackTargetEntityWithCurrentItem	(Lnet/minecraft/entity/Entity;)V	func_71059_n EntityPlayer,EntityPlayerMP
+calcModifierLiving	(ILnet/minecraft/entity/EntityLivingBase;)I	root:Enchantment Enchantment,EnchantmentDamage
+canBeReplacedByLeaves	(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;)Z	forge: Block
+canBeReplacedByLeaves	(Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;)Z	forge: Block
+canBlockBePlaced	(Lnet/minecraft/block/Block;Lnet/minecraft/util/math/BlockPos;ZLnet/minecraft/util/EnumFacing;Lnet/minecraft/entity/Entity;Lnet/minecraft/item/ItemStack;)Z	func_175716_a World
+clearChatMessages	()V	func_146231_a GuiNewChat
+colorMultiplier	(Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;)I	func_176202_d Block
+displayAllRelevantItems	(Ljava/util/List;)V	func_78018_a CreativeTabs
+doRenderEntity	(Lnet/minecraft/entity/Entity;DDDFFZ)Z	func_147939_a RenderManager
+getCurrentArmor	(I)Lnet/minecraft/item/ItemStack;	func_82169_q EntityArmorStand,EntityLiving,EntityLivingBase,EntityPlayer
+getDrops	(Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;I)Ljava/util/List;	forge: Block,BlockBush,BlockCocoa,BlockContainer,BlockCrops,BlockLeaves,+1
+getEquipmentInSlot	(I)Lnet/minecraft/item/ItemStack;	func_71124_b EntityArmorStand,EntityLiving,EntityLivingBase,EntityPlayer
+getFunctionValue	(Ljava/lang/Class;Ljava/lang/Class;)Lcom/google/common/base/Optional;	forge: FMLInterModComms$IMCMessage
+getHorseType	()I	func_110265_bP EntityHorse
+getInput	()Ljava/util/ArrayList;	forge: ShapelessOreRecipe
+getPatternID	()Ljava/lang/String;	func_177273_b BannerPattern
+getRecipeList	()Ljava/util/List;	func_77592_b CraftingManager
+getRegistryName	()Ljava/lang/String;	forge: Block,BlockSand,BlockStaticLiquid,Item
+getRemainingItems	(Lnet/minecraft/inventory/InventoryCrafting;)[Lnet/minecraft/item/ItemStack;	func_179532_b IRecipe,RecipeBookCloning,RecipeFireworks,RecipeRepairItem,RecipeTippedArrow,RecipesArmorDyes,+6
+getRemainingItems	(Lnet/minecraft/inventory/InventoryCrafting;Lnet/minecraft/world/World;)[Lnet/minecraft/item/ItemStack;	func_180303_b CraftingManager
+getSkeletonType	()I	func_82202_m EntitySkeleton
+getSkeletonType	()Lnet/minecraft/entity/monster/SkeletonType;	func_189771_df EntitySkeleton
+getSubBlocks	(Lnet/minecraft/item/Item;Lnet/minecraft/creativetab/CreativeTabs;Ljava/util/List;)V	func_149666_a Block,BlockAnvil,BlockCarpet,BlockColored,BlockDaylightDetector,BlockDirt,+24
+getSubBlocks	(Lnet/minecraft/item/Item;Lnet/minecraft/creativetab/CreativeTabs;Lnet/minecraft/util/NonNullList;)V	func_149666_a Block,BlockAnvil,BlockCarpet,BlockColored,BlockDaylightDetector,BlockDirt,+24
+getSubCompound	(Ljava/lang/String;Z)Lnet/minecraft/nbt/NBTTagCompound;	func_179543_a ItemStack
+getSubItems	(Lnet/minecraft/item/Item;Lnet/minecraft/creativetab/CreativeTabs;Ljava/util/List;)V	func_150895_a Item,ItemAppleGold,ItemBanner,ItemBlock,ItemCoal,ItemDye,+6
+getSubItems	(Lnet/minecraft/item/Item;Lnet/minecraft/creativetab/CreativeTabs;Lnet/minecraft/util/NonNullList;)V	func_150895_a Item,ItemAppleGold,ItemBanner,ItemBlock,ItemCoal,ItemDye,+6
+getType	()Lnet/minecraft/entity/passive/HorseType;	func_184781_cZ EntityHorse
+getWorldVec3Pool	()Lnet/minecraft/util/Vec3Pool;	root:IBlockAccess ChunkCache,IBlockAccess,World
+getZombieType	()Lnet/minecraft/entity/monster/ZombieType;	func_189777_di EntityZombie
+hasAchievement	(Lnet/minecraft/stats/Achievement;)Z	func_189102_a EntityPlayer,EntityPlayerMP
+interact	(Lnet/minecraft/entity/Entity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/util/EnumHand;)Lnet/minecraft/util/EnumActionResult;	func_184822_a EntityPlayer
+isElder	()Z	func_175461_cl EntityGuardian
+isShowAdvancedItemTooltips	()Z	forge: ItemTooltipEvent
+isVillager	()Z	func_190154_b ZombieType; func_82231_m EntityZombie	Redirects1102.isZombieVillager asks a ZombieType itself
+markBlockForUpdate	(Lnet/minecraft/util/math/BlockPos;)V	func_174960_a IWorldEventListener,RenderGlobal,WorldManager; func_175689_h World; func_180244_a PlayerChunkMap	Redirects189.markBlockForUpdate handles IWorldEventListener, PlayerChunkMap and World
+notifyBlockOfStateChange	(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/Block;)V	func_180496_d World
+playBroadcastSound	(ILnet/minecraft/util/math/BlockPos;I)V	func_175669_a World
+playEvent	(ILnet/minecraft/util/math/BlockPos;I)V	func_175718_b World
+playEvent	(Lnet/minecraft/entity/player/EntityPlayer;ILnet/minecraft/util/math/BlockPos;I)V	func_180439_a IWorldEventListener,RenderGlobal,WorldManager; func_180498_a World	Redirects189.playAuxSFXAtEntity handles IWorldEventListener and World
+playSound	(Ljava/lang/String;FF)V	func_85030_a Entity,EntityPlayer,EntityPlayerSP
+playSoundAtEntity	(Lnet/minecraft/entity/Entity;Ljava/lang/String;FF)V	func_72956_a World
+playSoundEffect	(DDDLjava/lang/String;FF)V	func_72908_a World
+renderSkull	(FFFLnet/minecraft/util/EnumFacing;FILcom/mojang/authlib/GameProfile;I)V	func_180543_a TileEntitySkullRenderer
+renderTileEntityAt	(Lnet/minecraft/tileentity/TileEntity;DDDFI)V	func_178469_a TileEntityRendererDispatcher; func_180535_a TileEntityBannerRenderer,TileEntityBeaconRenderer,TileEntityChestRenderer,TileEntityEnchantmentTableRenderer,TileEntityEndGatewayRenderer,TileEntityEndPortalRenderer,+8	Redirects1112.renderTileEntityAt handles the renderer and the dispatcher
+renderTileEntityFast	(Lnet/minecraft/tileentity/TileEntity;DDDFILnet/minecraft/client/renderer/BufferBuilder;)V	forge: TileEntitySpecialRenderer
+sendChatToPlayer	(Lnet/minecraft/util/ChatMessageComponent;)V	root:ICommandSender EntityOtherPlayerMP,EntityPlayerMP,EntityPlayerSP,ICommandSender,MinecraftServer,RConConsoleSource,+1
+sendPacketToPlayer	(Lnet/minecraft/network/Packet;)V	root:NetHandlerPlayServer NetHandlerPlayServer
+sendStatusMessage	(Lnet/minecraft/util/text/ITextComponent;)V	func_146105_b EntityPlayer,EntityPlayerMP,EntityPlayerSP
+setCurrentItemOrArmor	(ILnet/minecraft/item/ItemStack;)V	func_70062_b Entity,EntityArmorStand,EntityLiving,EntityLivingBase,EntityOtherPlayerMP,EntityPlayer,+1
+setElder	()V	func_175465_cm EntityGuardian
+setElder	(Z)V	func_175467_a EntityGuardian
+setEntityName	(Ljava/lang/String;)V	func_98272_a MobSpawnerBaseLogic
+setHorseType	(I)V	func_110214_p EntityHorse
+setItemValues	(Lnet/minecraft/item/ItemStack;)V	func_175112_a TileEntityBanner
+setSkeletonType	(I)V	func_82201_a EntitySkeleton
+setSkeletonType	(Lnet/minecraft/entity/monster/SkeletonType;)V	func_189768_a EntitySkeleton
+setTextureEntry	(Ljava/lang/String;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)Z	forge: TextureMap
+setType	(Lnet/minecraft/entity/passive/HorseType;)V	func_184778_a EntityHorse
+setVillagerType	(I)V	func_184735_a EntityZombie
+setZombieType	(Lnet/minecraft/entity/monster/ZombieType;)V	func_189778_a EntityZombie
+swingItem	()V	func_71038_i EntityLivingBase,EntityPlayerSP
+windowClick	(IIIILnet/minecraft/entity/player/EntityPlayer;)Lnet/minecraft/item/ItemStack;	func_78753_a PlayerControllerMP

@@ -1,0 +1,3 @@
+# level-type: biomesoplenty:biomesop
+# a 1.8 generator: IChunkProvider as WorldType.getChunkGenerator's result (docs/wiki/Legacy-1.8.9.md, "World generation")
+1.8.9 BiomesOPlenty-1.8.9

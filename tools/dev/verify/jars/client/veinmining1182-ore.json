@@ -1,0 +1,5 @@
+{"suite": "veinmining1182-ore",
+ "jars": [
+  {"line": ["1.18.2", "veinmining-forge-1.18.2"], "file": "veinmining-forge-1.18.2-0.22.jar", "project": "bRAPbNyF", "version": "4iKF7qr7", "size": 70241, "sha1": "43b4f79b28dd95e08c9dc06d3e9289df018077df", "sha512": "eab9644c12615eb0dde6f818005a419a9b861f1357d5443739e643fb718c4c3cdbc6c1fef8d2ce114520e08071a614543bd1d16cf06decb0b8e0ba22811c2d03", "url": "https://cdn.modrinth.com/data/bRAPbNyF/versions/4iKF7qr7/veinmining-forge-1.18.2-0.22.jar"}
+ ],
+ "missing": []}

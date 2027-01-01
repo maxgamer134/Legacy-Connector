@@ -1,0 +1,29 @@
+# #722: Construct's Armory 1.2.5.10 worn. The leg and boot boxes hang 1.9 beside an empty anchor in the middle, so the wearer's leg place must not be
+# added to them (they stood too far apart). Materials without a texture of their own (slime, stone) are tinted from the plain part texture, which
+# the atlas only has as a dependency of the other materials' sprites (their parts were not drawn).
+# By eye: legs and boots lie on the wearer's legs with no gap between them; the slime core, stone plates and iron trim are all drawn; the gauntlets
+# are the model's own size (a box 4 wide grown by 0.8), a little wider than the arm.
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2
+mods: 1.12.2 conarm-1.12.2
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival
+wait 20
+expect ^PLAIN core=true plates=true trim=true frames=true$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureMap').mcc$blocks();var r='PLAIN';var f=true;['core','plates','trim'].forEach(function(p){var s=m.getTextureExtry('conarm:models/armor/armor_'+p);r+=' '+p+'='+(s!=null);if(s==null||s.getFrameCount()<1)f=false;});return r+' frames='+f;}catch(e){return 'PLAIN ERR '+e;}}})).get()
+expect ^WORN 4$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type('slimeknights.tconstruct.library.TinkerRegistry');var C=Java.type('c4.conarm.common.ConstructsRegistry');function mk(i,a,b,c){return i.buildItem(Java.type('java.util.Arrays').asList(T.getMaterial(a),T.getMaterial(b),T.getMaterial(c)));}var M=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');var p=server.getPlayerList().getPlayers().get(0);var E=Java.type('net.minecraft.world.entity.EquipmentSlot');var n=0;var it=[[C.helmet,E.HEAD],[C.chestplate,E.CHEST],[C.leggings,E.LEGS],[C.boots,E.FEET]];for(var i=0;i<4;i++){p.setItemSlot(it[i][1],M.toModern(mk(it[i][0],'slime','stone','iron')));if(!p.getItemBySlot(it[i][1]).isEmpty())n++;}return 'WORN '+n;}catch(e){return 'WORN ERR '+e;}}})).get()
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'cam';})()
+wait 30
+shot conarm722-slime-stone-front
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK);return 'cam';})()
+wait 10
+shot conarm722-slime-stone-back
+walk forward 12
+shot conarm722-after-walking
+expect ^WORN 4$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type('slimeknights.tconstruct.library.TinkerRegistry');var C=Java.type('c4.conarm.common.ConstructsRegistry');function mk(i,a,b,c){return i.buildItem(Java.type('java.util.Arrays').asList(T.getMaterial(a),T.getMaterial(b),T.getMaterial(c)));}var M=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');var p=server.getPlayerList().getPlayers().get(0);var E=Java.type('net.minecraft.world.entity.EquipmentSlot');var n=0;var it=[[C.helmet,E.HEAD],[C.chestplate,E.CHEST],[C.leggings,E.LEGS],[C.boots,E.FEET]];for(var i=0;i<4;i++){p.setItemSlot(it[i][1],M.toModern(mk(it[i][0],'iron','iron','iron')));if(!p.getItemBySlot(it[i][1]).isEmpty())n++;}return 'WORN '+n;}catch(e){return 'WORN ERR '+e;}}})).get()
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'cam';})()
+wait 30
+shot conarm722-iron-front
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);return 'cam';})()
+logabsent failed to render
+logabsent Unknown error while fetching texture

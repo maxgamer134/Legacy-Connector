@@ -1,0 +1,27 @@
+# An attribute modifier of a 1.15.2 mod that says nothing about saving is saved with the player, as up to 1.15.2 (HealthCommand: "/health set" gives the
+# maximum health a modifier with an id of its own). It is still there after the world was left and opened, and the mod can replace and remove it then.
+# "given" lists the server's modifiers: one, with its amount. That one marked setSaved(false) is gone after reopening: modifiers1152-ability.
+# Jars: <test jars>.
+mods: 1.15.2 healthcommand-forge-1.15.2-1.4.1
+failures: all
+wait 40
+cmd /gamemode survival @s
+wait 10
+expect ^START health=20.0 max=20.0 given=$ :: (function(){var p=server.getPlayerList().getPlayers().get(0),l=p.getAttribute(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').MAX_HEALTH).getModifiers().toArray(),a=[];for(var i=0;i<l.length;i++)a.push(l[i].amount().toFixed(1));return 'START health='+mc.player.getHealth().toFixed(1)+' max='+mc.player.getMaxHealth().toFixed(1)+' given='+a.join('/');})()
+cmd /health set @s 40
+wait 10
+expect ^SET health=40.0 max=40.0 given=20.0$ :: (function(){var p=server.getPlayerList().getPlayers().get(0),l=p.getAttribute(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').MAX_HEALTH).getModifiers().toArray(),a=[];for(var i=0;i<l.length;i++)a.push(l[i].amount().toFixed(1));return 'SET health='+mc.player.getHealth().toFixed(1)+' max='+mc.player.getMaxHealth().toFixed(1)+' given='+a.join('/');})()
+reload
+wait 40
+expect ^REOPENED health=40.0 max=40.0 given=20.0$ :: (function(){var p=server.getPlayerList().getPlayers().get(0),l=p.getAttribute(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').MAX_HEALTH).getModifiers().toArray(),a=[];for(var i=0;i<l.length;i++)a.push(l[i].amount().toFixed(1));return 'REOPENED health='+mc.player.getHealth().toFixed(1)+' max='+mc.player.getMaxHealth().toFixed(1)+' given='+a.join('/');})()
+shot savedmodifier1152-health
+cmd /health set @s 30
+wait 10
+expect ^AGAIN health=30.0 max=30.0 given=10.0$ :: (function(){var p=server.getPlayerList().getPlayers().get(0),l=p.getAttribute(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').MAX_HEALTH).getModifiers().toArray(),a=[];for(var i=0;i<l.length;i++)a.push(l[i].amount().toFixed(1));return 'AGAIN health='+mc.player.getHealth().toFixed(1)+' max='+mc.player.getMaxHealth().toFixed(1)+' given='+a.join('/');})()
+cmd /health reset @s
+wait 10
+expect ^RESET health=20.0 max=20.0 given=$ :: (function(){var p=server.getPlayerList().getPlayers().get(0),l=p.getAttribute(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').MAX_HEALTH).getModifiers().toArray(),a=[];for(var i=0;i<l.length;i++)a.push(l[i].amount().toFixed(1));return 'RESET health='+mc.player.getHealth().toFixed(1)+' max='+mc.player.getMaxHealth().toFixed(1)+' given='+a.join('/');})()
+reload
+wait 40
+expect ^GONE health=20.0 max=20.0 given=$ :: (function(){var p=server.getPlayerList().getPlayers().get(0),l=p.getAttribute(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').MAX_HEALTH).getModifiers().toArray(),a=[];for(var i=0;i<l.length;i++)a.push(l[i].amount().toFixed(1));return 'GONE health='+mc.player.getHealth().toFixed(1)+' max='+mc.player.getMaxHealth().toFixed(1)+' given='+a.join('/');})()
+logabsent (?i)Modifier is already applied|(VerifyError|NoSuchMethodError|ClassCastException).*(healthcommand|AttributeModifier)

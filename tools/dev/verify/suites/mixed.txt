@@ -1,5 +1,7 @@
 # All of the above in one game. Exact file names: the metrics are only comparable for this jar set (another CodeChickenCore/Lib build
 # changes the counts); a missing pinned jar with another build present is a SETUP failure (picker.py). Jars: H: suite-jars (DOWNLOADS.md).
+# blocks: 925 to 927 stay. witchery:disease takes itself away at random (then blocks_lost is 7), and a random tick can release the pressed
+# snow pressure plate, which then finds no floor. The baseline holds the lowest count
 1.7.10 Thaumcraft-1.7.10-4.2.3.5.jar
 1.7.10 Baubles-1.7.10-1.0.1.10.jar
 1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal.jar

@@ -1,0 +1,16 @@
+# Worn dyeable armour of an old mod (1.15.2 Mine Mine no Mi): the piece in its own colour and, over it, its "_overlay" texture: the writing and the gold
+# trim on the back of the marine captain's cape, the pirate captain's trim, the bandana. Three armor stands, capes seen from behind.
+# Jars: <test jars>.
+mods: 1.15.2 mine-mine-no-mi-1.15.2-0.8.2
+wait 40
+cmd /gamemode creative
+cmd /time set noon
+cmd /weather clear
+cmd /tp @s 0.5 -60 1.5 0 10
+cmd /summon minecraft:armor_stand -1.0 -60 4.5 {Rotation:[0f,0f],NoGravity:1b,ArmorItems:[{},{},{id:"mineminenomi:marine_captain_cape",count:1},{}]}
+cmd /summon minecraft:armor_stand 0.5 -60 4.5 {Rotation:[0f,0f],NoGravity:1b,ArmorItems:[{},{},{id:"mineminenomi:pirate_captain_cape",count:1},{}]}
+cmd /summon minecraft:armor_stand 2.0 -60 4.5 {Rotation:[180f,0f],NoGravity:1b,ArmorItems:[{},{},{},{id:"mineminenomi:bandana",count:1}]}
+wait 40
+expect ^stands=3 filled=3$ :: (function(){var n=0,f=0;var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(e instanceof Java.type('net.minecraft.world.entity.decoration.ArmorStand')){n++;var a=e.getArmorSlots().iterator();while(a.hasNext())if(!a.next().isEmpty())f++;}}return 'stands='+n+' filled='+f;})()
+shot dyedarmor1152-overlay
+logabsent injector not applied: HumanoidArmorLayerDyed1201Mixin|Error rendering entity|Rendering entity in world

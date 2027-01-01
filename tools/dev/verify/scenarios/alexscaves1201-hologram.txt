@@ -35,7 +35,7 @@ expect ^listening$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({
 wait 10
 expect ^screen after$ :: (function(){Java.type('java.lang.System').setProperty('lc.holo.screen.state','after');return 'screen after';})()
 wait 10
-expect ^hologram (effect target [1-9][0-9]+ |pack .*screen [1-9][0-9]+$).*$ :: (function(){var S=Java.type('java.lang.System');var compat=Java.type('org.kylepitcock.legacyconnector.compat.IrisState').compatPack();return 'hologram '+(compat?'pack target '+S.getProperty('lc.holo.above')+' screen '+S.getProperty('lc.holo.screen'):'effect target '+S.getProperty('lc.holo.above')+' screen '+S.getProperty('lc.holo.screen'));})()
+expect ^hologram (effect target [1-9][0-9]+ |pack .*screen [1-9][0-9]+$).*$ :: (function(){var S=Java.type('java.lang.System');var compat=Java.type('org.kylebeep.legacyconnector.compat.IrisState').compatPack();return 'hologram '+(compat?'pack target '+S.getProperty('lc.holo.above')+' screen '+S.getProperty('lc.holo.screen'):'effect target '+S.getProperty('lc.holo.above')+' screen '+S.getProperty('lc.holo.screen'));})()
 logabsent Exception in thread|could not find uniform named Sampler0 in the specified shader program
 # Maglev rail: getRailMaxSpeed is the vanilla rail's plus 0.3 (Forge's rail extension method). A cart resting on it gets 0.7 blocks per tick
 # as its rail speed limit (AbstractMinecart.getMaxSpeedWithRail, what the cart's movement is clamped to); on a plain rail 0.4.

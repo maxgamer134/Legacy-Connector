@@ -1,0 +1,12 @@
+# Up to 1.18.2 the disk feature placed nothing where its origin was not in water. 1.19 moved that check to the placement of the game's own disks, so
+# Croptopia's salt ore, one try a chunk without a check of its own, lay on every meadow. Counts the ore at the top of the ground, under water and dry.
+mods: 1.18.2 Croptopia-1.18.2
+world: minecraft:normal
+wait 100
+cmd /gamemode spectator
+cmd /tp @s 200 120 200 0 90
+wait 200
+js (function(){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var l=server.overworld(),H=Java.type('net.minecraft.world.level.levelgen.Heightmap').Types.OCEAN_FLOOR,B=Java.type('net.minecraft.core.BlockPos'),dry=0,wet=0,water=0,c=mc.player.chunkPosition();for(var x=(c.x-4)*16;x<(c.x+5)*16;x++)for(var z=(c.z-4)*16;z<(c.z+5)*16;z++){var y=l.getHeight(H,x,z),w=!l.getFluidState(new B(x,y,z)).isEmpty();if(w)water++;if((''+l.getBlockState(new B(x,y-1,z))).indexOf('croptopia:salt_ore')>=0){if(w)wet++;else dry++;}}java.lang.System.setProperty('lc.disks','dry='+dry+' wet='+wet+' waterColumns='+water);return 'ok';}catch(e){return ''+e;}}})).join();})()
+# a disk around a wet origin may reach the shore; most of the ore is under water
+expect ^DISKS mostly wet :: (function(){var t=''+java.lang.System.getProperty('lc.disks'),m=/dry=(\d+) wet=(\d+)/.exec(t);return 'DISKS '+(m&&parseInt(m[2])>0&&parseInt(m[1])<parseInt(m[2])?'mostly wet ':'on dry land ')+t;})()
+shot disks

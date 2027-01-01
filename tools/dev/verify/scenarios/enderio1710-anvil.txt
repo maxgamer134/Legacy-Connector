@@ -1,0 +1,68 @@
+# EnderIO 2.3.0.429 (1.7.10, #751 item 29): its dark steel anvil with a player: placed, opened, a sword renamed, a dark steel sword upgraded, both results taken.
+# Read in the mod: ContainerDarkSteelAnvil extends the game's ContainerRepair (a new name costs 7 levels for an item that wears) and its upgrades come through
+# AnvilUpdateEvent with the levels the upgrade names. Its own slot reads the count to use up once, so the whole right stack goes.
+# judge: the anvil screen with the sword left and right, its new name in the field and "Enchantment Cost: 7"; then the dark steel sword with the upgrade item.
+mods: 1.7.10 EnderIO-1.7.10-2.3.0.429
+mods: 1.7.10 EnderCore-1.7.10-0.2.0.39
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /fill -4 149 -4 4 153 6 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 45
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /experience set @s 30 levels
+wait 10
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTake=function(i){var o="";mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);o="clicked";});return o;}; lcSlot=function(p,i){return p.containerMenu.getSlot(i).getItem();}; "ready"
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(new lcLS(lcT("crazypants.enderio.EnderIO").blockDarkSteelAnvil)));})
+wait 10
+use
+wait 20
+expect ^enderio:.*anvil.* hand empty true$ :: lcOn(function(p){return lcBR.BLOCK.getKey(server.overworld().getBlockState(new lcBP(0,149,0)).getBlock())+" hand empty "+p.getMainHandItem().isEmpty();})
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,new lcS(lcI.DIAMOND_SWORD));})
+look 0 37
+wait 10
+use
+wait 20
+expect ^slots 39$ :: lcOn(function(p){return "slots "+p.containerMenu.slots.size();})
+js lcTake(30)
+wait 5
+js lcTake(0)
+wait 10
+# behind the name, so that the letter comes after it
+click 390 124
+type X
+wait 20
+expect ^named .*X, levels 30$ :: lcOn(function(p){return "named "+lcSlot(p,2).getHoverName().getString()+", levels "+p.experienceLevel;})
+shot enderio-anvil-rename
+js lcTake(2)
+wait 10
+js lcTake(30)
+wait 10
+expect ^in hand .*X, levels 23, left true$ :: lcOn(function(p){return "in hand "+p.getInventory().getItem(0).getHoverName().getString()+", levels "+p.experienceLevel+", left "+lcSlot(p,0).isEmpty();})
+expect ^given true true$ :: lcOn(function(p){var I=lcT("crazypants.enderio.item.darksteel.DarkSteelItems").itemDarkSteelSword,s=new lcLS(I),l=lcT("crazypants.enderio.item.darksteel.DarkSteelRecipeManager").instance.getUpgrades().iterator();while(l.hasNext()){var u=l.next();if(u.canAddToItem(s)){lcCost=u.getLevelCost();return lcGive(p,0,lcLS.mcc$toModern(s))+" "+(lcGive(p,1,lcLS.mcc$toModern(u.getUpgradeItem().copy()))=="given true");}}return "no upgrade";})
+cmd /experience set @s 60 levels
+wait 10
+js lcTake(30)
+wait 5
+js lcTake(0)
+wait 5
+js lcTake(31)
+wait 5
+js lcTake(1)
+wait 20
+expect ^upgraded true$ :: lcOn(function(p){return "upgraded "+(!lcSlot(p,2).isEmpty()&&!lcS.isSameItemSameComponents(lcSlot(p,2),lcSlot(p,0)));})
+shot enderio-anvil-upgrade
+js lcTake(2)
+wait 10
+js lcTake(30)
+wait 10
+expect ^taken true, paid as asked true, left empty true true$ :: lcOn(function(p){return "taken "+!p.getInventory().getItem(0).isEmpty()+", paid as asked "+(60-p.experienceLevel==lcCost)+", left empty "+lcSlot(p,0).isEmpty()+" "+lcSlot(p,1).isEmpty();})
+close
+wait 10
+expect ^slots 46$ :: lcOn(function(p){return "slots "+p.containerMenu.slots.size();})
+logabsent NullPointerException

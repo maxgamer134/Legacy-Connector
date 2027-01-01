@@ -1,0 +1,33 @@
+# How long a frame with many tile entities of old mods takes: every block with a tile entity of Thaumcraft 4 and Botania (1.7.10), four of each side by
+# side, in one view that is held still. The view is drawn 9 times 40 frames after a warm-up; the answer is the middle value (lowest..highest) per frame,
+# once with the tiles and once without, first the processor time of the render thread, then the clock.
+# judge: compare "with" minus "without" of two builds drawn the same way; first without performance mods (NOPERF=1), then with them.
+failures: all
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Botania
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -20 144 -4 20 148 40 minecraft:stone
+cmd /fill -20 149 -4 20 165 40 minecraft:air
+wait 10
+expect ^placed [0-9]{3,} of [0-9]+ kinds$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,E=Java.type('net.minecraft.world.level.block.EntityBlock'),P=Java.type('net.minecraft.core.BlockPos'),S=Java.type('java.lang.System');if(S.getProperty('lc.tiles')!==null)return S.getProperty('lc.tiles');var ids=[];var it=R.keySet().iterator();while(it.hasNext()){var id=it.next(),ns=String(id.getNamespace());if((ns=='thaumcraft'||ns=='botania')&&E.class.isInstance(R.get(id)))ids.push(id);}ids.sort(function(a,b){return String(a)<String(b)?-1:1;});server.executeBlocking(function(){var l=server.overworld(),n=0;for(var i=0;i<ids.length*4;i++){var x=-18+(i%19)*2,z=4+Math.floor(i/19)*2;if(z>38)break;try{l.setBlock(new P(x,149,z),R.get(ids[Math.floor(i/4)]).defaultBlockState(),18);n++;}catch(e){}}S.setProperty('lc.tiles','placed '+n+' of '+ids.length+' kinds');});return S.getProperty('lc.tiles');})()
+cmd /gamemode spectator @s
+cmd /tp @s 0.5 155 -1.5 0 25
+wait 140
+cmd /tick freeze
+wait 20
+shot tiles-frametime
+expect ^FT with cpu ms :: (function(){var T=Java.type('java.lang.management.ManagementFactory').getThreadMXBean(),G=Java.type('org.lwjgl.opengl.GL11'),S=Java.type('java.lang.System');var w=[],c=[];function go(n){for(var i=0;i<n;i++){mc.getMainRenderTarget().bindWrite(true);mc.gameRenderer.renderLevel(mc.getTimer());}G.glFinish();}go(150);for(var r=0;r<9;r++){var a=S.nanoTime(),b=T.getCurrentThreadCpuTime();go(40);w.push((S.nanoTime()-a)/40e6);c.push((T.getCurrentThreadCpuTime()-b)/40e6);}function m(x){x.sort(function(p,q){return p-q;});return x[4].toFixed(3)+' ('+x[0].toFixed(3)+'..'+x[8].toFixed(3)+')';}return 'FT with cpu ms '+m(c)+' wall ms '+m(w);})()
+cmd /tick unfreeze
+cmd /fill -20 149 -4 20 160 40 minecraft:air
+wait 60
+cmd /tick freeze
+wait 20
+shot tiles-frametime-empty
+expect ^FT without cpu ms :: (function(){var T=Java.type('java.lang.management.ManagementFactory').getThreadMXBean(),G=Java.type('org.lwjgl.opengl.GL11'),S=Java.type('java.lang.System');var w=[],c=[];function go(n){for(var i=0;i<n;i++){mc.getMainRenderTarget().bindWrite(true);mc.gameRenderer.renderLevel(mc.getTimer());}G.glFinish();}go(150);for(var r=0;r<9;r++){var a=S.nanoTime(),b=T.getCurrentThreadCpuTime();go(40);w.push((S.nanoTime()-a)/40e6);c.push((T.getCurrentThreadCpuTime()-b)/40e6);}function m(x){x.sort(function(p,q){return p-q;});return x[4].toFixed(3)+' ('+x[0].toFixed(3)+'..'+x[8].toFixed(3)+')';}return 'FT without cpu ms '+m(c)+' wall ms '+m(w);})()
+cmd /tick unfreeze

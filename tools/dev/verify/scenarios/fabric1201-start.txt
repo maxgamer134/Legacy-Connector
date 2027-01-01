@@ -1,0 +1,31 @@
+# The first start with a Fabric 1.20.1 mod (docs/wiki/Fabric-1.20.1.md): Windchimes 1.2.4 (blocks, a block entity with a renderer, sounds, recipes; no
+# mixins) translated by the layer and loaded by Sinytra Connector with Forgified Fabric API. The lane is off by default: the prop line turns it on.
+# CoFH Core is here because the layer's 1.20.1 runtime once started only with a Forge 1.20.1 mod; fabric1201-start-alone is the same without it.
+# only a picture shows: whether the chime hangs the right way up and sways.
+mods: fabric-1.20.1 windchimes-1.2.4
+mods: . connector-2.0.0
+mods: . forgified-fabric-api-0.116
+mods: 1.20.1 cofh_core-1.20.1
+prop: legacyconnector.fabric1201=true
+wait 40
+expect ^MODS connector=true fabric_api=true windchimes=true$ :: 'MODS '+['connector','fabric_api','windchimes'].map(function(i){return i+'='+Java.type('net.neoforged.fml.ModList').get().isLoaded(i);}).join(' ')
+# the main entrypoint ran: blocks, items, the block entity type and the sounds are registered
+expect ^REGISTERED blocks=3 items=3 types=[1-9] sounds=[1-9]\d*$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n=function(r){var k=0;r.keySet().forEach(function(i){if(i.getNamespace()=='windchimes')k++;});return k;};return 'REGISTERED blocks='+n(R.BLOCK)+' items='+n(R.ITEM)+' types='+n(R.BLOCK_ENTITY_TYPE)+' sounds='+n(R.SOUND_EVENT);})()
+# its 1.20.1 data: folders and recipe format changed in 1.21
+expect ^RECIPES 3$ :: (function(){var n=0;mc.level.getRecipeManager().getRecipeIds().forEach(function(i){if(i.getNamespace()=='windchimes')n++;});return 'RECIPES '+n;})()
+expect ^MODELS bad=0$ :: (function(){var S=Java.type('net.minecraft.world.item.ItemStack'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,bad=0,m=mc.getModelManager().getMissingModel();R.forEach(function(i){if(R.getKey(i).getNamespace()=='windchimes'&&mc.getItemRenderer().getItemModelShaper().getItemModel(new S(i))==m)bad++;});return 'MODELS bad='+bad;})()
+cmd /gamemode creative @s
+cmd /fill -3 152 3 3 152 3 minecraft:stone
+cmd /setblock -2 151 3 windchimes:iron_chime
+cmd /setblock 0 151 3 windchimes:bamboo_chime
+cmd /setblock 2 151 3 windchimes:copper_chime
+cmd /fill -3 148 -3 3 148 3 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 -10
+wait 60
+expect ^ENTITIES 3 renderers=3$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),n=0,r=0;[-2,0,2].forEach(function(x){var b=mc.level.getBlockEntity(new P(x,151,3));if(b!=null){n++;if(mc.getBlockEntityRenderDispatcher().getRenderer(b)!=null)r++;}});return 'ENTITIES '+n+' renderers='+r;})()
+# the renderer drew: it is the only one to ask for this picture, which the game loads on its first use
+expect ^DRAWN true$ :: 'DRAWN '+(mc.getTextureManager().getTexture(Java.type('net.minecraft.resources.ResourceLocation').parse('windchimes:textures/iron_chime.png'),null)!=null)
+shot fabric1201-chimes
+logabsent windchimes.*is not loaded
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException).*(windchimes|fabricmc)
+logabsent Couldn't parse (element|data file).*windchimes

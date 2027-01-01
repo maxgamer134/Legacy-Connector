@@ -1,0 +1,32 @@
+# KubeJS 1.19.2 lets a pack set how bright the dirt behind menus and lists is and how large its tiles are (client.properties: menuBackgroundBrightness,
+# menuInnerBackgroundBrightness, menuBackgroundScale). It changes constants of the game's drawing methods, which 1.21.1's no longer have; the layer draws
+# that dirt for old mods' screens and asks for the same constants. The settings are changed in the running game: Mouse Tweaks' settings screen gets brighter
+# by the ratio of the numbers, and Controlling's key list, whose rows and strips have settings of their own, is to look at.
+#   NOPERF=1 SEARCH_EXTRA=<folder with the 1.19.2 jars> tools/dev/verify-client.sh kubejs1192-menudirt
+mods: 1.19.2 kubejs-forge-1902.6.2
+mods: 1.19.2 rhino-forge-1902
+mods: 1.19.2 architectury-6
+mods: 1.19.2 MouseTweaks-forge-mc1.19
+mods: 1.19.2 Controlling-forge-1.19.2
+mods: 1.19.2 Searchables-forge-1.19.2
+world: minecraft:flat
+cmd /time set day
+wait 40
+expect ^LOADED true true true$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();return 'LOADED '+L.isLoaded('kubejs')+' '+L.isLoaded('mousetweaks')+' '+L.isLoaded('controlling');})()
+js var lcSet=function(name,v){var C=Java.type('dev.latvian.mods.kubejs.client.ClientProperties');var f=C.class.getDeclaredField(name);f.setAccessible(true);f.set(C.get(),v);}; var lcMean=function(){var o=0;mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var g=mc.getWindow().getGuiScale(),n=0;for(var y=0;y<32*g;y++)for(var x=0;x<32*g;x++){o+=im.getPixelRGBA(x,y)&255;n++;}im.close();o/=n;});return o;}; var lcFirst=0; "ready"
+expect ^TWEAKS OK$ :: (function(){try{var S=Java.type('yalter.mousetweaks.ConfigScreen');mc.setScreen(new S(null));return 'TWEAKS OK';}catch(e){return 'TWEAKS '+e;}})()
+wait 20
+shot menudirt1192-game
+expect ^NUMBERS 64 32 32$ :: (function(){var d=mc.screen.legacyconnector$dirt();return 'NUMBERS '+d.shade()+' '+d.inner()+' '+d.tile();})()
+expect ^GAME ok=true :: (function(){lcFirst=lcMean();return 'GAME ok='+(lcFirst>15&&lcFirst<55)+' red='+lcFirst.toFixed(1);})()
+js lcSet('menuBackgroundBrightness',java.lang.Integer.valueOf(160)); lcSet('menuInnerBackgroundBrightness',java.lang.Integer.valueOf(110)); lcSet('menuBackgroundScale',java.lang.Float.valueOf(64)); "set"
+wait 20
+shot menudirt1192-bright-large
+expect ^NUMBERS 160 32 64$ :: (function(){var d=mc.screen.legacyconnector$dirt();return 'NUMBERS '+d.shade()+' '+d.inner()+' '+d.tile();})()
+expect ^BRIGHT ok=true :: (function(){var r=lcMean()/lcFirst;return 'BRIGHT ok='+(r>2.0&&r<3.0)+' ratio='+r.toFixed(2);})()
+expect ^KEYS OK$ :: (function(){try{var S=Java.type('com.blamejared.controlling.client.NewKeyBindsScreen');mc.setScreen(new S(null,mc.options));return 'KEYS OK';}catch(e){return 'KEYS '+e;}})()
+wait 20
+expect ^LIST 160 110 64$ :: (function(){var l=null;mc.screen.children().forEach(function(c){if(c instanceof Java.type('net.minecraft.client.gui.components.AbstractSelectionList'))l=c;});if(l===null)return 'LIST none';var d=l.legacyconnector$dirt();return 'LIST '+d.shade()+' '+d.inner()+' '+d.tile();})()
+shot menudirt1192-keys
+js mc.setScreen(null); "closed"
+logabsent InvalidInjectionException.*kubejs

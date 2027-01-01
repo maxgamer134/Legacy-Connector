@@ -5,7 +5,7 @@ var __p = String(java.lang.System.getProperty("legacyconnector.serverTickScript"
 load(__p.substring(0, __p.lastIndexOf("/") + 1) + "lib-reika.js");
 var X = 100, Y = 60, Z = 100;
 var ITEMNAME = "tc:" + String(java.lang.System.getProperty("tc.item") || "");
-function legacy(e) { return Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(e); }
+function legacy(e) { return Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(e); }
 function legacyWorld() { return Java.type("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(lvl()); }
 
 if (typeof CARTS === "undefined") CARTS = [];

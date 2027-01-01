@@ -1,0 +1,5 @@
+{"suite": "ie1182-windmill",
+ "jars": [
+  {"line": ["1.18.2", "ImmersiveEngineering-1.18.2-8.4.0"], "file": "ImmersiveEngineering-1.18.2-8.4.0-161.jar", "project": "tIm2nV03", "version": "g7u3ovfs", "size": 10990611, "sha1": "9ca0db60f9a988a362d8fb96088dcd464109a98d", "sha512": "5c3a8b1527ae768576077ad94e1c35e84448a6bc79b2f7eeeb95b85a470502710e7f8607b2f956482d8a1018c0738eeb02ab49b8e7608dbbb820a60fefb8b664", "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/g7u3ovfs/ImmersiveEngineering-1.18.2-8.4.0-161.jar"}
+ ],
+ "missing": []}

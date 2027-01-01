@@ -1,0 +1,60 @@
+# #749: Scape and Run Parasites' lists of mobs that fight or flee from the parasites on sight name mobs by their id. A mob of today's game or of a modern mod had no id for the old mod.
+# The lists are written into the mod's own config file and read by its own method. The lines are the reporter's: a name of 1.12.2 that is another today (villager_golem), a whole mod (iceandfire: a dragon, a hippogryph),
+# and full names (a bogged fights, a villager and a fox flee); a stray that is on no list does neither.
+# judge: listed-dragon: a fire dragon and a parasite near each other.
+mods: 1.12.2 SRParasites-1.10.9
+mods: 1.20.1 iceandfire-2.1.13-1.20.1-beta-5
+mods: . citadel-2.7.1-1.21.1
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule mobGriefing false
+# /kill makes the mobs of the step before drop their loot where the next parasite stands, and a fox runs to items
+cmd /gamerule doMobLoot false
+cmd /difficulty normal
+cmd /time set 18000
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /tp @s 10.5 -56 0.5 40 10
+wait 20
+js lpT=function(s){return Java.type(s);};lpSrv=function(f){var o='';server.executeBlocking(function(){try{o=f(server.overworld());}catch(x){o='error '+x;}});log.info('LISTS '+o);return o;};lpC=lpT('com.dhanantry.scapeandrunparasites.util.config.SRPConfig');lpOne=function(l,id,x,z,ai){var e=lpT('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.get(lpT('net.minecraft.resources.ResourceLocation').parse(id)).create(l);e.setPos(x,-60,z);e.setNoAi(!ai);e.setPersistenceRequired();e.setInvulnerable(true);l.addFreshEntity(e);return e;};lpHas=function(sel,name){var r=false;sel.getAvailableGoals().forEach(function(g){var k=g.getGoal();if((''+k.getClass().getName()).indexOf('LegacyGoal1122')>=0&&(''+k.task().getClass().getName()).indexOf(name)>=0)r=true;});return r;};'ok'
+js lpR=false;'ok'
+expect ^READ minecraft:villager_golem,iceandfire,minecraft:bogged / minecraft:villager,minecraft:fox$ :: lpSrv(function(l){var F=lpT('java.nio.file.Files'),p=mc.gameDirectory.toPath().resolve('config').resolve('srparasites').resolve('SRParasites.cfg'),out=new java.util.ArrayList(),skip=false;F.readAllLines(p).forEach(function(s){if(skip){if(s.trim()=='>'){skip=false;out.add(s);}return;}out.add(s);var add=s.trim()=='S:"Mobs with new target task" <'?['minecraft:villager_golem','iceandfire','minecraft:bogged']:s.trim()=='S:"Mobs with new avoid task" <'?['minecraft:villager','minecraft:fox']:null;if(add!=null){skip=true;add.forEach(function(a){out.add('        '+a);});}});F.write(p,out);lpC.readConfig();return 'READ '+Java.from(lpC.entitiesWillAttack).join(',')+' / '+Java.from(lpC.entitiesWillAvoid).join(',');})
+js lpSrv(function(l){lpP=lpOne(l,'srparasites:sim_human',0.5,14.5,false);lpM=lpOne(l,'minecraft:iron_golem',0.5,6.5,true);return 'placed '+lpM.getType();})
+wait 40
+expect ^FIGHTS minecraft:iron_golem task true target parasite true :: lpSrv(function(l){lpR=lpR||lpM.getTarget()==lpP;return 'FIGHTS minecraft:iron_golem task '+lpHas(lpM.targetSelector,'NearestAttackableTarget')+' target parasite '+lpR;})
+cmd /kill @e[type=!player]
+js lpR=false;'ok'
+wait 10
+js lpSrv(function(l){lpP=lpOne(l,'srparasites:sim_human',0.5,14.5,false);lpM=lpOne(l,'iceandfire:hippogryph',0.5,6.5,true);return 'placed '+lpM.getType();})
+wait 40
+# it gets the task; in 15 seconds of run 52003313469 it took no target, and why is not known
+expect ^FIGHTS iceandfire:hippogryph task true :: lpSrv(function(l){lpR=lpR||lpM.getTarget()==lpP;return 'FIGHTS iceandfire:hippogryph task '+lpHas(lpM.targetSelector,'NearestAttackableTarget')+' target parasite '+lpR;})
+cmd /kill @e[type=!player]
+js lpR=false;'ok'
+wait 10
+js lpSrv(function(l){lpP=lpOne(l,'srparasites:sim_human',0.5,14.5,false);lpM=lpOne(l,'minecraft:bogged',0.5,6.5,true);return 'placed '+lpM.getType();})
+wait 40
+expect ^FIGHTS minecraft:bogged task true target parasite true :: lpSrv(function(l){lpR=lpR||lpM.getTarget()==lpP;return 'FIGHTS minecraft:bogged task '+lpHas(lpM.targetSelector,'NearestAttackableTarget')+' target parasite '+lpR;})
+cmd /kill @e[type=!player]
+js lpR=false;'ok'
+wait 10
+js lpSrv(function(l){lpP=lpOne(l,'srparasites:sim_human',0.5,14.5,false);lpM=lpOne(l,'iceandfire:fire_dragon',0.5,6.5,true);return 'placed '+lpM.getType();})
+wait 40
+expect ^FIGHTS iceandfire:fire_dragon task true target parasite true :: lpSrv(function(l){lpR=lpR||lpM.getTarget()==lpP;return 'FIGHTS iceandfire:fire_dragon task '+lpHas(lpM.targetSelector,'NearestAttackableTarget')+' target parasite '+lpR;})
+shot listed-dragon
+cmd /kill @e[type=!player]
+wait 10
+js lpSrv(function(l){lpP=lpOne(l,'srparasites:sim_human',0.5,10.5,false);lpM=lpOne(l,'minecraft:villager',0.5,7.5,true);lpD=lpM.distanceTo(lpP);return 'placed villager at '+lpD;})
+wait 80
+expect ^AVOIDS task true further true :: lpSrv(function(l){return 'AVOIDS task '+lpHas(lpM.goalSelector,'AvoidEntity')+' further '+(lpM.distanceTo(lpP)>lpD+2)+' '+lpD+' to '+lpM.distanceTo(lpP);})
+cmd /kill @e[type=!player]
+wait 10
+js lpSrv(function(l){lpP=lpOne(l,'srparasites:sim_human',0.5,10.5,false);lpM=lpOne(l,'minecraft:fox',0.5,7.5,true);lpD=lpM.distanceTo(lpP);return 'placed fox at '+lpD;})
+wait 80
+expect ^FLEES task true further true :: lpSrv(function(l){return 'FLEES task '+lpHas(lpM.goalSelector,'AvoidEntity')+' further '+(lpM.distanceTo(lpP)>lpD+2)+' '+lpD+' to '+lpM.distanceTo(lpP)+' holds '+lpM.getMainHandItem()+' items '+l.getEntitiesOfClass(lpT('net.minecraft.world.entity.item.ItemEntity').class,lpP.getBoundingBox().inflate(16)).size();})
+cmd /kill @e[type=!player]
+wait 10
+js lpSrv(function(l){lpP=lpOne(l,'srparasites:sim_human',0.5,14.5,false);lpM=lpOne(l,'minecraft:stray',0.5,6.5,true);return 'placed stray';})
+wait 60
+expect ^UNLISTED fights false flees false :: lpSrv(function(l){return 'UNLISTED fights '+lpHas(lpM.targetSelector,'NearestAttackableTarget')+' flees '+lpHas(lpM.goalSelector,'AvoidEntity');})
+logabsent Problem with spawning entity|AI task .* failed

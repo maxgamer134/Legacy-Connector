@@ -1,8 +1,9 @@
 # 1.12.2 Botania add-ons (ExtraBotany, Botania Tweaks, Incorporeal) on 1.7.10 Botania through the cross-version linker: hybrid blocks and tiles
-# (add-on classes extending 1.7.10 Botania's), BotaniaFills. Test jars: SEARCH_EXTRA=<folder with 1.7.10/ and 1.12.2/>, never committed.
+# (add-on classes extending 1.7.10 Botania's), BotaniaFills. Incorporeal is pinned to 1.2.5 (the baseline's build; "incorporeal" alone also matched
+# 1.0.4, which registers fewer blocks). Test jars: SEARCH_EXTRA=<folder with 1.7.10/ and 1.12.2/>, never committed.
 1.7.10 Botania+r1.8-249
 1.7.10 Baubles-1.7.10
 1.12.2 Baubles-1.12
 1.12.2 ExtraBotany-r1.1-60
 1.12.2 botaniatweaks-1.9.0
-1.12.2 incorporeal
+1.12.2 incorporeal-1.12.2-1.2.5

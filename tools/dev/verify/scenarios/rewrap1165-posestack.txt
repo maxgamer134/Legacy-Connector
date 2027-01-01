@@ -2,8 +2,9 @@
 # @ModifyVariable at the head of renderLevel takes the frame's PoseStack (1.16 passed one; 1.21.1 passes the frustum matrix) and keeps it, with
 # the partial tick from a second @ModifyVariable, in fields its mixin adds to the level renderer, for its own world-render event. The handler must
 # run every frame with a pose stack that carries the frame's camera rotation (looking down: not the identity) and a partial tick in [0, 1].
-# Open gap (2026-12-21): the library posts that event at RenderSystem.pushMatrix() after the block outline, a call 1.17 removed (1.21.1 pushes the
-# model-view stack once, early in renderLevel), so that injection point is dropped and the event never fires. No mod of the test pack listens to it.
+# The library posts that event from an @Inject at RenderSystem.pushMatrix() after the block outline (sliced from BlockHitResult.getBlockPos),
+# a call 1.17 removed; 1.21.1 calls DebugRenderer.render at that place (mixin-targets.tsv S row LevelRenderer.renderLevel), so the point moves
+# there. EVENT: a listener of the library's event counts its posts over 40 ticks of rendering, each with the pose stack the handler kept.
 #   SEARCH_EXTRA=<folder with the jar> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh rewrap1165-posestack
 mods: 1.16.5 supermartijn642corelib-1.0.16-mc1.16.5
 world: minecraft:flat
@@ -11,4 +12,7 @@ cmd /gamemode creative @s
 look 30 60
 wait 60
 expect ^KEPT rotated=true partial=true$ :: (function(){try{var r=mc.levelRenderer;var C=r.getClass();var ps=null,pt=null;while(C!=null){var fs=C.getDeclaredFields();for(var i=0;i<fs.length;i++){var f=fs[i];var t=f.getType().getName();if(f.getName()=='poseStack'&&t.indexOf('PoseStack')>=0){f.setAccessible(true);ps=f.get(r);}if(f.getName()=='partialTicks'&&t=='float'){f.setAccessible(true);pt=f.getFloat(r);}}C=C.getSuperclass();}if(ps==null)return 'KEPT none';var m=ps.last().pose();return 'KEPT rotated='+(Math.abs(m.m11()-1)>0.05||Math.abs(m.m12())>0.05)+' partial='+(pt!=null&&pt>=0&&pt<=1);}catch(x){var e=x;while(e.getCause&&e.getCause()!=null)e=e.getCause();return 'err '+e;}})()
+expect ^LISTEN ok$ :: (function(){try{var L=Java.type('net.minecraft.world.entity.Entity').class.getClassLoader();var E=java.lang.Class.forName('com.supermartijn642.core.render.RenderWorldEvent',true,L);java.lang.System.setProperty('lc.rwe','0');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,E,new (Java.type('java.util.function.Consumer'))({accept:function(e){java.lang.System.setProperty('lc.rwe',''+(parseInt(java.lang.System.getProperty('lc.rwe'))+1));}}));return 'LISTEN ok';}catch(x){var e=x;while(e.getCause&&e.getCause()!=null)e=e.getCause();return 'err '+e;}})()
+wait 40
+expect ^EVENT fired=true$ :: (function(){var n=parseInt(java.lang.System.getProperty('lc.rwe'));return 'EVENT fired='+(n>=10)+(n>=10?'':' n='+n);})()
 logabsent InvalidInjectionException|supermartijn642corelib.*injection.*failed

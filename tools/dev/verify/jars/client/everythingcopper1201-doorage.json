@@ -1,0 +1,5 @@
+{"suite": "everythingcopper1201-doorage",
+ "jars": [
+  {"line": ["1.20.1", "everythingcopper-1.20.1"], "file": "everythingcopper-1.20.1-2.3.4.jar", "project": "73MCa9Po", "version": "ijrOeHx2", "size": 735125, "sha1": "a02780676072eb965def5d45f7b19f1dd1e685e2", "sha512": "d0341b1f26bbaeb79e82c2569fc2789c76a9b907a7dff25834c4004ce0233e03cfaafa0941c5f07ae4a08d2f0fc1cabc16553f501d6600bc1369f53fef6f42d7", "url": "https://cdn.modrinth.com/data/73MCa9Po/versions/ijrOeHx2/everythingcopper-1.20.1-2.3.4.jar"}
+ ],
+ "missing": []}

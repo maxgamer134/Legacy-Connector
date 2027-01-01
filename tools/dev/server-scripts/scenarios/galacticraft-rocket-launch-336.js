@@ -17,7 +17,7 @@ function findRocket() {
   });
   return found;
 }
-var EB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122");
+var EB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");
 if (tick == 0) { L.platform(X0 - 3, Y0, Z0 - 3, 12, 12, 8); RP.teleportTo(L.lvl(), X0 + 1.5, Y0 + 1, Z0 + 5.5, 0, 30); }
 if (tick == 20) {
   var pad = findItem(function (s) { return s.indexOf("galacticraftcore:") == 0 && s.indexOf("landing") >= 0 && s.indexOf("full") < 0 && !/_\d+$/.test(s); });

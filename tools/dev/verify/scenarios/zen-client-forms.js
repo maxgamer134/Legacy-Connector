@@ -12,7 +12,7 @@ function zenOnServer(f) {
 
 function zenBucketTooltip() {
     var fluid = Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidRegistry").getFluid("iron");
-    var bucket = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.FluidBridge1122").modernBucket(fluid);
+    var bucket = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122").modernBucket(fluid);
     if (bucket == null || bucket.isEmpty()) return "no bucket of iron";
     var lines = bucket.getTooltipLines(Java.type("net.minecraft.world.item.Item$TooltipContext").of(mc.level), mc.player,
         Java.type("net.minecraft.world.item.TooltipFlag").NORMAL);

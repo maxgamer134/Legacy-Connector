@@ -1,0 +1,37 @@
+# KubeJS for 1.20.1: a script's foodEaten event runs when the player really eats an apple (a hook of LivingEntity.eat(level, stack), which 1.21.1 no longer calls), and not for bread.
+failures: all
+mods: 1.20.1 kubejs-forge-2001.6.5-build.26
+mods: 1.20.1 rhino-forge-2001.2.3-build.10
+mods: 1.20.1 architectury-9.2.14-forge
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('kubejs')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+js (function(){var F=java.nio.file.Files,P=java.nio.file.Paths;F.createDirectories(P.get('kubejs/server_scripts'));F.write(P.get('kubejs/server_scripts/lc_eat.js'),new java.lang.String("ItemEvents.foodEaten('minecraft:apple', event => { event.server.runCommandSilent('tag @a add lc_ate_apple'); event.server.runCommandSilent('give @a minecraft:diamond 3'); });").getBytes());return 'script written';})()
+cmd /reload
+wait 200
+cmd /gamemode survival @s
+wait 5
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{server.getPlayerList().getPlayers().get(0).getFoodData().setFoodLevel(5);return 'hungry';}catch(e){return 'ERR '+e;}}})).get()
+cmd /item replace entity @s weapon.mainhand with minecraft:bread 2
+slot 0
+look 0 -30
+wait 5
+holduse 45
+wait 50
+expect ^BREAD left=1 told=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'BREAD left='+p.getMainHandItem().getCount()+' told='+p.getTags().contains('lc_ate_apple');}catch(e){return 'ERR '+e;}}})).get()
+cmd /item replace entity @s weapon.mainhand with minecraft:apple 2
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{server.getPlayerList().getPlayers().get(0).getFoodData().setFoodLevel(5);return 'hungry';}catch(e){return 'ERR '+e;}}})).get()
+wait 5
+holduse 45
+wait 50
+expect ^APPLE left=1 told=true diamonds=3$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'APPLE left='+p.getMainHandItem().getCount()+' told='+p.getTags().contains('lc_ate_apple')+' diamonds='+p.getInventory().countItem(Java.type('net.minecraft.world.item.Items').DIAMOND);}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot eaten
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

@@ -1,0 +1,15 @@
+# Dimensions of mods (1.12.2) left and entered again on a fixed seed: the chunks are saved, unloaded and read back, once in the running game and once after a restart
+# with the same world. Every block, its state and the places of the tile entities have to be what they were.
+# launches: 2
+# env: LC_FINGERPRINT_RETURN=1
+# script: world-fingerprint 24000 200
+# expect-log: WORLD FINGERPRINT DONE
+# reject-log: WORLD FINGERPRINT STUCK
+# reject-log: WORLD RETURN CHANGED
+# reject-log: WORLD RETURN NOT UNLOADED
+# reject-log: WORLD REOPENED CHANGED
+# reject-log: SERVERSCRIPT failed
+1.12.2 aether-1.12.2-v1.5.4.1.jar
+1.12.2 dldungeonsjbg-1.14.17-MC1.12.2.jar
+1.12.2 TConstruct-1.12.2-2.13.0.183.jar
+1.12.2 Mantle-1.12-1.3.3.55.jar

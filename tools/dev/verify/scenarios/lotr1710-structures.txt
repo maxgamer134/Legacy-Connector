@@ -1,0 +1,22 @@
+# The Lord of the Rings Mod (1.7.10): the buildings it makes through helpers of its own base class are structures, named after the building, in groups, each with a file; one is built with /place.
+mods: 1.7.10 LOTRMod
+prop: legacyconnector.structurePreviews=true
+failures: all
+world: minecraft:normal
+cmd /gamemode creative @s
+cmd /time set 6000
+expect ^IDS (3[5-9]\d|4\d\d) tower true old world_gen 0 :: (function(){var r=server.registryAccess().registryOrThrow(Java.type('net.minecraft.core.registries.Registries').STRUCTURE),n=0,t=false,o=0;r.keySet().forEach(function(k){if(k.getNamespace()=='lotr'){n++;if(k.getPath()=='angmar_tower')t=true;if(/world_gen/.test(k.getPath()))o++;}});return 'IDS '+n+' tower '+t+' old world_gen '+o;})()
+expect ^ALIAS true :: 'ALIAS '+(server.registryAccess().registryOrThrow(Java.type('net.minecraft.core.registries.Registries').STRUCTURE).get(Java.type('net.minecraft.resources.ResourceLocation').parse('lotr:world_gen_angmar_tower'))!=null)
+expect ^GROUPS .*angmar=\d+ .*tower=\d+ :: (function(){var r=server.registryAccess().registryOrThrow(Java.type('net.minecraft.core.registries.Registries').STRUCTURE),o=[];r.getTags().forEach(function(t){var k=t.getFirst().location();if(k.getNamespace()=='lotr'&&t.getSecond().size()>2)o.push(k.getPath()+'='+t.getSecond().size());});o.sort();return 'GROUPS '+o.join(' ')+' ';})()
+cmd /place structure lotr:gondor_ruins ~20 ~ ~20
+cmd /place structure lotr:hobbit_windmill ~30 ~ ~
+wait 200
+js server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),H=Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').WORLD_SURFACE,x=p.getX(),z=p.getZ(),t=-64;for(var a=-24;a<=48;a+=4)for(var b=-24;b<=48;b+=4)t=Math.max(t,l.getHeight(H,Math.floor(x+a),Math.floor(z+b)));p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,x-8,t+6,z-14,-55,38);}); 'up'
+key 290
+wait 60
+shot lotr-placed
+wait 1000
+js (function(){var J=Java.type,n={},c=0,p=server.getWorldPath(J('net.minecraft.world.level.storage.LevelResource').DATAPACK_DIR).resolve('old_mod_structures/data/lotr/structure');if(!J('java.nio.file.Files').exists(p))return 'FILES 0';J('java.nio.file.Files').list(p).forEach(function(x){c++;});return 'FILES '+c;})()
+wait 1000
+expect within 58 ^FILES [1-9]\d+ :: (function(){var J=Java.type,n={},c=0,p=server.getWorldPath(J('net.minecraft.world.level.storage.LevelResource').DATAPACK_DIR).resolve('old_mod_structures/data/lotr/structure');if(!J('java.nio.file.Files').exists(p))return 'FILES 0';J('java.nio.file.Files').list(p).forEach(function(x){c++;});return 'FILES '+c;})()
+js 'HEAP '+Math.round((Java.type('java.lang.Runtime').getRuntime().totalMemory()-Java.type('java.lang.Runtime').getRuntime().freeMemory())/1048576)

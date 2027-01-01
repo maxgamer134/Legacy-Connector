@@ -1,0 +1,19 @@
+# 1.7.10 items drawn by an item renderer or a block handler hide their back faces in a slot where the old game did: the chest pages of itemculling1710 with
+# Botania and Tinkers' Construct. Not covered here: RotaryCraft's Blast Glass in the hand, dropped, framed and held by an armor stand, and the items of
+# RotaryCraft, ReactorCraft and Natura (none on Modrinth).
+# judge: no icon in the chests lacks a face.
+mods: 1.7.10 Botania+r1.8-249.jar
+mods: 1.7.10 TConstruct-1.7.10-1.8.8.jar
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /tp @s 0.5 150 -2.5 0 25
+cmd /fill -6 149 -6 6 149 8 minecraft:stone
+wait 60
+expect ^FOUND [1-9]\d* :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,S=Java.type('net.minecraft.world.item.ItemStack');special=[];glass=null;R.forEach(function(i){var id=String(R.getKey(i));if(id.indexOf('minecraft:')==0)return;if(glass==null&&/blastglass|blast_glass/i.test(id))glass=i;var s=new S(i);if(mc.getItemRenderer().getModel(s,null,null,0).isCustomRenderer())special.push(i);});page=0;show=function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var C=new (Java.type('net.minecraft.world.SimpleContainer'))(54);for(var k=0;k<54&&page*54+k<special.length;k++)C.setItem(k,new S(special[page*54+k]));var M=Java.type('net.minecraft.world.inventory.ChestMenu');var p=server.getPlayerList().getPlayers().get(0);p.openMenu(new (Java.type('net.minecraft.world.SimpleMenuProvider'))(new (Java.type('net.minecraft.world.inventory.MenuConstructor'))({createMenu:function(n,inv,pl){return M.sixRows(n,inv,C);}}),Java.type('net.minecraft.network.chat.Component').literal('page '+page)));page++;return 'PAGE '+page+' of '+Math.ceil(special.length/54);}})).get();};return 'FOUND '+special.length+' glass '+(glass==null?'none':R.getKey(glass));})()
+expect ^PAGE 1 :: show()
+wait 40
+shot itemculling-botania-page1
+expect ^PAGE 2 :: show()
+wait 40
+shot itemculling-botania-page2

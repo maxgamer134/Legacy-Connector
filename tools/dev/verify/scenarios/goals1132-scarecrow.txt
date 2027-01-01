@@ -1,0 +1,47 @@
+# 1.13.2 in a real client: a mob with a task of a mod's own (EntityAIBase with mutex bits, added when the mob joins the world). Scarecrows builds a scarecrow
+# from clay, two of its arms and a carved pumpkin put on top (the block place event); monsters within 10 blocks that see it run to a place farther from it.
+# The scarecrow's type is a synced value that starts as null and is set in its constructor (SynchedEntityDataNullDefaultMixin).
+#   goals1132-scarecrow-near   the scarecrow, a husk three blocks beside it, time stopped
+#   goals1132-scarecrow-away   the same view after the husk ran
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh goals1132-scarecrow
+mods: 1.13.2 scarecrows-1.13.2-v1.0.6
+failures: all
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('scarecrows')
+cmd /fill -24 149 -24 24 149 24 minecraft:smooth_stone
+cmd /fill -24 150 -24 24 153 24 minecraft:air
+cmd /gamemode creative
+cmd /clear @s
+cmd /tp @s 0.5 150 3.5 180 20
+cmd /setblock 0 150 0 minecraft:clay
+cmd /setblock 1 150 0 scarecrows:arm[facing=east]
+cmd /setblock -1 150 0 scarecrows:arm[facing=west]
+cmd /item replace entity @s weapon.mainhand with minecraft:carved_pumpkin
+wait 40
+js var CROW=function(){var n=0,a='';server.overworld().getAllEntities().forEach(function(e){if(String(e.getEncodeId()).indexOf('scarecrows:')==0){n++;a=' at '+e.blockPosition().toShortString();}});return 'SCARECROW '+n+a;};var HUSK=function(){var r='HUSK none';server.overworld().getAllEntities().forEach(function(e){if(String(e.getEncodeId())!='minecraft:husk')return;var own=0,run=0;e.goalSelector.getAvailableGoals().forEach(function(w){if(w.getGoal().getClass().getName().indexOf('scarecrows')>=0){own++;if(w.isRunning())run++;}});r='HUSK task '+own+' running '+run+' distance '+Math.floor(Math.sqrt(e.distanceToSqr(0.5,150,0.5)));});return r;};
+expect ^SCARECROW 0$ :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return CROW();})).get()
+js mc.submit(new (Java.type('java.lang.Runnable'))({run:function(){var P=Java.type('net.minecraft.core.BlockPos'),V=Java.type('net.minecraft.world.phys.Vec3'),p=new P(0,150,0);mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(new V(0.5,151,0.5),Java.type('net.minecraft.core.Direction').UP,p,false));}}))
+expect within 5 ^SCARECROW 1 at 0, 150, 0$ :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return CROW();})).get()
+# Forge 25 posted the model registry event, in which the mod registers its renderer, on the main bus (MainBus1132)
+expect within 10 ^RENDERER bl4ckscor3 :: (function(){var T=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.get(Java.type('net.minecraft.resources.ResourceLocation').parse('scarecrows:scarecrow'));var r='none';var c=mc.getEntityRenderDispatcher();mc.level.entitiesForRendering().forEach(function(e){if(e.getType()===T)r=c.getRenderer(e).getClass().getName();});return 'RENDERER '+r;})()
+cmd /tp @s 0.5 154 13.5 180 25
+cmd /clear @s
+cmd /tick freeze
+cmd /summon minecraft:husk 3.5 150 0.5 {PersistenceRequired:1b}
+wait 40
+expect ^HUSK task 1 running 0 distance 3$ :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return HUSK();})).get()
+shot goals1132-scarecrow-near
+cmd /tick unfreeze
+expect within 15 ^HUSK task 1 running 1 distance \d+$ :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return HUSK();})).get()
+expect within 20 ^HUSK task 1 running \d distance (\d{2,})$ :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return HUSK();})).get()
+cmd /tick freeze
+wait 20
+shot goals1132-scarecrow-away
+logabsent mod scarecrows threw
+# drawn, so not named as an entity without a renderer
+logabsent Legacy entities without a renderer.*scarecrows:scarecrow

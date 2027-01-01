@@ -1,0 +1,29 @@
+# Thaumcraft 4 1.7.10, see-through drawing in the world without a shader pack: an ethereal bloom, a runic matrix, a node stabilizer and an aura node turn
+# depth writes off (glDepthMask(false)) for their blended parts, and what stands behind them is drawn later or earlier in any order.
+# judge (tc4-seethrough, -close): each glow is there and round; the gold blocks, chests and armour stands behind show through it, none is cut out by a
+#   square of sky or background; the solid parts (matrix cubes, stabilizer, bloom stem) hide what is behind them.
+mods: 1.7.10 Thaumcraft-1.7.10
+mods: 1.7.10 Baubles-1.7.10
+world: minecraft:flat
+cmd /time set 18000
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /fill -8 148 -4 8 148 10 minecraft:stone
+cmd /fill -8 149 8 8 153 8 minecraft:gold_block
+cmd /fill -8 149 -4 8 153 7 minecraft:air
+cmd /setblock -4 149 6 minecraft:chest
+cmd /summon minecraft:armor_stand -3.5 149 5.5 {NoGravity:1b,ShowArms:1b,ArmorItems:[{},{},{id:"minecraft:iron_chestplate",count:1},{id:"minecraft:iron_helmet",count:1}]}
+cmd /setblock -1 149 6 minecraft:chest
+cmd /summon minecraft:armor_stand -0.5 149 5.5 {NoGravity:1b,ShowArms:1b,ArmorItems:[{},{},{id:"minecraft:iron_chestplate",count:1},{id:"minecraft:iron_helmet",count:1}]}
+cmd /setblock 2 149 6 minecraft:chest
+cmd /summon minecraft:armor_stand 2.5 149 5.5 {NoGravity:1b,ShowArms:1b,ArmorItems:[{},{},{id:"minecraft:iron_chestplate",count:1},{id:"minecraft:iron_helmet",count:1}]}
+cmd /setblock 5 149 6 minecraft:chest
+cmd /summon minecraft:armor_stand 5.5 149 5.5 {NoGravity:1b,ShowArms:1b,ArmorItems:[{},{},{id:"minecraft:iron_chestplate",count:1},{id:"minecraft:iron_helmet",count:1}]}
+cmd /tp @s 0.5 149 -1.5 0 5
+expect ^PLACED bloom=true matrix=true stabilizer=true node=true$ :: (function(){var r='PLACED none';server.executeBlocking(function(){try{var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World')['mcc$wrap'](server.overworld());var B=Java.type('thaumcraft.common.config.ConfigBlocks');W.setBlock(-4,149,3,B.blockCustomPlant,4,3);W.setBlock(-1,150,3,B.blockStoneDevice,2,3);W.setBlock(2,149,3,B.blockStoneDevice,9,3);Java.type('thaumcraft.common.lib.world.ThaumcraftWorldGenerator').createRandomNodeAt(W,5,150,3,new (Java.type('java.util.Random'))(5),false,false,false);var t=function(x,y){return W.getTileEntity(x,y,3)!=null;};r='PLACED bloom='+t(-4,149)+' matrix='+t(-1,150)+' stabilizer='+t(2,149)+' node='+t(5,150);}catch(x){r='PLACED err '+x;}});log.info(r);return r;})()
+cmd /item replace entity @s armor.head with thaumcraft:itemgoggles
+wait 60
+shot tc4-seethrough
+cmd /tp @s 5.5 149 0.5 0 0
+wait 20
+shot tc4-seethrough-close

@@ -11,7 +11,7 @@ import struct
 import sys
 import zipfile
 
-HELPER = "org/kylepitcock/legacyconnector/v1_19_2/migrate/BuiltinRegistries1192.reference"
+HELPER = "org/kylebeep/legacyconnector/v1_19_2/migrate/BuiltinRegistries1192.reference"
 
 
 def holder_fields(mappings):

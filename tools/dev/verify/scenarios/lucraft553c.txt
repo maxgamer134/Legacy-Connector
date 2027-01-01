@@ -27,6 +27,22 @@ wait 20
 shot gui_reopen
 close
 wait 10
+# (the pixel count: the whole suit is about 2800 dark red ones, the helmet alone about 300)
+# the suit out of the ring, as a player does it: the ring holds the suit, a right click throws it in front of the player
+cmd /clear @s
+wait 10
+expect ^red \d{1,3}$ :: (function(){ var out='not run'; mc.executeBlocking(function(){ var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), h=im.getHeight(), n=0; for (var y=0; y<h; y++) for (var x=0; x<w; x++) { var p=im.getPixelRGBA(x,y), r=p&255; if (r > 30 && r > 2*((p>>8)&255) && r > 2*((p>>16)&255)) n++; } im.close(); out='red ' + n; }); log.info('PROBE ' + out); return out; })()
+cmd /give @s speedsterheroes:ring[minecraft:custom_data={ItemInventory:[{Slot:0,id:"speedsterheroes:cw_flash_helmet",Count:1b,Damage:0s},{Slot:1,id:"speedsterheroes:cw_flash_chest",Count:1b,Damage:0s},{Slot:2,id:"speedsterheroes:cw_flash_legs",Count:1b,Damage:0s},{Slot:3,id:"speedsterheroes:cw_flash_boots",Count:1b,Damage:0s}]}]
+wait 10
+useitem
+wait 40
+shot ring_suit
+expect ^red \d{4,}$ :: (function(){ var out='not run'; mc.executeBlocking(function(){ var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), h=im.getHeight(), n=0; for (var y=0; y<h; y++) for (var x=0; x<w; x++) { var p=im.getPixelRGBA(x,y), r=p&255; if (r > 30 && r > 2*((p>>8)&255) && r > 2*((p>>16)&255)) n++; } im.close(); out='red ' + n; }); log.info('PROBE ' + out); return out; })()
+cmd /kill @e[type=speedsterheroes:ring_dummy]
+cmd /clear @s
+wait 30
+# pieces put on a dummy one by one. It takes one only while its slot holds ItemStack.EMPTY itself, and its own reader (readEntityFromNBT) puts another empty stack into
+# slot 0, the boots, when the save has no list; /summon reads a save, in 1.12.2 too. So the boots are refused and the other three stay
 cmd /summon speedsterheroes:ring_dummy 4 149 0.5
 wait 10
 cmd /item replace entity @e[type=speedsterheroes:ring_dummy,limit=1] armor.head with speedsterheroes:cw_flash_helmet
@@ -35,7 +51,11 @@ cmd /item replace entity @e[type=speedsterheroes:ring_dummy,limit=1] armor.legs 
 cmd /item replace entity @e[type=speedsterheroes:ring_dummy,limit=1] armor.feet with speedsterheroes:cw_flash_boots
 wait 20
 shot ring_dummy
-expect .* :: (function(){var s="";var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(e.getClass().getName().indexOf("Player")<0&&e.getItemBySlot){var E=Java.type("net.minecraft.world.entity.EquipmentSlot");s+=e.getType()+" head="+e.getItemBySlot(E.HEAD)+" chest="+e.getItemBySlot(E.CHEST)+"; ";}}return "client "+s;})()
+# the pieces come one after the other: with Lithium, which looks at a mob's equipment only after onEquipItem, a mob that keeps it in a list of its own needs the
+# layer to say so, else the client gets the first piece alone
+expect within 20 ^client( (head|chest|legs)=1 speedsterheroes:\S+){3} feet=0 minecraft:air server( (head|chest|legs)=1 speedsterheroes:\S+){3} feet=0 minecraft:air$ :: (function(){var E=Java.type("net.minecraft.world.entity.EquipmentSlot"),A=[E.HEAD,E.CHEST,E.LEGS,E.FEET];function f(l,n){var it=l.iterator(),s=n+" no dummy";while(it.hasNext()){var e=it.next();if(String(e.getType()).indexOf("ring_dummy")<0)continue;s=n;for(var i=0;i<4;i++)s+=" "+A[i].getName()+"="+e.getItemBySlot(A[i]);}return s;}var o=f(mc.level.entitiesForRendering(),"client")+" "+f(server.overworld().getAllEntities(),"server");log.info("PROBE "+o);try{var B=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122"),Z=Java.type("legacyconnector.v1_12_2.net.minecraft.item.ItemStack").EMPTY;function own(l){var it=l.iterator();while(it.hasNext()){var e=it.next();if(String(e.getType()).indexOf("ring_dummy")<0)continue;var v=B.wrap(e).inventory,s="age "+e.tickCount+" id "+e.getId()+" own";for(var i=0;i<4;i++)s+=" "+(v[i]==null?"null":v[i]===Z?"EMPTY":v[i].isEmpty()?"empty":"item");return s;}return "none";}log.info("PROBE lists: client "+own(mc.level.entitiesForRendering())+", server "+own(server.overworld().getAllEntities()));}catch(x){log.info("PROBE lists failed: "+x);}return o;})()
+# (seen from the side: about 960 with all three pieces, 320 with the helmet alone)
+expect ^red ([6-9]\d\d|\d{4,})$ :: (function(){ var out='not run'; mc.executeBlocking(function(){ var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), h=im.getHeight(), n=0; for (var y=0; y<h; y++) for (var x=0; x<w; x++) { var p=im.getPixelRGBA(x,y), r=p&255; if (r > 30 && r > 2*((p>>8)&255) && r > 2*((p>>16)&255)) n++; } im.close(); out='red ' + n; }); log.info('PROBE ' + out); return out; })()
 cmd /kill @e[type=speedsterheroes:ring_dummy]
 cmd /tp @s 0.5 149 0.5 90 10
 cmd /item replace entity @s armor.head with speedsterheroes:cw_future_flash_helmet

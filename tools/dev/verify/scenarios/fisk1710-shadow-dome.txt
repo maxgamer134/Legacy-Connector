@@ -8,7 +8,7 @@ cmd /time set noon
 cmd /fill -24 148 -8 24 148 40 minecraft:stone
 cmd /tp @s 0.5 149 0.5 0 30
 wait 40
-expect ^place true$ :: "place "+Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites$Client").SKY_LIGHT.active()
+expect ^place true$ :: "place "+Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client").SKY_LIGHT.active()
 expect ^dome sky 2 outside 15$ :: (function(){var r="";mc.executeBlocking(function(){try{var H=Java.type("com.fiskmods.heroes.common.event.ClientEventHandler"),D=Java.type("com.fiskmods.heroes.common.data.world.ShadowDome"),W=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World"),L=Java.type("net.minecraft.world.level.LightLayer"),BP=Java.type("net.minecraft.core.BlockPos");var f=H.class.getDeclaredField("shadows");f.setAccessible(true);var map=f.get(H.INSTANCE),w=W.mcc$wrap(mc.level),set=map.get(w);if(set==null){set=new (Java.type("java.util.HashSet"))();map.put(w,set);}set.add(new D(0.5,149.0,8.5,8.0,1.0));mc.levelRenderer.allChanged();r="dome sky "+mc.level.getBrightness(L.SKY,new BP(0,149,8))+" outside "+mc.level.getBrightness(L.SKY,new BP(20,149,30));}catch(e){r="dome error "+e;}});return r;})()
 wait 60
 shot fisk-shadow-dome

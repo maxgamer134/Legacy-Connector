@@ -1,0 +1,5 @@
+{"suite": "structurecompass1201-list",
+ "jars": [
+  {"line": ["1.20.1", "StructureCompass-1.20.1-2.2.0"], "file": "StructureCompass-1.20.1-2.2.0.jar", "project": "e3aZHOyh", "version": "VvvOIBrE", "size": 69987, "sha1": "c633cf2821ab4139a5a17a50019cf222ed93b255", "sha512": "7dc310dcdc4745c645eede1426ed1c7a4b8ff790d6b07fb38e694a24bd31444feab7ba4c67e2fff8e5583db412b3dbe726f8338be74c238cc854e7e14ed997ab", "url": "https://cdn.modrinth.com/data/e3aZHOyh/versions/VvvOIBrE/StructureCompass-1.20.1-2.2.0.jar"}
+ ],
+ "missing": []}

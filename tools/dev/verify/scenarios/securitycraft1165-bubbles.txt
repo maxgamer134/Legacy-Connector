@@ -1,0 +1,25 @@
+# 1.16.5 SecurityCraft hooks BubbleColumnBlock.canSurvive and getDrag: its reinforced soul sand and magma block make bubble columns. 1.21.1 has no getDrag, the
+# layer puts it back (BubbleColumnDragLegacy1165Mixin). Checked: soul sand, magma, stone, the mod's soul sand and magma block, in this order (true = pulls down).
+# chat-bubbles-vanilla checks the game's own blocks without mods.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh securitycraft1165-bubbles
+mods: 1.16.5 [1.16.5] SecurityCraft
+cmd /gamerule fallDamage false
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 12 148 6 minecraft:stone
+cmd /fill -6 149 -6 12 153 6 minecraft:glass
+wait 20
+cmd /setblock -4 149 0 minecraft:soul_sand
+cmd /fill -4 150 0 -4 152 0 minecraft:water
+cmd /setblock -2 149 0 minecraft:magma_block
+cmd /fill -2 150 0 -2 152 0 minecraft:water
+cmd /setblock 0 149 0 minecraft:stone
+cmd /fill 0 150 0 0 152 0 minecraft:water
+cmd /setblock 2 149 0 securitycraft:reinforced_soul_sand
+cmd /fill 2 150 0 2 152 0 minecraft:water
+cmd /setblock 4 149 0 securitycraft:reinforced_magma_block
+cmd /fill 4 150 0 4 152 0 minecraft:water
+wait 80
+expect ^columns false true none false true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),B=Java.type('net.minecraft.world.level.block.BubbleColumnBlock'),r=[];for(var i=0;i<5;i++){var s=server.overworld().getBlockState(new BP(2*i-4,151,0));r.push(s.getBlock() instanceof B?''+s.getValue(B.DRAG_DOWN):'none');}out='columns '+r.join(' ');}catch(e){out='error '+e;}});return out;})()
+logabsent Injection failure|InvalidInjection|Mixin apply failed
+logabsent Network Protocol Error
+logabsent StackOverflowError

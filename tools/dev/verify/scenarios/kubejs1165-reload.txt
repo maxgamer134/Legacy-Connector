@@ -15,12 +15,10 @@ cmd /reload
 wait 200
 js (function(){ java.lang.System.setProperty('lc.recipes1', String(server.getRecipeManager().getRecipes().size())); return java.lang.System.getProperty('lc.recipes0') + ' -> ' + java.lang.System.getProperty('lc.recipes1'); })()
 cmd /reload
-wait 200
-expect ^one added, kept$ :: (function(){ var a = Number(java.lang.System.getProperty('lc.recipes0')), b = Number(java.lang.System.getProperty('lc.recipes1')), c = server.getRecipeManager().getRecipes().size(); return (b == a + 1 ? 'one added' : 'added ' + (b - a)) + ', ' + (c == b ? 'kept' : 'second reload ' + b + ' -> ' + c); })()
+expect within 25 ^one added, kept$ :: (function(){ var a = Number(java.lang.System.getProperty('lc.recipes0')), b = Number(java.lang.System.getProperty('lc.recipes1')), c = server.getRecipeManager().getRecipes().size(); return (b == a + 1 ? 'one added' : 'added ' + (b - a)) + ', ' + (c == b ? 'kept' : 'second reload ' + b + ' -> ' + c); })()
 expect ^ran twice$ :: (function(){ var t = String(new java.lang.String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get('logs/latest.log')))); var n = t.split('lc server probe ran').length - 1; return n == 2 ? 'ran twice' : 'ran ' + n + ' times'; })()
 js (function(){ var m = mc.keyboardHandler.getClass().getDeclaredMethod('handleDebugKeys', java.lang.Integer.TYPE); m.setAccessible(true); return 'F3+T ' + m.invoke(mc.keyboardHandler, 84); })()
-wait 300
-expect ^client script$ :: (function(){ var p = java.nio.file.Paths.get('logs/latest.log'); return java.nio.file.Files.exists(p) && String(new java.lang.String(java.nio.file.Files.readAllBytes(p))).indexOf('lc client probe ran') >= 0 ? 'client script' : 'no client probe'; })()
+expect within 30 ^client script$ :: (function(){ var p = java.nio.file.Paths.get('logs/latest.log'); return java.nio.file.Files.exists(p) && String(new java.lang.String(java.nio.file.Files.readAllBytes(p))).indexOf('lc client probe ran') >= 0 ? 'client script' : 'no client probe'; })()
 expect ^connected$ :: mc.getConnection() != null && mc.player != null ? 'connected' : 'disconnected'
 logabsent StackOverflowError
 logabsent NoSuchMethodError

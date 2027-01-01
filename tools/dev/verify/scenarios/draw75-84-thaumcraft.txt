@@ -1,0 +1,71 @@
+# KyleBeep/Legacy-Connector#75 and #84, Thaumcraft 4.2.3.5 (1.7.10): black spots on golems, and an item that stays bright behind an old screen.
+# judge #75: -golems-fresh, left to right straw, wood, iron: the iron one is spotted, as in 1.7.10 (it is made with 20 of 35 health and its damage picture is
+#   black), straw and wood are not; -golems-healed: no golem has a spot.
+# judge #84: -book, -meter and -sword: behind the open Thaumonomicon the item in the hand is as dark as the world round it, or covered.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw75-84-thaumcraft
+failures: all
+mods: 1.7.10 Thaumcraft-1.7.10
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+# the test world is peaceful, which removes every hostile mob in the tick after it is put there
+cmd /difficulty normal
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dHold=function(re){return dS(function(w,p){var l=dIds(dReg.ITEM,re);if(!l.length)return 'HELD none';p.setItemInHand(dHand,dReg.ITEM.get(dRL.parse(l[0])).getDefaultInstance());return 'HELD '+l[0]+' of '+l.length;});}; 'ready'
+js dUse=function(x,y,z){return String(mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var pos=new dPos(x,y,z);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos).add(0,0.5,0),Java.type('net.minecraft.core.Direction').UP,pos,false);return 'USED '+mc.gameMode.useItemOn(mc.player,dHand,hit);}})).get());}; 'ready'
+expect ^PLACER 0 :: dS(function(w,p){var C=Java.type('java.lang.Class'),L=Java.type('java.lang.Thread').currentThread().getContextClassLoader(),item=C.forName('thaumcraft.common.config.ConfigItems',true,L).getField('itemGolemPlacer').get(null);var s=new (Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'))(item,1,0);p.setItemInHand(dHand,s.mcc$modern());return 'PLACER '+s.getItemDamage();})
+wait 10
+expect ^USED :: dUse(2,148,4)
+wait 5
+expect ^PLACER 1 :: dS(function(w,p){var C=Java.type('java.lang.Class'),L=Java.type('java.lang.Thread').currentThread().getContextClassLoader(),item=C.forName('thaumcraft.common.config.ConfigItems',true,L).getField('itemGolemPlacer').get(null);var s=new (Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'))(item,1,1);p.setItemInHand(dHand,s.mcc$modern());return 'PLACER '+s.getItemDamage();})
+wait 10
+expect ^USED :: dUse(0,148,4)
+wait 5
+expect ^PLACER 6 :: dS(function(w,p){var C=Java.type('java.lang.Class'),L=Java.type('java.lang.Thread').currentThread().getContextClassLoader(),item=C.forName('thaumcraft.common.config.ConfigItems',true,L).getField('itemGolemPlacer').get(null);var s=new (Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'))(item,1,6);p.setItemInHand(dHand,s.mcc$modern());return 'PLACER '+s.getItemDamage();})
+wait 10
+expect ^USED :: dUse(-2,148,4)
+wait 5
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+wait 10
+expect ^GOLEMS 3 :: dG=function(heal){return dS(function(w,p){var n=0,r='';var it=w.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(!/^thaumcraft:.*golem/.test(dReg.ENTITY_TYPE.getKey(e.getType()).toString())||e.distanceToSqr(p)>200)continue;n++;if(heal)e.setHealth(e.getMaxHealth());r+=' '+e.getHealth()+'/'+e.getMaxHealth();}return 'GOLEMS '+n+r;});};dG(false)
+look 0 20
+wait 5
+shot draw75-golems-fresh
+expect ^GOLEMS 3 :: dG(true)
+wait 30
+shot draw75-golems-healed
+cmd /kill @e[type=!player]
+look 0 0
+expect ^HELD thaumcraft: :: dHold(/^thaumcraft:.*thaumonomicon$/)
+wait 20
+shot draw84-book-hand
+expect ^OPEN true$ :: mc.executeBlocking(function(){var C=Java.type('java.lang.Class'),L=Java.type('java.lang.Thread').currentThread().getContextClassLoader();Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(C.forName('thaumcraft.client.gui.GuiResearchBrowser',true,L).getConstructor().newInstance());});'OPEN '+(mc.screen!=null)
+wait 20
+shot draw84-book
+js mc.setScreen(null); 'closed'
+wait 5
+expect ^HELD thaumcraft: :: dHold(/^thaumcraft:.*thaumometer$/)
+wait 20
+shot draw84-meter-hand
+expect ^OPEN true$ :: mc.executeBlocking(function(){var C=Java.type('java.lang.Class'),L=Java.type('java.lang.Thread').currentThread().getContextClassLoader();Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(C.forName('thaumcraft.client.gui.GuiResearchBrowser',true,L).getConstructor().newInstance());});'OPEN '+(mc.screen!=null)
+wait 20
+shot draw84-meter
+js mc.setScreen(null); 'closed'
+wait 5
+expect ^HELD thaumcraft: :: dHold(/^thaumcraft:.*sword.*$/)
+wait 20
+shot draw84-sword-hand
+expect ^OPEN true$ :: mc.executeBlocking(function(){var C=Java.type('java.lang.Class'),L=Java.type('java.lang.Thread').currentThread().getContextClassLoader();Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(C.forName('thaumcraft.client.gui.GuiResearchBrowser',true,L).getConstructor().newInstance());});'OPEN '+(mc.screen!=null)
+wait 20
+shot draw84-sword
+js mc.setScreen(null); 'closed'
+wait 5

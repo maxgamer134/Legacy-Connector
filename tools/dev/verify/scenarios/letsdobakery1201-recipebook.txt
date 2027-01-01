@@ -1,0 +1,40 @@
+# A mod's own recipe book (Let's Do API, Bakery's stove): the tabs are StateSwitchingButtons that draw themselves from a region of the mod's sheet and read the
+# fields 1.21.1 dropped (NoSuchFieldError before), the filter button shows the mod's picture instead of the vanilla sprites. Opened with a click, filtered with a click.
+failures: all
+mods: 1.20.1 letsdo-bakery-forge-1.1.15
+mods: 1.20.1 letsdo-API-forge-1.2.15
+mods: 1.20.1 architectury-9.2.14-forge
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('bakery')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('doapi')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /setblock 0 149 3 bakery:brick_stove
+wait 10
+expect ^BLOCK bakery:brick_stove$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot bakery-stove
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='0 149 3'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^StoveGui$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+expect ^OPEN true$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{function f(o,n){for(var t=o.getClass();t!=null;t=t.getSuperclass()){try{var x=t.getDeclaredField(n);x.setAccessible(true);return x.get(o);}catch(e){}}throw 'no field '+n;}function k(o,n,a){for(var t=o.getClass();t!=null;t=t.getSuperclass()){var ms=t.getDeclaredMethods();for(var q=0;q<ms.length;q++)if(ms[q].getName()==n&&ms[q].getParameterCount()==a.length){ms[q].setAccessible(true);return ms[q].invoke(o,Java.to(a,'java.lang.Object[]'));}}throw 'no '+n;}var b=f(mc.screen,'recipeBook'),SS=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.StateSheet1201');if(!b.isOpen())b.toggleOpen();return 'OPEN '+b.isOpen();}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^TABS [1-9][0-9]* textures true 35x27$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{function f(o,n){for(var t=o.getClass();t!=null;t=t.getSuperclass()){try{var x=t.getDeclaredField(n);x.setAccessible(true);return x.get(o);}catch(e){}}throw 'no field '+n;}function k(o,n,a){for(var t=o.getClass();t!=null;t=t.getSuperclass()){var ms=t.getDeclaredMethods();for(var q=0;q<ms.length;q++)if(ms[q].getName()==n&&ms[q].getParameterCount()==a.length){ms[q].setAccessible(true);return ms[q].invoke(o,Java.to(a,'java.lang.Object[]'));}}throw 'no '+n;}var b=f(mc.screen,'recipeBook'),SS=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.StateSheet1201');var l=f(b,'tabButtons'),ok=true;for(var i=0;i<l.size();i++)ok=ok&&SS.getTexture(l.get(i))!=null;return 'TABS '+l.size()+' textures '+ok+' '+l.get(0).getWidth()+'x'+l.get(0).getHeight();}catch(e){return 'ERR '+e;}}})).get()
+expect ^FILTER [a-z_]+:textures/ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{function f(o,n){for(var t=o.getClass();t!=null;t=t.getSuperclass()){try{var x=t.getDeclaredField(n);x.setAccessible(true);return x.get(o);}catch(e){}}throw 'no field '+n;}function k(o,n,a){for(var t=o.getClass();t!=null;t=t.getSuperclass()){var ms=t.getDeclaredMethods();for(var q=0;q<ms.length;q++)if(ms[q].getName()==n&&ms[q].getParameterCount()==a.length){ms[q].setAccessible(true);return ms[q].invoke(o,Java.to(a,'java.lang.Object[]'));}}throw 'no '+n;}var b=f(mc.screen,'recipeBook'),SS=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.StateSheet1201');return 'FILTER '+SS.getTexture(f(b,'toggleCraftableButton'));}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot bakery-book
+expect ^CLICKED (true false|false true)$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{function f(o,n){for(var t=o.getClass();t!=null;t=t.getSuperclass()){try{var x=t.getDeclaredField(n);x.setAccessible(true);return x.get(o);}catch(e){}}throw 'no field '+n;}function k(o,n,a){for(var t=o.getClass();t!=null;t=t.getSuperclass()){var ms=t.getDeclaredMethods();for(var q=0;q<ms.length;q++)if(ms[q].getName()==n&&ms[q].getParameterCount()==a.length){ms[q].setAccessible(true);return ms[q].invoke(o,Java.to(a,'java.lang.Object[]'));}}throw 'no '+n;}var b=f(mc.screen,'recipeBook'),SS=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.StateSheet1201');var t=f(b,'toggleCraftableButton'),was=t.isStateTriggered();mc.screen.mouseClicked(t.getX()+5,t.getY()+5,0);return 'CLICKED '+was+' '+t.isStateTriggered();}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+wait 10
+shot bakery-book-filtered
+expect ^TAB2 (true|one)$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{function f(o,n){for(var t=o.getClass();t!=null;t=t.getSuperclass()){try{var x=t.getDeclaredField(n);x.setAccessible(true);return x.get(o);}catch(e){}}throw 'no field '+n;}function k(o,n,a){for(var t=o.getClass();t!=null;t=t.getSuperclass()){var ms=t.getDeclaredMethods();for(var q=0;q<ms.length;q++)if(ms[q].getName()==n&&ms[q].getParameterCount()==a.length){ms[q].setAccessible(true);return ms[q].invoke(o,Java.to(a,'java.lang.Object[]'));}}throw 'no '+n;}var b=f(mc.screen,'recipeBook'),SS=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.StateSheet1201');var l=f(b,'tabButtons');if(l.size()<2)return 'TAB2 one';var t=l.get(1);mc.screen.mouseClicked(t.getX()+5,t.getY()+5,0);return 'TAB2 '+t.isStateTriggered();}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+wait 10
+shot bakery-book-tab2
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+logabsent NoSuchFieldError
+logabsent An exception was thrown in the code of legacy 1.20.1 mod

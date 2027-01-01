@@ -1,0 +1,6 @@
+{"suite": "farlanders577-trade",
+ "jars": [
+  {"line": ["1.20.1", "structure_gel-1.20.1-2.16.2"], "file": "structure_gel-1.20.1-2.16.2.jar", "project": "T8TGycIQ", "version": "xavY0MZc", "size": 966028, "sha1": "ec8c59d2a69eca3249a8da673f572b40b6d59895", "sha512": "643f7ae81418e2a473824f35dc06df357a16e17ae1dd0f4c6dd00958aebacc83fb15386240d4767b6ad41d6b89735778bb564080ce6174a0a374f9ac63f9ced8", "url": "https://cdn.modrinth.com/data/T8TGycIQ/versions/xavY0MZc/structure_gel-1.20.1-2.16.2.jar"},
+  {"line": ["1.20.1", "farlanders-1.20.1-1.4.1"], "file": "farlanders-1.20.1-1.4.1.jar", "project": "IaHp8Kxy", "version": "yIlLmFo8", "size": 6244152, "sha1": "443234e3680a822278d4cd8aaeedebf71b101811", "sha512": "bd9e96476d443db86ced545a4d9d9796d4c5d9208ce7043172077fb37486931c2d09db6ec6fabcc3e92c17ca115807c8e28e31da2e706d356a6803f4b91f875c", "url": "https://cdn.modrinth.com/data/IaHp8Kxy/versions/yIlLmFo8/farlanders-1.20.1-1.4.1.jar"}
+ ],
+ "missing": []}

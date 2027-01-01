@@ -1,0 +1,7 @@
+{"suite": "smoke-launch-mixinbooter",
+ "jars": [
+  {"line": ["1.12.2", "00FermiumBooter-1.7.1.jar"], "file": "00FermiumBooter-1.7.1.jar", "project": "e00stJKZ", "version": "lcWZKcqL", "size": 2642629, "sha1": "724efa9cacbae7c11881eebecb3c23fc67b362bb", "sha512": "68adf40c005c3a0969e9a3c28fd31e814eb103c68c1ee2a8de11cef695f0d9e8d956a3562fd04439ba3a8cb3a9bfce158899a3f7fd922a21196e32c3909352f8", "url": "https://cdn.modrinth.com/data/e00stJKZ/versions/lcWZKcqL/00FermiumBooter-1.7.1.jar"}
+ ],
+ "missing": [
+  {"line": ["1.12.2", "SoManyEnchantments-1.0.10-1.12.2.jar"], "file": "SoManyEnchantments-1.0.10-1.12.2.jar", "why": "not on Modrinth"}
+ ]}

@@ -1,0 +1,17 @@
+{
+ "mc": "1.12.2",
+ "forge": "1.12.2-14.23.5.2860",
+ "level-type": "FLAT",
+ "seed": 8812,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "census": 8,
+ "dimension": "Dim-Aether",
+ "commands": [
+  "forge generate <x+8> 64 <z+8> 120 4",
+  "wait 90"
+ ]
+}

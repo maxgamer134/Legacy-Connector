@@ -1,0 +1,49 @@
+# 1.20.1 hooks whose place moved (rows at the end of mixin-targets.tsv), with the mods that use them: Amendments (the jukebox's tick, list and playing flag:
+# its disc spins on the client), Exposure (a book's page count: an album on a lectern), Right Click Harvest (a player's settings packet), JamLib (the end of a
+# connection). None of them touches the dragon fight: the level's DragonFight tag must be exactly what the game's own codec writes, before and after a visit.
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh moved-hooks1201-jukebox
+mods: 1.20.1 amendments-1.20
+mods: 1.20.1 moonlight-1.20
+mods: 1.20.1 exposure-forge-1.20.1
+mods: 1.20.1 rightclickharvest-forge-4.7.2
+mods: 1.20.1 jamlib-forge-1.3.6
+mods: 1.20.1 architectury-9.2.14-forge
+wait 60
+expect ^jukebox [1-9]\d* lectern [1-9]\d* player [1-9]\d* connection [1-9]\d*$ :: (function(){function n(c,w){var k=0;var a=Java.type('java.lang.Class').forName(c,false,mc.getClass().getClassLoader()).getDeclaredMethods();for(var i=0;i<a.length;i++)if((''+a[i].getName()).toLowerCase().indexOf(w)>=0)k++;return k;}return 'jukebox '+n('net.minecraft.world.level.block.entity.JukeboxBlockEntity','tickanimation')+' lectern '+n('net.minecraft.world.level.block.entity.LecternBlockEntity','ongetpagecount')+' player '+n('net.minecraft.server.level.ServerPlayer','capturelanguage')+' connection '+n('net.minecraft.network.Connection','calldisconnectevent');})()
+cmd /time set noon
+cmd /tp @s 2.5 -60 0.5 0 40
+wait 20
+cmd /setblock 2 -60 3 minecraft:jukebox
+wait 10
+# no disc: it stands still
+expect ^turn 0(\.0)?$ :: (function(){var j=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(2,-60,3));return 'turn '+j['amendments$getRotation'](1);})()
+cmd /item replace block 2 -60 3 container.0 with minecraft:music_disc_cat
+wait 40
+expect ^turn [1-9] disc minecraft:music_disc_cat$ :: (function(){var j=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(2,-60,3));var r=j['amendments$getRotation'](1);return 'turn '+(r>0?1:0)+' disc '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(j.getTheItem().getItem());})()
+shot jukebox-disc
+reload
+wait 40
+# still there after the world was opened again
+expect ^turn [1-9] disc minecraft:music_disc_cat$ :: (function(){var j=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(2,-60,3));var r=j['amendments$getRotation'](1);return 'turn '+(r>0?1:0)+' disc '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(j.getTheItem().getItem());})()
+cmd /item replace block 2 -60 3 container.0 with minecraft:air
+wait 20
+expect ^client true server true$ :: (function(){var j=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(2,-60,3));return 'client '+j.getTheItem().isEmpty()+' server '+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var j=server.overworld().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(2,-60,3));return j.getTheItem().isEmpty();}catch(e){return 'threw '+e;}}})).get();})()
+# an album of three pages on a lectern has three pages, a written book its own two
+cmd /setblock 5 -60 3 minecraft:lectern
+wait 10
+expect ^album 3 book 2$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var I=Java.type('net.minecraft.world.item.ItemStack'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,L=Java.type('net.minecraft.resources.ResourceLocation');var l=server.overworld().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(5,-60,3));var F=l.getClass().getDeclaredField('pageCount');F.setAccessible(true);var item=R.get(L.parse('exposure:album')),a=new I(item);var P=Java.type('io.github.mortuusars.exposure.world.item.component.album.AlbumPage'),C=Java.type('io.github.mortuusars.exposure.world.item.component.album.AlbumContent');var p=P.EMPTY.setNote('n');item.setContent(a,new C(Java.type('java.util.List').of(p,p,p)));l.setBook(a);var n=F.getInt(l);var b=new I(R.get(L.parse('minecraft:written_book')));var FT=Java.type('net.minecraft.server.network.Filterable'),T=Java.type('net.minecraft.network.chat.Component');b.set(Java.type('net.minecraft.core.component.DataComponents').WRITTEN_BOOK_CONTENT,new (Java.type('net.minecraft.world.item.component.WrittenBookContent'))(FT.passThrough('t'),'a',0,Java.type('java.util.List').of(FT.passThrough(T.literal('1')),FT.passThrough(T.literal('2'))),true));l.setBook(b);return 'album '+n+' book '+F.getInt(l);}catch(e){return 'threw '+e;}}})).get()
+# the language a client sends
+expect ^language de_de then en_us$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),i=p.clientInformation(),K=Java.type('net.minecraft.server.level.ClientInformation');function w(l){p.updateOptions(new K(l,i.viewDistance(),i.chatVisibility(),i.chatColors(),i.modelCustomisation(),i.mainHand(),i.textFilteringEnabled(),i.allowsListing()));return p['rightclickharvest$getLanguage']();}var a=w('de_de');return 'language '+a+' then '+w('en_us');}catch(e){return 'threw '+e;}}})).get()
+# the dragon fight without a mod in it
+reload
+expect ^same true portal false :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var P=server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('level.dat');var t=Java.type('net.minecraft.nbt.NbtIo').readCompressed(P,Java.type('net.minecraft.nbt.NbtAccounter').unlimitedHeap()).getCompound('Data').getCompound('DragonFight');var C=Java.type('net.minecraft.world.level.dimension.end.EndDragonFight$Data').CODEC,O=Java.type('net.minecraft.nbt.NbtOps').INSTANCE;var d=C.parse(O,t).getOrThrow();var e=C.encodeStart(O,d).getOrThrow();return 'same '+e.equals(t)+' portal '+t.contains('ExitPortalLocation')+' '+t;}catch(e){return 'threw '+e;}}})).get()
+cmd /execute in minecraft:the_end run tp @s 30 90 30 135 30
+expect within 60 ^minecraft:the_end$ :: ''+mc.level.dimension().location()
+wait 300
+# told when the connection ends
+expect ^listening$ :: (function(){var S=Java.type('java.lang.System');S.setProperty('lc.left','0');Java.type('io.github.jamalam360.jamlib.events.client.ClientPlayLifecycleEvents').DISCONNECT.register(new (Java.type('io.github.jamalam360.jamlib.events.client.ClientPlayLifecycleEvents$Leave'))({onLeave:function(m){var t=new (Java.type('java.lang.Throwable'))().getStackTrace();for(var i=0;i<t.length;i++)if((''+t[i].getMethodName())=='handleDisconnection')S.setProperty('lc.left','1');}}));return 'listening';})()
+reload
+expect ^left 1$ :: 'left '+Java.type('java.lang.System').getProperty('lc.left')
+expect ^same true portal true :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var P=server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('level.dat');var t=Java.type('net.minecraft.nbt.NbtIo').readCompressed(P,Java.type('net.minecraft.nbt.NbtAccounter').unlimitedHeap()).getCompound('Data').getCompound('DragonFight');var C=Java.type('net.minecraft.world.level.dimension.end.EndDragonFight$Data').CODEC,O=Java.type('net.minecraft.nbt.NbtOps').INSTANCE;var d=C.parse(O,t).getOrThrow();var e=C.encodeStart(O,d).getOrThrow();return 'same '+e.equals(t)+' portal '+t.contains('ExitPortalLocation')+' '+t;}catch(e){return 'threw '+e;}}})).get()
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|Failed to capture|IllegalAccessError|ClassCastException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Reported exception thrown

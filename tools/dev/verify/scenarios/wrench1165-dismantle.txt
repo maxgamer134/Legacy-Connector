@@ -1,0 +1,11 @@
+# Thermal's wrench of 1.16.5 takes a block down when sneaking: the block goes and one item of it comes, through IDismantleable.dismantleBlock, which asks Forge's
+# getPickBlock on CoFH's own interface. The glass is one of the blocks that has it.
+# Jars: <test jars>.
+mods: 1.16.5 cofh_core-1.16.5-1.5.2.22
+mods: 1.16.5 thermal_foundation-1.16.5-1.5.2.30
+wait 40
+cmd /gamemode survival @a
+cmd /clear @a
+wait 5
+expect ^WRENCH air=true items=1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var lv=server.overworld();var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var RG=Java.type('net.minecraft.core.registries.Registries');var RK=Java.type('net.minecraft.resources.ResourceKey');var DS=Java.type('net.minecraft.world.damagesource.DamageSource');var IS=Java.type('net.minecraft.world.item.ItemStack');var make=function(id,x){var e=BR.ENTITY_TYPE.get(RL.parse(id)).create(lv);e.setPos(x,-60,60.5);return e;};var item=function(id){return new IS(BR.ITEM.get(RL.parse(id)));};var dmg=function(id){return lv.registryAccess().registryOrThrow(RG.DAMAGE_TYPE).getHolderOrThrow(RK.create(RG.DAMAGE_TYPE,RL.parse(id)));};var f2=function(d){return d.toFixed(2);};var p=server.getPlayerList().getPlayers().get(0);var P=Java.type('net.minecraft.core.BlockPos'),V=Java.type('net.minecraft.world.phys.Vec3'),H=Java.type('net.minecraft.world.phys.BlockHitResult'),D=Java.type('net.minecraft.core.Direction'),IH=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,IE=Java.type('net.minecraft.world.entity.item.ItemEntity');var q=p.blockPosition().offset(2,0,0),id='thermal:obsidian_glass',b=BR.BLOCK.get(RL.parse(id));if(BR.BLOCK.getKey(b).toString()!=id)return 'NO BLOCK';lv.setBlockAndUpdate(q,b.defaultBlockState());var w=item('thermal:wrench');p.setItemInHand(IH,w);p.setShiftKeyDown(true);p.gameMode.useItemOn(p,lv,w,IH,new H(V.atCenterOf(q),D.UP,q,false));p.setShiftKeyDown(false);var n=p.getInventory().countItem(b.asItem());var it=lv.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e instanceof IE&&e.getItem().getItem()==b.asItem())n+=e.getItem().getCount();}return 'WRENCH air='+lv.getBlockState(q).isAir()+' items='+n;}catch(e){return 'ERR '+e;}}})).get()
+logabsent (?i)NoSuchMethodError

@@ -1,0 +1,18 @@
+# Gany's End's Endium Bow picks its icon by the ticks it has been drawn and knows none for zero ticks: it then asked itself until the stack ran out and the
+# game crashed. 1.7.10 never drew a frame at zero ticks; 1.21.1 does when a use begins between two client ticks (LocalPlayer.onSyncedDataUpdated).
+# Checked: the use begins anew between ticks sixty times with frames drawn in between, and the game is still there.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh ganysend1710-bow-zero-ticks
+mods: 1.7.10 Ganys End-1.11.3
+cmd /gamemode creative @s
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /give @s ganysend:endiumbow
+cmd /give @s minecraft:arrow 64
+wait 20
+expect ^HELD ganysend:endiumbow$ :: 'HELD '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem())
+expect ^BEGAN 60 zero [1-9]\d*$ :: (function(){var H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,z=0,n=0;for(var i=0;i<60;i++){mc.executeBlocking(function(){mc.player.stopUsingItem();mc.player.startUsingItem(H);n++;if(mc.player.getTicksUsingItem()==0)z++;});Java.type('java.lang.Thread').sleep(20);}mc.executeBlocking(function(){mc.player.stopUsingItem();});return 'BEGAN '+n+' zero '+z;})()
+wait 20
+expect ^ALIVE true$ :: 'ALIVE '+mc.player.isAlive()
+holduse 30
+shot ganysend-bow
+logabsent StackOverflowError

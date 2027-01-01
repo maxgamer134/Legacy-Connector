@@ -20,8 +20,7 @@ cmd /tp @s 0.5 149 0.5
 wait 20
 cmd /setblock -2 149 0 computercraft:computer_advanced
 useat -2 149 0
-wait 100
-expect (?i)computerscreen :: mc.screen == null ? 'none' : String(mc.screen.getClass().getName())
+expect within 20 (?i)computerscreen :: mc.screen == null ? 'none' : String(mc.screen.getClass().getName())
 expect (?i)craftos :: (function(){try{var t=mc.screen.getMenu().getTerminal();var out='';for(var i=0;i<t.getHeight();i++)out+=t.getLine(i).toString()+'|';return out;}catch(e){return 'error '+e;}})()
 logabsent IncompatibleClassChangeError
 shot cctweaked1201-computer

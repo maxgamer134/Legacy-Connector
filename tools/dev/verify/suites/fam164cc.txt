@@ -1,1 +1,2 @@
+# ComputerCraft alone; with OpenPeripheralCore: dep164d. Kept beside it because the other jars there have no public source, so only this one runs on public runners
 1.6.4 ComputerCraft1.62

@@ -1,0 +1,5 @@
+{"suite": "owed-seasons1710",
+ "jars": [
+  {"line": ["1.7.10", "SereneSeasons-1.7.10-1.2.18.jar"], "file": "SereneSeasons-1.7.10-1.2.18.jar", "project": "e0bNACJD", "version": "NoGF2P4Y", "size": 1072534, "sha1": "290c63a61afc6fd5e19ee56f0710d69c21084f96", "sha512": "a7daccc0f2d11fbab03758ec57f97278a6be6a3329a286ff946a9eec03108ac750ad18048f29a4aea5215f35a4e029a9a7d5e0de7dae6e215f8166398c3ce06d", "url": "https://cdn.modrinth.com/data/e0bNACJD/versions/NoGF2P4Y/SereneSeasons-1.7.10-1.2.18.jar"}
+ ],
+ "missing": []}

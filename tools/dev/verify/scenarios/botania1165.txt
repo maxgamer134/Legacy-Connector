@@ -51,9 +51,12 @@ expect (?i)book|patchouli|lexicon :: mc.screen == null ? 'none' : mc.screen.getC
 shot botania1165-lexicon
 js mc.setScreen(null); "closed"
 wait 10
+cmd /gamemode survival @s
+wait 10
 inv
 wait 30
-expect (?i)inventory|curios :: mc.screen == null ? 'none' : mc.screen.getClass().getName()
+mouse 2 2
+expect ^InventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot botania1165-inventory
 js mc.setScreen(null); "closed"
 logabsent Exception caught during firing event

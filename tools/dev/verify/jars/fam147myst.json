@@ -1,0 +1,5 @@
+{"suite": "fam147myst",
+ "jars": [
+  {"line": ["1.4.7", "mystcraft-uni-1.4.7"], "file": "mystcraft-uni-1.4.7-0.10.1.00.zip", "project": "eXgdv1oC", "version": "9HY826cv", "size": 1481511, "sha1": "00da11824bbc3eba0fd095460960490d29cabeff", "sha512": "f393f9d83fc287f9dc85e5fbad8f18455639b3b47d9729be385f84b9157b6801c5ee30bf238ac9dbaef1ed350ed0b65c8ac5047a484e3d917d48a854adf05599", "url": "https://cdn.modrinth.com/data/eXgdv1oC/versions/9HY826cv/mystcraft-uni-1.4.7-0.10.1.00.zip"}
+ ],
+ "missing": []}

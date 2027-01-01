@@ -20,7 +20,7 @@ def archive_bytes(entries):
 
 class ArchiveAuditTests(unittest.TestCase):
     def test_named_beta_fixtures_do_not_exempt_production_bridges(self):
-        base = 'src/main/java/org/kylepitcock/legacyconnector/vb1_7_3/'
+        base = 'src/main/java/org/kylebeep/legacyconnector/vb1_7_3/'
         self.assertTrue(identity_guard.allowed(base + 'MobSelfTestB173.java'))
         self.assertTrue(identity_guard.allowed(base + 'AudioSelfTestB173.java'))
         self.assertFalse(identity_guard.allowed(base + 'MobsB173.java'))
@@ -29,6 +29,8 @@ class ArchiveAuditTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        if not (audit.REPO / 'build/devtools/b1.7.3/client.jar').is_file():
+            raise unittest.SkipTest('no Beta 1.7.3 client jar (test_b173_one.py fetches it)')
         with zipfile.ZipFile(audit.REPO / 'build/devtools/b1.7.3/client.jar') as z:
             cls.data = z.read('net/minecraft/client/Minecraft.class')
 

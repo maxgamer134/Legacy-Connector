@@ -1,0 +1,13 @@
+# The 1.7.10 side of owed-samegen1122 (see there): two new worlds of one seed, compared.
+# Generators that reach beyond their chunk: the Aether's bronze dungeons, DivineRPG's dungeons and trees (dimensions of their own), Tinkers' slime islands
+# (overworld). 1.7.10 dimensions have no populate audit: the report has no order for them.
+# launches: 2
+# fresh-world: yes
+# script: world-fingerprint 24000 200
+# expect-log: WORLD FINGERPRINT DONE
+# reject-log: WORLD FINGERPRINT STUCK
+# reject-log: SERVERSCRIPT failed
+1.7.10 aether-1.7.10-v1.1.2.5.jar
+1.7.10 DivineRPG-1.4.2.3.jar
+1.7.10 TConstruct-1.7.10-1.8.8.jar
+1.7.10 Mantle-1.7.10-0.3.2b.jar

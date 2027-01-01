@@ -1,0 +1,16 @@
+# Minecraft 1.14.4 mods whose blocks answer the 1.14 solidity (isSolid) or render layer themselves: glass, crystals, frames, furniture, fences. The script
+# looks for holes in neighbouring blocks and for the light behind them (worker-n1144-2026-12-21n, a check in words there on the former suite solid1144).
+# script: solidity-neighbours-1144 1500 200
+# expect-log: SOLIDITY TOTAL .*: PASS
+# reject-log: SOLIDITY (?:FAIL|NOTHING)
+1.14.4 ExtraGems-1.14.4-(v.2.0.3).jar
+1.14.4 MineTraps-1.14-(v.2.0.0pre2).jar
+1.14.4 dawnoftime_builder_edition-1.14.4-1.1.0.jar
+1.14.4 embellishcraft-1.14.4-1.5.0.jar
+1.14.4 roadstuff-1.14.4-2.1.1.jar
+1.14.4 SolarFluxReborn-1.14.4-14.1.5.jar
+1.14.4 The-Endergetic-Expansion-1.14.4-v1.2.0.jar
+1.14.4 Cyclic-1.14.4-0.1.5.jar
+1.14.4 Geolosys-1.14.4-4.0.jar
+1.14.4 JapanProps_1.14.4_0.0.3.jar
+1.14.4 farmhouse_decorations-26.4.0-forge-1.14.4.jar

@@ -1,0 +1,39 @@
+# KyleBeep/Legacy-Connector#723, Atum 2 for 1.12.2: a scarab thrown into still water framed by sandstone opens the portal, and the portal leads to Atum.
+# The player throws the scarab from the edge and walks in. Atum looks once a second at the block half a block above the item, which has to be still
+# water; items float now, but a thrown one dips deep enough first (10 of 10 throws opened it).
+# judge: the first picture shows the portal in the frame, the second one Atum's sand
+mods: 1.12.2 Atum-1.12.2
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -6 146 -6 6 146 6 minecraft:stone
+cmd /fill -6 147 -6 6 147 6 minecraft:sandstone
+cmd /fill -6 148 -6 6 148 6 minecraft:sandstone
+cmd /fill -1 148 -1 1 148 1 minecraft:water
+cmd /fill -6 149 -6 6 156 6 minecraft:air
+cmd /fill -2 149 -2 -2 150 -2 minecraft:sandstone
+cmd /fill 2 149 -2 2 150 -2 minecraft:sandstone
+cmd /fill -2 149 2 -2 150 2 minecraft:sandstone
+cmd /fill 2 149 2 2 150 2 minecraft:sandstone
+cmd /item replace entity @s weapon.mainhand with atum:scarab
+cmd /tp @s 0.5 149 -3.5 0 -5
+wait 40
+expect ^THROWN true$ :: (function(){var r='THROWN';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos');r+=' '+p.drop(false);}catch(e){r+=' err '+e;}});log.info(r);return r;})()
+wait 5
+js (function(){var r='EARLY';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos');var IE=Java.type('net.minecraft.world.entity.item.ItemEntity').class,AB=Java.type('net.minecraft.world.phys.AABB');Java.from(l.getEntitiesOfClass(IE,new AB(-8,140,-8,8,160,8)).toArray()).forEach(function(i){r+=' item '+i.getItem()+' at '+i.getX().toFixed(2)+'/'+i.getY().toFixed(3)+'/'+i.getZ().toFixed(2)+' in '+l.getBlockState(i.blockPosition())+' half above '+l.getBlockState(BP.containing(i.getX(),i.getY()+0.5,i.getZ()));});}catch(e){r+=' err '+e;}});log.info(r);return r;})()
+wait 30
+js (function(){var r='LATER';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos');var IE=Java.type('net.minecraft.world.entity.item.ItemEntity').class,AB=Java.type('net.minecraft.world.phys.AABB');Java.from(l.getEntitiesOfClass(IE,new AB(-8,140,-8,8,160,8)).toArray()).forEach(function(i){r+=' item '+i.getItem()+' at '+i.getX().toFixed(2)+'/'+i.getY().toFixed(3)+'/'+i.getZ().toFixed(2)+' in '+l.getBlockState(i.blockPosition())+' half above '+l.getBlockState(BP.containing(i.getX(),i.getY()+0.5,i.getZ()));});}catch(e){r+=' err '+e;}});log.info(r);return r;})()
+wait 100
+js (function(){var r='SETTLED';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos');var IE=Java.type('net.minecraft.world.entity.item.ItemEntity').class,AB=Java.type('net.minecraft.world.phys.AABB');Java.from(l.getEntitiesOfClass(IE,new AB(-8,140,-8,8,160,8)).toArray()).forEach(function(i){r+=' item '+i.getItem()+' at '+i.getX().toFixed(2)+'/'+i.getY().toFixed(3)+'/'+i.getZ().toFixed(2)+' in '+l.getBlockState(i.blockPosition())+' half above '+l.getBlockState(BP.containing(i.getX(),i.getY()+0.5,i.getZ()));});}catch(e){r+=' err '+e;}});log.info(r);return r;})()
+cmd /tp @s 0.5 149 -3.5 0 35
+wait 10
+shot atum723-portal
+expect ^PORTAL .*atum:portal :: (function(){var r='PORTAL';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos');r+=' '+l.getBlockState(new BP(0,148,0));}catch(e){r+=' err '+e;}});log.info(r);return r;})()
+cmd /gamemode survival @s
+cmd /tp @s 0.5 149 -3.5 0 20
+wait 10
+walk forward 20
+wait 600
+expect ^SERVER (?!minecraft:overworld).*atum.* :: (function(){var r='SERVER';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos');r+=' '+p.level().dimension().location()+' at '+p.position()+' on '+p.level().getBlockState(p.blockPosition().below());}catch(e){r+=' err '+e;}});log.info(r);return r;})()
+expect ^CLIENT .*same=true$ :: (function(){var c=mc.player,p=server.getPlayerList().getPlayers().get(0),r='CLIENT '+c.level().dimension().location()+' at '+c.position()+' same='+(c.level().dimension()==p.level().dimension()&&c.position().distanceTo(p.position())<3);log.info(r);return r;})()
+shot atum723-arrived
