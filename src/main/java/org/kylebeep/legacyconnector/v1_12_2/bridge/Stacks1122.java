@@ -546,11 +546,16 @@ public final class Stacks1122 {
         // the wear is the legacy stack's metadata, which legacy code changes: a second copy of it here put the old wear back
         if (stack.getItem().components().has(DataComponents.MAX_DAMAGE) && out.mcc$rawDamage() == stack.getDamageValue()) patch = patch.forget(t -> t == DataComponents.DAMAGE);
         if (patch.isEmpty()) return;
-        var encoded = org.kylebeep.legacyconnector.core.data.PatchTags.write(patch);
-        if (encoded == null) return; // the stack still travels with its item and count
-        NBTTagCompound tag = out.hasTagCompound() ? out.getTagCompound() : new NBTTagCompound();
-        tag.mcc$modern().put(COMPONENTS, encoded);
-        out.setTagCompound(tag);
+        try {
+            // the client's stacks hold the client's enchantments: written with the server's registries alone they were lost in single player
+            var encoded = org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.encode(net.minecraft.core.component.DataComponentPatch.CODEC, patch).result();
+            if (encoded.isEmpty()) return;
+            NBTTagCompound tag = out.hasTagCompound() ? out.getTagCompound() : new NBTTagCompound();
+            tag.mcc$modern().put(COMPONENTS, encoded.get());
+            out.setTagCompound(tag);
+        } catch (RuntimeException | LinkageError e) {
+            // the stack still travels with its item and count
+        }
     }
 
     /**
@@ -567,8 +572,8 @@ public final class Stacks1122 {
             var said = toModern(new ItemStack(new NBTTagCompound(modern.copy()))).getComponentsPatch();
             var rest = extra.forget(t -> said.get(t) != null);
             if (rest.isEmpty()) return;
-            var encoded = org.kylebeep.legacyconnector.core.data.PatchTags.write(rest);
-            if (encoded != null) modern.put(COMPONENTS, encoded);
+            org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.encode(net.minecraft.core.component.DataComponentPatch.CODEC, rest).result()
+                    .ifPresent(t -> modern.put(COMPONENTS, t));
         } catch (RuntimeException | LinkageError e) {
             // the stack is saved with what 1.12.2 knew
         }
@@ -576,8 +581,14 @@ public final class Stacks1122 {
 
     /** What {@link #writeExtra} wrote, or null. */
     public static net.minecraft.core.component.DataComponentPatch readExtra(NBTTagCompound tag) {
-        var saved = org.kylebeep.legacyconnector.core.data.PatchTags.read(tag.mcc$modern().get(COMPONENTS));
-        return saved.isEmpty() ? null : saved;
+        var saved = tag.mcc$modern().get(COMPONENTS);
+        if (saved == null) return null;
+        try {
+            var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries());
+            return net.minecraft.core.component.DataComponentPatch.CODEC.parse(ops, saved).result().orElse(null);
+        } catch (RuntimeException | LinkageError e) {
+            return null;
+        }
     }
 
     /** Applies the component changes {@link #keepComponents} stored, and takes them out of the custom data. */
@@ -585,6 +596,11 @@ public final class Stacks1122 {
         var saved = data.get(COMPONENTS);
         if (saved == null) return;
         data.remove(COMPONENTS);
-        out.applyComponents(org.kylebeep.legacyconnector.core.data.PatchTags.read(saved));
+        try {
+            var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries());
+            net.minecraft.core.component.DataComponentPatch.CODEC.parse(ops, saved).result().ifPresent(out::applyComponents);
+        } catch (RuntimeException | LinkageError e) {
+            // the item and count stay
+        }
     }
 }

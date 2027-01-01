@@ -6,7 +6,6 @@ import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
-import org.kylebeep.legacyconnector.core.data.PatchTags;
 
 /**
  * What a stack in a mod's own message ({@code PacketBuffer.writeItemStack}, {@code ByteBufUtils.writeItemStack}) says beside 1.12.2's number, count, metadata
@@ -40,8 +39,8 @@ public final class SentStacks1122 {
         if (stack.mcc$deepslate) more.setBoolean(DEEPSLATE, true);
         DataComponentPatch components = unsaid(stack);
         if (components != null) {
-            var encoded = PatchTags.write(components);
-            if (encoded != null) more.mcc$modern().put(COMPONENTS, encoded);
+            var encoded = org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.encode(DataComponentPatch.CODEC, components).result();
+            if (encoded.isPresent()) more.mcc$modern().put(COMPONENTS, encoded.get());
         }
         if (more.isEmpty()) return tag;
         if (tag == null) more.setBoolean(NO_TAG, true);
@@ -50,27 +49,11 @@ public final class SentStacks1122 {
         return out;
     }
 
-    private static DataComponentPatch components(NBTTagCompound in, String key) {
-        if (!in.hasKey(key)) return null;
-        var read = PatchTags.read(in.mcc$modern().get(key));
-        return read.isEmpty() ? null : read;
-    }
-
-    /** Whether two stacks with the same tag are also the same in what no tag says (two compasses of different lodestones); a recipe does not ask. */
-    public static boolean sameUnsaid(ItemStack a, ItemStack b) {
-        DataComponentPatch mine = extra(a), other = extra(b);
-        return Objects.equals(mine, other) || org.kylebeep.legacyconnector.core.flatten.RecipeCallers.matching() || Objects.equals(unsaid(a), unsaid(b));
-    }
-
-    private static DataComponentPatch extra(ItemStack stack) {
-        var backing = stack.mcc$backing();
-        return backing != null && !backing.isEmpty() ? Stacks1122.modernOnly(backing) : stack.mcc$modernExtra;
-    }
-
     /** The components no tag of the stack says; one its whole tag says is left out, also when its item does not send that tag. */
     @SuppressWarnings("unchecked")
     private static DataComponentPatch unsaid(ItemStack stack) {
-        DataComponentPatch all = extra(stack);
+        var backing = stack.mcc$backing();
+        DataComponentPatch all = backing != null && !backing.isEmpty() ? Stacks1122.modernOnly(backing) : stack.mcc$modernExtra;
         if (all == null || all.isEmpty()) return null;
         ItemStack old = new ItemStack(stack.getItem(), stack.getCount(), stack.mcc$rawDamage());
         if (stack.getTagCompound() != null) old.setTagCompound((NBTTagCompound) stack.getTagCompound().copy());
@@ -94,7 +77,10 @@ public final class SentStacks1122 {
             tag.removeTag(KEY);
             if (more.getBoolean(NO_TAG)) tag = null;
             stack.mcc$deepslate = more.getBoolean(DEEPSLATE);
-            stack.mcc$modernExtra = components(more, COMPONENTS);
+            if (more.hasKey(COMPONENTS)) {
+                var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries());
+                stack.mcc$modernExtra = DataComponentPatch.CODEC.parse(ops, more.mcc$modern().get(COMPONENTS)).result().orElse(null);
+            }
         }
         if (stack.isEmpty()) stack.setTagCompound(tag);
         else stack.getItem().readNBTShareTag(stack, tag);

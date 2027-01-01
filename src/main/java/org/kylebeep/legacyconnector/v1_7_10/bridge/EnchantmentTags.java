@@ -155,10 +155,7 @@ public final class EnchantmentTags {
             var rest = new ItemEnchantments.Mutable(held.get());
             rest.removeIf(h -> EnchantmentLists.named(h.unwrapKey().map(ResourceKey::location).orElse(null), NAMES));
             DataComponentPatch.Builder b = DataComponentPatch.builder();
-            for (var e : out.entrySet()) {
-                if (e.getValue().isEmpty()) b.remove(e.getKey());
-                else if (e.getKey() != type(key)) ComponentCarrier.set(b, e.getKey(), e.getValue().get());
-            }
+            for (var e : out.entrySet()) if (e.getKey() != type(key)) ComponentCarrier.set(b, e.getKey(), e.getValue().orElseThrow());
             b.set(type(key), rest.toImmutable());
             out = b.build();
         }
