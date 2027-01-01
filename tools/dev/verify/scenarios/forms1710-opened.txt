@@ -1,0 +1,35 @@
+# A world made by release 0.6.3 holds deepslate forms of Tinkers' Construct's speed slabs, which are not made any more. Each is the slab of its own kind, can be
+# mined and laid down again, and stays after this build has saved the world. Only the blocks are judged.
+mods: 1.7.10 Mantle-1.7.10-0.3.2b
+mods: 1.7.10 TConstruct-1.7.10-1.8.8
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6-118
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5-248
+mods: 1.7.10 Railcraft_1.7.10-9.12.2.0
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/forms.js").normalize().toAbsolutePath())); "loaded"
+expect ^CHECKED items \d+ of \d+, blocks 709 of 709, pockets \d+ of \d+, forms read as their block 7$ :: FM.check()
+cmd /tp @s 30 126 30 0 60
+wait 40
+shot forms1710-opened
+expect ^TConstruct:SpeedSlab@1 drops TConstruct:SpeedSlab@1 x1 laid TConstruct:SpeedSlab@1$ :: FM.use(1)
+expect ^TConstruct:SpeedSlab@2 drops TConstruct:SpeedSlab@2 x1 laid TConstruct:SpeedSlab@2$ :: FM.use(2)
+expect ^TConstruct:SpeedSlab@3 drops TConstruct:SpeedSlab@3 x1 laid TConstruct:SpeedSlab@3$ :: FM.use(3)
+expect ^TConstruct:SpeedSlab@4 drops TConstruct:SpeedSlab@4 x1 laid TConstruct:SpeedSlab@4$ :: FM.use(4)
+expect ^TConstruct:SpeedSlab@5 drops TConstruct:SpeedSlab@5 x1 laid TConstruct:SpeedSlab@5$ :: FM.use(5)
+expect ^TConstruct:SpeedSlab@6 drops TConstruct:SpeedSlab@6 x1 laid TConstruct:SpeedSlab@6$ :: FM.use(6)
+expect ^CHECKED items \d+ of \d+, blocks 709 of 709, pockets \d+ of \d+, forms read as their block 7$ :: FM.check()
+cmd /gamemode creative @s
+cmd /tp @s 30 126 30 0 60
+wait 40
+shot forms1710-used
+restart
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/forms.js").normalize().toAbsolutePath())); "loaded"
+expect ^CHECKED items \d+ of \d+, blocks 709 of 709, pockets \d+ of \d+, forms read as their block 7$ :: FM.check()
+cmd /tp @s 30 126 30 0 60
+wait 40
+shot forms1710-again

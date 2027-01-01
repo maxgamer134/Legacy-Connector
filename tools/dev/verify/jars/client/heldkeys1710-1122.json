@@ -1,0 +1,6 @@
+{"suite": "heldkeys1710-1122",
+ "jars": [
+  {"line": ["1.7.10", "IronChest-6.2.0"], "file": "IronChest-6.2.0.jar", "project": "VNJFvdp5", "version": "k4ghtMzk", "size": 186775, "sha1": "9398f03d9c39fc42a6c4a339a95de53a7bdf8d78", "sha512": "eb0d57833df724f6895110faa23c7fcda2cc4c3661f347ebe88edd49e97dea6bd1a07fe0e59129f91ea57fa7bca4c871576a5fdeb18d01ac6206d2e09b802607", "url": "https://cdn.modrinth.com/data/VNJFvdp5/versions/k4ghtMzk/IronChest-6.2.0.jar"},
+  {"line": ["1.12.2", "ChanceCubes-1.12.2"], "file": "ChanceCubes-1.12.2-5.0.2.385.jar", "project": "ur82ldLX", "version": "2sBrNcVV", "size": 927880, "sha1": "5a6355db124c8f8d82a2a26a5545b4cc41543a0b", "sha512": "8c83e96552a04136cd239e5e8aad32bba8e696a4e994c91c851a6103369d6ca5aaac1dac396401731015f88661ea0e3f0e11144a0278b1a0d6ff85d319c09854", "url": "https://cdn.modrinth.com/data/ur82ldLX/versions/2sBrNcVV/ChanceCubes-1.12.2-5.0.2.385.jar"}
+ ],
+ "missing": []}
