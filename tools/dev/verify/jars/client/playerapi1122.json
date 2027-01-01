@@ -1,0 +1,6 @@
+{"suite": "playerapi1122",
+ "jars": [
+  {"line": ["1.12.2", "PlayerAPI-1.12.1-1.0"], "file": "PlayerAPI-1.12.1-1.0.jar", "project": "curseforge", "version": "2501030", "size": 277472, "sha1": "45be6effdc0f96c266c5c7a2bd46ab80e440bd79", "sha512": "509c441b1857628f5090a8cd236b6739f97e98ce7102880b7ab0c8660b87b227890a68d6ac92befcb87d889fb87b39bea38a7fd406e751252a62b21dbf9dbfa3", "url": "https://mediafilez.forgecdn.net/files/2501/30/PlayerAPI-1.12.1-1.0.jar"},
+  {"line": ["1.12.2", "Galacticraft-1.12.2-4.0.6"], "file": "Galacticraft-1.12.2-4.0.6.jar", "project": "ZnmdXAk2", "version": "GPQtYzIX", "size": 15682126, "sha1": "425ef01a8625c68452a9ab29873e9252e1089330", "sha512": "eed4e0f5750cdaedf8932a67bb7b24fb0a67822e9e5dbe2482d52264963f7c7b11aafef0cf47be13ccd92ae225140a24885c0dd63232806265b61a72206173b0", "url": "https://cdn.modrinth.com/data/ZnmdXAk2/versions/GPQtYzIX/Galacticraft-1.12.2-4.0.6.jar"}
+ ],
+ "missing": []}
