@@ -142,7 +142,18 @@ public final class PlacesChecks {
         return said;
     }
 
+    /** The state the last model was asked its layers for. */
+    private static BlockState layersOf;
+
     public static Map<String, Object> sodium() throws Exception {
+        return drawnAs("net.caffeinemc.mods.sodium.client.");
+    }
+
+    public static Map<String, Object> embeddium() throws Exception {
+        return drawnAs("org.embeddedt.embeddium.impl.");
+    }
+
+    private static Map<String, Object> drawnAs(String mesher) throws Exception {
         GameForTests.entities();
         BlockState stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), gold = net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState();
         var models = new BlockModelShaper(null);
@@ -150,30 +161,37 @@ public final class PlacesChecks {
         Map<String, Object> said = new LinkedHashMap<>();
         HookedPlace.with("1.12.2", CoremodSitesBodies1122.BLOCK_STATE, Hooks.class, "gold",
                 "(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/block/state/IBlockState;", "", () -> {
-            said.put("at5", mesh(models, stone, 5));
-            said.put("at6", mesh(models, stone, 6));
+            said.put("at5", mesh(mesher, models, stone, 5));
+            said.put("at6", mesh(mesher, models, stone, 6));
         });
-        said.put("without", mesh(models, stone, 5));
+        said.put("without", mesh(mesher, models, stone, 5));
         return said;
     }
 
-    private static String mesh(BlockModelShaper models, BlockState state, int y) throws Exception {
-        String sodium = "net.caffeinemc.mods.sodium.client.";
-        Object context = Class.forName(sodium + "render.chunk.compile.ChunkBuildContext").getConstructor().newInstance();
+    private static String mesh(String mesher, BlockModelShaper models, BlockState state, int y) throws Exception {
+        layersOf = null;
+        Object context = Class.forName(mesher + "render.chunk.compile.ChunkBuildContext").getConstructor().newInstance();
         context.getClass().getField("models").set(context, models);
         context.getClass().getField("state").set(context, state);
         context.getClass().getField("y").setInt(context, y);
-        Object task = Class.forName(sodium + "render.chunk.compile.tasks.ChunkBuilderMeshingTask").getConstructor().newInstance();
-        Object out = task.getClass().getMethod("execute", context.getClass(), Class.forName(sodium + "util.task.CancellationToken")).invoke(task, context, null);
-        return out.getClass().getField("model").get(out) + " " + name(out, "state") + " " + name(out, "loop");
+        Object task = Class.forName(mesher + "render.chunk.compile.tasks.ChunkBuilderMeshingTask").getConstructor().newInstance();
+        Object out = task.getClass().getMethod("execute", context.getClass(), Class.forName(mesher + "util.task.CancellationToken")).invoke(task, context, null);
+        return out.getClass().getField("model").get(out) + " " + name(out, "state") + " " + name(out, "loop") + (layersOf == null ? "" : " " + name(layersOf));
     }
 
     private static String name(Object out, String field) throws Exception {
-        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(((BlockState) out.getClass().getField(field).get(out)).getBlock()).getPath();
+        return name((BlockState) out.getClass().getField(field).get(out));
+    }
+
+    private static String name(BlockState state) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
     }
 
     private static BakedModel model(String name) {
         return (BakedModel) Proxy.newProxyInstance(PlacesChecks.class.getClassLoader(), new Class<?>[] {BakedModel.class},
-                (self, method, args) -> method.getName().equals("toString") ? name : null);
+                (self, method, args) -> {
+                    if (method.getName().equals("getRenderTypes")) layersOf = (BlockState) args[0];
+                    return method.getName().equals("toString") ? name : null;
+                });
     }
 }
