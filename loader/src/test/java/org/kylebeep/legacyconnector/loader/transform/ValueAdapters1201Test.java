@@ -131,4 +131,22 @@ class ValueAdapters1201Test implements Opcodes {
         assertEquals(1, ValueAdapters1201.apply("mod/MessageType", m));
         assertTrue(writer.getNext() instanceof MethodInsnNode c && c.name.equals("writerAsBiConsumer"));
     }
+
+    /** {@code stacks.filter(input)} of a command: 1.20.1's input was the predicate. The same with a text of 1.15.2 as the iterable of its parts. */
+    @Test
+    void anItemInputAndATextBecomeWhatTheyWere() {
+        for (String[] row : new String[][] {{"net/minecraft/commands/arguments/item/ItemInput", "java/util/function/Predicate", "itemInputPredicate"},
+                {"net/minecraft/network/chat/Component", "java/lang/Iterable", "iterable"}}) {
+            MethodNode m = new MethodNode(ACC_PRIVATE | ACC_STATIC, "lambda$remove$7", "(Lmod/Stacks;L" + row[0] + ";)V", null, null);
+            m.instructions.add(new VarInsnNode(ALOAD, 0));
+            VarInsnNode input = new VarInsnNode(ALOAD, 1);
+            m.instructions.add(input);
+            m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "mod/Stacks", "take", "(L" + row[1] + ";)V", false));
+            m.instructions.add(new InsnNode(RETURN));
+            m.maxStack = 2;
+            m.maxLocals = 2;
+            assertEquals(1, ValueAdapters1201.apply("mod/Command", m), row[0]);
+            assertTrue(input.getNext() instanceof MethodInsnNode c && c.name.equals(row[2]) && c.desc.equals("(Ljava/lang/Object;)L" + row[1] + ";"), row[0]);
+        }
+    }
 }

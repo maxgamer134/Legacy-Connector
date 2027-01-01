@@ -28,6 +28,8 @@ import org.objectweb.asm.tree.analysis.SourceValue;
  * <li>{@code FriendlyByteBuf.Reader} extended {@code Function<FriendlyByteBuf, T>} and {@code Writer} extended {@code BiConsumer<FriendlyByteBuf, T>};
  * the translator names them {@code StreamDecoder} and {@code StreamEncoder}, which extend neither: a network layer that keeps a message's reader in a
  * {@code Function} field and calls {@code apply} on it;</li>
+ * <li>a text was an {@code Iterable} of its parts until 1.15.2;</li>
+ * <li>a command's {@code ItemInput} was a {@code Predicate<ItemStack>}: a stream of stacks filtered by it;</li>
  * <li>Forge's {@code PortalForcer} implemented its {@code ITeleporter}: a level's portal forcer returned where a teleporter is expected.</li>
  * </ul>
  * The verifier lets an interface-typed slot take any object, so the class loads; the later interface call then throws IncompatibleClassChangeError.
@@ -54,6 +56,8 @@ final class ValueAdapters1201 {
     private static final String MISC = "org/kylebeep/legacyconnector/v1_20_1/migrate/MiscCompat";
 
     static final List<Row> ROWS = List.of(
+            new Row("net/minecraft/commands/arguments/item/ItemInput", "java/util/function/Predicate", "org/kylebeep/legacyconnector/v1_20_1/migrate/Round13Compat", "itemInputPredicate"),
+            new Row("net/minecraft/network/chat/Component", "java/lang/Iterable", "org/kylebeep/legacyconnector/v1_15_2/migrate/Text1152", "iterable"),
             new Row("net/minecraft/core/Holder", "java/util/function/Supplier", HOLDER_COMPAT, "supplier"),
             new Row("net/minecraft/core/Holder$Reference", "java/util/function/Supplier", HOLDER_COMPAT, "supplier"),
             new Row("net/minecraft/core/Holder$Direct", "java/util/function/Supplier", HOLDER_COMPAT, "supplier"),
