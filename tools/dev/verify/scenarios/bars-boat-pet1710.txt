@@ -1,0 +1,152 @@
+# Three changes of one pull request, each through a public mod (1.7.10).
+# Boss bars: Twilight Forest's Lich. Its renderer asks for the bar; its shadow clone is the same class and its renderer does not ask.
+# A mod's boat that the server only turns: Industrial Craft's boat (it moves by its own copy of the old boat code).
+# A mob without a way to its target: Twilight Forest's Loyal Zombie (a pet with the old "follow the owner" task) shut in a glass cell.
+# judge: boss-one-lich: one bar on top. boss-turned-away: no bar. boss-with-clone: two liches, one bar. boat: one boat. pet-cell: the zombie in the
+# glass cell. pet-came: no zombie in the cell (look back towards it).
+mods: 1.7.10 twilightforest-1.7.10-2.3.7
+mods: 1.7.10 industrialcraft-2-2.2.828-experimental
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /difficulty normal
+cmd /tp @s 0.5 150 -26 0 0
+cmd /fill -8 149 -30 30 149 28 minecraft:stone
+cmd /fill -8 150 -30 30 155 28 minecraft:air
+cmd /fill -8 148 -30 30 148 28 minecraft:stone
+# Industrial Craft's boat is not put on solid ground (its box would lie in the block), so there is a pool
+cmd /fill -7 149 19 29 149 27 minecraft:water
+cmd /clear @s
+wait 40
+js tT=Java.type;tR=tT('net.minecraft.core.registries.BuiltInRegistries');tIS=tT('net.minecraft.world.item.ItemStack');tOn=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(e){o='error '+e;}});return o;};tId=function(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});if(f==null)throw 'nothing like '+re;return f;};tRun=function(c){server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);});return c;};tAll=function(l,id){var a=[],it=l.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(''+tR.ENTITY_TYPE.getKey(e.getType())==id&&!e.isRemoved())a.push(e);}return a;};tBars=function(){var o=mc.gui.getBossOverlay(),f=o.getClass().getDeclaredField('events');f.setAccessible(true);var a=f.get(o).values().toArray(),s=[];for(var i=0;i<a.length;i++)s.push(''+a[i].getName().getString());s.sort();return 'BARS '+s.length+' '+s.join('|');};tHand=function(p,id){p.getInventory().selected=0;p.getInventory().setItem(0,new tIS(tR.ITEM.get(id),1));p.connection.send(new (tT('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));return 'HAND '+id;};'ready'
+js sLich=''+tId(tR.ENTITY_TYPE,/^twilightforest:.*lich$/i);sPet=''+tId(tR.ENTITY_TYPE,/^twilightforest:.*loyalzombie$/i);kScepter=tId(tR.ITEM,/^twilightforest:.*(scepterzombie|zombiescepter|zombiewand)$/i);kBoat=(function(){var c=[];tR.ITEM.keySet().forEach(function(k){if(/^ic2:.*boat/i.test(''+k))c.push(k);});c.sort(function(a,b){var x=''+a,y=''+b;return x.length-y.length||(x<y?-1:1);});if(!c.length)throw 'no IC2 boat item';return c[0];})();'ids'
+# the mods are there
+expect ^IDS twilightforest:\S+ twilightforest:\S+ twilightforest:\S+ ic2:\S+$ :: 'IDS '+sLich+' '+sPet+' '+kScepter+' '+kBoat
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+
+# ---- boss bars
+js tRun('summon '+sLich+' 0.5 150 -20 {NoAI:1b,PersistenceRequired:1b}')
+expect within 20 ^BARS 1 Twilight Lich(\xa7r)?$ :: tBars()
+shot boss-one-lich
+cmd /tp @s 0.5 150 -26 180 0
+wait 100
+# not drawn, so nobody asks for a bar
+expect ^BARS 0\s*$ :: tBars()
+shot boss-turned-away
+cmd /tp @s 0.5 150 -26 0 0
+expect within 10 ^BARS 1 Twilight Lich(\xa7r)?$ :: tBars()
+js tRun('summon '+sLich+' 3.5 150 -20 {NoAI:1b,PersistenceRequired:1b,ShadowClone:1b}')
+wait 80
+expect ^LICHES 2 CLONES 1$ :: tOn(function(p,l){var a=tAll(l,sLich),c=0;for(var i=0;i<a.length;i++)if(a[i].mcc$legacy().isShadowClone())c++;return 'LICHES '+a.length+' CLONES '+c;})
+expect ^BARS 1 Twilight Lich(\xa7r)?$ :: tBars()
+shot boss-with-clone
+
+# ---- a pet with no way to its owner
+cmd /tp @s 0.5 150 -1.5 0 50
+wait 20
+js tOn(function(p,l){return tHand(p,kScepter);})
+wait 10
+useitem
+wait 30
+expect ^PET 1 tamed=true$ :: tOn(function(p,l){var a=tAll(l,sPet);return 'PET '+a.length+(a.length?' tamed='+a[0].mcc$legacy().isTamed():'');})
+# the scepter's zombie burns when its strength runs out; keep it
+js tRun('effect give @e[type='+sPet+'] minecraft:strength 999999 0')
+js tGapPet=function(){return tOn(function(p,l){var a=tAll(l,sPet);return a.length?'PETGAP '+Math.round(a[0].distanceTo(p)):'no pet';});};tAt=function(){return tOn(function(p,l){var a=tAll(l,sPet);return a.length?'PETAT '+Math.floor(a[0].getX())+' '+Math.floor(a[0].getY())+' '+Math.floor(a[0].getZ())+' tamed='+a[0].mcc$legacy().isTamed():'no pet';});};'pet helpers'
+cmd /tp @s 14.5 150 0.5 -90 20
+wait 10
+js tRun('fill 17 150 -1 19 151 1 minecraft:glass');tRun('setblock 18 150 0 minecraft:air');tRun('setblock 18 151 0 minecraft:air');tRun('setblock 18 152 0 minecraft:glass');tRun('tp @e[type='+sPet+',limit=1] 18.5 150 0.5')
+wait 40
+expect ^PETAT 18 150 0 tamed=true$ :: tAt()
+shot pet-cell
+# 18 blocks away: the old follow task finds no way and puts the pet beside its owner
+cmd /tp @s 0.5 150 0.5 -90 15
+wait 120
+expect ^PETGAP [0-3]$ :: tGapPet()
+shot pet-came
+
+# ---- a mod's boat that the server moves and then only turns
+cmd /tp @s 0.5 150 18.5 0 50
+wait 20
+js tOn(function(p,l){return tHand(p,kBoat);})
+wait 10
+useitem
+wait 60
+js sBoat='minecraft:marker';tBoats=function(l){var a=[],it=l.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(typeof e.mcc$legacy=='function'&&/^EntityBoat(Carbon|Rubber|Electric)$/.test(''+e.mcc$legacy().getClass().getSimpleName())&&!e.isRemoved())a.push(e);}return a;};tGap=function(){var s=null,x=0;tOn(function(p,l){var b=tBoats(l)[0];s=b.getId();x=b.getX();return '';});var c=mc.level.getEntity(s);return c==null?'no boat on the client':'GAP '+Math.abs(c.getX()-x).toFixed(2)+' MOVED '+(x-tX0).toFixed(1);};tMark=function(){return tOn(function(p,l){tX0=tBoats(l)[0].getX();return 'X0 '+tX0;});};tMove=function(d){return tRun('execute as @e[type='+sBoat+',limit=1] at @s run tp @s ~'+d+' ~ ~');};tTurn=function(y){return tRun('execute as @e[type='+sBoat+',limit=1] at @s run tp @s ~ ~ ~ '+y+' 0');};'boat helpers'
+expect ^BOATS 1$ :: tOn(function(p,l){return 'BOATS '+tBoats(l).length;})
+js tOn(function(p,l){sBoat=''+tR.ENTITY_TYPE.getKey(tBoats(l)[0].getType());return sBoat;})
+cmd /tp @s 0.5 150 13.5 0 15
+wait 40
+shot boat-placed
+# trial 1 (the server sends a full position every 60 ticks: start early in that round, so it cannot hide a stop)
+expect within 12 ^READY$ :: tOn(function(p,l){var m=tBoats(l)[0].tickCount%60;return m>=1&&m<=25?'READY':'NOT '+m;})
+js tMark()
+js tMove(3)
+wait 3
+js tTurn(40)
+wait 3
+js tTurn(80)
+wait 3
+js tTurn(120)
+wait 15
+expect ^GAP 0\.[01]\d MOVED 3\.0$ :: tGap()
+shot boat-after-turn
+# trial 2, back
+wait 60
+expect within 12 ^READY$ :: tOn(function(p,l){var m=tBoats(l)[0].tickCount%60;return m>=1&&m<=25?'READY':'NOT '+m;})
+js tMark()
+js tMove(-3)
+wait 3
+js tTurn(160)
+wait 3
+js tTurn(200)
+wait 3
+js tTurn(240)
+wait 15
+expect ^GAP 0\.[01]\d MOVED -3\.0$ :: tGap()
+
+# ---- save, quit, open again; the pet goes back into its cell first, the player stays near it
+cmd /tp @s 14.5 150 0.5 -90 20
+wait 5
+js tRun('tp @e[type='+sPet+',limit=1] 18.5 150 0.5')
+wait 20
+expect ^PETAT 18 150 0 tamed=true$ :: tAt()
+reload
+wait 80
+# the script helpers again
+js tT=Java.type;tR=tT('net.minecraft.core.registries.BuiltInRegistries');tIS=tT('net.minecraft.world.item.ItemStack');tOn=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(e){o='error '+e;}});return o;};tId=function(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});if(f==null)throw 'nothing like '+re;return f;};tRun=function(c){server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);});return c;};tAll=function(l,id){var a=[],it=l.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(''+tR.ENTITY_TYPE.getKey(e.getType())==id&&!e.isRemoved())a.push(e);}return a;};tBars=function(){var o=mc.gui.getBossOverlay(),f=o.getClass().getDeclaredField('events');f.setAccessible(true);var a=f.get(o).values().toArray(),s=[];for(var i=0;i<a.length;i++)s.push(''+a[i].getName().getString());s.sort();return 'BARS '+s.length+' '+s.join('|');};tHand=function(p,id){p.getInventory().selected=0;p.getInventory().setItem(0,new tIS(tR.ITEM.get(id),1));p.connection.send(new (tT('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));return 'HAND '+id;};'ready'
+js sLich=''+tId(tR.ENTITY_TYPE,/^twilightforest:.*lich$/i);sPet=''+tId(tR.ENTITY_TYPE,/^twilightforest:.*loyalzombie$/i);kScepter=tId(tR.ITEM,/^twilightforest:.*(scepterzombie|zombiescepter|zombiewand)$/i);kBoat=(function(){var c=[];tR.ITEM.keySet().forEach(function(k){if(/^ic2:.*boat/i.test(''+k))c.push(k);});c.sort(function(a,b){var x=''+a,y=''+b;return x.length-y.length||(x<y?-1:1);});if(!c.length)throw 'no IC2 boat item';return c[0];})();'ids'
+js sBoat='minecraft:marker';tBoats=function(l){var a=[],it=l.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(typeof e.mcc$legacy=='function'&&/^EntityBoat(Carbon|Rubber|Electric)$/.test(''+e.mcc$legacy().getClass().getSimpleName())&&!e.isRemoved())a.push(e);}return a;};tGap=function(){var s=null,x=0;tOn(function(p,l){var b=tBoats(l)[0];s=b.getId();x=b.getX();return '';});var c=mc.level.getEntity(s);return c==null?'no boat on the client':'GAP '+Math.abs(c.getX()-x).toFixed(2)+' MOVED '+(x-tX0).toFixed(1);};tMark=function(){return tOn(function(p,l){tX0=tBoats(l)[0].getX();return 'X0 '+tX0;});};tMove=function(d){return tRun('execute as @e[type='+sBoat+',limit=1] at @s run tp @s ~'+d+' ~ ~');};tTurn=function(y){return tRun('execute as @e[type='+sBoat+',limit=1] at @s run tp @s ~ ~ ~ '+y+' 0');};'boat helpers'
+js tGapPet=function(){return tOn(function(p,l){var a=tAll(l,sPet);return a.length?'PETGAP '+Math.round(a[0].distanceTo(p)):'no pet';});};tAt=function(){return tOn(function(p,l){var a=tAll(l,sPet);return a.length?'PETAT '+Math.floor(a[0].getX())+' '+Math.floor(a[0].getY())+' '+Math.floor(a[0].getZ())+' tamed='+a[0].mcc$legacy().isTamed():'no pet';});};'pet helpers'
+js sBoat=''+tOn(function(p,l){var a=tBoats(l);return a.length?tR.ENTITY_TYPE.getKey(a[0].getType()):'none';})
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+expect ^PETAT 18 150 0 tamed=true$ :: tAt()
+cmd /tp @s 0.5 150 0.5 -90 15
+wait 120
+expect ^PETGAP [0-3]$ :: tGapPet()
+js tRun('kill @e[type='+sPet+']')
+
+cmd /tp @s 0.5 150 -26 0 0
+expect within 20 ^BARS 1 Twilight Lich(\xa7r)?$ :: tBars()
+expect ^LICHES 2 CLONES 1$ :: tOn(function(p,l){var a=tAll(l,sLich),c=0;for(var i=0;i<a.length;i++)if(a[i].mcc$legacy().isShadowClone())c++;return 'LICHES '+a.length+' CLONES '+c;})
+shot boss-reopened
+cmd /tp @s 0.5 150 -26 180 0
+wait 100
+expect ^BARS 0\s*$ :: tBars()
+
+cmd /tp @s 0.5 150 13.5 0 15
+wait 60
+expect ^BOATS 1$ :: tOn(function(p,l){return 'BOATS '+tBoats(l).length;})
+expect within 12 ^READY$ :: tOn(function(p,l){var m=tBoats(l)[0].tickCount%60;return m>=1&&m<=25?'READY':'NOT '+m;})
+js tMark()
+js tMove(3)
+wait 3
+js tTurn(40)
+wait 3
+js tTurn(80)
+wait 3
+js tTurn(120)
+wait 15
+expect ^GAP 0\.[01]\d MOVED 3\.0$ :: tGap()

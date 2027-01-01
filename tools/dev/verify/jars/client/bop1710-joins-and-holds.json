@@ -1,0 +1,5 @@
+{"suite": "bop1710-joins-and-holds",
+ "jars": [
+  {"line": ["1.7.10", "BiomesOPlenty-1.7.10-2.1.0.1889"], "file": "BiomesOPlenty-1.7.10-2.1.0.1889-universal.jar", "project": "HXF82T3G", "version": "npMp1xmu", "size": 5734271, "sha1": "83bf658e3d2e31c62bf72b7e8330a61b55b336c7", "sha512": "82973fb44433a6a95a7c431ce8ed6b7dc498e0c6d99b49938e93b7eeef7d6e001d1b40184b9d90cc0456c2862aad558dc099634b213d4e6d373de598cd483f82", "url": "https://cdn.modrinth.com/data/HXF82T3G/versions/npMp1xmu/BiomesOPlenty-1.7.10-2.1.0.1889-universal.jar"}
+ ],
+ "missing": []}

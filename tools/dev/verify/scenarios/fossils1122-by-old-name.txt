@@ -1,0 +1,23 @@
+# A 1.12.2 mod asks the template manager for the game's own fossils by their old names (fossils/fossil_spine_01 and the like) and places them in the Nether.
+# The files have other names today. The mod's own method is called 32 times, each in a chunk of its own, with fixed seeds. Every fossil must have as many bone
+# blocks as one of the game's eight has today. Without the repair the mod got an empty template: 0 of 32.
+# judge: fossils made of bone blocks stand in the air in front of the player.
+mods: 1.12.2 Quark-r1.6-179
+mods: 1.12.2 AutoRegLib-1.3-32
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode spectator @s
+cmd /tp @s 24.5 166 -14.5 0 15
+wait 60
+js lcT=Java.type; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(x){o="failed "+x;}});return o;}; "ready"
+js lcSizes={}; lcKnown=lcOn(function(L){var R=lcT("net.minecraft.resources.ResourceLocation"),B=lcT("net.minecraft.world.level.block.Blocks"),S=lcT("net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings"),Z=lcT("net.minecraft.core.BlockPos").ZERO,n=[];["spine_1","spine_2","spine_3","spine_4","skull_1","skull_2","skull_3","skull_4"].forEach(function(k){var c=L.getStructureManager().getOrCreate(R.parse("minecraft:fossil/"+k)).filterBlocks(Z,new S(),B.BONE_BLOCK).size()|0;lcSizes[c]=k;n.push(c);});return "known "+n.join();}); lcKnown
+expect ^known [1-9]\d*(,[1-9]\d*){7}$ :: lcKnown
+js lcPlaced=lcOn(function(L){var G=lcT("vazkii.quark.world.world.NetherFossilGenerator"),W=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(L),O=lcT("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos")["(int,int,int)"],P=lcT("net.minecraft.core.BlockPos"),B=lcT("net.minecraft.world.level.block.Blocks"),m=null,ms=G.class.getDeclaredMethods();for(var i=0;i<ms.length;i++)if(String(ms[i].getName())=="generateFossil")m=ms[i];m.setAccessible(true);var g=new G(),ok=0,odd=[];for(var n=0;n<32;n++){var cx=n%8,cz=Math.floor(n/8);m.invoke(g,W,new (lcT("java.util.Random"))(1000+n),new O(cx*16+1,160,cz*16+1));var c=0;for(var x=0;x<16;x++)for(var z=0;z<16;z++)for(var y=155;y<180;y++)if(L.getBlockState(new P(cx*16+x,y,cz*16+z)).is(B.BONE_BLOCK))c++;if(lcSizes[c])ok++;else odd.push(c);}return "fossils "+ok+" of 32 ["+odd.join()+"]";}); lcPlaced
+expect ^fossils 32 of 32 \[\]$ :: lcPlaced
+wait 40
+shot fossils-by-old-name
+logabsent generateFossil.*(Exception|Error)
