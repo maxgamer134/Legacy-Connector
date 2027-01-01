@@ -1,0 +1,26 @@
+# The same as solid-own-box1710-lithium without Lithium: the game itself asks for the solid entities.
+mods: 1.7.10 buildcraft-7.1.23
+mods: 1.7.10 DragonAPI
+mods: 1.7.10 RotaryCraft
+web: none
+player: real
+failures: all
+wait 60
+cmd /gamerule doMobSpawning false
+cmd /fill -8 148 -8 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 -8 8 158 8 minecraft:air
+cmd /tp @s -4.5 149 0.5 -90 0
+cmd /summon minecraft:cow 4.0 149.0 4.0 {NoAI:1b,Silent:1b}
+wait 20
+js (function(){server.executeBlocking(function(){var EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),l=server.overworld(),w=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l);var R=Java.type('buildcraft.robotics.EntityRobot'),I=Java.type('Reika.RotaryCraft.Entities.EntityIceBlock');var r=new R(w);r.setPosition(0.5,151.0,0.5);w.spawnEntityInWorld(r);var it=l.getAllEntities().iterator(),cow=null;while(it.hasNext()){var e=it.next();if(String(e.getType()).indexOf('cow')>=0)cow=e;}var i=new I(w,EB.wrap(cow));i.setPosition(cow.getX(),cow.getY(),cow.getZ());w.spawnEntityInWorld(i);});return 'made';})()
+wait 20
+js ownBoxes=function(){var out='none';server.executeBlocking(function(){try{var EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),E=Java.type('net.minecraft.world.entity.Entity'),A=Java.type('net.minecraft.world.phys.AABB'),V=Java.type('net.minecraft.world.phys.Vec3'),L=Java.type('java.util.List');var l=server.overworld(),p=server.getPlayerList().getPlayers().get(0),it=l.getAllEntities().iterator(),robot='gone',ice='gone';while(it.hasNext()){var m=it.next(),e=EB.existing(m);if(e==null)continue;var n=e.getClass().getSimpleName(),x=m.getX(),y=m.getY(),z=m.getZ();if(n=='EntityRobot'){var v=E.collideBoundingBox(p,new V(0,-5,0),new A(x-0.1,y+3,z-0.1,x+0.1,y+4,z+0.1),l,L.of());robot='top '+(3+v.y).toFixed(3);}if(n=='EntityIceBlock'){var h=E.collideBoundingBox(p,new V(5,0,0),new A(x-3,y+0.5,z+0.2,x-2.5,y+1,z+0.4),l,L.of());ice='west '+(h.x-2.5).toFixed(3);}}out='robot '+robot+' ice '+ice;}catch(t){out='err '+t;}});return out;}
+expect ^robot top 0\.250 ice west 0\.000$ :: ownBoxes()
+shot own-boxes
+cmd /tp @s 0.5 153 0.5 -90 60
+wait 40
+expect ^stands 0\.25[0-9]* above the robot, ground true$ :: (function(){var r='none';server.executeBlocking(function(){var EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),p=server.getPlayerList().getPlayers().get(0),it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var m=it.next(),e=EB.existing(m);if(e!=null&&e.getClass().getSimpleName()=='EntityRobot')r='stands '+(p.getY()-m.getY()).toFixed(3)+' above the robot, ground '+p.onGround();}});return r;})()
+shot stands-on-robot
+reload
+wait 60
+expect ^reopened true$ :: 'reopened '+(mc.player!=null)
