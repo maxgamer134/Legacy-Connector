@@ -1,0 +1,48 @@
+# 1.7.10: the dragon a mod makes with new EntityDragon(world), outside the End: it is saved, flies, breaks stone but no bedrock, is hit in its parts only, dies and leaves the way out.
+# The flight itself is compared number by number with the original class in OldDragon1710Test; here it has to do so in a running game, and to be drawn.
+# judge: -flying: a whole dragon in the air from its side, wings, neck and tail joined to the body. -later: the same in another place and with other wings. -dying: it is in light beams or explosions.
+world: minecraft:flat
+mods: 1.7.10 shadowworld-1.3.3
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /gamemode spectator @s
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /tp @s 20 104 45 180 10
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/old-dragon.js").normalize().toAbsolutePath())); "loaded"
+js mc.options.hideGui = true; "no hud"
+wait 40
+expect ^ADDED true$ :: OD.make()
+wait 5
+expect ^DRAGON seen as EntityDragon saved legacyconnector:legacy_ender_dragon in the world$ :: OD.kind()
+js OD.watch()
+wait 20
+js OD.watch()
+wait 20
+js OD.watch()
+wait 20
+js OD.watch()
+js OD.look()
+wait 4
+shot dragon1710-plain-flying
+wait 20
+js OD.watch()
+wait 20
+js OD.watch()
+expect ^FLEW on head ahead seen there :: OD.flew()
+js OD.look()
+wait 4
+shot dragon1710-plain-later
+js OD.wall()
+wait 10
+expect ^BROKE stone left the bedrock :: OD.broke()
+expect ^STRUCK itself 0 head 20$ :: OD.strike()
+wait 20
+js OD.slay()
+wait 60
+js OD.look()
+wait 4
+shot dragon1710-plain-dying
+expect ^DYING true :: OD.dying()
+wait 200
+expect ^GONE true eggs 1 way out experience$ :: OD.gone()
