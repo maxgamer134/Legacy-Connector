@@ -35,6 +35,7 @@ public class Gui {
             mcc$plainBlend();
         }
         mcc$box(x1, y1, x2, y2, color);
+        RenderContext.mcc$leaveColor(color);
         mcc$rectangleDone();
     }
 
@@ -159,6 +160,7 @@ public class Gui {
         float z = mcc$raise(gui.pose().last().pose().m32(), zLevel);
         // a key list's translucent black background (it came out as a piece of the bound texture, narrower than its text)
         if (RenderContext.mcc$flat(gui, x, y, z, width, height)) return;
+        RenderContext.mcc$tint(gui);
         org.kylebeep.legacyconnector.v1_7_10.client.SidePanels.drawn(gui.pose(), x, y, width, height);
         gui.pose().pushPose();
         gui.pose().translate(0.0F, 0.0F, z);
@@ -222,6 +224,7 @@ public class Gui {
             return;
         }
         RenderContext.mcc$flushGui(gui);
+        RenderContext.mcc$tint(gui);
         var sprite =net.minecraft.client.Minecraft.getInstance().getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS)
                 .apply(net.minecraft.resources.ResourceLocation.parse(icon.mcc$modernName()));
         gui.pose().pushPose();
@@ -241,6 +244,7 @@ public class Gui {
         var gui = RenderContext.gui();
         if (gui == null) return;
         RenderContext.mcc$flushGui(gui);
+        RenderContext.mcc$tint(gui);
         gui.blit(RenderContext.texture(), x, y, u, v, width, height, (int) texW, (int) texH);
     }
 
@@ -254,14 +258,15 @@ public class Gui {
     public static void mcc$drawOptionsBackground(int x1, int y1, int x2, int y2, float vScroll, int rgb) {
         var gui = RenderContext.gui();
         if (gui == null || x2 <= x1 || y2 <= y1) return;
-        int saved = RenderContext.argb();
         gui.setColor((rgb >> 16 & 255) / 255.0F, (rgb >> 8 & 255) / 255.0F, (rgb & 255) / 255.0F, 1.0F);
         gui.blit(MCC_OPTIONS_BACKGROUND, x1, y1, x2 - x1, y2 - y1, x1, y1 + vScroll, x2 - x1, y2 - y1, 32, 32);
-        gui.setColor((saved >> 16 & 255) / 255.0F, (saved >> 8 & 255) / 255.0F, (saved & 255) / 255.0F, (saved >>> 24) / 255.0F);
+        RenderContext.mcc$colorBack(gui);
     }
 
     public static void drawScaledCustomSizeModalRect(int x, int y, float u, float v, int uW, int vH, int width, int height, float texW, float texH) {
         var gui = RenderContext.gui();
-        if (gui != null) gui.blit(RenderContext.texture(), x, y, width, height, u, v, uW, vH, (int) texW, (int) texH);
+        if (gui == null) return;
+        RenderContext.mcc$tint(gui);
+        gui.blit(RenderContext.texture(), x, y, width, height, u, v, uW, vH, (int) texW, (int) texH);
     }
 }

@@ -36,6 +36,7 @@ public class Gui {
 
     public static void drawRect(int left, int top, int right, int bottom, int color) {
         mcc$box(left, top, right, bottom, color);
+        legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager.mcc$leaveColor(color);
         mcc$rectangleDone();
     }
 
@@ -96,6 +97,7 @@ public class Gui {
     public void drawTexturedModalRect(int x, int y, int textureX, int textureY, int width, int height) {
         var gui = RenderContext.gui();
         if (gui == null || RenderContext.mcc$flat(gui, x, y, zLevel, width, height)) return;
+        RenderContext.mcc$tint(gui);
         if (zLevel == 0.0F) {
             gui.blit(RenderContext.texture(), x, y, textureX, textureY, width, height);
             return;
@@ -112,6 +114,7 @@ public class Gui {
     public void drawTexturedModalRect(float xCoord, float yCoord, int minU, int minV, int maxU, int maxV) {
         var gui = RenderContext.gui();
         if (gui == null || RenderContext.mcc$flat(gui, xCoord, yCoord, zLevel, maxU, maxV)) return;
+        RenderContext.mcc$tint(gui);
         var pose = gui.pose();
         pose.pushPose();
         pose.translate(xCoord - (int) xCoord, yCoord - (int) yCoord, zLevel);
@@ -130,6 +133,7 @@ public class Gui {
         var modern = textureSprite.mcc$placedByMod() && !net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS.equals(RenderContext.texture())
                 ? null : textureSprite.mcc$modern();
         if (modern != null) {
+            RenderContext.mcc$tint(gui);
             gui.blit(xCoord, yCoord, (int) zLevel, widthIn, heightIn, modern);
         } else {
             mcc$blitUV(xCoord, yCoord, widthIn, heightIn, textureSprite.getMinU(), textureSprite.getMinV(), textureSprite.getMaxU(), textureSprite.getMaxV());
@@ -140,6 +144,7 @@ public class Gui {
     public static void mcc$blitUV(int x, int y, int width, int height, float u0, float v0, float u1, float v1) {
         var gui = RenderContext.gui();
         if (gui == null) return;
+        RenderContext.mcc$tint(gui);
         final int res = 65536;
         gui.blit(RenderContext.texture(), x, y, width, height, u0 * res, v0 * res, Math.round((u1 - u0) * res), Math.round((v1 - v0) * res), res, res);
     }
@@ -147,6 +152,7 @@ public class Gui {
     public static void drawModalRectWithCustomSizedTexture(int x, int y, float u, float v, int width, int height, float textureWidth, float textureHeight) {
         var gui = RenderContext.gui();
         if (gui != null) {
+            RenderContext.mcc$tint(gui);
             gui.blit(RenderContext.texture(), x, y, u, v, width, height, (int) textureWidth, (int) textureHeight);
             return;
         }
@@ -166,6 +172,8 @@ public class Gui {
 
     public static void drawScaledCustomSizeModalRect(int x, int y, float u, float v, int uWidth, int vHeight, int width, int height, float tileWidth, float tileHeight) {
         var gui = RenderContext.gui();
-        if (gui != null) gui.blit(RenderContext.texture(), x, y, width, height, u, v, uWidth, vHeight, (int) tileWidth, (int) tileHeight);
+        if (gui == null) return;
+        RenderContext.mcc$tint(gui);
+        gui.blit(RenderContext.texture(), x, y, width, height, u, v, uWidth, vHeight, (int) tileWidth, (int) tileHeight);
     }
 }

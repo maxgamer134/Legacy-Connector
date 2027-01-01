@@ -81,6 +81,7 @@ public class GuiUtils {
     public static void drawTexturedModalRect(int x, int y, int u, int v, int width, int height, float zLevel) {
         var gui = RenderContext.gui();
         if (gui == null || width <= 0 || height <= 0 || RenderContext.texture() == null) return;
+        RenderContext.mcc$tint(gui);
         gui.blit(RenderContext.texture(), x, y, (int) zLevel, (float) u, (float) v, width, height, 256, 256);
     }
 

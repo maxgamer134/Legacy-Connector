@@ -14,6 +14,30 @@ public final class LegacyText {
 
     private LegacyText() {}
 
+    private static final String CODES = "0123456789abcdefklmnor";
+
+    /** The text with every unknown code as the one for white, which is what the old font made of it (styles ended too); the game's font leaves it out. */
+    public static String knownCodes(String text) {
+        StringBuilder out = null;
+        for (int i = text.indexOf('\u00a7'); i >= 0 && i + 1 < text.length(); i = text.indexOf('\u00a7', i + 2)) {
+            if (CODES.indexOf(Character.toLowerCase(text.charAt(i + 1))) >= 0) continue;
+            if (out == null) out = new StringBuilder(text);
+            out.setCharAt(i + 1, 'f');
+        }
+        return out == null ? text : out.toString();
+    }
+
+    /** The colour the old font had set when it was done with a text: that of its last colour code ({@code palette}), or its own after none or a reset. */
+    public static int colorAfter(String text, int argb, int[] palette) {
+        int color = argb;
+        for (int i = text.indexOf('\u00a7'); i >= 0 && i + 1 < text.length(); i = text.indexOf('\u00a7', i + 2)) {
+            int code = CODES.indexOf(Character.toLowerCase(text.charAt(i + 1)));
+            if (code < 16) color = argb & 0xFF000000 | palette[code < 0 ? 15 : code] & 0xFFFFFF;
+            else if (code == 21) color = argb;
+        }
+        return color;
+    }
+
     private static final String RESET = ChatFormatting.RESET.toString();
 
     /** What the old font drew after a reset code: neither tilted nor coloured, whatever stood before it. */

@@ -69,7 +69,8 @@ class GuiRectangleColourTest {
 
         @Override
         public void blit(ResourceLocation texture, int x, int y, int u, int v, int width, int height) {
-            drawn.add("texture");
+            float[] c = RenderSystem.getShaderColor();
+            drawn.add(String.format("picture %02x%02x%02x%02x", Math.round(c[3] * 255), Math.round(c[0] * 255), Math.round(c[1] * 255), Math.round(c[2] * 255)));
         }
 
         @Override
@@ -159,6 +160,91 @@ class GuiRectangleColourTest {
         GL11.glColor4f(0.0F, 0.0F, 0.0F, 0.2F);
         gui.flush();
         assertEquals(List.of("alpha 255 red 255"), gui.drawn);
+    }
+
+    private static final class Font1122 extends legacyconnector.v1_12_2.net.minecraft.client.gui.FontRenderer {
+        void line(String text, int color) {
+            drawString(text, 0, 0, color, false);
+        }
+    }
+
+    private static void line1710(String text, int color) {
+        new legacyconnector.v1_7_10.net.minecraft.client.gui.FontRenderer().drawString(text, 0, 0, color, false);
+    }
+
+    /** The old fonts and drawRect set glColor and left it: a picture without a colour of its own has the last text's. */
+    @Test
+    void aPictureAfterATextHasTheTextsColour() {
+        GL11.glColor4f(0.5F, 0.5F, 0.5F, 1.0F);
+        line1710("a", 0x404040);
+        new Gui1710().drawTexturedModalRect(0, 0, 0, 0, 10, 10);
+        line1710("a\u00a7cb", 0x404040);
+        new Gui1710().drawTexturedModalRect(0, 0, 0, 0, 10, 10);
+        line1710("a\u00a7cb\u00a7r", 0x80FFFFFF);
+        new Gui1710().drawTexturedModalRect(0, 0, 0, 0, 10, 10);
+        legacyconnector.v1_7_10.net.minecraft.client.gui.Gui.drawRect(0, 0, 10, 10, 0x80102030);
+        new Gui1710().drawTexturedModalRect(0, 0, 0, 0, 10, 10);
+        assertEquals(List.of("picture ff404040", "picture ffff5555", "picture 80ffffff", "picture 80102030"), pictures(), "1.7.10");
+        gui.drawn.clear();
+        GlStateManager.color(0.5F, 0.5F, 0.5F, 1.0F);
+        new Font1122().line("a", 0x404040);
+        new Gui1122().drawTexturedModalRect(0, 0, 0, 0, 10, 10);
+        new Font1122().line("a\u00a7cb", 0x404040);
+        new Gui1122().drawTexturedModalRect(0, 0, 0, 0, 10, 10);
+        legacyconnector.v1_12_2.net.minecraft.client.gui.Gui.drawRect(0, 0, 10, 10, 0x80102030);
+        new Gui1122().drawTexturedModalRect(0, 0, 0, 0, 10, 10);
+        assertEquals(List.of("picture ff404040", "picture ffff5555", "picture 80102030"), pictures(), "1.12.2");
+    }
+
+    /** What the modern game draws for the old one (an item, its count) had colours of its own: it does not take the text's. */
+    @Test
+    void onlyAPictureTakesTheColourLeftBehind() {
+        line1710("a", 0x404040);
+        assertArrayEquals(new float[] {1, 1, 1, 1}, RenderSystem.getShaderColor());
+        gui.drawString(null, "5", 0, 0, 0xFFFFFFFF, false);
+        gui.flush();
+        assertEquals("alpha 255 red 255", gui.drawn.getLast());
+    }
+
+    private List<String> pictures() {
+        return gui.drawn.stream().filter(s -> s.startsWith("picture")).toList();
+    }
+
+    /** No old font switched blending on, and drawRect leaves it off: a half transparent text after one was solid. */
+    @Test
+    void aTextIsSolidWhileBlendingIsOff() {
+        line1710("a", 0x80FFFFFF);
+        legacyconnector.v1_7_10.net.minecraft.client.gui.Gui.drawRect(0, 0, 10, 10, -1);
+        line1710("a", 0x80FFFFFF);
+        line1710("a", 0x19FFFFFF); // the alpha test's own: 25 of 255 is not above 0.1
+        new Font1122().line("a", 0x80FFFFFF);
+        GL11.glEnable(GL11.GL_BLEND);
+        line1710("a", 0x80FFFFFF);
+        new Font1122().line("a", 0x80FFFFFF);
+        assertEquals(List.of("alpha 128 red 255", "alpha 255 red 255", "alpha 255 red 255", "alpha 25 red 255", "alpha 255 red 255",
+                "alpha 128 red 255", "alpha 128 red 255"), gui.drawn);
+    }
+
+    /** 1.7.10 and 1.12.2 took an unknown code for white and ended the styles with it. */
+    @Test
+    void anUnknownCodeIsWhite() {
+        assertEquals("\u00a7fa\u00a7Cb\u00a7lc\u00a7", org.kylebeep.legacyconnector.core.LegacyText.knownCodes("\u00a7xa\u00a7Cb\u00a7lc\u00a7"));
+        line1710("\u00a7xa", 0x404040);
+        new Gui1710().drawTexturedModalRect(0, 0, 0, 0, 10, 10);
+        assertEquals(List.of("picture ffffffff"), pictures());
+    }
+
+    /** 1.12.2 drew each letter in the GL colour: one a mod's font sets in its own renderChar is the letter's. */
+    @Test
+    void aModsFontColoursEachLetterWithGlColor() {
+        new legacyconnector.v1_12_2.net.minecraft.client.gui.FontRenderer() {
+            @Override
+            protected float renderChar(char ch, boolean italic) {
+                GlStateManager.color(ch == 'a' ? 1.0F : 0.5F, 0.0F, 0.0F, 1.0F);
+                return super.renderChar(ch, italic);
+            }
+        }.drawString("ab", 0, 0, 0x0000FF);
+        assertEquals(List.of("alpha 255 red 255", "alpha 255 red 128"), gui.drawn);
     }
 
     @Test

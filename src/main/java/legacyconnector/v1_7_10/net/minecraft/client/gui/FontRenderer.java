@@ -271,31 +271,38 @@ public class FontRenderer implements IResourceManagerReloadListener {
         return drawString(text, x, y, color, false);
     }
 
+    /** One line in the game's own font, colours and styles by its codes. */
+    private int mcc$drawModern(String text, int x, int y, int argb, boolean shadow) {
+        var gui = RenderContext.gui();
+        if (unicodeFlag && font() != null) {
+            var seq = mcc$unicode(text);
+            if (gui != null) return RenderContext.mcc$drawString(gui, font(), seq, x, y, argb, shadow);
+            var pose = RenderContext.pose();
+            if (pose == null) return x + getStringWidth(text);
+            return font().drawInBatch(seq, x, y, argb, shadow, pose.last().pose(), RenderContext.buffers(),
+                    RenderContext.depthTest() ? Font.DisplayMode.NORMAL : Font.DisplayMode.SEE_THROUGH, 0, RenderContext.vertexLight());
+        }
+        if (gui != null) return RenderContext.mcc$drawString(gui, font(), text, x, y, argb, shadow);
+        var pose = RenderContext.pose();
+        if (pose == null) return x + getStringWidth(text);
+        // text in the world (Thaumcraft's aspect amounts over a jar, labels): drawn with the legacy matrix, as 1.7.10
+        // did; without depth testing it shows through blocks
+        return font().drawInBatch(text, x, y, argb, shadow, pose.last().pose(), RenderContext.buffers(),
+                RenderContext.depthTest() ? Font.DisplayMode.NORMAL : Font.DisplayMode.SEE_THROUGH, 0, RenderContext.vertexLight());
+    }
+
     public int drawString(String text, int x, int y, int color, boolean shadow) {
         enableAlpha(); // as 1.7.10 did first, whatever the text
         if (text == null) return 0;
         if (!mcc$bitmap) {
             // DragonAPI's font keys (the text of another font; DelegateFontRenderer hands keyed strings it has no font
             // for to this one) are not drawn: see LegacyText
-            text = LegacyText.stripLine(text);
-            var gui = RenderContext.gui();
+            text = org.kylebeep.legacyconnector.core.LegacyText.knownCodes(LegacyText.stripLine(text));
             // Legacy colors had no alpha; 0 alpha meant opaque.
             int argb = (color & 0xFC000000) == 0 ? color | 0xFF000000 : color;
-            if (unicodeFlag && font() != null) {
-                var seq = mcc$unicode(text);
-                if (gui != null) return RenderContext.mcc$drawString(gui, font(), seq, x, y, argb, shadow);
-                var pose = RenderContext.pose();
-                if (pose == null) return x + getStringWidth(text);
-                return font().drawInBatch(seq, x, y, argb, shadow, pose.last().pose(), RenderContext.buffers(),
-                        RenderContext.depthTest() ? Font.DisplayMode.NORMAL : Font.DisplayMode.SEE_THROUGH, 0, RenderContext.vertexLight());
-            }
-            if (gui != null) return RenderContext.mcc$drawString(gui, font(), text, x, y, argb, shadow);
-            var pose = RenderContext.pose();
-            if (pose == null) return x + getStringWidth(text);
-            // text in the world (Thaumcraft's aspect amounts over a jar, labels): drawn with the legacy matrix, as 1.7.10
-            // did; without depth testing it shows through blocks
-            return font().drawInBatch(text, x, y, argb, shadow, pose.last().pose(), RenderContext.buffers(),
-                    RenderContext.depthTest() ? Font.DisplayMode.NORMAL : Font.DisplayMode.SEE_THROUGH, 0, RenderContext.vertexLight());
+            int end = mcc$drawModern(text, x, y, RenderContext.mcc$textColor(argb), shadow);
+            RenderContext.mcc$leaveColor(org.kylebeep.legacyconnector.core.LegacyText.colorAfter(text, argb, colorCode));
+            return end;
         }
         resetStyles();
         int end;

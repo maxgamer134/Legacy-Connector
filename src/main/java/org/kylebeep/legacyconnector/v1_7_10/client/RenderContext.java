@@ -334,6 +334,10 @@ public final class RenderContext {
         int alphaFunc = 516; // Vanilla Minecraft enables GL_GREATER, 0.1 during client startup.
         float alphaRef = 0.1f;
         boolean blend;
+        /** The legacy code switched blending itself since this frame began: {@link #blend} is its own state, not the one a frame starts with. */
+        boolean blendSet;
+        /** The colour is one a text or rectangle left behind: the screen's shader colour is still white ({@link #mcc$tint}). */
+        boolean colorBehind;
         boolean depthTest = true;
         boolean additive;
         /** Additive with the source weighted by alpha (GL_SRC_ALPHA, GL_ONE) rather than GL_ONE, GL_ONE. */
@@ -1559,8 +1563,16 @@ public final class RenderContext {
         s.g = green;
         s.b = blue;
         s.a = alpha;
+        s.colorBehind = false;
         GuiGraphics gui = gui(s);
         if (gui != null) gui.setColor(red, green, blue, alpha);
+    }
+
+    /** The current colour (ARGB), each part rounded as the driver did. */
+    public static int mcc$currentColor() {
+        State s = st();
+        s.bakeColorDep |= s.bakeColor == 1;
+        return Math.round(s.a * 255.0F) << 24 | Math.round(s.r * 255.0F) << 16 | Math.round(s.g * 255.0F) << 8 | Math.round(s.b * 255.0F);
     }
 
     /** glGetFloat(GL_CURRENT_COLOR): the colour the legacy code last set (a model that multiplies its own colour by the current one reads it). */
@@ -1572,7 +1584,47 @@ public final class RenderContext {
         out.put(p, s.r).put(p + 1, s.g).put(p + 2, s.b).put(p + 3, s.a);
     }
 
+    /**
+     * The colour 1.7.10's and 1.12.2's drawString and drawRect left behind: they set glColor to their own one and did not put the old one back, so a
+     * picture drawn next without a colour of its own had it. Only such a picture takes it ({@link #mcc$tint}): what the modern game draws for the old
+     * one in between (items, tooltips) had colours of its own.
+     */
+    public static void mcc$leaveColor(int argb) {
+        State s = st();
+        if (s.bakeColor == 1) s.bakeColor = 2;
+        s.r = (argb >> 16 & 255) / 255.0F;
+        s.g = (argb >> 8 & 255) / 255.0F;
+        s.b = (argb & 255) / 255.0F;
+        s.a = (argb >>> 24) / 255.0F;
+        s.colorBehind = gui(s) != null;
+    }
+
+    /** A picture is about to be drawn in the current colour: a colour left behind by a text or rectangle is the screen's shader colour from here on. */
+    public static void mcc$tint(GuiGraphics gui) {
+        State s = st();
+        if (!s.colorBehind) return;
+        s.colorBehind = false;
+        gui.setColor(s.r, s.g, s.b, s.a);
+    }
+
+    /** The screen's shader colour as the legacy code has it, after something was drawn in a colour of its own: white while a left one waits. */
+    public static void mcc$colorBack(GuiGraphics gui) {
+        State s = st();
+        if (s.colorBehind) gui.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        else gui.setColor(s.r, s.g, s.b, s.a);
+    }
+
+    /**
+     * The colour a text is drawn in. The old font never switched blending, so with GL_BLEND off (drawRect and drawGradientRect leave it off) its alpha
+     * only went through the alpha test: letters that passed it were solid. The modern text always blends.
+     */
+    public static int mcc$textColor(int argb) {
+        State s = st();
+        return s.blendSet && !s.blend && argb >>> 24 >= 26 ? argb | 0xFF000000 : argb;
+    }
+
     private static void resetColor(State s) {
+        s.colorBehind = false;
         s.r = s.g = s.b = s.a = 1;
     }
 
@@ -1681,6 +1733,7 @@ public final class RenderContext {
 
     public static void setBlend(boolean on) {
         State s = st();
+        s.blendSet = true;
         if (on == s.blend) return;
         if (gui(s) != null && (s.blendSrc != 770 || s.blendDst != 771)) flushBatch(s, "blending on or off");
         s.blend = on;
@@ -1802,7 +1855,7 @@ public final class RenderContext {
     /**
      * 1.7.10's and 1.12.2's font renderers set glColor to the text's own colour before each string, so a colour left over from earlier drawing never
      * reached the text. The modern text is multiplied by the shader colour, which glColor sets in a screen: a text box's grey made the titles after it
-     * dark (Fisk's suit database, #151). Text is drawn with a white shader colour, and the colour set before comes back after it. Null: nothing to undo.
+     * dark (Fisk's suit database, #151). Text is drawn with a white shader colour. Null: nothing to undo.
      */
     private static float[] mcc$beginText(GuiGraphics gui) {
         float[] c = com.mojang.blaze3d.systems.RenderSystem.getShaderColor();
@@ -1818,6 +1871,12 @@ public final class RenderContext {
      * else is drawn, and by then the old mod has set the colour of its next thing: the lines of a key list came out in the black of the box under the
      * line after them (#151). So it is drawn here, whatever colour was set before it.
      */
+    /** After a text the shader colour stays white; the current colour comes back with the next picture that is drawn in it. */
+    private static void mcc$textDone(GuiGraphics gui, float[] before) {
+        gui.flush();
+        if (before != null) st().colorBehind = true;
+    }
+
     private static void mcc$endText(GuiGraphics gui, float[] before) {
         gui.flush();
         if (before == null) return;
@@ -1862,7 +1921,7 @@ public final class RenderContext {
         gui.flush();
         return end;
         } finally {
-            mcc$endText(gui, tint);
+            mcc$textDone(gui, tint);
         }
     }
 
@@ -1878,7 +1937,7 @@ public final class RenderContext {
         gui.flush();
         return end;
         } finally {
-            mcc$endText(gui, tint);
+            mcc$textDone(gui, tint);
         }
     }
 
@@ -1893,7 +1952,7 @@ public final class RenderContext {
         gui.flush();
         return end;
         } finally {
-            mcc$endText(gui, tint);
+            mcc$textDone(gui, tint);
         }
     }
 
@@ -1907,7 +1966,7 @@ public final class RenderContext {
         gui.flush();
         return end;
         } finally {
-            mcc$endText(gui, tint);
+            mcc$textDone(gui, tint);
         }
     }
 
@@ -3289,6 +3348,7 @@ public final class RenderContext {
         s.alphaRef = 0.1f;
         s.texture2d = true;
         s.blend = false;
+        s.blendSet = false;
         s.cull = false;
         s.startCulled = false;
         s.cullSet = false;

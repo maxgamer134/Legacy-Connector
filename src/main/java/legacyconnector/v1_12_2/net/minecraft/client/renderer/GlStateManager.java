@@ -611,6 +611,15 @@ public class GlStateManager {
         color(colorRed, colorGreen, colorBlue, 1.0F);
     }
 
+    /** The colour a text or rectangle left behind ({@link org.kylebeep.legacyconnector.v1_7_10.client.RenderContext#mcc$leaveColor}). */
+    public static void mcc$leaveColor(int argb) {
+        colorState.red = (argb >> 16 & 255) / 255.0F;
+        colorState.green = (argb >> 8 & 255) / 255.0F;
+        colorState.blue = (argb & 255) / 255.0F;
+        colorState.alpha = (argb >>> 24) / 255.0F;
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$leaveColor(argb);
+    }
+
     /** The last colour set, {r, g, b, a}. */
     public static float[] mcc$color() {
         return new float[] {colorState.red, colorState.green, colorState.blue, colorState.alpha};

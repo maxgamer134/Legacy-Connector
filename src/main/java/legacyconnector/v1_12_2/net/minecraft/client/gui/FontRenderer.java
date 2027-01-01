@@ -155,8 +155,18 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
     /** One run of text drawn with the modern font (the whole string at once). */
     private int mcc$drawModern(String text, float x, float y, int color, boolean dropShadow) {
         if (bidiFlag) text = bidiReorder(text);
+        text = org.kylebeep.legacyconnector.core.LegacyText.knownCodes(text);
         // legacy colours had no alpha; 0 alpha meant opaque
         int argb = (color & 0xFC000000) == 0 ? color | 0xFF000000 : color;
+        int end = mcc$drawRun(text, x, y, argb, dropShadow);
+        legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager.mcc$leaveColor(org.kylebeep.legacyconnector.core.LegacyText.colorAfter(text, argb, colorCode));
+        return end;
+    }
+
+    /** The run in exactly this colour (an alpha the old alpha test did not let through draws nothing); the current colour stays. */
+    private int mcc$drawRun(String text, float x, float y, int color, boolean dropShadow) {
+        int argb = RenderContext.mcc$textColor(color);
+        if (argb >>> 24 < 26) return (int) x + getStringWidth(text);
         var gui = RenderContext.gui();
         // a screen that disabled the depth test draws over what it drew before (Botania's tooltip box is at z=300, its text at z=0)
         // text with colours a mod's own renderer decodes (three private-use characters): decoded here, not drawn as boxes
@@ -202,7 +212,7 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
     protected void renderStringAtPos(String text, boolean shadow) {
         if (!mcc$perCharacter()) {
             // renderString calls this in 1.12, so not through it: a mod's renderer may override it with a call back here
-            posX = mcc$drawModern(text, posX, posY, mcc$color(), shadow);
+            posX = mcc$drawRun(org.kylebeep.legacyconnector.core.LegacyText.knownCodes(text), posX, posY, mcc$color(), shadow);
             return;
         }
         for (int i = 0; i < text.length(); i++) {
@@ -328,6 +338,7 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
             net.minecraft.client.renderer.MultiBufferSource buffers;
             int light;
             if (gui != null) {
+                RenderContext.mcc$tint(gui);
                 matrix = gui.pose().last().pose();
                 buffers = gui.bufferSource();
                 light = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
@@ -363,16 +374,15 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
 
     /** Forge: after a character, the underline and strikethrough of its advance (in the current colour), then the pen moves on. */
     protected void doDraw(float f) {
-        int color = RenderContext.gui() != null ? -1 : mcc$color(); // as the glyphs: the GL colour of a screen multiplies it
+        int color = mcc$color();
         if (strikethroughStyle) Gui.mcc$box((int) posX, (int) (posY + FONT_HEIGHT / 2.0F), (int) (posX + f), (int) (posY + FONT_HEIGHT / 2.0F) + 1, color);
         if (underlineStyle) Gui.mcc$box((int) posX - 1, (int) (posY + FONT_HEIGHT), (int) (posX + f), (int) (posY + FONT_HEIGHT) + 1, color);
         posX += (float) (int) f;
     }
 
-    /** The colour {@link #setColor} last set (1.12 drew glyphs in the GL colour, which a renderer may change per character). */
+    /** The current colour: 1.12 drew glyphs in the GL colour, which a renderer may change per character ({@link #setColor}, GlStateManager.color). */
     private int mcc$color() {
-        int a = (int) (mcc$a * 255) & 255;
-        return (a == 0 ? 255 : a) << 24 | ((int) (mcc$r * 255) & 255) << 16 | ((int) (mcc$g * 255) & 255) << 8 | (int) (mcc$b * 255) & 255;
+        return RenderContext.mcc$currentColor();
     }
 
     /** One character of the game's font at the pen, slanted if asked, and its advance (a slanted one is no wider). */
@@ -380,7 +390,7 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
         boolean bidi = bidiFlag;
         bidiFlag = false; // the run was put in order already; the style's code must stay in front
         try {
-            mcc$drawModern(mcc$slanted(ch, italic), posX, posY, mcc$color(), false);
+            mcc$drawRun(mcc$slanted(ch, italic), posX, posY, mcc$color(), false);
         } finally {
             bidiFlag = bidi;
         }
@@ -432,16 +442,9 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
         strikethroughStyle = false;
     }
 
-    /** The colour glyphs are drawn in (1.12's GL colour); the run's own colour stays in {@code red}/{@code blue}/{@code green} for {@code §r}. */
-    private float mcc$r = 1.0F, mcc$g = 1.0F, mcc$b = 1.0F, mcc$a = 1.0F;
-
+    /** Sets the colour glyphs are drawn in (1.12's GL colour); the run's own colour stays in {@code red}/{@code blue}/{@code green} for {@code §r}. */
     protected void setColor(float r, float g, float b, float a) {
-        mcc$r = r;
-        mcc$g = g;
-        mcc$b = b;
-        mcc$a = a;
-        // a renderer that draws its glyphs itself (glBegin over its own sheet) draws them in the GL colour
-        RenderContext.color(r, g, b, a);
+        legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager.color(r, g, b, a);
     }
 
     protected void bindTexture(ResourceLocation location) {
