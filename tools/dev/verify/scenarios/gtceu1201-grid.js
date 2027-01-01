@@ -126,6 +126,20 @@ var GG = (function () {
         return 'ENDER shows ' + shows;
       });
     },
+    enderState: function () {
+      return on(function (level) {
+        var be = level.getBlockEntity(ENDER), C = T('com.enderio.machines.common.blockentity.CrafterBlockEntity'), inv = be.getInventory(), e = be.getEnergyStorage(), i = [], g = [];
+        for (var k = 0; k < 9; k++) { i.push(name(C.INPUT.get(k).getItemStack(inv))); g.push(name(C.GHOST.get(k).getItemStack(inv))); }
+        return 'STATE slot ' + be.getCapacitorSlot() + ' has ' + name(be.getCapacitorItem()) + ', installed ' + be.isCapacitorInstalled() + ' ' + be.getCapacitorData() + ', can act ' + be.canAct() + ', stored ' + e.getEnergyStored() + ' of ' + e.getMaxEnergyStored() + ', use ' + e.getMaxEnergyUse()
+          + ', items ' + i.join(' ') + ', pattern ' + g.join(' ') + ', out ' + name(C.OUTPUT.getItemStack(inv)) + ', ticks ' + level.shouldTickBlocksAt(ENDER) + ' frozen ' + server.tickRateManager().isFrozen();
+      });
+    },
+    // the first two things the player holds, as the server and as the client has them
+    held: function () {
+      function two(p) { return p.getInventory().getItem(0).getComponentsPatch() + ' / ' + p.getInventory().getItem(1).getComponentsPatch(); }
+      var s = on(function (level, player) { return two(player); }), c = onClient(function () { return two(mc.player); });
+      return (s === c ? 'SAME ' + s : 'DIFFERENT server ' + s + ' client ' + c);
+    },
     enderTake: function () {
       return on(function (level) {
         var be = level.getBlockEntity(ENDER), C = T('com.enderio.machines.common.blockentity.CrafterBlockEntity'), inv = be.getInventory(), s = C.OUTPUT.getItemStack(inv), o = name(s);
