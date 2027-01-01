@@ -1,0 +1,47 @@
+# RedPower 2.0pr6 (1.4.7): a battery box with a full battery charges the frame motor beside it. What each of them holds is written down second by second.
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+mods: 1.4.7 RedPowerCompat-2.0pr6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /clear @s
+js dPos=Java.type('net.minecraft.core.BlockPos'); dTB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('FRAME '+o);return o;}; 'ready'
+js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);if(v!==undefined)f.set(t,v);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'
+js dT=function(w,x,y){var e=w.getBlockEntity(new dPos(x,y,6));return e==null?null:dTB.viewOf(e);}; 'ready'
+js dBattery=function(x){return dS(function(w,p){var t=dT(w,x,149);if(t==null)return 'NO BOX';var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),M=t.getClass().getClassLoader().loadClass('com.eloraam.redpower.RedPowerMachine'),c=dField(t,'contents');c[1]=new S(M.getField('itemBatteryPowered').get(null),1,1);return 'BATTERY '+t.getClass().getSimpleName()+' '+(c[1]!=null);});}; 'ready'
+js dPower=function(){return dS(function(w,p){var a=dT(w,0,149),b=dT(w,-1,149);if(a==null||b==null)return 'NO MOTOR';return 'CHARGED '+dField(a,'Charged')+' '+dField(b,'Charged');});}; 'ready'
+js dTurn=function(){return dS(function(w,p){var a=dT(w,0,149),b=dT(w,-1,149);if(a==null||b==null)return 'NO MOTOR';dField(a,'Rotation',Java.type('java.lang.Integer').valueOf(0));dField(b,'Rotation',Java.type('java.lang.Integer').valueOf(2));a.updateBlock();b.updateBlock();return 'TURNED '+dField(a,'Rotation')+' '+dField(b,'Rotation');});}; 'ready'
+cmd /fill -8 148 -2 8 148 12 minecraft:stone
+cmd /fill -8 149 -2 8 156 12 minecraft:air
+cmd /tp @s 0.0 149 1.5 0 0
+cmd /setblock 0 149 6 redpowermachine:machine[meta=7]
+cmd /setblock -1 149 6 redpowermachine:machine[meta=7]
+cmd /setblock 1 149 6 redpowermachine:machine[meta=6]
+cmd /setblock -2 149 6 redpowermachine:machine[meta=6]
+cmd /setblock 0 149 5 minecraft:stone_button[face=wall,facing=north]
+cmd /setblock -1 149 5 minecraft:oak_button[face=wall,facing=north]
+cmd /setblock 0 150 6 redpowermachine:frame[meta=0]
+js dWhat=function(){return dS(function(w,p){var C=function(t){var c=dField(t,'cond'),s=dField(t,'contents'),b='';if(s!=='none'){b=' slots '+[0,1].map(function(i){return s[i]==null?'-':String(s[i])+' '+s[i].getItem().getClass().getSimpleName()+' max '+s[i].getMaxDamage();}).join(' / ');}return t.getClass().getSimpleName()+' mask '+dField(t,'ConMask')+' can '+t.getConnectableMask()+' V '+dField(c,'Vcap')+' I '+dField(c,'Icap')+' imask '+dField(c,'imask')+' storage '+dField(t,'Storage')+' charge '+dField(t,'Charge')+' powered '+dField(t,'Powered')+' charged '+dField(t,'Charged')+' rot '+dField(t,'Rotation')+b;};return 'WHAT '+[-2,-1,0,1].map(function(x){var t=dT(w,x,149);return x+': '+(t==null?'nothing':C(t));}).join(' ## ');});}; 'ready'
+wait 20
+expect ^TURNED 0 2$ :: dTurn()
+expect ^WHAT :: dWhat()
+expect ^BATTERY TileBatteryBox true$ :: dBattery(1)
+expect ^BATTERY TileBatteryBox true$ :: dBattery(-2)
+expect ^WHAT :: dWhat()
+wait 5
+expect ^WHAT :: dWhat()
+wait 20
+expect ^WHAT :: dWhat()
+wait 100
+expect ^WHAT :: dWhat()
+wait 200
+expect ^WHAT :: dWhat()
+expect within 30 ^CHARGED true true$ :: dPower()
