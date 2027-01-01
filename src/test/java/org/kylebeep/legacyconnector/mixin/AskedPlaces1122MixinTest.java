@@ -59,6 +59,7 @@ class AskedPlaces1122MixinTest {
         // the server's look at a player's move and the room for a pose, where a slope's bounds are no wall
         assertEquals(List.of("room", "touching"), ownBoxes("ServerMoveCollisions1122Mixin"));
         assertEquals(List.of("room"), ownBoxes("PlayerCollisions1122Mixin"));
+        assertEquals(4, check("ClientPacketListenerToldPlacesMixin", "net/minecraft/client/multiplayer/ClientPacketListener"));
         assertEquals(1, check("FlowingFluidGap1122Mixin", "net/minecraft/world/level/material/FlowingFluid"));
     }
 }

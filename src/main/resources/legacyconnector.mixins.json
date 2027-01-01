@@ -954,7 +954,7 @@
     "PlayerRendererLegacySleeveMixin",
     "ScreenRender1122Mixin",
     "CameraHookModern1122Mixin",
-    "ClientPacketListenerHookModern1122Mixin",
+    "ClientPacketListenerHookModern1122Mixin", "ClientPacketListenerToldPlacesMixin",
     "ClientPacketListenerHook1710Mixin",
     "ClientPacketListenerLateRemovalMixin",
     "ClientPacketListenerEntityStatesMixin",
