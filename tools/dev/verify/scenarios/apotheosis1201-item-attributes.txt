@@ -1,0 +1,25 @@
+# Forge's ItemAttributeModifierEvent, which a 1.20.1 mod changes a stack's attributes in, is only made while somebody listens. Apotheosis listens: a sword
+# with its "violent" affix (at least 4 more damage on a mythic one) hits harder in the hand, and a plain sword after it has the game's own 7 again.
+mods: 1.20.1 Apotheosis-1.20.1-7.4.8
+mods: 1.20.1 ApothicAttributes-1.20.1-1.3.7
+mods: 1.20.1 Placebo-1.20.1-8.6.3
+failures: all
+cmd /tp @s 0.5 150 0.5
+wait 40
+slot 0
+cmd /item replace entity @s weapon.mainhand with minecraft:diamond_sword
+wait 30
+expect ^PLAIN 7$ :: 'PLAIN '+server.getPlayerList().getPlayers().get(0).getAttributeValue(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE)
+cmd /apoth lootify apotheosis:mythic
+wait 10
+cmd /apoth affix apply apotheosis:sword/attribute/violent 1
+wait 30
+expect ^VIOLENT true :: (function(){var p=server.getPlayerList().getPlayers().get(0);var v=p.getAttributeValue(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);return 'VIOLENT '+(v>=11)+' '+v+' '+p.getMainHandItem();})()
+inv
+wait 20
+shot apotheosis1201-item-attributes
+js mc.setScreen(null)
+cmd /item replace entity @s weapon.mainhand with minecraft:diamond_sword
+wait 30
+expect ^PLAIN AGAIN 7$ :: 'PLAIN AGAIN '+server.getPlayerList().getPlayers().get(0).getAttributeValue(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE)
+logabsent Exception in server tick loop
