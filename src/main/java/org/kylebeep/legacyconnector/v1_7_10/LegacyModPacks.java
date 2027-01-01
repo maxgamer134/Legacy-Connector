@@ -113,7 +113,7 @@ public final class LegacyModPacks extends AbstractPackResources {
     public static final String CONTAINERS_ID = "legacyconnector_mod_packs";
 
     /** What one of these packs serves. */
-    private enum Kind {
+    enum Kind {
         /** Custom packs of mod containers. */
         CONTAINERS(CONTAINERS_ID, "legacy mod packs", Pack.Position.BOTTOM),
         /** Packs mods added at run time. */
@@ -147,7 +147,7 @@ public final class LegacyModPacks extends AbstractPackResources {
 
     private final Kind kind;
 
-    private LegacyModPacks(PackLocationInfo location, Kind kind) {
+    LegacyModPacks(PackLocationInfo location, Kind kind) {
         super(location);
         this.kind = kind;
     }
@@ -293,22 +293,34 @@ public final class LegacyModPacks extends AbstractPackResources {
             if (words != null) return words;
         }
         for (int i = added.size() - 1; i >= 0; i--) { // the newest wins
-            try {
-                if (added.get(i).resourceExists(legacy)) return serve(added.get(i), legacy, location);
-            } catch (RuntimeException | LinkageError ignored) {
-                // a broken pack serves nothing
-            }
+            IResourcePack pack = added.get(i);
+            var named = named(location, legacy, name -> pack.resourceExists(name));
+            if (named != null) return serve(pack, named, location);
         }
         if (kind != Kind.CONTAINERS) return null;
         IoSupplier<InputStream> file = added(addedFiles(), location);
         if (file != null) return file;
         for (IResourcePack[] pair : packs()) {
-            try {
-                if (!serves(pair, legacy)) continue;
-            } catch (RuntimeException | LinkageError e) {
-                continue;
-            }
-            return serve(pair[0], legacy, location);
+            var named = named(location, legacy, name -> serves(pair, name));
+            if (named != null) return serve(pair[0], named, location);
+        }
+        return null;
+    }
+
+    /** Sound files by the name the modern game asks for, with the names the sounds.json files gave them where those differ (1.7.10 kept capitals). */
+    private static final Map<ResourceLocation, Set<legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation>> WRITTEN = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The name under which a pack has the file: the one asked for, else one its sounds.json wrote ({@code sounds/Suit/Step.ogg} is asked for in small
+     * letters, and a pack that looks its files up by name finds only the written one). Null when it has neither; a broken pack has nothing.
+     */
+    private static legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation named(ResourceLocation location, legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation asked,
+            java.util.function.Predicate<legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation> has) {
+        try {
+            if (has.test(asked)) return asked;
+            for (var written : WRITTEN.getOrDefault(location, Set.of())) if (has.test(written)) return written;
+        } catch (RuntimeException | LinkageError e) {
+            // a broken pack serves nothing
         }
         return null;
     }
@@ -380,8 +392,14 @@ public final class LegacyModPacks extends AbstractPackResources {
 
     private static String withDomain(String name, String namespace) {
         int colon = name.indexOf(':');
-        String path = org.kylebeep.legacyconnector.core.Ids.normalizePath(name.substring(colon + 1));
-        return (colon < 0 ? namespace : org.kylebeep.legacyconnector.core.Ids.normalizePath(name.substring(0, colon))) + ":" + path;
+        String written = name.substring(colon + 1), path = org.kylebeep.legacyconnector.core.Ids.normalizePath(written);
+        String domain = colon < 0 ? namespace : org.kylebeep.legacyconnector.core.Ids.normalizePath(name.substring(0, colon));
+        if (!path.equals(written)) {
+            ResourceLocation file = ResourceLocation.tryBuild(domain, "sounds/" + path + ".ogg");
+            if (file != null) WRITTEN.computeIfAbsent(file, f -> java.util.concurrent.ConcurrentHashMap.newKeySet())
+                    .add(new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(domain, "sounds/" + written + ".ogg"));
+        }
+        return domain + ":" + path;
     }
 
     /**

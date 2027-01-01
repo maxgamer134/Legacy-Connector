@@ -48,6 +48,33 @@ class LegacyModPacksTest {
         assertNull(LegacyModPacks.files(zip(dir.resolve("three.zip"), "cars/car.txt", "x")));
     }
 
+    /** 1.7.10 asked a pack for a sound by the name its sounds.json wrote, capitals included; a pack that looks files up by name has no other. */
+    @Test
+    void aSoundWrittenWithCapitalsIsFoundInThePackThatHasItSo() throws Exception {
+        var files = java.util.Map.of("caps:sounds.json", "{\"Suit.Step\":{\"category\":\"player\",\"sounds\":[\"Suit/HulkStep\",{\"name\":\"caps:suit/land\"},\"Suit/Gone\"]}}",
+                "caps:sounds/Suit/HulkStep.ogg", "step", "caps:sounds/suit/land.ogg", "land");
+        var pack = (IResourcePack) Proxy.newProxyInstance(LegacyModPacksTest.class.getClassLoader(), new Class<?>[] {IResourcePack.class}, (p, method, args) -> switch (method.getName()) {
+            case "resourceExists" -> files.containsKey(args[0].toString());
+            case "getInputStream" -> new java.io.ByteArrayInputStream(files.get(args[0].toString()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            case "getResourceDomains" -> Set.of("caps");
+            case "equals" -> p == args[0];
+            case "hashCode" -> System.identityHashCode(p);
+            default -> null;
+        });
+        org.kylebeep.legacyconnector.v1_7_10.client.LegacyResourcePacks.add(pack);
+        var game = new LegacyModPacks(new net.minecraft.server.packs.PackLocationInfo("test", net.minecraft.network.chat.Component.literal("test"),
+                net.minecraft.server.packs.repository.PackSource.BUILT_IN, java.util.Optional.empty()), LegacyModPacks.Kind.ADDED);
+        var listed = new java.util.TreeMap<String, String>();
+        game.listResources(net.minecraft.server.packs.PackType.CLIENT_RESOURCES, "caps", "sounds", (id, data) -> {
+            try (var in = data.get()) {
+                listed.put(id.toString(), new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        });
+        assertEquals(java.util.Map.of("caps:sounds/suit/hulkstep.ogg", "step", "caps:sounds/suit/land.ogg", "land"), listed);
+    }
+
     private static String read(java.util.List<net.minecraft.server.packs.PackResources> packs, String path) throws Exception {
         try (var in = LegacyModPacks.added(packs, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("cars", path)).get()) {
             return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
