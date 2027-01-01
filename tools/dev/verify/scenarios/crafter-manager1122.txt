@@ -15,10 +15,12 @@ cmd /time set 6000
 cmd /gamemode creative @s
 cmd /clear @s
 cmd /tp @s 0.5 -60 0.5 0 35
-cmd /setblock 0 -60 3 refinedstorage:controller[meta=1]
-wait 10
+# the mod joins a block to its network when a player puts it down, or when the controller starts: so the controller comes last
 cmd /setblock 1 -60 3 refinedstorage:crafter
 cmd /setblock -1 -60 3 refinedstorage:crafter_manager
+wait 10
+cmd /setblock 0 -60 3 refinedstorage:controller[meta=1]
+wait 10
 cmd /item replace entity @s hotbar.1 with minecraft:stone 16
 js RSP=function(){return R.onServer(function(p){var I=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack'),T=R.type('com.raoulvdberge.refinedstorage.item.ItemPattern'),S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,L=Java.type('net.minecraft.resources.ResourceLocation');var s=S.fromModern(new (Java.type('net.minecraft.world.item.ItemStack'))(B.get(L.parse('refinedstorage:pattern'))));[0,1,3,4].forEach(function(i){T.setInputSlot(s,i,S.fromModern(new (Java.type('net.minecraft.world.item.ItemStack'))(B.get(L.parse('minecraft:stone')))));});T.setVersion(s);p.getInventory().setItem(2,S.toModern(s));return 'pattern '+R.id(p.getInventory().getItem(2));});}; RSP()
 # the crafter's own slot on the server, and what both sides have in the window
@@ -30,6 +32,7 @@ slot 0
 wait 40
 expect ^items pattern 1 stone 16$ :: RSA()
 expect ^refinedstorage:pattern 1$ :: R.onServer(function(p){var s=p.getInventory().getItem(2);return R.id(s)+' '+s.getCount();})
+expect within 30 ^controller CREATIVE runs true has [0-9]+ crafter true manager true$ :: R.onServer(function(p){var l=p.serverLevel(),c=R.tile(l,0,-60,3);return 'controller '+c.getType()+' runs '+c.canRun()+' has '+c.getNodeGraph().all().size()+' crafter '+(R.tile(l,1,-60,3).getNode().getNetwork()!=null)+' manager '+(R.tile(l,-1,-60,3).getNode().getNetwork()!=null);})
 useat -1 -60 3
 wait 30
 expect ^OPEN com.raoulvdberge.refinedstorage.gui.GuiCrafterManager  :: R.open()
