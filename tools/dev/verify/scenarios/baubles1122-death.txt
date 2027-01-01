@@ -52,3 +52,20 @@ wait 40
 js mc.player.respawn(); 1
 wait 40
 expect ^cloudpendant 1/0/0 swapring 1/0/0 itemfinder 1/0/0 holycloak 1/0/0 goddesscharm 1/0/0 stone 0/2304/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:itemfinder','botania:holycloak','botania:goddesscharm','minecraft:stone'])
+# keepInventory off, and a mod of today cancels the drops before the old mods are asked: the baubles stay worn, the bag is that mod's to keep
+cmd /gamerule keepInventory false
+expect ^cancels$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).cancelNextDrops()
+cmd /kill @s
+wait 40
+js mc.player.respawn(); 1
+wait 40
+expect ^cancelled yes$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).death('cancelled')
+expect ^cloudpendant 1/0/0 swapring 1/0/0 itemfinder 1/0/0 holycloak 1/0/0 goddesscharm 1/0/0 stone 0/0/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:itemfinder','botania:holycloak','botania:goddesscharm','minecraft:stone'])
+# the next death is an ordinary one: each falls or stays once
+cmd /tp @s 30.5 -60 30.5
+wait 30
+cmd /kill @s
+wait 40
+js mc.player.respawn(); 1
+wait 40
+expect ^cloudpendant 0/1/0 swapring 0/0/1 itemfinder 0/0/1 holycloak 0/0/1 goddesscharm 0/1/0 stone 0/0/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:itemfinder','botania:holycloak','botania:goddesscharm','minecraft:stone'])

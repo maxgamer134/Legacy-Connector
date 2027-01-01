@@ -148,6 +148,18 @@
             bus.addListener(Priority.LOWEST, true, Drops, note('lc.death.last'));
             return 'watching';
         },
+        // a mod of today cancels the player's next drops, after Curios and before the old mods
+        cancelNextDrops: function () {
+            System.setProperty('lc.death.cancelled', 'no');
+            var Consumer = Java.type('java.util.function.Consumer'), Player = Java.type('net.minecraft.server.level.ServerPlayer');
+            Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').HIGH, false,
+                Java.type('net.neoforged.neoforge.event.entity.living.LivingDropsEvent').class, new Consumer(function (e) {
+                    if (!(e.getEntity() instanceof Player) || System.getProperty('lc.death.cancelled') != 'no') return;
+                    System.setProperty('lc.death.cancelled', 'yes');
+                    e.setCanceled(true);
+                }));
+            return 'cancels';
+        },
         death: function (when) { return when + ' ' + System.getProperty('lc.death.' + when); },
         // each of these items: how many are in slots, in the bag and on the ground
         whereAll: function (server, ids) {
