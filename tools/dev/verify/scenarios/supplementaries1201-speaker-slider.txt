@@ -1,0 +1,46 @@
+# A 1.20.1 mod's settings slider with whole steps (Supplementaries' speaker block, volume): a click, a drag and an arrow key give whole numbers, and the block keeps them.
+# Forge put every change through the steps. judge: the slider shows the number the block got.
+mods: 1.20.1 moonlight-1.20-2.16.14-forge
+mods: 1.20.1 supplementaries-1.20-3.1.40
+world: minecraft:flat
+failures: all
+wait 40
+expect ^loaded true true$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'loaded '+M.isLoaded('supplementaries')+' '+M.isLoaded('moonlight');})()
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -4 148 -3 4 148 6 minecraft:stone
+cmd /fill -4 149 -3 4 152 6 minecraft:air
+cmd /clear @s
+slot 0
+cmd /gamemode survival @s
+cmd /setblock 0 149 2 supplementaries:speaker_block[facing=north]
+cmd /tp @s 0.5 149 0.5 0 30
+wait 10
+use
+wait 20
+expect ^SpeakerBlockScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+js SL=function(){var it=mc.screen.children().iterator();while(it.hasNext()){var w=it.next();if(String(w.getClass().getName()).indexOf('ModSlider')>=0)return w;}throw 'no slider';}; ONUI=function(f){var r='not run';mc.executeBlocking(function(){try{r=''+f();}catch(e){r='error: '+e;}});return r;}; 'ready'
+expect ^SLIDER :: 'SLIDER '+SL().getValue()+' width '+SL().getWidth()
+js ONUI(function(){var w=SL(),x=w.getX()+54,y=w.getY()+10;mc.screen.mouseClicked(x,y,0);mc.screen.mouseReleased(x,y,0);return 'clicked';})
+expect ^CLICK [0-9]+\.0$ :: 'CLICK '+SL().getValue().toFixed(6).replace(/0+$/,'').replace(/\.$/,'.0')
+js ONUI(function(){var w=SL(),y=w.getY()+10;mc.screen.mouseClicked(w.getX()+54,y,0);mc.screen.mouseDragged(w.getX()+101,y,0,47,0);mc.screen.mouseReleased(w.getX()+101,y,0);return 'dragged';})
+expect ^DRAG [0-9]+\.0$ :: 'DRAG '+SL().getValue().toFixed(6).replace(/0+$/,'').replace(/\.$/,'.0')
+expect ^ARROW ([0-9]+) 1$ :: ONUI(function(){var w=SL(),a=w.getValue();w.keyPressed(262,0,0);var b=w.getValue();return 'ARROW '+b.toFixed(6).replace(/\.?0+$/,'')+' '+(b-a).toFixed(6).replace(/\.?0+$/,'');})
+js KEPT=SL().getValue().toFixed(0); KEPT
+shot speaker-slider
+js ONUI(function(){mc.screen.onClose();return 'closed';})
+wait 20
+expect ^TILE ([0-9]+)(\.0)? is \1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var b=server.overworld().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,2));return 'TILE '+(b==null?'none':b.getVolume());}catch(e){return 'error: '+e;}}})).get()+' is '+KEPT
+reload
+wait 40
+js SL=function(){var it=mc.screen.children().iterator();while(it.hasNext()){var w=it.next();if(String(w.getClass().getName()).indexOf('ModSlider')>=0)return w;}throw 'no slider';}; ONUI=function(f){var r='not run';mc.executeBlocking(function(){try{r=''+f();}catch(e){r='error: '+e;}});return r;}; 'ready'
+expect ^TILE ([0-9]+)(\.0)? is \1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var b=server.overworld().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,2));return 'TILE '+(b==null?'none':b.getVolume());}catch(e){return 'error: '+e;}}})).get()+' is '+KEPT
+cmd /tp @s 0.5 149 0.5 0 30
+wait 10
+use
+wait 20
+expect ^SpeakerBlockScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+expect ^AGAIN ([0-9]+) is \1$ :: 'AGAIN '+SL().getValue().toFixed(6).replace(/\.?0+$/,'')+' is '+KEPT
+shot speaker-slider-again
+logabsent MixinApplyError
