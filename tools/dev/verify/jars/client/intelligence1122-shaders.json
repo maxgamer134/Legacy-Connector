@@ -1,0 +1,6 @@
+{"suite": "intelligence1122-shaders",
+ "jars": [
+  {"line": ["1.12.2", "ImmersiveIntelligence-0.3.1"], "file": "ImmersiveIntelligence-0.3.1.jar", "project": "q19xbT91", "version": "e2OOR4jk", "size": 24780756, "sha1": "d398f0f07cd1fdd4293e4612ee95caac47a57d97", "sha512": "23835624e11a877d1d380715dcd443299c35caaab95ecbfd909e942ae603023c0f5c900497128c2ad52f9640908f8afc212ef4d7cf80b536bc99e8513199ed0c", "url": "https://cdn.modrinth.com/data/q19xbT91/versions/e2OOR4jk/ImmersiveIntelligence-0.3.1.jar"},
+  {"line": ["1.12.2", "ImmersiveEngineering-0.12-98"], "file": "ImmersiveEngineering-0.12-98.jar", "project": "tIm2nV03", "version": "qklpKVVz", "size": 6360959, "sha1": "633070d9c447fdaf6a9ead59425017815c890c63", "sha512": "2e9a91d5102c476284525e53614f57b27e5cb91944b6db7aca0010b832d5d0cd545071ca4b92ac6e5d90086d03d544ae6da03f15eeea84ea82c59c1b958dfb67", "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/qklpKVVz/ImmersiveEngineering-0.12-98.jar"}
+ ],
+ "missing": []}

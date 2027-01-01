@@ -1,0 +1,33 @@
+# Immersive Intelligence 0.3.1 (1.12.2): its seven shader programs, switched on by the mod's own ShaderUtil, each on a brick tile and on a white one below it, in every
+# frame over the HUD. They are GLSL 1.30 with a sampler called texture beside texture2D. The white tiles are measured against what each program's formula gives.
+# judge: seven-shaders, from the left: plain, half see-through, blueprint blue with grain, light blue with grain, orange, grain, grain, grey; no tile is missing
+mods: 1.12.2 ImmersiveIntelligence-0.3.1
+mods: 1.12.2 ImmersiveEngineering-0.12-98
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 156 6 minecraft:air
+cmd /fill -6 149 6 6 156 6 minecraft:black_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js iiErr='';iiPx={};iiSeen=0;var RS=Java.type('com.mojang.blaze3d.systems.RenderSystem'),RC=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.RenderContext'),M4=Java.type('org.joml.Matrix4f'),GL=Java.type('legacyconnector.v1_7_10.org.lwjgl.opengl.GL11'),G3=Java.type('legacyconnector.v1_7_10.org.lwjgl.opengl.GL13'),RL=Java.type('net.minecraft.resources.ResourceLocation'),U=Java.type('pl.pabilo8.immersiveintelligence.client.util.ShaderUtil'),S=Java.type('pl.pabilo8.immersiveintelligence.client.util.ShaderUtil$Shaders'),F=Java.type('float[]');var A=[['PLAIN'],['ALPHA',0.5,0,0],['BLUEPRINT',1,0.7,0],['ENERGY',1,0.7,0],['COLOR',1,0.5,0.25],['NOISE',0.7,0,0],['NOISE_NO_LIGHTMAP',0.7,0,0],['GRAYSCALE',0.25,0,0]];var quad=function(x,y,w,h){GL.glBegin(7);[[0,1,x,y],[1,1,x+w,y],[1,0,x+w,y+h],[0,0,x,y+h]].forEach(function(c){G3.glMultiTexCoord2f(33985,240,240);GL.glTexCoord2f(c[0],c[1]);GL.glVertex3f(c[2],c[3],0);});GL.glEnd();};iiDraw=function(){var t=mc.getMainRenderTarget(),b=mc.renderBuffers().bufferSource();b.endBatch();RS.backupProjectionMatrix();RS.setProjectionMatrix(new M4(),Java.type('com.mojang.blaze3d.vertex.VertexSorting').ORTHOGRAPHIC_Z);var mv=RS.getModelViewStack();mv.pushMatrix();mv.identity();RS.applyModelViewMatrix();RS.setShaderColor(1,1,1,1);try{RC.beginWorld(new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))(),b,15728880,Java.type('net.minecraft.client.renderer.texture.OverlayTexture').NO_OVERLAY,0);try{GL.glDisable(2896);GL.glDisable(2884);GL.glDisable(2929);GL.glDisable(2912);GL.glEnable(3042);GL.glBlendFunc(770,771);GL.glColor4f(1,1,1,1);for(var i=0;i<8;i++){var x=-0.96+i*0.24;[['textures/block/bricks.png',0.05],['textures/misc/white.png',-0.45]].forEach(function(r){RC.bindTexture(RL.withDefaultNamespace(r[0]));if(i>0)U.useShader(S[A[i][0]],Java.to(A[i].slice(1),F));quad(x,r[1],0.22,0.4);if(i>0)U.releaseShader();});}}finally{RC.end();b.endBatch();}t.bindWrite(true);for(var i=0;i<8;i++){var p=Java.type('org.lwjgl.BufferUtils').createByteBuffer(4);Java.type('org.lwjgl.opengl.GL11').glReadPixels(Math.floor(t.width*((-0.96+i*0.24+0.11)+1)/2),Math.floor(t.height*(-0.25+1)/2),1,1,6408,5121,p);iiPx[A[i][0]]=[p.get(0)&255,p.get(1)&255,p.get(2)&255];}iiSeen++;}catch(e){iiErr=String(e);}finally{mv.popMatrix();RS.applyModelViewMatrix();RS.restoreProjectionMatrix();}};iiNear=function(n,r,g,b,d){var p=iiPx[n];return n+' '+(!p?'nothing '+iiErr:Math.abs(p[0]-r)<=d&&Math.abs(p[1]-g)<=d&&Math.abs(p[2]-b)<=d?'right':'is '+p.join(','));};Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,false,Java.type('net.neoforged.neoforge.client.event.RenderGuiEvent$Post').class,function(e){if(iiErr=='')iiDraw();});'ready'
+wait 20
+expect ^drawn true ?$ :: 'drawn '+(iiSeen>3)+' '+iiErr
+shot seven-shaders
+# full light is 252 of 255 on the lightmap
+expect ^PLAIN right$ :: iiNear('PLAIN',252,252,252,3)
+# half of the white tile over black concrete
+expect ^ALPHA right$ :: iiNear('ALPHA',131,131,133,14)
+expect ^BLUEPRINT right$ :: iiNear('BLUEPRINT',18,102,199,34)
+expect ^ENERGY right$ :: iiNear('ENERGY',106,200,236,20)
+expect ^COLOR right$ :: iiNear('COLOR',253,126,63,8)
+# the grain takes up to an eighth off or adds it, and this pixel's must be the same on all channels
+expect ^NOISE right$ :: iiNear('NOISE',239,239,239,18)
+expect ^NOISE_NO_LIGHTMAP right$ :: iiNear('NOISE_NO_LIGHTMAP',239,239,239,18)
+expect ^GRAYSCALE right$ :: iiNear('GRAYSCALE',190,190,190,8)
+logabsent Shader Error
+logabsent does not compile and stays unshaded
