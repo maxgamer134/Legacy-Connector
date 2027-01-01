@@ -57,6 +57,11 @@ public final class FmlPipeline {
         FAMILIES.put(family, new Family(form, discriminated));
     }
 
+    /** Whether the family carries the messages of mods, on channels the mods named. */
+    static boolean ofMods(String family) {
+        return FAMILIES.containsKey(family);
+    }
+
     /** The first byte of NeoForge's parts. */
     private static final byte FIRST = 1, LAST = 2;
 
