@@ -36,8 +36,6 @@ public final class ExplicitLoads {
     static final int RUNNING = 20;
     /** So many ticks may lie between two of them: a handler whose mod generates land is put off for some ticks ({@link LegacyTickTurns}). */
     static final int GAP = 20;
-    /** In how many ticks, no more than {@link #GAP} apart, a tile entity has to wait for a chunk before it is kept. */
-    static final int WAITED = 3;
     /** How many chunks of a level are kept for tick handlers at a time. */
     static final int MOST_FETCHED = 128;
     /** How many of them are read from the disk in one tick; the others have their turn in the next ones. */
@@ -49,8 +47,6 @@ public final class ExplicitLoads {
     private static final Map<ServerLevel, Long2IntOpenHashMap> FETCHED = new WeakHashMap<>();
     /** What tick handlers fetched last; server thread only. */
     private static final Map<ServerLevel, Runs> RUNS = new WeakHashMap<>();
-    /** The chunks tile entities waited for lately; server thread only. */
-    private static final Map<ServerLevel, Runs> AWAITED = new WeakHashMap<>();
     /** Whether an old mod's handler of a server or world tick runs; set by the server thread. */
     private static boolean handler;
     private static long loaded, asked, kept, refused;
@@ -154,14 +150,6 @@ public final class ExplicitLoads {
         if (there) return;
         asked++;
         keep(level, x, z, false, true);
-    }
-
-    /**
-     * A tile entity waited for the chunk in its own tick ({@link TileTickReads}) and has it now. The game lets go of it at once: one it waits for again and again, a quarry
-     * that holds only the chunk it stands in, is kept like those of a tick handler. 1.7.10 and 1.12.2 had such a chunk until the next save at least.
-     */
-    static void awaited(ServerLevel level, int x, int z) {
-        if (AWAITED.computeIfAbsent(level, l -> new Runs()).fetched(level.getServer().getTickCount(), ChunkPos.asLong(x, z)) >= WAITED) keep(level, x, z, false, true);
     }
 
     /** Whether a chunk of a tick handler is kept already or can be. */

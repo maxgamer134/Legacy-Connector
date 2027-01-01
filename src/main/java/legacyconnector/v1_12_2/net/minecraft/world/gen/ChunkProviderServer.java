@@ -213,11 +213,8 @@ public class ChunkProviderServer implements IChunkProvider {
             // an action loads it too, but not one that was never made: loadChunk answered null for that, provideChunk made it
             if (org.kylebeep.legacyconnector.core.worldgen.LegacySearches.inAction() && org.kylebeep.legacyconnector.core.SavedChunks.has(sl, x, z)) World.mcc$loadForAction(sl, x, z);
             if (World.mcc$notGenerating()) {
-                // what runs while the chunk loads is not part of a tile entity's tick
-                org.kylebeep.legacyconnector.core.TileTickReads.without(() -> {
-                    if (org.kylebeep.legacyconnector.core.ExplicitLoads.now(sl, x, z, World.mcc$inChunkLoad.get() != null)) org.kylebeep.legacyconnector.core.ExplicitLoads.whileStarting(sl, x, z);
-                    else if (org.kylebeep.legacyconnector.core.SavedChunks.has(sl, x, z)) org.kylebeep.legacyconnector.core.ExplicitLoads.ask(sl, x, z);
-                });
+                if (org.kylebeep.legacyconnector.core.ExplicitLoads.now(sl, x, z, World.mcc$inChunkLoad.get() != null)) org.kylebeep.legacyconnector.core.ExplicitLoads.whileStarting(sl, x, z);
+                else if (org.kylebeep.legacyconnector.core.SavedChunks.has(sl, x, z)) org.kylebeep.legacyconnector.core.ExplicitLoads.ask(sl, x, z);
             }
         }
         return mcc$chunkInView(x, z);

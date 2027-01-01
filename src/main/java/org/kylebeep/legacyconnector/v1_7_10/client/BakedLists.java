@@ -37,7 +37,7 @@ import org.slf4j.LoggerFactory;
  * its call: its calls then have no effect beyond their geometry). The geometry depends on the emulated state at the call (texture,
  * blending, colour, light, polygon mode ...: {@link RenderContext.BakeState}); a call under another state bakes again, and a list
  * whose calls rarely agree with a bake goes back to replay for good. Everything else replays as before: calls in screens, captures,
- * the shadow pass, under a legacy projection or a texture matrix that moves ({@link #matrixed}; but for a projective texture, whose projection the draw hands to the program), nested calls, lists with translucent (sorted) render types, and lists
+ * the shadow pass, under a legacy projection or texture matrix (but for a projective texture, whose projection the draw hands to the program), nested calls, lists with translucent (sorted) render types, and lists
  * over the memory cap.</p>
  *
  * <p>Two things a list may leave changed: the colour and the texture it bound last. The baked list sets them as its replay would.</p>
@@ -212,36 +212,6 @@ final class BakedLists {
         return true;
     }
 
-    /** What became of a call under a texture matrix. */
-    enum Call {
-        /** Drawn from a copy. */
-        DRAWN,
-        /** There is a copy, but another pass over the same corners is written out, and the two have to agree. */
-        WRITE_OUT,
-        /** No copy can draw it, or none yet. */
-        NO_COPY
-    }
-
-    /**
-     * A call under a texture matrix that has stayed the same for a while: the copy's corners have gone through it, as those of a replay do. Such copies are
-     * kept apart, so that the calls without a matrix never lose theirs to them.
-     */
-    static Call matrixed(DisplayLists.Entry e, org.joml.Matrix4f matrix) {
-        if (org.kylebeep.legacyconnector.compat.IrisState.overridingShaders()) return Call.NO_COPY; // see drawKept
-        if (e.matrices == null) e.matrices = new KeptDraw.SteadyMatrices();
-        if (!e.matrices.held(matrix, KeptDraw.frame())) return Call.NO_COPY;
-        RenderContext.BakeState now = RenderContext.bakeState(true);
-        if (now == null) return Call.NO_COPY;
-        KeptDraw.Store<RenderContext.BakeState, DisplayLists.Entry> store = e.matrixed;
-        if (store == null) {
-            e.matrixed = store = new KeptDraw.Store<>(keeping(e.actions, false), KeptDraw.MAX_COPIES);
-            if (e.layers == null) e.layers = e.kept != null ? e.kept.layers : store.layers;
-        }
-        store.layers = e.layers;
-        if (now.depthTest() && store.layers.pass(KeptDraw.frame(), false, now.depthWrite(), RenderContext::poseKey)) return Call.WRITE_OUT;
-        return drawCopy(store, now) ? Call.DRAWN : Call.NO_COPY;
-    }
-
     /** The copies of a {@link KeptDraw} (a list of its one action) or of a list, per state; {@code unsorted}: see {@link #bake}. */
     static KeptDraw.Copies<RenderContext.BakeState, DisplayLists.Entry> keeping(Runnable[] actions, boolean unsorted) {
         return new KeptDraw.Copies<>() {
@@ -276,10 +246,6 @@ final class BakedLists {
             return false;
         }
         if (now.depthTest() && store.layers.pass(KeptDraw.frame(), false, now.depthWrite(), RenderContext::poseKey)) return false;
-        return drawCopy(store, now);
-    }
-
-    private static boolean drawCopy(KeptDraw.Store<RenderContext.BakeState, DisplayLists.Entry> store, RenderContext.BakeState now) {
         DisplayLists.Entry e = store.get(now);
         if (e == null || !(e.baked instanceof Baked b)) return false;
         if (store.layers.wantsBox()) store.layers.box(b.bounds);
@@ -545,16 +511,6 @@ final class BakedLists {
     static void releaseKept(DisplayLists.Entry e) {
         KeptDraw.Store<RenderContext.BakeState, DisplayLists.Entry> kept = e.kept;
         e.kept = null;
-        release(kept);
-    }
-
-    static void releaseMatrixed(DisplayLists.Entry e) {
-        KeptDraw.Store<RenderContext.BakeState, DisplayLists.Entry> matrixed = e.matrixed;
-        e.matrixed = null;
-        release(matrixed);
-    }
-
-    private static void release(KeptDraw.Store<RenderContext.BakeState, DisplayLists.Entry> kept) {
         if (RenderSystem.isOnRenderThread()) kept.release();
         else RenderSystem.recordRenderCall(kept::release);
     }

@@ -44,11 +44,6 @@ public final class ArrivingChunks {
         }
     }
 
-    /** Whether the server thread, which asks, tells mods of a chunk now. */
-    static boolean telling() {
-        return !TELLING.isEmpty() || !READ.isEmpty();
-    }
-
     /** The finished chunks whose data are being told of (Forge's ChunkDataEvent.Load), the last one innermost. */
     private static final List<LevelChunk> READ = new java.util.concurrent.CopyOnWriteArrayList<>();
 

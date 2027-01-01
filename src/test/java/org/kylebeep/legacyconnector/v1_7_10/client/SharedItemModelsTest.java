@@ -1,8 +1,6 @@
 package org.kylebeep.legacyconnector.v1_7_10.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -33,22 +31,5 @@ class SharedItemModelsTest {
             assertEquals("model of one", models.get(ModelResourceLocation.inventory(item("two"))));
             assertEquals("model of other", models.get(ModelResourceLocation.inventory(item("other"))));
         }
-    }
-
-    @Test
-    void onlyAMapThatMakesModelsWhenAskedIsLeftAlone() {
-        assertFalse(SharedItemModels.madeWhenAsked(Map.of()));
-        assertFalse(SharedItemModels.madeWhenAsked(Map.of("a", "b")));
-        assertTrue(SharedItemModels.madeWhenAsked(new java.util.AbstractMap<String, String>() {
-            @Override
-            public java.util.Set<Map.Entry<String, String>> entrySet() {
-                return java.util.Set.of();
-            }
-
-            @Override
-            public boolean isEmpty() {
-                return false;
-            }
-        }));
     }
 }

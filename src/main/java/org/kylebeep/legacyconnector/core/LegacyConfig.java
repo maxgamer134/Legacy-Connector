@@ -270,9 +270,6 @@ public final class LegacyConfig {
             # A 1.7.10 or 1.12.2 mod that reads or changes blocks of a chunk in the events of that chunk's unload gets the chunk that goes. Off: the server
             # reads the chunk from its file again for some of these calls, and that older copy can later be saved over the newer one.
             legacy.unloadEventChunk = true
-            # A 1.7.10 or 1.12.2 machine that reads land far away in its own tick gets it loaded (and made, where nobody was yet), as in the old game: a
-            # machine that builds at a distance sees what stands there. Off: it finds air there, as for a server whose machines ask for land without end.
-            legacy.tileTicksLoadFarLand = true
             # Which of Legacy Connector's own lines the console shows: all, warnings (and errors), errors, or none. Of lines that repeat it shows
             # 20 of a kind a minute. The log file always has all of them, and what mods and the game print is not touched.
             log.console = all
@@ -1085,11 +1082,6 @@ public final class LegacyConfig {
     /** {@code legacy.unloadEventChunk}: hosted handlers of a chunk's unload and saving event get the chunk that goes ({@link UnloadingChunk}). */
     public static boolean unloadEventChunk() {
         return bool("legacy.unloadEventChunk", true);
-    }
-
-    /** {@code legacy.tileTicksLoadFarLand}: a legacy tile entity's own tick waits for every chunk it reads, not only for near ones ({@link TileTickReads}). */
-    public static boolean tileTicksLoadFarLand() {
-        return bool("legacy.tileTicksLoadFarLand", true);
     }
 
     /** {@code perf.releaseUnloadedLevels}: legacy views of unloaded levels and stopped servers are released (see LevelReleases). */

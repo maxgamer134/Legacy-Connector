@@ -52,32 +52,7 @@ public final class SolidBoxes {
 
     /** The shape of a legacy box, null when it does not reach into the region (only the entity's modern box does). */
     static VoxelShape shape(AABB box, AABB region) {
-        AABB solid = thick(box);
+        AABB solid = box.maxY - box.minY < PLATE ? box.setMinY(box.maxY - PLATE) : box;
         return solid.intersects(region) ? Shapes.create(solid) : null;
-    }
-
-    private static AABB thick(AABB box) {
-        return box.maxY - box.minY < PLATE ? box.setMinY(box.maxY - PLATE) : box;
-    }
-
-    /** With which box a solid entity stops others: {@code whole}, the game's answer, unless its legacy class has another one. */
-    public static AABB of(Entity entity, AABB whole) {
-        AABB box = entity instanceof Owner owner ? owner.mcc$solidBox() : null;
-        return box == null ? whole : thick(box);
-    }
-
-    /**
-     * {@code found} without the entities of which only the modern box reaches into the region. For code that reads the entities itself and makes the region
-     * 1.0E-7 larger before it does: an entity that only touches the region is not in it.
-     */
-    public static <E extends Entity> List<E> reaching(List<E> found, AABB grown) {
-        List<E> out = found;
-        for (int i = found.size() - 1; i >= 0; i--) {
-            AABB box = found.get(i) instanceof Owner owner ? owner.mcc$solidBox() : null;
-            if (box == null || thick(box).intersects(grown.deflate(2.0E-7D))) continue;
-            if (out == found) out = new ArrayList<>(found);
-            out.remove(i);
-        }
-        return out;
     }
 }

@@ -4,21 +4,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.InetAddress;
-import java.net.Proxy;
-import java.net.ProxySelector;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.UnknownHostException;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
-import java.util.function.Predicate;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Legacy mods open URL connections (update checks, name generators, wiki downloads) without timeouts, which
@@ -37,15 +28,14 @@ public final class NetCompat {
     /** Milliseconds a host name may take to resolve (the timeouts above do not cover the lookup, which can take 10 s for a dead domain). */
     public static final int RESOLVE_TIMEOUT = 3000;
 
-    /** The last lookup of each host: true once it has an address. A lookup that ran out of time goes on, and its answer counts for the next connection. */
-    private static final Map<String, CompletableFuture<Boolean>> LOOKUPS = new ConcurrentHashMap<>();
-    /** Hosts that were waited for once in vain: later connections wait no more. */
-    private static final Set<String> SLOW = ConcurrentHashMap.newKeySet();
+    /** Hosts that did not resolve in time: later connections fail at once instead of waiting again. */
+    private static final Map<String, Boolean> UNRESOLVED = new ConcurrentHashMap<>();
+    private static final Map<String, Boolean> RESOLVED = new ConcurrentHashMap<>();
 
     public static URLConnection openConnection(URL url) throws IOException {
         URLConnection successor = RetiredServices.open(url);
         if (successor != null) return successor;
-        if (!throughProxy(url)) resolve(url.getHost(), NetCompat::known, RESOLVE_TIMEOUT);
+        resolve(url.getHost());
         URLConnection connection = org.kylebeep.legacyconnector.core.TranslatedJars.address(url).openConnection();
         bound(connection);
         return connection;
@@ -67,61 +57,30 @@ public final class NetCompat {
         return in;
     }
 
-    /** Whether Java asks a proxy for this address. The proxy looks the name up then; this computer may not know it. */
-    private static boolean throughProxy(URL url) {
-        ProxySelector selector = ProxySelector.getDefault();
-        if (selector == null || url.getHost() == null || url.getHost().isEmpty()) return false;
+    private static void resolve(String host) throws IOException {
+        if (host == null || host.isEmpty() || RESOLVED.containsKey(host)) return;
+        if (UNRESOLVED.containsKey(host)) throw new UnknownHostException(host);
+        var failure = new AtomicReference<Throwable>();
+        Thread lookup = new Thread(() -> {
+            try {
+                InetAddress.getByName(host);
+            } catch (Throwable e) {
+                failure.set(e);
+            }
+        }, "Legacy Connector host lookup " + host);
+        lookup.setDaemon(true);
+        lookup.start();
         try {
-            var proxies = selector.select(new URI(url.getProtocol(), null, url.getHost(), url.getPort(), null, null, null));
-            return proxies != null && !proxies.isEmpty() && proxies.get(0).type() != Proxy.Type.DIRECT;
-        } catch (URISyntaxException | IllegalArgumentException e) {
-            return false; // no address a proxy is asked for
-        }
-    }
-
-    private static boolean known(String host) {
-        try {
-            return InetAddress.getByName(host) != null;
-        } catch (UnknownHostException e) {
-            return false;
-        }
-    }
-
-    /**
-     * Fails for a host without an address. A dead host holds the game up once, for {@code wait} milliseconds at most. That it has no address is no lasting
-     * answer: the lookup still running is looked at again by the next connection, and one that failed is made again.
-     */
-    static void resolve(String host, Predicate<String> lookup, long wait) throws IOException {
-        if (host == null || host.isEmpty()) return;
-        var answer = LOOKUPS.compute(host, (h, last) -> last == null || last.isDone() && !last.join() ? start(h, lookup) : last);
-        boolean found;
-        try {
-            found = answer.get(SLOW.contains(host) ? 0 : wait, TimeUnit.MILLISECONDS);
+            lookup.join(RESOLVE_TIMEOUT);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return;
-        } catch (TimeoutException e) {
-            SLOW.add(host);
-            found = false;
-        } catch (ExecutionException e) {
-            found = false;
         }
-        if (!found) throw new UnknownHostException(host);
-    }
-
-    private static CompletableFuture<Boolean> start(String host, Predicate<String> lookup) {
-        var answer = new CompletableFuture<Boolean>();
-        Thread thread = new Thread(() -> {
-            boolean found = false;
-            try {
-                found = lookup.test(host);
-            } finally {
-                answer.complete(found);
-            }
-        }, "Legacy Connector host lookup " + host);
-        thread.setDaemon(true);
-        thread.start();
-        return answer;
+        if (lookup.isAlive() || failure.get() != null) {
+            UNRESOLVED.put(host, Boolean.TRUE);
+            throw new UnknownHostException(host);
+        }
+        RESOLVED.put(host, Boolean.TRUE);
     }
 
     /**

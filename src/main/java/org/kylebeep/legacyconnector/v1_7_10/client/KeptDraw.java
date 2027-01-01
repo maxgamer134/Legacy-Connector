@@ -39,40 +39,6 @@ public final class KeptDraw {
     }
 
     /**
-     * The texture matrices a list was called under lately. One that stays as it is (a picture turned and sized on a sky dome) is worth a copy with the matrix
-     * in its corners; a glint's, which moves all the time, would need another copy every time.
-     */
-    static final class SteadyMatrices {
-        /** Frames a matrix has to have been the same for, and after which one that did not come back counts as new. */
-        static final int FRAMES = 60;
-        /** Matrices told apart; a list called under more of them in a frame is written out. */
-        static final int TOLD_APART = 8;
-        private final org.joml.Matrix4f[] seen = new org.joml.Matrix4f[TOLD_APART];
-        private final long[] first = new long[TOLD_APART], last = new long[TOLD_APART];
-
-        /** Notes a call under the matrix; whether it has been in use for a while. */
-        boolean held(org.joml.Matrix4f matrix, long frame) {
-            int oldest = 0;
-            for (int i = 0; i < TOLD_APART; i++) {
-                if (seen[i] == null) {
-                    oldest = i;
-                    break;
-                }
-                if (seen[i].equals(matrix)) {
-                    if (frame - last[i] > FRAMES) first[i] = frame;
-                    last[i] = frame;
-                    return frame - first[i] >= FRAMES;
-                }
-                if (last[i] < last[oldest]) oldest = i;
-            }
-            if (seen[oldest] == null) seen[oldest] = new org.joml.Matrix4f();
-            seen[oldest].set(matrix);
-            first[oldest] = last[oldest] = frame;
-            return false;
-        }
-    }
-
-    /**
      * The passes a mod draws over one another from the same corners. A copy's corners are turned by the graphics card, those of a draw that cannot be kept (a
      * glint with a texture matrix, texture coordinates from the position, a mod's own shader program) before they get there, and the two differ in the last bits:
      * a glint over a copy came through in stripes. While one pass of a mesh cannot be kept and one writes depth, all its passes are written out, so they agree,

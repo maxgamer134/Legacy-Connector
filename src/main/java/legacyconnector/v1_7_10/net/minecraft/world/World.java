@@ -1307,12 +1307,12 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     /**
-     * Waits for a chunk that a tile entity reads in its own tick, where {@link org.kylebeep.legacyconnector.core.TileTickReads} says so. False
+     * Waits for a chunk that a tile entity reads in its own tick, where {@link org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads} says so. False
      * when this read does not wait; the chunk is not ready then.
      */
     private static boolean mcc$tileWaits(ServerLevel sl, int cx, int cz) {
-        if (!org.kylebeep.legacyconnector.core.TileTickReads.waits(sl, cx, cz)) return false;
-        return org.kylebeep.legacyconnector.core.TileTickReads.await(sl, cx, cz, () -> mcc$loadNow(sl, cx, cz) != null);
+        if (!org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.waits(sl, cx, cz)) return false;
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.await(cx, cz, () -> mcc$loadNow(sl, cx, cz) != null);
     }
 
     /** Whether a chunk can be read, after waiting for it if this is a tile entity's own tick and the chunk is one it waits for. */
@@ -1564,7 +1564,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (y < level.getMinBuildHeight() || !level.getServer().isSameThread()) return null;
         var chunk = org.kylebeep.legacyconnector.core.ReadyChunks.now(level, x >> 4, z >> 4); // looked up once: the level's own read would ask for it again
         if (chunk == null) {
-            if (MCC_LOAD_ON_READ.get() == Boolean.TRUE || org.kylebeep.legacyconnector.core.TileTickReads.waits(level, x >> 4, z >> 4)) return null;
+            if (MCC_LOAD_ON_READ.get() == Boolean.TRUE || org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.waits(level, x >> 4, z >> 4)) return null;
             chunk = org.kylebeep.legacyconnector.core.ReadyChunks.atHand(level, x >> 4, z >> 4); // one that is on its way out, or only read yet, is read where it is
             if (chunk == null) return Blocks.AIR.defaultBlockState();
         }
@@ -1799,7 +1799,6 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         mcc$loadForWrite(genLevel, x, z);
         BlockState asked = BlockBridge.toModern(block, meta);
         BlockPos p = pos(x, y, z);
-        if (org.kylebeep.legacyconnector.core.TileTickReads.refuses(genLevel, p)) return false;
         // an addon's replacement of this block's placement (LegacyBlocks.onLegacyPlace); null placed nothing
         BlockState state = org.kylebeep.legacyconnector.api.internal.LegacyPlacements.placed(genLevel, p, asked);
         if (state == null) return false;
@@ -2245,7 +2244,6 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (mcc$pastTheEdge(lvl(), x, y, z)) return false;
         mcc$loadForWrite(lvl(), x, z);
         BlockPos p = pos(x, y, z);
-        if (org.kylebeep.legacyconnector.core.TileTickReads.refuses(lvl(), p)) return false;
         if (outsideRegion(p)) {
             org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.DEFERRED);
             deferOutsideRegion(p, null, meta);
@@ -2299,7 +2297,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     /** {@code func_147480_a}: break a block, optionally dropping its items. */
     public boolean breakBlock(int x, int y, int z, boolean drop) {
         if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.breakBlock(this, x, y, z, drop);
-        if (outsideRegion(pos(x, y, z)) || mcc$pastTheEdge(lvl(), x, y, z) || org.kylebeep.legacyconnector.core.TileTickReads.refuses(lvl(), pos(x, y, z))) return false;
+        if (outsideRegion(pos(x, y, z)) || mcc$pastTheEdge(lvl(), x, y, z)) return false;
         mcc$replacesWaiting(lvl(), pos(x, y, z));
         TileEntityBridge.beforeBlockChange(this, pos(x, y, z));
         return org.kylebeep.legacyconnector.core.BreakExperience.destroyWithout(lvl(), pos(x, y, z), drop);
@@ -3211,7 +3209,6 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             te.yCoord = y;
             te.zCoord = z;
         }
-        if (org.kylebeep.legacyconnector.core.TileTickReads.refuses(lvl(), pos(x, y, z))) return;
         TileEntityBridge.setAt(this, pos(x, y, z), te);
         if (te != null && org.kylebeep.legacyconnector.core.UnloadingChunk.writing()) org.kylebeep.legacyconnector.core.UnloadingChunk.tileSet(lvl(), pos(x, y, z));
         if (te != null) org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.TILE_ATTACHED);
@@ -3225,7 +3222,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorlds1710.removeTile(this, x, y, z);
             return;
         }
-        if (outsideRegion(pos(x, y, z)) || org.kylebeep.legacyconnector.core.TileTickReads.refuses(lvl(), pos(x, y, z)) || org.kylebeep.legacyconnector.core.LateWrites.removeTile(lvl(), pos(x, y, z))) return;
+        if (outsideRegion(pos(x, y, z)) || org.kylebeep.legacyconnector.core.LateWrites.removeTile(lvl(), pos(x, y, z))) return;
         lvl().getChunk(pos(x, y, z)).removeBlockEntity(pos(x, y, z));
         func_147453_f(x, y, z, getBlock(x, y, z));
     }
