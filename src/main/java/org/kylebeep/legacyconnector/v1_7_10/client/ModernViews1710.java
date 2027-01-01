@@ -853,6 +853,24 @@ public final class ModernViews1710 {
         return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.MOD_LIST.listed() && s instanceof net.neoforged.neoforge.client.gui.ModListScreen;
     }
 
+    /** The object a mod made and opened, by the game's screen that is shown for it. */
+    private static final java.util.Map<Screen, java.lang.ref.WeakReference<GuiScreen>> MADE = new java.util.WeakHashMap<>();
+
+    /** {@code modern} is shown for {@code made}. */
+    static Screen made(Screen modern, GuiScreen made) {
+        synchronized (MADE) {
+            MADE.put(modern, new java.lang.ref.WeakReference<>(made));
+        }
+        return modern;
+    }
+
+    private static GuiScreen madeFor(Screen modern) {
+        synchronized (MADE) {
+            var made = MADE.get(modern);
+            return made == null ? null : made.get();
+        }
+    }
+
     /**
      * A mod calls {@code setWorldAndResolution} of a screen that stands for the one the game shows, to have it set up anew: the game's screen does that, with
      * its init events. False for any other screen, which sets itself up.
@@ -863,7 +881,7 @@ public final class ModernViews1710 {
     }
 
     static boolean setUpAgain(GuiScreen screen, Screen shown, int width, int height) {
-        if (shown == null || !(screen instanceof View view && view.modern() == shown)) return false;
+        if (shown == null || !(screen instanceof View view && view.modern() == shown) && !(screen != null && madeFor(shown) == screen)) return false;
         org.kylebeep.legacyconnector.client.ResizedScreens.again(shown);
         shown.resize(net.minecraft.client.Minecraft.getInstance(), width, height);
         return true;

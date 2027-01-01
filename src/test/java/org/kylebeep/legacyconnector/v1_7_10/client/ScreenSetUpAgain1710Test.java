@@ -59,4 +59,16 @@ class ScreenSetUpAgain1710Test {
         assertEquals(false, ModernViews1710.setUpAgain(new GuiIngameMenu(), shown, 320, 240), "not opened");
         assertEquals(1, shown.laidOut);
     }
+
+    /** The object a mod made and opened is not the view the events carry: it stands for the shown screen all the same. */
+    @Test
+    void soDoesTheScreenAModMade() {
+        var shown = new Shown();
+        var made = new GuiIngameMenu();
+        assertEquals(shown, ModernViews1710.made(shown, made));
+        assertEquals(true, ModernViews1710.setUpAgain(made, shown, 320, 240));
+        assertEquals(1, shown.laidOut);
+        assertEquals(false, ModernViews1710.setUpAgain(made, new Shown(), 320, 240), "another screen is shown");
+        assertEquals(false, ModernViews1710.setUpAgain(new GuiIngameMenu(), shown, 320, 240), "another object");
+    }
 }
