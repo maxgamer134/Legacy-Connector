@@ -86,6 +86,7 @@ public final class Answers {
                 });
             }
         }
+        if (args[0].equals("ours")) GUARDS.add(Ours.emptyStackForgets());
         index.removeIf(p -> !p[0].equals("case"));
         if (args.length > 6 && args[6].equals("backwards")) Collections.reverse(index);
         List<String> out = new ArrayList<>();

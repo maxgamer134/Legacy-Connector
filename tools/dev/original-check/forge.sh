@@ -33,13 +33,13 @@ at="$here/tools/dev/original-check"
 echo '<Configuration status="OFF"><Loggers><Root level="OFF"/></Loggers></Configuration>' > "$dir/quiet.xml"
 # Java names the place that ends the program
 printf 'handlers=java.util.logging.ConsoleHandler\njava.util.logging.ConsoleHandler.level=FINE\njava.lang.Runtime.level=FINE\n' > "$dir/exits.txt"
-(cd "$dir/run" && timeout "${ORIGINAL_CHECK_LIMIT:-1500}" $ORIGINAL_CHECK_FENCE "$JAVA" -Xmx2g -XX:-UsePerfData -Djava.awt.headless=true -Djava.io.tmpdir="$dir/run" -Duser.home="$dir/run" -Dorg.apache.logging.log4j.level=OFF -Djava.util.logging.config.file="$dir/exits.txt" -Dlog4j2.level=OFF -Dlog4j.configurationFile="$dir/quiet.xml" \
+(cd "$dir/run" && timeout "${ORIGINAL_CHECK_LIMIT:-1500}" $ORIGINAL_CHECK_FENCE "$JAVA" -Xmx5g -XX:-UsePerfData -Djava.awt.headless=true -Djava.io.tmpdir="$dir/run" -Duser.home="$dir/run" -Dorg.apache.logging.log4j.level=OFF -Djava.util.logging.config.file="$dir/exits.txt" -Dlog4j2.level=OFF -Dlog4j.configurationFile="$dir/quiet.xml" \
   -Doriginal.forge="$dir/forge.jar$sep$dir/launchwrapper.jar" -cp "$(tr '\n' "$sep" < "$here/build/original-modern/ours.txt")" org.kylebeep.legacyconnector.originalcheck.OriginalCheck \
   "$v" "$dir/game.jar" "$at/classes-$v-forge.txt" "$at/known.tsv" "$dir/run/report.tsv" ${only:+"$only"} < /dev/null) > "$out/result-$v-forge.txt" 2>&1
 code=$?
 cp "$dir/run/report.tsv" "$out/$v-forge.tsv" 2>/dev/null
 [ ! -s "$dir/run/report.tsv.failed" ] || head -60 "$dir/run/report.tsv.failed" | cut -c1-300
 grep -vE "^\[[0-9:]+\] |StatusConsoleListener|mismatching tag types|^\s+at " "$out/result-$v-forge.txt" | head -80 | cut -c1-400
-last=$(cat "$dir/run/report.tsv.verdict" 2>/dev/null)
+last=$(cat "$dir/run/report.tsv.verdict" 2>/dev/null); echo "$last"
 [ -z "$GITHUB_STEP_SUMMARY" ] || echo "$last" >> "$GITHUB_STEP_SUMMARY"
 case "$last" in *": ok"*) exit 0;; *": FAILED"*) exit 1;; *) not "it did not come to a result, the program ended with $code";; esac

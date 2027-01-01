@@ -19,7 +19,7 @@ final class Start {
             org.kylebeep.legacyconnector.originalcheck.Boot.today();
             // the original makes blocks and items at any time
             net.neoforged.neoforge.registries.GameData.unfreezeData();
-            step("fluid types", OurFluidTypes::register);
+            step("fluid types", Ours::fluidTypes);
             return;
         }
         Path here = Path.of("").toAbsolutePath();
