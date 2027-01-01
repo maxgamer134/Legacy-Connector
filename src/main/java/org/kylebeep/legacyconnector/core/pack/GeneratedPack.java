@@ -321,6 +321,11 @@ public final class GeneratedPack implements PackResources {
     }
 
     /** A contributor that runs after all others (it reads what they generated or collected, e.g. sprites for the block atlas). */
+    /** Content that may be another one at the next read, before packs are loaded again: always asked for, never kept. */
+    public static Supplier<byte[]> uncached(Supplier<byte[]> content) {
+        return (PackSpill.Uncached) content::get;
+    }
+
     public static void addLateContributor(Contributor c) {
         LATE_CONTRIBUTORS.add(c);
     }
