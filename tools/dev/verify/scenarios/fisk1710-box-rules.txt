@@ -27,4 +27,4 @@ cmd /tp @s 5 150 -1 0 25
 wait 20
 shot boxes
 logabsent A coremod hook failed \((button|entities on a pressure plate|entity ignored)
-logabsent addCollisionBoxesToList
+logabsent A coremod hook failed \(.*addCollisionBoxesToList

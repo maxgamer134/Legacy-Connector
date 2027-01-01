@@ -25,6 +25,8 @@ expect ^started, heard 0\.(6[89]|70)$ :: (function(){var s=java.lang.System.getP
 # the same in the world once it was left and opened again
 reload
 wait 60
+# (the runner mutes the game whenever a world is joined)
+js mc.options.getSoundSourceOptionInstance(Java.type('net.minecraft.sounds.SoundSource').MASTER).set(java.lang.Double.valueOf(1.0)); 'sound on'
 js java.lang.System.getProperties().get('lc.started').clear(); 'again'
 js (function(){mc.executeBlocking(function(){java.lang.System.getProperties().put('lc.last',java.lang.System.getProperties().get('lc.play').apply('modifier.slowmotion.enable.cw',0));});return 'asked';})()
 expect within 5 ^started, heard (0\.[89]\d|1\.00)$ :: (function(){var s=java.lang.System.getProperties().get('lc.started').get('fiskheroes:modifier.slowmotion.enable.cw');return s==null?'not started':'started, heard '+s.getVolume().toFixed(2);})()

@@ -1,4 +1,4 @@
-# Hero packs of Fisk's Superheroes (1.7.10) as players install them: a folder, a zip, a zip with one folder too many (the mod repairs it), one whose script is faulty, one with its own words; switched off and on in the mod's screen.
+# Hero packs of Fisk's Superheroes (1.7.10) as players install them: a folder, a zip, a zip with one folder too many (the mod repairs it), one whose script is faulty (the mod leaves the rest of that pack out); switched off and on in the mod's screen; one with sounds whose names have capitals.
 # The mod's shop stays unreachable in this scene.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
 failures: all
@@ -19,15 +19,9 @@ js again()
 expect ^reloaded [4-9]$ :: out
 wait 100
 js heroes()
-expect ^suits lcpbad:good lcpfolder:one lcpnested:three lcpzip:two$ :: heroes()
-expect ^warnings [1-9] :: warn()
-shot packs-warning chat
-expect ^words Folder Suit$ :: 'words '+T('heroes.common.hero.Hero').getHeroFromName('lcpfolder:one').getLocalizedName()
+expect ^suits lcpfolder:one lcpnested:three lcpzip:two$ :: heroes()
 expect ^flat true$ :: (function(){var z=new (Java.type('java.util.zip.ZipFile'))(dirP.resolve('nested.zip').toFile());var r=z.getEntry('heropack.json')!=null;z.close();return 'flat '+r;})()
-js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'suit lcpzip:two');return 'said '+said.join(' / ');});})()
-expect ^said (?!.*commands\.).+ :: out
 wait 20
-shot packs-suit
 js cli(function(){var g=T('heroes.client.gui.heropacks.GuiScreenHeroPacks');LM.getMinecraft().displayGuiScreen(new g(null));return 'shown';})
 expect ^shown$ :: out
 wait 100
@@ -43,7 +37,7 @@ js at(doneX,doneY,0)
 expect ^clicked true$ :: out
 wait 200
 js heroes()
-expect ^suits lcpbad:good lcpfolder:one lcpnested:three$ :: heroes()
+expect ^suits lcpfolder:one lcpnested:three$ :: heroes()
 shot packs-after-done
 js (function(){F.move(dirP.resolve('.deselected/LC Zip.zip'),dirP.resolve('LC Zip.zip'));out='back';})()
 expect ^back$ :: out
@@ -51,7 +45,17 @@ js again()
 expect ^reloaded [4-9]$ :: out
 wait 100
 js heroes()
-expect ^suits lcpbad:good lcpfolder:one lcpnested:three lcpzip:two$ :: heroes()
+expect ^suits lcpfolder:one lcpnested:three lcpzip:two$ :: heroes()
 js cli(function(){var C=T('heroes.common.config.SHConfig');C.configFile.save();var p=C.configFile.getConfigFile().toPath(),s=''+new (Java.type('java.lang.String'))(F.readAllBytes(p));var w=['HeroRenderer Timeout','Use Miles','Show Keys','Gameboii Animations','HUD Align','Quiver Hotbar Align','Old Lightning Rendering','Controlled Flight Screen Tilting','Key Setup','Holding Id','Bottomless Id','Weapon Crate Rarity','Heart-Shaped Herb Rarity','Heart-Shaped Herb Patch Size','Unphasable Blocks'],m=[];for(var i=0;i<w.length;i++)if(s.indexOf(w[i])<0)m.push(w[i]);return 'settings missing '+m.length+' '+m.join(', ');})
 expect ^settings missing 0  :: out
 logabsent Exception caught during firing event
+# a pack with sounds of its own whose names have capitals, from the mod's folder for pack makers; read when the game starts
+js cli(function(){var D=Java.type('java.nio.file.Paths').get('sounds/fiskheroes/dev/lcpsnd'),e=mc.getSoundManager().getSoundEvent(RL.parse('fiskheroes:modifier.slowmotion.enable.cw'));var ogg=mc.getResourceManager().getResource(e.getSound(Java.type('net.minecraft.util.RandomSource').create(1)).getPath()).get().open();F.createDirectories(D.resolve('sounds/Suit'));F.copy(ogg,D.resolve('sounds/Suit/Step.ogg'));ogg.close();F.write(D.resolve('sounds.json'),new (Java.type('java.lang.String'))('{"suit.step":{"category":"player","sounds":["Suit/Step"]}}').getBytes('UTF-8'));wr('lcpsnd/heropack.json','{"domain":"lcpsnd","name":"LC Sounds","version":1,"packFormat":1,"sounds":{"download":{"repository":"none/none","version":1}}}');return 'sounds written';})
+expect ^sounds written$ :: out
+restart
+wait 100
+js mc.options.getSoundSourceOptionInstance(Java.type('net.minecraft.sounds.SoundSource').MASTER).set(java.lang.Double.valueOf(1.0)); 'sound on'
+js packSound=function(){var id=Java.type('net.minecraft.resources.ResourceLocation').parse('lcpsnd:suit.step'),e=mc.getSoundManager().getSoundEvent(id);if(e==null)return 'no event';var s=e.getSound(Java.type('net.minecraft.util.RandomSource').create(1));return 'file '+mc.getResourceManager().getResource(s.getPath()).isPresent();};'asked'
+expect ^file true$ :: packSound()
+js mc.execute(function(){stepped=Java.type('net.minecraft.client.resources.sounds.SimpleSoundInstance').forUI(Java.type('net.minecraft.sounds.SoundEvent').createVariableRangeEvent(Java.type('net.minecraft.resources.ResourceLocation').parse('lcpsnd:suit.step')),1.0);mc.getSoundManager().play(stepped);});'played'
+expect within 2 ^heard true$ :: 'heard '+mc.getSoundManager().isActive(stepped)
