@@ -384,7 +384,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
         legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$setEventWheel(wheel, true);
         legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$beginMotion();
         try {
-            if (mcc$besideInput || !CoremodSitesInput.takes(CoremodSitesInput.MOUSE, this)) handleMouseInput();
+            handleMouseInput();
         } finally {
             if (!outer && (button >= 0 || wheel != 0)) legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$holdEvent(button, pressed, wheel);
             mcc$dispatching = outer;
@@ -443,7 +443,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
     private boolean mcc$dispatchKey(char c, int legacyKeyCode, boolean pressed) {
         legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.mcc$setEvent(legacyKeyCode, pressed, c);
         try {
-            if (mcc$besideInput || !CoremodSitesInput.takes(CoremodSitesInput.KEY, this)) handleKeyboardInput();
+            handleKeyboardInput();
             return legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.mcc$isTextInput();
         } finally {
             legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.mcc$setEvent(0, false, '\0');

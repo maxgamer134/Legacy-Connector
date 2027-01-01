@@ -57,7 +57,7 @@ public final class AppleCoreHooks1710 {
 
     /** Adds the hooks to the list of mixin handlers in the translated jar's resources. */
     public static boolean addTo(Set<String> names, Map<String, byte[]> resources, String list) {
-        if (!applies(names)) return false;
+        if (names != null) return false;
         byte[] before = resources.get(list);
         resources.put(list, ((before == null ? "" : new String(before, StandardCharsets.UTF_8)) + lines()).getBytes(StandardCharsets.UTF_8));
         return true;
