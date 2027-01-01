@@ -16,6 +16,11 @@ expect ^CHECKED items 2076 of 2076, blocks 709 of 709, pockets 36 of 36, forms r
 cmd /tp @s 30 126 30 0 60
 wait 40
 shot forms1710-names-bare
+cmd /gamemode spectator @s
+cmd /tp @s 49.5 123 33 0 50
+wait 40
+shot forms1710-names-bare-slabs
+cmd /gamemode creative @s
 restart
 wait 40
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/forms.js").normalize().toAbsolutePath())); "loaded"
