@@ -1,0 +1,5 @@
+{"suite": "schematica189-saved-creatures",
+ "jars": [
+  {"line": ["1.8.9", "schematica-mc1.8.9-1.0.2"], "file": "schematica-mc1.8.9-1.0.2.jar", "project": "eJObCFt0", "version": "xxBWXy0G", "size": 400504, "sha1": "3aca487e302f18e3daaeadabda6fe377ede82d82", "sha512": "18d59a5b90fc54143e6f10f04a72ac4b90a92e47fd4da16165fd5c2cf5b1cb6eda9152b36a909ba92d01808ec915b7284e2a9ef55802492f9e27a06262e0fc00", "url": "https://cdn.modrinth.com/data/eJObCFt0/versions/xxBWXy0G/schematica-mc1.8.9-1.0.2.jar"}
+ ],
+ "missing": []}
