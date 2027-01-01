@@ -1,0 +1,9 @@
+# A very large mod set reaches the title screen, makes a world, saves it and opens it again. The jars are added by whoever plays it (mods: lines).
+world: minecraft:flat
+js "MODS " + Java.type("net.neoforged.fml.ModList").get().size()
+js var r = Java.type("java.lang.Runtime").getRuntime(); "HEAP used MB " + Math.round((r.totalMemory() - r.freeMemory()) / 1048576) + " max MB " + Math.round(r.maxMemory() / 1048576)
+wait 2400
+restart
+js "MODS " + Java.type("net.neoforged.fml.ModList").get().size()
+js var r = Java.type("java.lang.Runtime").getRuntime(); "HEAP used MB " + Math.round((r.totalMemory() - r.freeMemory()) / 1048576) + " max MB " + Math.round(r.maxMemory() / 1048576)
+shot big-set
