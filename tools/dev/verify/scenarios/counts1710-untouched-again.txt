@@ -1,0 +1,50 @@
+# The world of counts1710-untouched-back, which release 0.6.3 saved, is opened by this build again: the numbers go on, and every map made by the original, by this build
+# and by 0.6.3 is there with its own place.
+# PLACES: saved data named after a class of the game. 0.6.3 wrote it later than the original game did: that one is used, the original's is kept beside it.
+# COPY: two maps with one number; the mod's shows a dimension of today's, its copy has to know that dimension.
+mods: 1.7.10 twilightforest-1.7.10-2.3.7
+world: minecraft:flat
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.7.10"; "loaded"
+wait 40
+expect ^CAME true$ :: C63.came()
+expect ^PLACES 200 original 100$ :: C63.places()
+cmd /gamemode creative @s
+cmd /tp @s 20480 150 8
+wait 80
+js C63.hold("magicmap")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE magicmap 4 new$ :: C63.made("magicmap")
+js C63.hold("mazemap")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE mazemap 4 new$ :: C63.made("mazemap")
+js C63.hold("map")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE map 4 new$ :: C63.made("map")
+expect ^KEPT magicmap 5 of 5 apart true as noted true$ :: C63.kept("magicmap",5)
+expect ^KEPT mazemap 5 of 5 apart true as noted true$ :: C63.kept("mazemap",5)
+expect ^KEPT map 5 of 5 apart true as noted true$ :: C63.kept("map",5)
+shot counts1710-untouched-again
+expect ^PACK$ :: C63.pack()
+reload
+wait 60
+expect ^TWO -?\d+$ :: C63.two()
+reload
+wait 60
+expect ^COPY game 64 mod 30016 examplemod:caves more false$ :: C63.shown()
+restart
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.7.10"; "loaded"
+expect ^KEPT magicmap 5 of 5 apart true as noted true$ :: C63.kept("magicmap",5)
+expect ^KEPT mazemap 5 of 5 apart true as noted true$ :: C63.kept("mazemap",5)
+expect ^KEPT map 5 of 5 apart true as noted true$ :: C63.kept("map",5)
+expect ^COPY game 64 mod 30016 examplemod:caves more false$ :: C63.shown()
