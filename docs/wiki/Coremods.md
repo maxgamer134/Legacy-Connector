@@ -52,7 +52,9 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
      patched `addStats(food item, stack)` way (a vanilla food's legacy view is an `ItemFood`), the cake, the peaceful heal and the item use length have
      places of their own (`FoodDataEatHook1710Mixin`, `PlayerFoodHook1710Mixin`, `CakeEatHookMixin`, `LivingUseLengthHookMixin`). The two 80s of
      `onUpdate` are two places (`HEAL_RATE`, `STARVATION_RATE`, keys with `=`): a coremod that patches both gets each hook once (the heal rate place
-     used to take both and chain them). Client scenario `applecore1710-hunger`.
+     used to take both and chain them). Client scenario `applecore1710-hunger`. AppleCore 3.3 and later replaces whole methods with mixins instead, which the
+     modern game does not run: for a jar with the API's implementation and no hook class the loader lists the layer's copy of the older hooks over the same
+     API (`transform/compat/AppleCoreHooks1710`, `compat/applecore/AppleCoreEvents`; client scenario `applecore1710-mixins`).
    - Instance hooks: a coremod that called a method on its own handler object (`Handler.get().method(...)`) has that method as its hook; the hook
      list's op column names the getter (`instance:<owner>.<name><desc>`, loader `CoremodHookDiscovery.INSTANCE`), and the place calls the getter for
      the receiver at every call (a handler made late is found). The diff can split such an edit where it kept an instruction of the method between
