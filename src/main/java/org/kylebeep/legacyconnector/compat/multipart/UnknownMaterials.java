@@ -2,7 +2,7 @@ package org.kylebeep.legacyconnector.compat.multipart;
 
 /**
  * Microblocks of Forge Multipart whose material no mod here knows (its mod is missing for a while, or the name is an older one). The mod takes the first material
- * for such a part, stone as a rule, and forgets the name, so the next save wrote stone for good. The loader lets each part keep the name it came with
+ * of its list for such a part (stone in 1.12.2, bookshelf in 1.7.10) and forgets the name, so the next save wrote that for good. The loader lets each part keep the name it came with
  * ({@code MultipartUnknownMaterials}): it looks as before, and is the old material again once something knows the name.
  */
 public final class UnknownMaterials {
