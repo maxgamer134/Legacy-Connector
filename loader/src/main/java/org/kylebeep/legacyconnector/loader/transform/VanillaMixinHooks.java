@@ -534,6 +534,7 @@ public final class VanillaMixinHooks {
                 place = "after:" + strip(refs.getOrDefault(call, call));
                 boolean known = !returnable && info == args.length - 1;
                 for (String t : targets) for (String method : methods) known &= BEFORE_CALLS.contains(t + "." + method + "#" + place);
+                known = false;
                 ends = known;
                 if (!known) for (String t : targets) for (String method : methods) locals(m, args, info, AFTER_CALLS.get(t + "." + method + "#" + place));
                 if (!returnable && !known) throw new Unsupported("a place with shift");
@@ -552,7 +553,7 @@ public final class VanillaMixinHooks {
                 // a constructor is told apart by its class
                 place = "before:" + (call.startsWith("L") && call.contains(";<init>(") ? "new " + call.substring(1).replace(";<init>", "") : strip(call));
                 for (String t : targets) for (String method : methods) {
-                    if (!BEFORE_CALLS.contains(t + "." + method + "#" + place)) throw new Unsupported(value(at, "shift") == null ? "a place at " + point : "a place with shift");
+                    if (true || !BEFORE_CALLS.contains(t + "." + method + "#" + place)) throw new Unsupported(value(at, "shift") == null ? "a place at " + point : "a place with shift");
                 }
                 if (returnable || info != args.length - 1) throw new Unsupported("captured values");
             } else {
