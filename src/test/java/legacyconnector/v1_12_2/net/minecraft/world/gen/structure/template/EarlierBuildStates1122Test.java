@@ -83,6 +83,66 @@ class EarlierBuildStates1122Test {
         assertEquals(null, own.getBlockState().getProperty("meta"), "a mod's block never had it");
     }
 
+    /** As Immersive Engineering, Astral Sorcery, Modular Machinery and RTSBuilding read one: the block's own properties, each looked up in the tag. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static IBlockState byItsProperties(String id, java.util.Map<String, String> tag, java.util.function.Function<IBlockState, java.util.Collection<?>> list) {
+        IBlockState state = Block.getBlockFromName(id).getDefaultState();
+        for (Object key : list.apply(state)) {
+            var property = (legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty) key;
+            String value = tag.get(property.getName());
+            if (value == null) continue;
+            var parsed = property.parseValue(value);
+            if (parsed.isPresent()) state = state.withProperty(property, (Comparable) parsed.get());
+        }
+        return state;
+    }
+
+    private static String walked(String id, java.util.Map<String, String> tag) {
+        return byItsProperties(id, tag, org.kylebeep.legacyconnector.v1_12_2.bridge.EarlierMeta1122::keys).toString();
+    }
+
+    @Test
+    void aModThatGoesThroughTheBlocksProperties() {
+        assertEquals("minecraft:hay_block[axis=x]", walked("minecraft:hay_block", java.util.Map.of("meta", "4")));
+        assertEquals("minecraft:carpet[color=red]", walked("minecraft:carpet", java.util.Map.of("meta", "14")));
+        assertEquals("minecraft:gold_block", walked("minecraft:gold_block", java.util.Map.of("meta", "0")));
+        assertEquals("minecraft:hay_block[axis=z]", walked("minecraft:hay_block", java.util.Map.of("axis", "z")));
+        assertEquals("minecraft:hay_block[axis=z]", walked("minecraft:hay_block", java.util.Map.of("meta", "4", "axis", "z")), "what the tag says in today's words wins");
+        assertEquals("minecraft:hay_block[axis=y]", walked("minecraft:hay_block", java.util.Map.of("meta", "many")));
+        assertEquals("minecraft:hay_block[axis=y]", walked("minecraft:hay_block", java.util.Map.of()));
+        // every state a mod saves today reads back as itself, for every block of the game
+        for (Block block : blocks()) {
+            for (IBlockState state : block.getBlockState().getValidStates()) {
+                var tag = new java.util.HashMap<String, String>();
+                for (var e : state.getProperties().entrySet()) tag.put(e.getKey().getName(), name(e.getKey(), e.getValue()));
+                String id = block.getRegistryName().toString();
+                assertEquals(byItsProperties(id, tag, IBlockState::getPropertyKeys), byItsProperties(id, tag, org.kylebeep.legacyconnector.v1_12_2.bridge.EarlierMeta1122::keys), id + tag);
+            }
+        }
+        var own = new Block(legacyconnector.v1_12_2.net.minecraft.block.material.Material.ROCK);
+        own.setRegistryName("amod", "another");
+        var state = own.getDefaultState();
+        assertSame(state.getPropertyKeys(), org.kylebeep.legacyconnector.v1_12_2.bridge.EarlierMeta1122.keys(state), "a mod's block never had it");
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static String name(legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty property, Comparable value) {
+        return property.getName(value);
+    }
+
+    private static List<Block> blocks() {
+        var out = new java.util.ArrayList<Block>();
+        for (var field : legacyconnector.v1_12_2.net.minecraft.init.Blocks.class.getFields()) {
+            try {
+                if (field.get(null) instanceof Block block && block.getRegistryName() != null) out.add(block);
+            } catch (IllegalAccessException e) {
+                throw new AssertionError(e);
+            }
+        }
+        assertEquals(true, out.size() > 200);
+        return out;
+    }
+
     private static ListTag ints(int... values) {
         var list = new ListTag();
         for (int v : values) list.add(IntTag.valueOf(v));
