@@ -45,4 +45,22 @@ class CreativeTabSlots1192Test {
         assertSame(filled, LegacyCreativeModeTab1192.TABS[first.getId() + 1], "a tab made at that index takes the slot");
         assertEquals(later.getId() + 1, tab(-1, "lctest_next").getId(), "-1 still appends after the last slot");
     }
+
+    /** What a hook of CreativeModeInventoryScreen.selectTab is given: today's tab as the old one, every tab in the array as in 1.19.2. */
+    @Test
+    void todaysTabIsTheOldOneOfItsContentOrOneOfItsOwn() {
+        var tabs = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB;
+        var combat = tabs.get(net.minecraft.world.item.CreativeModeTabs.COMBAT);
+        assertSame(LegacyCreativeModeTab1192.TAB_COMBAT, Tabs1192.legacyOf(combat));
+        assertSame(combat, Tabs1192.modernOf(LegacyCreativeModeTab1192.TAB_COMBAT));
+
+        var eggs = tabs.get(net.minecraft.world.item.CreativeModeTabs.SPAWN_EGGS);
+        LegacyCreativeModeTab1192 old = Tabs1192.legacyOf(eggs);
+        assertNotNull(old, "a tab no 1.19.2 constant stands for");
+        assertSame(old, Tabs1192.legacyOf(eggs));
+        assertSame(old, LegacyCreativeModeTab1192.TABS[old.getId()]);
+        assertSame(eggs, Tabs1192.modernOf(old));
+        assertEquals(eggs.getDisplayName(), old.getDisplayName());
+        org.junit.jupiter.api.Assertions.assertNull(Tabs1192.legacyOf(null));
+    }
 }

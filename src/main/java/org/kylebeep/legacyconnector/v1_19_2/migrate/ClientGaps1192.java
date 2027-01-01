@@ -155,13 +155,31 @@ public final class ClientGaps1192 {
         } catch (ReflectiveOperationException | RuntimeException e) {
             return -1;
         }
-        if (selected == null) return -1;
-        var key = BuiltInRegistries.CREATIVE_MODE_TAB.getResourceKey(selected).orElse(null);
-        for (LegacyCreativeModeTab1192 tab : LegacyCreativeModeTab1192.TABS) {
-            if (tab == null) continue;
-            if (tab.modern == selected || key != null && key.equals(tab.modernKey())) return tab.getId();
+        LegacyCreativeModeTab1192 tab = Tabs1192.legacyOf(selected);
+        return tab == null ? -1 : tab.getId();
+    }
+
+    private static volatile java.lang.reflect.Method selectTabMethod;
+
+    /** {@code CreativeModeInventoryScreen.selectTab(tab)} with a 1.19.2 tab (private there as today: a mixin's shadow, an accessor). */
+    public static void selectTab(CreativeModeInventoryScreen screen, LegacyCreativeModeTab1192 tab) {
+        CreativeModeTab modern = Tabs1192.modernOf(tab);
+        if (modern == null) return;
+        try {
+            java.lang.reflect.Method m = selectTabMethod;
+            if (m == null) {
+                m = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
+                m.setAccessible(true);
+                selectTabMethod = m;
+            }
+            m.invoke(screen, modern);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            if (e.getCause() instanceof RuntimeException r) throw r;
+            if (e.getCause() instanceof Error r) throw r;
+            throw new IllegalStateException(e.getCause());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
         }
-        return -1;
     }
 
     /** {@code CreativeModeInventoryScreen.selectedTab} (a static int index in 1.19.2): the same answer as {@link #getSelectedTab}. */

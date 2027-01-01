@@ -23,6 +23,9 @@ import org.objectweb.asm.tree.VarInsnNode;
  * a forward stage (target class, method name, parameter index, parameter descriptor, helper class, helper method) makes the handler start with
  * {@code arg = Helper.method(arg)}, the 1.21.1 value turned back into the old one. Applied only to the mixins of jars whose chain holds that stage, after
  * the mixin's selectors were mapped to 1.21.1 names.
+ *
+ * <p>A seventh column names the type 1.21.1 passes where the mod's class was renamed to a class of the layer (1.19.2's {@code CreativeModeTab}): the handler
+ * takes that type, and the helper, {@code (new type)parameter}, answers the old object its code reads.</p>
  */
 final class HandlerArgs {
     private static final String FILE = "mixin-handler-args.tsv";
@@ -72,19 +75,25 @@ final class HandlerArgs {
             if (inject == null || m.instructions == null || m.instructions.size() == 0) continue;
             List<String> names = selectorNames(inject);
             Type[] args = Type.getArgumentTypes(m.desc);
+            InsnList heads = new InsnList();
             for (String[] r : rows) {
                 if (!targets.contains(r[0]) || !names.contains(r[1])) continue;
                 int index = Integer.parseInt(r[2]);
                 if (index >= args.length || !args[index].getDescriptor().equals(r[3])) continue;
                 int slot = (m.access & Opcodes.ACC_STATIC) != 0 ? 0 : 1;
                 for (int i = 0; i < index; i++) slot += args[i].getSize();
-                InsnList head = new InsnList();
-                head.add(new VarInsnNode(Opcodes.ALOAD, slot));
-                head.add(new MethodInsnNode(Opcodes.INVOKESTATIC, r[4], r[5], "(" + r[3] + ")" + r[3], false));
-                head.add(new VarInsnNode(Opcodes.ASTORE, slot));
-                m.instructions.insert(head);
+                String host = r.length > 6 ? r[6] : r[3];
+                if (r.length > 6) {
+                    args[index] = Type.getType(host);
+                    m.desc = Type.getMethodDescriptor(Type.getReturnType(m.desc), args);
+                    m.signature = null;
+                }
+                heads.add(new VarInsnNode(Opcodes.ALOAD, slot));
+                heads.add(new MethodInsnNode(Opcodes.INVOKESTATIC, r[4], r[5], "(" + host + ")" + r[3], false));
+                heads.add(new VarInsnNode(Opcodes.ASTORE, slot));
                 n++;
             }
+            m.instructions.insert(heads);
         }
         return n;
     }

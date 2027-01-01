@@ -413,6 +413,31 @@ public final class Tabs1192 {
     }
 
     /**
+     * The 1.19.2 tab that is (or took over) a 1.21.1 one. Every tab was in {@code TABS} then, so the tab of a modern mod gets an old one there when it is
+     * first asked for. Null for null and for a tab nobody registered.
+     */
+    @Nullable
+    public static LegacyCreativeModeTab1192 legacyOf(@Nullable CreativeModeTab modern) {
+        if (modern == null) return null;
+        var key = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.getResourceKey(modern).orElse(null);
+        synchronized (LegacyCreativeModeTab1192.class) {
+            for (LegacyCreativeModeTab1192 tab : LegacyCreativeModeTab1192.TABS) {
+                if (tab != null && (tab.modern == modern || key != null && key.equals(tab.modernKey()))) return tab;
+            }
+            return key == null ? null : new LegacyCreativeModeTab1192.Hosted(key, modern);
+        }
+    }
+
+    /** The 1.21.1 tab of a 1.19.2 one, null where it has none (an empty slot of {@code TABS}). */
+    @Nullable
+    public static CreativeModeTab modernOf(@Nullable LegacyCreativeModeTab1192 tab) {
+        if (tab == null) return null;
+        if (tab.modern != null) return tab.modern;
+        ResourceKey<CreativeModeTab> key = tab.modernKey();
+        return key == null ? null : net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.get(key);
+    }
+
+    /**
      * The 1.21.1 tab of a 1.19.2 one. Old Minecraft asked a tab for its title, icon and panel on the client only (a mod's answer may use client classes), so
      * nothing of the mod's tab is called here on a dedicated server: the title is made from the label. On the client the title is asked when it is drawn.
      */
