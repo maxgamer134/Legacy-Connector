@@ -133,4 +133,37 @@ class ConfigManager1122Test {
         public static boolean untouched;
         public static boolean edited = true;
     }
+
+    @Config(modid = "lcconfig_screen", name = "zz_first", category = "values")
+    public static final class Values {
+        public static int amount = 3;
+        public static boolean shown = true;
+    }
+
+    @Config(modid = "lcconfig_screen", name = "aa_second", category = "")
+    public static final class Sections {
+        public static final Mechanics mechanics = new Mechanics();
+        public static final Client client = new Client();
+    }
+
+    private static Set<String> names(java.util.List<? extends legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.IConfigElement> elements) {
+        return elements.stream().map(e -> (String) e.getName()).collect(Collectors.toSet());
+    }
+
+    /** The screen of a class lists its entries under the name of its file, one with an empty category the file's sections. */
+    @Test
+    void aClassIsOneElementNamedAfterItsFile() {
+        ConfigManager.mcc$configDir(configDir.toFile());
+        try {
+            var values = ConfigElement.from(Values.class);
+            assertEquals("zz_first", values.getName());
+            assertEquals("zz_first", values.getLanguageKey());
+            assertEquals(Set.of("amount", "shown"), names(values.getChildElements()));
+            var sections = ConfigElement.from(Sections.class);
+            assertEquals("aa_second", sections.getName());
+            assertEquals(Set.of("mechanics", "client"), names(sections.getChildElements()));
+        } finally {
+            ConfigManager.mcc$configDir(new File("config"));
+        }
+    }
 }

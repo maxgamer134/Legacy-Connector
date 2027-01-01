@@ -129,7 +129,10 @@ public final class LegacyResourceConverter {
             // legacy texture loading went through ImageIO, which reads JPEG, GIF and BMP too (AVP binds models/m577apc/apc02.jpg); the modern
             // NativeImage only reads PNG ("Bad PNG Signature"). Re-encoded as PNG under the same name, so code binding the old path still finds it.
             byte[] png = toPng(data);
-            if (png != null) data = png;
+            if (png != null) {
+                if (!modern.endsWith(".png")) output.putIfAbsent(WRITTEN_ROOT + modern, data); // the mod's own code reads the file it shipped
+                data = png;
+            }
             // 1.7.10/1.12.2 drew held items with an alpha test of 0.1 and one strip per pixel along each edge, so a nearly transparent pixel was
             // invisible and the neighbouring colour showed through its strip; the modern item model generator only treats alpha 0 as empty, builds
             // no wall next to a pixel that is merely faint, and the cutout then leaves a hole (Ultimate Sword tip, alpha 8 and 15)
@@ -154,6 +157,12 @@ public final class LegacyResourceConverter {
             // mods also read their own lang files as class path resources (getResourceAsStream("/assets/<ns>/lang/en_us.lang")) to fill
             // their own tables: a copy stays under the normalized name, which the resource lookups fall back to (the modern game reads .json only)
             else output.putIfAbsent(modern, data);
+            return true;
+        }
+        if (before18 != null && modern.endsWith(".json") && modern.contains("/lang/")) {
+            // before 1.13 the game read its texts from .lang files only: a .json file there is the mod's own data. Its code gets it back as it was written, and
+            // the game, which would take it for texts today, does not see it.
+            output.putIfAbsent(RAW_ROOT + modern, data);
             return true;
         }
         if (modern.matches("assets/[^/]+/recipes/.+\\.json")) {
@@ -305,12 +314,12 @@ public final class LegacyResourceConverter {
 
     /**
      * Folder (in the translated jar) holding the original of JSON files the mod's own code reads in another form than the game: files from
-     * {@code models/} that are not models, templates, every model and block state of a 1.7.10 or older jar whose names were changed for the game;
+     * {@code models/} that are not models, .json files of {@code lang/}, templates, every model and block state of a 1.7.10 or older jar whose names were changed for the game;
      * the path below it is the original one.
      */
     public static final String RAW_ROOT = "legacyconnector_raw/";
 
-    /** Folder (in the translated jar) holding every other model, block state and .mcmeta file as the mod wrote it, where the game's copy says something else. */
+    /** Folder (in the translated jar) holding every other model, block state, .mcmeta file and picture that is no PNG as the mod wrote it, where the game's copy says something else. */
     public static final String WRITTEN_ROOT = "legacyconnector_written/";
 
     /** Whether the game's readers take the text as it is: no comment, single quote or byte order mark that only a lenient reader passes over. */

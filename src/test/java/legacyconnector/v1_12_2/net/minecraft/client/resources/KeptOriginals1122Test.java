@@ -50,4 +50,19 @@ class KeptOriginals1122Test {
             assertEquals("original", read(path));
         }
     }
+
+    /** The mod's own data under lang, and a picture the game gets as PNG. */
+    @Test
+    void ownTextsInJsonAndOtherPicturesAreTheModsOwn() throws Exception {
+        file("legacyconnector_raw/assets/m/lang/en_us.json", "{ own }");
+        assertEquals("{ own }", read("lang/en_us.json"));
+        file("assets/m/textures/a.jpg", "png");
+        file("legacyconnector_written/assets/m/textures/a.jpg", "jpg");
+        assertEquals("jpg", read("textures/a.jpg"));
+        assertEquals("png", read("textures/a.jpg", true));
+        var names = org.kylebeep.legacyconnector.compat.jdk.ResourceCompat.class;
+        assertEquals("legacyconnector_raw/assets/m/lang/en_us.json", names.getMethod("original", String.class).invoke(null, "assets/m/lang/en_us.json"));
+        assertEquals("legacyconnector_written/assets/m/textures/a.jpg", names.getMethod("written", String.class).invoke(null, "/assets/m/textures/a.jpg"));
+        assertEquals(null, names.getMethod("written", String.class).invoke(null, "assets/m/textures/a.png"));
+    }
 }

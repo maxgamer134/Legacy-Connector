@@ -236,8 +236,8 @@ public final class ModAssetIndex {
      * states and .mcmeta files of a legacy jar for the game and puts the originals under {@code legacyconnector_raw/} or {@code legacyconnector_written/}. Null for anything else.
      */
     public static Held original(String namespace, String path) {
-        boolean model = path.endsWith(".json") && (path.startsWith("models/") || path.startsWith("blockstates/"));
-        if (!model && !path.endsWith(".mcmeta") || !plain(namespace) || !plain(path)) return null;
+        boolean model = path.endsWith(".json") && (path.startsWith("models/") || path.startsWith("blockstates/") || path.startsWith("lang/"));
+        if (!model && !path.endsWith(".mcmeta") && !org.kylebeep.legacyconnector.compat.jdk.ResourceCompat.otherPicture(path) || !plain(namespace) || !plain(path)) return null;
         for (var info : inOldOrder()) {
             for (String root : KEPT) {
                 Path p = info.getFile().findResource(root, "assets", namespace, path);

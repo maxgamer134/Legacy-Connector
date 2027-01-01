@@ -82,7 +82,8 @@ public class GuiScreenResourcePacks extends GuiScreen {
                 for (ResourcePackListEntry entry : selectedResourcePacks) {
                     if (entry instanceof ResourcePackListEntryFound found) chosen.add(0, found.getResourcePackEntry());
                 }
-                mc.getResourcePackRepository().setRepositories(chosen); // writes the options and reloads the resources too
+                mc.getResourcePackRepository().setRepositories(chosen); // writes the options and reloads the resources too, unless the list is a mod's own
+                if (mc.getResourcePackRepository().mcc$own()) mc.refreshResources();
             }
             mc.displayGuiScreen(parentScreen);
         }
@@ -122,8 +123,9 @@ public class GuiScreenResourcePacks extends GuiScreen {
         changed = true;
     }
 
-    /** The game's screen doing the same job (not a 1.12 method). */
+    /** The game's screen doing the same job (not a 1.12 method); null while a mod's own list of packs is in use, which only this screen shows. */
     public net.minecraft.client.gui.screens.Screen mcc$modern(net.minecraft.client.gui.screens.Screen parent) {
+        if (legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourcePackRepository().mcc$own()) return null;
         var mc = net.minecraft.client.Minecraft.getInstance();
         return new net.minecraft.client.gui.screens.packs.PackSelectionScreen(mc.getResourcePackRepository(), repo -> {
             mc.options.updateResourcePacks(repo);

@@ -309,11 +309,12 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
     }
 
     /**
-     * The original of a model, blockstate or .mcmeta file that is kept beside the converted one comes first (a text the mod fills in itself), then the mod file.
+     * The original of a model, blockstate, .mcmeta file, lang/*.json or picture that is kept beside the converted one comes first (a text the mod fills in itself), then the mod file.
      * A path that is normalized already is not probed twice. {@code converted}: the file made for the game where the mod's own text is kept only for the mod.
      */
     static Path findModResource(java.util.function.Function<String[], Path> resolve, String ns, String raw, String lower, boolean converted) {
-        if (raw.startsWith("models/") || raw.startsWith("blockstates/") || raw.endsWith(".mcmeta")) {
+        if (raw.startsWith("models/") || raw.startsWith("blockstates/") || raw.startsWith("lang/") && raw.endsWith(".json") || raw.endsWith(".mcmeta")
+                || org.kylebeep.legacyconnector.compat.jdk.ResourceCompat.otherPicture(raw)) {
             for (String kept : converted ? new String[] {"legacyconnector_raw"} : new String[] {"legacyconnector_raw", "legacyconnector_written"}) {
                 Path p = regular(resolve.apply(new String[] {kept, "assets", ns, raw}));
                 if (p != null) return p;

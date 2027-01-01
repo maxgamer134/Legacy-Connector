@@ -47,4 +47,15 @@ class NonPngImageTest {
         assertNull(LegacyResourceConverter.toPng(encode("png", 4, 4)));
         assertNull(LegacyResourceConverter.toPng(new byte[] {1, 2, 3, 4, 5}));
     }
+
+    /** The game reads the PNG; the mod's own code gets the file it shipped. */
+    @Test
+    void theModsOwnPictureIsKept() throws Exception {
+        byte[] jpg = encode("jpg", 8, 4);
+        LegacyResourceConverter conv = new LegacyResourceConverter();
+        conv.accept("assets/m/textures/a.jpg", jpg);
+        var out = conv.finish();
+        assertTrue(isPng(out.get("assets/m/textures/a.jpg")));
+        org.junit.jupiter.api.Assertions.assertArrayEquals(jpg, out.get(LegacyResourceConverter.WRITTEN_ROOT + "assets/m/textures/a.jpg"));
+    }
 }

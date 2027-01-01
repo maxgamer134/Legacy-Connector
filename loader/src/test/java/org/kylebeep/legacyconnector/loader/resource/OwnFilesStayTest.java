@@ -78,4 +78,19 @@ class OwnFilesStayTest {
         for (String path : files.keySet()) if (!out.containsKey(path) && !out.containsKey(LegacyResourceConverter.RAW_ROOT + path)) lost.add(path);
         assertTrue(lost.isEmpty(), lost.toString());
     }
+
+    /** Before 1.13 the texts were in .lang files: a .json file there is the mod's own data, for its code byte for byte and not for the game. */
+    @Test
+    void aJsonFileUnderLangIsTheModsOwnDataBefore113() {
+        byte[] own = "{\"a\" : 1,\r\n \"item.m.x.name\":\"Own\" }".getBytes(StandardCharsets.UTF_8);
+        byte[] lang = "item.m.x.name=Thing".getBytes(StandardCharsets.UTF_8);
+        var old = new LegacyResourceConverter().keepLaterVanilla(false);
+        assertTrue(old.accept("assets/m/lang/en_us.json", own));
+        assertTrue(old.accept("assets/m/lang/en_us.lang", lang));
+        var out = old.finish();
+        assertArrayEquals(own, out.get(LegacyResourceConverter.RAW_ROOT + "assets/m/lang/en_us.json"));
+        String texts = new String(out.get("assets/m/lang/en_us.json"), StandardCharsets.UTF_8);
+        assertTrue(texts.contains("Thing") && !texts.contains("Own"), texts);
+    }
+
 }

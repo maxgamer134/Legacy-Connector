@@ -1251,6 +1251,12 @@ the one a mod was seen reading):
 - **Resource packs:** a pack the player chose is a `FileResourcePack` when it came from a zip and a `FolderResourcePack` when
   it came from a folder (built-in and server packs are a plain `AbstractResourcePack`), all served from the modern pack with
   1.7.10 paths mapped; the same holds for 1.12.2's repository.
+- **A mod's own list of packs (1.12.2):** a `ResourcePackRepository` made for a folder that is not the game's looks through that folder itself (zip files, and
+  folders with a `pack.mcmeta`), once when it is made. Put in place of the game's list, its chosen packs are served from the next reload on, and the resource
+  pack screen of 1.12.2 is shown for it instead of today's.
+- **A mod's own files under converted names:** before 1.13 the game read texts from `.lang` files only, so a `.json` file below `lang/` is the mod's own
+  data: it is kept under `legacyconnector_raw/`, where only the mod's code gets it, byte for byte, and its texts are no language. A picture that is no PNG
+  (jpg, gif, bmp) becomes one for the game; the mod's code reads the shipped file, kept under `legacyconnector_written/`.
 - **Old-format user resource packs:** a pack in `resourcepacks/` whose `pack.mcmeta` says `pack_format` 1-3 (1.6-1.12, no
   `supported_formats` or overlays) is served through `core/pack/LegacyFormatPacks` (hooked into the game's folder pack source,
   `FolderPackDetectorLegacyFormatMixin`) instead of the game's own zip/folder reader. Its files under `assets/` are presented
