@@ -22,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.slf4j.LoggerFactory;
 
-/** Forge providers belong to the native chunk. Legacy chunk views are short lived. */
+/** Forge providers belong to the native chunk, which saves them. */
 public final class ChunkCapabilities1122 {
     private static final DeferredRegister<AttachmentType<?>> TYPES = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, "legacyconnector");
     private static final java.util.function.Supplier<AttachmentType<Data>> DATA = TYPES.register("forge_chunk_capabilities_1122",
@@ -56,11 +56,6 @@ public final class ChunkCapabilities1122 {
         if (generated == null || target == null) return;
         var data = generated.mcc$primerCapabilities(false);
         if (data != null && data.providers != null) target.setData(DATA, data);
-    }
-
-    /** The client wrapper is transient and owned by the native chunk, avoiding a global retention cycle. */
-    public static Chunk clientView(net.minecraft.world.level.chunk.ChunkAccess chunk, java.util.function.Supplier<Chunk> factory) {
-        return chunk.getData(DATA).clientView(factory);
     }
 
     private static final String FORGE = "ForgeCaps";
@@ -101,12 +96,6 @@ public final class ChunkCapabilities1122 {
         CompoundTag saved = new CompoundTag();
         private final org.kylebeep.legacyconnector.core.UnreadData unread = new org.kylebeep.legacyconnector.core.UnreadData();
         private Map<ResourceLocation, ICapabilityProvider> providers;
-        private Chunk clientView; // not serialized
-
-        private synchronized Chunk clientView(java.util.function.Supplier<Chunk> factory) {
-            if (clientView == null) clientView = factory.get();
-            return clientView;
-        }
 
         synchronized void attach(Chunk view) {
             if (providers != null) return;

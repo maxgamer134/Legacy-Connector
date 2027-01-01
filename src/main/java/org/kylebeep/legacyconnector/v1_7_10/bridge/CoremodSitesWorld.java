@@ -1137,25 +1137,9 @@ public final class CoremodSitesWorld {
         }
     }
 
-    /**
-     * The legacy view of the chunk a set-block site fires for, reused while consecutive changes stay in one chunk (a block update packet of the server
-     * changes hundreds of blocks of one section; each view allocates the 1.7.10 chunk's arrays). Views of one chunk are equal, so mods see no difference.
-     */
-    private static final ThreadLocal<java.lang.ref.WeakReference<legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk>> LAST_VIEW = new ThreadLocal<>();
-
+    /** The legacy object of the chunk a site fires for: the one World.getChunkFromChunkCoords hands out. */
     static legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk view(LevelChunk chunk) {
-        var world = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(chunk.getLevel());
-        var ref = LAST_VIEW.get();
-        var last = ref == null ? null : ref.get();
-        if (last != null && last.mcc$modern() == chunk && last.worldObj == world) return last;
-        // kept with the chunk while a collision coremod is listed (see ChunkViewAnchor): the same object World.getChunkFromChunkCoords hands out
-        boolean anchor = chunk instanceof org.kylebeep.legacyconnector.core.ChunkViewAnchor && CoremodSitesCollision.CHANGE_ALLOWED.listed();
-        if (anchor && ((org.kylebeep.legacyconnector.core.ChunkViewAnchor) chunk).mcc$anchoredView() instanceof legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk kept
-                && kept.worldObj == world) return kept;
-        var c = new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(world, chunk);
-        if (anchor) ((org.kylebeep.legacyconnector.core.ChunkViewAnchor) chunk).mcc$anchorView(c);
-        LAST_VIEW.set(new java.lang.ref.WeakReference<>(c));
-        return c;
+        return legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.mcc$of(legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(chunk.getLevel()), chunk);
     }
 
     /** {@link #SET_BLOCK_PRE} for a write of what already stands there: the chunk was asked, and the hook told, before it compared the two. */

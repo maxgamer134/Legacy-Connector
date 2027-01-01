@@ -60,11 +60,11 @@ public class EmptyChunk extends Chunk {
      */
     @Override
     public void mcc$rawStorageWrite(int x, int y, int z, Block block, int meta) {
-        if (worldObj == null || y < worldObj.mcc$buildBottom() || y >= worldObj.mcc$buildTop()) return;
+        if (mcc$home() == null || y < mcc$home().mcc$buildBottom() || y >= mcc$home().mcc$buildTop()) return;
         try {
             int wx = (xPosition << 4) + (x & 15), wz = (zPosition << 4) + (z & 15);
-            if (block != null) World.mcc$ownSetBlock(worldObj, wx, y, wz, block, meta < 0 ? 0 : meta, 2);
-            else if (meta >= 0) World.mcc$ownSetMetadata(worldObj, wx, y, wz, meta, 2);
+            if (block != null) World.mcc$ownSetBlock(mcc$home(), wx, y, wz, block, meta < 0 ? 0 : meta, 2);
+            else if (meta >= 0) World.mcc$ownSetMetadata(mcc$home(), wx, y, wz, meta, 2);
         } catch (RuntimeException e) {
             // never break a generator over a write that has no place to go
         }
@@ -162,9 +162,9 @@ public class EmptyChunk extends Chunk {
 
     @Override
     public Random getRandomWithSeed(long seed) {
-        if (worldObj == null) return new Random(seed);
+        if (mcc$home() == null) return new Random(seed);
         int x = xPosition, z = zPosition; // the products overflow as int, as in every chunk
-        return new Random(worldObj.getSeed() + (long) (x * x * 4987142) + (long) (x * 5947611) + (long) (z * z) * 4392871L + (long) (z * 389711) ^ seed);
+        return new Random(mcc$home().getSeed() + (long) (x * x * 4987142) + (long) (x * 5947611) + (long) (z * z) * 4392871L + (long) (z * 389711) ^ seed);
     }
 
     @Override

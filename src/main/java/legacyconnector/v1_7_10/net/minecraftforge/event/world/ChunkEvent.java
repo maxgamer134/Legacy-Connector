@@ -7,7 +7,7 @@ public class ChunkEvent extends WorldEvent {
     private final Chunk chunk;
 
     public ChunkEvent(Chunk chunk) {
-        super(chunk.worldObj);
+        super(chunk.mcc$home());
         this.chunk = chunk;
     }
 

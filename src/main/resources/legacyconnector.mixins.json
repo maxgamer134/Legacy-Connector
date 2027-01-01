@@ -491,7 +491,7 @@
     "CarriedStackListsUnregisteredMixin",
     "ItemStackStreamHolderMixin",
     "LevelChunkSetBlockHookMixin",
-    "LevelChunkViewAnchorMixin",
+    "ChunkViewAnchorMixin", "LevelChunkPromotedViewMixin",
     "EnderManMaskHookMixin",
     "PlayerKeepInventoryHookMixin",
     "ServerPlayerKeepInventoryHookMixin",

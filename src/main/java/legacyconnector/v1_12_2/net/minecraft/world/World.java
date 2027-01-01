@@ -281,6 +281,16 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
                 && org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.mcc$currentRegion() != region;
     }
 
+    /** Whether this is the view of a generation region. */
+    public boolean mcc$ofRegion() {
+        return mcc$accessRef != null && mcc$accessRef.isRegion();
+    }
+
+    /** The region {@link #mcc$enterRegion} routed this thread to, or null. */
+    public static net.minecraft.world.level.WorldGenLevel mcc$enteredRegion() {
+        return REGIONS.get() == 0 ? null : REGION.get();
+    }
+
     /** Whether this thread is outside a mod dimension's chunk generation (where a synchronous chunk load must not happen). */
     public static boolean mcc$notGenerating() {
         return REGION.get() == null;

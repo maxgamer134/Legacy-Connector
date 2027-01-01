@@ -140,7 +140,7 @@ public class ExtendedBlockStorage implements legacyconnector.v1_7_10.com.falsepa
     /** The stored sky light of a block of a world's section; a section a mod made itself has full light until the mod sets some. */
     public int getExtSkylightValue(int x, int y, int z) {
         if (mcc$ownSky != null) return mcc$ownSky.get(x & 15, y & 15, z & 15);
-        if (ownBlocks != null || chunk == null || chunk.worldObj == null) return 15;
+        if (ownBlocks != null || chunk == null || chunk.mcc$home() == null) return 15;
         return chunk.getSavedLightValue(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky, x, yBase + y, z);
     }
 
@@ -153,7 +153,7 @@ public class ExtendedBlockStorage implements legacyconnector.v1_7_10.com.falsepa
     /** The stored block light of a block of a world's section; a section a mod made itself is dark until the mod sets some. */
     public int getExtBlocklightValue(int x, int y, int z) {
         if (mcc$ownLight != null) return mcc$ownLight.get(x & 15, y & 15, z & 15);
-        if (ownBlocks != null || chunk == null || chunk.worldObj == null) return 0;
+        if (ownBlocks != null || chunk == null || chunk.mcc$home() == null) return 0;
         return chunk.getSavedLightValue(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Block, x, yBase + y, z);
     }
 
@@ -181,9 +181,9 @@ public class ExtendedBlockStorage implements legacyconnector.v1_7_10.com.falsepa
 
     private legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray mcc$light(net.minecraft.world.level.LightLayer layer, int fallback) {
         byte[] data = null;
-        if (ownBlocks == null && chunk != null && chunk.worldObj != null && chunk.mcc$modern() != null) {
+        if (ownBlocks == null && chunk != null && chunk.mcc$home() != null && chunk.mcc$modern() != null) {
             try {
-                var engine = chunk.worldObj.mcc$level().getLightEngine();
+                var engine = Chunk.mcc$get$worldObj(chunk).mcc$level().getLightEngine();
                 var section = engine == null ? null : engine.getLayerListener(layer)
                         .getDataLayerData(net.minecraft.core.SectionPos.of(chunk.xPosition, yBase >> 4, chunk.zPosition));
                 if (section != null) data = section.getData().clone();
@@ -333,8 +333,8 @@ public class ExtendedBlockStorage implements legacyconnector.v1_7_10.com.falsepa
 
     /** Stores a mod's light of a world's section, as the light a server sends is stored; the engine goes on from there when blocks change. */
     private void mcc$give(net.minecraft.world.level.LightLayer layer, legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray light) {
-        if (light == null || light.data == null || light.data.length != 2048 || chunk == null || chunk.worldObj == null || chunk.mcc$modern() == null) return;
-        var level = chunk.worldObj.mcc$level();
+        if (light == null || light.data == null || light.data.length != 2048 || chunk == null || chunk.mcc$home() == null || chunk.mcc$modern() == null) return;
+        var level = Chunk.mcc$get$worldObj(chunk).mcc$level();
         if (!(level instanceof net.minecraft.world.level.Level) || java.util.Arrays.equals(light.data, mcc$light(layer, 0).data)) return;
         var at = net.minecraft.core.SectionPos.of(chunk.xPosition, yBase >> 4, chunk.zPosition);
         level.getLightEngine().queueSectionData(layer, at, new net.minecraft.world.level.chunk.DataLayer(light.data.clone()));

@@ -359,6 +359,25 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (own != null) own.immediateUpdates = on;
     }
 
+    /** Whether this is the view of a generation region. */
+    public boolean mcc$ofRegion() {
+        return mcc$level != null && mcc$level.isRegion();
+    }
+
+    /**
+     * What this thread uses for {@code home}, the world of a level: inside a generation step the view its generator was handed, or the world itself where that
+     * answers through the region; elsewhere the world itself (a worker may still hold its last region then).
+     */
+    public static World mcc$generating(World home) {
+        Level level = home.mcc$levelObject();
+        if (level == null || level.isClientSide()) return home;
+        LevelAccessor entered = REGIONS.get() == 0 ? null : REGION.get();
+        if (entered != null && mcc$fullLevel(entered) == level) return entered != level && REGION_VIEW.region() == entered ? mcc$wrap(entered) : home;
+        // the server thread: a region it has not entered is over (mcc$regionOver)
+        if (level.getServer() == null || level.getServer().isSameThread() || !org.kylebeep.legacyconnector.core.ServerWork.serverSide()) return home;
+        return REGION_VIEW.region() instanceof WorldGenLevel held && !(held instanceof Level) && held.getLevel() == level ? mcc$wrap(held) : home;
+    }
+
     /** True while a generation step runs on this thread ({@link #mcc$enterRegion}). */
     public static boolean mcc$inRegion() {
         return REGION.get() != null;
@@ -3588,40 +3607,22 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     /** The last chunk view handed out (one per world; a record, so threads never see half of it). None for the view of a generation region: {@link #mcc$last}. */
     private volatile McChunkView mcc$lastView;
 
-    /** The views before that one: mods go back and forth between neighbouring chunks. */
-    private final org.kylebeep.legacyconnector.core.ChunkViews<legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk> mcc$views = new org.kylebeep.legacyconnector.core.ChunkViews<>();
-
     /**
-     * The legacy view of a modern chunk, the same one again for the same chunk: biome layers such as WorldEngine's (Alfheim) ask
-     * {@code getChunkFromBlockCoords} once per biome lookup, and every view used to be built anew (with its 16 entity lists): a twelfth of
-     * the generation workers' time on arrival in fresh Alfheim land.
+     * The chunk's legacy object ({@code Chunk.mcc$of}), the same one for as long as the chunk lives: mods keep maps by it, and biome layers such as WorldEngine's
+     * (Alfheim) ask {@code getChunkFromBlockCoords} once per biome lookup.
      */
     private legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk mcc$view(net.minecraft.world.level.chunk.ChunkAccess access) {
         McChunkView last = mcc$lastView;
         if (last != null && last.access() == access) return last.view();
-        var at = access.getPos();
-        var known = mcc$views.get(access, at.x, at.z);
-        if (known != null) {
-            known.mcc$askedAgain();
-            mcc$last(access, known);
-            return known;
-        }
-        // a loaded chunk keeps its view while it lives (mods key weak maps by the Chunk object: see ChunkViewAnchor); only when a coremod asks for it
-        var anchor = access instanceof org.kylebeep.legacyconnector.core.ChunkViewAnchor a
-                && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesCollision.CHANGE_ALLOWED.listed() ? a : null;
-        if (anchor != null && anchor.mcc$anchoredView() instanceof legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk kept && kept.worldObj == this) {
-            mcc$last(access, kept);
-            return kept;
-        }
-        var view = new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(this, access);
-        if (anchor != null) anchor.mcc$anchorView(view);
-        mcc$views.put(access, at.x, at.z, view);
+        var view = legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.mcc$of(this, access);
         mcc$last(access, view);
         return view;
     }
 
-    /** A chunk leads to its level, and nobody tells the view of a generation region that the server has stopped (StoppedServerViews): {@link #mcc$views} is enough there. */
+    /** A chunk leads to its level, and nobody tells the view of a generation region that the server has stopped (StoppedServerViews): the chunk itself has its object. */
     private void mcc$last(net.minecraft.world.level.chunk.ChunkAccess access, legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk view) {
+        // nor for a chunk being made: its object goes over to the loaded chunk, and this would keep the one before
+        if (access instanceof net.minecraft.world.level.chunk.ProtoChunk && !(access instanceof net.minecraft.world.level.chunk.ImposterProtoChunk)) return;
         if (mcc$level == null || !mcc$level.isRegion()) mcc$lastView = new McChunkView(access, view);
     }
 
