@@ -16,6 +16,11 @@ public class LootEntryTable extends LootEntry {
     }
 
     @Override
+    protected void serialize(com.google.gson.JsonObject json, com.google.gson.JsonSerializationContext context) {
+        json.addProperty("name", table.toString());
+    }
+
+    @Override
     public void addLoot(Collection<ItemStack> stacks, Random rand, LootContext context) {
         LootTableManager manager = context.getLootTableManager();
         if (manager == null) manager = LootTableManager.mcc$of(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer());

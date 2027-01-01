@@ -18,6 +18,12 @@ public class LootingEnchantBonus extends LootFunction {
         this.limit = limit;
     }
 
+    /** What the game wrote of it into a table's JSON. */
+    public void mcc$write(com.google.gson.JsonObject json, com.google.gson.JsonSerializationContext context) {
+        json.add("count", context.serialize(count));
+        if (limit > 0) json.addProperty("limit", limit);
+    }
+
     @Override
     public ItemStack apply(ItemStack stack, Random rand, LootContext context) {
         if (context.getKiller() instanceof EntityLivingBase) {

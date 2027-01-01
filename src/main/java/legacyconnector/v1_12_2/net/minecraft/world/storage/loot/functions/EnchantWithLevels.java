@@ -21,6 +21,12 @@ public class EnchantWithLevels extends LootFunction {
         this.isTreasure = isTreasure;
     }
 
+    /** What the game wrote of it into a table's JSON. */
+    public void mcc$write(com.google.gson.JsonObject json, com.google.gson.JsonSerializationContext context) {
+        json.add("levels", context.serialize(randomLevel));
+        json.addProperty("treasure", isTreasure);
+    }
+
     @Override
     public ItemStack apply(ItemStack stack, Random rand, LootContext context) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();

@@ -11,6 +11,11 @@ public class KilledByPlayer implements LootCondition {
         this.inverse = inverse;
     }
 
+    /** What the game wrote of it into a table's JSON. */
+    public void mcc$write(com.google.gson.JsonObject json, com.google.gson.JsonSerializationContext context) {
+        json.addProperty("inverse", inverse);
+    }
+
     @Override
     public boolean testCondition(Random rand, LootContext context) {
         boolean byPlayer = context.getKillerPlayer() != null;

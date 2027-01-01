@@ -15,6 +15,11 @@ public class SetMetadata extends LootFunction {
         this.metaRange = metaRange;
     }
 
+    /** What the game wrote of it into a table's JSON. */
+    public void mcc$write(com.google.gson.JsonObject json, com.google.gson.JsonSerializationContext context) {
+        json.add("data", context.serialize(metaRange));
+    }
+
     @Override
     public ItemStack apply(ItemStack stack, Random rand, LootContext context) {
         if (stack.isItemStackDamageable()) {

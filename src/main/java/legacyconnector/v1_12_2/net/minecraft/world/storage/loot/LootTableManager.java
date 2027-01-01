@@ -68,5 +68,6 @@ public class LootTableManager {
     /** Loot tables reload with the server's data packs ({@code /reload}). */
     public void reloadLootTables() {
         registeredLootTables.invalidateAll();
+        org.kylebeep.legacyconnector.v1_12_2.bridge.WorldLoot1122.forget();
     }
 }
