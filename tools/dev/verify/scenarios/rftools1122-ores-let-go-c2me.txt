@@ -2,7 +2,8 @@
 # Control: without C2meLateWritesMixin (the chunks that were only read have no note on the disk).
 #   NOPERF=1 tools/dev/verify-client.sh rftools1122-ores-let-go-c2me
 mods: . c2me-neoforge
-mods: 1.12.2 rftools mcjtylib
+mods: 1.12.2 rftools-1.12
+mods: 1.12.2 mcjtylib-1.12
 failures: all
 world: minecraft:normal
 steps: rftools1122-ores-let-go
