@@ -67,7 +67,7 @@ public final class LegacyProgramShader extends ShaderInstance {
         realLocations.clear();
         this.colorAttribute = missing("Color");
         this.normalAttribute = missing("Normal");
-        this.textureAttribute = missing("UV0");
+        this.textureAttribute = -1;
         this.lightAttribute = missing("UV2");
     }
 
