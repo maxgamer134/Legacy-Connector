@@ -1,0 +1,409 @@
+{
+ "suite": "old-saves-1201",
+ "jars": [
+  {
+   "line": [
+    "1.20.1",
+    "Apotheosis-1.20.1-7.4.8"
+   ],
+   "file": "Apotheosis-1.20.1-7.4.8.jar",
+   "project": "rqFWfVlz",
+   "version": "tT3CLYvK",
+   "size": 2803994,
+   "sha1": "e508c4724a24f0c80836818fcdd3df6424b1fc40",
+   "sha512": "40709a506f96e407d0d34f07e38916bd7238b2b56d54e806063fcc99ccc9fd97d8913afa57c5edfe58f71e2ea5f67c07510a8b5130cb8d9e16e7142b18e4a96c",
+   "url": "https://cdn.modrinth.com/data/rqFWfVlz/versions/tT3CLYvK/Apotheosis-1.20.1-7.4.8.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "ApothicAttributes-1.20.1-1.3.7"
+   ],
+   "file": "ApothicAttributes-1.20.1-1.3.7.jar",
+   "project": "DGaH8Rh0",
+   "version": "fwL9CWGd",
+   "size": 227511,
+   "sha1": "1dc0744d17f0861fe6b067798d39abce9d8e0e86",
+   "sha512": "d0b7a9dac9e0d34cdec49afd9a3c9f5382dcfac69b18a7c7a600d4537cf2653368a00333389c8e7c9fdacf952e0e4f921464309e257a3dd992f1ba26f4ce6836",
+   "url": "https://cdn.modrinth.com/data/DGaH8Rh0/versions/fwL9CWGd/ApothicAttributes-1.20.1-1.3.7.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "Placebo-1.20.1-8.6.3"
+   ],
+   "file": "Placebo-1.20.1-8.6.3.jar",
+   "project": "tCkE8p2N",
+   "version": "6SkuAGoz",
+   "size": 282474,
+   "sha1": "e85f53de2e582a79ce25ff1df1e7b5b5fc08440f",
+   "sha512": "c23990465e26336f476c3b05a897bcf0c8660ae7338756b325f6bf81d0dee34b609474c62293f394acac818637ab03f92c776d104c8b8e86f3786395f5c4d623",
+   "url": "https://cdn.modrinth.com/data/tCkE8p2N/versions/6SkuAGoz/Placebo-1.20.1-8.6.3.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "Botania-1.20.1"
+   ],
+   "file": "Botania-1.20.1-456-FORGE.jar",
+   "project": "pfjLUfGv",
+   "version": "npY4sRWF",
+   "size": 12226445,
+   "sha1": "17e0cab4160e86f434cd137a60faeb2594ae4e15",
+   "sha512": "43b82e3e101bcd2f1441be5e1cf16c4631e497c7cd50abd8bdc87701281e512673a420cec16e0529a6ed6936aa2d545398e9fe39ed9a8f3d0d26601f940327fa",
+   "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/npY4sRWF/Botania-1.20.1-456-FORGE.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "BrandonsCore-1.20.1-3.2.1"
+   ],
+   "file": "BrandonsCore-1.20.1-3.2.1.302-universal.jar",
+   "project": "iFDWVIFV",
+   "version": "qFTHdrDH",
+   "size": 1358270,
+   "sha1": "1378ba5f84267c18f945c52d787ac86e40d6c241",
+   "sha512": "5cdf22a6343dcc5c3e59d622344120e4314cce0be98ee9c865c69c333b8bd449812de380b8142065ab7bf873a51607995b5f2d83f69212f285f14f774ea16d8a",
+   "url": "https://cdn.modrinth.com/data/iFDWVIFV/versions/qFTHdrDH/BrandonsCore-1.20.1-3.2.1.302-universal.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "CodeChickenLib-1.20.1-4.4.0"
+   ],
+   "file": "CodeChickenLib-1.20.1-4.4.0.538-universal.jar",
+   "project": "2gq0ALnz",
+   "version": "mHnsOw3Y",
+   "size": 1473563,
+   "sha1": "a1ecc58b2e7d0425f8a7bb6e941bea73f0f0463d",
+   "sha512": "869b93c3bba1e9ce4bbe2ae81676599f5f2e0cbb7b318d06fea19bd4f119eccfb9ecbbcb0e01d655609884833559b008bf9733e92ad0fb45d8e545eb89c13fe6",
+   "url": "https://cdn.modrinth.com/data/2gq0ALnz/versions/mHnsOw3Y/CodeChickenLib-1.20.1-4.4.0.538-universal.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "Draconic-Evolution-1.20.1-3.1.2"
+   ],
+   "file": "Draconic-Evolution-1.20.1-3.1.2.621-universal.jar",
+   "project": "nBqivi8H",
+   "version": "YR33MHbk",
+   "size": 5934411,
+   "sha1": "8abd0ee849f9654ec91d3ecbd115e2c296f08c73",
+   "sha512": "202d3a0147f7a0614ab1fabf7c5795451f0f2fef91cf1cbd6dff3447c3d41ce8a62a43d8e8836ba80ef76752c46851f03390c32dee6a7a073803ebea8e5aec9a",
+   "url": "https://cdn.modrinth.com/data/nBqivi8H/versions/YR33MHbk/Draconic-Evolution-1.20.1-3.1.2.621-universal.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "Cyclic-1.20.1-1.13.7"
+   ],
+   "file": "Cyclic-1.20.1-1.13.7.jar",
+   "project": "UcVTWyCI",
+   "version": "wLo8i0R4",
+   "size": 4275426,
+   "sha1": "f5e2a09fea3345f0bd891b613452d6ccb64b9865",
+   "sha512": "a08f1e7ec6238a6bb7c28eb79577bbf6d02860b2dc0019449522ea6e11bb2d0d27572605e73557e6e64546f2a1fa6254e2aec8c602410301cafebda0fec00bbe",
+   "url": "https://cdn.modrinth.com/data/UcVTWyCI/versions/wLo8i0R4/Cyclic-1.20.1-1.13.7.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "flib-1.20.1-0.0.16"
+   ],
+   "file": "flib-1.20.1-0.0.16.jar",
+   "project": "FAUSd09K",
+   "version": "CDihtEoy",
+   "size": 276850,
+   "sha1": "3f1b66947cf152c88b4f104ac2ad45865d583b97",
+   "sha512": "d4069f37c1d8c80bc32d1d6977db418f7bd7f6a14ab1d22b9a5a49050ff92d03b4c5f7334ac4d79796c703ae72d5111bfd1d10d53ae6b1c70a30188f1c99ceae",
+   "url": "https://cdn.modrinth.com/data/FAUSd09K/versions/CDihtEoy/flib-1.20.1-0.0.16.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "CyclopsCore-1.20.1"
+   ],
+   "file": "CyclopsCore-1.20.1-1.22.5.jar",
+   "project": "Z9DM0LJ4",
+   "version": "YapwTrss",
+   "size": 924124,
+   "sha1": "6ad0b16e64c647bb858e75350fa76ea3043d04c9",
+   "sha512": "4e3399ce78e9e1a5fa04073919f6df0ce6687ee5fc921918c6d92821e613baa5c40323f9129a5962edf7232a4671a27c9498b867abbef4c091bda4b53ce82c7e",
+   "url": "https://cdn.modrinth.com/data/Z9DM0LJ4/versions/YapwTrss/CyclopsCore-1.20.1-1.22.5.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "IntegratedDynamics-1.20.1"
+   ],
+   "file": "IntegratedDynamics-1.20.1-1.31.6.jar",
+   "project": "yYzdQHJI",
+   "version": "2Dmelf7x",
+   "size": 4186300,
+   "sha1": "a40825afefcc9dd392cb20df6e56c8cb41e079b8",
+   "sha512": "489e13df6d9da8953b8436db97d6b323138589cff49038c279ae18993a5cd095019a819e6db0ae3a153542b5bfb0dc7e444985d8d9700cd8e5149da1178638d5",
+   "url": "https://cdn.modrinth.com/data/yYzdQHJI/versions/2Dmelf7x/IntegratedDynamics-1.20.1-1.31.6.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "CommonCapabilities-1.20.1"
+   ],
+   "file": "CommonCapabilities-1.20.1-2.9.11.jar",
+   "project": "oFXrCkDI",
+   "version": "xyk3SeaC",
+   "size": 251614,
+   "sha1": "3e17d82ec6b94ffa717d9551472dcd019633cd05",
+   "sha512": "3ba7830e1a9dee94de5d0f731206c562cdb524621efcbd296fb171eabaa0107e24f1bd534b006808a20e9f530f3c8d55cf0409c7da2f53440f3885de41f478f5",
+   "url": "https://cdn.modrinth.com/data/oFXrCkDI/versions/xyk3SeaC/CommonCapabilities-1.20.1-2.9.11.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "FarmersDelight-1.20.1-1.3.4"
+   ],
+   "file": "FarmersDelight-1.20.1-1.3.4.jar",
+   "project": "R2OftAxM",
+   "version": "SiIpcZzM",
+   "size": 3311051,
+   "sha1": "26f615fd35f652021f5b0f1cba68afa7d578fe15",
+   "sha512": "932ae0ab95fa0755bb5a79fbf1d1e31d0e86f3c0f5186796ed06973a3019a618ee8c66a4eae5b901909aed6232abb2bd3b1ff0e1905f74fc70644fada94a80b5",
+   "url": "https://cdn.modrinth.com/data/R2OftAxM/versions/SiIpcZzM/FarmersDelight-1.20.1-1.3.4.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "ImmersiveEngineering-1.20.1-10.2.0"
+   ],
+   "file": "ImmersiveEngineering-1.20.1-10.2.0-183.jar",
+   "project": "tIm2nV03",
+   "version": "WUzj4tgJ",
+   "size": 12129396,
+   "sha1": "b6e403e0e5be1802268be366ad1a7791f07fb793",
+   "sha512": "fdb52fb1faf5522c97820480e436216114c931672d3b0ff1c26c64a5bfd350d3599df31dcb14a5dba49236d8fac3d99b4bb96b0a84d55443e282754d687536f7",
+   "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/WUzj4tgJ/ImmersiveEngineering-1.20.1-10.2.0-183.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "Mantle-1.20.1-1.11.128"
+   ],
+   "file": "Mantle-1.20.1-1.11.128.jar",
+   "project": "Cg6Uc79H",
+   "version": "WWRIIbP8",
+   "size": 1668148,
+   "sha1": "602bcad5fcb9f7a49c57f897cf4abe28bc8261d7",
+   "sha512": "cf28e764f786b4ae5ad579e069848a5ef465f27d6bab013ea81cb663b18f2d8b6f7f80e5c663c3631b5513b81a4ad24e390aec8cb52eb89dfb2630f6259b0a6d",
+   "url": "https://cdn.modrinth.com/data/Cg6Uc79H/versions/WWRIIbP8/Mantle-1.20.1-1.11.128.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "Mekanism-1.20.1-10"
+   ],
+   "file": "Mekanism-1.20.1-10.4.9.61.jar",
+   "project": "Ce6I4WUE",
+   "version": "CteEUDph",
+   "size": 12553470,
+   "sha1": "b2b72fa03a0a4b476fbfd6126da6fed4434aca55",
+   "sha512": "088b7be38f3eac5ab99c4afab75ba32f2fef0bd0fa19d74ba82e53dfc3549f480f338658a37ef4728d5a659529094b0359571d90dfcda6a22674da3c17b5b6d8",
+   "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/CteEUDph/Mekanism-1.20.1-10.4.9.61.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "Patchouli-1.20.1"
+   ],
+   "file": "Patchouli-1.20.1-85-FORGE.jar",
+   "project": "nU0bVIaL",
+   "version": "94dtOLgZ",
+   "size": 642732,
+   "sha1": "d4614507d6e4c7cb464bba5eca891978272062ef",
+   "sha512": "15aedda4efcc553d5e3c83aa867b62554bc2fab298b43f55ed324e10507a3605f0ec2c59c01476e6d80b2a49275ef080142e43a6e663f9463b62f520960fc203",
+   "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/94dtOLgZ/Patchouli-1.20.1-85-FORGE.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "Quark-4.0-462.jar"
+   ],
+   "file": "Quark-4.0-462.jar",
+   "project": "qnQsVE2z",
+   "version": "DijQLauD",
+   "size": 14935230,
+   "sha1": "9b0fb82995622a0070c00827c698c43b49d9d14b",
+   "sha512": "585b182ccd51066e841141c9bc74fe8b820df86119828b7542b56771c3fcaf8bcc92f9d67f4e87736e82a45bb9166f71c015b95e230f964215290707b6475eed",
+   "url": "https://cdn.modrinth.com/data/qnQsVE2z/versions/DijQLauD/Quark-4.0-462.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "Zeta-1.0-30.jar"
+   ],
+   "file": "Zeta-1.0-30.jar",
+   "project": "MVARlG2f",
+   "version": "boj4QtcB",
+   "size": 1006574,
+   "sha1": "1e87aae038570b8f5864bcdd6ae6dabb30162f2d",
+   "sha512": "c74dc0e007de81a5a4cbcaca0b4699e3a5cbc2fd62f92f5ce66841dbf4b0a9145c6ab79f7c131f72d1406949543fc429f3dc208b0eb0f8f84c12929d3b8d0adf",
+   "url": "https://cdn.modrinth.com/data/MVARlG2f/versions/boj4QtcB/Zeta-1.0-30.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "TConstruct-1.20.1-3.12.1.231"
+   ],
+   "file": "TConstruct-1.20.1-3.12.1.231.jar",
+   "project": "rxIIYO6c",
+   "version": "Fv0zTUuh",
+   "size": 23870231,
+   "sha1": "8a9a09e625ee106cf8befa953c372af4e955116c",
+   "sha512": "e8b78225f379249b0edf0ddcb2b84aed4bf8712e1fb1a5faae9a17c0ac6ff2c697a684c0dd9b5ea4af1e0e2bfb3eeb206e1c16f4900a38d270592ced6115adea",
+   "url": "https://cdn.modrinth.com/data/rxIIYO6c/versions/Fv0zTUuh/TConstruct-1.20.1-3.12.1.231.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "NaturesAura-39.4"
+   ],
+   "file": "NaturesAura-39.4.jar",
+   "project": "4cJkN3aF",
+   "version": "8UiPp0gC",
+   "size": 1435571,
+   "sha1": "c0f6e2421088f06abf5c1be2f49f39639552b1d0",
+   "sha512": "db075a28ff6e6c7775f3a9dcc62fb781b699965cdfb2ef9586b19c652df800feaf4e6e841c1aa574f9d593f402a790018534c220e6564a05dd56716315ae8075",
+   "url": "https://cdn.modrinth.com/data/4cJkN3aF/versions/8UiPp0gC/NaturesAura-39.4.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "alexsmobs-1.22.9.jar"
+   ],
+   "file": "alexsmobs-1.22.9.jar",
+   "project": "2cMuAZAp",
+   "version": "XoIASRVU",
+   "size": 26350793,
+   "sha1": "dbf93d2f1da19e16739e91e8ea0fc6f4bc2f228f",
+   "sha512": "b50280057926d750f9ffbf6a8df36deb37529356895f6bf59f25d272ecf69afccec65ec1a5c3a8bfad24f9475c15b93c5ec4666447b1fce26a90c41445bbfb04",
+   "url": "https://cdn.modrinth.com/data/2cMuAZAp/versions/XoIASRVU/alexsmobs-1.22.9.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "citadel-2.6.3-1.20.1"
+   ],
+   "file": "citadel-2.6.3-1.20.1.jar",
+   "project": "jJfV67b1",
+   "version": "lTAAe4sZ",
+   "size": 3185275,
+   "sha1": "fb0b1fa96ce28e4be77b38ad95d83c3da7ec8316",
+   "sha512": "42e3fa0ddefb1ebdbba4242d81caede834cd0bbd96e4e90b12b2157a5b07c68b625f64046de1f9e1ad4d6056d3536e17207be5f4b24960582052d713b13f22c0",
+   "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/lTAAe4sZ/citadel-2.6.3-1.20.1.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "create-1.20.1-6"
+   ],
+   "file": "create-1.20.1-6.0.8.jar",
+   "project": "LNytGWDc",
+   "version": "8amzvn9x",
+   "size": 19170905,
+   "sha1": "b13d912b9247a38d66d11598c121442585a1c1e9",
+   "sha512": "5b51f5d31437d9bfbf221b67459abd87260d284874e1e23b7ed1d522b23a48059a3b1d2c1c541428da35dc6be15561b4f3c7f36aac6df3a0e8db6a278f6b0316",
+   "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/8amzvn9x/create-1.20.1-6.0.8.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "The_Undergarden-1.20.1-0.8.14.jar"
+   ],
+   "file": "The_Undergarden-1.20.1-0.8.14.jar",
+   "project": "Ejfl5qDL",
+   "version": "pXfmvzA9",
+   "size": 45084263,
+   "sha1": "d823f6da5ea81ee09df8038dc5645986b184a451",
+   "sha512": "1fa7bc50530af3d4f551bb617103c3556b37bb53bb1939203e6d623c0e33404562bb8b772a33d3d0034fd5a29d1fac8cb531a664893e57f2dd3b7d968e71a7a1",
+   "url": "https://cdn.modrinth.com/data/Ejfl5qDL/versions/pXfmvzA9/The_Undergarden-1.20.1-0.8.14.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "blue_skies-1.20.1"
+   ],
+   "file": "blue_skies-1.20.1-1.3.31.jar",
+   "project": "DOSy3C4M",
+   "version": "YGq4rvX4",
+   "size": 83564111,
+   "sha1": "9d86230565f9262e845da2065f138e470eaed44c",
+   "sha512": "9b3adb424cff067b5299cd4bfbb377d1cac6d7695d139e561eaf20901b67cc2e5f5fce242d68d8286f2d123b649b25a7f6d406a93d9bc65447772ddc6fe4016d",
+   "url": "https://cdn.modrinth.com/data/DOSy3C4M/versions/YGq4rvX4/blue_skies-1.20.1-1.3.31.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "structure_gel-1.20.1-2.16.2"
+   ],
+   "file": "structure_gel-1.20.1-2.16.2.jar",
+   "project": "T8TGycIQ",
+   "version": "xavY0MZc",
+   "size": 966028,
+   "sha1": "ec8c59d2a69eca3249a8da673f572b40b6d59895",
+   "sha512": "643f7ae81418e2a473824f35dc06df357a16e17ae1dd0f4c6dd00958aebacc83fb15386240d4767b6ad41d6b89735778bb564080ce6174a0a374f9ac63f9ced8",
+   "url": "https://cdn.modrinth.com/data/T8TGycIQ/versions/xavY0MZc/structure_gel-1.20.1-2.16.2.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "forbidden_arcanus-1.20.1"
+   ],
+   "file": "forbidden_arcanus-1.20.1-2.2.6.jar",
+   "project": "MdlnLS7Q",
+   "version": "1GswR5qC",
+   "size": 2783387,
+   "sha1": "eefcb28a80c6a8e42d452b2caf232a49a40f7b3c",
+   "sha512": "7cb486768fac70011c02f3fb2136ae4dd331253edbc70f1240417b22f6daa43e07dd9748b9a92ebe5153cb0d4f397b764e820f8366a6d0f39b9f08e0fbea6388",
+   "url": "https://cdn.modrinth.com/data/MdlnLS7Q/versions/1GswR5qC/forbidden_arcanus-1.20.1-2.2.6.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "valhelsia_core-forge-1.20.1"
+   ],
+   "file": "valhelsia_core-forge-1.20.1-1.1.2.jar",
+   "project": "HsdNFinx",
+   "version": "eP3L8E7C",
+   "size": 203313,
+   "sha1": "5e88feef805d15ffbe3c0918f53d6ed213a7dc6a",
+   "sha512": "cf8ab2951432209e83be5ddfd9eddc8c31d9e01b64d66194bb2c9dac0894309075839a7d1f9a9356f8a6f1ca76f4d8d6b3736123767a920f403173c1b7060bbf",
+   "url": "https://cdn.modrinth.com/data/HsdNFinx/versions/eP3L8E7C/valhelsia_core-forge-1.20.1-1.1.2.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "curios-forge-5.14.1"
+   ],
+   "file": "curios-forge-5.14.1+1.20.1.jar",
+   "project": "vvuO3ImH",
+   "version": "IPQlZkz1",
+   "size": 398066,
+   "sha1": "452175b95ad3db6ff58bb8968f6bf7a9d1e0f480",
+   "sha512": "1373f95fd111c977db2f6adcef8e4eb486a2d926a3e17374692dee4ac3d65857de6446c16922b531aa5ace2c23c666a7fcc28c720b2917c1e04808d15648ba87",
+   "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/IPQlZkz1/curios-forge-5.14.1%2B1.20.1.jar"
+  },
+  {
+   "line": [
+    ".",
+    "TerraBlender-neoforge-1.21.1-4.1.0.8"
+   ],
+   "file": "TerraBlender-neoforge-1.21.1-4.1.0.8.jar",
+   "project": "kkmrDlKT",
+   "version": "6e8GCrLb",
+   "size": 120365,
+   "sha1": "744394d979b422be560babf9df7a6800ede9ac5b",
+   "sha512": "9d4b2a1be5139c0fb2fad92ed21805b17d9e83b6ea48e637e018bb14063c1823a206390755dbfe8d025c20fd62ac11cdd84db53ddb956dabaeda01bff57bac50",
+   "url": "https://cdn.modrinth.com/data/kkmrDlKT/versions/6e8GCrLb/TerraBlender-neoforge-1.21.1-4.1.0.8.jar"
+  }
+ ],
+ "missing": []
+}
