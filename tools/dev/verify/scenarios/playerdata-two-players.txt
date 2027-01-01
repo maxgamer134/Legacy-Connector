@@ -1,0 +1,31 @@
+# 1.7.10 and 1.12.2: a value a mod adds to a player (data watcher, data manager) reaches that player's own client, as a display of the mod reads it, and the
+# client of another player: with everything when the player comes into sight, and with each later change. Read in the bytecode: EntityTrackerEntry sends the
+# changes to those who watch and to the player itself, and all values to one who begins to watch. Each side adds its value as a mod does when a player is made.
+# The second player joins the server without a client; the client of the test looks at it.
+mods: 1.12.2 AppleSkin-mc1.12
+mods: 1.7.10 StorageDrawers
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 0
+js lcAt=function(side,f){var o='not run';side.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});return o;}; lc7=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); lc12=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'); lcKey=Java.type('legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager').createKey(Java.type('legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer').class,Java.type('legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers').VARINT); lcAdd=function(p){lc7.wrap(p).getDataWatcher().addObject(25,5);lc12.wrap(p).getDataManager().register(lcKey,5);return 'added';}; lcSet=function(p,n){lc7.wrap(p).getDataWatcher().updateObject(25,n);lc12.wrap(p).getDataManager().set(lcKey,n);return 'set '+n;}; lcGet=function(p){return lc7.wrap(p).getDataWatcher().getWatchableObjectInt(25)+' '+lc12.wrap(p).getDataManager().get(lcKey);}; lcOwn=function(){return server.getPlayerList().getPlayers().get(0);}; lcTwo=function(){return server.getPlayerList().getPlayerByName('SecondPlayer');}; lcSeen=function(){var l=mc.level.players();for(var i=0;i<l.size();i++)if(String(l.get(i).getGameProfile().getName())=='SecondPlayer')return l.get(i);return null;}; 'ready'
+# a mod adds the value to a player as it is made, on a client too: here as the second player enters the client's world
+js Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').HIGHEST,false,Java.type('net.neoforged.neoforge.event.entity.EntityJoinLevelEvent').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){var p=e.getEntity();if(e.getLevel().isClientSide()&&p instanceof Java.type('net.minecraft.world.entity.player.Player')&&String(p.getGameProfile().getName())=='SecondPlayer')lcAdd(p);}})); 'listening'
+# the player itself
+expect ^server added, client added$ :: 'server '+lcAt(server,function(){return lcAdd(lcOwn());})+', client '+lcAt(mc,function(){return lcAdd(mc.player);})
+wait 20
+expect ^5 5$ :: lcAt(mc,function(){return lcGet(mc.player);})
+js lcAt(server,function(){return lcSet(lcOwn(),9);})
+expect within 20 ^own 9 9$ :: 'own '+lcAt(mc,function(){return lcGet(mc.player);})
+# the second player, far away when its value changes
+expect ^joined 2$ :: lcAt(server,function(){var ck=Java.type('net.minecraft.server.network.CommonListenerCookie').createInitial(new (Java.type('com.mojang.authlib.GameProfile'))(Java.type('java.util.UUID').randomUUID(),'SecondPlayer'),false),lv=server.overworld(),s=new (Java.type('net.minecraft.server.level.ServerPlayer'))(server,lv,ck.gameProfile(),ck.clientInformation()),c=new (Java.type('net.minecraft.network.Connection'))(Java.type('net.minecraft.network.protocol.PacketFlow').SERVERBOUND);new (Java.type('io.netty.channel.embedded.EmbeddedChannel'))(c);server.getPlayerList().placeNewPlayer(c,s,ck);return 'joined '+server.getPlayerList().getPlayerCount();})
+js lcAt(server,function(){var p=lcTwo();p.setGameMode(Java.type('net.minecraft.world.level.GameType').CREATIVE);p.teleportTo(server.overworld(),2000.5,-60,0.5,180,0);return 'away '+lcAdd(p);})
+expect within 20 ^gone$ :: lcAt(mc,function(){return lcSeen()==null?'gone':'there';})
+js lcAt(server,function(){return lcSet(lcTwo(),11);})
+wait 20
+js lcAt(server,function(){lcTwo().teleportTo(server.overworld(),0.5,-60,4.5,180,0);return 'back';})
+expect within 20 ^seen 11 11$ :: lcAt(mc,function(){var p=lcSeen();return p==null?'nobody':'seen '+lcGet(p);})
+js lcAt(server,function(){return lcSet(lcTwo(),13);})
+expect within 20 ^seen 13 13$ :: lcAt(mc,function(){var p=lcSeen();return p==null?'nobody':'seen '+lcGet(p);})
+expect ^own 9 9$ :: 'own '+lcAt(mc,function(){return lcGet(mc.player);})
