@@ -72,8 +72,8 @@ public abstract class EntityHanging extends Entity {
         tag.putInt("TileX", pos.getX());
         tag.putInt("TileY", pos.getY());
         tag.putInt("TileZ", pos.getZ());
-        tag.putByte("Facing", (byte) (h instanceof net.minecraft.world.entity.decoration.ItemFrame ? facing.mcc$modern().get3DDataValue()
-                : facing.mcc$modern().get2DDataValue()));
+        if (h instanceof net.minecraft.world.entity.decoration.ItemFrame) tag.putByte("Facing", (byte) facing.mcc$modern().get3DDataValue());
+        else tag.putByte("facing", (byte) facing.mcc$modern().get2DDataValue());
         h.load(tag);
     }
 
@@ -275,12 +275,22 @@ public abstract class EntityHanging extends Entity {
             tag.setInteger("TileY", p.getY());
             tag.setInteger("TileZ", p.getZ());
         }
+        if (mcc$entity == null && mcc$flat != null && f == EnumFacing.SOUTH) org.kylebeep.legacyconnector.core.OldHangings.saveFlat(tag.mcc$modern(), mcc$flat);
     }
+
+    /** On the floor or the ceiling, for one of today's in a mod's own world: it faces south there, and turned another way it hangs as the mod says. */
+    private net.minecraft.core.Direction mcc$flat;
 
     @Override
     protected void readEntityFromNBT(NBTTagCompound tag) {
         if (mcc$hanging() != null) return;
         mcc$hangingPosition = new BlockPos(tag.getInteger("TileX"), tag.getInteger("TileY"), tag.getInteger("TileZ"));
+        mcc$flat = org.kylebeep.legacyconnector.core.OldHangings.flat(tag.mcc$modern());
+        var today = org.kylebeep.legacyconnector.core.OldHangings.today(tag.mcc$modern(), false);
+        if (today != null) {
+            updateFacingWithBoundingBox(EnumFacing.mcc$of(today.horizontal()));
+            return;
+        }
         updateFacingWithBoundingBox(EnumFacing.byHorizontalIndex(tag.getByte("Facing")));
     }
 

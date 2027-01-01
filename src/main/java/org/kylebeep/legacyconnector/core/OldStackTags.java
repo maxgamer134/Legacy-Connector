@@ -68,6 +68,7 @@ public final class OldStackTags {
      * {@code offers} are the readers of the mod's version.
      */
     public static CompoundTag present(Entity entity, CompoundTag tag, Function<CompoundTag, ItemStack> stack, Function<CompoundTag, MerchantOffers> offers) {
+        tag = OldHangings.present(entity, tag);
         CompoundTag out = tag;
         var registries = entity.registryAccess();
         for (String key : SINGLE) {

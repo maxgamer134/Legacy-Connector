@@ -229,9 +229,13 @@ public class EntityList {
                 org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.EXTENDED_KEY, tag.mcc$modern())) {
             net.minecraft.world.level.Level level = world == null ? null : world.mcc$fullLevel();
             if (level == null) return null;
-            Entity made = net.minecraft.world.entity.EntityType.create(org.kylebeep.legacyconnector.core.SavedName.present(Entity.mcc$present(tag.mcc$modern(), null), level.registryAccess()), level)
+            boolean old = org.kylebeep.legacyconnector.core.entity.SavedKind.inOldWords(tag.mcc$modern());
+            var from = tag.mcc$modern();
+            if (old) (from = new net.minecraft.nbt.CompoundTag()).putString("id", tag.getString("id")); // the view reads the rest
+            Entity made = net.minecraft.world.entity.EntityType.create(org.kylebeep.legacyconnector.core.SavedName.present(Entity.mcc$present(from, null), level.registryAccess()), level)
                     .map(org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge::wrap).orElse(null);
             if (made != null && org.kylebeep.legacyconnector.core.OldKeys.changed(tag.mcc$modern())) made.readFromNBT(tag); // the present game does not know those
+            else if (made != null && old) made.readFromNBT(tag);
             return made;
         } catch (RuntimeException | LinkageError e) {
             return null;

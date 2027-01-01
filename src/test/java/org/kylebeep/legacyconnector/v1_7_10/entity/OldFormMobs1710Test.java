@@ -334,6 +334,12 @@ class OldFormMobs1710Test {
     @Test
     void aBuildingsOtherMobsAreWhatTheyWere() throws Exception {
         assertEquals(EntityType.ZOMBIE_VILLAGER, copied("{id:\"minecraft:zombie_villager\"}").getType());
+        // those of today keep their kind through a world that knows only the old ones
+        for (EntityType<?> kind : new EntityType<?>[] {EntityType.HUSK, EntityType.DROWNED, EntityType.STRAY, EntityType.BOGGED, EntityType.ZOMBIE, EntityType.SKELETON}) {
+            var mob = (net.minecraft.world.entity.LivingEntity) copied("{id:\"" + EntityType.getKey(kind) + "\",Health:7f}");
+            assertEquals(kind, mob.getType());
+            assertEquals(7.0F, mob.getHealth());
+        }
         assertEquals(EntityType.WITHER_SKELETON, copied("{id:\"minecraft:wither_skeleton\"}").getType());
         var wolf = assertInstanceOf(net.minecraft.world.entity.animal.Wolf.class, copied("{id:\"minecraft:wolf\",Owner:[I;1,2,3,4],CollarColor:11b,Sitting:1b}"));
         assertEquals("00000001-0000-0002-0000-000300000004", String.valueOf(wolf.getOwnerUUID()));

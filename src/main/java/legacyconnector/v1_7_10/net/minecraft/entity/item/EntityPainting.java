@@ -91,19 +91,35 @@ public class EntityPainting extends EntityHanging {
     @Override
     public void writeEntityToNBT(NBTTagCompound tag) {
         tag.setString("Motive", mcc$get$art(this).title);
+        if (mcc$entity == null && mcc$variant != null && mcc$variantArt == mcc$local_art) tag.setString("variant", mcc$variant);
         super.writeEntityToNBT(tag);
     }
 
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
+        if (mcc$hasRead(tag, "Motive", "variant")) {
+            super.readEntityFromNBT(tag);
+            return;
+        }
         String motive = tag.getString("Motive");
         EnumArt found = EnumArt.Kebab;
         for (EnumArt candidate : EnumArt.values()) {
             if (candidate.title.equals(motive)) found = candidate;
         }
+        mcc$variant = tag.hasKey("variant", 8) ? tag.getString("variant") : null;
+        if (mcc$variant != null) {
+            var id = ResourceLocation.tryParse(mcc$variant);
+            EnumArt known = id == null ? null : EnumArt.mcc$byId(id);
+            if (known != null) found = known;
+        }
+        mcc$variantArt = found;
         mcc$set$art(this, found);
         super.readEntityFromNBT(tag);
     }
+
+    /** The picture of one of today's in a mod's own world, which the old version may have none for, and what stands for it there. */
+    private String mcc$variant;
+    private EnumArt mcc$variantArt;
 
     @Override
     public int getWidthPixels() {

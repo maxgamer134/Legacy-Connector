@@ -16,6 +16,8 @@ import net.minecraft.world.entity.decoration.ItemFrame;
  */
 public class EntityItemFrame extends EntityHanging {
     private float itemDropChance = 1.0F;
+    /** The turn of one of today's in a mod's own world: 1.7.10 knew quarters, today has eighths. */
+    private int mcc$eighths = -1;
 
     public EntityItemFrame(World world) {
         super(world);
@@ -161,9 +163,16 @@ public class EntityItemFrame extends EntityHanging {
 
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
+        if (mcc$keepsOwn(tag)) { // the game's own read the rest with its load
+            if (tag.hasKey("Item") && tag.hasKey("ItemDropChance", 99)) itemDropChance = tag.getFloat("ItemDropChance");
+            return;
+        }
+        int eighths = org.kylebeep.legacyconnector.core.OldHangings.eighths(tag.mcc$modern());
+        boolean today = org.kylebeep.legacyconnector.core.OldHangings.today(tag.mcc$modern(), true) != null;
+        mcc$eighths = today || eighths >> 1 == tag.getByte("ItemRotation") ? eighths : -1;
         if (tag.hasKey("Item")) {
             setDisplayedItem(ItemStack.loadItemStackFromNBT(tag.getCompoundTag("Item")));
-            setItemRotation(tag.getByte("ItemRotation"));
+            setItemRotation(today ? eighths >> 1 : tag.getByte("ItemRotation"));
             if (tag.hasKey("ItemDropChance", 99)) itemDropChance = tag.getFloat("ItemDropChance");
         }
         super.readEntityFromNBT(tag);
@@ -176,6 +185,7 @@ public class EntityItemFrame extends EntityHanging {
             tag.setTag("Item", item.writeToNBT(new NBTTagCompound()));
             tag.setByte("ItemRotation", (byte) getRotation());
             tag.setFloat("ItemDropChance", itemDropChance);
+            if (mcc$entity == null && mcc$eighths >= 0 && mcc$eighths >> 1 == getRotation()) org.kylebeep.legacyconnector.core.OldHangings.saveEighths(tag.mcc$modern(), mcc$eighths);
         }
         super.writeEntityToNBT(tag);
     }
