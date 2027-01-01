@@ -114,11 +114,15 @@ public final class RawStorageWrites {
     public static boolean write(ServerLevel sl, LevelChunk chunk, BlockPos pos, BlockState old, BlockState state) {
         if (old == state) return true;
         if (sl.isOutsideBuildHeight(pos)) return false;
-        if (late(sl, chunk, pos, state)) return true;
+        if (late(sl, chunk, pos, state)) {
+            ChanceTicks1710.wrote(sl, pos, state);
+            return true;
+        }
         if (old.hasBlockEntity() || state.hasBlockEntity() || !old.getFluidState().isEmpty() || !state.getFluidState().isEmpty()) return false;
         if (old.getBlock() != state.getBlock() && (net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(old).isPresent()
                 || net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state).isPresent())) return false;
         put(sl, chunk, chunk.getSection(chunk.getSectionIndex(pos.getY())), pos, old, state);
+        ChanceTicks1710.wrote(sl, pos, state); // the old section counted such a block for the random ticks as well
         return true;
     }
 
