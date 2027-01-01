@@ -1,0 +1,28 @@
+# The scenes with Lithium and Radium without either of them: the same answers.
+# 1.12.2 (Rats): its handler of GetCollisionBoxesEvent takes the boxes of fences and gates away for a rat, so a rat runs through a fence; a pig does not.
+# 1.7.10 (Fisk's Superheroes): the empty suit is solid only while it stands open, with a plate at its feet (EntityIronMan.getBoundingBox), so one can walk into it.
+#   SEARCH_EXTRA=<test jars>;<performance mods> NOPERF=1 tools/dev/verify-client.sh perf-none-boxes
+failures: all
+mods: 1.12.2 rats-3.2.14-1.12.2
+mods: 1.12.2 llibrary-1.7.20-1.12.2
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+expect ^lithium false$ :: 'lithium '+Java.type('net.neoforged.fml.ModList').get().isLoaded('lithium')
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /difficulty easy
+cmd /fill -8 149 -8 14 149 12 minecraft:stone
+cmd /fill -8 150 -8 14 156 12 minecraft:air
+cmd /tp @s 5.5 153 -5.5 0 35
+cmd /setblock 2 150 2 minecraft:oak_fence
+cmd /setblock 5 150 2 minecraft:stone
+cmd /setblock 8 150 2 minecraft:oak_fence
+wait 20
+js var T=function(n){return Java.type('net.minecraft.'+n);},GO=function(id,x){var l=server.overworld(),e=T('core.registries.BuiltInRegistries').ENTITY_TYPE.get(T('resources.ResourceLocation').parse(id)).create(l);if(e==null)return 'none';e.moveTo(x+0.5,150,0.5,0,0);e.move(T('world.entity.MoverType').SELF,new (T('world.phys.Vec3'))(0,0,3));return e.getZ()>3.49?'through':e.getZ()<2?'stopped':'at '+e.getZ();}; 'ready'
+expect ^RAT fence through stone stopped PIG fence stopped$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return 'RAT fence '+GO('rats:rat',2)+' stone '+GO('rats:rat',5)+' PIG fence '+GO('minecraft:pig',8);}catch(e){return 'ERR '+e;}}})).get()
+js var SUIT=null; server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var it=T('core.registries.BuiltInRegistries').ENTITY_TYPE.keySet().iterator(),id=null;while(it.hasNext()){var k=''+it.next();if(/^fiskheroes:iron_?man$/.test(k))id=k;}if(id==null)return 'no suit entity';var l=server.overworld();SUIT=T('core.registries.BuiltInRegistries').ENTITY_TYPE.get(T('resources.ResourceLocation').parse(id)).create(l);SUIT.moveTo(11.5,150,2.5,180,0);SUIT.setNoAi(true);SUIT.setInvulnerable(true);SUIT.setPersistenceRequired();l.addFreshEntity(SUIT);return id;}catch(e){return 'ERR '+e;}}})).get()
+wait 30
+expect ^SUIT closed false pig through$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var V=Java.type('com.fiskmods.heroes.common.data.var.Vars'),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(SUIT);return 'SUIT closed '+V.SUIT_OPEN.get(v)+' pig '+GO('minecraft:pig',11);}catch(e){return 'ERR '+e;}}})).get()
+expect ^SUIT open true pig through$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var V=Java.type('com.fiskmods.heroes.common.data.var.Vars'),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(SUIT);var m=null,c=V.SUIT_OPEN.getClass();while(c!=null&&m==null){try{m=c.getDeclaredMethod('setWithBypass',Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity').class,java.lang.Object.class);}catch(x){c=c.getSuperclass();}}m.setAccessible(true);m.invoke(V.SUIT_OPEN,v,java.lang.Boolean.TRUE);return 'SUIT open '+V.SUIT_OPEN.get(v)+' pig '+GO('minecraft:pig',11);}catch(e){return 'ERR '+e;}}})).get()
+shot perf-none-boxes
