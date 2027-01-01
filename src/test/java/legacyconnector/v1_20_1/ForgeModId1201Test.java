@@ -28,6 +28,12 @@ class ForgeModId1201Test {
         assertEquals("6.0.6", Early1201.modInfoVersion(other).toString());
     }
 
+    /** A mod that asks for the game's version gets the one it was written for, not the host's (a 1.18.2 recipe viewer switched itself off on 1.21.1). */
+    @Test
+    void theGameAnswersWithTheVersionTheModWasWrittenFor() {
+        assertEquals("1.20.1", Early1201.modInfoVersion(modInfo("minecraft", "Minecraft", "1.21.1")).toString());
+    }
+
     private static net.neoforged.neoforgespi.language.IModInfo modInfo(String id, String name, String version) {
         var v = new org.apache.maven.artifact.versioning.DefaultArtifactVersion(version);
         return (net.neoforged.neoforgespi.language.IModInfo) java.lang.reflect.Proxy.newProxyInstance(ForgeModId1201Test.class.getClassLoader(),
