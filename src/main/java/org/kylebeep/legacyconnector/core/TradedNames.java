@@ -42,6 +42,7 @@ final class TradedNames {
     private static final class Names {
         final Map<ResourceLocation, Set<Own>> owns = new LinkedHashMap<>();
         final Map<Own, Set<ResourceLocation>> ids = new HashMap<>();
+        private final boolean items;
 
         Names(CompoundTag kinds, Kind kind) {
             ListTag list = kinds.getList(kind.key, Tag.TAG_COMPOUND);
@@ -53,6 +54,19 @@ final class TradedNames {
                 owns.computeIfAbsent(id, k -> new LinkedHashSet<>()).add(own);
                 ids.computeIfAbsent(own, k -> new LinkedHashSet<>()).add(id);
             }
+            items = kind == Kind.ITEM;
+        }
+
+        /**
+         * What the name stood for, or null when that cannot be told. Builds up to 0.6.3 gave two subtypes of one item that came out with one name the first's
+         * modern item, and list both under it. An item's subtypes are listed in the order they were registered, so it was the first. Two items are not:
+         * subtypes found late stand among their item's. Blocks with subtypes list the block first, whichever it holds.
+         */
+        Own own(ResourceLocation id) {
+            Set<Own> all = owns.get(id);
+            if (all == null) return null;
+            Own first = all.iterator().next();
+            return all.size() == 1 || items && all.stream().allMatch(o -> o.name.equals(first.name)) ? first : null;
         }
     }
 
@@ -82,15 +96,16 @@ final class TradedNames {
             if (!today.contains(version, Tag.TAG_COMPOUND)) continue;
             for (Kind kind : KINDS) {
                 Names then = new Names(versions.getCompound(version), kind), now = new Names(today.getCompound(version), kind);
-                then.owns.forEach((id, owns) -> {
-                    if (owns.size() == 1) compare(version, kind, id, owns.iterator().next(), now, out, untold);
+                then.owns.keySet().forEach(id -> {
+                    Own own = then.own(id);
+                    if (own != null) compare(version, kind, id, own, now, out, untold);
                 });
                 // a name that only led somewhere in that world and is taken by now: what was not read since still holds it
                 ListTag led = aliases.getList(kind.key, Tag.TAG_COMPOUND);
                 for (int i = 0; i < led.size(); i++) {
                     ResourceLocation from = ResourceLocation.tryParse(led.getCompound(i).getString("K")), to = ResourceLocation.tryParse(led.getCompound(i).getString("V"));
-                    Set<Own> owns = from == null || to == null || then.owns.containsKey(from) ? null : then.owns.get(to);
-                    if (owns != null && owns.size() == 1 && kind.registry.containsKey(from)) compare(version, kind, from, owns.iterator().next(), now, out, untold);
+                    Own own = from == null || to == null || then.owns.containsKey(from) ? null : then.own(to);
+                    if (own != null && kind.registry.containsKey(from)) compare(version, kind, from, own, now, out, untold);
                 }
                 forms(version, kind, versions.getCompound(version), then, now, out);
             }
