@@ -128,7 +128,7 @@ public final class LegacyModContainer1710 extends legacyconnector.v1_7_10.cpw.mo
 
     @Override
     public String getDisplayVersion() {
-        return getVersion();
+        return getMetadata().version; // the one mcmod.info names, which may be another than the mod's
     }
 
     @Override

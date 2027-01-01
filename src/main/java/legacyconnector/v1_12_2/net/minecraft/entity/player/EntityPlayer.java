@@ -371,6 +371,20 @@ public abstract class EntityPlayer extends EntityLivingBase {
         return mcc$entity instanceof Player player ? player.getGameProfile() : mcc$profile;
     }
 
+    /** Phantom: the modern player's. */
+    @Deprecated
+    private GameProfile gameProfile;
+
+    public static GameProfile mcc$get$gameProfile(EntityPlayer p) {
+        return p.mcc$entity instanceof Player player ? player.gameProfile : p.mcc$profile;
+    }
+
+    /** A mod gives the player another name or skin. */
+    public static void mcc$set$gameProfile(EntityPlayer p, GameProfile profile) {
+        p.mcc$profile = profile;
+        if (p.mcc$entity instanceof Player player) player.gameProfile = profile;
+    }
+
     public static UUID getUUID(GameProfile profile) {
         UUID id = profile.getId();
         return id != null ? id : getOfflineUUID(profile.getName());

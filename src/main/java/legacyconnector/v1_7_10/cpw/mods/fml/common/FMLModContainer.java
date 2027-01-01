@@ -93,7 +93,7 @@ public class FMLModContainer implements ModContainer {
 
     @Override
     public String getDisplayVersion() {
-        return getVersion();
+        return getMetadata().version;
     }
 
     @Override

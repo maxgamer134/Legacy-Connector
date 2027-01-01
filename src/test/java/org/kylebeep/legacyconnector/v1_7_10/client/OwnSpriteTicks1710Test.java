@@ -91,11 +91,12 @@ class OwnSpriteTicks1710Test {
         assertTrue(icon.hasAnimationMetadata());
         icon.updateAnimation();
         icon.updateAnimation();
-        assertEquals(0, icon.sent.size(), "the game's atlas draws it unless the class was taken over");
+        assertEquals(1, icon.sent.size(), "whoever calls it moves the picture on, as in 1.7.10");
         icon.mcc$ownTicks = true;
         for (int i = 0; i < 4; i++) OwnSpriteTicks1710.tick(icon, i == 0 ? 1 : -1);
-        assertEquals(2, icon.sent.size());
+        assertEquals(3, icon.sent.size());
         assertArrayEquals(new int[] {BLUE, BLUE, BLUE, BLUE}, icon.sent.get(0));
+        assertArrayEquals(new int[] {BLUE, BLUE, BLUE, BLUE}, icon.sent.get(2));
         assertArrayEquals(new int[] {RED, RED, RED, RED}, icon.sent.get(1));
         assertEquals(2, icon.getFrameTextureData(0).length, "with its smaller picture");
         icon.broken = true;

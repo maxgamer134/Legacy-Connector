@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.PostPass;
 
 /**
  * A post-processing chain read from {@code shaders/post/<name>.json} (Thaumcraft's warp desaturation and blur), run by the
- * modern {@link PostChain} over the game's main framebuffer. A chain the modern game cannot load (a program in a GLSL
+ * modern {@link PostChain} over the framebuffer it was made for. A chain the modern game cannot load (a program in a GLSL
  * version the core profile rejects) logs once and does nothing.
  */
 public class ShaderGroup {
@@ -48,7 +48,7 @@ public class ShaderGroup {
         this.mainFramebuffer = main;
         this.shaderGroupName = location == null ? "" : location.toString();
         var mc = net.minecraft.client.Minecraft.getInstance();
-        var target = mc.getMainRenderTarget();
+        var target = mcc$target();
         this.mainFramebufferWidth = target.width;
         this.mainFramebufferHeight = target.height;
         if (location == null) return;
@@ -69,6 +69,17 @@ public class ShaderGroup {
             mcc$chain = null;
             listShaders.clear();
         }
+    }
+
+    /** What the chain reads and writes as {@code minecraft:main}: the framebuffer the group was made with, the game's when that is none. */
+    private com.mojang.blaze3d.pipeline.RenderTarget mcc$target() {
+        var own = mainFramebuffer == null ? null : mainFramebuffer.mcc$target();
+        return own != null ? own : net.minecraft.client.Minecraft.getInstance().getMainRenderTarget();
+    }
+
+    /** Whether it draws over a framebuffer of the mod's: the game never runs such a group, so the mod runs it as often as it likes. */
+    private boolean mcc$offScreen() {
+        return mainFramebuffer != null && mainFramebuffer.mcc$target() != null && !mainFramebuffer.mcc$isMain();
     }
 
     /**
@@ -151,12 +162,12 @@ public class ShaderGroup {
         if (mcc$chain != null) mcc$chain.resize(width, height);
     }
 
-    /** Runs the chain over the main framebuffer; {@code partialTicks} advances the chain's clock as in 1.7.10. */
+    /** Runs the chain over its framebuffer; {@code partialTicks} advances the chain's clock as in 1.7.10. */
     public void loadShaderGroup(float partialTicks) {
         // once per frame: 1.7.10's EntityRenderer.updateCameraAndRender ran the renderer's chain after the world every frame; here the world
         // render's end runs it (RenderEvents1710), and a mod that also runs it itself (a renderer subclass calling super.updateCameraAndRender,
         // a render tick handler calling this) does not run it a second time
-        if (mcc$drawnFrame == mcc$frame) return;
+        if (mcc$drawnFrame == mcc$frame && !mcc$offScreen()) return;
         mcc$drawnFrame = mcc$frame;
         float delta = partialTicks < field_148037_k ? 1.0F - field_148037_k + partialTicks : partialTicks - field_148037_k;
         field_148037_k = partialTicks;
@@ -164,11 +175,11 @@ public class ShaderGroup {
         while (field_148036_j > 20.0F) field_148036_j -= 20.0F;
         if (mcc$chain == null || !com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) return;
         try {
-            var target = net.minecraft.client.Minecraft.getInstance().getMainRenderTarget();
+            var target = mcc$target();
             if (target.width != mainFramebufferWidth || target.height != mainFramebufferHeight) createBindFramebuffers(target.width, target.height);
             mcc$syncPasses();
             mcc$chain.process(delta);
-            target.bindWrite(true);
+            net.minecraft.client.Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
         } catch (RuntimeException e) {
             LOG.warn("The post shader {} failed and is turned off: {}", shaderGroupName, e.toString());
             deleteShaderGroup();

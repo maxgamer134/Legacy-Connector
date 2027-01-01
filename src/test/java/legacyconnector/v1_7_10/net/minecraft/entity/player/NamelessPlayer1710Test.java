@@ -61,6 +61,16 @@ class NamelessPlayer1710Test {
         assertEquals("Alex", viewOf(new GameProfile(new UUID(1, 2), "Alex")).getCommandSenderName());
     }
 
+    /** The private field gameProfile: a mod writes another profile into it, and the player is called by that from then on. */
+    @Test
+    void aProfileWrittenIntoThePlayerRenamesIt() throws ReflectiveOperationException {
+        var player = viewOf(new GameProfile(new UUID(1, 2), "Alex"));
+        assertEquals("Alex", EntityPlayer.mcc$get$gameProfile(player).getName());
+        EntityPlayer.mcc$set$gameProfile(player, new GameProfile(new UUID(1, 2), "Renamed"));
+        assertEquals("Renamed", player.getCommandSenderName());
+        assertEquals("Renamed", player.getGameProfile().getName());
+    }
+
     /** 1.6.4 made players from a name alone and took none. */
     @Test
     void aProfileIsMadeOfNoName() {

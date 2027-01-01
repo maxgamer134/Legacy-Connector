@@ -60,6 +60,11 @@ public class Framebuffer {
         return target == null ? null : new Framebuffer(target);
     }
 
+    /** Whether it is the game's own framebuffer. */
+    boolean mcc$isMain() {
+        return mcc$isMain || mcc$target != null && mcc$target == Minecraft.getInstance().getMainRenderTarget();
+    }
+
     /** The modern target (null before it was created). */
     public RenderTarget mcc$target() {
         return mcc$target;

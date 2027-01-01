@@ -169,7 +169,7 @@ public final class LegacyModContainer1122 extends legacyconnector.v1_12_2.net.mi
 
     @Override
     public String getDisplayVersion() {
-        return getVersion();
+        return getMetadata().version; // the one mcmod.info names, which may be another than the mod's
     }
 
     @Override

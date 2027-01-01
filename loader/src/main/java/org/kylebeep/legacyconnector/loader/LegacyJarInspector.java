@@ -232,6 +232,7 @@ public final class LegacyJarInspector {
             readManifest(zip, jar);
 
             Map<String, JsonObject> infoById = readMcModInfo(zip, jar);
+            java.util.Properties versions = readVersionProperties(zip, jar);
             int refs17 = 0, refs112 = 0;
             Markers markers = new Markers();
             List<LegacyModDecl> found = new ArrayList<>();
@@ -432,6 +433,7 @@ public final class LegacyJarInspector {
             for (LegacyModDecl decl : unique.values()) {
                 if (decl.mainClass.endsWith("$")) decl.mainClass = decl.mainClass.substring(0, decl.mainClass.length() - 1);
                 JsonObject info = infoById.get(decl.legacyId);
+                applyVersionProperties(decl, versions);
                 if (info != null) applyMcModInfo(decl, info);
                 if (decl.name == null) decl.name = decl.legacyId;
                 if (decl.version == null || decl.version.isBlank() || decl.version.contains("${")) decl.version = "0.0.0-legacy";
@@ -1846,6 +1848,27 @@ public final class LegacyJarInspector {
             jar.notes.add("Could not parse mcmod.info: " + e.getMessage());
         }
         return out;
+    }
+
+    /** {@code version.properties} at the root of a jar: {@code <modid>.version=...}, null without the file. */
+    private static java.util.Properties readVersionProperties(ZipFile zip, LegacyJar jar) {
+        ZipEntry entry = zip.getEntry("version.properties");
+        if (entry == null) return null;
+        try (InputStream in = zip.getInputStream(entry)) {
+            java.util.Properties out = new java.util.Properties();
+            out.load(in);
+            return out;
+        } catch (IOException | IllegalArgumentException e) {
+            jar.notes.add("Could not read version.properties: " + e.getMessage());
+            return null;
+        }
+    }
+
+    /** FMLModContainer.bindMetadata: a mod whose annotation has no version takes the one of {@code version.properties}, and only then that of {@code mcmod.info}. */
+    static void applyVersionProperties(LegacyModDecl decl, java.util.Properties versions) {
+        if (versions == null || decl.version != null && !decl.version.isBlank() && !decl.version.contains("${")) return;
+        String version = versions.getProperty(decl.legacyId + ".version");
+        if (version != null) decl.version = version;
     }
 
     static void applyMcModInfo(LegacyModDecl decl, JsonObject info) {

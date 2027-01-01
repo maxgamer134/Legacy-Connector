@@ -40,6 +40,14 @@ public class FMLFolderResourcePack extends FolderResourcePack implements FMLCont
         }
     }
 
+    /** The picture {@code mcmod.info} names as the mod's logo. */
+    @Override
+    public java.awt.image.BufferedImage getPackImage() throws IOException {
+        try (InputStream logo = getInputStreamByName(container.getMetadata().logoFile)) {
+            return javax.imageio.ImageIO.read(logo);
+        }
+    }
+
     @Override
     public ModContainer getFMLContainer() {
         return container;

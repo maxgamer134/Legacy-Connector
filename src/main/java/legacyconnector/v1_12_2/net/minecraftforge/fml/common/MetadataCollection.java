@@ -55,7 +55,7 @@ public class MetadataCollection {
         return out;
     }
 
-    /** What a mod's own jar says about it, put into {@code md}, which has its id, name and version already. */
+    /** What a mod's own jar says about it, put into {@code md}, which has its id and name already, and the mod's own version for a jar that says none. */
     public static void mcc$describe(ModMetadata md, java.nio.file.Path source) {
         ModMetadata read = null;
         try {
@@ -72,6 +72,7 @@ public class MetadataCollection {
             return; // no readable description
         }
         if (read == null) return;
+        md.version = read.version;
         md.description = read.description;
         md.url = read.url;
         md.updateUrl = read.updateUrl;

@@ -353,6 +353,19 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         return mcc$entity instanceof Player player ? player.getGameProfile() : null;
     }
 
+    /** Phantom: the modern player's. */
+    @Deprecated
+    private GameProfile gameProfile;
+
+    public static GameProfile mcc$get$gameProfile(EntityPlayer p) {
+        return p.mcc$entity instanceof Player player ? player.gameProfile : null;
+    }
+
+    /** A mod gives the player another name or skin. */
+    public static void mcc$set$gameProfile(EntityPlayer p, GameProfile profile) {
+        if (p.mcc$entity instanceof Player player) player.gameProfile = profile;
+    }
+
     public legacyconnector.v1_7_10.net.minecraft.scoreboard.Scoreboard getWorldScoreboard() {
         return mcc$entity == null ? null : legacyconnector.v1_7_10.net.minecraft.scoreboard.Scoreboard.mcc$wrap(mcc$entity.level().getScoreboard());
     }
