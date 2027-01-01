@@ -17,10 +17,12 @@ no sound (quick-shots.sh sets OpenAL's null driver). Published in build/ci-clien
 scenarios' screenshots, heap-<scenario>.txt (who holds the old instances after a failed heap count; the dump itself is deleted here) (PNG files only; the workflow uploads them, for 3 days, only when its input 'screenshots' is ticked). Never a jar, a translated class or a full log.
 """
 import glob
+import gzip
 import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import threading
@@ -365,6 +367,10 @@ def run_all(plan, scs, play=None, clock=time.monotonic):
             for n in names:
                 rows[n]["problems"] = [str(e) or type(e).__name__]
                 publish(report(n, rows[n]["problems"], [], []) + "\n")
+        for n in names:  # the worlds of the run, for a run of another build
+            saves = os.path.join(ROOT, "run-verify-client", n, "saves")
+            if os.path.isdir(saves):
+                shutil.copytree(saves, os.path.join(ROOT, "build", "ci-worlds", n), dirs_exist_ok=True)
         if len(plan) > 1:  # room for the next client, and none of its mods can come from here
             for path in [jar_folder(names)] + [os.path.join(ROOT, "run-verify-client", n) for n in names]:
                 shutil.rmtree(path, ignore_errors=True)
@@ -422,6 +428,43 @@ def end_endless_logs(games, stop, every=10):
                     return
 
 
+# what a player carries in the world that is handed over, as the release writes a stack: its name and how many
+POCKETS = {"forms1122-updated": ("tconstruct:slime", "immersiveengineering:stone_device", "tconstruct:slime_2", "biomesoplenty:dirt")}
+
+
+def pockets(level, names):
+    """Puts a player with these items into the level.dat of a server's world, which has none."""
+    if not names:
+        return
+
+    def name(s):
+        return struct.pack(">H", len(s)) + s.encode()
+    items = b"".join(b"\x01" + name("Slot") + struct.pack(">b", 10 + i) + b"\x08" + name("id") + name(n) + b"\x03" + name("count") + struct.pack(">i", 7) + b"\x00" for i, n in enumerate(names))
+    player = (b"\x0a" + name("Player") + b"\x03" + name("DataVersion") + struct.pack(">i", 3955) + b"\x08" + name("Dimension") + name("minecraft:overworld")
+              + b"\x03" + name("playerGameType") + struct.pack(">i", 1) + b"\x09" + name("Pos") + b"\x06" + struct.pack(">i3d", 3, 0.5, 130.0, 0.5)
+              + b"\x09" + name("Inventory") + b"\x0a" + struct.pack(">i", len(names)) + items + b"\x00")
+    with gzip.open(level, "rb") as f:
+        data = f.read()
+    at = b"\x0a" + name("Data")
+    if data.count(at) != 1 or b"\x0a" + name("Player") in data:
+        raise SystemExit("no place for a player in " + level)
+    with gzip.open(level, "wb") as f:
+        f.write(data.replace(at, at + player))
+
+
+def other_names(text):
+    """The names of another game folder: in up to 40 pairs of subtypes of one mod each has the other's name."""
+    lines = text.split("\n")
+    rows = [i for i, l in enumerate(lines) if l and l[0] != "#" and len(l.split("\t")) == 3]
+    step, pairs = max(2, len(rows) // 40), 0
+    for at in range(0, len(rows) - 1, step):
+        a, b = lines[rows[at]].split("\t"), lines[rows[at + 1]].split("\t")
+        if a[0] == b[0] and a[2] != b[2]:
+            lines[rows[at]], lines[rows[at + 1]] = "\t".join(a[:2] + b[2:]), "\t".join(b[:2] + a[2:])
+            pairs += 1
+    return "\n".join(lines), pairs
+
+
 def run(names, scs, limit=RUN_TIMEOUT):
     """(what went wrong with the client itself, one row of result.json per scenario) of the scenarios that share a client."""
     jars = jar_folder(names)
@@ -431,6 +474,27 @@ def run(names, scs, limit=RUN_TIMEOUT):
     for key in ("VERIFY_EXTRA", "VERIFY_KEEP_SAVES", "VERIFY_CLIENT_DIR", "VERIFY_CLIENT_GRADLE", "VERIFY_NO_GROUP", "LAUNCH_FILE"):
         os.environ.pop(key, None)
     settings.update(name_tables(manifest(names[0])))
+    handed = os.path.join(HERE, "handed-worlds.tsv")  # scenario, run, scenario there, world there: the world this one starts in
+    for row in open(handed, encoding="utf-8").read().splitlines() if os.path.isfile(handed) else []:
+        n, number, there, world, *config = row.split("\t")  # and the folder in that world which holds the game's config/legacyconnector; the scenario then opens "old" itself
+        if n in names:
+            came = [at for at, _, _ in os.walk(os.path.join(ROOT, "build", "came", number)) if at.replace(os.sep, "/").endswith("/" + there + "/" + world)]
+            if len(came) != 1:
+                raise SystemExit("the world %s of %s did not come: %s" % (world, there, came))
+            shutil.copytree(came[0], os.path.join(ROOT, "run-verify-client", n, "saves", "old" if config else "restarts"))
+            if config:  # what each name stood for when the release saved it; the game writes level.dat anew
+                shutil.copy(os.path.join(came[0], "level.dat"), os.path.join(ROOT, "run-verify-client", n, "saves", "old", "level-of-the-release.dat"))
+                pockets(os.path.join(ROOT, "run-verify-client", n, "saves", "old", "level.dat"), POCKETS.get(n, ()))
+            names_of = os.path.join(ROOT, "run-verify-client", n, "config", "legacyconnector")
+            if config and config[0] == "other":  # another game's folder: its list of names alone, with pairs of names exchanged
+                text, pairs = other_names(open(os.path.join(came[0], "config-own", "learned-names.txt"), encoding="utf-8").read())
+                os.makedirs(names_of)
+                with open(os.path.join(names_of, "learned-names.txt"), "w", encoding="utf-8") as f:
+                    f.write(text)
+                print("%s: %d pairs of names exchanged" % (n, pairs), flush=True)
+            elif config and config[0] != "none":
+                shutil.copytree(os.path.join(came[0], config[0]), names_of)
+            settings["VERIFY_KEEP_SAVES"] = settings["VERIFY_NO_GROUP"] = "1"
     env = dict(os.environ, **settings)
     suite_jars.download(manifest(names[0]), jars)
     client.JAR_ROOT, client.SEARCH = ROOT, [jars]
