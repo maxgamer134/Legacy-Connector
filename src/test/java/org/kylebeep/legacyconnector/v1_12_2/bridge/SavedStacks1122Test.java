@@ -170,6 +170,24 @@ class SavedStacks1122Test {
         assertFalse(AskedByARecipe1122.MachineRecipe.fits(new Output(Stacks1122.fromModern(compass(1))), Stacks1122.fromModern(compass(2))));
     }
 
+    /** A click in the player's inventory or a crafting table, whose class in the game is a RecipeBookMenu. */
+    private static final class Click extends net.minecraft.world.inventory.CraftingMenu {
+        private Click() {
+            super(0, null);
+        }
+
+        static boolean joins(ItemStack held, ItemStack stack) {
+            return held.isItemEqual(stack) && ItemStack.areItemStackTagsEqual(held, stack);
+        }
+    }
+
+    @Test
+    void aClickMovesStacksAlsoWhereARecipeBookIs() {
+        assertTrue(Click.joins(Stacks1122.fromModern(compass(1)), Stacks1122.fromModern(compass(1))));
+        assertFalse(Click.joins(Stacks1122.fromModern(compass(1)), Stacks1122.fromModern(compass(2))));
+        assertFalse(Click.joins(Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(Items.IRON_ORE)), Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(Items.DEEPSLATE_IRON_ORE))));
+    }
+
     /** The ore of the deep stone is the ore to a recipe, and is not put to the ore in a storage. */
     @Test
     void anOreOfTheDeepStoneIsTheOreToARecipeOnly() {

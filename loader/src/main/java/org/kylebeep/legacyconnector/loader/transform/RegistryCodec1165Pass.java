@@ -18,9 +18,9 @@ import org.objectweb.asm.tree.analysis.SourceInterpreter;
 import org.objectweb.asm.tree.analysis.SourceValue;
 
 /**
- * Forward stage A1 (1.16.5 to 1.17.1): a registry used as a codec. 1.16's {@code Registry} implemented {@code Codec} (by name), so a mod could hold
+ * Up to 1.17.1: a registry used as a codec. {@code Registry} implemented {@code Codec} (by name) from 1.16 to 1.17.1, so a mod could hold
  * one where a codec goes with no cast: {@code Codec<Block> BLOCK = Registry.BLOCK;}, a registry passed as a {@code Codec} argument or returned from a
- * method typed {@code Codec}. 1.17 dropped the interface ({@code byNameCodec()} gives the codec), so the first codec call on such a value threw
+ * method typed {@code Codec}. 1.18 dropped the interface ({@code byNameCodec()} gives the codec), so the first codec call on such a value threw
  * {@code IncompatibleClassChangeError} ("does not implement the requested interface Codec") in the mod's static initializer. Where a value whose
  * every source is a registry (a field, a call's result, a cast, or a local only ever stored from those) reaches a slot typed {@code Codec},
  * {@code Encoder} or {@code Decoder} (a field write, an argument, a codec call's receiver, a return), {@code RegistryCodecs1165.codec} turns it into
@@ -39,6 +39,11 @@ final class RegistryCodec1165Pass {
     static final Set<String> CODECS = Set.of("com/mojang/serialization/Codec", "com/mojang/serialization/Encoder", "com/mojang/serialization/Decoder");
 
     private RegistryCodec1165Pass() {}
+
+    /** The versions whose {@code Registry} was a {@code Codec}. */
+    static boolean appliesTo(String source) {
+        return ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171);
+    }
 
     private static boolean registry(Type t) {
         return t.getSort() == Type.OBJECT && REGISTRIES.contains(t.getInternalName());
