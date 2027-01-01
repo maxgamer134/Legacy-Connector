@@ -180,18 +180,18 @@ cmd /gamemode creative
 # 8. the Rite of Transposition (witchery.rite.teleporttowaystone, RiteRegistry recipe: one circle of 16 Otherwhere glyphs, a bound
 #    waystone as the sacrifice): the golden circle with the 16 glyphs at BlockCircle's own ring offsets, a waystone bound through
 #    ItemGeneral.bindToLocation to (0, 149, 12) dropped inside, the circle right-clicked. Everything within 3 blocks of the circle,
-#    the player included, must arrive at the bound place, and the waystone is used up.
+#    the player included, must arrive at the bound place, and the waystone is used up. The mod scatters by its radius: up to 3 blocks each way.
 cmd /fill -6 149 -6 6 156 6 minecraft:air
 cmd /fill -6 148 -6 6 148 6 minecraft:stone
-cmd /fill -1 148 11 1 148 13 minecraft:stone
-cmd /fill -1 149 11 1 151 13 minecraft:air
+cmd /fill -3 148 9 3 148 15 minecraft:stone
+cmd /fill -3 149 9 3 151 15 minecraft:air
 expect ^circle glyphs 16 waystone bound true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var sp=server.getPlayerList().getPlayers().get(0);var p=B.wrap(sp);var w=p.getEntityWorld();var W=Java.type('com.emoniph.witchery.Witchery');var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');var I=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Items');var Bl=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Blocks');var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItem');var IE=Java.type('net.minecraft.world.entity.item.ItemEntity');var AB=Java.type('net.minecraft.world.phys.AABB');w.setBlock(0,149,0,W.Blocks.CIRCLE,0,3);var r=[[-3,-1],[-3,0],[-3,1],[3,-1],[3,0],[3,1],[-1,-3],[0,-3],[1,-3],[-1,3],[0,3],[1,3],[-2,-2],[-2,2],[2,-2],[2,2]];var n=0;for(var i=0;i<r.length;i++){w.setBlock(r[i][0],149,r[i][1],W.Blocks.GLYPH_OTHERWHERE,0,3);if(w.getBlock(r[i][0],149,r[i][1])==W.Blocks.GLYPH_OTHERWHERE)n++;}var G=W.Items.GENERIC;var s=G.itemWaystoneBound.createStack();G.bindToLocation(w,0,149,12,0,'Overworld',s);var it=new IE(sp.level(),1.5,149.1,0.5,s.mcc$modern().copy(),0,0,0);it.setPickUpDelay(40);sp.level().addFreshEntity(it);p.inventory.setInventorySlotContents(7,null);out='circle glyphs '+n+' waystone bound '+G.hasLocationBinding(s);}catch(e){out='error '+e;}});log.info('witchery107 '+out);return out;})()
 cmd /tp @s 0.5 149 -1.5 0 30
 slot 7
 wait 20
 useat 0 149 0
 wait 80
-expect ^transposed z 1[1-3] items 0$ :: (function(){var out='not run';server.executeBlocking(function(){try{var B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var sp=server.getPlayerList().getPlayers().get(0);var p=B.wrap(sp);var w=p.getEntityWorld();var W=Java.type('com.emoniph.witchery.Witchery');var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');var I=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Items');var Bl=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Blocks');var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItem');var IE=Java.type('net.minecraft.world.entity.item.ItemEntity');var AB=Java.type('net.minecraft.world.phys.AABB');out='transposed z '+Math.floor(sp.getZ())+' items '+sp.level().getEntitiesOfClass(IE.class,new AB(-4,147,-4,5,153,5)).size();}catch(e){out='error '+e;}});log.info('witchery107 '+out);return out;})()
+expect ^transposed z (9|1[0-5]) items 0$ :: (function(){var out='not run';server.executeBlocking(function(){try{var B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var sp=server.getPlayerList().getPlayers().get(0);var p=B.wrap(sp);var w=p.getEntityWorld();var W=Java.type('com.emoniph.witchery.Witchery');var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');var I=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Items');var Bl=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Blocks');var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItem');var IE=Java.type('net.minecraft.world.entity.item.ItemEntity');var AB=Java.type('net.minecraft.world.phys.AABB');out='transposed z '+Math.floor(sp.getZ())+' items '+sp.level().getEntitiesOfClass(IE.class,new AB(-4,147,-4,5,153,5)).size();}catch(e){out='error '+e;}});log.info('witchery107 '+out);return out;})()
 look 180 30
 wait 5
 shot transposition

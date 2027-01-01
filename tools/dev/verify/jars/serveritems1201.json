@@ -1,0 +1,6 @@
+{"suite": "serveritems1201",
+ "jars": [
+  {"line": ["lib", "geckolib-neoforge-1.21.1-4.9.6.jar"], "file": "geckolib-neoforge-1.21.1-4.9.6.jar", "project": "8BmcQJ2H", "version": "k7D9pAsm", "size": 639024, "sha1": "56a92ca535021e7ebcc55c51617500d708416ca0", "sha512": "71c0a40068fcaeae30d22aae098de107a50d3584aac38f38e0479bd299e7bc1529c8bbdcf1176a7b92ed95fb841e636f07afeb41ab205a5e9ee857231409cf33", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/k7D9pAsm/geckolib-neoforge-1.21.1-4.9.6.jar"},
+  {"line": ["1.20.1", "beyblade_mod-1.20.1-forge-2.14.0-R24.jar"], "file": "beyblade_mod-1.20.1-forge-2.14.0-R24.jar", "project": "curseforge", "version": "10389372", "size": 66320025, "sha1": "2fb830ae393af4c17a6690f74ec051839f71faaa", "sha512": "8f70a094d6998dd9d1cb0a24e35960d776495d2e78a0f4f8c9ddc1a0b265d05b146c4cfccab3c8c7c4467e4f657e97fd098e1c206bfa2a73f6a20d18d7a48bf9", "url": "https://mediafilez.forgecdn.net/files/10389/372/beyblade_mod-1.20.1-forge-2.14.0-R24.jar"}
+ ],
+ "missing": []}

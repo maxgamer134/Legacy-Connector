@@ -1,0 +1,53 @@
+# KyleBeep/Legacy-Connector#143, Ars Magica 2 1.4.0.009 (1.7.10), measured: 1. the Arcane Compendium lists its chapters but an entry shows no text; 2. the ender boots
+# (sneak and jump under a ceiling) do not turn gravity over. Text: every string the entry's screen draws (place, colour with alpha, font, depth test) and how many dark
+# pixels the left page ends up with. Boots: one line per client tick with both sides' flipped state and the motion.
+# A measurement: the numbers are in the "-> " lines of the run's log. The run goes on after a failed expect.
+# judge: am2-compendium: the entry "Projectile" shows its description on the left page in dark letters. am2-boots: the player stands on the ceiling.
+mods: 1.7.10 1.7.10_AM2-1.4.0.009
+mods: 1.7.10 AnimationAPI-1.7.10-1.2.4
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 60
+js lcG=null; lcF=Java.type('legacyconnector.v1_7_10.net.minecraft.client.gui.FontRenderer'); (function(){var e=Java.type('am2.lore.ArcaneCompendium').instance.getEntry('Projectile');return 'ENTRY '+e+(e==null?'':' description '+String(e.getDescription('Projectile')).length+' chars');})()
+js lcG=new (Java.type('am2.guis.GuiArcaneCompendium'))('Projectile'); Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(lcG); 'opened'
+wait 30
+js lcField=function(n){var c=lcG.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(lcG);}catch(e){c=c.getSuperclass();}}return 'no field '+n;}; 'PAGE '+lcField('page')+' of '+lcField('numPages')+' lines '+lcField('lines').size()+' first '+(lcField('lines').size()>0?String(lcField('lines').get(0)).substring(0,80):'-')+' screen '+lcG.width+'x'+lcG.height+' shown '+mc.screen.getClass().getSimpleName()
+js lcSeen=new (Java.type('java.util.concurrent.CopyOnWriteArrayList'))(); lcF.mcc$drawn=lcSeen; 'recording'
+wait 2
+js lcF.mcc$drawn=null; lcOnce={}; lcOrder=[]; for(var i=0;i<lcSeen.size();i++){var s=String(lcSeen.get(i));if(!lcOnce[s]){lcOnce[s]=1;lcOrder.push(s);}} 'DRAWS '+lcSeen.size()+' in 2 ticks, '+lcOrder.length+' different'
+js 'TEXT 0: '+lcOrder.slice(0,8).join(' | ')
+js 'TEXT 1: '+lcOrder.slice(8,16).join(' | ')
+js 'TEXT 2: '+lcOrder.slice(16,24).join(' | ')
+expect ^DARK\strue :: (function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),g=mc.getWindow().getGuiScale(),x0=Math.floor(((lcG.width-360)/2+20)*g),y0=Math.floor(((lcG.height-256)/2+30)*g),n=0,t=0;for(var y=y0;y<y0+170*g;y++)for(var x=x0;x<x0+150*g;x++){if(x<0||y<0||x>=i.getWidth()||y>=i.getHeight())continue;var c=i.getPixelRGBA(x,y);t++;if((c&255)<70&&((c>>8)&255)<60&&((c>>16)&255)<50)n++;}i.close();return 'DARK '+(n>200*g)+' '+n+' of '+t+' pixels of the left page, gui scale '+g;})()
+shot am2-compendium
+js mc.setScreen(null); 'closed'
+wait 10
+cmd /fill -3 -55 -3 3 -55 3 minecraft:stone
+js lcSrv=function(f){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){return f(server.getPlayerList().getPlayers().get(0));}})).get();}; lcSrv(function(p){var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');p.setItemSlot(Java.type('net.minecraft.world.entity.EquipmentSlot').FEET,new S(Java.type('am2.items.ItemsCommonProxy').enderBoots).mcc$modern());p.inventoryMenu.broadcastChanges();return 'BOOTS '+p.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').FEET);})
+wait 40
+js lcB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); lcX=Java.type('am2.playerextensions.ExtendedProperties'); lcT=[]; lcRec=false; lcState=function(){var v=lcB.wrap(mc.player),c=lcX.For(v),q=lcB.wrap(server.getPlayerList().getPlayers().get(0)),d=lcX.For(q);return 'shift '+mc.player.isShiftKeyDown()+' jumpkey '+mc.options.keyJump.isDown()+' client flipped '+(c==null?'no properties':c.getIsFlipped())+' server flipped '+(d==null?'no properties':d.getIsFlipped())+' y '+mc.player.getY().toFixed(2)+' motion '+mc.player.getDeltaMovement().y.toFixed(3)+' ground '+mc.player.onGround()+' turned '+(c==null?'-':c.getFlipRotation());}; Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(lcRec&&lcT.length<70)lcT.push((lcT.length)+': '+lcState());}})); 'STATE before: '+lcState()
+js lcRec=true; mc.options.keyShift.setDown(true); 'sneaking'
+wait 8
+js mc.options.keyJump.setDown(true); 'jumping'
+wait 3
+js mc.options.keyJump.setDown(false); mc.options.keyShift.setDown(false); 'released'
+wait 60
+js lcRec=false; 'TICKS '+lcT.length
+js 'T0 '+lcT.slice(0,10).join(' | ')
+js 'T1 '+lcT.slice(10,20).join(' | ')
+js 'T2 '+lcT.slice(20,30).join(' | ')
+js 'T3 '+lcT.slice(30,40).join(' | ')
+js 'T4 '+lcT.slice(40,50).join(' | ')
+js 'T5 '+lcT.slice(50,60).join(' | ')
+js 'T6 '+lcT.slice(60,70).join(' | ')
+expect ^CEILING\strue :: (function(){return 'CEILING '+(mc.player.getY()>-58.5)+' y '+mc.player.getY()+' flipped '+lcX.For(lcB.wrap(mc.player)).getIsFlipped();})()
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'back'
+wait 20
+shot am2-boots
+logabsent A coremod hook failed

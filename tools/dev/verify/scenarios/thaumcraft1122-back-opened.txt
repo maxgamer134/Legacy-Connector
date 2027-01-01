@@ -1,0 +1,25 @@
+# Second half of thaumcraft1122-back-saved, played with an OLDER release: everything in the chest is as it was saved, and still so after that release saved it itself.
+# Both halves need VERIFY_EXTRA=-PshotLoadWorld=lcback; this one also VERIFY_KEEP_SAVES=1 and the saves folder of the first.
+# judge: the window shows 64 stone, 16 stone, two glinting compasses and two chestplates (the game's own with a red pattern), in both pictures.
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12
+failures: all
+world: minecraft:flat
+js CH=function(){var s=mc.screen,m=s==null?null:mc.player.containerMenu;if(m==null||m.slots.size()<63)return 'no window';var D=Java.type('net.minecraft.core.component.DataComponents'),o=[];for(var i=0;i<27;i++){var t=m.getSlot(i).getItem();if(t.isEmpty())continue;var l=t.get(D.LODESTONE_TRACKER),r=t.get(D.TRIM);o.push(t.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(t.getItem()).getPath()+(l!=null&&l.target().isPresent()?' to '+l.target().get().pos().getX():'')+(r!=null?' '+r.material().getRegisteredName()+' '+r.pattern().getRegisteredName():''));}return 'holds '+o.join(', ');}
+cmd /tp @s 0.5 149 -1.5 0 20
+slot 4
+wait 40
+useat 0 149 1
+wait 20
+expect ^holds 64 stone, 16 stone, 2 compass to 111, 1 compass to 222, 1 iron_chestplate minecraft:redstone minecraft:sentry, 1 thaumium_chest minecraft:redstone minecraft:sentry$ :: CH()
+shot back-open
+close
+wait 10
+reload
+wait 100
+useat 0 149 1
+wait 20
+expect ^holds 64 stone, 16 stone, 2 compass to 111, 1 compass to 222, 1 iron_chestplate minecraft:redstone minecraft:sentry, 1 thaumium_chest minecraft:redstone minecraft:sentry$ :: CH()
+shot back-open-again
+close
+logabsent NoSuchMethodError

@@ -1,0 +1,6 @@
+{"suite": "draw138-signal-probe",
+ "jars": [
+  {"line": ["1.12.2", "RedstoneControl-1.12.2-0.3.1.3"], "file": "RedstoneControl-1.12.2-0.3.1.3.jar", "project": "curseforge", "version": "3005623", "size": 937259, "sha1": "d50e4072e4f047b657c2f812a0d87dd78c7d3ea6", "sha512": "5c86099925e4ce3d51420fc4967ecbc1acc2bd3956126f881e7e1be98c0064733e967cdbff37eddf0f9b13133d3b027a7a63e809cde8a8f7f613f1e8751d12ee", "url": "https://mediafilez.forgecdn.net/files/3005/623/RedstoneControl-1.12.2-0.3.1.3.jar"},
+  {"line": ["1.12.2", "CD4017BE_lib-1.12.2-6.5.1"], "file": "CD4017BE_lib-1.12.2-6.5.1.jar", "project": "curseforge", "version": "3004631", "size": 669428, "sha1": "b5820b90f0dab4d30d58298d54fda04385b6f674", "sha512": "6bd987483c0b9d9fd9bdaf33c73215ade21c265b6a1ebe3fb687a7b4979968a265e439174822c79925caad044f4cd6a92246a637a210cb5f7e687689d643b17a", "url": "https://mediafilez.forgecdn.net/files/3004/631/CD4017BE_lib-1.12.2-6.5.1.jar"}
+ ],
+ "missing": []}

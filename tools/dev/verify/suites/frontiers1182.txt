@@ -1,0 +1,11 @@
+# A 1.18.2 mod written for GeckoLib 3 beside 1.20.1 mods and today's GeckoLib (#839): with GeckoLib 3 for 1.18.2 in the pack, its entities, effects and
+# particle types are all registered.
+# expect: mods_failed == 0
+# reject-log: ClassNotFoundException: software\.bernie\.geckolib3
+# reject-log: sonicraft_frontiers:\w+ could not be created
+# control-log: Legacy 1\.20\.1 mods: \d+ loaded, \d+ failed
+lib geckolib-neoforge-1.21.1-4.9.6.jar
+lib curios-neoforge-9.6.1+1.21.1.jar
+1.20.1 sonicraft-1.10.1-forge-1.20.1.jar
+1.18.2 geckolib-forge-1.18-3.0.57.jar
+1.18.2 sonicraft-frontiers-1.18.2-0.1.0-early-beta.jar

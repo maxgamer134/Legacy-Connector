@@ -1,0 +1,14 @@
+# All six mods by Reika (1.7.10, V34a) in one client: a world opens and no mod failed.
+mods: 1.7.10 DragonAPI-1.7.10-V34a.jar
+mods: 1.7.10 RotaryCraft-1.7.10-V34a.jar
+mods: 1.7.10 ReactorCraft-1.7.10-V34a.jar
+mods: 1.7.10 ElectriCraft-1.7.10-V34a.jar
+mods: 1.7.10 GeoStrata-1.7.10-V34a.jar
+mods: 1.7.10 ChromatiCraft-1.7.10-V34a.jar
+world: minecraft:flat
+wait 100
+expect ^alive$ :: mc.level != null && mc.player != null ? 'alive' : 'gone'
+shot reika1710-all
+logabsent VerifyError
+logabsent APIMismatchException
+logabsent failed during (preInit|init|postInit|construction)

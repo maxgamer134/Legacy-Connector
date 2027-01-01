@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Builds the test mod of scenario seatpart1710: a Minecraft 1.7.10 mod of our own (SRG names) with a multi-part entity whose one part is a seat
 (a right click mounts it), which registers the part with the client world under the part's number and overrides setEntityId, and which puts a
-network handler of its own after Forge's ``fml:packet_handler`` when the client connects (KyleBeep/Legacy-Connector#787).
+network handler of its own after Forge's ``fml:packet_handler`` when the client connects (KyleBeep/Legacy-Connector#787). From then on it also does what JointBlock does on the
+client: a DrawBlockHighlightEvent handler draws its own outline (here red, so a picture can count it) with lines and cancels the game's, and an
+overlay handler takes Minecraft.ingameGUI for a GuiIngameForge.
 
 The class files are compiled against stand-ins of the game's, Forge's and netty's classes written here (names and descriptors only; they stay out
 of the jar).
@@ -37,6 +39,28 @@ STUBS = {
     "io/netty/channel/Channel": "package io.netty.channel; public interface Channel { ChannelPipeline pipeline(); }",
     "io/netty/channel/SimpleChannelInboundHandler": "package io.netty.channel; public abstract class SimpleChannelInboundHandler<I> implements ChannelHandler { "
                                                     "protected abstract void channelRead0(ChannelHandlerContext c, I message) throws Exception; }",
+    "cpw/mods/fml/common/eventhandler/Event": "package cpw.mods.fml.common.eventhandler; public class Event { public void setCanceled(boolean c) {} }",
+    "net/minecraftforge/common/MinecraftForge": "package net.minecraftforge.common; public class MinecraftForge { "
+                                                "public static final cpw.mods.fml.common.eventhandler.EventBus EVENT_BUS = null; }",
+    "net/minecraftforge/client/event/DrawBlockHighlightEvent": "package net.minecraftforge.client.event; public class DrawBlockHighlightEvent "
+                                                               "extends cpw.mods.fml.common.eventhandler.Event { public net.minecraft.entity.player.EntityPlayer player; "
+                                                               "public net.minecraft.util.MovingObjectPosition target; public float partialTicks; }",
+    "net/minecraftforge/client/event/RenderGameOverlayEvent": "package net.minecraftforge.client.event; public class RenderGameOverlayEvent "
+                                                              "extends cpw.mods.fml.common.eventhandler.Event { public static class Post extends RenderGameOverlayEvent {} }",
+    "net/minecraftforge/client/GuiIngameForge": "package net.minecraftforge.client; public class GuiIngameForge extends net.minecraft.client.gui.GuiIngame {}",
+    "net/minecraft/client/gui/GuiIngame": "package net.minecraft.client.gui; public class GuiIngame {}",
+    "net/minecraft/client/Minecraft": "package net.minecraft.client; public class Minecraft { public net.minecraft.client.gui.GuiIngame field_71456_v; "
+                                      "public static Minecraft func_71410_x() { return null; } }",
+    "net/minecraft/client/renderer/RenderGlobal": "package net.minecraft.client.renderer; public class RenderGlobal { "
+                                                  "public static void func_147590_a(net.minecraft.util.AxisAlignedBB box, int color) {} }",
+    "net/minecraft/util/MovingObjectPosition": "package net.minecraft.util; public class MovingObjectPosition { public int field_72311_b, field_72312_c, field_72309_d; public net.minecraft.entity.Entity field_72308_g; }",
+    "net/minecraft/util/AxisAlignedBB": "package net.minecraft.util; public class AxisAlignedBB { "
+                                        "public static AxisAlignedBB func_72330_a(double a, double b, double c, double d, double e, double f) { return null; } "
+                                        "public AxisAlignedBB func_72314_b(double x, double y, double z) { return null; } "
+                                        "public AxisAlignedBB func_72325_c(double x, double y, double z) { return null; } }",
+    "org/lwjgl/opengl/GL11": "package org.lwjgl.opengl; public class GL11 { public static void glEnable(int c) {} public static void glDisable(int c) {} "
+                             "public static void glColor4f(float r, float g, float b, float a) {} public static void glLineWidth(float w) {} "
+                             "public static void glDepthMask(boolean b) {} }",
     "net/minecraft/network/Packet": "package net.minecraft.network; public abstract class Packet {}",
     "net/minecraft/network/NetworkManager": "package net.minecraft.network; public class NetworkManager { public io.netty.channel.Channel channel() { return null; } }",
     "net/minecraft/nbt/NBTTagCompound": "package net.minecraft.nbt; public class NBTTagCompound {}",
@@ -52,7 +76,7 @@ STUBS = {
                                                 "protected void func_70037_a(net.minecraft.nbt.NBTTagCompound t) {} "
                                                 "protected void func_70014_b(net.minecraft.nbt.NBTTagCompound t) {} }",
     "net/minecraft/entity/Entity": "package net.minecraft.entity; public abstract class Entity { public net.minecraft.world.World field_70170_p; "
-                                   "public double field_70165_t, field_70163_u, field_70161_v; public Entity(net.minecraft.world.World w) {} "
+                                   "public double field_70165_t, field_70163_u, field_70161_v, field_70142_S, field_70137_T, field_70136_U; public Entity(net.minecraft.world.World w) {} "
                                    "protected abstract void func_70088_a(); protected abstract void func_70037_a(net.minecraft.nbt.NBTTagCompound t); "
                                    "protected abstract void func_70014_b(net.minecraft.nbt.NBTTagCompound t); public void func_70107_b(double x, double y, double z) {} "
                                    "protected void func_70105_a(float w, float h) {} public boolean func_70067_L() { return false; } "
@@ -69,6 +93,7 @@ import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.network.FMLNetworkEvent;
 import cpw.mods.fml.common.registry.EntityRegistry;
+import net.minecraftforge.common.MinecraftForge;
 
 @Mod(modid = "lctestseat", name = "LcTestSeat", version = "1.0")
 public class SeatMod {
@@ -82,6 +107,71 @@ public class SeatMod {
     public void connected(FMLNetworkEvent.ClientConnectedToServerEvent event) {
         event.manager.channel().pipeline().addAfter("fml:packet_handler", "lctestseat", new SeatPackets());
         System.out.println("lctestseat handler added");
+        if (hud == null) {
+            hud = new SeatHud();
+            MinecraftForge.EVENT_BUS.register(hud);
+        }
+    }
+
+    private SeatHud hud;
+}""",
+    "lctest/seat/SeatHud": """package lctest.seat;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderGlobal;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraftforge.client.GuiIngameForge;
+import net.minecraftforge.client.event.DrawBlockHighlightEvent;
+import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import org.lwjgl.opengl.GL11;
+
+public class SeatHud {
+    private boolean saidOutline, saidHud, saidEntity;
+
+    @SubscribeEvent
+    public void highlight(DrawBlockHighlightEvent event) {
+        EntityPlayer p = event.player;
+        MovingObjectPosition hit = event.target;
+        if (hit.field_72308_g != null) {
+            if (!saidEntity) {
+                saidEntity = true;
+                System.setProperty("lctest.seat.entity", hit.field_72308_g.getClass().getSimpleName());
+                System.out.println("lctestseat highlight for an entity " + hit.field_72308_g.getClass().getSimpleName());
+            }
+            return;
+        }
+        double t = event.partialTicks;
+        double x = p.field_70142_S + (p.field_70165_t - p.field_70142_S) * t;
+        double y = p.field_70137_T + (p.field_70163_u - p.field_70137_T) * t;
+        double z = p.field_70136_U + (p.field_70161_v - p.field_70136_U) * t;
+        GL11.glEnable(3042);
+        GL11.glColor4f(1.0F, 0.0F, 0.0F, 1.0F);
+        GL11.glLineWidth(6.0F);
+        GL11.glDisable(3553);
+        GL11.glDepthMask(false);
+        RenderGlobal.func_147590_a(AxisAlignedBB.func_72330_a(hit.field_72311_b, hit.field_72312_c, hit.field_72309_d,
+                hit.field_72311_b + 1, hit.field_72312_c + 1, hit.field_72309_d + 1).func_72314_b(0.002, 0.002, 0.002).func_72325_c(-x, -y, -z), -1);
+        GL11.glDepthMask(true);
+        GL11.glEnable(3553);
+        GL11.glDisable(3042);
+        event.setCanceled(true);
+        if (!saidOutline) {
+            saidOutline = true;
+            System.setProperty("lctest.seat.outline", hit.field_72311_b + "," + hit.field_72312_c + "," + hit.field_72309_d);
+            System.out.println("lctestseat outline drawn at " + hit.field_72311_b + " " + hit.field_72312_c + " " + hit.field_72309_d);
+        }
+    }
+
+    @SubscribeEvent
+    public void overlay(RenderGameOverlayEvent.Post event) {
+        GuiIngameForge forge = (GuiIngameForge) Minecraft.func_71410_x().field_71456_v;
+        if (!saidHud && forge != null) {
+            saidHud = true;
+            System.setProperty("lctest.seat.hud", forge.getClass().getName());
+            System.out.println("lctestseat hud is a GuiIngameForge");
+        }
     }
 }""",
     "lctest/seat/SeatPackets": """package lctest.seat;
