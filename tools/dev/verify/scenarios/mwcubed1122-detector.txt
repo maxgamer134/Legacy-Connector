@@ -1,0 +1,22 @@
+# Modern Warfare Cubed (1.12.2): a gas detector in the hand shows its dose on its screen. The mod draws that text at the start of every render tick into a framebuffer
+# of its own, with a projection it sets before it binds the framebuffer, and puts the framebuffer's picture on the model.
+mods: 1.12.2 Modern-Warfare-Cubed
+mods: 1.12.2 Red-Core-MC-1.7-1.12-0.5.1
+failures: all
+prop: legacyconnector.memoryLog=true
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 6 6 154 6 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+js (function () { var S = Java.type('java.lang.System'); if (S.getProperty('lc.glCount')) return 'counting already'; S.setProperty('lc.glCount', '1'); var R = Java.type('org.lwjgl.opengl.GL11'), F = Java.type('org.lwjgl.opengl.GL30'), B = Java.type('org.lwjgl.opengl.GL15'), N = Java.type('net.neoforged.neoforge.common.NeoForge'), P = Java.type('net.neoforged.bus.api.EventPriority'), due = 0; N.EVENT_BUS.addListener(P.LOWEST, false, Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Post').class, function (e) { var now = S.currentTimeMillis(); if (now < due) return; due = now + 60000; var t = 0, f = 0, b = 0; for (var i = 1; i < 65536; i++) { if (R.glIsTexture(i)) t++; if (F.glIsFramebuffer(i)) f++; if (B.glIsBuffer(i)) b++; } log.info('GL objects: textures ' + t + ', framebuffers ' + f + ', buffers ' + b); }); return 'counting'; })()
+cmd /clear @s
+slot 0
+wait 40
+cmd /give @s mwc:gas-detector
+wait 100
+js var D = {}; (function () { var L = Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').class.getClassLoader(), C = function (n) { return Java.type('java.lang.Class').forName(n, true, L); }; var of = function (o, c, n) { var f = C(c).getDeclaredField(n); f.setAccessible(true); return f.get(o); }; var G = Java.type('org.lwjgl.opengl.GL11'), BU = Java.type('org.lwjgl.BufferUtils'), P = 'com.paneedah.weaponlib.'; D.say = function () { var x = of(null, P + 'ClientModContext', 'currentContext'); if (x == null) return 'DETECTOR no context'; var v = of(x.getViewManager(), P + 'perspective.PerspectiveManager', 'currentPerspective'); if (v == null) return 'DETECTOR no screen'; var t = of(v, P + 'perspective.Perspective', 'framebuffer'), w = t.framebufferWidth, h = t.framebufferHeight; t.bindFramebuffer(true); var p = BU.createByteBuffer(w * h * 4); G.glReadPixels(0, 0, w, h, 6408, 5121, p); mc.getMainRenderTarget().bindWrite(true); var n = 0; for (var i = 0; i < w * h; i++) if ((p.get(i * 4) & 255) > 100) n++; return 'DETECTOR ' + n + ' of ' + w + 'x' + h + ' ' + v.getClass().getSimpleName(); }; })(); 'ready'
+expect ^DETECTOR [1-9]\d* of \d+x\d+ GasDetectorScreenPerspective$ :: D.say()
+shot mwcubed-detector

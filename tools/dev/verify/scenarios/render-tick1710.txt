@@ -1,0 +1,45 @@
+# The old render tick in every state of the game: with the HUD, with it hidden (F1), left out by another mod, under an open screen and while paused. A listener of
+# the old event draws a square into a framebuffer of its own at the start and one into the picture at the end, as mods do. Each comes once a frame, and both are seen.
+# The mod's framebuffer is left as the old game's code left one, by binding the game's own through the old class: that is when what was drawn before goes into it.
+# The phase is read from the field: a script's "e.phase" is the event's getPhase(), its priority.
+mods: 1.7.10 AIImprovements-1.7.10
+failures: all
+prop: legacyconnector.memoryLog=true
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 12 12 164 12 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js (function () { var S = Java.type('java.lang.System'); if (S.getProperty('lc.glCount')) return 'counting already'; S.setProperty('lc.glCount', '1'); var R = Java.type('org.lwjgl.opengl.GL11'), F = Java.type('org.lwjgl.opengl.GL30'), B = Java.type('org.lwjgl.opengl.GL15'), N = Java.type('net.neoforged.neoforge.common.NeoForge'), P = Java.type('net.neoforged.bus.api.EventPriority'), due = 0; N.EVENT_BUS.addListener(P.LOWEST, false, Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Post').class, function (e) { var now = S.currentTimeMillis(); if (now < due) return; due = now + 60000; var t = 0, f = 0, b = 0; for (var i = 1; i < 65536; i++) { if (R.glIsTexture(i)) t++; if (F.glIsFramebuffer(i)) f++; if (B.glIsBuffer(i)) b++; } log.info('GL objects: textures ' + t + ', framebuffers ' + f + ', buffers ' + b); }); return 'counting'; })()
+js var T = {state: '', seen: {}, now: null}; (function () { var G = Java.type('legacyconnector.v1_7_10.org.lwjgl.opengl.GL11'), RC = Java.type('org.kylebeep.legacyconnector.v1_7_10.client.RenderContext'); var R11 = Java.type('org.lwjgl.opengl.GL11'), BU = Java.type('org.lwjgl.BufferUtils'), NF = Java.type('net.neoforged.neoforge.common.NeoForge'), EP = Java.type('net.neoforged.bus.api.EventPriority'); var E = 'legacyconnector.v1_7_10.cpw.mods.fml.common.', TE = Java.type(E + 'gameevent.TickEvent$RenderTickEvent'), PH = Java.type(E + 'gameevent.TickEvent$Phase'), PF = Java.type(E + 'gameevent.TickEvent').class.getField('phase'), LI = Java.type(E + 'eventhandler.IEventListener'); var FB = Java.type('legacyconnector.v1_7_10.net.minecraft.client.shader.Framebuffer'), fb = null; var quad = function (x, y, s) { G.glDisable(3553); G.glDisable(2896); G.glDisable(2884); G.glDisable(2929); G.glDisable(3042); G.glDisable(2912); G.glColor4f(1, 0, 1, 1); G.glBegin(7); G.glVertex3f(x, y, 0); G.glVertex3f(x, y + s, 0); G.glVertex3f(x + s, y + s, 0); G.glVertex3f(x + s, y, 0); G.glEnd(); G.glEnable(3553); G.glColor4f(1, 1, 1, 1); }; var ortho = function (w, h) { G.glMatrixMode(5889); G.glLoadIdentity(); G.glOrtho(0, w, h, 0, 1000, 3000); G.glMatrixMode(5888); G.glLoadIdentity(); G.glTranslatef(0, 0, -2000); }; var pixel = function (x, y) { var p = BU.createByteBuffer(4); R11.glReadPixels(x, y, 1, 1, 6408, 5121, p); return (p.get(0) & 255) + ',' + (p.get(1) & 255) + ',' + (p.get(2) & 255); }; var on = function (c, p, f) { NF.EVENT_BUS.addListener(p, false, Java.type(c).class, f); }; var bus = Java.type(E + 'FMLCommonHandler').instance().bus(); var heard = function (e) { var n = T.now; if (!n) return; try { if (PF.get(e) == PH.START) { n.start++; n.startHad = RC.active(); if (!fb) fb = new FB(64, 64, true); fb.bindFramebuffer(true); R11.glClearColor(0, 0, 1, 1); R11.glClear(16640); ortho(64, 64); quad(8, 8, 48); Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().getFramebuffer().bindFramebuffer(true); } else { n.end++; n.endHad = RC.active(); var w = mc.getWindow(); ortho(w.getGuiScaledWidth(), w.getGuiScaledHeight()); quad(10 + T.slot * 30, 60, 24); } } catch (x) { n.err = '' + x; } }; new TE(PH.START, 0).getListenerList().register(bus.mcc$busId(), Java.type(E + 'eventhandler.EventPriority').NORMAL, new (Java.extend(LI, {invoke: heard}))()); on('net.neoforged.neoforge.client.event.RenderFrameEvent$Pre', EP.HIGHEST, function (e) { T.now = T.state == '' ? null : {start: 0, end: 0, err: ''}; }); on('net.neoforged.neoforge.client.event.RenderGuiEvent$Pre', EP.HIGHEST, function (e) { if (T.state == 'left-out') e.setCanceled(true); }); on('net.neoforged.neoforge.client.event.RenderFrameEvent$Post', EP.LOWEST, function (e) { var n = T.now; if (!n) return; T.now = null; var t = mc.getMainRenderTarget(), s = mc.getWindow().getGuiScale(); var own = 'none'; if (fb) { fb.bindFramebuffer(true); own = pixel(32, 32); } t.bindWrite(true); var shown = pixel(Math.floor((22 + T.slot * 30) * s), Math.floor(t.height - 72 * s)); var k = 'START ' + n.start + ' context ' + n.startHad + ' own framebuffer ' + own + '; END ' + n.end + ' context ' + n.endHad + ' picture ' + shown + (n.err ? ' error ' + n.err : ''); var m = T.seen[T.state] || (T.seen[T.state] = {}); m[k] = (m[k] || 0) + 1; }); T.go = function (s, i) { T.now = null; T.slot = i; T.state = s; return 'state ' + s; }; T.say = function (s) { T.state = ''; T.now = null; var m = T.seen[s] || {}; return 'TICK ' + s + ': ' + Object.keys(m).map(function (k) { return m[k] + ' frames [' + k + ']'; }).join(' + '); }; })(); 'ready'
+js T.go('hud', 0)
+wait 20
+shot tick-hud
+expect ^TICK hud: \d+ frames \[START 1 context false own framebuffer 255,0,255; END 1 context true picture 255,0,255\]$ :: T.say('hud')
+js mc.options.hideGui = true; T.go('f1', 1)
+wait 20
+shot tick-f1
+expect ^TICK f1: \d+ frames \[START 1 context false own framebuffer 255,0,255; END 1 context true picture 255,0,255\]$ :: T.say('f1')
+js mc.options.hideGui = false; 'shown'
+js T.go('left-out', 2)
+wait 20
+shot tick-left-out
+expect ^TICK left-out: \d+ frames \[START 1 context false own framebuffer 255,0,255; END 1 context true picture 255,0,255\]$ :: T.say('left-out')
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player)); T.go('screen', 3)
+wait 20
+shot tick-screen
+expect ^TICK screen: \d+ frames \[START 1 context false own framebuffer 255,0,255; END 1 context true picture 255,0,255\]$ :: T.say('screen')
+js mc.setScreen(null); 'closed'
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.PauseScreen'))(true)); T.go('pause', 4)
+wait 20
+shot tick-pause
+expect ^TICK pause: \d+ frames \[START 1 context false own framebuffer 255,0,255; END 1 context true picture 255,0,255\]$ :: T.say('pause')
+js mc.setScreen(null); 'closed'
+# saved, closed and opened again
+reload
+wait 40
+js T.seen = {}; T.go('hud', 0)
+wait 20
+shot tick-hud-again
+expect ^TICK hud: \d+ frames \[START 1 context false own framebuffer 255,0,255; END 1 context true picture 255,0,255\]$ :: T.say('hud')
