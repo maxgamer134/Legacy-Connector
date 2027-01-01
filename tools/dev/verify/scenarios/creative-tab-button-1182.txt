@@ -1,0 +1,40 @@
+# A 1.18.2 mod draws its own creative tab: Oh My Goat's CreativeModeInventoryScreenMixin hooks renderTabButton(PoseStack, CreativeModeTab) at its head, cancels it for its tab and draws
+# the button from the tabs image and a live goat in place of an icon (the tab's icon is an empty stack, so without the hook the button is bare).
+# judge: shown, other, reopened: a goat looks out of the mod's tab button, and the button itself has the shape and place of the others; the other tabs keep their icons.
+failures: all
+mods: 1.18.2 ohmygoat-forge-1.18.2-1.1.0
+world: minecraft:flat
+wait 60
+cmd /gamemode creative
+cmd /tp @s 0.5 -60 0.5 0 0
+js lcB=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB; lcTab=function(){for(var t of lcB)if(String(lcB.getKey(t)).indexOf('ohmygoat')>=0)return t;return null;}; lcTab()==null?'no tab':'the tab '+lcB.getKey(lcTab())
+js lcPageOf=function(t){var f=mc.screen.getClass().getDeclaredField('pages');f.setAccessible(true);var ps=f.get(mc.screen);for(var k=0;k<ps.size();k++)if(ps.get(k).getVisibleTabs().contains(t))return ps.get(k);return null;}; 'pages'
+js lcPick=function(t,page){var r='';mc.executeBlocking(function(){try{var m=mc.screen.getClass().getDeclaredMethod('selectTab',Java.type('net.minecraft.world.item.CreativeModeTab').class);m.setAccessible(true);m.invoke(mc.screen,t);mc.screen.setCurrentPage(lcPageOf(page));r='picked';}catch(x){r=String(x)+' '+(x.getCause?x.getCause():'');}});return r;}; 'pick'
+js lcAt=function(t){var p=lcPageOf(t);var top=p.isTop(t),c=p.getColumn(t),x=t.isAlignedRight()?mc.screen.getXSize()-27*(7-c)+1:27*c;return {x:mc.screen.getGuiLeft()+x,y:mc.screen.getGuiTop()+(top?-28:mc.screen.getYSize()-4),top:top,col:c};}; 'place'
+js lcColours=function(t){var n={},c=0;mc.executeBlocking(function(){var s=mc.getWindow().getGuiScale(),a=lcAt(t),im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());for(var x=Math.floor((a.x+6)*s);x<(a.x+21)*s;x++)for(var y=Math.floor((a.y+7)*s);y<(a.y+24)*s;y++){var v=String(im.getPixelRGBA(x,y));if(!n[v]){n[v]=1;c++;}}im.close();});return c;}; 'colours'
+inv
+wait 20
+expect ^picked$ :: lcPick(lcTab(),lcTab())
+wait 10
+js var a=lcAt(lcTab()); 'today column '+a.col+' top '+a.top+' at '+a.x+' '+a.y+', the gui at '+mc.screen.getGuiLeft()+' '+mc.screen.getGuiTop()
+js var o=Java.type('com.affehund.ohmygoat.core.GoatRegistry').OH_MY_GOAT_TAB; 'the mod is told column '+o.getColumn()+' top '+o.isTopRow()+' right '+o.isAlignedRight()+' id '+o.getId()
+shot creative-tab-button-shown
+js 'colours in the button '+lcColours(lcTab())
+expect ^a goat in the button true :: 'a goat in the button '+(lcColours(lcTab())>12)
+expect ^picked$ :: lcPick(lcB.get(Java.type('net.minecraft.world.item.CreativeModeTabs').SEARCH),lcTab())
+wait 10
+shot creative-tab-button-other
+expect ^not chosen: a goat in the button true :: 'not chosen: a goat in the button '+(lcColours(lcTab())>12)
+js mc.executeBlocking(function(){mc.setScreen(null);}); 'closed'
+wait 5
+reload
+wait 80
+inv
+wait 20
+expect ^picked$ :: lcPick(lcTab(),lcTab())
+wait 10
+shot creative-tab-button-reopened
+expect ^reopened: a goat in the button true :: 'reopened: a goat in the button '+(lcColours(lcTab())>12)
+js mc.executeBlocking(function(){mc.setScreen(null);}); 'closed'
+wait 5
+logabsent (NoSuchMethodError|MixinApplyError|InvalidInjectionException|Mixin apply for mod \S+ failed)

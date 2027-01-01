@@ -46,6 +46,16 @@ class CreativeTabSlots1192Test {
         assertEquals(later.getId() + 1, tab(-1, "lctest_next").getId(), "-1 still appends after the last slot");
     }
 
+    /** The four methods of the creative screen that took a tab in 1.19.2 take today's in the shapes the rows name. */
+    @Test
+    void theScreensMethodsWithATabAreThere() {
+        Class<?> tab = net.minecraft.world.item.CreativeModeTab.class, graphics = net.minecraft.client.gui.GuiGraphics.class;
+        assertEquals(void.class, ClientGaps1192.tabMethod("selectTab", tab).getReturnType());
+        assertEquals(boolean.class, ClientGaps1192.tabMethod("checkTabClicked", tab, double.class, double.class).getReturnType());
+        assertEquals(boolean.class, ClientGaps1192.tabMethod("checkTabHovering", graphics, tab, int.class, int.class).getReturnType());
+        assertEquals(void.class, ClientGaps1192.tabMethod("renderTabButton", graphics, tab).getReturnType());
+    }
+
     /** What a hook of CreativeModeInventoryScreen.selectTab is given: today's tab as the old one, every tab in the array as in 1.19.2. */
     @Test
     void todaysTabIsTheOldOneOfItsContentOrOneOfItsOwn() {

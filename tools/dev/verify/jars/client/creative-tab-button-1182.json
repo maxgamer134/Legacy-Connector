@@ -1,0 +1,19 @@
+{
+ "suite": "creative-tab-button-1182",
+ "jars": [
+  {
+   "line": [
+    "1.18.2",
+    "ohmygoat-forge-1.18.2-1.1.0"
+   ],
+   "file": "ohmygoat-forge-1.18.2-1.1.0.jar",
+   "project": "curseforge",
+   "version": "3695485",
+   "size": 136311,
+   "sha1": "9bc522750dc9cdec0d784fbef67ec883be66456e",
+   "sha512": "3ee6c019abaa3914ab9cdc39c83e8aa49e2a25a84d2eeba399c91b5c21b33b3dfa692ada6d6932d9cd45a6a1fb9d36844d91d0b9899cad1e38683998de06a70a",
+   "url": "https://mediafilez.forgecdn.net/files/3695/485/ohmygoat-forge-1.18.2-1.1.0.jar"
+  }
+ ],
+ "missing": []
+}

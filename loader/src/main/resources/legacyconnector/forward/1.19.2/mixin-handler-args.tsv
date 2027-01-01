@@ -4,3 +4,6 @@
 net/minecraft/client/resources/language/ClientLanguage	loadFrom	1	Ljava/util/List;	org/kylebeep/legacyconnector/v1_19_2/migrate/ClientMisc1192	languageInfos
 # the creative screen hands out 1.21.1 tabs
 net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen	selectTab	0	Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;	org/kylebeep/legacyconnector/v1_19_2/migrate/Tabs1192	legacyOf	Lnet/minecraft/world/item/CreativeModeTab;
+net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen	checkTabClicked	0	Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;	org/kylebeep/legacyconnector/v1_19_2/migrate/Tabs1192	legacyOf	Lnet/minecraft/world/item/CreativeModeTab;
+net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen	checkTabHovering	1	Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;	org/kylebeep/legacyconnector/v1_19_2/migrate/Tabs1192	legacyOf	Lnet/minecraft/world/item/CreativeModeTab;
+net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen	renderTabButton	1	Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;	org/kylebeep/legacyconnector/v1_19_2/migrate/ClientGaps1192	tabToDraw	Lnet/minecraft/world/item/CreativeModeTab;
