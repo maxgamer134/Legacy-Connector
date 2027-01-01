@@ -105,7 +105,11 @@ K63 = (function () {
                 if (!/deer|boar|bighorn|squirrel|bunny|raven|tinybird|tiny_bird|penguin/.test('' + R.ENTITY_TYPE.getKey(t))) return;
                 try {
                     var e = t.create(level);
-                    e.setPos(p.getX() + 4, p.getY(), p.getZ() + mobs);
+                    var ground = new BP(p.getBlockX() + 4, name === 'first' ? 120 : 125, p.getBlockZ() + mobs);
+                    level.setBlock(ground, B.STONE.defaultBlockState(), 2);
+                    e.setPos(ground.getX() + 0.5, ground.getY() + 1, ground.getZ() + 0.5);
+                    if (e.setNoAi) e.setNoAi(true);
+                    e.setInvulnerable(true);
                     e.setCustomName(TXT.literal('kept ' + mobs));
                     if (e.setPersistenceRequired) e.setPersistenceRequired();
                     e.getPersistentData().putInt('kept', 7);
