@@ -27,3 +27,7 @@ mcp/mobius/waila/Waila	org/kylebeep/legacyconnector/compat/hwyla/Waila
 mcp/mobius/waila/utils/JsonConfig	org/kylebeep/legacyconnector/compat/hwyla/Waila$JsonConfig
 mcp/mobius/waila/api/impl/config/WailaConfig	org/kylebeep/legacyconnector/compat/hwyla/Waila$WailaConfig
 mcp/mobius/waila/api/impl/config/WailaConfig$ConfigGeneral	org/kylebeep/legacyconnector/compat/hwyla/Waila$ConfigGeneral
+# playerAnimator 0.4 (1.16.5): one bending helper for each model part; from 1.18 on one for all parts, in another package and with other methods
+dev/kosmx/playerAnim/impl/IBendHelper	org/kylebeep/legacyconnector/compat/playeranim/IBendHelper
+dev/kosmx/playerAnim/impl/IBendHelper$DummyBendable	org/kylebeep/legacyconnector/compat/playeranim/IBendHelper$DummyBendable
+dev/kosmx/playerAnim/impl/animation/BendHelper	org/kylebeep/legacyconnector/compat/playeranim/BendHelper
