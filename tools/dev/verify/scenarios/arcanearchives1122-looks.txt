@@ -1,0 +1,343 @@
+# Arcane Archives 0.2.0.25 (1.12.2), how it looks: every block by itself from close by, as a player places it, every item in a double chest and in the hand.
+# judge: each picture against the mod's own models and textures; nothing pink and black, nothing missing, no block that hides its neighbour or the floor under it.
+#   NOPERF=1 tools/dev/verify-client.sh arcanearchives1122-looks
+mods: 1.12.2 arcanearchives-0.2.0.25
+mods: 1.12.2 mysticallib-1.12.2-1.13
+failures: all
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -4 149 -8 72 149 6 minecraft:smooth_stone
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 1.5 180 30
+js sGive(0,":radiant_chest",1)
+wait 5
+js cLook(0,149,-1,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:radiant_chest .* :: sBlock(0,150,-1)
+cmd /tp @s 5.5 150 1.5 180 30
+js sGive(0,":radiant_trove",1)
+wait 5
+js cLook(5,149,-1,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:radiant_trove .* :: sBlock(5,150,-1)
+cmd /tp @s 10.5 150 1.5 180 30
+js sGive(0,":radiant_tank",1)
+wait 5
+js cLook(10,149,-1,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:radiant_tank .* :: sBlock(10,150,-1)
+cmd /tp @s 15.5 150 1.5 180 30
+js sGive(0,":radiant_crafting_table",1)
+wait 5
+js cLook(15,149,-1,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:radiant_crafting_table .* :: sBlock(15,150,-1)
+cmd /tp @s 20.5 150 1.5 180 30
+js sGive(0,":gemcutters_table",1)
+wait 5
+js cLook(20,149,-1,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:gemcutters_table .* :: sBlock(20,150,-1)
+cmd /tp @s 25.5 150 1.5 180 30
+js sGive(0,":radiant_resonator",1)
+wait 5
+js cLook(25,149,-1,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:radiant_resonator .* :: sBlock(25,150,-1)
+cmd /tp @s 30.5 150 1.5 180 30
+js sGive(0,":lectern_manifest",1)
+wait 5
+js cLook(30,149,-1,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:lectern_manifest .* :: sBlock(30,150,-1)
+cmd /tp @s 35.5 150 1.5 180 30
+js sGive(0,":brazier_of_hoarding",1)
+wait 5
+js cLook(35,149,-1,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:brazier_of_hoarding .* :: sBlock(35,150,-1)
+cmd /tp @s 40.5 150 1.5 180 30
+js sGive(0,":storage_raw_quartz",1)
+wait 5
+js cLook(40,149,-1,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:storage_raw_quartz .* :: sBlock(40,150,-1)
+cmd /tp @s 45.5 150 1.5 180 30
+js sGive(0,":storage_shaped_quartz",1)
+wait 5
+js cLook(45,149,-1,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:storage_shaped_quartz .* :: sBlock(45,150,-1)
+cmd /tp @s 50.5 150 1.5 180 30
+js sGive(0,":radiant_lantern",1)
+wait 5
+js cLook(50,149,-1,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:radiant_lantern .* :: sBlock(50,150,-1)
+cmd /tp @s 55.5 150 1.5 180 30
+js sGive(0,":quartz_sliver",1)
+wait 5
+js cLook(55,149,-1,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:quartz_sliver .* :: sBlock(55,150,-1)
+# on a wall: the lantern, the sliver; on a chest: the crystal; over the resonator its cluster
+cmd /setblock 60 150 -2 minecraft:stone
+cmd /tp @s 60.5 150 1.5 180 10
+js sGive(0,":radiant_lantern",1)
+wait 5
+js cLook(60,150,-2,0.5,0.5,1)
+wait 3
+button 1 2
+wait 8
+expect ^:radiant_lantern :: sBlock(60,150,-1)
+cmd /setblock 65 150 -2 minecraft:chest
+cmd /tp @s 65.5 150 1.5 180 10
+js sGive(0,":monitoring_crystal",1)
+wait 5
+js sShift(true)
+wait 5
+js cLook(65,150,-2,0.5,0.5,0.9)
+wait 3
+button 1 2
+wait 3
+js sShift(false)
+wait 8
+expect ^:monitoring_crystal .*net mine$ :: sBlock(65,150,-1)
+cmd /setblock 25 151 -1 arcanearchives:raw_quartz_cluster[meta=1]
+cmd /setblock 70 150 -2 minecraft:stone
+cmd /tp @s 70.5 150 1.5 180 10
+js sGive(0,":quartz_sliver",1)
+wait 5
+js cLook(70,150,-2,0.5,0.5,1)
+wait 3
+button 1 2
+wait 8
+expect ^:quartz_sliver :: sBlock(70,150,-1)
+# something in them
+js sPipe(0,150,-1,null,"cobblestone",200)
+js sPipe(5,150,-1,null,"diamond",1234)
+js sFluid(10,150,-1,"minecraft:water",9000)
+js sClear()
+cmd /gamemode creative @s
+js sBare(true)
+cmd /tp @s 0.5 149.9 1.3 180 25
+wait 40
+shot block-radiant_chest
+cmd /tp @s 1.9 150.3 0.9 135 35
+wait 5
+shot block-radiant_chest-side
+cmd /tp @s 5.5 149.9 1.3 180 25
+wait 8
+shot block-radiant_trove
+cmd /tp @s 6.9 150.3 0.9 135 35
+wait 5
+shot block-radiant_trove-side
+cmd /tp @s 10.5 149.9 1.3 180 25
+wait 8
+shot block-radiant_tank
+cmd /tp @s 11.9 150.3 0.9 135 35
+wait 5
+shot block-radiant_tank-side
+cmd /tp @s 15.5 149.9 1.3 180 25
+wait 8
+shot block-radiant_crafting_table
+cmd /tp @s 16.9 150.3 0.9 135 35
+wait 5
+shot block-radiant_crafting_table-side
+cmd /tp @s 20.5 150.2 2 180 20
+wait 8
+shot block-gemcutters_table
+cmd /tp @s 21.9 150.3 0.9 135 35
+wait 5
+shot block-gemcutters_table-side
+# from the side of the wheel, two blocks away
+cmd /tp @s 18 150 -2.4
+js cLook(19,151,-1,0.7,0.1,0.3)
+wait 5
+shot block-gemcutters_table-wheel
+cmd /tp @s 20 150 -3.6
+js cLook(19,151,-1,0.9,0,0.3)
+wait 5
+shot block-gemcutters_table-back
+cmd /tp @s 25.5 149.9 1.3 180 25
+wait 8
+shot block-radiant_resonator
+cmd /tp @s 26.9 150.3 0.9 135 35
+wait 5
+shot block-radiant_resonator-side
+# the crystal above it, whole
+cmd /tp @s 27.3 150 1.1
+js cLook(25,151,-1,0.5,0.1,0.5)
+wait 5
+shot crystal-up
+cmd /tp @s 23.6 150 -3.2
+js cLook(25,151,-1,0.5,0.1,0.5)
+wait 5
+shot crystal-up-back
+# one on each side of a stone, as a player can place it
+cmd /setblock 53 151 -5 minecraft:stone
+cmd /setblock 53 150 -5 arcanearchives:raw_quartz_cluster[meta=0]
+cmd /setblock 53 152 -5 arcanearchives:raw_quartz_cluster[meta=1]
+cmd /setblock 53 151 -6 arcanearchives:raw_quartz_cluster[meta=2]
+cmd /setblock 53 151 -4 arcanearchives:raw_quartz_cluster[meta=3]
+cmd /setblock 52 151 -5 arcanearchives:raw_quartz_cluster[meta=4]
+cmd /setblock 54 151 -5 arcanearchives:raw_quartz_cluster[meta=5]
+cmd /tp @s 55.6 150 -2.6
+js cLook(53,151,-5,0.5,0.5,0.5)
+wait 20
+shot crystal-sides
+cmd /tp @s 50.4 150 -7.5
+js cLook(53,151,-5,0.5,0.5,0.5)
+wait 5
+shot crystal-sides-back
+cmd /tp @s 30.5 150.2 2 180 20
+wait 8
+shot block-lectern_manifest
+cmd /tp @s 31.9 150.3 0.9 135 35
+wait 5
+shot block-lectern_manifest-side
+cmd /tp @s 35.5 149.9 1.3 180 25
+wait 8
+shot block-brazier_of_hoarding
+cmd /tp @s 36.9 150.3 0.9 135 35
+wait 5
+shot block-brazier_of_hoarding-side
+cmd /tp @s 40.5 149.9 1.3 180 25
+wait 8
+shot block-storage_raw_quartz
+cmd /tp @s 41.9 150.3 0.9 135 35
+wait 5
+shot block-storage_raw_quartz-side
+cmd /tp @s 45.5 149.9 1.3 180 25
+wait 8
+shot block-storage_shaped_quartz
+cmd /tp @s 46.9 150.3 0.9 135 35
+wait 5
+shot block-storage_shaped_quartz-side
+cmd /tp @s 50.5 149.9 1.3 180 25
+wait 8
+shot block-radiant_lantern
+cmd /tp @s 51.9 150.3 0.9 135 35
+wait 5
+shot block-radiant_lantern-side
+cmd /tp @s 55.5 149.9 1.3 180 25
+wait 8
+shot block-quartz_sliver
+cmd /tp @s 56.9 150.3 0.9 135 35
+wait 5
+shot block-quartz_sliver-side
+cmd /tp @s 60.5 149.9 1.3 180 25
+wait 8
+shot block-radiant_lantern-wall
+cmd /tp @s 61.9 150.3 0.9 135 35
+wait 5
+shot block-radiant_lantern-wall-side
+cmd /tp @s 65.5 149.9 1.3 180 25
+wait 8
+shot block-monitoring_crystal
+cmd /tp @s 66.9 150.3 0.9 135 35
+wait 5
+shot block-monitoring_crystal-side
+cmd /tp @s 70.5 149.9 1.3 180 25
+wait 8
+shot block-quartz_sliver-wall
+cmd /tp @s 71.9 150.3 0.9 135 35
+wait 5
+shot block-quartz_sliver-wall-side
+cmd /setblock 0 150 -6 minecraft:chest[type=left,facing=south]
+cmd /setblock 1 150 -6 minecraft:chest[type=right,facing=south]
+cmd /tp @s 1.5 150 -3.5 180 30
+js onServer(function(l,p){var a="raw_quartz shaped_quartz radiant_dust scintillating_inlay containment_field matrix_brace material_interface radiant_key manifest tome_arcana letter_invitation letter_resignation writ_expulsion radiant_amphora devouring_charm scepter_revelation scepter_manipulation gemsocket debugorb slaughtergleam murdergleam agegleam cleansegleam switchgleam salvegleam munchstone orderstone mindspindle elixirspindle mountaintear rivertear parchtear phoenixway stormway chromatic_powder full_spectrum_chromatic_powder radiant_chest radiant_trove radiant_tank radiant_crafting_table gemcutters_table radiant_resonator lectern_manifest brazier_of_hoarding storage_raw_quartz storage_shaped_quartz radiant_lantern quartz_sliver monitoring_crystal raw_quartz_cluster".split(" "),m=[];a.forEach(function(n,i){try{var c=l.getBlockEntity(at(i<27?1:0,150,-6));c.setItem(i%27,new IS(item(":"+n)));}catch(e){m.push(n+" "+e);}});return "filled but "+(m.join(", ")||"none");})
+wait 5
+js sBare(false)
+use
+wait 10
+js cMenu()
+shot items-1
+# no part of any model of the mod is the missing texture: every state of every block, every item, counted in the models themselves
+js missingParts()
+expect ^parts [1-9]\d\d\d+ of [1-9]\d+ models, missing none$ :: missingParts()
+# the corner points of the crystal in hundredths of a block, lowest and highest on x y z, worked out from raw_quartz.obj and the turns of its blockstate in Forge 1.12.2's order
+expect ^down 4:99 6:124 3:100 \| up 4:99 -24:94 0:97 \| north 1:96 3:100 6:124 \| south 4:99 3:100 -24:94 \| west 6:124 3:100 4:99 \| east -24:94 3:100 1:96$ :: corners(":raw_quartz_cluster")
+# the pictures the resonator's two models are made of: placed, and as an item
+js function m_class(m){return m.getClass().getSimpleName();} function resonator(){return T("net.minecraft.core.registries.BuiltInRegistries").BLOCK.get(T("net.minecraft.resources.ResourceLocation").parse("arcanearchives:radiant_resonator"));} function placed(){return mc.getBlockRenderer().getBlockModel(resonator().defaultBlockState());} function held(){return mc.getItemRenderer().getItemModelShaper().getItemModel(new (T("net.minecraft.world.item.ItemStack"))(resonator()));} "asked"
+js function sprites(m){var R=T("net.minecraft.util.RandomSource").create(0),set={},q=m.getQuads(null,null,R);for(var i=0;i<q.size();i++)set[String(q.get(i).getSprite().contents().name())]=1;return Object.keys(set).sort().join(" ");} "placed "+m_class(placed())+" "+sprites(placed())+" | item "+m_class(held())+" "+sprites(held())
+expect legacy_water_still.*iron_bars :: "item "+sprites(held())
+expect ^no$ :: sprites(held()).indexOf("missing")<0?"no":"yes"
+close
+# (the hand is not drawn either while the screen is cleared of everything)
+cmd /tp @s 30.5 150 5.5 0 0
+js sGive(0,":scepter_manipulation",1)
+wait 15
+shot hand-scepter_manipulation
+js sGive(0,":scepter_revelation",1)
+wait 15
+shot hand-scepter_revelation
+js sGive(0,":radiant_amphora",1)
+wait 15
+shot hand-radiant_amphora
+js sGive(0,":manifest",1)
+wait 15
+shot hand-manifest
+js sGive(0,":tome_arcana",1)
+wait 15
+shot hand-tome_arcana
+js sGive(0,":devouring_charm",1)
+wait 15
+shot hand-devouring_charm
+js sGive(0,":munchstone",1)
+wait 15
+shot hand-munchstone
+js sGive(0,":stormway",1)
+wait 15
+shot hand-stormway
+js sGive(0,":radiant_chest",1)
+wait 15
+shot hand-radiant_chest
+js sGive(0,":radiant_trove",1)
+wait 15
+shot hand-radiant_trove
+js sGive(0,":radiant_tank",1)
+wait 15
+shot hand-radiant_tank
+js sGive(0,":gemcutters_table",1)
+wait 15
+shot hand-gemcutters_table
+js sGive(0,":monitoring_crystal",1)
+wait 15
+shot hand-monitoring_crystal
+js sGive(0,":raw_quartz",1)
+wait 15
+shot hand-raw_quartz
+js sGive(0,":radiant_resonator",1)
+wait 15
+shot hand-radiant_resonator
+js sBare(false)
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError
