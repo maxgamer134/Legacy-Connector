@@ -124,4 +124,33 @@ expect ^timing$ :: SEE.time(300)
 wait 400
 expect ^frames [0-9]+ middle :: SEE.timed()
 shot see-through1710-collected-crowd
+cmd /kill @e[type=minecraft:armor_stand]
+# saved, closed, started again and opened again: the same suit in the same world
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/see-through-suit-fisk.js").normalize().toAbsolutePath())); "loaded"
+wait 40
+expect ^worn 4$ :: "worn " + server.getPlayerList().getPlayers().get(0).getInventory().armor.stream().filter(function (s) { return !s.isEmpty(); }).count()
+expect ^source \w+$ :: SEE.source()
+expect ^camera$ :: SEE.camera()
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^wears none 4$ :: PACK.wear("none")
+wait 40
+expect ^kept open none [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","none")
+expect ^wears full 4$ :: PACK.wear("full")
+wait 40
+expect ^kept open full [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","full")
+expect ^wears half 4$ :: PACK.wear("half")
+wait 40
+expect ^kept open half [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","half")
+shot see-through1710-collected-again-half
+expect ^wears light 4$ :: PACK.wear("light")
+wait 40
+expect ^kept open light [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","light")
+expect ^wears both 4$ :: PACK.wear("both")
+wait 40
+expect ^kept open both [0-9]+,[0-9]+,[0-9]+$ :: SEE.keep("open","both")
+expect ^open .* apart ([89]|[1-9][0-9]+) off [0-3] [0-3]$ :: SEE.judge("open")
 logabsent Error rendering entity|Rendering entity in world
