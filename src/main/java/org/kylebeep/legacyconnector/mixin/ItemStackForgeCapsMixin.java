@@ -43,6 +43,13 @@ public abstract class ItemStackForgeCapsMixin implements Caps1201.Holder1201, IC
         if (same != null) cir.setReturnValue(same);
     }
 
+    /** Stacks that are the same have the same hash (see {@link Caps1201#hashWithoutCaps}). */
+    @Inject(method = "hashItemAndComponents", at = @At("RETURN"), cancellable = true)
+    private static void legacyconnector$hashWithoutCaps(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+        Integer hash = Caps1201.hashWithoutCaps(stack);
+        if (hash != null) cir.setReturnValue(hash);
+    }
+
     /**
      * Forge 1.20.1's game objects were capability providers: this one is one again, answering through the layer (see {@link Caps1201#objectGetCapability}).
      * The form without a side stays the interface's, which asks this one: a class's own override answers it too.
