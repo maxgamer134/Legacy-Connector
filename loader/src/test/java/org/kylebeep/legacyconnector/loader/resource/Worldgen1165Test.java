@@ -400,7 +400,7 @@ class Worldgen1165Test {
     void aFeatureRegisteredInCodeIsLeftToTheRunningGame() {
         Map<String, byte[]> m = new LinkedHashMap<>();
         m.put("data/m/worldgen/configured_feature/rock.json", "{\"type\":\"m:rock\",\"config\":{}}".getBytes(StandardCharsets.UTF_8));
-        m.put("data/m/worldgen/biome/meadow.json", "{\"features\":[[],[],[],[],[],[],[\"m:vein\",\"m:rock\",\"other:seam\"],[],[],[]],\"carvers\":{}}"
+        m.put("data/m/worldgen/biome/meadow.json", "{\"depth\":0.1,\"features\":[[],[],[],[],[],[],[\"m:vein\",\"m:rock\",\"other:seam\"],[],[],[]],\"carvers\":{}}"
                 .getBytes(StandardCharsets.UTF_8));
         Map<String, byte[]> out = Worldgen1165.applyAll(m, new DataConverter1201.Stats());
         assertEquals("[\"m:rock\"]", json(out.get("data/m/worldgen/biome/meadow.json")).getAsJsonArray("features").get(6).toString());
