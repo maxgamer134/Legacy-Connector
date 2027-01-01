@@ -82,6 +82,15 @@ public final class PlayerSwapRuntime {
         return adapterFor(player, slot) != null && !SwapGuard.inside(player, slot);
     }
 
+    /**
+     * Whether {@code Player.tick} is where the player's legacy {@code onUpdate} runs. Not for a server player: its {@code onUpdate} is {@code ServerPlayer.tick}
+     * (EntityPlayerMP.onUpdate, the light turn). {@code ServerPlayer.doTick}, 1.7.10's and 1.12.2's {@code onUpdateEntity}, calls {@code Player.tick} for the
+     * whole living update; the override in its place would lead to the light turn a second time, and effects, hunger and air would stand still.
+     */
+    public static boolean wantsPlayerTick(Object self) {
+        return !(self instanceof net.minecraft.server.level.ServerPlayer) && wants(self, SwapSlot.TICK);
+    }
+
     /** Runs the override; the result (boxed) or {@link #VOID} when it ran, {@link #NOT_HANDLED} when it could not (the game's own code goes on). */
     public static Object call(Object self, SwapSlot slot, Object a, Object b, Object c) {
         Entity player = (Entity) self;
