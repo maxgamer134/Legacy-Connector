@@ -1,0 +1,19 @@
+# Immersive Engineering's 1.7.10 ores: as many of each kind in a chunk of new land as the original 1.7.10 game puts there. The original server makes its own land
+# (spec forge1710ores) and its saved chunks are counted block by block; then the land of this world is counted the same way, both 17 by 17 chunks.
+#   JAVA8_HOME=<Java 8> MINECRAFT_EULA=true tools/dev/verify-client.sh ieores1710-beside-original
+# judge: nothing to look at; the numbers are the answer.
+mods: 1.7.10 ImmersiveEngineering-0.7.7
+world: minecraft:normal
+original: forge1710ores
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+expect ^VIEW 8 :: (function(){mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(8));mc.options.broadcastOptions();return 'VIEW '+mc.options.renderDistance().get();})()
+js KINDS=['copper','bauxite','lead','silver','nickel']; OLD=(function(){var F=Java.type('java.nio.file.Files'),e=JSON.parse(String(F.readString(mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1710ores').resolve('expected.json')))),c=e.census,o={chunks:c.chunks.length,all:0,kind:[0,0,0,0,0],high:{},ground:0};var ore=c.names.indexOf('ImmersiveEngineering:ore');c.chunks.forEach(function(k){for(var i=0;i<k[2].length;i++){if(k[2][i]%1024!=ore)continue;o.all++;o.kind[k[3][i]]++;var s=k[2][i]/1024>>12;o.high[s]=(o.high[s]||0)+1;}});return o;})(); 'ready'
+expect ^ORIGINAL chunks [1-9]\d\d all [1-9]\d\d+ :: 'ORIGINAL chunks '+OLD.chunks+' all '+OLD.all+' a chunk '+(OLD.all/OLD.chunks).toFixed(1)+': '+KINDS.map(function(n,i){return n+' '+(OLD.kind[i]/OLD.chunks).toFixed(1);}).join(', ')+'; by sixteen heights from 0 up: '+[0,1,2,3,4,5,6,7].map(function(s){return ((OLD.high[s]||0)/OLD.chunks).toFixed(1);}).join(' ')
+js NEW=function(){var J=Java.type,l=server.overworld(),R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,CC=J('net.minecraft.world.level.chunk.PalettedContainer$CountConsumer'),o={chunks:0,all:0,kind:[0,0,0,0,0],high:{},names:{}};server.executeBlocking(function(){for(var x=-8;x<=8;x++)for(var z=-8;z<=8;z++){var c=l.getChunkSource().getChunkNow(x,z);if(c==null)continue;o.chunks++;var s=c.getSections();for(var i=0;i<s.length;i++){if(s[i].hasOnlyAir())continue;var y=c.getSectionYFromSectionIndex(i);s[i].getStates().count(new CC({accept:function(st,n){var k=String(R.getKey(st.getBlock()));if(k.indexOf('immersiveengineering:')!=0||!/ore/i.test(k))return;var q=k.substring(21).replace('_deepslate','D');var at=/bauxite|D_1$/.test(q)?1:/lead|D_2$/.test(q)?2:/silver|D_3$/.test(q)?3:/nickel|D_4$/.test(q)?4:0;o.all+=n;o.kind[at]+=n;o.high[y]=(o.high[y]||0)+n;o.names[q]=at;}}));}}});return o;}; 'ready'
+wait 400
+expect within 90 ^LAND 289 chunks$ :: 'LAND '+NEW().chunks+' chunks'
+js N=NEW(); 'taken'
+expect ^NEW chunks 289 all [1-9]\d\d+ :: 'NEW chunks '+N.chunks+' all '+N.all+' a chunk '+(N.all/N.chunks).toFixed(1)+': '+KINDS.map(function(n,i){return n+' '+(N.kind[i]/N.chunks).toFixed(1);}).join(', ')+'; by sixteen heights from -64 up: '+[-4,-3,-2,-1,0,1,2,3,4,5,6,7].map(function(s){return ((N.high[s]||0)/N.chunks).toFixed(1);}).join(' ')+'; names '+JSON.stringify(N.names)
+expect ^SHARE .* all within a tenth$ :: (function(){var bad=[],t=KINDS.map(function(n,i){var r=(N.kind[i]/N.chunks)/(OLD.kind[i]/OLD.chunks);if(!(r>0.9&&r<1.1))bad.push(n);return n+' '+r.toFixed(3);}).join(', ');return 'SHARE of the original, '+t+', together '+((N.all/N.chunks)/(OLD.all/OLD.chunks)).toFixed(3)+(bad.length?' outside: '+bad.join(' '):' all within a tenth');})()
