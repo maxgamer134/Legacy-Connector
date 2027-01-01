@@ -17,6 +17,8 @@ public final class EffectsAfterRemoval {
             return;
         }
         var held = new LinkedHashMap<>(living.getActiveEffectsMap());
+        // one that is gone already had its effects told so; a mod that removes it twice must not tell them again
+        if (entity.isRemoved()) living.getActiveEffectsMap().clear();
         entity.discard();
         held.forEach(living.getActiveEffectsMap()::putIfAbsent);
     }
