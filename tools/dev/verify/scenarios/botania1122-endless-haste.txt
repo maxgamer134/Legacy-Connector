@@ -22,9 +22,12 @@ cmd /effect give @s minecraft:speed 480
 wait 20
 # the game's own endless effect; the mod reads the number its own game gave it, less the ticks since
 expect ^ENDLESS -1 the mod reads true$ :: R.onServer(function (p) { var it = EB.wrap(p).getActivePotionEffects().iterator(), n = 0; while (it.hasNext()) { var e = it.next(); if (e.getAmplifier() === 1) n = e.getDuration(); } return "ENDLESS " + p.getEffect(HASTE).getDuration() + " the mod reads " + (n > 2147483000); })
-js var FIRST = R.onServer(function (p) { var it = EB.wrap(p).getActivePotionEffects().iterator(), n = 0; while (it.hasNext()) { var e = it.next(); if (e.getAmplifier() === 1) n = e.getDuration(); } return n; }); FIRST
+# the ring gives its haste anew every tick, so that number stands still, as in the original; an endless effect left alone falls for the mod
+cmd /effect give @s minecraft:strength infinite 3
+wait 5
+js var FIRST = R.onServer(function (p) { var it = EB.wrap(p).getActivePotionEffects().iterator(), n = 0; while (it.hasNext()) { var e = it.next(); if (e.getAmplifier() === 3) n = e.getDuration(); } return n; }); FIRST
 wait 40
-expect ^FELL by ([3-9]\d|1\d\d)$ :: "FELL by " + (FIRST - R.onServer(function (p) { var it = EB.wrap(p).getActivePotionEffects().iterator(), n = 0; while (it.hasNext()) { var e = it.next(); if (e.getAmplifier() === 1) n = e.getDuration(); } return n; }))
+expect ^FELL by ([3-9]\d|1\d\d)$ :: "FELL by " + (FIRST - R.onServer(function (p) { var it = EB.wrap(p).getActivePotionEffects().iterator(), n = 0; while (it.hasNext()) { var e = it.next(); if (e.getAmplifier() === 3) n = e.getDuration(); } return n; }))
 js mc.execute(function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); }); "open"
 wait 10
 shot endless-haste
