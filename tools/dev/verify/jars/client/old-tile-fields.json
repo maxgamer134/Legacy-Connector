@@ -1,0 +1,6 @@
+{"suite": "old-tile-fields",
+ "jars": [
+  {"line": ["1.7.10", "Thaumcraft-1.7.10-4.2.3.5"], "file": "Thaumcraft-1.7.10-4.2.3.5.jar", "project": "curseforge", "version": "2227552", "size": 12565807, "sha1": "3f51b473f9ef7a94d1a9e01f6784af1cfd811649", "sha512": "7702c1d4a7fc47031c9daf6aa1edd5972f46ac5fb8b4289ed7ae7c45a3c95070c97e4eeb76c3bf9c14bd95f91575997521249f1c3a64130365dff92a0b766ff3", "url": "https://mediafilez.forgecdn.net/files/2227/552/Thaumcraft-1.7.10-4.2.3.5.jar"},
+  {"line": ["1.12.2", "ironchest-1.12.2"], "file": "ironchest-1.12.2-7.0.72.847.jar", "project": "curseforge", "version": "2747935", "size": 956692, "sha1": "adc4c785a484c5d5a4ab9a29e1937faeed4312dd", "sha512": "57e654b5b9e84de1518dcea061328d9cbcda5741f39f0cc8a189cfbee6478e4d176e5e2c88bf2a7401d293806bc779b51f28d74e130ba7641349ce4863006e2b", "url": "https://mediafilez.forgecdn.net/files/2747/935/ironchest-1.12.2-7.0.72.847.jar"}
+ ],
+ "missing": []}

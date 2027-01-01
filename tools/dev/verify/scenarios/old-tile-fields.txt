@@ -1,0 +1,37 @@
+# The data commands name the fields of an old mod's tile entity at the top level, as the old game did: /setblock with data and /data merge on a tile entity in the
+# world (1.7.10 Thaumcraft's jar, 1.12.2 Iron Chests). And a 1.12.2 machine's own player ends the use of its food by itself (EntityLivingBase.onItemUseFinish).
+# judge: -jar: the jar is two thirds full of a light blue liquid; the chest beside it looks west (its lock to the left of the picture's middle).
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.12.2 ironchest-1.12.2
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill 0 148 0 8 148 8 minecraft:stone
+cmd /fill 0 149 0 8 154 8 minecraft:air
+cmd /tp @s 4.0 149 2.5 0 20
+wait 40
+js lcT=Java.type; lcBP=lcT("net.minecraft.core.BlockPos"); lcW=function(){return lcT("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(server.overworld());}; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcJar=function(){return lcOn(function(){var t=lcW().getTileEntity(3,149,5);return "jar "+t.amount+" "+(t.aspect==null?"empty":t.aspect.getTag());});}; lcChest=function(x){return lcOn(function(){var t=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld()).getTileEntity(new (lcT("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"))(x,149,5));return "chest "+String(t.getFacing()).toLowerCase();});}; "ready"
+js lcR=lcOn(function(p){lcW().setBlock(3,149,5,lcT("thaumcraft.common.config.ConfigBlocks").blockJar,0,3);return "placed";}); lcR
+expect ^jar 0 empty$ :: lcJar()
+cmd /data merge block 3 149 5 {Aspect:"aqua",Amount:42s}
+wait 5
+expect ^jar 42 aqua$ :: lcJar()
+# a second one keeps what it does not name
+cmd /data merge block 3 149 5 {Amount:40s}
+wait 5
+expect ^jar 40 aqua$ :: lcJar()
+cmd /setblock 5 149 5 ironchest:iron_chest{facing:2b}
+wait 5
+expect ^chest north$ :: lcChest(5)
+cmd /data merge block 5 149 5 {facing:4b}
+wait 5
+expect ^chest west$ :: lcChest(5)
+wait 20
+shot oldfields-jar
+js lcEat=lcOn(function(p){var L="legacyconnector.v1_12_2.net.",w=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld()),H=lcT(L+"minecraft.util.EnumHand").MAIN_HAND,G=new (lcT("com.mojang.authlib.GameProfile"))(new (lcT("java.util.UUID"))(7,7),"[machine]"),f=new (lcT(L+"minecraftforge.common.util.FakePlayer"))(w,G);f.getFoodStats().setFoodLevel(10);f.setHeldItem(H,new (lcT(L+"minecraft.item.ItemStack"))(lcT(L+"minecraft.init.Items").APPLE,3));f.setActiveHand(H);var a=f.isHandActive();f.mcc$onItemUseFinish();return "using "+a+", apples "+f.getHeldItem(H).getCount()+", food "+f.getFoodStats().getFoodLevel()+", then "+f.isHandActive();}); lcEat
+# an apple is worth 4
+expect ^using true, apples 2, food 14, then false$ :: lcEat
