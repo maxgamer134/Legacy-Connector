@@ -195,6 +195,16 @@ class Pins(unittest.TestCase):
             with self.assertRaises(client.ScenarioError):
                 client.parse_scenario("s", "prop: " + bad + "\nwait 1\n")
 
+    def test_a_mod_may_be_left_one_host_of_the_web(self):
+        sc = client.parse_scenario("s", "mods: . a\nweb: raw.example.org\nwait 1\n")
+        opts = client.with_props({}, sc.props)["JAVA_TOOL_OPTIONS"].split()
+        self.assertIn("-Dhttp.nonProxyHosts=localhost|127.*|raw.example.org", opts)
+        self.assertIn("-Dhttps.proxyHost=127.0.0.1", opts)
+        self.assertNotIn("example", " ".join(client.parse_scenario("s", "web: none\nwait 1\n").props))
+        for bad in ("", "*", "a b.c", "x|y.z", "*.example.org"):
+            with self.assertRaises(client.ScenarioError):
+                client.parse_scenario("s", "web: " + bad + "\nwait 1\n")
+
     def test_mods_of_the_oldest_versions_get_their_name_tables(self):
         self.assertEqual({"VERIFY_EXTRA": "-Pmappings125"}, ci_client.name_tables(ci_client.manifest("rp125-covers")))
         self.assertEqual({}, ci_client.name_tables(ci_client.manifest("redpower147-frame-chest")))

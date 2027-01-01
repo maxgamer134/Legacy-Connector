@@ -1,0 +1,414 @@
+# FiskTag, the laser tag mod inside the jar of Fisk's Superheroes (1.7.10): its three blocks, a small map of our own read from a zip (the mod would fetch its maps from the web), every one of its twelve modes started with a player,
+# the loadout screen clicked slot by slot, every weapon fired, the score table and a tournament. Judge the shots: suit and weapon in the hand, health, ammunition and match bars, the map standing (stone floor, glass rim, no marker blocks left).
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+failures: all
+web: raw.githubusercontent.com
+js LM=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft');cl=LM.class.getClassLoader(); T=function(n){return cl.loadClass('com.fiskmods.'+n).static;}; IS=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');LI=Java.type('legacyconnector.v1_7_10.net.minecraft.item.Item'); EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); BP=Java.type('net.minecraft.core.BlockPos');RL=Java.type('net.minecraft.resources.ResourceLocation');CT=Java.type('net.minecraft.world.inventory.ClickType'); MS=Java.type('net.minecraft.world.item.ItemStack'); out='none'; why=function(e){var c=e;while(c!=null&&c.getCause&&c.getCause()!=null)c=c.getCause();var s='err '+c;try{var t=c.getStackTrace();for(var i=0;i<4&&i<t.length;i++)s+=' @ '+t[i];}catch(x){}return s;}; srv=function(f){var r='none';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0));}catch(e){r=why(e);}});out=''+r;return out;}; cli=function(f){var r='none';mc.executeBlocking(function(){try{r=f();}catch(e){r=why(e);}});out=''+r;return out;}; name=function(s){if(s==null)return 'nothing';var m=(s instanceof MS)?s:s.mcc$modern();return m.isEmpty()?'nothing':BR.ITEM.getKey(m.getItem())+' x'+m.getCount();}; give=function(p,slot,s){p.getInventory().setItem(slot,s.mcc$modern());p.inventoryMenu.broadcastChanges();}; fld=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}throw 'no field '+n;}; menu=function(){var m=mc.player.containerMenu,a=[];for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i).getItem();if(!s.isEmpty())a.push(i+'='+name(s));}return a.join(' ');}; shift=function(i){return cli(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,CT.QUICK_MOVE,mc.player);return 'shift '+i;});}; at=function(x,y,b){return cli(function(){var s=mc.screen;if(s==null)return 'no screen';s.mouseMoved(x,y);var r=s.mouseClicked(x,y,b||0);if(mc.screen===s)s.mouseReleased(x,y,b||0);return 'clicked '+r;});}; slotAt=function(i,b){var s=mc.screen,q=mc.player.containerMenu.slots.get(i);return at(s.getGuiLeft()+q.x+8,s.getGuiTop()+q.y+8,b||0);}; legacyGui=function(){var s=mc.screen;if(s==null)return null;var c=s.getClass();while(c!=null){var fs=c.getDeclaredFields();for(var i=0;i<fs.length;i++){fs[i].setAccessible(true);if(java.lang.reflect.Modifier.isStatic(fs[i].getModifiers()))continue;var v=fs[i].get(s);if(v!=null&&v.getClass().getName().indexOf('com.fiskmods')==0)return v;}c=c.getSuperclass();}return null;}; gui=function(){var g=legacyGui();return g==null?(mc.screen==null?'none':mc.screen.getClass().getSimpleName()):g.getClass().getSimpleName();}; open=function(id,x,y,z){return srv(function(p){var l=EB.wrap(p);l.openGui('fiskheroes',id,l.worldObj,x,y,z);return 'asked '+id;});}; shut=function(){return cli(function(){if(mc.player!=null&&mc.screen!=null)mc.player.closeContainer();mc.setScreen(null);return 'shut';});}; put=function(n,x,y,z){return srv(function(p){var b=BR.BLOCK.get(RL.parse('fiskheroes:'+n));var l=EB.wrap(p).worldObj;var k=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block');var o=k.blockRegistry.getObject('fiskheroes:'+n);l.setBlock(x,y,z,o,2,3);return 'put '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new BP(x,y,z)).getBlock());});}; tile=function(x,y,z){return EB.wrap(server.getPlayerList().getPlayers().get(0)).worldObj.getTileEntity(x,y,z);}; 'library'
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 156 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 30
+wait 40
+expect ^loaded true running true$ :: 'loaded '+(Java.type('net.neoforged.fml.ModList').get().isLoaded('fiskheroes'))+' running '+!server.tickRateManager().isFrozen()
+js zipTo=function(path,m){var F=Java.type('java.nio.file.Files'),P=Java.type('java.nio.file.Paths').get(path),Str=Java.type('java.lang.String');F.createDirectories(P.toAbsolutePath().getParent());var z=new (Java.type('java.util.zip.ZipOutputStream'))(F.newOutputStream(P));for(var k in m){z.putNextEntry(new (Java.type('java.util.zip.ZipEntry'))(k));var b=m[k];z.write((typeof b=='string')?new Str(b).getBytes('UTF-8'):b);z.closeEntry();}z.close();return P;};'zip'
+cmd /gamemode creative
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag setup status enable');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).+ :: out
+js srv(function(p){var B=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block').blockRegistry,k=B.getKeys().iterator(),a=[];while(k.hasNext()){var n=''+k.next();if(n.indexOf('fisktag:')==0)a.push(n);}a.sort();for(var i=0;i<a.length;i++)EB.wrap(p).worldObj.setBlock(-2+2*i,149,3,B.getObject(a[i]),0,3);return 'blocks '+a.join(' ');})
+expect ^blocks fisktag:\S+ fisktag:\S+ fisktag:\S+$ :: out
+look 0 25
+wait 20
+shot fisktag-blocks
+js (function(){try{NB=Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound');var W=31,H=6,L=31,b=[],d=[],i;for(i=0;i<W*H*L;i++){b.push(0);d.push(0);}var at3=function(x,y,z,id,m){var q=(y*L+z)*W+x;b[q]=id;d[q]=m;}; for(var x=0;x<W;x++)for(var z=0;z<L;z++){at3(x,0,z,1,0);if(x==0||z==0||x==W-1||z==L-1)for(var y=1;y<4;y++)at3(x,y,z,2,0);} at3(3,1,3,3,4);at3(27,1,27,3,12);at3(15,1,5,3,0);at3(15,1,15,4,0);at3(8,1,8,4,1);at3(22,1,22,4,2);at3(15,1,20,5,0);at3(15,2,20,5,0); var n=new NB();n.setShort('Width',W);n.setShort('Height',H);n.setShort('Length',L);n.setByteArray('Blocks',Java.to(b,'byte[]'));n.setByteArray('Data',Java.to(d,'byte[]'));n.setTag('TileEntities',new (Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList'))()); var ids=new NB();ids.setString('1','minecraft:stone');ids.setString('2','minecraft:glass');var BB=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block').blockRegistry,FB=T('fisktag.common.block.FTBlocks');ids.setString('3',''+BB.getNameForObject(FB.teamSpawnMarker));ids.setString('4',''+BB.getNameForObject(FB.objectiveMarker));ids.setString('5',''+BB.getNameForObject(FB.barrier));n.setTag('BlockIDs',ids); var bo=new (Java.type('java.io.ByteArrayOutputStream'))();Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.CompressedStreamTools').writeCompressed(n,bo); mapZip=zipTo(new (Java.type('java.io.File'))(T('heroes.FiskHeroesCore').getSaveDir(),'fisktag/lcmap.zip').getPath(),{'map.json':'{"name":"LC Square","author":"LC","biome":"Desert","time":6000,"roundLengthMultiplier":1}','terrain.schematic':bo.toByteArray()});out='map written';}catch(e){out=why(e);}})()
+expect ^map written$ :: out
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag maps import lcmap');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).+ :: out
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag maps list');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).*(lcmap|LC Square) :: out
+cmd /tp @s 0.5 149 60.5 180 20
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag setup location 0 149 40');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).+ :: out
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag maps preview lcmap');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+wait 40
+shot fisktag-preview
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag maps preview');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+js srv(function(p){var w=EB.wrap(p).worldObj,d=T('fisktag.FTMapData').get(w),g=T('fisktag.common.configuration.FiskTagConfigRegistry').get('fisktag:default'),M=T('fisktag.common.configuration.FTConfigManager'),n=0;if(g==null)return 'no configuration in '+T('fisktag.common.configuration.FiskTagConfigRegistry').keys(); var it=g.getMaps().values().iterator();while(it.hasNext()){var r=it.next();d.maps.put(r.globalId,M.readMap(Java.type('java.nio.file.Files').newInputStream(mapZip),r.globalId));n++;}d.markDirty();var m=d.getMap(g,'sandstorm');return 'maps '+n+' imported '+g.isImported(d)+' name '+m.getName()+' biome '+m.getBiome().biomeName+' points '+m.getObjectives().size();})
+expect ^maps 7 imported true name LC Square biome Desert points 3$ :: out
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag start fisktag:default sandstorm 300 deathmatch');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).* :: out
+wait 40
+js srv(function(p){var l=EB.wrap(p);said=[];server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'fisktag join '+l.getCommandSenderName()+' red');return 'joined';})
+expect ^joined$ :: out
+wait 30
+js srv(function(p){var l=EB.wrap(p),s=T('fisktag.common.game.match.FiskTagSession').get(l.worldObj),m=s.isPresent()?s.get().getMatch():null;if(m==null)return 'no match';var h=T('heroes.common.hero.HeroTracker').get(l),d=T('fisktag.FTPlayerData').getData(l),n=0;for(var i=0;i<4;i++)if(l.inventory.armorInventory[i]!=null)n++; return 'mode '+m.getGamemode().name+' suit '+(h==null?'none':h.getName?h.getName():''+h)+' pieces '+n+' holds '+name(l.getHeldItem())+' health '+d.getHealth()+'/'+d.getMaxHealth()+' state '+d.getState()+' time '+m.getTimeRemaining()+' on map '+(Math.abs(p.getX())<16&&Math.abs(p.getZ()-40)<16);})
+expect ^mode deathmatch suit (?!none).* pieces [1-4] holds fisktag:.* state PLAYING .*on map true$ :: out
+shot fisktag-deathmatch
+js cli(function(){LM.getMinecraft().displayGuiScreen(T('fisktag.client.gui.GuiSelectWeapon').INSTANCE.init());return 'shown';})
+expect ^shown$ :: out
+wait 30
+expect ^screen GuiSelectWeapon slots 1[0-9]$ :: 'screen '+gui()+' slots '+fld(legacyGui(),'slots').size()
+shot fisktag-loadout
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=0){out='slot none';return;}var b=fld(s.get(0),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(0).getName()+' '+q;})()
+expect ^slot  :: out
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=1){out='slot none';return;}var b=fld(s.get(1),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(1).getName()+' '+q;})()
+expect ^slot  :: out
+wait 10
+shot fisktag-loadout-1
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=2){out='slot none';return;}var b=fld(s.get(2),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(2).getName()+' '+q;})()
+expect ^slot  :: out
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=3){out='slot none';return;}var b=fld(s.get(3),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(3).getName()+' '+q;})()
+expect ^slot  :: out
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=4){out='slot none';return;}var b=fld(s.get(4),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(4).getName()+' '+q;})()
+expect ^slot  :: out
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=5){out='slot none';return;}var b=fld(s.get(5),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(5).getName()+' '+q;})()
+expect ^slot  :: out
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=6){out='slot none';return;}var b=fld(s.get(6),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(6).getName()+' '+q;})()
+expect ^slot  :: out
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=7){out='slot none';return;}var b=fld(s.get(7),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(7).getName()+' '+q;})()
+expect ^slot  :: out
+wait 10
+shot fisktag-loadout-7
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=8){out='slot none';return;}var b=fld(s.get(8),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(8).getName()+' '+q;})()
+expect ^slot  :: out
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=9){out='slot none';return;}var b=fld(s.get(9),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(9).getName()+' '+q;})()
+expect ^slot  :: out
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=10){out='slot none';return;}var b=fld(s.get(10),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(10).getName()+' '+q;})()
+expect ^slot  :: out
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=11){out='slot none';return;}var b=fld(s.get(11),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(11).getName()+' '+q;})()
+expect ^slot  :: out
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=12){out='slot none';return;}var b=fld(s.get(12),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(12).getName()+' '+q;})()
+expect ^slot  :: out
+wait 10
+shot fisktag-loadout-12
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=13){out='slot none';return;}var b=fld(s.get(13),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(13).getName()+' '+q;})()
+expect ^slot  :: out
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=14){out='slot none';return;}var b=fld(s.get(14),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(14).getName()+' '+q;})()
+expect ^slot  :: out
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=15){out='slot none';return;}var b=fld(s.get(15),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(15).getName()+' '+q;})()
+expect ^slot  :: out
+js (function(){var g=legacyGui();if(g==null){out='no screen';return;}var s=fld(g,'slots');if(s.size()<=16){out='slot none';return;}var b=fld(s.get(16),'bounds');var q=at(b.x+b.width/2,b.y+b.height/2,0);out='slot '+s.get(16).getName()+' '+q;})()
+expect ^slot  :: out
+js shut()
+expect ^shut$ :: out
+wait 10
+js (function(){return srv(function(p){var R=T('fisktag.common.weapon.FiskTagWeaponRegistry'),W=T('fisktag.common.weapon.FiskTagWeapon'),c=T('fisktag.common.configuration.FiskTagConfigRegistry').get('fisktag:default').getWeapons(),a=[];for(var i=0;i<c.size();i++)a.push(''+c.get(i).getName());guns=a;return 'weapons '+a.length+' '+a.join(' ');});})()
+expect ^weapons 11  :: out
+js srv(function(p){var l=EB.wrap(p),d=T('fisktag.FTPlayerData').getData(l);d.weapon.set(guns[0]);var s=d.createWeapon();l.inventory.setInventorySlotContents(0,s);p.inventoryMenu.broadcastChanges();return 'gun '+guns[0]+' '+name(s)+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^gun fisktag:.* ammo \d+$ :: out
+slot 0
+wait 15
+look 180 0
+shot gun-0
+js (function(){mc.options.keyAttack.setDown(true);shots=0;out='down';})()
+expect ^down$ :: out
+wait 14
+shot gun-0-fires
+js (function(){mc.options.keyAttack.setDown(false);out='up';})()
+expect ^up$ :: out
+js srv(function(p){var s=EB.wrap(p).getHeldItem();return 'after '+guns[0]+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^after .* ammo \d+$ :: out
+wait 20
+js srv(function(p){var l=EB.wrap(p),d=T('fisktag.FTPlayerData').getData(l);d.weapon.set(guns[1]);var s=d.createWeapon();l.inventory.setInventorySlotContents(0,s);p.inventoryMenu.broadcastChanges();return 'gun '+guns[1]+' '+name(s)+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^gun fisktag:.* ammo \d+$ :: out
+slot 0
+wait 15
+look 180 0
+shot gun-1
+js (function(){mc.options.keyAttack.setDown(true);shots=0;out='down';})()
+expect ^down$ :: out
+wait 14
+shot gun-1-fires
+js (function(){mc.options.keyAttack.setDown(false);out='up';})()
+expect ^up$ :: out
+js srv(function(p){var s=EB.wrap(p).getHeldItem();return 'after '+guns[1]+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^after .* ammo \d+$ :: out
+wait 20
+js srv(function(p){var l=EB.wrap(p),d=T('fisktag.FTPlayerData').getData(l);d.weapon.set(guns[2]);var s=d.createWeapon();l.inventory.setInventorySlotContents(0,s);p.inventoryMenu.broadcastChanges();return 'gun '+guns[2]+' '+name(s)+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^gun fisktag:.* ammo \d+$ :: out
+slot 0
+wait 15
+look 180 0
+shot gun-2
+js (function(){mc.options.keyAttack.setDown(true);shots=0;out='down';})()
+expect ^down$ :: out
+wait 14
+shot gun-2-fires
+js (function(){mc.options.keyAttack.setDown(false);out='up';})()
+expect ^up$ :: out
+js srv(function(p){var s=EB.wrap(p).getHeldItem();return 'after '+guns[2]+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^after .* ammo \d+$ :: out
+wait 20
+js srv(function(p){var l=EB.wrap(p),d=T('fisktag.FTPlayerData').getData(l);d.weapon.set(guns[3]);var s=d.createWeapon();l.inventory.setInventorySlotContents(0,s);p.inventoryMenu.broadcastChanges();return 'gun '+guns[3]+' '+name(s)+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^gun fisktag:.* ammo \d+$ :: out
+slot 0
+wait 15
+look 180 0
+shot gun-3
+js (function(){mc.options.keyAttack.setDown(true);shots=0;out='down';})()
+expect ^down$ :: out
+wait 14
+shot gun-3-fires
+js (function(){mc.options.keyAttack.setDown(false);out='up';})()
+expect ^up$ :: out
+js srv(function(p){var s=EB.wrap(p).getHeldItem();return 'after '+guns[3]+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^after .* ammo \d+$ :: out
+wait 20
+js srv(function(p){var l=EB.wrap(p),d=T('fisktag.FTPlayerData').getData(l);d.weapon.set(guns[4]);var s=d.createWeapon();l.inventory.setInventorySlotContents(0,s);p.inventoryMenu.broadcastChanges();return 'gun '+guns[4]+' '+name(s)+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^gun fisktag:.* ammo \d+$ :: out
+slot 0
+wait 15
+look 180 0
+shot gun-4
+js (function(){mc.options.keyAttack.setDown(true);shots=0;out='down';})()
+expect ^down$ :: out
+wait 14
+shot gun-4-fires
+js (function(){mc.options.keyAttack.setDown(false);out='up';})()
+expect ^up$ :: out
+js srv(function(p){var s=EB.wrap(p).getHeldItem();return 'after '+guns[4]+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^after .* ammo \d+$ :: out
+wait 20
+js srv(function(p){var l=EB.wrap(p),d=T('fisktag.FTPlayerData').getData(l);d.weapon.set(guns[5]);var s=d.createWeapon();l.inventory.setInventorySlotContents(0,s);p.inventoryMenu.broadcastChanges();return 'gun '+guns[5]+' '+name(s)+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^gun fisktag:.* ammo \d+$ :: out
+slot 0
+wait 15
+look 180 0
+shot gun-5
+js (function(){mc.options.keyAttack.setDown(true);shots=0;out='down';})()
+expect ^down$ :: out
+wait 14
+shot gun-5-fires
+js (function(){mc.options.keyAttack.setDown(false);out='up';})()
+expect ^up$ :: out
+js srv(function(p){var s=EB.wrap(p).getHeldItem();return 'after '+guns[5]+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^after .* ammo \d+$ :: out
+wait 20
+js srv(function(p){var l=EB.wrap(p),d=T('fisktag.FTPlayerData').getData(l);d.weapon.set(guns[6]);var s=d.createWeapon();l.inventory.setInventorySlotContents(0,s);p.inventoryMenu.broadcastChanges();return 'gun '+guns[6]+' '+name(s)+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^gun fisktag:.* ammo \d+$ :: out
+slot 0
+wait 15
+look 180 0
+shot gun-6
+js (function(){mc.options.keyAttack.setDown(true);shots=0;out='down';})()
+expect ^down$ :: out
+wait 14
+shot gun-6-fires
+js (function(){mc.options.keyAttack.setDown(false);out='up';})()
+expect ^up$ :: out
+js srv(function(p){var s=EB.wrap(p).getHeldItem();return 'after '+guns[6]+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^after .* ammo \d+$ :: out
+wait 20
+js srv(function(p){var l=EB.wrap(p),d=T('fisktag.FTPlayerData').getData(l);d.weapon.set(guns[7]);var s=d.createWeapon();l.inventory.setInventorySlotContents(0,s);p.inventoryMenu.broadcastChanges();return 'gun '+guns[7]+' '+name(s)+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^gun fisktag:.* ammo \d+$ :: out
+slot 0
+wait 15
+look 180 0
+shot gun-7
+js (function(){mc.options.keyAttack.setDown(true);shots=0;out='down';})()
+expect ^down$ :: out
+wait 14
+shot gun-7-fires
+js (function(){mc.options.keyAttack.setDown(false);out='up';})()
+expect ^up$ :: out
+js srv(function(p){var s=EB.wrap(p).getHeldItem();return 'after '+guns[7]+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^after .* ammo \d+$ :: out
+wait 20
+js srv(function(p){var l=EB.wrap(p),d=T('fisktag.FTPlayerData').getData(l);d.weapon.set(guns[8]);var s=d.createWeapon();l.inventory.setInventorySlotContents(0,s);p.inventoryMenu.broadcastChanges();return 'gun '+guns[8]+' '+name(s)+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^gun fisktag:.* ammo \d+$ :: out
+slot 0
+wait 15
+look 180 0
+shot gun-8
+js (function(){mc.options.keyAttack.setDown(true);shots=0;out='down';})()
+expect ^down$ :: out
+wait 14
+shot gun-8-fires
+js (function(){mc.options.keyAttack.setDown(false);out='up';})()
+expect ^up$ :: out
+js srv(function(p){var s=EB.wrap(p).getHeldItem();return 'after '+guns[8]+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^after .* ammo \d+$ :: out
+wait 20
+js srv(function(p){var l=EB.wrap(p),d=T('fisktag.FTPlayerData').getData(l);d.weapon.set(guns[9]);var s=d.createWeapon();l.inventory.setInventorySlotContents(0,s);p.inventoryMenu.broadcastChanges();return 'gun '+guns[9]+' '+name(s)+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^gun fisktag:.* ammo \d+$ :: out
+slot 0
+wait 15
+look 180 0
+shot gun-9
+js (function(){mc.options.keyAttack.setDown(true);shots=0;out='down';})()
+expect ^down$ :: out
+wait 14
+shot gun-9-fires
+js (function(){mc.options.keyAttack.setDown(false);out='up';})()
+expect ^up$ :: out
+js srv(function(p){var s=EB.wrap(p).getHeldItem();return 'after '+guns[9]+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^after .* ammo \d+$ :: out
+wait 20
+js srv(function(p){var l=EB.wrap(p),d=T('fisktag.FTPlayerData').getData(l);d.weapon.set(guns[10]);var s=d.createWeapon();l.inventory.setInventorySlotContents(0,s);p.inventoryMenu.broadcastChanges();return 'gun '+guns[10]+' '+name(s)+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^gun fisktag:.* ammo \d+$ :: out
+slot 0
+wait 15
+look 180 0
+shot gun-10
+js (function(){mc.options.keyAttack.setDown(true);shots=0;out='down';})()
+expect ^down$ :: out
+wait 14
+shot gun-10-fires
+js (function(){mc.options.keyAttack.setDown(false);out='up';})()
+expect ^up$ :: out
+js srv(function(p){var s=EB.wrap(p).getHeldItem();return 'after '+guns[10]+' ammo '+T('heroes.common.item.IReloadableWeapon').getAmmo(s);})
+expect ^after .* ammo \d+$ :: out
+wait 20
+js mc.options.keyPlayerList.setDown(true)
+wait 15
+shot fisktag-scores
+js mc.options.keyPlayerList.setDown(false)
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag stop');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+wait 20
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag start fisktag:default sandstorm 300 elimination');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).* :: out
+wait 40
+js srv(function(p){var l=EB.wrap(p);said=[];server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'fisktag join '+l.getCommandSenderName()+' red');return 'joined';})
+expect ^joined$ :: out
+wait 30
+js srv(function(p){var l=EB.wrap(p),s=T('fisktag.common.game.match.FiskTagSession').get(l.worldObj),m=s.isPresent()?s.get().getMatch():null;if(m==null)return 'no match';var h=T('heroes.common.hero.HeroTracker').get(l),d=T('fisktag.FTPlayerData').getData(l),n=0;for(var i=0;i<4;i++)if(l.inventory.armorInventory[i]!=null)n++; return 'mode '+m.getGamemode().name+' suit '+(h==null?'none':h.getName?h.getName():''+h)+' pieces '+n+' holds '+name(l.getHeldItem())+' health '+d.getHealth()+'/'+d.getMaxHealth()+' state '+d.getState()+' time '+m.getTimeRemaining()+' on map '+(Math.abs(p.getX())<16&&Math.abs(p.getZ()-40)<16);})
+expect ^mode elimination suit (?!none).* pieces [1-4] holds fisktag:.* state PLAYING .*on map true$ :: out
+shot fisktag-elimination
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag stop');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+wait 20
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag start fisktag:default sandstorm 300 teamswap');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).* :: out
+wait 40
+js srv(function(p){var l=EB.wrap(p);said=[];server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'fisktag join '+l.getCommandSenderName()+' red');return 'joined';})
+expect ^joined$ :: out
+wait 30
+js srv(function(p){var l=EB.wrap(p),s=T('fisktag.common.game.match.FiskTagSession').get(l.worldObj),m=s.isPresent()?s.get().getMatch():null;if(m==null)return 'no match';var h=T('heroes.common.hero.HeroTracker').get(l),d=T('fisktag.FTPlayerData').getData(l),n=0;for(var i=0;i<4;i++)if(l.inventory.armorInventory[i]!=null)n++; return 'mode '+m.getGamemode().name+' suit '+(h==null?'none':h.getName?h.getName():''+h)+' pieces '+n+' holds '+name(l.getHeldItem())+' health '+d.getHealth()+'/'+d.getMaxHealth()+' state '+d.getState()+' time '+m.getTimeRemaining()+' on map '+(Math.abs(p.getX())<16&&Math.abs(p.getZ()-40)<16);})
+expect ^mode teamswap suit (?!none).* pieces [1-4] holds fisktag:.* state PLAYING .*on map true$ :: out
+shot fisktag-teamswap
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag stop');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+wait 20
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag start fisktag:default sandstorm 300 johnwick');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).* :: out
+wait 40
+js srv(function(p){var l=EB.wrap(p);said=[];server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'fisktag join '+l.getCommandSenderName()+' red');return 'joined';})
+expect ^joined$ :: out
+wait 30
+js srv(function(p){var l=EB.wrap(p),s=T('fisktag.common.game.match.FiskTagSession').get(l.worldObj),m=s.isPresent()?s.get().getMatch():null;if(m==null)return 'no match';var h=T('heroes.common.hero.HeroTracker').get(l),d=T('fisktag.FTPlayerData').getData(l),n=0;for(var i=0;i<4;i++)if(l.inventory.armorInventory[i]!=null)n++; return 'mode '+m.getGamemode().name+' suit '+(h==null?'none':h.getName?h.getName():''+h)+' pieces '+n+' holds '+name(l.getHeldItem())+' health '+d.getHealth()+'/'+d.getMaxHealth()+' state '+d.getState()+' time '+m.getTimeRemaining()+' on map '+(Math.abs(p.getX())<16&&Math.abs(p.getZ()-40)<16);})
+expect ^mode johnwick suit (?!none).* pieces [1-4] holds fisktag:.* state PLAYING .*on map true$ :: out
+shot fisktag-johnwick
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag stop');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+wait 20
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag start fisktag:default sandstorm 300 controller');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).* :: out
+wait 40
+js srv(function(p){var l=EB.wrap(p);said=[];server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'fisktag join '+l.getCommandSenderName()+' red');return 'joined';})
+expect ^joined$ :: out
+wait 30
+js srv(function(p){var l=EB.wrap(p),s=T('fisktag.common.game.match.FiskTagSession').get(l.worldObj),m=s.isPresent()?s.get().getMatch():null;if(m==null)return 'no match';var h=T('heroes.common.hero.HeroTracker').get(l),d=T('fisktag.FTPlayerData').getData(l),n=0;for(var i=0;i<4;i++)if(l.inventory.armorInventory[i]!=null)n++; return 'mode '+m.getGamemode().name+' suit '+(h==null?'none':h.getName?h.getName():''+h)+' pieces '+n+' holds '+name(l.getHeldItem())+' health '+d.getHealth()+'/'+d.getMaxHealth()+' state '+d.getState()+' time '+m.getTimeRemaining()+' on map '+(Math.abs(p.getX())<16&&Math.abs(p.getZ()-40)<16);})
+expect ^mode controller suit (?!none).* pieces [1-4] holds fisktag:.* state PLAYING .*on map true$ :: out
+shot fisktag-controller
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag stop');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+wait 20
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag start fisktag:default sandstorm 300 kingofthehill');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).* :: out
+wait 40
+js srv(function(p){var l=EB.wrap(p);said=[];server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'fisktag join '+l.getCommandSenderName()+' red');return 'joined';})
+expect ^joined$ :: out
+wait 30
+js srv(function(p){var l=EB.wrap(p),s=T('fisktag.common.game.match.FiskTagSession').get(l.worldObj),m=s.isPresent()?s.get().getMatch():null;if(m==null)return 'no match';var h=T('heroes.common.hero.HeroTracker').get(l),d=T('fisktag.FTPlayerData').getData(l),n=0;for(var i=0;i<4;i++)if(l.inventory.armorInventory[i]!=null)n++; return 'mode '+m.getGamemode().name+' suit '+(h==null?'none':h.getName?h.getName():''+h)+' pieces '+n+' holds '+name(l.getHeldItem())+' health '+d.getHealth()+'/'+d.getMaxHealth()+' state '+d.getState()+' time '+m.getTimeRemaining()+' on map '+(Math.abs(p.getX())<16&&Math.abs(p.getZ()-40)<16);})
+expect ^mode kingofthehill suit (?!none).* pieces [1-4] holds fisktag:.* state PLAYING .*on map true$ :: out
+shot fisktag-kingofthehill
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag stop');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+wait 20
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag start fisktag:default sandstorm 300 points');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).* :: out
+wait 40
+js srv(function(p){var l=EB.wrap(p);said=[];server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'fisktag join '+l.getCommandSenderName()+' red');return 'joined';})
+expect ^joined$ :: out
+wait 30
+js srv(function(p){var l=EB.wrap(p),s=T('fisktag.common.game.match.FiskTagSession').get(l.worldObj),m=s.isPresent()?s.get().getMatch():null;if(m==null)return 'no match';var h=T('heroes.common.hero.HeroTracker').get(l),d=T('fisktag.FTPlayerData').getData(l),n=0;for(var i=0;i<4;i++)if(l.inventory.armorInventory[i]!=null)n++; return 'mode '+m.getGamemode().name+' suit '+(h==null?'none':h.getName?h.getName():''+h)+' pieces '+n+' holds '+name(l.getHeldItem())+' health '+d.getHealth()+'/'+d.getMaxHealth()+' state '+d.getState()+' time '+m.getTimeRemaining()+' on map '+(Math.abs(p.getX())<16&&Math.abs(p.getZ()-40)<16);})
+expect ^mode points suit (?!none).* pieces [1-4] holds fisktag:.* state PLAYING .*on map true$ :: out
+shot fisktag-points
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag stop');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+wait 20
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag start fisktag:default sandstorm 300 resurgence');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).* :: out
+wait 40
+js srv(function(p){var l=EB.wrap(p);said=[];server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'fisktag join '+l.getCommandSenderName()+' red');return 'joined';})
+expect ^joined$ :: out
+wait 30
+js srv(function(p){var l=EB.wrap(p),s=T('fisktag.common.game.match.FiskTagSession').get(l.worldObj),m=s.isPresent()?s.get().getMatch():null;if(m==null)return 'no match';var h=T('heroes.common.hero.HeroTracker').get(l),d=T('fisktag.FTPlayerData').getData(l),n=0;for(var i=0;i<4;i++)if(l.inventory.armorInventory[i]!=null)n++; return 'mode '+m.getGamemode().name+' suit '+(h==null?'none':h.getName?h.getName():''+h)+' pieces '+n+' holds '+name(l.getHeldItem())+' health '+d.getHealth()+'/'+d.getMaxHealth()+' state '+d.getState()+' time '+m.getTimeRemaining()+' on map '+(Math.abs(p.getX())<16&&Math.abs(p.getZ()-40)<16);})
+expect ^mode resurgence suit (?!none).* pieces [1-4] holds fisktag:.* state PLAYING .*on map true$ :: out
+shot fisktag-resurgence
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag stop');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+wait 20
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag start fisktag:default sandstorm 300 shuffle');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).* :: out
+wait 40
+js srv(function(p){var l=EB.wrap(p);said=[];server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'fisktag join '+l.getCommandSenderName()+' red');return 'joined';})
+expect ^joined$ :: out
+wait 30
+js srv(function(p){var l=EB.wrap(p),s=T('fisktag.common.game.match.FiskTagSession').get(l.worldObj),m=s.isPresent()?s.get().getMatch():null;if(m==null)return 'no match';var h=T('heroes.common.hero.HeroTracker').get(l),d=T('fisktag.FTPlayerData').getData(l),n=0;for(var i=0;i<4;i++)if(l.inventory.armorInventory[i]!=null)n++; return 'mode '+m.getGamemode().name+' suit '+(h==null?'none':h.getName?h.getName():''+h)+' pieces '+n+' holds '+name(l.getHeldItem())+' health '+d.getHealth()+'/'+d.getMaxHealth()+' state '+d.getState()+' time '+m.getTimeRemaining()+' on map '+(Math.abs(p.getX())<16&&Math.abs(p.getZ()-40)<16);})
+expect ^mode shuffle suit (?!none).* pieces [1-4] holds fisktag:.* state PLAYING .*on map true$ :: out
+shot fisktag-shuffle
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag stop');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+wait 20
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag start fisktag:default sandstorm 300 luckofthedraw');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).* :: out
+wait 40
+js srv(function(p){var l=EB.wrap(p);said=[];server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'fisktag join '+l.getCommandSenderName()+' red');return 'joined';})
+expect ^joined$ :: out
+wait 30
+js srv(function(p){var l=EB.wrap(p),s=T('fisktag.common.game.match.FiskTagSession').get(l.worldObj),m=s.isPresent()?s.get().getMatch():null;if(m==null)return 'no match';var h=T('heroes.common.hero.HeroTracker').get(l),d=T('fisktag.FTPlayerData').getData(l),n=0;for(var i=0;i<4;i++)if(l.inventory.armorInventory[i]!=null)n++; return 'mode '+m.getGamemode().name+' suit '+(h==null?'none':h.getName?h.getName():''+h)+' pieces '+n+' holds '+name(l.getHeldItem())+' health '+d.getHealth()+'/'+d.getMaxHealth()+' state '+d.getState()+' time '+m.getTimeRemaining()+' on map '+(Math.abs(p.getX())<16&&Math.abs(p.getZ()-40)<16);})
+expect ^mode luckofthedraw suit (?!none).* pieces [1-4] holds fisktag:.* state PLAYING .*on map true$ :: out
+shot fisktag-luckofthedraw
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag stop');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+wait 20
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag start fisktag:default sandstorm 300 freeforall');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).* :: out
+wait 40
+js srv(function(p){var l=EB.wrap(p);said=[];server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'fisktag join '+l.getCommandSenderName()+' red');return 'joined';})
+expect ^joined$ :: out
+wait 30
+js srv(function(p){var l=EB.wrap(p),s=T('fisktag.common.game.match.FiskTagSession').get(l.worldObj),m=s.isPresent()?s.get().getMatch():null;if(m==null)return 'no match';var h=T('heroes.common.hero.HeroTracker').get(l),d=T('fisktag.FTPlayerData').getData(l),n=0;for(var i=0;i<4;i++)if(l.inventory.armorInventory[i]!=null)n++; return 'mode '+m.getGamemode().name+' suit '+(h==null?'none':h.getName?h.getName():''+h)+' pieces '+n+' holds '+name(l.getHeldItem())+' health '+d.getHealth()+'/'+d.getMaxHealth()+' state '+d.getState()+' time '+m.getTimeRemaining()+' on map '+(Math.abs(p.getX())<16&&Math.abs(p.getZ()-40)<16);})
+expect ^mode freeforall suit (?!none).* pieces [1-4] holds fisktag:.* state PLAYING .*on map true$ :: out
+shot fisktag-freeforall
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag stop');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+wait 20
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag start fisktag:default sandstorm 300 bountyhunt');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).* :: out
+wait 40
+js srv(function(p){var l=EB.wrap(p);said=[];server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'fisktag join '+l.getCommandSenderName()+' red');return 'joined';})
+expect ^joined$ :: out
+wait 30
+js srv(function(p){var l=EB.wrap(p),s=T('fisktag.common.game.match.FiskTagSession').get(l.worldObj),m=s.isPresent()?s.get().getMatch():null;if(m==null)return 'no match';var h=T('heroes.common.hero.HeroTracker').get(l),d=T('fisktag.FTPlayerData').getData(l),n=0;for(var i=0;i<4;i++)if(l.inventory.armorInventory[i]!=null)n++; return 'mode '+m.getGamemode().name+' suit '+(h==null?'none':h.getName?h.getName():''+h)+' pieces '+n+' holds '+name(l.getHeldItem())+' health '+d.getHealth()+'/'+d.getMaxHealth()+' state '+d.getState()+' time '+m.getTimeRemaining()+' on map '+(Math.abs(p.getX())<16&&Math.abs(p.getZ()-40)<16);})
+expect ^mode bountyhunt suit (?!none).* pieces [1-4] holds fisktag:.* state PLAYING .*on map true$ :: out
+shot fisktag-bountyhunt
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag stop');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+wait 20
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag tournament start fisktag:default infinite');return 'said '+said.join(' / ');});})()
+expect ^said (?!.*commands\.).* :: out
+wait 200
+shot fisktag-tournament
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag tournament stop');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+wait 20
+js (function(){return srv(function(p){said=[];var S=Java.extend(Java.type('net.minecraft.commands.CommandSource'),{sendSystemMessage:function(m){said.push(''+m.getString());},acceptsSuccess:function(){return true;},acceptsFailure:function(){return true;},shouldInformAdmins:function(){return false;}}); server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSource(new S()).withPermission(4),'fisktag setup status disable');return 'said '+said.join(' / ');});})()
+expect ^said .* :: out
+logabsent Exception in server tick loop
+logabsent Exception caught during firing event
