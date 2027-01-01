@@ -29,7 +29,7 @@ public class EntityHasScore implements LootCondition {
     public boolean testCondition(Random rand, LootContext context) {
         Entity entity = context.getEntity(target);
         if (entity == null) return false;
-        Scoreboard board = entity.world.getScoreboard();
+        Scoreboard board = Entity.mcc$get$world(entity).getScoreboard();
         for (var score : scores.entrySet()) if (!entityScoreMatch(entity, board, score.getKey(), score.getValue())) return false;
         return true;
     }
