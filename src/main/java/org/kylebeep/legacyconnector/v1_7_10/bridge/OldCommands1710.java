@@ -37,6 +37,14 @@ public final class OldCommands1710 {
     /** The same with at least the permission of a level: a mod that called a command's {@code processCommand} itself was not asked for any. Without a sender it is the server's. */
     public static int run(net.minecraft.server.MinecraftServer server, ICommandSender sender, String line, int atLeast) {
         if (server == null) return 0;
+        if (sender != null && line.startsWith("playsound ") && (atLeast >= 2 || sender.canCommandSenderUseCommand(2, "playsound"))) {
+            var each = forEachHearer(line, token -> legacyconnector.v1_7_10.net.minecraft.command.PlayerSelector.matchPlayers(sender, token));
+            if (each != null) {
+                int runs = 0;
+                for (String one : each) runs += run(server, sender, one, atLeast);
+                return runs;
+            }
+        }
         boolean raining = server.overworld().getLevelData().isRaining();
         if (sender == null) return atLeast == 0 ? 0 : NativeCommands.run(server.createCommandSourceStack(), NativeCommands.downfall(translate("/" + line), raining));
         var world = sender.getEntityWorld();
@@ -72,6 +80,22 @@ public final class OldCommands1710 {
         } catch (legacyconnector.v1_7_10.net.minecraft.command.CommandException e) {
             return null;
         }
+    }
+
+    /**
+     * {@code CommandHandler.executeCommand} found the players of a selector once and ran the command for each, under its name; null for a line that names one.
+     */
+    static List<String> forEachHearer(String line, java.util.function.Function<String, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP[]> selector) {
+        String[] words = line.trim().split(" +");
+        if (words.length < 3 || !words[2].startsWith("@")) return null;
+        var players = selector.apply(words[2]);
+        if (players == null) return null;
+        List<String> out = new ArrayList<>();
+        for (var player : players) {
+            words[2] = player.getCommandSenderName();
+            out.add(String.join(" ", words));
+        }
+        return out;
     }
 
     /** Where the line counts from. {@code summon} went from the middle of the block, {@code playsound} from the block of the player who hears it. */

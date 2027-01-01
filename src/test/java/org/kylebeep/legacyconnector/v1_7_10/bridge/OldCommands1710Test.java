@@ -64,6 +64,49 @@ class OldCommands1710Test {
         assertEquals(new net.minecraft.world.phys.Vec3(20, 70, -9), OldCommands1710.place("setblock ~ ~ Other stone", entity, block, players));
     }
 
+    /** The handler asked for the players once and put each one's name into the line. */
+    @Test
+    void aSelectorsPlayersAreFoundOnce() throws Exception {
+        var one = named("One");
+        var two = named("Two");
+        int[] asked = new int[1];
+        java.util.function.Function<String, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP[]> selector = token -> {
+            asked[0]++;
+            return token.equals("@r") ? new legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP[] {two}
+                    : token.equals("@a") ? new legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP[] {one, two}
+                    : token.equals("@p") ? new legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP[0] : null;
+        };
+        assertEquals(java.util.List.of("playsound random.pop Two ~ ~1 ~"), OldCommands1710.forEachHearer("playsound random.pop @r ~ ~1 ~", selector));
+        assertEquals(1, asked[0]);
+        assertEquals(java.util.List.of("playsound random.pop One", "playsound random.pop Two"), OldCommands1710.forEachHearer("playsound  random.pop  @a", selector));
+        assertEquals(java.util.List.of(), OldCommands1710.forEachHearer("playsound random.pop @p", selector));
+        assertNull(OldCommands1710.forEachHearer("playsound random.pop Two", selector));
+        assertNull(OldCommands1710.forEachHearer("playsound random.pop @x", selector), "the command says itself what is wrong with it");
+        assertNull(OldCommands1710.forEachHearer("playsound random.pop", selector));
+    }
+
+    private static legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP named(String name) throws Exception {
+        return org.kylebeep.legacyconnector.Allocated.of(Named.class).as(name);
+    }
+
+    public static class Named extends legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP {
+        private String name;
+
+        private Named() {
+            super((net.minecraft.server.level.ServerPlayer) null);
+        }
+
+        Named as(String name) {
+            this.name = name;
+            return this;
+        }
+
+        @Override
+        public String getCommandSenderName() {
+            return name;
+        }
+    }
+
     private String now(String old) {
         String line = OldCommands1710.translate(old);
         assertNull(game.error(line));
