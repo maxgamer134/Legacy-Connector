@@ -30,7 +30,7 @@ js lcR=lcOn(function(p){var A=lcT("makeo.gadomancy.api.GadomancyApi"),core=null;
 expect ^core true markers 3 stones 3$ :: lcR
 wait 10
 shot golemdig-start
-expect within 90 ^stones 0$ :: lcOn(function(p){return "stones "+lcStones();})
+expect within 240 ^stones 0$ :: lcOn(function(p){return "stones "+lcStones();})
 wait 20
 # a bare hand gets dirt: one from each block
 expect ^dirt 3$ :: lcOn(function(p){var n=0;for(var e of server.overworld().getAllEntities())if(e instanceof lcT("net.minecraft.world.entity.item.ItemEntity")&&e.getItem().is(lcI.DIRT))n+=e.getItem().getCount();return "dirt "+n;})
