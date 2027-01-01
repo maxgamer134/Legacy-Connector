@@ -105,6 +105,7 @@ class ColouredName1122Test {
         var shown = net.minecraft.nbt.TagParser.parseTag(style.getHoverEvent().getValue().getUnformattedText());
         assertEquals("rat-1", shown.getString("id"));
         assertEquals("Rat", shown.getString("name"));
+        assertFalse(shown.contains("type"), "a class no mod registered had none");
     }
 
     public static class Known extends Named {
@@ -123,17 +124,19 @@ class ColouredName1122Test {
     void theTeamIsAroundIt() throws Exception {
         var level = BlocksLevel.of(Map.of()).withWorldData();
         var rat = HostedMob1122.in(Named.class, level);
-        var team = level.getScoreboard().addPlayerTeam("coloured");
+        var team = new net.minecraft.world.scores.Scoreboard().addPlayerTeam("coloured"); // the level's own tells a server, which a unit test has not
+        var members = new java.util.HashMap<String, net.minecraft.world.scores.PlayerTeam>();
+        org.kylebeep.legacyconnector.Allocated.set(level.getScoreboard(), net.minecraft.world.scores.Scoreboard.class, "teamsByPlayer", members);
         team.setPlayerPrefix(Component.literal("<"));
         team.setPlayerSuffix(Component.literal(">"));
-        level.getScoreboard().addPlayerToTeam(rat.mcc$entity.getScoreboardName(), team);
+        members.put(rat.mcc$entity.getScoreboardName(), team);
         assertEquals("<Rat>", rat.getDisplayName().getUnformattedText());
         team.setColor(ChatFormatting.GREEN);
         assertEquals("\u00a7a<Rat>", rat.getDisplayName().getUnformattedText());
         rat.mcc$entity.setCustomName(RED);
         assertTrue(rat.getDisplayName().getUnformattedText().contains("\u00a7cBig Remy"), rat.getDisplayName().getUnformattedText());
         var pig = new Pig(EntityType.PIG, level);
-        level.getScoreboard().addPlayerToTeam(pig.getScoreboardName(), team);
+        members.put(pig.getScoreboardName(), team);
         pig.setCustomName(Component.literal("Oink"));
         assertEquals("\u00a7a<Oink>", org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(pig).getDisplayName().getUnformattedText(), "one of the game's");
     }

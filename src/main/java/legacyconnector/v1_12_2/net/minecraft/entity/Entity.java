@@ -3696,10 +3696,10 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     // ------------------------------------------------------------------ 1.12 helpers subclasses call
 
-    /** The chat hover of the entity: its id, its type by the name 1.12.2 had for it (a player has none) and its name. */
+    /** The chat hover of the entity: its id, its type by the name 1.12.2 had for it (a player and what nobody registered have none) and its name. */
     protected legacyconnector.v1_12_2.net.minecraft.util.text.event.HoverEvent getHoverEvent() {
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-        var type = EntityList.getKey(this);
+        var type = EntityList.mcc$registeredKey(this);
         tag.putString("id", getCachedUniqueIdString());
         if (type != null) tag.putString("type", type.toString());
         tag.putString("name", getName());
