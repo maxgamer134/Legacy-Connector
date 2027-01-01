@@ -1342,13 +1342,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         if (mcc$entity != null) mcc$rememberPrev(mcc$entity.getX(), mcc$entity.getY(), mcc$entity.getZ()); // readFromNBT set prevPos too
         // The native host calls back synchronously during load; give the legacy entity the original tag.
         var context = mcc$nbtContext(true, tag);
-        // The saved tag holds the name as a JSON text component; the mod reads it as the bare name.
-        if (context == null) {
-            var bare = org.kylebeep.legacyconnector.v1_12_2.entity.SavedName1122.bare(tag.mcc$modern(), mcc$registries());
-            mcc$callRead(bare == tag.mcc$modern() ? tag : new NBTTagCompound(bare));
-        } else {
-            mcc$callRead(context.readTag);
-        }
+        mcc$callRead(context == null ? tag : context.readTag);
     }
 
     public final void mcc$writeEntityToNBT(NBTTagCompound tag) {
@@ -1357,14 +1351,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
             context.writeCallback = true;
             mcc$writeLegacyName(tag, context);
         }
-        String name = org.kylebeep.legacyconnector.core.SavedName.saved(tag.mcc$modern());
         mcc$callWrite(tag);
-        // for the game's own save: a mod that wrote the bare name itself would make the game fail to read it
-        if (context == null) org.kylebeep.legacyconnector.core.SavedName.written(tag.mcc$modern(), name, mcc$registries());
-    }
-
-    private net.minecraft.core.HolderLookup.Provider mcc$registries() {
-        return mcc$entity == null || mcc$entity.level() == null ? net.minecraft.core.RegistryAccess.EMPTY : mcc$entity.registryAccess();
     }
 
     private void mcc$writeLegacyName(NBTTagCompound tag, EntityNbtContext context) {

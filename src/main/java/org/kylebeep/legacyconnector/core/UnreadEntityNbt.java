@@ -29,6 +29,7 @@ public final class UnreadEntityNbt {
         if (tag.contains(KEY)) {
             source = tag.getCompound(KEY).copy();
             for (String key : tag.getAllKeys()) if (!key.equals(KEY)) source.put(key, tag.get(key).copy());
+            plainName(source);
         }
         CompoundTag before = source.copy(); // a reader may take parts out of the tag before it fails
         before.remove("Passengers"); // the riders are saved as entities of their own
@@ -39,6 +40,17 @@ public final class UnreadEntityNbt {
         } catch (RuntimeException | LinkageError | StackOverflowError e) {
             unread = before;
             failed.accept(e);
+        }
+    }
+
+    /** Beside kept data the name is always the one the game wrote, as a text component; the old games and their mods have the bare text there. */
+    private static void plainName(CompoundTag tag) {
+        if (!tag.contains("CustomName", net.minecraft.nbt.Tag.TAG_STRING)) return;
+        try {
+            var name = net.minecraft.network.chat.Component.Serializer.fromJson(tag.getString("CustomName"), net.minecraft.core.RegistryAccess.EMPTY);
+            if (name != null) tag.putString("CustomName", name.getString());
+        } catch (RuntimeException e) {
+            // no component: bare text already
         }
     }
 

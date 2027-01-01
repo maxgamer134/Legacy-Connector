@@ -34,6 +34,24 @@ class UnreadEntityNbtTest {
         assertFalse(second.write(new CompoundTag()));
     }
 
+    /** A mod that saves its entity's name itself (as bare text) read the game's form of it after the kept time: the animal's name then had quotes. */
+    @Test
+    void theNameBesideKeptDataIsBareTextForTheMod() {
+        var saved = new CompoundTag();
+        saved.putString("CustomName", "Old Remy");
+        var half = new UnreadEntityNbt();
+        half.read(saved, true, t -> {}, e -> fail(e));
+        for (String[] name : new String[][] {{"\"Sir \\\"Remy\\\"\"", "Sir \"Remy\""}, {"{\"text\":\"Remy\",\"color\":\"red\"}", "Remy"}}) {
+            var next = new CompoundTag();
+            next.putString("CustomName", name[0]); // what the game itself saves
+            assertTrue(half.write(next));
+            var read = new String[1];
+            new UnreadEntityNbt().read(next, t -> read[0] = t.getString("CustomName"), e -> fail(e));
+            assertEquals(name[1], read[0]);
+            assertEquals(name[0], next.getString("CustomName"), "the saved data itself is left alone");
+        }
+    }
+
     /** Its start failed, so its reader passes over some of the data without a word. */
     @Test
     void whatAnEntityWasLoadedFromIsKeptUntilItWorks() {
