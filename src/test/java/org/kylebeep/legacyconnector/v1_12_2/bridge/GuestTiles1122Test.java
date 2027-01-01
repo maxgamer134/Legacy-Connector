@@ -288,6 +288,15 @@ class GuestTiles1122Test {
         assertSame(game, GuestDispenser.in(java.util.Optional.of(game), level, AT, BlockEntityType.DISPENSER).orElseThrow());
     }
 
+    /** Forge's answer for a mod's class, which this package does not get: {@code TileEntity.shouldRefresh} goes by the name of the class. */
+    public static class OtherPackageFurnace extends ModFurnace {
+        @Override
+        public boolean shouldRefresh(World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
+                legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState old, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState now) {
+            return old != now;
+        }
+    }
+
     /** Two blocks in one id, as mods of 1.12.2 had them: the metadata names the machine. */
     public static class Machine extends legacyconnector.v1_12_2.net.minecraft.block.Block {
         static final legacyconnector.v1_12_2.net.minecraft.block.properties.PropertyInteger KIND =
@@ -323,7 +332,7 @@ class GuestTiles1122Test {
 
         @Override
         public TileEntity createTileEntity(World world, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
-            return state.getValue(KIND) < 2 ? new ModFurnace() : new ModDispenser();
+            return state.getValue(KIND) < 2 ? new OtherPackageFurnace() : new ModDispenser();
         }
     }
 
