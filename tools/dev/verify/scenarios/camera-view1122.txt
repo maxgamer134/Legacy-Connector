@@ -1,0 +1,47 @@
+# SecurityCraft 1.12.2: looking through a security camera. The mod's mixins read its keys after the game's own, multiply the field of view by the zoom, draw the
+# lens colour over the world before the HUD, and keep the player where it stands on the server.
+# judge: player: the camera on the stone wall, the gold block to the right of it. mounted: the view from the wall down on the grass and the player. zoomed: the same
+# closer. tinted: red over the world, the hotbar not. left: the player's own view again.
+mods: 1.12.2 securitycraft
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /fill -4 -60 6 4 -54 6 minecraft:stone
+cmd /setblock -2 -58 5 minecraft:gold_block
+cmd /tp @s 0.5 -60 0.5 0 -18
+slot 0
+cmd /item replace entity @s hotbar.0 with securitycraft:security_camera 1
+wait 40
+js (function(){LCV=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesView1122');LCS=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesViewer1122');LCOK=function(s){return s.active()&&s.failureCount()==0;};LCCAM=function(){return mc.getCameraEntity()!=mc.player;};LCSP=function(){return server.getPlayerList().getPlayers().get(0);};return 'ready';})()
+expect ^places true true true true true$ :: 'places '+[LCV.KEYS_READ,LCV.FOV_START,LCV.BEFORE_HUD,LCV.LAST_VIEW,LCS.FOLLOWS].map(function(s){return LCOK(s);}).join(' ')
+js mc.executeBlocking(function(){var V=Java.type('net.minecraft.world.phys.Vec3'),B=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.phys.BlockHitResult'),D=Java.type('net.minecraft.core.Direction');mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new H(new V(0.5,-55.5,6),D.NORTH,new B(0,-56,6),false));})
+wait 20
+expect ^camera securitycraft:security_camera$ :: 'camera '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,-56,5)).getBlock())
+shot camera-view1122-player
+js mc.executeBlocking(function(){var P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),M=Java.type('net.geforcemods.securitycraft.network.server.MountCamera');Java.type('net.geforcemods.securitycraft.SecurityCraft').network.sendToServer(new M(new P(0,-56,5)));})
+wait 40
+expect ^looks through the camera true true$ :: 'looks through the camera '+LCCAM()+' '+(LCSP().getCamera()!=LCSP())
+expect ^the player stays true true$ :: (function(){var s=LCSP(),c=mc.player;return 'the player stays '+(Math.abs(s.getZ()-0.5)<0.01&&Math.abs(s.getY()+60)<0.01)+' '+(Math.abs(c.getZ()-0.5)<0.01&&Math.abs(c.getY()+60)<0.01);})()
+shot camera-view1122-mounted
+js (function(){LCF=function(){var f=Java.type('net.minecraft.client.renderer.GameRenderer').class.getDeclaredField('fov');f.setAccessible(true);return f.getFloat(mc.gameRenderer);};LCF0=LCF();return LCF0;})()
+holdkey key.securitycraft.cameraZoomIn 20
+wait 20
+expect ^closer true$ :: 'closer '+(LCF()<LCF0-0.3)
+shot camera-view1122-zoomed
+js server.executeBlocking(function(){var P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),I=Java.type('legacyconnector.v1_12_2.net.minecraft.item.Item'),S=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack');var lens=new S(I.getByNameOrId('securitycraft:lens'));lens.getItem().setColor(lens,0xFF0000);var world=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(LCSP()).getEntityWorld();world.getTileEntity(new P(0,-56,5)).getLensContainer().setInventorySlotContents(0,lens);})
+wait 30
+shot camera-view1122-tinted
+js mc.executeBlocking(function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);})
+holdkey key.togglePerspective 2
+wait 10
+expect ^still the camera's own view FIRST_PERSON$ :: "still the camera's own view "+mc.options.getCameraType()
+holdkey key.sneak 10
+wait 40
+expect ^looks through the camera false false$ :: 'looks through the camera '+LCCAM()+' '+(LCSP().getCamera()!=LCSP())
+expect ^the player is there true$ :: 'the player is there '+(Math.abs(LCSP().getZ()-0.5)<0.01&&Math.abs(LCSP().getY()+60)<0.01)
+shot camera-view1122-left
+expect ^places true true true true true$ :: 'places '+[LCV.KEYS_READ,LCV.FOV_START,LCV.BEFORE_HUD,LCV.LAST_VIEW,LCS.FOLLOWS].map(function(s){return LCOK(s);}).join(' ')

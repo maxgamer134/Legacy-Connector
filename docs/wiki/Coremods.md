@@ -123,6 +123,9 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
      of `doRender`) and the held item's colours have no place; the modern renderer does the same effect in one pass (the overlay texture tints the
      one draw, the item renderer tints each layer). Client scenario `cpm1710-model-parts` (the mod's own default model, exported by its editor, with a part and a walking animation of its own, armour, a cape, the player invisible alone and on a team that sees friendly invisibles, and the
      player's head on a block). The shim's `RendererLivingEntity.renderModel` draws an invisible entity the viewer may still see see-through, as 1.7.10 did.
+   - The view, 1.12.2 -> `CoremodSitesView1122`: the keys read, the last perspective, the field of view, the mouse turning the player, hurt tilt, view bobbing,
+     nausea, the frame before the HUD. A player who looks through another entity (a security camera), server side -> `CoremodSitesViewer1122`: whether the player
+     follows it, who is shown to whom. Not opened: a camera drawn into a picture of its own, sounds sent near the camera. Client scenarios `camera-position1122`, `camera-view1122`.
    - `BlockButton`'s arrow check (the class searched, then "pressed all the same" when nothing was found) -> `CoremodSitesGen.BUTTON_PRESS_CLASS` /
      `BUTTON_PRESSED`, deciding 1.21's `ButtonBlock.checkPressed` (`ButtonPressHookMixin`). Client scenario `fisk1710-button`.
    - `ItemRenderer.renderItemInFirstPerson`'s held stack and swing progress reads answered by hooks (Fisk's Superheroes adds its own punch swing) ->

@@ -461,8 +461,9 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
         return p.getSpectatingEntity();
     }
 
+    /** The field alone, as in 1.12.2: {@link #setSpectatingEntity} also tells the client and moves the player to what it looks through. */
     public static void mcc$set$spectatingEntity(EntityPlayerMP p, legacyconnector.v1_12_2.net.minecraft.entity.Entity v) {
-        p.setSpectatingEntity(v);
+        p.mcc$serverPlayer().camera = v == null ? null : v.mcc$entity;
     }
 
     public static String mcc$get$language(EntityPlayerMP p) {

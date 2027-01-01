@@ -1,0 +1,68 @@
+# SecurityCraft 1.12.2: where the player is while it looks through a security camera, and after. The mod writes the player's view entity as a field and keeps the
+# game's tick from moving the player there (its mixin on EntityPlayerMP.onUpdate), so the player stays in its own place on both sides: here a closed room, with the
+# camera on another wall outside. Checked before, during and after the view, then once more with the world left during the view and opened again.
+# judge: view: the grass and the stone room from above, outside. left, reopened: inside the closed stone room, a lamp in its ceiling.
+# Control: the build before: the player is moved to the camera and is not brought back.
+mods: 1.12.2 securitycraft
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /fill -4 -60 6 4 -54 6 minecraft:stone
+cmd /tp @s 0.5 -60 0.5 0 -18
+slot 0
+cmd /item replace entity @s hotbar.0 with securitycraft:security_camera 1
+wait 40
+js LCCAM=function(){return mc.getCameraEntity()!=mc.player;};LCSP=function(){return server.getPlayerList().getPlayers().get(0);};LCR=function(v){return Math.round(v*10)/10;};LCPOS=function(w){var s=LCSP(),c=mc.player;return w+' server '+LCR(s.getX())+' '+LCR(s.getY())+' '+LCR(s.getZ())+' client '+LCR(c.getX())+' '+LCR(c.getY())+' '+LCR(c.getZ());};LCLOOK=function(w){return w+' looks client '+LCCAM()+' server '+(LCSP().getCamera()!=LCSP());};LCHP=function(w){return w+' health '+LCSP().getHealth()+' mode '+LCSP().gameMode.getGameModeForPlayer().getName();};'ready'
+js mc.executeBlocking(function(){var V=Java.type('net.minecraft.world.phys.Vec3'),B=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.phys.BlockHitResult'),D=Java.type('net.minecraft.core.Direction');mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new H(new V(0.5,-55.5,6),D.NORTH,new B(0,-56,6),false));})
+wait 20
+expect ^camera securitycraft:security_camera$ :: 'camera '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,-56,5)).getBlock())
+cmd /fill -3 -61 -3 3 -57 3 minecraft:stone hollow
+cmd /setblock 0 -57 0 minecraft:glowstone
+cmd /clear @s
+cmd /gamemode survival @s
+wait 20
+expect ^before looks client false server false$ :: LCLOOK('before')
+expect ^before server 0\.5 -60 0\.5 client 0\.5 -60 0\.5$ :: LCPOS('before')
+js mc.executeBlocking(function(){var P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),M=Java.type('net.geforcemods.securitycraft.network.server.MountCamera');Java.type('net.geforcemods.securitycraft.SecurityCraft').network.sendToServer(new M(new P(0,-56,5)));})
+wait 20
+expect ^during looks client true server true$ :: LCLOOK('during')
+expect ^during server 0\.5 -60 0\.5 client 0\.5 -60 0\.5$ :: LCPOS('during')
+wait 100
+expect ^later looks client true server true$ :: LCLOOK('later')
+expect ^later server 0\.5 -60 0\.5 client 0\.5 -60 0\.5$ :: LCPOS('later')
+expect ^later health 20(\.0)? mode survival$ :: LCHP('later')
+shot view
+holdkey key.sneak 10
+wait 20
+expect ^left looks client false server false$ :: LCLOOK('left')
+expect ^left server 0\.5 -60 0\.5 client 0\.5 -60 0\.5$ :: LCPOS('left')
+wait 80
+expect ^after server 0\.5 -60 0\.5 client 0\.5 -60 0\.5$ :: LCPOS('after')
+expect ^after health 20(\.0)? mode survival$ :: LCHP('after')
+shot left
+# the world is left during the view
+js mc.executeBlocking(function(){var P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),M=Java.type('net.geforcemods.securitycraft.network.server.MountCamera');Java.type('net.geforcemods.securitycraft.SecurityCraft').network.sendToServer(new M(new P(0,-56,5)));})
+wait 40
+expect ^again looks client true server true$ :: LCLOOK('again')
+expect ^again server 0\.5 -60 0\.5 client 0\.5 -60 0\.5$ :: LCPOS('again')
+reload
+wait 60
+js LCCAM=function(){return mc.getCameraEntity()!=mc.player;};LCSP=function(){return server.getPlayerList().getPlayers().get(0);};LCR=function(v){return Math.round(v*10)/10;};LCPOS=function(w){var s=LCSP(),c=mc.player;return w+' server '+LCR(s.getX())+' '+LCR(s.getY())+' '+LCR(s.getZ())+' client '+LCR(c.getX())+' '+LCR(c.getY())+' '+LCR(c.getZ());};LCLOOK=function(w){return w+' looks client '+LCCAM()+' server '+(LCSP().getCamera()!=LCSP());};LCHP=function(w){return w+' health '+LCSP().getHealth()+' mode '+LCSP().gameMode.getGameModeForPlayer().getName();};'ready'
+expect ^reopened looks client false server false$ :: LCLOOK('reopened')
+expect ^reopened server 0\.5 -60 0\.5 client 0\.5 -60 0\.5$ :: LCPOS('reopened')
+expect ^reopened health 20(\.0)? mode survival$ :: LCHP('reopened')
+shot reopened
+js mc.executeBlocking(function(){var P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),M=Java.type('net.geforcemods.securitycraft.network.server.MountCamera');Java.type('net.geforcemods.securitycraft.SecurityCraft').network.sendToServer(new M(new P(0,-56,5)));})
+wait 40
+expect ^once more looks client true server true$ :: LCLOOK('once more')
+expect ^once more server 0\.5 -60 0\.5 client 0\.5 -60 0\.5$ :: LCPOS('once more')
+holdkey key.sneak 10
+wait 40
+expect ^at last looks client false server false$ :: LCLOOK('at last')
+expect ^at last server 0\.5 -60 0\.5 client 0\.5 -60 0\.5$ :: LCPOS('at last')
+expect ^at last health 20(\.0)? mode survival$ :: LCHP('at last')
+shot last
