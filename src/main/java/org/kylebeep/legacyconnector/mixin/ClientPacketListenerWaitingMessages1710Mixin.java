@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ClientPacketListenerWaitingMessages1710Mixin {
     @Inject(method = "handleRemoveEntities", at = @At("HEAD"))
     private void legacyconnector$beforeRemoval(ClientboundRemoveEntitiesPacket packet, CallbackInfo ci) {
-        packet.getEntityIds().forEach((int id) -> PlayerTickOrder1710.entityGoes(id));
+        for (int id : packet.getEntityIds()) PlayerTickOrder1710.entityGoes(id);
     }
 
     @Inject(method = "handleAddEntity", at = @At("HEAD"))
