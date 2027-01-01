@@ -67,7 +67,7 @@ final class LoaderChildModel1122 extends BakedModelWrapper<BakedModel> {
             var resource = legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager.mcc$converted(new ResourceLocation(location.getNamespace(), path.endsWith(".json") ? path : path + ".json"));
             try (java.io.Reader reader = new java.io.InputStreamReader(resource.getInputStream(), java.nio.charset.StandardCharsets.UTF_8)) {
                 JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
-                return json.has("legacyconnector:legacy_parent") ? json : null;
+                return json.has("legacyconnector:legacy_parent") || json.has("parent") ? json : null;
             }
         } catch (java.io.IOException | RuntimeException | LinkageError e) {
             return null;

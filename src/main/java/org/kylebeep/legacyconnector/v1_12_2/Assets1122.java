@@ -234,6 +234,12 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         }
     }
 
+    /** Whether a mod's code in the game's own reader of model files makes a model of its own of a file that is there. */
+    private static boolean readerMakes(String ns, String path) {
+        return legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoaderRegistry.mcc$readerMakes(
+                new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(ns, "models/" + path));
+    }
+
     private static boolean loaderAccepts(String ns, String path) {
         try {
             return legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoaderRegistry.mcc$loaderFor(
@@ -4757,7 +4763,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     textures == null ? null : blockId.getPath() + "_" + key, out));
             return copy;
         }
-        if (!modelResolves(modelNs, modelPath, out, 0)) {
+        if (!modelResolves(modelNs, modelPath, out, 0) || readerMakes(modelNs, modelPath)) {
             // a model no json file describes may belong to a mod's own ModelLoader (Immersive Engineering's "smartmodel/connector"): the
             // variant is baked from that loader at ModelEvent (CustomModels1122), the blockstate gets a plain cube until then
             java.util.regex.Matcher meta = modelKey(key);

@@ -1,0 +1,26 @@
+# A mod for 1.21.1 whose models name Fusion's loader (Connected Glass with Fusion for 1.21.1) beside a 1.12.2 mod: its glass connects as it does without the
+# layer, for the layer takes unknown loader names out of 1.12.2 files only.
+# judge: wall: the clear glass wall at the left is one pane with a frame around the whole, the single block beside it has a frame of its own, and the same for the
+# second kind at the right; no magenta, nothing missing. Same picture as without the change.
+mods: . fusion-1.3.20
+mods: . connectedglass-1.1.15
+mods: . supermartijn642corelib-1.1.30
+mods: 1.12.2 journeymap-forge-1.12.2
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+js (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,n=[];R.keySet().forEach(function(k){if(k.getNamespace()=='connectedglass')n.push(String(k.getPath()));});return 'glass blocks '+n.sort().slice(0,40).join(' ');})()
+cmd /fill -6 -60 7 -4 -58 7 connectedglass:clear_glass
+cmd /setblock -2 -60 7 connectedglass:clear_glass
+cmd /fill 0 -60 7 2 -58 7 connectedglass:scratched_glass
+cmd /setblock 4 -60 7 connectedglass:scratched_glass
+cmd /tp @s -0.5 -60 1.5 0 -5
+wait 60
+expect ^standing clear_glass scratched_glass$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,a=function(x){return R.getKey(mc.level.getBlockState(new P(x,-59,7)).getBlock()).getPath();};return 'standing '+a(-5)+' '+a(1);})()
+expect ^missing false$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),m=function(x){return String(mc.getBlockRenderer().getBlockModel(mc.level.getBlockState(new P(x,-59,7))).getParticleIcon().contents().name()).indexOf('missing')>=0;};return 'missing '+(m(-5)||m(1));})()
+shot connecting-modern1122-wall
+logabsent fusion:model' not found
+logabsent Mixin apply for mod fusion failed
