@@ -121,7 +121,7 @@ public final class ChunkReadGuard {
                         mod = modern(t, name);
                         LOG.error("{} threw while a chunk was read", name, t);
                     }
-                    if (mod == null || !failed(mod, t)) throw t;
+                    if (mod == null || !mod.isEmpty()) throw t;
                 }
             });
         } finally {

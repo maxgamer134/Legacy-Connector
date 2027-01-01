@@ -538,7 +538,7 @@ public final class MiscCompat {
     // ------------------------------------------------------------------ worldgen key helpers (1.20.1 parsed the name: "mymod:feature" kept its namespace)
 
     public static <T extends SavedData> T computeIfAbsent(DimensionDataStorage storage, Function<CompoundTag, T> loader, Supplier<T> factory, String name) {
-        return org.kylebeep.legacyconnector.core.SavedDataFiles.open(storage, new SavedData.Factory<>(factory, (tag, provider) -> {
+        return storage.computeIfAbsent(new SavedData.Factory<>(factory, (tag, provider) -> {
             MigrateContext.remember(provider);
             return loader.apply(tag);
         }, null), legacyconnector.v1_20_1.ForgeApi1201.isolatedSavedDataName(loader, name));

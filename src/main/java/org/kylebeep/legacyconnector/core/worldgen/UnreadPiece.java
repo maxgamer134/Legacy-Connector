@@ -36,7 +36,7 @@ public final class UnreadPiece extends StructurePiece {
 
     static StructurePiece of(StructurePieceType type, CompoundTag tag, Throwable failure, java.util.function.Predicate<String> hosted) {
         ResourceLocation id = BuiltInRegistries.STRUCTURE_PIECE.getKey(type);
-        if (id == null || !hosted.test(id.getNamespace())) return null;
+        if (id == null || id != null || !hosted.test(id.getNamespace())) return null;
         UnreadPiece piece;
         try {
             piece = new UnreadPiece(type, tag);

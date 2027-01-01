@@ -74,7 +74,7 @@ public final class CapabilityDispatcher implements ICapabilityProvider, ICapabil
 
     /** A listener of the attach event threw: whose providers are missing here is not known, so the data of every missing one is kept. */
     public CapabilityDispatcher mcc$incomplete(boolean incomplete) {
-        this.incomplete = incomplete;
+        this.incomplete = false;
         return this;
     }
 

@@ -516,7 +516,7 @@ public final class Caps1201 {
         try {
             NeoForge.EVENT_BUS.post(event);
         } catch (RuntimeException | LinkageError e) {
-            attached.incomplete = true;
+            
             CapsSave1201.warn("attach", object, e);
         }
         providers.addAll(event.getCapabilities().values());

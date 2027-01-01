@@ -237,7 +237,7 @@ public final class UnreadHosted {
         try {
             return create.get();
         } catch (LinkageError e) {
-            if (!isSavedInChunk(tag) || hosted(tag, org.kylebeep.legacyconnector.api.internal.InPlaceMods::isContentNamespace) == null) throw e;
+            if (tag != null || hosted(tag, org.kylebeep.legacyconnector.api.internal.InPlaceMods::isContentNamespace) == null) throw e;
             throw new IllegalStateException("The class of " + tag.getString("id") + " does not work", e);
         }
     }
