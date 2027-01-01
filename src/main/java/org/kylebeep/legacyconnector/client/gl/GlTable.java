@@ -43,11 +43,13 @@ final class GlTable {
         "glUnmapBuffer zi",
         "glBindVertexArray Vi", "glDeleteVertexArrays Vip", "glVertexAttribPointer Viiizip", "glVertexAttribIPointer Viiiip", "glEnableVertexAttribArray Vi", "glDisableVertexAttribArray Vi",
         "glCompileShader Vi", "glLinkProgram Vi", "glUseProgram Vi", "glDeleteProgram Vi",
-        "glBindFramebuffer Vii", "glDeleteFramebuffers Vip", "glFramebufferTexture2D Viiiii", "glGetError i"
+        "glBindFramebuffer Vii", "glDeleteFramebuffers Vip", "glFramebufferTexture2D Viiiii", "glGetError i",
+        "glEnable Vi", "glDisable Vi", "glDebugMessageCallback Vpp", "glDebugMessageControl Viiiipz"
     };
     private static final int COUNT = CALLS.length;
     private static final String[] TYPES = java.util.Arrays.stream(CALLS).map(c -> c.substring(c.indexOf(' ') + 2)).toArray(String[]::new);
-    static final int GET_ERROR = index("glGetError");
+    static final int GET_ERROR = index("glGetError"), ENABLE = index("glEnable"), DISABLE = index("glDisable"), LISTENER = index("glDebugMessageCallback"),
+            LEVELS = index("glDebugMessageControl");
 
     private final GLCapabilities caps;
     private final Watcher watcher;

@@ -1,0 +1,15 @@
+# The OpenGL log hears the driver, also after something has the game set its own listener anew (Iris does that while it starts). Two wrong calls are made on purpose.
+failures: all
+wait 40
+js mc.executeBlocking(function(){Java.type('org.kylebeep.legacyconnector.client.gl.GlLog').start(0);}); 'on'
+expect ^true$ :: String(Java.type('org.kylebeep.legacyconnector.client.gl.GlLog').isOn())
+js mc.executeBlocking(function(){Java.type('org.lwjgl.opengl.GL11C').glEnable(0x1234);}); 'first wrong call'
+wait 10
+js mc.executeBlocking(function(){Java.type('com.mojang.blaze3d.platform.GlDebug').enableDebugCallback(1, false);}); 'the game listens anew'
+js mc.executeBlocking(function(){Java.type('org.lwjgl.opengl.GL11C').glEnable(0x1234);}); 'second wrong call'
+wait 160
+# named by the driver both times, not only found as an error nobody asked for
+expect ERROR, 2 times: api, id [^\n]*glEnable :: String(Java.type('java.nio.file.Files').readString(mc.gameDirectory.toPath().resolve('logs/legacyconnector-opengl.txt')))
+js mc.executeBlocking(function(){Java.type('org.kylebeep.legacyconnector.client.gl.GlLog').stop();}); 'off'
+expect ^false$ :: String(Java.type('org.kylebeep.legacyconnector.client.gl.GlLog').isOn())
+shot after

@@ -21,7 +21,6 @@ import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL43C;
 import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.opengl.GLDebugMessageCallback;
-import org.lwjgl.opengl.KHRDebug;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -35,8 +34,6 @@ public final class GlLog {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/OpenGL");
     public static final String FILE = "legacyconnector-opengl.txt", CRASH_FILE = "legacyconnector-opengl-crash.txt";
     private static final String TRAIL = "legacyconnector-opengl.trail";
-    /** The order of {@link GlDebug}'s levels, which the game's option glDebugVerbosity counts. */
-    private static final int[] GAME_LEVELS = {GL43C.GL_DEBUG_SEVERITY_HIGH, GL43C.GL_DEBUG_SEVERITY_MEDIUM, GL43C.GL_DEBUG_SEVERITY_LOW, GL43C.GL_DEBUG_SEVERITY_NOTIFICATION};
     private static final long WRITE_EVERY_MS = 5000;
 
     private static List<String> card = List.of();
@@ -46,9 +43,9 @@ public final class GlLog {
     private static GlTable table;
     private static long until, started, lastWrite;
     private static int written = -1, gameVerbosity;
-    private static boolean failed, wasDebug, wasSynchronous;
+    private static boolean failed;
     private static volatile GLDebugMessageCallback ours, games;
-    private static long gamesUser;
+    private static volatile GlListener listener;
 
     private GlLog() {}
 
@@ -141,36 +138,35 @@ public final class GlLog {
     }
 
     private static void listen() {
-        long before = GL11C.glGetPointer(GL43C.GL_DEBUG_CALLBACK_FUNCTION);
-        gamesUser = GL11C.glGetPointer(GL43C.GL_DEBUG_CALLBACK_USER_PARAM);
-        games = before == 0 ? null : GLDebugMessageCallback.create(before);
-        wasDebug = GL11C.glIsEnabled(GL43C.GL_DEBUG_OUTPUT);
-        wasSynchronous = GL11C.glIsEnabled(GL43C.GL_DEBUG_OUTPUT_SYNCHRONOUS);
         ours = GLDebugMessageCallback.create(GlLog::message);
-        GL11C.glEnable(GL43C.GL_DEBUG_OUTPUT);
-        GL11C.glEnable(GL43C.GL_DEBUG_OUTPUT_SYNCHRONOUS); // the message comes inside the call that caused it, so the stack is the caller's
-        KHRDebug.glDebugMessageControl(GL11C.GL_DONT_CARE, GL11C.GL_DONT_CARE, GL11C.GL_DONT_CARE, (int[]) null, true);
-        KHRDebug.glDebugMessageCallback(ours, 0);
+        listener = new GlListener(GlListener.DRIVER, ours.address(), gameVerbosity);
+        games = of(listener.function());
+    }
+
+    private static GLDebugMessageCallback of(long function) {
+        return function == 0 ? null : GLDebugMessageCallback.create(function);
+    }
+
+    /** A call that can take the log's place as the driver's listener, or choose what comes. */
+    private static void listenerCall(int call, long args) {
+        GlListener l = listener;
+        if (l == null) return;
+        if (call == GlTable.LISTENER) {
+            l.set(GlTable.longArg(args, 0), GlTable.longArg(args, 1));
+            games = of(l.function());
+        } else if (call == GlTable.LEVELS) {
+            l.chose(GlTable.intArg(args, 0), GlTable.intArg(args, 1), GlTable.intArg(args, 2), GlTable.intArg(args, 3), GlTable.arg(args, 5, 'z') != 0);
+        } else if (call == GlTable.ENABLE || call == GlTable.DISABLE) {
+            l.switched(GlTable.intArg(args, 0), call == GlTable.ENABLE);
+        }
     }
 
     private static void unlisten() {
-        // a mod may have put its own listener there since: that one stays
-        if (GL11C.glGetPointer(GL43C.GL_DEBUG_CALLBACK_FUNCTION) == ours.address()) {
-            for (int level : GAME_LEVELS) KHRDebug.glDebugMessageControl(GL11C.GL_DONT_CARE, GL11C.GL_DONT_CARE, level, (int[]) null, passes(level));
-            KHRDebug.nglDebugMessageCallback(games == null ? 0 : games.address(), gamesUser);
-            if (!wasDebug) GL11C.glDisable(GL43C.GL_DEBUG_OUTPUT);
-            if (!wasSynchronous) GL11C.glDisable(GL43C.GL_DEBUG_OUTPUT_SYNCHRONOUS);
-        }
+        listener.end();
         // not freed: the driver may still be inside it on a thread of its own
+        listener = null;
         ours = null;
         games = null;
-    }
-
-    /** Whether a level reached the game before: by its option glDebugVerbosity, or by OpenGL's own rule (all but the low ones) when that is 0. */
-    private static boolean passes(int severity) {
-        if (gameVerbosity <= 0) return severity != GL43C.GL_DEBUG_SEVERITY_LOW;
-        for (int i = 0; i < GAME_LEVELS.length; i++) if (GAME_LEVELS[i] == severity) return i < gameVerbosity;
-        return true;
     }
 
     private static void message(int source, int type, int id, int severity, int length, long message, long user) {
@@ -180,7 +176,8 @@ public final class GlLog {
                         GlDebug.sourceToString(source).toLowerCase(Locale.ROOT) + ", id " + id + ": " + GLDebugMessageCallback.getMessage(length, message), GlCaller::now);
             }
             GLDebugMessageCallback g = games;
-            if (g != null && passes(severity)) g.invoke(source, type, id, severity, length, message, gamesUser); // the game's log gets what it got before
+            GlListener l = listener;
+            if (g != null && l != null && l.passes(severity)) g.invoke(source, type, id, severity, length, message, l.user()); // the game's log gets what it got before
         } catch (Throwable t) {
             failed(t); // must not go back into the driver
         }
@@ -201,6 +198,7 @@ public final class GlLog {
         @Override
         public void after(int call, long args, long answer) {
             if (trail != null) trail.returned();
+            listenerCall(call, args);
             if (ours == null && call != GlTable.GET_ERROR) unread("after " + GlTable.name(call) + " (from it or from a call before it)", GlCaller::now);
         }
     };
