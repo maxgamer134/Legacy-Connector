@@ -216,4 +216,24 @@ was written (`.legacyconnector/config-defaults/` in the game folder). When a lat
 old recorded default takes the new one, and the log says so ("was never changed from its old default"). A value the player changed is
 never touched, and only the first read of a key per run counts, so a mod that reads one key with two defaults does not flip it back and
 forth. Numbers and text never follow: a changed numeric default could renumber ids. Files written before the record existed start
-recording from their current values.
+recording from their current values. Each Minecraft version the mods were written for has its own record, so the 1.7.10 and the 1.12.2 jar of a mod that
+read one file do not judge each other's defaults.
+
+### One game folder, two Minecraft versions of a mod
+
+The 1.7.10 and the 1.12.2 build of a mod often read the same file. Most keep each other's settings, some drop what they do not know or move the file away
+(Forestry's `config/forestry/*.cfg`, Applied Energistics 2's `Facades.cfg`, Waila's `Waila.cfg`). Before a mod runs for the first time after another
+Minecraft version's build of it, native NeoForge builds included, Legacy Connector therefore copies the settings to
+`.legacyconnector/config-before/<version>/` (`<version>`: the one the earlier build was written for) and names the place in the log. That holds for every
+mod and every pair of versions, and a build that goes by another mod id counts too: mods of one version leaving while unknown ones of another arrive is
+enough. Copied are all files of `config/`, whatever wrote them, and elsewhere in the game folder the files that look like settings (`options.txt` with the
+keys, `.cfg`, `.json`, `.toml`, `.txt` and the like up to 1 MB, also in `mods/` and in a mod's own folder), each at its place. Left out are worlds, the
+folders of the game and the launcher, files over 64 MB and Legacy Connector's own (`config/legacyconnector/`, `config/legacyconnector.properties`).
+
+A copy that is already there and differs moves to `.legacyconnector/config-before/<version>-older/`, with a number behind its name; none is deleted.
+Nothing is put back by itself: close the game and copy the files you want to their place in the game folder. While every mod stays on its Minecraft
+version nothing is copied. Which builds ran last is kept in `.legacyconnector/config-users.tsv`; the first start that writes it copies nothing, since it
+cannot know what ran before.
+
+A mod may also refuse a file of its other build and stop while loading, as it would have in the old game (EnderCore for 1.7.10 stops at the crops the 1.12.2
+build lists in `config/endercore/cropConfig.json`). The error then names the earlier build and the copy: move that file away and the mod writes its own.

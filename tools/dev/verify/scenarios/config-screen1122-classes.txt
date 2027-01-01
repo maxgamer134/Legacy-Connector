@@ -1,0 +1,14 @@
+# A mod with several @Config classes has one button per class on its settings screen, sorted by name (Forge 1.12.2's GuiConfig.collectConfigElements).
+mods: 1.12.2 Thaumcraft-1.12.2-6.1.BETA26
+mods: 1.12.2 Baubles-1.12-1.5.2
+world: minecraft:flat
+failures: all
+wait 40
+expect ^screen of 3 classes: thaumcraft_graphics \([1-9]\d* inside\), thaumcraft_misc \([1-9]\d* inside\), thaumcraft_world \([1-9]\d* inside\)$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/config-screen1122.js").normalize().toAbsolutePath())).list(mc,'thaumcraft')
+expect ^open$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/config-screen1122.js").normalize().toAbsolutePath())).open(mc,'thaumcraft')
+wait 10
+shot screen
+close
+restart
+wait 40
+expect ^screen of 3 classes: thaumcraft_graphics  :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/config-screen1122.js").normalize().toAbsolutePath())).list(mc,'thaumcraft')

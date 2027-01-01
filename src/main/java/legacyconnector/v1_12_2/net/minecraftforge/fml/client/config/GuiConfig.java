@@ -5,6 +5,8 @@ import static legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.GuiUt
 
 import java.util.ArrayList;
 import java.util.List;
+import legacyconnector.v1_12_2.net.minecraftforge.common.config.ConfigElement;
+import legacyconnector.v1_12_2.net.minecraftforge.common.config.ConfigManager;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.FMLCommonHandler;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader;
@@ -77,22 +79,19 @@ public class GuiConfig extends GuiScreen {
 
     /** The screen of a mod's {@code @Config} classes (what {@code DefaultGuiFactory} opens). */
     public GuiConfig(GuiScreen parentScreen, String modID, String title) {
-        this(parentScreen, collectConfigElements(modID), modID, false, false, title);
+        this(parentScreen, modID, false, false, title, ConfigManager.getModConfigClasses(modID));
     }
 
     public GuiConfig(GuiScreen parentScreen, String modID, boolean allRequireWorldRestart, boolean allRequireMcRestart, String title, Class<?>... configClasses) {
-        this(parentScreen, collectConfigElements(modID), modID, allRequireWorldRestart, allRequireMcRestart, title);
+        this(parentScreen, collectConfigElements(configClasses), modID, allRequireWorldRestart, allRequireMcRestart, title);
     }
 
-    /** The elements of the mod's config categories: one category shows its entries directly, several show as category buttons. */
-    private static List<IConfigElement> collectConfigElements(String modID) {
-        var categories = legacyconnector.v1_12_2.net.minecraftforge.common.config.ConfigManager.mcc$categories(modID);
+    /** One class: its entries. Several: one button for each, named after its file. Sorted by the text the player reads. */
+    static List<IConfigElement> collectConfigElements(Class<?>[] configClasses) {
         List<IConfigElement> out = new ArrayList<>();
-        if (categories.size() == 1) {
-            out.addAll(new legacyconnector.v1_12_2.net.minecraftforge.common.config.ConfigElement(categories.get(0)).getChildElements());
-        } else {
-            for (var c : categories) out.add(new legacyconnector.v1_12_2.net.minecraftforge.common.config.ConfigElement(c));
-        }
+        if (configClasses.length == 1) out.addAll(ConfigElement.from(configClasses[0]).getChildElements());
+        else for (Class<?> c : configClasses) out.add(ConfigElement.from(c));
+        out.sort(java.util.Comparator.comparing(e -> I18n.format(e.getLanguageKey())));
         return out;
     }
 
