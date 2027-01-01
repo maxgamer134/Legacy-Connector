@@ -1,0 +1,6 @@
+{"suite": "loottweaker1122-new-table",
+ "jars": [
+  {"line": ["1.12.2", "CraftTweaker2-1.12"], "file": "CraftTweaker2-1.12-4.1.19.jar", "project": "Xg35A4rS", "version": "tFi6PTW6", "size": 1368377, "sha1": "3f506c344ca17a6ef244d98ca1a0d921715f8c6d", "sha512": "d20c8acbf48537899be5e3d6f67983df331675627b52b20687e10266a3f2dd7f5a8f6157b58a290f929372e0918704aea49545ce84980b0afa2adc5dd4ba2e5e", "url": "https://cdn.modrinth.com/data/Xg35A4rS/versions/tFi6PTW6/CraftTweaker2-1.12-4.1.19.jar"},
+  {"line": ["1.12.2", "LootTweaker-0.2.0"], "file": "LootTweaker-0.2.0+MC1.12.2.jar", "project": "curseforge", "version": "2988990", "size": 92941, "sha1": "0564df8e74b50354a273f19ef6ad8ed94a9a15c0", "sha512": "2d1709037c7b0289d026dbcb77d5e4e9e3e8afa95a0589e2c88cc51f657da4bf4f5166f33c48533406e700038dcc2c4668bac3ecfc2e652ccb299fdf74a1ea93", "url": "https://mediafilez.forgecdn.net/files/2988/990/LootTweaker-0.2.0%2BMC1.12.2.jar"}
+ ],
+ "missing": []}

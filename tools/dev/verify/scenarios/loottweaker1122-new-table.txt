@@ -1,0 +1,24 @@
+# LootTweaker 0.2.0 (1.12.2) writes the table a script makes into the world's data/loot_tables folder when the server starts. A chest that names it, and a
+# table of the game the script put it in, hold its five sticks; also after the world was left and opened again.
+# judge: -chest shows an open chest with sticks in it, five together.
+mods: 1.12.2 CraftTweaker2-1.12
+mods: 1.12.2 LootTweaker-0.2.0
+script: . loottweaker1122-new-table.zs
+world: minecraft:flat
+failures: all
+wait 60
+cmd /gamemode creative @s
+js CHEST=function(table,open){var J=Java.type,o=[];server.executeBlocking(function(){var l=server.overworld(),p=server.getPlayerList().getPlayers().get(0),at=p.blockPosition().offset(2,0,0);l.setBlockAndUpdate(at,J('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState());l.setBlockAndUpdate(at,J('net.minecraft.world.level.block.Blocks').CHEST.defaultBlockState());var c=l.getBlockEntity(at);c.setLootTable(J('net.minecraft.resources.ResourceKey').create(J('net.minecraft.core.registries.Registries').LOOT_TABLE,J('net.minecraft.resources.ResourceLocation').parse(table)),7);c.unpackLootTable(p);var n=0;for(var i=0;i<c.getContainerSize();i++){var s=c.getItem(i);if(s.is(J('net.minecraft.world.item.Items').STICK))n+=s.getCount();}o.push(n);if(open)p.openMenu(c);});return 'sticks '+o[0];}
+js FILE=function(){return 'file '+server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('data/loot_tables/scripts/gifts.json').toFile().isFile();}
+expect ^file true$ :: FILE()
+expect ^sticks 5$ :: CHEST('scripts:gifts',false)
+expect ^sticks 5$ :: CHEST('minecraft:chests/igloo_chest',false)
+js OPEN=CHEST('scripts:gifts',true)
+wait 30
+shot chest
+js mc.player.closeContainer()
+reload
+wait 60
+expect ^file true$ :: FILE()
+expect ^sticks 5$ :: CHEST('scripts:gifts',false)
+expect ^sticks 5$ :: CHEST('minecraft:chests/igloo_chest',false)
