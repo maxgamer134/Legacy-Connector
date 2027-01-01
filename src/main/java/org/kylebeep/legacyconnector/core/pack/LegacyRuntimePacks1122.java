@@ -73,11 +73,11 @@ public final class LegacyRuntimePacks1122 extends AbstractPackResources {
             }
             if (!legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().mcc$runtimeExtraPackExists(legacy, forced)) return null;
         } catch (RuntimeException | LinkageError e) { return null; }
-        IoSupplier<InputStream> raw = () -> {
+        IoSupplier<InputStream> raw = OldJsonFiles.of(location.getPath(), () -> {
             InputStream in = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().mcc$runtimeExtraPackStream(legacy, forced);
             if (in == null) throw new java.io.FileNotFoundException(location.toString());
             return in;
-        };
+        });
         return location.getPath().startsWith("blockstates/") ? blockstate(location, raw) : raw;
     }
 

@@ -337,9 +337,9 @@ public final class LegacyModPacks extends AbstractPackResources {
         return org.kylebeep.legacyconnector.core.pack.AddedLanguage.of(jsons, langs);
     }
 
-    private static IoSupplier<InputStream> serve(IResourcePack pack, legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation legacy, ResourceLocation location) {
+    static IoSupplier<InputStream> serve(IResourcePack pack, legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation legacy, ResourceLocation location) {
         boolean sounds = location.getPath().equals("sounds.json");
-        return () -> {
+        IoSupplier<InputStream> file = () -> {
             InputStream in = pack.getInputStream(legacy);
             if (in == null) throw new IOException("No " + location);
             if (!sounds) return in;
@@ -347,6 +347,7 @@ public final class LegacyModPacks extends AbstractPackResources {
                 return new ByteArrayInputStream(convertSounds(in.readAllBytes(), location.getNamespace()));
             }
         };
+        return org.kylebeep.legacyconnector.core.pack.OldJsonFiles.of(location.getPath(), file);
     }
 
     /**
