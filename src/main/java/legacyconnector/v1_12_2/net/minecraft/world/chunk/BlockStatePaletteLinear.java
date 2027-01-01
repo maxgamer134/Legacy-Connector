@@ -37,19 +37,19 @@ public class BlockStatePaletteLinear implements IBlockStatePalette {
     @Override
     public void read(PacketBuffer buf) {
         arraySize = buf.readVarInt();
-        for (int i = 0; i < arraySize; ++i) states[i] = Block.getStateById(buf.readVarInt());
+        for (int i = 0; i < arraySize; ++i) states[i] = Block.BLOCK_STATE_IDS.getByValue(buf.readVarInt());
     }
 
     @Override
     public void write(PacketBuffer buf) {
         buf.writeVarInt(arraySize);
-        for (int i = 0; i < arraySize; ++i) buf.writeVarInt(Block.getStateId(states[i]));
+        for (int i = 0; i < arraySize; ++i) buf.writeVarInt(Block.BLOCK_STATE_IDS.get(states[i]));
     }
 
     @Override
     public int getSerializedSize() {
         int size = PacketBuffer.getVarIntSize(arraySize);
-        for (int i = 0; i < arraySize; ++i) size += PacketBuffer.getVarIntSize(Block.getStateId(states[i]));
+        for (int i = 0; i < arraySize; ++i) size += PacketBuffer.getVarIntSize(Block.BLOCK_STATE_IDS.get(states[i]));
         return size;
     }
 }

@@ -35,16 +35,16 @@ public class SPacketEntity implements Packet<INetHandlerPlayClient> {
         return worldIn.getEntityByID(entityId);
     }
 
-    public double getX() {
-        return posX / 4096.0D;
+    public int getX() {
+        return posX;
     }
 
-    public double getY() {
-        return posY / 4096.0D;
+    public int getY() {
+        return posY;
     }
 
-    public double getZ() {
-        return posZ / 4096.0D;
+    public int getZ() {
+        return posZ;
     }
 
     public byte getYaw() {

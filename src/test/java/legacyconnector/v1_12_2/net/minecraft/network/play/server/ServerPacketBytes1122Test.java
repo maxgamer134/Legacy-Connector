@@ -203,7 +203,7 @@ class ServerPacketBytes1122Test {
             b.writeVarInt(200);
             b.writeShort(-4096).writeShort(5).writeShort(6).writeBoolean(true);
         });
-        assertEquals(-4096, moved.getX(), 0.001);
+        assertEquals(-4096, moved.getX());
         assertTrue(moved.getOnGround());
         var turned = read(new SPacketEntity.S16PacketEntityLook(), b -> {
             b.writeVarInt(200);
@@ -216,7 +216,7 @@ class ServerPacketBytes1122Test {
             b.writeVarInt(200);
             b.writeShort(1).writeShort(2).writeShort(3).writeByte(4).writeByte(5).writeBoolean(false);
         });
-        assertEquals(3, both.getZ(), 0.001);
+        assertEquals(3, both.getZ());
         assertEquals(5, both.getPitch());
 
         var taken = read(new SPacketCollectItem(), b -> {
