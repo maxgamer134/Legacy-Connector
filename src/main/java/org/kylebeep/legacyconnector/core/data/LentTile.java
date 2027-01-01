@@ -34,20 +34,28 @@ public final class LentTile {
         return !lent.isEmpty() && held(now).equals(held(lent));
     }
 
-    /** The mod's data with what became of them meanwhile, and the stacks somebody put in that have no place in them. */
-    public record Back(CompoundTag data, List<CompoundTag> left) {}
+    /**
+     * The mod's data with what became of them meanwhile, the stacks that have no place in them, and the mod's entries of used slots that only the mod could
+     * read.
+     */
+    public record Back(CompoundTag data, List<CompoundTag> left, List<CompoundTag> unread) {}
 
     /**
      * What goes back to the mod: {@code away}, its data, changed only where the game's tile entity, saved as {@code now}, is no longer as it was when it took
      * them over ({@code lent}). What the game's could not take over, a slot past its last one or a value it has no name for, nobody can have touched: it
-     * stays. A stack put into a slot the mod's data have no stack for comes along beside them, as nothing says that the mod has that slot. Null when the two
-     * cannot be put together safely.
+     * stays. A stack put into a slot the mod's data have no stack for comes along beside them, as nothing says that the mod has that slot.
+     *
+     * <p>A used slot whose stack the mod saved with something of its own beside it is empty for the mod. What is in it now comes along beside the data: that
+     * something may be the stack's real count, under any name and in any form, so it cannot stay with what is left; and some mods take a stack without it for
+     * one of nothing (Inductive Logistics, QuantumStorage), so the rest cannot go back without it either.
+     *
+     * <p>Null when the two cannot be put together safely.
      */
     public static Back back(CompoundTag now, CompoundTag lent, CompoundTag away) {
         if (lent.isEmpty()) return null;
-        if (untouched(now, lent)) return new Back(away.copy(), List.of());
+        if (untouched(now, lent)) return new Back(away.copy(), List.of(), List.of());
         CompoundTag out = away.copy();
-        List<CompoundTag> left = new ArrayList<>();
+        List<CompoundTag> left = new ArrayList<>(), unread = new ArrayList<>();
         Set<String> keys = new TreeSet<>(now.getAllKeys());
         keys.addAll(lent.getAllKeys());
         keys.removeAll(PLACE);
@@ -55,7 +63,7 @@ public final class LentTile {
             Tag is = now.get(key), was = lent.get(key);
             if (Objects.equals(is, was)) continue;
             if (key.equals(ITEMS)) {
-                if (!stacks(is, was, out, left)) return null;
+                if (!stacks(is, was, out, left, unread)) return null;
             } else if (!out.contains(key)) {
                 if (!CLOCKS.contains(key)) return null;
             } else if (was == null) {
@@ -66,10 +74,10 @@ public final class LentTile {
                 out.put(key, is.copy());
             }
         }
-        return new Back(out, left);
+        return new Back(out, left, unread);
     }
 
-    private static boolean stacks(Tag is, Tag was, CompoundTag out, List<CompoundTag> left) {
+    private static boolean stacks(Tag is, Tag was, CompoundTag out, List<CompoundTag> left, List<CompoundTag> unread) {
         Map<Byte, CompoundTag> now = bySlot(is), lent = bySlot(was);
         ListTag mods = out.get(ITEMS) instanceof ListTag list ? list : new ListTag();
         Set<Byte> slots = new TreeSet<>(now.keySet());
@@ -83,10 +91,16 @@ public final class LentTile {
                 continue;
             }
             int at = shown(mods, slot);
-            if (at < 0 || more(mods.getCompound(at), before)) return false;
+            if (at < 0) return false;
             int more = unseen(mods.getCompound(at), before);
             if (more < 0) return false;
-            if (more > 0) { // the mod had more than the game's tile entity can count: that part nobody could take
+            if (more(mods.getCompound(at), before)) {
+                CompoundTag whole = mods.getCompound(at);
+                unread.add(whole);
+                taken.add(whole);
+                if (more > 0) left.add(part(whole, more));
+                if (here != null) left.add(here.copy());
+            } else if (more > 0) { // the mod had more than the game's tile entity can count: that part nobody could take
                 boolean same = here != null && kind(here).equals(kind(before));
                 count(mods.getCompound(at), more + (same ? here.getInt("Count") : 0));
                 if (here != null && !same) left.add(here.copy());
@@ -118,6 +132,12 @@ public final class LentTile {
             if (!(mods.get(key) instanceof CompoundTag tag && tag.isEmpty())) return true;
         }
         return false;
+    }
+
+    static CompoundTag part(CompoundTag stack, int count) {
+        CompoundTag out = stack.copy();
+        count(out, count);
+        return out;
     }
 
     private static CompoundTag kind(CompoundTag stack) {
@@ -166,11 +186,7 @@ public final class LentTile {
                 CompoundTag shown = shown(mods, stack.getByte("Slot")) == i ? seen.get(stack.getByte("Slot")) : null;
                 boolean counted = stack.contains("Count", Tag.TAG_ANY_NUMERIC);
                 int more = shown != null ? unseen(stack, shown) : counted ? stack.getInt("Count") : 1;
-                if (more > 0) {
-                    CompoundTag part = stack.copy();
-                    if (counted) count(part, more);
-                    stacks.add(part);
-                }
+                if (more > 0) stacks.add(counted ? part(stack, more) : stack.copy());
                 if (more < 0 || more(stack, shown)) unread.add(stack.copy());
             }
             if (unread.isEmpty()) rest.remove(ITEMS);

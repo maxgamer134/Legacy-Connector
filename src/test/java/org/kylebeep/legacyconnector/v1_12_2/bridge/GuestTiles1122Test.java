@@ -66,6 +66,7 @@ class GuestTiles1122Test {
         GameForTests.living();
         TestComponents.bindLegacyMeta();
         TestComponents.bindForgeCaps1122();
+        org.kylebeep.legacyconnector.core.data.LentDrops.reader("1.12.2", org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity::mcc$stack);
         GameRegistry.registerTileEntity(ModFurnace.class, "legacytest:guest_furnace");
         GameRegistry.registerTileEntity(ModHead.class, "legacytest:guest_head");
         GameRegistry.registerTileEntity(ModSign.class, "legacytest:guest_sign");

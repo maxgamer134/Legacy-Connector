@@ -65,6 +65,7 @@ class TileOnGameBlock1710Test {
     static void boot() throws Exception {
         GameForTests.living();
         TestComponents.bindLegacyMeta();
+        org.kylebeep.legacyconnector.core.data.LentDrops.reader("1.7.10", org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity::mcc$stack);
         TileEntityBridge.addMapping(ModFurnace.class, "legacytest:guest_furnace_1710");
         TileEntityBridge.addMapping(ModHead.class, "legacytest:guest_head_1710");
         TileEntityBridge.addMapping(ModDispenser.class, "legacytest:guest_dispenser_1710");

@@ -153,14 +153,34 @@ class LentTileTest {
         return tag;
     }
 
+    private static ListTag list(java.util.List<CompoundTag> stacks) {
+        var out = new ListTag();
+        out.addAll(stacks);
+        return out;
+    }
+
     /** CodeChickenLib 1.12.2 saves 300 of something as Count 44 and Quantity 300. */
     @Test
     void aCountUnderANameOfTheMods() {
         var quantity = net.minecraft.nbt.IntTag.valueOf(300);
         var away = beside(mods(0, "stone", 44, 2, "iron", 5), "Quantity", quantity);
         var shown = holding(0, "stone", 44, 2, "iron", 5);
-        assertNull(LentTile.back(holding(0, "stone", 10, 2, "iron", 5), shown, away), "some taken");
-        assertNull(LentTile.back(holding(2, "iron", 5), shown, away), "all taken");
+        var entry = ((ListTag) away.get("Items")).getCompound(0).copy();
+        var back = LentTile.back(holding(0, "stone", 10, 2, "iron", 1), shown, away);
+        assertEquals(mods(2, "iron", 1), back.data(), "some taken: the rest of the mod's data is the mod's again");
+        assertEquals(((ListTag) holding(0, "stone", 10).get("Items")), list(back.left()));
+        assertEquals(java.util.List.of(entry), back.unread());
+        back = LentTile.back(holding(2, "iron", 5), shown, away);
+        assertEquals(mods(2, "iron", 5), back.data(), "all taken");
+        assertTrue(back.left().isEmpty());
+        assertEquals(java.util.List.of(entry), back.unread());
+
+        var wide = many(300); // the usual count is wide enough, and the mod's own stands beside it
+        beside(wide, "Num", quantity);
+        back = LentTile.back(holding(0, "stone", 10), holding(0, "stone", 44), wide);
+        assertTrue(((ListTag) back.data().get("Items")).isEmpty());
+        assertEquals(java.util.List.of(256, 10), back.left().stream().map(s -> s.getInt("Count")).toList());
+        assertEquals(java.util.List.of(((ListTag) wide.get("Items")).getCompound(0)), back.unread());
         assertEquals(beside(mods(0, "stone", 44, 2, "iron", 1), "Quantity", quantity), LentTile.back(holding(0, "stone", 44, 2, "iron", 1), shown, away).data(),
                 "another slot was used");
 
@@ -184,7 +204,11 @@ class LentTileTest {
         assertFalse(hidden.rest().contains("Items"));
     }
 
-    /** All of it lies there as stacks of its size, up to a bound; one of the absent mod's is only told of. */
+    private static int lying(org.kylebeep.legacyconnector.BlocksLevel level) {
+        return level.added.stream().mapToInt(e -> ((net.minecraft.world.entity.item.ItemEntity) e).getItem().getCount()).sum();
+    }
+
+    /** All of it lies there as stacks of its size, in lots; one of the absent mod's waits for the mod. All of it over a save. */
     @Test
     void whatLiesThere() throws Exception {
         org.kylebeep.legacyconnector.GameForTests.living();
@@ -198,7 +222,9 @@ class LentTileTest {
         stacks.add(((ListTag) many(300).get("Items")).getCompound(0));
         stacks.add(((ListTag) mods(1, "the mod's", 9).get("Items")).getCompound(0));
         stacks.add(((ListTag) mods(2, "pearl", 40).get("Items")).getCompound(0));
-        LentDrops.drop(level, net.minecraft.core.BlockPos.ZERO, stacks, reader);
+        LentDrops.reader("test", reader);
+        KeptStacks.open(level, new KeptStacks());
+        LentDrops.drop(level, net.minecraft.core.BlockPos.ZERO, stacks, "test", false);
         int stone = 0, pearls = 0;
         for (var e : level.added) {
             var stack = ((net.minecraft.world.entity.item.ItemEntity) e).getItem();
@@ -211,8 +237,79 @@ class LentTileTest {
 
         level.added.clear();
         stacks.clear();
-        stacks.add(((ListTag) many(1_000_000).get("Items")).getCompound(0));
-        LentDrops.drop(level, net.minecraft.core.BlockPos.ZERO, stacks, reader);
-        assertEquals((LentDrops.MORE + 1) * 64, level.added.stream().mapToInt(e -> ((net.minecraft.world.entity.item.ItemEntity) e).getItem().getCount()).sum());
+        stacks.add(((ListTag) many(10_000).get("Items")).getCompound(0));
+        LentDrops.drop(level, net.minecraft.core.BlockPos.ZERO, stacks, "test", false);
+        assertEquals((LentDrops.MORE + 1) * 64, lying(level));
+        var store = new java.util.concurrent.atomic.AtomicReference<KeptStacks>();
+        Runnable startAgain = () -> {
+            store.set(KeptStacks.load(saved(level), level.registryAccess()));
+            KeptStacks.open(level, store.get());
+        };
+        var usual = KeptStacks.somebody;
+        try {
+            KeptStacks.somebody = (l, p) -> false;
+            int got = lying(level);
+            level.added.clear();
+            KeptStacks.follow(level);
+            assertEquals(0, lying(level), "nobody is there");
+            KeptStacks.somebody = (l, p) -> true;
+            for (int i = 0; i < 20; i++) {
+                startAgain.run();
+                KeptStacks.follow(level);
+                int now = lying(level);
+                assertTrue(now <= LentDrops.MORE * 64);
+                KeptStacks.follow(level);
+                assertEquals(now, lying(level), "these have to be taken first");
+                got += now;
+                level.added.clear();
+            }
+            assertEquals(10_000, got);
+
+            LentDrops.reader("test", s -> new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, s.getByte("Count"))); // the mod is back
+            KeptStacks.follow(level);
+            startAgain.run();
+            KeptStacks.follow(level);
+            assertEquals(9, lying(level));
+            assertTrue(((net.minecraft.world.entity.item.ItemEntity) level.added.get(0)).getItem().is(net.minecraft.world.item.Items.DIAMOND));
+            level.added.clear();
+            startAgain.run();
+            KeptStacks.follow(level);
+            assertEquals(0, lying(level), "once");
+        } finally {
+            KeptStacks.somebody = usual;
+        }
+    }
+
+    private static CompoundTag saved(org.kylebeep.legacyconnector.BlocksLevel level) {
+        return KeptStacks.of(level).save(new CompoundTag(), level.registryAccess());
+    }
+
+    /** The log has the mod's data to the last letter, and says that the mod is away only when it is. */
+    @Test
+    void theLogTellsAll() throws Exception {
+        org.kylebeep.legacyconnector.GameForTests.living();
+        var level = org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()).withServer().withWorldData();
+        var away = mods(0, "stone", 3);
+        away.putString("Memory", "m".repeat(5000) + "end");
+        var logger = (org.apache.logging.log4j.core.Logger) org.apache.logging.log4j.LogManager.getLogger("LegacyConnector/TileEntities");
+        var told = new java.util.ArrayList<String>();
+        var appender = new org.apache.logging.log4j.core.appender.AbstractAppender("lent", null, null, true, org.apache.logging.log4j.core.config.Property.EMPTY_ARRAY) {
+            @Override
+            public void append(org.apache.logging.log4j.core.LogEvent event) {
+                told.add(event.getMessage().getFormattedMessage());
+            }
+        };
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            LentDrops.broken(level, net.minecraft.core.BlockPos.ZERO, null, away, holding(0, "stone", 3), "test", true);
+            LentDrops.broken(level, net.minecraft.core.BlockPos.ZERO, null, away, holding(0, "stone", 3), "test", false);
+        } finally {
+            logger.removeAppender(appender);
+        }
+        assertEquals(2, told.size());
+        assertTrue(told.stream().allMatch(s -> s.contains("mend")), told.toString());
+        assertTrue(told.get(0).contains("its mod is not here"));
+        assertFalse(told.get(1).contains("its mod is not here"));
     }
 }

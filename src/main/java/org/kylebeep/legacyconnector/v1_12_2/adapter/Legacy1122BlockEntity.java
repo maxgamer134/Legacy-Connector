@@ -277,12 +277,13 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         org.kylebeep.legacyconnector.core.data.LentDrops.soon(this, () -> {
             var stacks = left;
             left = null;
-            org.kylebeep.legacyconnector.core.data.LentDrops.drop(level, worldPosition, stacks, Legacy1122BlockEntity::stack);
+            org.kylebeep.legacyconnector.core.data.LentDrops.drop(level, worldPosition, stacks, "1.12.2", true);
             setChanged();
         });
     }
 
-    private static net.minecraft.world.item.ItemStack stack(CompoundTag saved) {
+    /** A stack as a tile entity saves it. */
+    public static net.minecraft.world.item.ItemStack mcc$stack(CompoundTag saved) {
         return org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(new NBTTagCompound(saved)));
     }
 
@@ -292,7 +293,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         CompoundTag away = unknown, shown = lent;
         left = null;
         unknown = lent = null;
-        org.kylebeep.legacyconnector.core.data.LentDrops.broken(level, worldPosition, stacks, away, shown, Legacy1122BlockEntity::stack);
+        org.kylebeep.legacyconnector.core.data.LentDrops.broken(level, worldPosition, stacks, away, shown, "1.12.2", away != null && TileEntityBridge1122.nobodys(away));
     }
 
     private void create(legacyconnector.v1_12_2.net.minecraft.world.World world) {
