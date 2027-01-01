@@ -35,6 +35,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.kylebeep.legacyconnector.core.recipe.GridPlace;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122;
 
 /**
