@@ -8,6 +8,8 @@ player: falls
 failures: all
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false
+# the world of the test is peaceful, and there the monsters go
+cmd /difficulty normal
 cmd /gamerule doDaylightCycle false
 cmd /gamerule naturalRegeneration false
 cmd /time set noon
@@ -17,7 +19,7 @@ cmd /tp @s 5.5 121 5.5 180 10
 wait 40
 cmd /summon minecraft:zombie 4.5 121 0.5 {NoAI:1b,PersistenceRequired:1b,CustomName:'"Guard"',CustomNameVisible:1b,Health:7f,ArmorItems:[{},{},{},{id:"minecraft:iron_helmet",count:1}],HandItems:[{id:"minecraft:iron_sword",count:1},{}],active_effects:[{id:"minecraft:speed",amplifier:1b,duration:600000}]}
 cmd /summon minecraft:cow 6.5 121 0.5 {NoAI:1b,CustomName:'"Bess"',CustomNameVisible:1b,Health:4f}
-cmd /summon minecraft:donkey 8.0 121 0.0 {NoAI:1b,CustomName:'"Pack"',CustomNameVisible:1b,Health:12f,Tame:1b,Owner:[I;1,2,3,4],ChestedHorse:1b,SaddleItem:{id:"minecraft:saddle",count:1},Items:[{Slot:0b,id:"minecraft:diamond",count:5},{Slot:14b,id:"minecraft:stick",count:7}]}
+cmd /summon minecraft:donkey 8.0 121 0.8 {NoAI:1b,CustomName:'"Pack"',CustomNameVisible:1b,Health:12f,Tame:1b,Owner:[I;1,2,3,4],ChestedHorse:1b,SaddleItem:{id:"minecraft:saddle",count:1},Items:[{Slot:0b,id:"minecraft:diamond",count:5},{Slot:14b,id:"minecraft:stick",count:7}]}
 wait 20
 js lcS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('CREATURES '+o);return o;};lcA=Java.type('net.minecraft.world.phys.AABB');lcL=Java.type('net.minecraft.world.entity.LivingEntity');lcH=Java.type('net.minecraft.world.entity.animal.horse.AbstractChestedHorse');lcSlot=Java.type('net.minecraft.world.entity.EquipmentSlot');lcSpeed=Java.type('net.minecraft.world.effect.MobEffects').MOVEMENT_SPEED;'ready'
 js lcLive=function(k){return lcS(function(l){var r=[],it=l.getEntities(null,new lcA(3,119,-2,10,125,2)).iterator();while(it.hasNext()){var e=it.next();if(!(e instanceof lcL))continue;var s=e.getEffect(lcSpeed);r.push(e.getType().toShortString()+' '+(e.getCustomName()==null?'-':e.getCustomName().getString())+' '+e.getHealth().toFixed(1)+' '+e.getItemBySlot(lcSlot.HEAD).getItem()+' '+e.getMainHandItem().getItem()+' speed '+(s==null?'-':s.getAmplifier())+(e instanceof lcH?' tame '+e.isTamed()+' '+e.getOwnerUUID()+' '+e.getSlot(400).get()+', '+e.getSlot(500).get()+', '+e.getSlot(514).get():''));}r.sort();return k+' '+r.length+' '+r.join(', ');});};'ready'
@@ -40,7 +42,9 @@ js lcLive=function(k){return lcS(function(l){var r=[],it=l.getEntities(null,new 
 js lcN='legacyconnector.v1_12_2.net.minecraft.';lcF=new (Java.type('java.io.FileInputStream'))('schematics/lc-creatures.schematic');lcR=Java.type(lcN+'nbt.CompressedStreamTools').readCompressed(lcF);lcF.close();lcE=lcR.getTagList('Entities',10);'creatures in the file: '+lcE.tagCount()
 js lcFile=function(){var r=[];for(var i=0;i<lcE.tagCount();i++){var t=lcE.getCompoundTagAt(i),a=t.getTagList('ActiveEffects',10),g=function(k,n){var q=t.getTagList(k,10),d=q.tagCount()>n?q.getCompoundTagAt(n).getString('id'):'';return d==''||d=='minecraft:air'?'-':d;};var h='';if(t.getString('id')=='minecraft:donkey'){var it=t.getTagList('Items',10),sl=[];for(var j=0;j<it.tagCount();j++){var q=it.getCompoundTagAt(j);sl.push(q.getByte('Slot')+'='+q.getByte('Count'));}h=' tame '+t.getBoolean('Tame')+' '+t.getString('OwnerUUID')+' saddle '+t.hasKey('SaddleItem')+' '+sl.join(' ');}r.push(t.getString('id')+' '+t.getString('CustomName')+' '+t.getFloat('Health').toFixed(1)+' '+g('ArmorItems',3)+' '+g('HandItems',0)+' effects '+a.tagCount()+(a.tagCount()>0?' '+a.getCompoundTagAt(0).getByte('Id')+'x'+a.getCompoundTagAt(0).getByte('Amplifier'):'')+h);}r.sort();var o='FILE '+r.length+' '+r.join(', ');log.info('CREATURES '+o);return o;};lcFile()
 expect ^FILE 3 minecraft:cow Bess 4\.0 - - effects 0, minecraft:donkey Pack 12\.0 - - effects 0 tame true 00000001-0000-0002-0000-000300000004 saddle true 2=5 16=7, minecraft:zombie Guard 7\.0 minecraft:iron_helmet minecraft:iron_sword effects 1 1x1$ :: lcFile()
-expect ^PUT 3$ :: lcS(function(l){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l),L=Java.type(lcN+'entity.EntityList'),n=0;for(var i=0;i<lcE.tagCount();i++){var t=lcE.getCompoundTagAt(i),p=t.getTagList('Pos',6),e=L.createEntityFromNBT(t,w);if(e==null)continue;e.setLocationAndAngles(p.getDoubleAt(0)+4,p.getDoubleAt(1)+120,p.getDoubleAt(2)-1,0,0);if(w.spawnEntity(e))n++;}return 'PUT '+n;})
+# once: an answer that does not fit is asked again. The old file has no word for a mob that stands still
+js lcPut=lcS(function(l){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l),L=Java.type(lcN+'entity.EntityList'),n=0;for(var i=0;i<lcE.tagCount();i++){var t=lcE.getCompoundTagAt(i),p=t.getTagList('Pos',6),e=L.createEntityFromNBT(t,w);if(e==null)continue;e.setLocationAndAngles(p.getDoubleAt(0)+4,p.getDoubleAt(1)+120,p.getDoubleAt(2)-1,0,0);if(e.mcc$entity.setNoAi)e.mcc$entity.setNoAi(true);if(w.spawnEntity(e))n++;}return 'PUT '+n;})
+expect ^PUT 3$ :: lcPut
 wait 20
 expect ^AGAIN 3 cow Bess 4\.0 minecraft:air minecraft:air speed -, donkey Pack 12\.0 minecraft:air minecraft:air speed - tame true 00000001-0000-0002-0000-000300000004 1 minecraft:saddle, 5 minecraft:diamond, 7 minecraft:stick, zombie Guard 7\.0 minecraft:iron_helmet minecraft:iron_sword speed 1$ :: lcLive('AGAIN')
 shot schematica189-creatures-again
