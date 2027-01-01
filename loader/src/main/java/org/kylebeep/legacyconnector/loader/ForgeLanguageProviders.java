@@ -17,11 +17,14 @@ public final class ForgeLanguageProviders {
 
     /**
      * A jar of the Forge era that is, or nests under {@code META-INF/jarjar/}, an FML language provider ({@code FMLModType: LANGPROVIDER}: Forge's Kotlin for
-     * Forge 4.x, Scala providers). NeoForge 1.21.1's FML has no such type and stops the launch on it. A jar with {@code neoforge.mods.toml} is not taken.
+     * Forge 4.x, Scala providers). NeoForge 1.21.1's FML has no such type and stops the launch on it. A jar with {@code neoforge.mods.toml} is not taken,
+     * and neither is an ordinary mod that only carries a provider of a language 1.21.1 has ({@link #carriedLanguages}): its translation leaves the nested
+     * provider out.
      */
     public static boolean isProvider(Path archive) {
         try (ZipFile zip = new ZipFile(archive.toFile())) {
             if (zip.getEntry("META-INF/neoforge.mods.toml") != null) return false;
+            if (ordinaryMod(zip) && carriedLanguages(archive) != null) return false;
             ArchiveBudget budget = ArchiveBudget.inMemory();
             for (var en = zip.entries(); en.hasMoreElements(); ) {
                 ZipEntry e = en.nextElement();
@@ -40,6 +43,40 @@ public final class ForgeLanguageProviders {
             return false;
         }
         return false;
+    }
+
+    /** Whether the jar is itself a mod of the Java loader. */
+    private static boolean ordinaryMod(ZipFile zip) throws IOException {
+        ZipEntry toml = zip.getEntry("META-INF/mods.toml"), manifest = zip.getEntry("META-INF/MANIFEST.MF");
+        if (toml == null) return false;
+        ArchiveBudget budget = ArchiveBudget.inMemory();
+        if (manifest != null) try (InputStream in = zip.getInputStream(manifest)) {
+            if (langProviderManifest(budget.read(in))) return false;
+        }
+        try (InputStream in = zip.getInputStream(toml)) {
+            String loader = ModsToml.value(new String(budget.read(in), java.nio.charset.StandardCharsets.UTF_8), "modLoader");
+            return loader != null && (loader.strip().equalsIgnoreCase("javafml") || loader.strip().equalsIgnoreCase("lowcodefml"));
+        }
+    }
+
+    /**
+     * The languages of the providers a jar carries in its nested jars, by the language's name in {@code mods.toml}; empty without one. Null when one of them
+     * is no language that has a NeoForge 1.21.1 build (the Fabric loader for Forge is such a provider: a mod carrying it is a platform of its own).
+     */
+    static Set<String> carriedLanguages(Path archive) {
+        Set<String> classes = new HashSet<>();
+        try (InputStream in = java.nio.file.Files.newInputStream(archive)) {
+            providerClasses(in, classes, 0, ArchiveBudget.inMemory());
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+        Set<String> languages = new java.util.TreeSet<>();
+        for (String cls : classes) {
+            if (cls.startsWith("thedarkcolour.kotlinforforge.")) languages.add("kotlinforforge");
+            else if (cls.toLowerCase(java.util.Locale.ROOT).contains("scala")) languages.add(Forge1201Holdbacks.SCALA_PROVIDER);
+            else return null;
+        }
+        return languages;
     }
 
     static boolean nestedLanguageProvider(byte[] data, int depth, ArchiveBudget budget) {
