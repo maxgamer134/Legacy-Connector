@@ -734,8 +734,11 @@ absent and incompatible versions. The modern login protocol does not exchange th
 A mod's `@NetworkCheckHandler` (1.7.10, 1.12.2) is asked when the mod is made, about a game without mods, and for every join about the mods of the other
 side: `core/network/ModLists` sends the server's ids and versions in the configuration phase and the client answers with its own. A refusal ends the connection
 and names the mod with the version on both sides. Nobody is refused in a game that is its own server, with the same mods on both sides, for a handler that
-fails (FML took that for a refusal) or by a side whose build does not know the list. FML's own rule for mods without a handler (the same version on both sides unless
-`acceptableRemoteVersions` says otherwise) is not applied.
+fails (FML took that for a refusal) or by a side whose build does not know the list. This is milder than FML on purpose, in two points (a known limit, chosen on 1 January 2027):
+
+- FML also compared the mods without a handler: each needed the same version on both sides, or one in the range of its `acceptableRemoteVersions`, unless that is `*`.
+  Here such a mod refuses nobody, so a player with another version gets in and may meet machines or messages the two versions read differently.
+- FML refused the connection when a handler threw an exception. Here the player gets in and the log names the mod.
 
 ## Patchouli books
 
