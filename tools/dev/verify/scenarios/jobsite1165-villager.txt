@@ -1,0 +1,27 @@
+# 1.16.5: an unemployed villager takes the trade of a mod's work block. Up to 1.18.2 the game asked the professions themselves which blocks are work places;
+# 1.21.1 asks the tag #minecraft:acquirable_job_site, which no such mod ships. Two villagers in pens: one beside the game's lectern (the measure), one beside
+# the first Immersive Engineering work block of its own trades. Both have to take the trade of their block.
+failures: all
+mods: 1.16.5 ImmersiveEngineering-1.16.5
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 2000
+cmd /fill -8 148 -4 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 -4 8 153 8 minecraft:air
+cmd /fill -5 149 2 -1 150 6 minecraft:glass
+cmd /fill -4 149 3 -2 150 5 minecraft:air
+cmd /fill 1 149 2 5 150 6 minecraft:glass
+cmd /fill 2 149 3 4 150 5 minecraft:air
+cmd /tp @s 0.5 152 -3.5 0 35
+wait 40
+js lcT=Java.type; lcB=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcP=lcT("net.minecraft.core.BlockPos"); lcSites=function(){var out=[];lcB.VILLAGER_PROFESSION.entrySet().forEach(function(e){var id=e.getKey().location();if(id.getNamespace()!="immersiveengineering")return;lcB.POINT_OF_INTEREST_TYPE.holders().forEach(function(h){if(e.getValue().heldJobSite().test(h))out.push({job:""+id,poi:h});});});return out;}; "ready"
+js lcPlace=function(){var out="none";server.executeBlocking(function(){var s=lcSites();if(s.length==0)return;var st=s[0].poi.value().matchingStates().iterator().next();server.overworld().setBlockAndUpdate(new lcP(4,149,5),st);server.overworld().setBlockAndUpdate(new lcP(-2,149,5),lcT("net.minecraft.world.level.block.Blocks").LECTERN.defaultBlockState());out=s[0].job;});return out;}; lcWant=lcPlace(); lcWant
+expect ^immersiveengineering: :: lcWant
+cmd /summon minecraft:villager 3.5 149 4.5 {Tags:["lc_mod"],PersistenceRequired:1b}
+cmd /summon minecraft:villager -2.5 149 4.5 {Tags:["lc_game"],PersistenceRequired:1b}
+js lcJob=function(tag){var out="no villager";server.executeBlocking(function(){server.overworld().getAllEntities().forEach(function(e){if(e.getTags().contains(tag))out=""+lcB.VILLAGER_PROFESSION.getKey(e.getVillagerData().getProfession());});});return out;}; "ready"
+expect ^all in the tag$ :: (function(){var s=lcSites(),n=0;s.forEach(function(x){if(x.poi.is(lcT("net.minecraft.tags.PoiTypeTags").ACQUIRABLE_JOB_SITE))n++;});return (n==s.length&&n>0?"all":n+" of "+s.length)+" in the tag";})()
+expect within 60 ^minecraft:librarian$ :: lcJob("lc_game")
+expect within 60 ^true immersiveengineering: :: (lcJob("lc_mod")==lcWant)+" "+lcJob("lc_mod")
+shot jobsite1165-villagers
