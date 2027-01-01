@@ -96,6 +96,20 @@ class LanguageMapEarlyTest {
         });
     }
 
+    /** Forge asked the old table for a fluid's name, so a text a mod changed there is the name. */
+    @Test void aFluidHasTheNameFromTheTable() throws Exception {
+        withEarlyTable(Map.of("fluid.example_oil", "Oil"), () -> {
+            var fluid = new legacyconnector.v1_12_2.net.minecraftforge.fluids.Fluid("example_oil", null, null);
+            I18n.localizedName.languageList.put("fluid.example_oil", "Raw Chocolate");
+            try {
+                assertEquals("Raw Chocolate", fluid.getLocalizedName(null));
+            } finally {
+                I18n.localizedName.languageList.remove("fluid.example_oil");
+            }
+            assertEquals("Oil", fluid.getLocalizedName(null));
+        });
+    }
+
     @Test void realEnderIoLanguageEntryIsRecognizedWhenProvided() throws Exception {
         String jarPath = System.getenv("DJ2_ENDERIO_JAR");
         org.junit.jupiter.api.Assumptions.assumeTrue(jarPath != null && !jarPath.isBlank());
