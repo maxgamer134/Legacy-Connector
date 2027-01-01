@@ -53,5 +53,35 @@ Q12 = (function () {
         });
     };
     o.placed = function () { return call(function (level) { return 'PLACED ' + level.getBlockState(AT).getBlock(); }); };
+    /** Gives its ticket back, so that its chunk can go. */
+    o.letGo = function () {
+        return call(function (level) {
+            var q = quarry(level), f = field(q, 'chunkTicket'), t = f.get(q);
+            if (t === null) return 'TICKET none';
+            Java.type('legacyconnector.v1_12_2.net.minecraftforge.common.ForgeChunkManager').releaseTicket(t);
+            f.set(q, null);
+            return 'TICKET given back';
+        });
+    };
+    o.gone = function () {
+        return call(function (level) { return 'GONE quarry ' + (level.getChunkSource().getChunkNow(62, 0) === null) + ', beside it ' + beside(level); });
+    };
+    /**
+     * Loads the chunk of the quarry alone and lets it tick at once. The server is then held back for a moment, as by a slow disk: it is behind with its ticks
+     * and takes no arriving chunk in, so the quarry ticks before the chunks of its area are there.
+     */
+    o.alone = function () {
+        return call(function (level) {
+            var source = level.getChunkSource();
+            level.setChunkForced(62, 0, true);
+            var m = source.getClass().getDeclaredMethod('runDistanceManagerUpdates');
+            m.setAccessible(true);
+            m.invoke(source);
+            var q = quarry(level), r = 'ALONE ' + q.G_getNow() + ', beside it ' + beside(level);
+            q.setStoredEnergy(java.lang.Long.valueOf('1000000000000000'));
+            java.lang.Thread.sleep(1500);
+            return r;
+        });
+    };
     return o;
 })();

@@ -1,0 +1,39 @@
+# A quarry of QuarryPlus for 1.12.2 that ticks before the chunks of its area are there, as after a world was opened on a slow disk. In 1.12.2 its reads loaded them;
+# read as air, they make it pass over whole layers in one tick. The quarry gives its ticket back so that its chunk can go, and is then loaded without the chunks beside it.
+mods: 1.12.2 AdditionalEnchantedMiner-1.12.2-12.5.7
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doTileDrops false
+cmd /tp @s 1005.5 102 0.5 -90 50
+wait 40
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /fill 1000 80 -8 1022 100 8 minecraft:stone
+cmd /fill 1000 101 -8 1022 110 8 minecraft:air
+cmd /tp @s 1005.5 101 0.5 -90 41
+cmd /give @s quarryplus:quarryplus 1
+wait 40
+slot 0
+wait 5
+use
+wait 10
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/quarry1122.js").normalize().toAbsolutePath())); "loaded"
+expect quarry :: Q12.placed()
+expect ^AREA beside$ :: Q12.power()
+wait 200
+expect ^STATE (MOVE_HEAD|BREAK_BLOCK) at .* :: Q12.state()
+expect ^LAND dug, passed over 0 .* :: Q12.land()
+shot quarry1122-starved-before
+expect ^TICKET given back$ :: Q12.letGo()
+cmd /tp @s 3000.5 102 0.5
+expect within 90 ^GONE quarry true, beside it not loaded, not loaded$ :: Q12.gone()
+expect ^ALONE (MOVE_HEAD|BREAK_BLOCK), beside it not loaded, not loaded$ :: Q12.alone()
+wait 100
+expect ^STATE (MOVE_HEAD|BREAK_BLOCK) at .* :: Q12.state()
+expect ^LAND dug, passed over 0 .* :: Q12.land()
+wait 200
+expect ^STATE (MOVE_HEAD|BREAK_BLOCK) at .* :: Q12.state()
+expect ^LAND dug, passed over 0 .* :: Q12.land()
+cmd /tp @s 1005.5 104 0.5 -90 40
+wait 60
+shot quarry1122-starved-after

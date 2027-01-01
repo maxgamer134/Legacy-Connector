@@ -1,0 +1,19 @@
+{
+ "suite": "quarry1122-ticks-before-its-land",
+ "jars": [
+  {
+   "line": [
+    "1.12.2",
+    "AdditionalEnchantedMiner-1.12.2-12.5.7"
+   ],
+   "file": "AdditionalEnchantedMiner-1.12.2-12.5.7.jar",
+   "project": "jhxX1zVW",
+   "version": "kp5ymDWS",
+   "size": 2101518,
+   "sha1": "bfe474f9e836324fe965abac9eb80cb05269fc47",
+   "sha512": "eb4da9e71281f29c0e1e056da5f3a698e9d0894d8ae2abca9ac8d6c1de1aa7105c1b36af47b88b23ce228abd222c7f7d4a73ffd79862dfe4cbe05477ec994753",
+   "url": "https://cdn.modrinth.com/data/jhxX1zVW/versions/kp5ymDWS/AdditionalEnchantedMiner-1.12.2-12.5.7.jar"
+  }
+ ],
+ "missing": []
+}
