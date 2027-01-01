@@ -1,0 +1,27 @@
+# The Aether's own title menu, switched on in its config: opening the title screen compares getClass() == GuiMainMenu.class. Fails until that comparison is right.
+failures: all
+serve: https moddinglegacy.com /supporters-changelogs/lost-splashes.txt Scene test splash
+serve: http mc-drama.herokuapp.com /raw Scene test text
+date: 2026-05-12 12:00:00
+mods: 1.12.2 lost-aether-content-1.12.2-1.0.2
+mods: 1.12.2 pneumaticcraft-repressurized-1.12.2-0.11.1-361
+mods: 1.12.2 aether-1.12.2-v1.5.4.1
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-census.js").normalize().toAbsolutePath())); "loaded"
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+expect within 30 ^CALLS.*moddinglegacy\.com :: (function(){var F=Java.type("java.nio.file.Files"),f=mc.gameDirectory.toPath().resolve("played/calls.txt");return "CALLS "+(F.exists(f)?String(F.readAllLines(f)):"none");})()
+js R.type("com.gildedgames.the_aether.AetherConfig").visual_options.menu_enabled = true; "the Aether's menu is off by default; switched on in its config"
+js CE.title()
+wait 20
+expect Scene test splash$ :: CE.splash()
+shot net2-1122b-config
+js CE.close()
+wait 10
+js R.type("me.desht.pneumaticcraft.common.util.DramaSplash").getInstance(); "asked"
+expect within 60 CALLS.*mc-drama.herokuapp.com :: (function(){var F=Java.type("java.nio.file.Files"),f=mc.gameDirectory.toPath().resolve("played/calls.txt");return "CALLS "+(F.exists(f)?String(F.readAllLines(f)):"none");})()
+expect within 30 ^QUEUE Scene test text$ :: (function(){var c=R.type("me.desht.pneumaticcraft.common.util.DramaSplash"),f=c.class.getDeclaredField("dramaFifo");f.setAccessible(true);return "QUEUE "+String(f.get(c.getInstance()).peek());})()
+logabsent could not be downloaded
+logabsent running the layer
+logabsent Legacy mod .* failed during
