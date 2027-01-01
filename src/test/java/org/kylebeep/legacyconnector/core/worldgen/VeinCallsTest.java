@@ -13,7 +13,7 @@ class VeinCallsTest {
 
     @AfterEach
     void leave() {
-        while (VeinCalls.of(0, 0, 0) != null) VeinCalls.exit();
+        for (int i = 0; i < 4; i++) VeinCalls.exit(); // whatever a test left open, near this place or not
         OreSpread.reset();
     }
 
