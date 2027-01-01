@@ -68,6 +68,32 @@ class FogReadBackTest {
         assertEquals(0x2601, LegacyFog.current(LegacyFog.GL_FOG_MODE));
     }
 
+    /** The game's own water and lava: the fog event of the frame is all there is. */
+    @Test
+    void theDensityInsideTheGamesFluids() throws ReflectiveOperationException {
+        var game = new org.kylebeep.legacyconnector.RunningGame();
+        try {
+            settled(net.minecraft.world.level.material.FogType.WATER);
+            assertEquals(0.1F, LegacyFog.current(LegacyFog.GL_FOG_DENSITY));
+            assertEquals(LegacyFog.GL_EXP, LegacyFog.current(LegacyFog.GL_FOG_MODE));
+            settled(net.minecraft.world.level.material.FogType.LAVA);
+            assertEquals(2.0F, LegacyFog.current(LegacyFog.GL_FOG_DENSITY));
+            settled(net.minecraft.world.level.material.FogType.NONE); // out of it: linear fog, which leaves the density
+            assertEquals(2.0F, LegacyFog.current(LegacyFog.GL_FOG_DENSITY));
+            assertEquals(0x2601, LegacyFog.current(LegacyFog.GL_FOG_MODE));
+        } finally {
+            game.close();
+        }
+        assertEquals(0.07F, LegacyFog.waterDensity(false, 1, true), 1.0E-6F);
+        assertEquals(0.05F, LegacyFog.waterDensity(true, 3, true));
+        assertEquals(0.01F, LegacyFog.waterDensity(true, 3, false));
+    }
+
+    private static void settled(net.minecraft.world.level.material.FogType type) {
+        LegacyFog.settled(new net.neoforged.neoforge.client.event.ViewportEvent.RenderFog(net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN, type,
+                new net.minecraft.client.Camera(), 0.0F, 0.0F, 96.0F, com.mojang.blaze3d.shaders.FogShape.SPHERE));
+    }
+
     /** ForgeHooksClient.getFogDensity came before the fluids. */
     @Test
     void aDensityOfAnEventComesBeforeTheFluids() {
