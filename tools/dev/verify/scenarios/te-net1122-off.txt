@@ -34,3 +34,4 @@ expect ^WINTER false :: TE.winter()
 shot net-off-betweenlands
 js TE.chat(/./)
 logabsent running the layer
+logabsent Legacy mod .* failed during

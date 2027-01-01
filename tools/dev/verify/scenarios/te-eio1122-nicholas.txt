@@ -44,3 +44,4 @@ cmd /kill @e[type=minecraft:wither_skeleton]
 wait 30
 logabsent running the layer
 logabsent Exception in thread "Ender IO Scheduler"
+logabsent Legacy mod .* failed during

@@ -2,6 +2,7 @@
 failures: all
 date: 2027-01-08 12:00:00
 mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
 expect ^TODAY .*Jan 08.*Jan 08.*2027-01-08 :: TE.today()
@@ -23,3 +24,4 @@ shot mek-christmas-chat-1710 chat
 expect ^SOUND mekanism:tile.christmas.1 known true$ :: R.client(function(){var RL=R.type("legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation"),f=String(R.type("mekanism.client.HolidayManager").filterSound(new RL("mekanism:tile.machine.enrichment")));return "SOUND "+f+" known "+(mc.getSoundManager().getSoundEvent(Java.type("net.minecraft.resources.ResourceLocation").parse(f))!=null);})
 js TE.chat(/./)
 logabsent running the layer
+logabsent Legacy mod .* failed during

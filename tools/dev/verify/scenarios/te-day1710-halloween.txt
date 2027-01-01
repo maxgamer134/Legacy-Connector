@@ -2,6 +2,7 @@
 failures: all
 date: 2026-10-31 12:00:00
 mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345
 mods: 1.7.10 ComputerCraft1.75
 mods: 1.7.10 inventorypets-1.7.10-1.5.2
 mods: 1.7.10 LycanitesMobsComplete 1.13.0.5 [1.7.10]
@@ -41,3 +42,4 @@ expect ^SPAWNED .*abyssal.*pumpkin :: TE.spawned(/abyssalcraft:.*abyssal_?zombie
 js TE.spawned(/^abyssalcraft:/i, 40)
 js TE.chat(/./)
 logabsent running the layer
+logabsent Legacy mod .* failed during

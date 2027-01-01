@@ -52,3 +52,4 @@ expect ^SKELETONS 400 EntityWitherSkeleton (?!.*(pumpkin|stick|leather)).*head=-
 expect ^SCHEDULER TIMED_WAITING events 4 of them new year 0$ :: TE.thread()
 expect ^FIREWORKS 0 :: TE.fireworks()
 expect ^CHAT 0 :: TE.chat(/Happy New Year/)
+logabsent Legacy mod .* failed during

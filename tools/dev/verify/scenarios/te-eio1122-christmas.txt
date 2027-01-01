@@ -66,3 +66,4 @@ wait 20
 shot christmas-golems
 logabsent running the layer
 logabsent Exception in thread "Ender IO Scheduler"
+logabsent Legacy mod .* failed during

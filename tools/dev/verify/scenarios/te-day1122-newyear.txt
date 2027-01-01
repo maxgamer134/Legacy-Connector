@@ -46,3 +46,4 @@ expect ^true$ :: R.type("vazkii.botania.client.core.proxy.ClientProxy").jingleTh
 expect ^false$ :: R.type("electroblob.wizardry.Wizardry").tisTheSeason
 js TE.chat(/./)
 logabsent running the layer
+logabsent Legacy mod .* failed during

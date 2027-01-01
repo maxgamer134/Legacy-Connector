@@ -60,3 +60,4 @@ expect ^true$ :: R.type("com.enderio.core.common.config.ConfigHandler").newYears
 expect within 30 ^CHAT 1 .{0,2}Happy New Year!$ :: TE.chat(/^.{0,2}Happy New Year!$/)
 shot endercore-newyear-chat chat
 expect within 60 ^([5-9]|1[0-5])(\.0)?$ :: Number(/FIREWORKS (\d+)/.exec(TE.fireworks())[1])-TE.marked
+logabsent Legacy mod .* failed during

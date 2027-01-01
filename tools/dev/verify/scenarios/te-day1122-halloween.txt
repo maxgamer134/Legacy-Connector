@@ -71,3 +71,4 @@ cmd /tick unfreeze
 wait 20
 js TE.chat(/./)
 logabsent running the layer
+logabsent Legacy mod .* failed during

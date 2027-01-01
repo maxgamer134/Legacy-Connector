@@ -63,3 +63,4 @@ wait 30
 shot christmas1122-keypad-chest
 js TE.chat(/./)
 logabsent running the layer
+logabsent Legacy mod .* failed during

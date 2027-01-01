@@ -77,3 +77,4 @@ js TE.stars()
 expect ^FIREWORKS 0 :: TE.fireworks()
 expect ^CHAT 0 :: TE.chat(/Happy New Year/)
 js TE.today()
+logabsent Legacy mod .* failed during
