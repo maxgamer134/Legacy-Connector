@@ -1,0 +1,60 @@
+# 1.12.2: the builders of the old game (dungeon, fossil, big mushrooms, desert well, ice spike, bonus chest, glowstone, the End's pieces) called in a running world as a mod calls them.
+# 32 calls each, compared block by block, loot seed by loot seed and number by number with what the original classes did with the same land and random (world seed 0, for the fossils).
+# judge: each picture one whole build: -dungeon cut open: cobblestone floor and walls, a spawner, a chest; -fossil bones (and coal); -red and -brown a big mushroom; -well a sandstone well with water;
+# -spike packed ice getting narrower upwards; -podium bedrock bowl with a portal and torches; -gateway bedrock around a black block.
+mods: 1.12.2 AutoRegLib-1.3-32
+world: minecraft:flat
+failures: all
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/old-builds.js").normalize().toAbsolutePath())); "loaded"
+js mc.options.hideGui = true; mc.level.disconnect(); mc.disconnect(new (Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"))(Java.type("net.minecraft.network.chat.Component").translatable("menu.savingLevel"))); mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); "left"
+expect within 60 ^true$ :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/old-builds.js").normalize().toAbsolutePath())); OB.create()
+expect within 180 ^Player$ :: mc.player == null || mc.level == null || mc.screen != null ? "none" : "Player"
+wait 60
+expect ^SEED 0$ :: "SEED " + server.overworld().getSeed()
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /gamemode spectator @s
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /tp @s 8 90 8 0 60
+wait 60
+expect within 120 ^BUILT dungeon as the original :: OB.compare('dungeon')
+expect within 120 ^BUILT fossil as the original :: OB.compare('fossil')
+expect within 120 ^BUILT mushroom as the original :: OB.compare('mushroom')
+expect within 120 ^BUILT mushroom brown as the original :: OB.compare('mushroom brown')
+expect within 120 ^BUILT mushroom red as the original :: OB.compare('mushroom red')
+expect within 120 ^BUILT glowstone as the original :: OB.compare('glowstone')
+expect within 120 ^BUILT well as the original :: OB.compare('well')
+expect within 120 ^BUILT ice spike as the original :: OB.compare('ice spike')
+expect within 120 ^BUILT bonus chest as the original :: OB.compare('bonus chest')
+expect within 120 ^BUILT gateway as the original :: OB.compare('gateway')
+expect within 120 ^BUILT island as the original :: OB.compare('island')
+expect within 120 ^BUILT podium as the original :: OB.compare('podium')
+expect within 120 ^BUILT podium active as the original :: OB.compare('podium active')
+expect ^SHOWN dungeon .* chests with( [1-9]\d*)+$ :: OB.show('dungeon', false)
+wait 40
+shot builds1122-dungeon
+js OB.show('fossil', false)
+wait 40
+shot builds1122-fossil
+js OB.show('mushroom red', true)
+wait 40
+shot builds1122-red
+js OB.show('mushroom brown', true)
+wait 40
+shot builds1122-brown
+js OB.show('well', true)
+wait 40
+shot builds1122-well
+js OB.show('ice spike', true)
+wait 40
+shot builds1122-spike
+js OB.show('podium active', false)
+wait 40
+shot builds1122-podium
+js OB.show('gateway', false)
+wait 40
+shot builds1122-gateway
