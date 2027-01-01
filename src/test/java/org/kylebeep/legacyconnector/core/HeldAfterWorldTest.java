@@ -145,10 +145,10 @@ class HeldAfterWorldTest {
         ask.setAccessible(true);
         generation.setAccessible(true);
         long now = generation.getLong(null);
-        manager.replaceRecipes(List.of());
+        manager.replaceRecipes(smelting(net.minecraft.world.item.Items.BONE));
         var first = ask.invoke(null, manager, now);
         org.junit.jupiter.api.Assertions.assertSame(first, ask.invoke(null, manager, now));
-        manager.replaceRecipes(List.of());
+        manager.replaceRecipes(smelting(net.minecraft.world.item.Items.COAL));
         org.junit.jupiter.api.Assertions.assertNotSame(first, ask.invoke(null, manager, now), "new recipes, new answers");
     }
 }
