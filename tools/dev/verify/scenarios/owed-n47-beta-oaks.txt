@@ -1,0 +1,25 @@
+# Beta 1.7.3: the small oak (the shim's OakTreeFeature) among another tree's leaves and plants, grown through the world view the mods get.
+# Beta's own table counts leaves as opaque when its trees ask it, so an oak's leaves never take the place of leaves that are already there, and they do take that of a
+# torch, a plant or snow; an opaque block stays. Forty oaks, each with a Random of its own with a fixed seed (its first draw is the height, 4 to 6): beside each one
+# three birch leaves where its crown will be, and tall grass, a flower, snow and a torch, each on a block of dirt, two blocks from the trunk (not in a corner, so a
+# leaf goes there in every run). The chunk loader mod is only there so that Beta's layer runs.
+# Without the change the birch leaves become the oak's (120 changed) and the plants stay (0 replaced). The other lines hold with and without it.
+failures: all
+mods: b1.7.3 ChunkLoader
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /gamemode spectator @s
+cmd /tp @s 28.5 118 -8.5 0 35
+wait 60
+cmd /fill -4 100 -4 60 100 36 minecraft:dirt
+wait 20
+expect ^OWN\ [1-9][0-9]*$ :: (function(){var n=0,A=Java.type('legacyconnector.vb1_7_3.net.minecraft.block.Block').BLOCKS;for(var i=0;i<A.length;i++)if(A[i]!=null&&A[i].mcc$owner!=null)n++;return 'OWN '+n;})()
+js lcR='not run'; server.executeBlocking(function(){try{var W=Java.type('legacyconnector.vb1_7_3.net.minecraft.world.World').mcc$wrap(server.overworld()),T=Java.type('legacyconnector.vb1_7_3.net.minecraft.world.gen.feature.OakTreeFeature'),R=Java.type('java.util.Random');var trees=0,birchPlaced=0,birchChanged=0,plantsPlaced=0,plantsReplaced=0,dirtKept=0,dirtPlaced=0,kinds={};for(var i=0;i<40;i++){var x=(i%8)*8,z=Math.floor(i/8)*8,y=101,seed=1000+i,h=new R(seed).nextInt(3)+4;kinds[h]=1;var birch=[[x,y+h-2,z-2],[x,y+h-3,z-2],[x+1,y+h-1,z]],plants=[[x+2,y+h-2,z,31,1],[x-2,y+h-2,z,37,0],[x,y+h-2,z+2,78,0],[x+2,y+h-2,z+1,50,0]];birch.forEach(function(p){W.setBlockWithoutNotifyingNeighbors(p[0],p[1],p[2],18,2);});plants.forEach(function(p){W.setBlockWithoutNotifyingNeighbors(p[0],p[1]-1,p[2],3);W.setBlockWithoutNotifyingNeighbors(p[0],p[1],p[2],p[3],p[4]);});birch.forEach(function(p){if(W.getBlockId(p[0],p[1],p[2])==18&&(W.getBlockMeta(p[0],p[1],p[2])&3)==2)birchPlaced++;});plants.forEach(function(p){if(W.getBlockId(p[0],p[1],p[2])==p[3])plantsPlaced++;if(W.getBlockId(p[0],p[1]-1,p[2])==3)dirtPlaced++;});if(new T().generate(W,new R(seed),x,y,z))trees++;birch.forEach(function(p){if(!(W.getBlockId(p[0],p[1],p[2])==18&&(W.getBlockMeta(p[0],p[1],p[2])&3)==2))birchChanged++;});plants.forEach(function(p){var id=W.getBlockId(p[0],p[1],p[2]);if(id==18&&(W.getBlockMeta(p[0],p[1],p[2])&3)==0)plantsReplaced++;if(W.getBlockId(p[0],p[1]-1,p[2])==3)dirtKept++;});}lcR={setup:'SETUP '+birchPlaced+' birch leaves, '+plantsPlaced+' plants, '+dirtPlaced+' dirt under them',trees:'OAKS '+trees+' grown, '+Object.keys(kinds).length+' heights',birch:'BIRCH leaves '+birchChanged+' of '+birchPlaced+' changed',plants:'PLANTS '+plantsReplaced+' of '+plantsPlaced+' replaced by oak leaves',dirt:'DIRT '+dirtKept+' of '+dirtPlaced+' kept'};}catch(e){lcR='ERR '+e+' '+(e.stack||'').slice(0,300);}}); log.info(JSON.stringify(lcR)); JSON.stringify(lcR)
+expect ^SETUP\ 120\ birch\ leaves,\ 160\ plants,\ 160\ dirt\ under\ them$ :: String(lcR.setup||lcR)
+expect ^OAKS\ 40\ grown,\ 3\ heights$ :: String(lcR.trees||lcR)
+shot oaks-among-birch
+expect ^BIRCH\ leaves\ 0\ of\ 120\ changed$ :: String(lcR.birch||lcR)
+expect ^PLANTS\ 160\ of\ 160\ replaced\ by\ oak\ leaves$ :: String(lcR.plants||lcR)
+expect ^DIRT\ 160\ of\ 160\ kept$ :: String(lcR.dirt||lcR)
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|Reported exception thrown)

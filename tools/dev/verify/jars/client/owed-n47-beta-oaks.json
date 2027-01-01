@@ -1,0 +1,5 @@
+{"suite": "owed-n47-beta-oaks",
+ "jars": [
+  {"line": ["b1.7.3", "ChunkLoader"], "file": "ChunkLoader v0.3.zip", "project": "JHqNRux9", "version": "4AEMdXrj", "size": 74823, "sha1": "420f2227bed3652d06b25ce8fe3e8986c3128305", "sha512": "bfc122c70880dccf63d98fc233d9cd691e908c6adab2dd0a0ef2a306de38ae33ccd74e6a44b6fc4adf2c8c5ad6f7ef5714865e4ffa50e06f1a53d39d02d86bd4", "url": "https://cdn.modrinth.com/data/JHqNRux9/versions/4AEMdXrj/ChunkLoader%20v0.3.zip"}
+ ],
+ "missing": []}

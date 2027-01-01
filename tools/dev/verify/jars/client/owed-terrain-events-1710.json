@@ -1,0 +1,6 @@
+{"suite": "owed-terrain-events-1710",
+ "jars": [
+  {"line": ["1.7.10", "Baubles-1.7.10"], "file": "Baubles-1.7.10-1.0.1.10.jar", "project": "curseforge", "version": "2224857", "size": 95415, "sha1": "b6e6ce2d0476d1d53686440f2fc70d2a27e289c2", "sha512": "207da717d336b8a44719cd7a157722144f641160f5cb87ed82a79007345dbe19b7b654a9d5824154e24b831919620806cb287487ba2886a823e5045a4c179a52", "url": "https://mediafilez.forgecdn.net/files/2224/857/Baubles-1.7.10-1.0.1.10.jar"},
+  {"line": ["1.7.10", "Thaumcraft-1.7.10-4.2.3.5"], "file": "Thaumcraft-1.7.10-4.2.3.5.jar", "project": "curseforge", "version": "2227552", "size": 12565807, "sha1": "3f51b473f9ef7a94d1a9e01f6784af1cfd811649", "sha512": "7702c1d4a7fc47031c9daf6aa1edd5972f46ac5fb8b4289ed7ae7c45a3c95070c97e4eeb76c3bf9c14bd95f91575997521249f1c3a64130365dff92a0b766ff3", "url": "https://mediafilez.forgecdn.net/files/2227/552/Thaumcraft-1.7.10-4.2.3.5.jar"}
+ ],
+ "missing": []}
