@@ -209,6 +209,23 @@ OW = (function () {
             return 'AGAIN same ' + same + ' changed ' + bad;
         });
     };
+    function signs() { return made().filter(function (m) { return m.kind === 'block' && /^tconstruct:.*_sign$/.test(m.name); }); }
+    /** Each ordinary sign of a mod: whether the client's sign renderer has a model for its kind of wood. */
+    o.signs = function () {
+        return call(function (level) {
+            var Sign = Java.type('net.minecraft.world.level.block.SignBlock'), field = Java.type('net.minecraft.client.renderer.blockentity.SignRenderer').class.getDeclaredField('signModels'), have = 0, all = signs();
+            field.setAccessible(true);
+            all.forEach(function (m) {
+                var p = place(m.n, 100), block = level.getBlockState(p).getBlock(), tile = level.getBlockEntity(p), wood = Sign.getWoodType(block);
+                var model = tile !== null && field.get(mc.getBlockEntityRenderDispatcher().getRenderer(tile)).get(wood) !== null;
+                if (model) have++;
+                log.info('OW SIGN ' + m.name + ' at ' + p.getX() + ' ' + p.getY() + ' ' + p.getZ() + ' is ' + REG.BLOCK.getKey(block) + ', wood ' + wood.name() + ', model ' + model);
+            });
+            return 'SIGNS ' + all.length + ' with model ' + have;
+        });
+    };
+    /** The camera three blocks in front of one of them. */
+    o.face = function (i) { return call(function (level, player) { var m = signs()[i], p = place(m.n, 100); player.setGameMode(Java.type('net.minecraft.world.level.GameType').SPECTATOR); run('tp @a ' + (p.getX() + 0.5) + ' ' + (p.getY() - 1) + ' ' + (p.getZ() + 3.5) + ' 180 0'); return 'FACING ' + m.name; }); };
     o.look = function () { return call(function (level, player) { var p = place(o.seen || 0, 100); player.setGameMode(Java.type('net.minecraft.world.level.GameType').SPECTATOR); run('tp @a ' + (p.getX() + 1) + ' 103 ' + (p.getZ() + 7) + ' 180 25'); return 'looking at ' + p; }); };
     return o;
 })();
