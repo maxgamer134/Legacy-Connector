@@ -105,5 +105,52 @@ var TE = (function () {
         while (it.hasNext()) { var p = it.next(), n = String(p); if (!/enderio.*cfg$/i.test(n)) continue; var l = F.readAllLines(p); for (var i = 0; i < l.size(); i++) if (re.test(String(l.get(i)))) out.push(n.replace(/.*config./, "") + ":" + String(l.get(i)).trim()); }
         return "CONFIG " + out.join(" ; ");
     }
-    return { today: today, celeb: celeb, thread: thread, fireworks: fireworks, stars: stars, chat: chat, skeletons: skeletons, row: row, fog: fog, bar: bar, config: config };
+    /** n mobs of an old kind of the layer, with the spawn setup a mod's own class inherits: what they wear on the head. */
+    function heads(version, kind, n) {
+        return R.onServer(function (p) {
+            var all = {}, old = version === "1.7.10", base = old ? "legacyconnector.v1_7_10.net.minecraft." : RL12, C = R.type(base + "entity.monster." + kind);
+            var w = old ? R.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(p).mcc$world() : Bridge.wrap(p.serverLevel());
+            for (var i = 0; i < n; i++) {
+                var e = new C(w), k;
+                e.setPosition(0.5, 149, 4.5);
+                if (old) { e.onSpawnWithEgg(null); var s = e.getEquipmentInSlot(4); k = s ? String(s.getItem().getUnlocalizedName()) : "-"; }
+                else { e.onInitialSpawn(w.getDifficultyForLocation(new (R.type(RL12 + "util.math.BlockPos"))(0, 149, 4)), null); k = name(e.getItemStackFromSlot(R.type(RL12 + "inventory.EntityEquipmentSlot").HEAD)); }
+                all[k] = (all[k] || 0) + 1;
+            }
+            return "HEADS " + version + " " + kind + " " + Object.keys(all).sort().map(function (k) { return "[" + k + "]:" + all[k]; }).join(" ");
+        });
+    }
+    /** Ender IO 1.7.10's own wither skeleton, n times. */
+    function skeletons1710(n) {
+        return R.onServer(function (p) {
+            var C = R.type("crazypants.enderio.entity.EntityWitherSkeleton"), w = R.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(p).mcc$world(), all = {};
+            for (var i = 0; i < n; i++) { var e = new C(w); e.setPosition(0.5, 149, 4.5); e.onSpawnWithEgg(null); var s = e.getEquipmentInSlot(4), k = s ? String(s.getItem().getUnlocalizedName()) : "-"; all[k] = (all[k] || 0) + 1; }
+            return "SKELETONS " + Object.keys(all).sort().map(function (k) { return "[" + k + "]:" + all[k]; }).join(" ");
+        });
+    }
+    /** What the 1.12.2 fluids of a mod are called. */
+    function fluids(re) {
+        return R.client(function () {
+            var out = [], all = R.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidRegistry").getRegisteredFluids().values().iterator(), S = R.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack");
+            while (all.hasNext()) { var f = all.next(); if (re.test(String(f.getName()))) out.push(f.getName() + "=" + f.getLocalizedName(new S(f, 1000)) + "#" + (f.getColor() & 0xffffff).toString(16)); }
+            return "FLUIDS " + out.join(", ");
+        });
+    }
+    /** The names of the items whose id fits, as their tooltips say them. */
+    function names(re) {
+        return R.client(function () {
+            var out = [], it = Java.type(Mc + "core.registries.BuiltInRegistries").ITEM.iterator();
+            while (it.hasNext() && out.length < 40) { var i = it.next(), id = String(Java.type(Mc + "core.registries.BuiltInRegistries").ITEM.getKey(i)); if (re.test(id)) out.push(id + "=" + new (Java.type(Mc + "world.item.ItemStack"))(i).getHoverName().getString()); }
+            return "NAMES " + out.join(", ");
+        });
+    }
+    /** Puts the blocks whose id fits in a row of pits, for a picture. */
+    function pits(re, n) {
+        return R.onServer(function (p) {
+            var B = Java.type(Mc + "core.registries.BuiltInRegistries").BLOCK, it = B.iterator(), out = [], l = p.serverLevel(), BP = Java.type(Mc + "core.BlockPos");
+            while (it.hasNext() && out.length < n) { var b = it.next(), id = String(B.getKey(b)); if (!re.test(id)) continue; l.setBlock(new BP(-4 + 2 * out.length, 148, 3), b.defaultBlockState(), 3); out.push(id); }
+            return "PITS " + out.join(" ");
+        });
+    }
+    return { today: today, heads: heads, skeletons1710: skeletons1710, fluids: fluids, names: names, pits: pits, celeb: celeb, thread: thread, fireworks: fireworks, stars: stars, chat: chat, skeletons: skeletons, row: row, fog: fog, bar: bar, config: config };
 })();

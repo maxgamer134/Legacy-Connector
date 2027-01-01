@@ -1,0 +1,46 @@
+# 31 October with 1.12.2 mods: old zombies and skeletons wear pumpkins, nobody sleeps with Vampirism, its picture comes at nightfall.
+failures: all
+date: 2026-10-31 12:00:00
+mods: 1.12.2 EnderCore-1.12.2-0.5.78
+mods: 1.12.2 EnderIO-1.12.2-5.3.72
+mods: 1.12.2 Mekanism-1.12.2-9.8.3.390
+mods: 1.12.2 buildcraft-all-8.0.0
+mods: 1.12.2 Vampirism-1.12.2-1.6.2
+mods: 1.12.2 lycanitesmobs-1.12.2-2.0.8.10
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*Oct 31.*Oct 31.*2026-10-31 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 147 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+wait 20
+expect ^HEADS .*(?=.*\[[^\]]*lit_?[pP]umpkin\]:)(?=.*\[-\]) :: TE.heads("1.12.2","EntityZombie",400)
+expect ^HEADS .*(?=.*\[[^\]]*lit_?[pP]umpkin\]:)(?=.*\[-\]) :: TE.heads("1.12.2","EntitySkeleton",400)
+expect ^true$ :: R.type("de.teamlapen.vampirism.util.HalloweenSpecial").isEnabled()
+expect ^H31 true :: TE.celeb("H31")
+expect ^true$ :: R.type("com.lycanitesmobs.Utilities").isHalloween()
+cmd /difficulty normal
+cmd /setblock 2 149 3 minecraft:red_bed[part=foot,facing=east]
+cmd /setblock 3 149 3 minecraft:red_bed[part=head,facing=east]
+cmd /time set 12990
+wait 30
+cmd /time set 13005
+wait 3
+js "OVERLAY "+R.type("de.teamlapen.vampirism.util.HalloweenSpecial").shouldRenderOverlay()
+wait 20
+shot vampirism-overlay
+cmd /time set 14000
+wait 160
+useat 2 149 3
+wait 20
+expect ^CHAT [1-9].*cannot sleep on Halloween :: TE.chat(/sleep/)
+shot vampirism-bed chat
+expect within 60 ^KINDS .*dracula :: R.onServer(function(p){var o={};p.serverLevel().getAllEntities().forEach(function(e){o[String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(e.getType()))]=1;});return "KINDS "+Object.keys(o).join(" ").toLowerCase();})
+js TE.chat(/./)
+logabsent running the layer

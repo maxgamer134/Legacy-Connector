@@ -1,0 +1,33 @@
+# 1 January with 1.12.2 mods: Mekanism wishes a happy new year.
+failures: all
+date: 2027-01-01 12:30:00
+mods: 1.12.2 EnderCore-1.12.2-0.5.78
+mods: 1.12.2 EnderIO-1.12.2-5.3.72
+mods: 1.12.2 Mekanism-1.12.2-9.8.3.390
+mods: 1.12.2 buildcraft-all-8.0.0
+mods: 1.12.2 Vampirism-1.12.2-1.6.2
+mods: 1.12.2 lycanitesmobs-1.12.2-2.0.8.10
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*Jan 01.*Jan 01.*2027-01-01 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 147 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+wait 20
+expect within 60 ^CHAT [1-9].*Happy New Year, :: TE.chat(/New Year/)
+shot mek-newyear chat
+expect ^false$ :: R.type("buildcraft.energy.ChristmasHandler").isEnabled()
+expect ^FLUIDS (?!.*(Chocolate|Caramel)) :: TE.fluids(/^(oil|fuel)/)
+js TE.names(/buildcraftenergy|buildcraft.*(oil|fuel)/)
+js TE.pits(/buildcraft.*(oil|fuel)/, 5)
+wait 20
+shot bc-oils
+expect ^C24 false :: TE.celeb("C24")
+js TE.chat(/./)
+logabsent running the layer

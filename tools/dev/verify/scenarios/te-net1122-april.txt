@@ -1,0 +1,31 @@
+# 1 April: a 1.12.2 mod fetches a picture from the network and lays it over every player; here our own server answers with a picture of ours.
+failures: all
+serve: https i.imgur.com /Ya82J5k.png @te-overlay.png
+serve: https drive.google.com /none -
+date: 2026-04-01 12:00:00
+mods: 1.12.2 LucraftCore-1.12.2-2.4.17
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*Apr 01.*Apr 01.*2026-04-01 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 147 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+wait 20
+expect ^CALLS.*GET i.imgur.com /Ya82J5k.png :: (function(){var F=Java.type("java.nio.file.Files"),f=mc.gameDirectory.toPath().resolve("played/calls.txt");return "CALLS "+(F.exists(f)?String(F.readAllLines(f)):"none");})()
+expect ^DOWNLOADED true$ :: (function(){var f=R.type("lucraft.mods.lucraftcore.util.render.LayerRendererAprilFools").class.getDeclaredField("downloaded");f.setAccessible(true);return "DOWNLOADED "+f.get(null);})()
+js R.camera("THIRD_PERSON_FRONT")
+cmd /clear @s
+wait 20
+shot april-player
+look 180 15
+wait 10
+shot april-player-back
+js R.camera("FIRST_PERSON")
+js TE.chat(/./)
+logabsent running the layer

@@ -185,7 +185,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
     steps_from, all_failures, heap = [], False, []
     original = kubejs = player = None
     server_only, later = [], []
-    date, written = None, []
+    date, written, serve = None, [], []
     for no, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -208,6 +208,10 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
             date = line[5:].strip()
             if not re.match(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$", date):
                 raise ScenarioError("%s:%d: date needs 'YYYY-MM-DD hh:mm:ss'" % (name, no))
+        elif low.startswith("serve:"):  # fake_servers.py
+            serve.append(line[6:].split(None, 3))
+            if serve[-1][0] not in ("http", "https", "silent", "ntp") or len(serve[-1]) != (4 if serve[-1][0].startswith("http") else 2):
+                raise ScenarioError("%s:%d: serve needs 'http|https <host> <path> <text or @file>', 'silent <host>' or 'ntp <host>'" % (name, no))
         elif low.startswith("write:"):  # write: <file below the game folder> | <text, \n for a new line>
             path, _, body = line[6:].partition("|")
             written.append((path.strip(), body.strip().replace("\\n", "\n") + "\n"))
@@ -307,7 +311,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
                 st.text = "connect 127.0.0.1:%d" % server  # not localhost: it may resolve to ::1 where the server is not bound
     scenario = Scenario(name, mods, world, steps, scripts, data, server, steps_from, props, all_failures, heap)
     scenario.original = original
-    scenario.date, scenario.written = date, written
+    scenario.date, scenario.written, scenario.serve = date, written, serve
     scenario.kubejs = kubejs
     scenario.server_only = server_only
     scenario.later = later
@@ -960,7 +964,7 @@ def solo_reason(sc):
     """Why the scenario cannot share a client with others (see SOLO_STEPS), or None."""
     if sc.server is not None:
         return "server"
-    if sc.date or sc.written:
+    if sc.date or sc.written or sc.serve:
         return "date"
     if sc.scripts or sc.data or sc.kubejs:
         return "scripts or data"
@@ -1177,6 +1181,14 @@ def run_scenarios(scs, out_root, without=()):
     env.setdefault("JAVA_HOME", "C:/Program Files/Java/jdk-21")
     if first.date:
         env["LC_FAKE_DATE"] = first.date
+    played = None
+    if first.serve:
+        import calendar
+        import fake_servers
+        away = calendar.timegm(time.strptime(first.date, "%Y-%m-%d %H:%M:%S")) - time.time() if first.date else 0
+        played, trust = fake_servers.start(first.serve, away, os.path.join(game_dir, "played"), os.path.join(HERE, "scenarios"), env["JAVA_HOME"])
+        if trust:
+            env["JAVA_TOOL_OPTIONS"] = (env.get("JAVA_TOOL_OPTIONS", "") + " -Djavax.net.ssl.trustStore=%s -Djavax.net.ssl.trustStorePassword=changeit" % trust).strip()
     glog = open(os.path.join(shots, "gradle.log"), "w")
     start_game(cl, env, glog)
     results, ran = [], []
@@ -1248,6 +1260,9 @@ def run_scenarios(scs, out_root, without=()):
             pass
         time.sleep(3)
         kill_client(game_dir)
+        if played is not None:
+            subprocess.run(["sudo", "pkill", "-f", "fake_servers.p[y]"])
+            subprocess.run(["sudo", "sed", "-i"] + [a for h in {s[1] for s in first.serve} for a in ("-e", "/^127.0.0.1 %s$/d" % h)] + ["/etc/hosts"])
         if cl.proc.poll() is None:
             cl.proc.terminate()
         glog.close()

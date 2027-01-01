@@ -1,0 +1,38 @@
+# 15 August with the same 1.7.10 mods: nothing of their days shows.
+failures: all
+date: 2026-08-15 12:00:00
+mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031
+mods: 1.7.10 ComputerCraft1.75
+mods: 1.7.10 inventorypets-1.7.10-1.5.2
+mods: 1.7.10 LycanitesMobsComplete 1.13.0.5 [1.7.10]
+mods: 1.7.10 EnderCore-1.7.10-0.2.0.40
+mods: 1.7.10 EnderIO-1.7.10-2.3.0.430
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*Aug 15.*Aug 15.*2026-08-15 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 147 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+wait 20
+wait 200
+expect ^CHAT 0 :: TE.chat(/Christmas|New Year|Petmas|April/)
+expect ^SOUND mekanism:tile.machine.enrichment known true$ :: R.client(function(){var RL=R.type("legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation"),f=String(R.type("mekanism.client.HolidayManager").filterSound(new RL("mekanism:tile.machine.enrichment")));return "SOUND "+f+" known "+(mc.getSoundManager().getSoundEvent(Java.type("net.minecraft.resources.ResourceLocation").parse(f))!=null);})
+expect ^HEADS .*(?!.*ump)(?=.*\[-\]) :: TE.heads("1.7.10","EntityZombie",400)
+expect ^HEADS .*(?!.*ump)(?=.*\[-\]) :: TE.heads("1.7.10","EntitySkeleton",400)
+expect ^SKELETONS (?!.*ump) :: TE.skeletons1710(400)
+expect ^None$ :: R.type("dan200.computercraft.shared.util.HolidayUtil").getCurrentHoliday()
+js TE.names(/computercraft:.*turtle/i)
+js TE.pits(/computercraft:.*turtle/i, 4)
+cmd /fill -12 148 -12 12 148 12 minecraft:stone replace minecraft:air
+wait 20
+cmd /execute as @s run tp @s 0.5 150 0.5 0 45
+wait 20
+shot ordinary-turtles
+js TE.chat(/./)
+logabsent running the layer
