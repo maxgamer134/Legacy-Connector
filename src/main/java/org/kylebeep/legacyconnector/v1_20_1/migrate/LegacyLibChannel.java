@@ -48,7 +48,7 @@ public final class LegacyLibChannel {
      * registries, which do not know the client's enchantment holders, and the connection was closed ("Failed to encode packet"). {@code message} is the
      * mod's packet object.
      */
-    public record Payload(ResourceLocation id, Object message, byte[] sent) implements CustomPacketPayload {
+    public record Payload(ResourceLocation id, Object message, byte[] sent) implements CustomPacketPayload, org.kylebeep.legacyconnector.core.network.OldModPayload {
         @Override
         public Type<? extends CustomPacketPayload> type() {
             return TYPE;

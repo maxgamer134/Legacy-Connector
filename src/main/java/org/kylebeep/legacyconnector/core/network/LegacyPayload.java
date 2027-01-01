@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
  * Carrier for every legacy network message: which legacy family and channel it belongs to, the legacy
  * discriminator, and the raw bytes the legacy message serialized itself into.
  */
-public record LegacyPayload(String version, String channel, int discriminator, byte[] data) implements CustomPacketPayload {
+public record LegacyPayload(String version, String channel, int discriminator, byte[] data) implements CustomPacketPayload, OldModPayload {
     public static final Type<LegacyPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy"));
     /** The layer's own family names are short. */
     static final int MAX_FAMILY = 64;

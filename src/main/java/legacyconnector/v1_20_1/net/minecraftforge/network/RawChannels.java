@@ -31,7 +31,7 @@ public final class RawChannels {
     }
 
     /** A channel payload that can give back the bytes a 1.20.1 packet of it carried ({@code packet.getData()}). */
-    public interface WireBytes {
+    public interface WireBytes extends org.kylebeep.legacyconnector.core.network.OldModPayload {
         byte[] wireBytes();
 
         /** The channel's name as the mod gave it (the payload type's id may differ: {@link ChannelIds}). */

@@ -536,7 +536,10 @@ public class SimpleChannel {
     public <MSG> void sendTo(MSG message, net.minecraft.network.Connection manager, NetworkDirection direction) {
         logFlightTrace("sendTo", message, direction.name());
         if (ChannelIds.refused(name)) return;
-        manager.send(toVanillaPacket(message, direction));
+        net.minecraft.network.protocol.Packet<?> packet = toVanillaPacket(message, direction);
+        // straight past the player's listener, which asks this for every other way to send
+        if (org.kylebeep.legacyconnector.core.network.OldModPayload.leftOut(packet, manager, net.minecraft.network.ConnectionProtocol.PLAY)) return;
+        manager.send(packet);
     }
 
     public <MSG> void reply(MSG message, NetworkEvent.Context context) {
