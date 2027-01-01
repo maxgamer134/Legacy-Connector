@@ -49,9 +49,11 @@ public final class MiddleCompat {
     }
 
 
-    /** {@code new ItemStack(ItemLike, int, CompoundTag capabilities)}: the capability tag has no meaning any more. */
+    /** {@code new ItemStack(ItemLike, int, CompoundTag capabilities)}: the stack's providers start with the capability data. */
     public static ItemStack newStack(net.minecraft.world.level.ItemLike item, int count, CompoundTag capNbt) {
-        return newStack(item, count);
+        ItemStack stack = newStack(item, count);
+        if (capNbt != null) legacyconnector.v1_20_1.Caps1201.capNbt(stack, capNbt);
+        return stack;
     }
 
     /**

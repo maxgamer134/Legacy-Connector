@@ -1,7 +1,9 @@
 package legacyconnector.v1_7_10.net.minecraft.network.play.server;
 
+import java.io.IOException;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.network.Packet;
+import legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer;
 import org.kylebeep.legacyconnector.util.Declared;
 
 /** Tile entity description packet; becomes a modern ClientboundBlockEntityDataPacket. */
@@ -21,6 +23,24 @@ public class S35PacketUpdateTileEntity extends Packet {
         this.z = z;
         this.metadata = metadata;
         this.nbt = tag;
+    }
+
+    @Override
+    public void readPacketData(PacketBuffer data) throws IOException {
+        x = data.readInt();
+        y = data.readShort();
+        z = data.readInt();
+        metadata = data.readUnsignedByte();
+        nbt = data.readNBTTagCompoundFromBuffer();
+    }
+
+    @Override
+    public void writePacketData(PacketBuffer data) throws IOException {
+        data.writeInt(x);
+        data.writeShort(y);
+        data.writeInt(z);
+        data.writeByte((byte) metadata);
+        data.writeNBTTagCompoundToBuffer(nbt);
     }
 
     public int getX() {

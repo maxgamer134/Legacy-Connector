@@ -11,18 +11,21 @@ import net.minecraft.world.entity.player.Player;
 /** The folder a world is saved in (the save folder, or a dimension's folder inside it), and the players' saved data. */
 public class SaveHandler implements ISaveHandler, IPlayerFileData {
     private final File worldDirectory;
+    /** Mods read this private field to put files of their own beside the players' ({@code <uuid>.<name>}). */
+    private final File playersDirectory;
     private final String name;
 
     public SaveHandler(File savesDirectory, String name, boolean storePlayerData) {
         this(new File(savesDirectory, name), name);
         new File(worldDirectory, "data").mkdirs(); // and the world's folder with it
-        if (storePlayerData) new File(worldDirectory, "playerdata").mkdirs();
+        if (storePlayerData) playersDirectory.mkdirs();
         // the original's session.lock is not written: the game holds that file for the world that is open
     }
 
     /** The layer's own, of a folder that is there; makes nothing. */
     public SaveHandler(File worldDirectory, String name) {
         this.worldDirectory = worldDirectory;
+        this.playersDirectory = new File(worldDirectory, "playerdata");
         this.name = name;
     }
 
@@ -88,7 +91,7 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
     private File mcc$playerDir() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         File dir = server != null ? server.getWorldPath(net.minecraft.world.level.storage.LevelResource.PLAYER_DATA_DIR).toFile()
-                : new File(worldDirectory, "playerdata");
+                : playersDirectory;
         dir.mkdirs();
         return dir;
     }

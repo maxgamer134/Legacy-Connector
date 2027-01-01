@@ -195,12 +195,14 @@ public final class MemberGaps1201 {
         return net.minecraft.world.level.block.grower.TreeGrower.MANGROVE;
     }
 
-    /** Forge's private {@code ItemStack.capNBT}: the capability data a stack was read with. NeoForge stacks have none, so nothing is kept. */
+    /** Forge's private {@code ItemStack.capNBT}: the capability data a stack was made with ({@code Caps1201.capNbt}). */
     public static net.minecraft.nbt.CompoundTag stackCapabilityData(net.minecraft.world.item.ItemStack stack) {
-        return null;
+        return legacyconnector.v1_20_1.Caps1201.capNbt(stack);
     }
 
-    public static void setStackCapabilityData(net.minecraft.world.item.ItemStack stack, net.minecraft.nbt.CompoundTag data) {}
+    public static void setStackCapabilityData(net.minecraft.world.item.ItemStack stack, net.minecraft.nbt.CompoundTag data) {
+        legacyconnector.v1_20_1.Caps1201.capNbt(stack, data);
+    }
 
     /** {@code EnchantmentHelper.runIterationOnItem(visitor, stack)} (private until 1.20.1): the arguments changed places and the visitor gets holders now. */
     public static void visitEnchantments(LegacyEnchantmentVisitor visitor, net.minecraft.world.item.ItemStack stack) {
