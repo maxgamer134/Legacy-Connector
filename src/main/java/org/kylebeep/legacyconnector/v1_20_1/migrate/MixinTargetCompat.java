@@ -1202,6 +1202,12 @@ public final class MixinTargetCompat {
         return value;
     }
 
+    /** {@code Operation} of a call {@code Camera.setRotation(yaw, pitch)} over NeoForge's with the roll, which stays what the game passed. */
+    public static com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> turnKeepingRoll(
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original, float roll) {
+        return a -> original.call(a[0], a[1], a[2], roll);
+    }
+
     /** How far {@code Camera.move} goes to the right (1.21.1), as 1.20.1's way to the left. */
     public static double rightToLeft(float right) {
         return turned(right);

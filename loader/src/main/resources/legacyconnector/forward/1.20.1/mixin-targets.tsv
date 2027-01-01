@@ -402,6 +402,9 @@ W	net/minecraft/client/model/geom/ModelPart	compile	(Lcom/mojang/blaze3d/vertex/
 # NeoForge 1.21.1 turns the camera in a setRotation with the roll added and fills a tooltip in a renderRectangle with a second colour; 1.20.1's shapes only
 # forward to them and the game calls the longer ones itself, so hooks in the old ones never ran for the normal view and the tooltip
 M	net/minecraft/client/Camera	setRotation	(FF)V	(FFF)V	0,1		uncalled
+# and hooks on the calls in Camera.setup: only the one for a sleeper is still the short one
+A	net/minecraft/client/Camera	setRotation	(FF)V	setRotation	(FFF)V
+W	net/minecraft/client/Camera	setRotation	(FF)V	net/minecraft/client/Camera	setRotation	(FFF)V	0,1,2	MixinTargetCompat.turnKeepingRoll@3	in=setup
 M	net/minecraft/client/gui/screens/inventory/tooltip/TooltipRenderUtil	renderRectangle	(Lnet/minecraft/client/gui/GuiGraphics;IIIIII)V	(Lnet/minecraft/client/gui/GuiGraphics;IIIIIII)V	0,1,2,3,4,5,6		uncalled
 # 1.20.1's ClientPacketListener.handleCustomPayload(packet) (1.21.1 handles it in ClientCommonPacketListenerImpl only), put back by ClientPacketListenerPayload1201Mixin
 E	net/minecraft/client/multiplayer/ClientPacketListener	handleCustomPayload	(Lnet/minecraft/network/protocol/common/ClientboundCustomPayloadPacket;)V	public

@@ -1,0 +1,6 @@
+{"suite": "camera-side-1201",
+ "jars": [
+  {"line": ["1.20.1", "supplementaries-1.20-3.1.45"], "file": "supplementaries-1.20-3.1.45-forge.jar", "project": "fFEIiSDQ", "version": "geO7x6Vi", "size": 13687393, "sha1": "cca362c149570e3926aac82be199d66aaf94928a", "sha512": "c36348069266890b8476e515bd44a571c6632a406a61b2d2e4fc121fd47fdbb2127e28dbffc8dff0242b8e2dea1968e64c68a370408aee9d090b26070e767bdf", "url": "https://cdn.modrinth.com/data/fFEIiSDQ/versions/geO7x6Vi/supplementaries-1.20-3.1.45-forge.jar"},
+  {"line": ["1.20.1", "moonlight-1.20-2.16.40"], "file": "moonlight-1.20-2.16.40-forge.jar", "project": "twkfQtEc", "version": "1564o9VP", "size": 1426982, "sha1": "4d136d57ce5f7903eba6b4d8e7cd21bf20e00962", "sha512": "467ef31bd43cd8c497c5aa6c2029b4a8c65fee8ed6a476c1c134fb77c416323b00ecaa16b73a178bb680ad27cb6637d284bd0cb537ca5ee9b1362b36981363f7", "url": "https://cdn.modrinth.com/data/twkfQtEc/versions/1564o9VP/moonlight-1.20-2.16.40-forge.jar"}
+ ],
+ "missing": []}

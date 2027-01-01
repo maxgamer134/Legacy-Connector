@@ -39,4 +39,27 @@ class CameraMove1201Test {
         }).call("camera", 1.0D, 2.0D, 3.0D);
         assertArrayEquals(new Object[] {"camera", 1.0F, 2.0F, -3.0F}, passed);
     }
+
+    @Test
+    void aWrappedTurnKeepsTheRoll() {
+        Object[] passed = new Object[4];
+        MixinTargetCompat.turnKeepingRoll(a -> {
+            System.arraycopy(a, 0, passed, 0, 4);
+            return null;
+        }, 7.0F).call("camera", 1.0F, 2.0F);
+        assertArrayEquals(new Object[] {"camera", 1.0F, 2.0F, 7.0F}, passed);
+    }
+
+    /** What the table's rows for hooks on the call rely on: the view and the view from the front are turned with the roll, the sleeper's without. */
+    @Test
+    void theGameTurnsTheCameraInTheOldOrder() throws java.io.IOException {
+        var node = new org.objectweb.asm.tree.ClassNode();
+        try (var in = Camera.class.getResourceAsStream("Camera.class")) {
+            new org.objectweb.asm.ClassReader(in).accept(node, 0);
+        }
+        var calls = new java.util.ArrayList<String>();
+        for (var m : node.methods) if (m.name.equals("setup")) for (var i : m.instructions)
+            if (i instanceof org.objectweb.asm.tree.MethodInsnNode c && c.owner.equals(node.name) && c.name.equals("setRotation")) calls.add(c.desc);
+        assertEquals(java.util.List.of("(FFF)V", "(FFF)V", "(FF)V"), calls);
+    }
 }
