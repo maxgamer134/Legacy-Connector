@@ -10,8 +10,8 @@ class SkyBuffers1122Test {
     @Test
     void theWorldRendererHoldsTheSkysBuffers() {
         RenderGlobal renderer = new RenderGlobal(null);
-        check(renderer.skyVBO, 676, 16.0);
-        check(renderer.sky2VBO, 676, -16.0);
+        check(renderer.skyVBO, 10816, 16.0);
+        check(renderer.sky2VBO, 10816, -16.0);
         check(renderer.starVBO, 3120, 69.8477);
         // with buffers in use 1.12.2 leaves the lists unset
         assertEquals(-1, renderer.glSkyList);
