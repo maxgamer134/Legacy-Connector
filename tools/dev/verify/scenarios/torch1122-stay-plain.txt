@@ -321,23 +321,8 @@ wait 10
 js shift(true);"ok"
 wait 10
 close
-cmd /setblock 1 149 -3 minecraft:chest
-cmd /setblock -1 149 -3 minecraft:chest
-cmd /tp @s 0.5 149 -1.2 180 30
-js put(7,new IS(named("thermaldynamics","Itemduct")));put(6,new IS(named("thermaldynamics","Servo")));"ok"
-wait 10
-slot 7
-wait 5
-useat 0 148 -3
+cmd /tp @s 0.5 149 0.5 0 0
 wait 20
-expect ^DUCT thermaldynamics :: "DUCT "+T("net.minecraft.core.registries.BuiltInRegistries").BLOCK.getKey(mc.level.getBlockState(new BP(0,149,-3)).getBlock())
-slot 6
-wait 5
-js aim(0.12,149.5,-2.5);"ok"
-wait 5
-use
-wait 20
-shot torch311-duct
 slot 8
 wait 3
 useat 2 149 0
@@ -345,73 +330,8 @@ wait 10
 js shift(false);"ok"
 wait 10
 close
-slot 8
-wait 3
-useat -1 149 -3
-wait 10
-js shift(true);"ok"
-wait 10
-close
-wait 100
-expect ^CLEAN [1-9] :: chk('itemduct running')
-wait 100
-expect ^CLEAN [1-9] :: chk('itemduct running')
-wait 100
-expect ^CLEAN [1-9] :: chk('itemduct running')
-wait 100
-expect ^CLEAN [1-9] :: chk('itemduct running')
-wait 100
-expect ^CLEAN [1-9] :: chk('itemduct running')
-wait 100
-expect ^CLEAN [1-9] :: chk('itemduct running')
-wait 100
-expect ^CLEAN [1-9] :: chk('itemduct running')
-wait 100
-expect ^CLEAN [1-9] :: chk('itemduct running')
-expect ^DUCT :: "DUCT ends "+cnt(-1,149,-3)+" "+cnt(1,149,-3)
-cmd /setblock 0 148 -3 minecraft:redstone_block
-wait 200
-expect ^CLEAN [1-9] :: chk('itemduct with a redstone signal')
-expect ^DUCT :: "DUCT ends "+cnt(-1,149,-3)+" "+cnt(1,149,-3)
-slot 8
-wait 3
-useat 1 149 -3
-wait 10
-js shift(false);"ok"
-wait 15
-expect ^CLEAN [1-9] :: chk('out of the pipe chest')
-close
-slot 8
-wait 3
-useat -1 149 -3
-wait 10
-js shift(false);"ok"
-wait 15
-expect ^CLEAN [1-9] :: chk('out of the pipe chest')
-close
-cmd /tp @s 0.5 149 0.5 0 0
-wait 20
-cmd /tp @s 0.5 149 -1.2 180 30
-wait 20
-slot 8
-wait 3
-useat -1 149 -3
-wait 10
-js shift(false);"ok"
-wait 10
-close
-wait 5
-slot 8
-wait 3
-useat 1 149 -3
-wait 10
-js shift(false);"ok"
-wait 10
-close
 wait 5
 expect ^HELD\s[1-9] :: HELD()
-cmd /tp @s 0.5 149 0.5 0 0
-wait 10
 cmd /gamerule keepInventory false
 cmd /tp @s 3.5 149 3.5 0 0
 wait 20

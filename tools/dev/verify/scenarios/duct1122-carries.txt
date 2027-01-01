@@ -1,0 +1,81 @@
+# #311: does an item duct with a servo carry items from one chest to another? First cobblestone, then torches, same layout.
+# What sits in the duct is printed from its saved data, so that items under way are told from items that are gone.
+mods: 1.12.2 CoFHCore-1.12.2-4.6.6.1
+mods: 1.12.2 CoFHWorld-1.12.2-1.4.0.1
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358
+mods: 1.12.2 RedstoneFlux-1.12-2.1.1.1
+mods: 1.12.2 ThermalFoundation-1.12.2-2.6.7.1
+mods: 1.12.2 ThermalDynamics-1.12.2-2.5.6.1
+world: minecraft:flat
+player: mortal
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /difficulty peaceful
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 153 6 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival
+cmd /clear @s
+wait 100
+js T=function(n){return Java.type(n);};IS=T("net.minecraft.world.item.ItemStack");ITEMS=T("net.minecraft.world.item.Items");R=T("net.minecraft.core.registries.BuiltInRegistries").ITEM;BP=T("net.minecraft.core.BlockPos");RL=T("net.minecraft.resources.ResourceLocation");CT=T("net.minecraft.world.inventory.ClickType");CAP=T("net.neoforged.neoforge.capabilities.Capabilities$ItemHandler");ID=function(s){return ""+R.getKey(s.getItem());};FIRST="";SEEN=[0,0];CONT=[[0,149,2],[2,149,0],[-2,150,0],[-2,149,0],[-2,148,0],[-2,150,-2],[-2,149,-2],[-2,148,-2],[1,149,-3],[-1,149,-3]];"ok"
+js look1=function(where,s){if(s.isEmpty()||ID(s)!="minecraft:torch")return;SEEN[0]++;SEEN[1]+=s.getCount();if((!s.getComponentsPatch().isEmpty()||s.getComponents().size()!=new IS(ITEMS.TORCH).getComponents().size())&&BAD.length<4)BAD.push(where+" x"+s.getCount()+" "+s.getComponentsPatch().toString()+" all "+s.getComponents().keySet().toString());};"ok"
+js lookP=function(side,p){var I=p.getInventory();for(var i=0;i<I.getContainerSize();i++)look1(side+" inventory "+i,I.getItem(i));var m=p.containerMenu;for(var i=0;i<m.slots.size();i++)look1(side+" menu "+i,m.slots.get(i).getItem());look1(side+" cursor",m.getCarried());};"ok"
+js lookW=function(){var l=server.overworld();var p=server.getPlayerList().getPlayers().get(0);lookP("server",p);for(var k=0;k<CONT.length;k++){var c=CONT[k],h=l.getCapability(CAP.BLOCK,new BP(c[0],c[1],c[2]),null);if(h!=null)for(var i=0;i<h.getSlots();i++)look1("block "+c+" slot "+i,h.getStackInSlot(i));}var es=l.getEntitiesOfClass(T("net.minecraft.world.entity.item.ItemEntity").class,p.getBoundingBox().inflate(24));for(var i=0;i<es.size();i++)look1("on the ground",es.get(i).getItem());};"ok"
+js chk=function(a){BAD=[];SEEN=[0,0];server.executeBlocking(function(){try{lookW();}catch(e){BAD.push("error "+e);}});lookP("client",mc.player);if(BAD.length==0)return "CLEAN "+SEEN[0]+" stacks "+SEEN[1]+" torches after "+a;var d="DIFF after "+a+": "+BAD.join(" | ");if(FIRST==""){FIRST=d;log.info("TORCH311 FIRST "+d);}return d;};"ok"
+js cnt=function(x,y,z){var n=0;server.executeBlocking(function(){var h=server.overworld().getCapability(CAP.BLOCK,new BP(x,y,z),null);if(h!=null)for(var i=0;i<h.getSlots();i++){var s=h.getStackInSlot(i);if(!s.isEmpty()&&ID(s)=="minecraft:torch")n+=s.getCount();}});return n;};"ok"
+js mine=function(){var n=0,I=mc.player.getInventory();for(var i=0;i<I.getContainerSize();i++){var s=I.getItem(i);if(!s.isEmpty()&&ID(s)=="minecraft:torch")n+=s.getCount();}return n;};"ok"
+js click=function(i,b,t){mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,i,b,t,mc.player);};"ok"
+js shift=function(fromMine){var m=mc.player.containerMenu,n=0;for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i),it=s.getItem();if((s.container==mc.player.getInventory())==fromMine&&!it.isEmpty()&&ID(it)=="minecraft:torch"){click(i,0,CT.QUICK_MOVE);n++;}}return n;};"ok"
+js named=function(ns,name){var it=R.keySet().iterator();while(it.hasNext()){var k=it.next();if(""+k.getNamespace()!=ns)continue;var i=R.get(k);if(""+new IS(i).getHoverName().getString()==name)return i;}return null;};"ok"
+js put=function(slot,stack){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).getInventory().setItem(slot,stack.copy());});};"ok"
+js aim=function(x,y,z){mc.player.lookAt(T("net.minecraft.commands.arguments.EntityAnchorArgument$Anchor").EYES,new (T("net.minecraft.world.phys.Vec3"))(x,y,z));};"ok"
+js all=function(x,y,z){var o=[];server.executeBlocking(function(){var h=server.overworld().getCapability(CAP.BLOCK,new BP(x,y,z),null);if(h!=null)for(var i=0;i<h.getSlots();i++){var s=h.getStackInSlot(i);if(!s.isEmpty())o.push(ID(s)+" x"+s.getCount()+" "+s.getComponentsPatch());}});return o.join(",");};"ok"
+js ducts=function(){var o="";server.executeBlocking(function(){var be=server.overworld().getBlockEntity(new BP(0,149,-3));o=""+(be==null?null:be.saveWithFullMetadata(server.registryAccess()));});return o;};"ok"
+cmd /setblock 1 149 -3 minecraft:chest
+cmd /setblock -1 149 -3 minecraft:chest
+cmd /tp @s 0.5 149 -1.2 180 30
+js put(7,new IS(named("thermaldynamics","Itemduct")));put(6,new IS(named("thermaldynamics","Servo")));"ok"
+wait 10
+slot 7
+wait 5
+useat 0 148 -3
+wait 20
+expect ^DUCT\sthermaldynamics :: "DUCT "+T("net.minecraft.core.registries.BuiltInRegistries").BLOCK.getKey(mc.level.getBlockState(new BP(0,149,-3)).getBlock())
+slot 6
+wait 5
+js aim(0.12,149.5,-2.5);"ok"
+wait 5
+use
+wait 20
+shot torch311-duct-alone
+expect ^NBT :: "NBT "+ducts()
+cmd /item replace block -1 149 -3 container.0 with minecraft:cobblestone 64
+wait 1
+expect ^ENDS :: "ENDS cobblestone at once: from ["+all(-1,149,-3)+"] to ["+all(1,149,-3)+"]"
+wait 200
+expect ^ENDS :: "ENDS cobblestone after 200: from ["+all(-1,149,-3)+"] to ["+all(1,149,-3)+"]"
+expect ^NBT :: "NBT cobblestone "+ducts()
+cmd /setblock 0 148 -3 minecraft:redstone_block
+wait 400
+expect ^ENDS :: "ENDS cobblestone after redstone and 400: from ["+all(-1,149,-3)+"] to ["+all(1,149,-3)+"]"
+expect minecraft:cobblestone\sx64 :: "ARRIVED "+all(1,149,-3)
+cmd /setblock 0 148 -3 minecraft:stone
+cmd /data merge block -1 149 -3 {Items:[]}
+cmd /data merge block 1 149 -3 {Items:[]}
+wait 20
+cmd /item replace block -1 149 -3 container.0 with minecraft:torch 64
+wait 1
+expect ^ENDS :: "ENDS torch at once: from ["+all(-1,149,-3)+"] to ["+all(1,149,-3)+"]"
+wait 200
+expect ^ENDS :: "ENDS torch after 200: from ["+all(-1,149,-3)+"] to ["+all(1,149,-3)+"]"
+expect ^NBT :: "NBT torch "+ducts()
+cmd /setblock 0 148 -3 minecraft:redstone_block
+wait 400
+expect ^ENDS :: "ENDS torch after redstone and 400: from ["+all(-1,149,-3)+"] to ["+all(1,149,-3)+"]"
+expect minecraft:torch\sx64 :: "ARRIVED "+all(1,149,-3)
+cmd /setblock 0 148 -3 minecraft:stone
+cmd /data merge block -1 149 -3 {Items:[]}
+cmd /data merge block 1 149 -3 {Items:[]}
+wait 20
+shot torch311-duct-alone-end
