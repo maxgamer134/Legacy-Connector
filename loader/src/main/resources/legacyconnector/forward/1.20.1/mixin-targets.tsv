@@ -1481,7 +1481,7 @@ W	net/minecraft/world/item/enchantment/Enchantment	canEnchant	(Lnet/minecraft/wo
 # mending picks its item by the enchantment effect, still with the filter as third argument
 A	net/minecraft/world/item/enchantment/EnchantmentHelper	getRandomItemWith	(Lnet/minecraft/world/item/enchantment/Enchantment;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Predicate;)Ljava/util/Map$Entry;	getRandomItemWith	(Lnet/minecraft/core/component/DataComponentType;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Predicate;)Ljava/util/Optional;
 # up to 1.20.4 the camera moved by doubles
-W	net/minecraft/client/Camera	move	(DDD)V	net/minecraft/client/Camera	move	(FFF)V	0,MixinTargetCompat.floatToDouble@1,MixinTargetCompat.floatToDouble@2,MixinTargetCompat.floatToDouble@3	MixinTargetCompat.moveByFloats	in=setup
+W	net/minecraft/client/Camera	move	(DDD)V	net/minecraft/client/Camera	move	(FFF)V	0,MixinTargetCompat.floatToDouble@1,MixinTargetCompat.floatToDouble@2,MixinTargetCompat.rightToLeft@3	MixinTargetCompat.moveByFloats	in=setup
 # 1.13.2-1.16.5 questions and packets 1.21.1 has under another name (same descriptor)
 R	net/minecraft/client/Minecraft	isEntityGlowing	shouldEntityAppearGlowing
 R	net/minecraft/server/level/ServerLevel	findLightingTargetAround	findLightningTargetAround

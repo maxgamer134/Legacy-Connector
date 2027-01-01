@@ -796,10 +796,10 @@ public final class MixinTargetCompat {
                 : ((LegacyEnchantment) a[0]).canEnchant((net.minecraft.world.item.ItemStack) a[1]);
     }
 
-    /** {@code Operation} of a call {@code (receiver, double, double, double)} over the wrapped one, which takes floats. */
+    /** {@code Operation} of a call {@code Camera.move(double, double, double)} over the wrapped one, which takes floats and counts sideways to the right. */
     public static com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> moveByFloats(
             com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
-        return a -> original.call(a[0], ((Number) a[1]).floatValue(), ((Number) a[2]).floatValue(), ((Number) a[3]).floatValue());
+        return a -> original.call(a[0], ((Number) a[1]).floatValue(), ((Number) a[2]).floatValue(), turned(((Number) a[3]).floatValue()));
     }
 
     /** 1.20.1 passed a {@code GameEvent}, 1.21.1 passes its holder ({@code ServerLevel.gameEvent}, the vibration users' {@code canReceiveVibration}). */
@@ -1200,6 +1200,15 @@ public final class MixinTargetCompat {
     /** {@code Camera.getMaxZoom(double)} (1.20.1) became {@code getMaxZoom(float)}: the argument as the old double. */
     public static double floatToDouble(float value) {
         return value;
+    }
+
+    /** How far {@code Camera.move} goes to the right (1.21.1), as 1.20.1's way to the left. */
+    public static double rightToLeft(float right) {
+        return turned(right);
+    }
+
+    private static float turned(float sideways) {
+        return 0.0F - sideways; // 0 stays 0, not -0
     }
 
     /** A camera distance answered as 1.20.1's double, for {@code Camera.getMaxZoom(float)}. */
