@@ -80,6 +80,20 @@ public final class CapabilityDispatcher implements INBTSerializable<NBTTagCompou
         }
     }
 
+    private CapabilityDispatcher(CapabilityDispatcher of, net.minecraft.nbt.CompoundTag absent) {
+        caps = of.caps;
+        writers = of.writers;
+        names = of.names;
+        mcc$unread = of.mcc$unread;
+        mcc$absent = absent;
+    }
+
+    /** The same providers, saving {@code more} beside their own data. */
+    public CapabilityDispatcher mcc$with(net.minecraft.nbt.CompoundTag more) {
+        var all = mcc$absent == null ? new net.minecraft.nbt.CompoundTag() : mcc$absent.copy();
+        return new CapabilityDispatcher(this, all.merge(more));
+    }
+
     private org.kylebeep.legacyconnector.core.UnreadData mcc$unread;
     /** What was read for a mod that is missing, written again as it was. */
     private net.minecraft.nbt.CompoundTag mcc$absent;
