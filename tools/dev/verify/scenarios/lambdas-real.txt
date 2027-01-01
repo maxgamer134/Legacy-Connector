@@ -1,0 +1,28 @@
+# Lambdas and method references of game interfaces whose method changed shape, each in the mod that writes it (read in the classes):
+# ThreeCore 1.14.4: ResourcePackInfo::new as the pack constructor of its own list (AddonPackManager.<init>), used for each pack in the folder addonpacks.
+# FancyMenu 1.20.1: its sound listener (MixinSoundManager.after_init), told of each sound while a listener of its own is active.
+mods: 1.14.4 ThreeCore-1.14.4
+mods: 1.20.1 fancymenu_forge
+mods: 1.20.1 konkrete_forge
+mods: 1.20.1 melody_forge
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+wait 40
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['threecore','fancymenu'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+# the pack constructor
+js (function(){var F=Java.type('java.nio.file.Files'),P=Java.type('java.nio.file.Path'),d=P.of('addonpacks/ownpack/data/ownpack');F.createDirectories(d);F.writeString(P.of('addonpacks/ownpack/pack.mcmeta'),'{"pack":{"pack_format":4,"description":"A pack of the test"}}');F.writeString(d.resolve('hello.txt'),'hello');return ''+P.of('addonpacks').toAbsolutePath().getFileName();})()
+js M=Java.type('net.threetag.threecore.addonpacks.AddonPackManager').getInstance();TRY=function(f){try{return ''+f();}catch(e){return 'ERR '+e;}};TRY(function(){M.addonpackFinder.reload();return M.addonpackFinder.getAvailableIds();})
+expect addonpack:ownpack :: TRY(function(){return M.addonpackFinder.getAvailableIds();})
+expect ^A pack of the test$ :: TRY(function(){return M.addonpackFinder.getPack('addonpack:ownpack').getDescription().getString();})
+expect ^data hello$ :: TRY(function(){var p=M.addonpackFinder.getPack('addonpack:ownpack').open(),r=p.getResource(Java.type('net.minecraft.server.packs.PackType').SERVER_DATA,Java.type('net.minecraft.resources.ResourceLocation').parse('ownpack:hello.txt'));var s=new (Java.type('java.lang.String'))(r.get().readAllBytes());p.close();return 'data '+s;})
+# the sound listener (the test profile's volumes are zero: the game tells its listeners of a silent sound on the master channel only)
+js L=Java.type('de.keksuccino.fancymenu.customization.listener.listeners.Listeners').ON_WORLD_SOUND_TRIGGERED;I=L.createFreshInstance();TRY(function(){L.registerInstance(I);return 'listening '+L.hasInstancesListening();})
+expect ^true$ :: ''+L.hasInstancesListening()
+wait 10
+js TRY(function(){mc.level.playLocalSound(mc.player.getX(),mc.player.getY(),mc.player.getZ(),Java.type('net.minecraft.sounds.SoundEvents').NOTE_BLOCK_BELL.value(),Java.type('net.minecraft.sounds.SoundSource').MASTER,1,1,false);return 'played';})
+wait 20
+expect note_block.bell :: TRY(function(){return L.getCustomVariables().stream().map(function(v){return v.name()+'='+v.valueSupplier().get();}).toList();})
