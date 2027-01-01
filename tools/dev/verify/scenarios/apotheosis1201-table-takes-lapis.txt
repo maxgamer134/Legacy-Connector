@@ -1,0 +1,37 @@
+# Apotheosis 1.20.1 gives the enchanting table a block entity of its own that holds lapis and offers it as an item handler; its type stays the game's
+# (minecraft:enchanting_table), so the handler has to be found under a type that is not the mod's. A hopper above fills it, dirt stays out (the handler takes
+# enchanting fuels only), and the table's screen shows the lapis.
+failures: all
+mods: 1.20.1 Apotheosis-1.20.1-7.4.8
+mods: 1.20.1 ApothicAttributes-1.20.1-1.3.7
+mods: 1.20.1 Placebo-1.20.1-8.6.3
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /weather clear
+js function lgServer(f){var r='not run';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0))}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js var lgThen=0; function lgClock(){return lgServer(function(){var t=server.overworld().getGameTime(),r='frozen '+server.tickRateManager().isFrozen()+' grew '+(t>lgThen);lgThen=t;return r})} 'ok'
+js function lgPos(x,y){return new (Java.type('net.minecraft.core.BlockPos'))(x,y,3)} 'ok'
+js function lgStacks(h){if(h==null)return 'none';var o=[];for(var i=0;i<h.getSlots();i++){var s=h.getStackInSlot(i);if(!s.isEmpty())o.push(s.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()))}return o.length==0?'empty':o.join(' + ')} 'ok'
+js function lgAt(x,y){return lgStacks(server.overworld().getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').BLOCK,lgPos(x,y),Java.type('net.minecraft.core.Direction').UP))} 'ok'
+cmd /tp @s 0.5 -60 0.5 0 22
+cmd /setblock 0 -60 3 minecraft:enchanting_table
+cmd /setblock 3 -60 3 minecraft:enchanting_table
+wait 10
+expect ^tile ApothEnchantTile of minecraft:enchanting_table$ :: lgServer(function(){var b=server.overworld().getBlockEntity(lgPos(0,-60));return 'tile '+b.getClass().getSimpleName()+' of '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK_ENTITY_TYPE.getKey(b.getType())})
+expect ^table empty$ :: lgServer(function(){return 'table '+lgAt(0,-60)})
+cmd /setblock 0 -59 3 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:lapis_lazuli",count:5}]}
+cmd /setblock 3 -59 3 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:dirt",count:5}]}
+expect ^frozen false grew true$ :: lgClock()
+wait 100
+expect ^frozen false grew true$ :: lgClock()
+expect ^table 5 minecraft:lapis_lazuli, hopper empty$ :: lgServer(function(){return 'table '+lgAt(0,-60)+', hopper '+lgAt(0,-59)})
+expect ^table empty, hopper 5 minecraft:dirt$ :: lgServer(function(){return 'table '+lgAt(3,-60)+', hopper '+lgAt(3,-59)})
+# the table's own store, asked without any capability
+expect ^own store holds 5$ :: lgServer(function(){var t=server.overworld().getBlockEntity(lgPos(0,-60)).saveWithoutMetadata(server.registryAccess()).getCompound('inventory').getList('Items',10);return 'own store holds '+(t.isEmpty()?0:t.getCompound(0).getInt('count')+t.getCompound(0).getInt('Count'))})
+shot apotheosis1201-table-takes-lapis-world
+use
+wait 20
+expect ^menu ApothEnchantmentMenu lapis 5$ :: 'menu '+mc.player.containerMenu.getClass().getSimpleName()+' lapis '+mc.player.containerMenu.getSlot(1).getItem().getCount()
+shot apotheosis1201-table-takes-lapis-screen
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError|IncompatibleClassChangeError|NoClassDefFoundError|VerifyError

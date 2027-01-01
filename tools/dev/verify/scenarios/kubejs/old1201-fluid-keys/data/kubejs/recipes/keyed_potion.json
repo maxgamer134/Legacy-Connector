@@ -1,0 +1,8 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {"item": "minecraft:gold_nugget"},
+    {"fluid": "create:potion", "nbt": {"Potion": "minecraft:mundane", "Brewer": "someone", "Cellar": {"Shelf": 3}}, "amount": 250}
+  ],
+  "results": [{"item": "minecraft:emerald"}]
+}

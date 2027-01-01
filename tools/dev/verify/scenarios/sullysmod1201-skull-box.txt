@@ -1,0 +1,39 @@
+# Sully's Mod 1.20.1 draws its ancient skulls with the game's own SkullBlockRenderer, and the skull's block entity has a box of its own that is larger than
+# the block (getRenderBoundingBox: one block more to the west, down and north). Forge asked the block entity, so the skull is drawn while that box is in view.
+# The renderer is wrapped to count what the game draws: looked at, then with the block just out of view to the left and its box still in view, then looking away.
+failures: all
+mods: 1.20.1 sullysmod-3.3.1-beta-all
+mods: 1.20.1 blueprint-1.20.1-7.1.5
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /weather clear
+cmd /setblock 4 -59 9 sullysmod:gigantic_ancient_skull
+cmd /tp @s 0.5 -60 0.5 -24 0
+wait 60
+js function lgClient(f){var r='not run';mc.executeBlocking(function(){try{r=f()}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js function lgSkull(){return mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(4,-59,9))} 'ok'
+js var lgDrawn=0; function lgAngle(){return Math.atan(Math.tan(mc.options.fov().get()*Math.PI/360)*mc.getWindow().getWidth()/mc.getWindow().getHeight())*180/Math.PI} 'ok'
+js function lgLook(y){return lgClient(function(){var p=mc.player;p.setYRot(y);p.setXRot(0);p.yRotO=y;p.xRotO=0;return 'looks'})} 'ok'
+js function lgView(){return lgClient(function(){var A=Java.type('net.minecraft.world.phys.AABB'),f=mc.levelRenderer.getFrustum();return 'block '+f.isVisible(new A(4,-59,9,5,-58,10))+' box '+f.isVisible(new A(3,-60,8,5,-58,10))})} 'ok'
+expect ^box 3 -60 8 to 5 -58 10 of AncientSkullBE$ :: lgClient(function(){var b=lgSkull(),x=b.getRenderBoundingBox();return 'box '+[x.minX,x.minY,x.minZ].map(Math.round).join(' ')+' to '+[x.maxX,x.maxY,x.maxZ].map(Math.round).join(' ')+' of '+b.getClass().getSimpleName()})
+expect ^drawn by SkullBlockRenderer$ :: lgClient(function(){var d=mc.getBlockEntityRenderDispatcher(),t=lgSkull().getType(),real=d.renderers.get(t),B=Java.type('net.minecraft.client.renderer.blockentity.BlockEntityRenderer').class,n=real.getClass().getSimpleName(),m=new (Java.type('java.util.HashMap'))(d.renderers),H=Java.type('java.lang.reflect.InvocationHandler');if(n!='SkullBlockRenderer')return 'drawn by '+n;m.put(t,Java.type('java.lang.reflect.Proxy').newProxyInstance(B.getClassLoader(),Java.to([B],'java.lang.Class[]'),new H(function(p,k,a){if(k.getParameterCount()==6)lgDrawn++;return k.invoke(real,a)})));d.renderers=m;return 'drawn by '+n})
+wait 20
+expect ^block true box true$ :: lgView()
+expect ^drawn true$ :: 'drawn '+(lgDrawn>0)
+shot sullysmod1201-skull-box-seen
+# the edge of the view runs between the block and the west side of its box
+expect ^looks$ :: lgLook(lgAngle()-17.5)
+wait 20
+expect ^block false box true$ :: lgView()
+js lgDrawn=0
+wait 20
+shot sullysmod1201-skull-box-edge
+expect ^at the edge drawn true$ :: 'at the edge drawn '+(lgDrawn>0)
+expect ^looks$ :: lgLook(180)
+wait 20
+expect ^block false box false$ :: lgView()
+js lgDrawn=0
+wait 20
+expect ^away drawn 0$ :: 'away drawn '+Math.round(lgDrawn)
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError|IncompatibleClassChangeError|NoClassDefFoundError|VerifyError
