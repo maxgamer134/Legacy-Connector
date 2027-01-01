@@ -1,0 +1,156 @@
+# Two weapons whose camera the player steers in flight (#898): the mod writes the camera's place, angles and rotation itself at the end of Camera.setup.
+# The picture must look where the missile flies, not backwards: a white L stands ahead on the left, a black square on the right, in a new and in a reopened world.
+failures: all
+mods: 1.20.1 ywzj_vehicle-1.20.1-forge-1.0.0
+mods: 1.20.1 ywzj_rvp-1.20.1-0.1.3_1.0.0
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /forceload add -48 -16 48 176
+wait 40
+cmd /fill -14 99 -14 14 99 14 minecraft:smooth_stone
+cmd /fill -14 100 -14 14 112 14 minecraft:air
+cmd /fill 22 80 150 26 130 152 minecraft:white_concrete
+cmd /fill 8 80 150 26 84 152 minecraft:white_concrete
+cmd /fill -26 92 150 -12 106 152 minecraft:black_concrete
+wait 20
+cmd /tp @s 0.5 103 60 0 0
+wait 20
+shot plain
+cmd /tp @s 0.5 103 -4 0 0
+cmd /kill @e[type=!minecraft:player]
+wait 20
+expect ^SPAWNED :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),Sys=Java.type('java.lang.System');function v(){return l.getEntity(parseInt(Sys.getProperty('guided.vehicle')));}var V=Java.type('net.minecraft.world.phys.Vec3'),d=Java.type('org.ywzj.vehicle.custom.CommonAssetsManager').vehicleDataManager().getVehicleData(Java.type('net.minecraft.resources.ResourceLocation').parse('rvp:ucavlauncher'));if(!d.isPresent())return 'NO DATA';var e=d.get().construct(l,new V(0.5,100,0.5),0,0);l.addFreshEntity(e);Sys.setProperty('guided.vehicle',''+e.getId());return 'SPAWNED '+l.getEntity(e.getId()).getType();}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^RIDING true :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),Sys=Java.type('java.lang.System');function v(){return l.getEntity(parseInt(Sys.getProperty('guided.vehicle')));}return 'RIDING '+p.startRiding(v(),true);}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);return 'first';}catch(e){return 'ERR '+e;}})()
+expect ^LOADED rvp:ucav_switchblade :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),Sys=Java.type('java.lang.System');function v(){return l.getEntity(parseInt(Sys.getProperty('guided.vehicle')));}var w=v().getOwnOperatorUnit(p).getCurrentWeapon().get();w.setRemainAmmo(2);return 'LOADED '+w.getData().getWeaponId()+' '+w.getRemainAmmo();}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot ucav-seat
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');Java.type('org.ywzj.vehicle.all.AllKeys').MAIN_WEAPON_SHOOT.setDown(true);return 'down';}catch(e){return 'ERR '+e;}})()
+wait 4
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');Java.type('org.ywzj.vehicle.all.AllKeys').MAIN_WEAPON_SHOOT.setDown(false);return 'up';}catch(e){return 'ERR '+e;}})()
+expect ^GUIDED true true :: (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return 'GUIDED '+HS.isActive()+' '+HC.hasPose()+' '+HS.getControlMode();}catch(e){return 'ERR '+e;}})()
+wait 4
+expect ^VIEW active=true onmissile=true ahead=same look=same up=same left=same :: (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');var c=mc.gameRenderer.getMainCamera(),Q=Java.type('org.joml.Quaternionf'),V=Java.type('org.joml.Vector3f'),r=new Q(c.rotation()),f=r.transform(new V(0,0,-1)),u=r.transform(new V(0,1,0)),s=r.transform(new V(-1,0,0)),w=Java.type('net.minecraft.world.phys.Vec3').directionFromRotation(HC.getBodyPitch(),HC.getBodyYaw()),k=c.getLookVector(),n=c.getUpVector(),e=c.getLeftVector();function b(x){return x>0.9?'same':x<-0.9?'BACKWARDS':'other';}return 'VIEW active='+HS.isActive()+' onmissile='+(c.getPosition().distanceTo(mc.player.getEyePosition())>3)+' ahead='+b(f.x*w.x+f.y*w.y+f.z*w.z)+' look='+b(f.dot(k))+' up='+b(u.dot(n))+' left='+b(s.dot(e))+' yaw='+c.getYRot().toFixed(1)+' pitch='+c.getXRot().toFixed(1)+' pos='+c.getPosition();}catch(e){return 'ERR '+e;}})()
+shot ucav-guided
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+expect ^VIEW active=true onmissile=true ahead=same look=same up=same left=same :: (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');var c=mc.gameRenderer.getMainCamera(),Q=Java.type('org.joml.Quaternionf'),V=Java.type('org.joml.Vector3f'),r=new Q(c.rotation()),f=r.transform(new V(0,0,-1)),u=r.transform(new V(0,1,0)),s=r.transform(new V(-1,0,0)),w=Java.type('net.minecraft.world.phys.Vec3').directionFromRotation(HC.getBodyPitch(),HC.getBodyYaw()),k=c.getLookVector(),n=c.getUpVector(),e=c.getLeftVector();function b(x){return x>0.9?'same':x<-0.9?'BACKWARDS':'other';}return 'VIEW active='+HS.isActive()+' onmissile='+(c.getPosition().distanceTo(mc.player.getEyePosition())>3)+' ahead='+b(f.x*w.x+f.y*w.y+f.z*w.z)+' look='+b(f.dot(k))+' up='+b(u.dot(n))+' left='+b(s.dot(e))+' yaw='+c.getYRot().toFixed(1)+' pitch='+c.getXRot().toFixed(1)+' pos='+c.getPosition();}catch(e){return 'ERR '+e;}})()
+shot ucav-left
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+expect ^VIEW active=true onmissile=true ahead=same look=same up=same left=same :: (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');var c=mc.gameRenderer.getMainCamera(),Q=Java.type('org.joml.Quaternionf'),V=Java.type('org.joml.Vector3f'),r=new Q(c.rotation()),f=r.transform(new V(0,0,-1)),u=r.transform(new V(0,1,0)),s=r.transform(new V(-1,0,0)),w=Java.type('net.minecraft.world.phys.Vec3').directionFromRotation(HC.getBodyPitch(),HC.getBodyYaw()),k=c.getLookVector(),n=c.getUpVector(),e=c.getLeftVector();function b(x){return x>0.9?'same':x<-0.9?'BACKWARDS':'other';}return 'VIEW active='+HS.isActive()+' onmissile='+(c.getPosition().distanceTo(mc.player.getEyePosition())>3)+' ahead='+b(f.x*w.x+f.y*w.y+f.z*w.z)+' look='+b(f.dot(k))+' up='+b(u.dot(n))+' left='+b(s.dot(e))+' yaw='+c.getYRot().toFixed(1)+' pitch='+c.getXRot().toFixed(1)+' pos='+c.getPosition();}catch(e){return 'ERR '+e;}})()
+shot ucav-up
+wait 20
+cmd /tp @s 0.5 103 -4 0 0
+cmd /kill @e[type=!minecraft:player]
+wait 20
+expect ^SPAWNED :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),Sys=Java.type('java.lang.System');function v(){return l.getEntity(parseInt(Sys.getProperty('guided.vehicle')));}var V=Java.type('net.minecraft.world.phys.Vec3'),d=Java.type('org.ywzj.vehicle.custom.CommonAssetsManager').vehicleDataManager().getVehicleData(Java.type('net.minecraft.resources.ResourceLocation').parse('rvp:mi28'));if(!d.isPresent())return 'NO DATA';var e=d.get().construct(l,new V(0.5,100,0.5),0,0);l.addFreshEntity(e);Sys.setProperty('guided.vehicle',''+e.getId());return 'SPAWNED '+l.getEntity(e.getId()).getType();}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^RIDING true :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),Sys=Java.type('java.lang.System');function v(){return l.getEntity(parseInt(Sys.getProperty('guided.vehicle')));}return 'RIDING '+p.startRiding(v(),true);}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);return 'first';}catch(e){return 'ERR '+e;}})()
+expect ^SEAT true :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),Sys=Java.type('java.lang.System');function v(){return l.getEntity(parseInt(Sys.getProperty('guided.vehicle')));}return 'SEAT '+v().changeSeat(p,1);}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');Java.type('org.ywzj.vehicle.network.Channel').CHANNEL.sendToServer(new (Java.type('org.ywzj.vehicle.network.message.ClientVehicleSwitchWeapon'))(mc.player.getVehicle().getId(),Java.type('org.ywzj.vehicle.network.message.ClientVehicleSwitchWeapon$WeaponSwitchType').PRIMARY,true));return 'next';}catch(e){return 'ERR '+e;}})()
+wait 10
+expect ^LOADED rvp:mi28_kh_39 :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),Sys=Java.type('java.lang.System');function v(){return l.getEntity(parseInt(Sys.getProperty('guided.vehicle')));}var w=v().getOwnOperatorUnit(p).getCurrentWeapon().get();w.setRemainAmmo(2);return 'LOADED '+w.getData().getWeaponId()+' '+w.getRemainAmmo();}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot mi28-seat
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');Java.type('org.ywzj.vehicle.all.AllKeys').MAIN_WEAPON_SHOOT.setDown(true);return 'down';}catch(e){return 'ERR '+e;}})()
+wait 4
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');Java.type('org.ywzj.vehicle.all.AllKeys').MAIN_WEAPON_SHOOT.setDown(false);return 'up';}catch(e){return 'ERR '+e;}})()
+expect ^GUIDED true true :: (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return 'GUIDED '+HS.isActive()+' '+HC.hasPose()+' '+HS.getControlMode();}catch(e){return 'ERR '+e;}})()
+wait 4
+expect ^VIEW active=true onmissile=true ahead=same look=same up=same left=same :: (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');var c=mc.gameRenderer.getMainCamera(),Q=Java.type('org.joml.Quaternionf'),V=Java.type('org.joml.Vector3f'),r=new Q(c.rotation()),f=r.transform(new V(0,0,-1)),u=r.transform(new V(0,1,0)),s=r.transform(new V(-1,0,0)),w=Java.type('net.minecraft.world.phys.Vec3').directionFromRotation(HC.getBodyPitch(),HC.getBodyYaw()),k=c.getLookVector(),n=c.getUpVector(),e=c.getLeftVector();function b(x){return x>0.9?'same':x<-0.9?'BACKWARDS':'other';}return 'VIEW active='+HS.isActive()+' onmissile='+(c.getPosition().distanceTo(mc.player.getEyePosition())>3)+' ahead='+b(f.x*w.x+f.y*w.y+f.z*w.z)+' look='+b(f.dot(k))+' up='+b(u.dot(n))+' left='+b(s.dot(e))+' yaw='+c.getYRot().toFixed(1)+' pitch='+c.getXRot().toFixed(1)+' pos='+c.getPosition();}catch(e){return 'ERR '+e;}})()
+shot mi28-guided
+expect ^VIEW active=true onmissile=true ahead=same look=same up=same left=same :: (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');var c=mc.gameRenderer.getMainCamera(),Q=Java.type('org.joml.Quaternionf'),V=Java.type('org.joml.Vector3f'),r=new Q(c.rotation()),f=r.transform(new V(0,0,-1)),u=r.transform(new V(0,1,0)),s=r.transform(new V(-1,0,0)),w=Java.type('net.minecraft.world.phys.Vec3').directionFromRotation(HC.getBodyPitch(),HC.getBodyYaw()),k=c.getLookVector(),n=c.getUpVector(),e=c.getLeftVector();function b(x){return x>0.9?'same':x<-0.9?'BACKWARDS':'other';}return 'VIEW active='+HS.isActive()+' onmissile='+(c.getPosition().distanceTo(mc.player.getEyePosition())>3)+' ahead='+b(f.x*w.x+f.y*w.y+f.z*w.z)+' look='+b(f.dot(k))+' up='+b(u.dot(n))+' left='+b(s.dot(e))+' yaw='+c.getYRot().toFixed(1)+' pitch='+c.getXRot().toFixed(1)+' pos='+c.getPosition();}catch(e){return 'ERR '+e;}})()
+shot mi28-later
+wait 20
+reload
+wait 40
+cmd /tp @s 0.5 103 -4 0 0
+cmd /kill @e[type=!minecraft:player]
+wait 20
+expect ^SPAWNED :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),Sys=Java.type('java.lang.System');function v(){return l.getEntity(parseInt(Sys.getProperty('guided.vehicle')));}var V=Java.type('net.minecraft.world.phys.Vec3'),d=Java.type('org.ywzj.vehicle.custom.CommonAssetsManager').vehicleDataManager().getVehicleData(Java.type('net.minecraft.resources.ResourceLocation').parse('rvp:ucavlauncher'));if(!d.isPresent())return 'NO DATA';var e=d.get().construct(l,new V(0.5,100,0.5),0,0);l.addFreshEntity(e);Sys.setProperty('guided.vehicle',''+e.getId());return 'SPAWNED '+l.getEntity(e.getId()).getType();}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^RIDING true :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),Sys=Java.type('java.lang.System');function v(){return l.getEntity(parseInt(Sys.getProperty('guided.vehicle')));}return 'RIDING '+p.startRiding(v(),true);}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);return 'first';}catch(e){return 'ERR '+e;}})()
+expect ^LOADED rvp:ucav_switchblade :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),Sys=Java.type('java.lang.System');function v(){return l.getEntity(parseInt(Sys.getProperty('guided.vehicle')));}var w=v().getOwnOperatorUnit(p).getCurrentWeapon().get();w.setRemainAmmo(2);return 'LOADED '+w.getData().getWeaponId()+' '+w.getRemainAmmo();}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot reopened-ucav-seat
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');Java.type('org.ywzj.vehicle.all.AllKeys').MAIN_WEAPON_SHOOT.setDown(true);return 'down';}catch(e){return 'ERR '+e;}})()
+wait 4
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');Java.type('org.ywzj.vehicle.all.AllKeys').MAIN_WEAPON_SHOOT.setDown(false);return 'up';}catch(e){return 'ERR '+e;}})()
+expect ^GUIDED true true :: (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return 'GUIDED '+HS.isActive()+' '+HC.hasPose()+' '+HS.getControlMode();}catch(e){return 'ERR '+e;}})()
+wait 4
+expect ^VIEW active=true onmissile=true ahead=same look=same up=same left=same :: (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');var c=mc.gameRenderer.getMainCamera(),Q=Java.type('org.joml.Quaternionf'),V=Java.type('org.joml.Vector3f'),r=new Q(c.rotation()),f=r.transform(new V(0,0,-1)),u=r.transform(new V(0,1,0)),s=r.transform(new V(-1,0,0)),w=Java.type('net.minecraft.world.phys.Vec3').directionFromRotation(HC.getBodyPitch(),HC.getBodyYaw()),k=c.getLookVector(),n=c.getUpVector(),e=c.getLeftVector();function b(x){return x>0.9?'same':x<-0.9?'BACKWARDS':'other';}return 'VIEW active='+HS.isActive()+' onmissile='+(c.getPosition().distanceTo(mc.player.getEyePosition())>3)+' ahead='+b(f.x*w.x+f.y*w.y+f.z*w.z)+' look='+b(f.dot(k))+' up='+b(u.dot(n))+' left='+b(s.dot(e))+' yaw='+c.getYRot().toFixed(1)+' pitch='+c.getXRot().toFixed(1)+' pos='+c.getPosition();}catch(e){return 'ERR '+e;}})()
+shot reopened-ucav-guided
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(-60,0);}catch(e){return 'ERR '+e;}})()
+wait 1
+expect ^VIEW active=true onmissile=true ahead=same look=same up=same left=same :: (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');var c=mc.gameRenderer.getMainCamera(),Q=Java.type('org.joml.Quaternionf'),V=Java.type('org.joml.Vector3f'),r=new Q(c.rotation()),f=r.transform(new V(0,0,-1)),u=r.transform(new V(0,1,0)),s=r.transform(new V(-1,0,0)),w=Java.type('net.minecraft.world.phys.Vec3').directionFromRotation(HC.getBodyPitch(),HC.getBodyYaw()),k=c.getLookVector(),n=c.getUpVector(),e=c.getLeftVector();function b(x){return x>0.9?'same':x<-0.9?'BACKWARDS':'other';}return 'VIEW active='+HS.isActive()+' onmissile='+(c.getPosition().distanceTo(mc.player.getEyePosition())>3)+' ahead='+b(f.x*w.x+f.y*w.y+f.z*w.z)+' look='+b(f.dot(k))+' up='+b(u.dot(n))+' left='+b(s.dot(e))+' yaw='+c.getYRot().toFixed(1)+' pitch='+c.getXRot().toFixed(1)+' pos='+c.getPosition();}catch(e){return 'ERR '+e;}})()
+shot reopened-ucav-left
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+js (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');return ''+LV.instance.handlePlayerTurn(0,-60);}catch(e){return 'ERR '+e;}})()
+wait 1
+expect ^VIEW active=true onmissile=true ahead=same look=same up=same left=same :: (function(){try{var HS=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlState'),HC=Java.type('org.ywzj.rvp.client.state.RVP_ClientHitlCamera'),LV=Java.type('org.ywzj.vehicle.vehicle.LocalVehiclePlayer'),Sys=Java.type('java.lang.System');var c=mc.gameRenderer.getMainCamera(),Q=Java.type('org.joml.Quaternionf'),V=Java.type('org.joml.Vector3f'),r=new Q(c.rotation()),f=r.transform(new V(0,0,-1)),u=r.transform(new V(0,1,0)),s=r.transform(new V(-1,0,0)),w=Java.type('net.minecraft.world.phys.Vec3').directionFromRotation(HC.getBodyPitch(),HC.getBodyYaw()),k=c.getLookVector(),n=c.getUpVector(),e=c.getLeftVector();function b(x){return x>0.9?'same':x<-0.9?'BACKWARDS':'other';}return 'VIEW active='+HS.isActive()+' onmissile='+(c.getPosition().distanceTo(mc.player.getEyePosition())>3)+' ahead='+b(f.x*w.x+f.y*w.y+f.z*w.z)+' look='+b(f.dot(k))+' up='+b(u.dot(n))+' left='+b(s.dot(e))+' yaw='+c.getYRot().toFixed(1)+' pitch='+c.getXRot().toFixed(1)+' pos='+c.getPosition();}catch(e){return 'ERR '+e;}})()
+shot reopened-ucav-up
+wait 20
+logabsent Mixin apply for mod legacyconnector failed

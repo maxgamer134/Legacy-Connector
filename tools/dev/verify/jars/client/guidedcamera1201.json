@@ -1,0 +1,6 @@
+{"suite": "guidedcamera1201",
+ "jars": [
+  {"line": ["1.20.1", "ywzj_vehicle-1.20.1-forge-1.0.0"], "file": "ywzj_vehicle-1.20.1-forge-1.0.0.jar", "project": "iNLY53RY", "version": "z83nka98", "size": 16329623, "sha1": "2cd0b52a64dcbfb5655bb5ab65c896426fbc7790", "sha512": "6b600452d1931c80d49255c6956f9acde8e0b501c3f302e3afac3ad0f8b4319cd4f476e07eda4caa0c2fb45e6784351c08d44b3a7bfce49e1d50faa002f2fa45", "url": "https://cdn.modrinth.com/data/iNLY53RY/versions/z83nka98/ywzj_vehicle-1.20.1-forge-1.0.0.jar"},
+  {"line": ["1.20.1", "ywzj_rvp-1.20.1-0.1.3_1.0.0"], "file": "ywzj_rvp-1.20.1-0.1.3_1.0.0-full.jar", "project": "curseforge", "version": "10708643", "size": 348993275, "sha1": "a90ba6e759d22a99e1c866bc48c6d534e183880e", "sha512": "6c526438727794cbad2e76121e323dc0abe0fd36163cfc70d3141f8ab5bc2f137d27489acde40f0e66f9d41d26a78152519d19ac0d6bed226db90049181990da", "url": "https://mediafilez.forgecdn.net/files/10708/643/ywzj_rvp-1.20.1-0.1.3_1.0.0-full.jar"}
+ ],
+ "missing": []}
