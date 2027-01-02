@@ -78,4 +78,50 @@ class BrewingBeforeAWorldTest {
         assertTrue(Redirects194.reacts(untagged, new ItemStack(Items.NETHER_WART)));
         assertFalse(untagged.hasTagCompound());
     }
+
+    /** The registry's default was water until 1.10.2: a renamed bottle and one with an unknown potion too. */
+    @Test
+    void untilTenABottleWithoutAKnownNameIsWater() {
+        assertSame(PotionTypes.WATER, Redirects194.potionNamed(""));
+        assertSame(PotionTypes.WATER, Redirects194.potionNamed("nobody:knows_it"));
+        assertSame(PotionTypes.EMPTY, Redirects194.potionNamed("empty"));
+        assertSame(PotionTypes.EMPTY, Redirects194.potionNamed("minecraft:empty"));
+        assertSame(PotionTypes.AWKWARD, Redirects194.potionNamed("awkward"));
+        var wart = new ItemStack(Items.NETHER_WART);
+        var renamed = new ItemStack(Items.POTIONITEM).setStackDisplayName("Flask");
+        var unknown = new ItemStack(Items.POTIONITEM);
+        unknown.setTagCompound(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound());
+        unknown.getTagCompound().setString("Potion", "nobody:knows_it");
+        for (ItemStack bottle : java.util.List.of(renamed, unknown)) {
+            var before = bottle.getTagCompound().copy();
+            assertSame(PotionTypes.WATER, Redirects194.potionOf(bottle));
+            assertSame(PotionTypes.WATER, Redirects194.potionOf(bottle.getTagCompound()));
+            assertSame(PotionTypes.EMPTY, PotionUtils.getPotionFromItem(bottle));
+            holds(Items.POTIONITEM, PotionTypes.AWKWARD, Redirects194.brewed(bottle, wart));
+            holds(Items.POTIONITEM, PotionTypes.AWKWARD, Redirects194.reaction(wart, bottle));
+            assertTrue(Redirects194.reacts(bottle, wart));
+            assertEquals(before, bottle.getTagCompound());
+        }
+        var empty = new ItemStack(Items.POTIONITEM);
+        empty.setTagCompound(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound());
+        empty.getTagCompound().setString("Potion", "minecraft:empty");
+        assertTrue(Redirects194.brewed(empty, wart).isEmpty());
+    }
+
+    /** A machine of a mod for 1.8.9 to 1.10.2 brews in an array, null for an empty slot. */
+    @Test
+    void untilTenAnArrayIsBrewed() {
+        var wart = new ItemStack(Items.NETHER_WART);
+        ItemStack[] slots = {new ItemStack(Items.POTIONITEM), null, bottle(Items.POTIONITEM, PotionTypes.AWKWARD), bottle(Items.POTIONITEM, PotionTypes.WATER)};
+        var awkward = slots[2];
+        var untouched = slots[3];
+        assertFalse(Redirects194.canBrew(slots, wart, new int[] {1, 2}));
+        assertFalse(Redirects194.canBrew(slots, null, new int[] {0}));
+        assertTrue(Redirects194.canBrew(slots, wart, new int[] {0, 1, 2}));
+        Redirects194.brewPotions(slots, wart, new int[] {0, 1, 2});
+        holds(Items.POTIONITEM, PotionTypes.AWKWARD, slots[0]);
+        assertNull(slots[1]);
+        assertSame(awkward, slots[2]);
+        assertSame(untouched, slots[3], "no slot that was not named");
+    }
 }

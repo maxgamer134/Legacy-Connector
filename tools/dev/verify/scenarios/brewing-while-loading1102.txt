@@ -22,6 +22,9 @@ js brN=function(){return brSrv(function(l){var S=Java.type('org.kylebeep.legacyc
 # the stand: water and wart as ever, awkward and cocoa beans make the mod's first potion, and no recipe of the mod is there twice
 js brB=function(){return brSrv(function(l){var I=Java.type('net.minecraft.world.item.Items'),K=Java.type('net.minecraft.world.item.ItemStack'),P=Java.type('net.minecraft.world.item.alchemy.Potions'),C=Java.type('net.minecraft.world.item.alchemy.PotionContents'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,b=server.potionBrewing(),seen={},all=0,two=0;b.getRecipes().forEach(function(r){var o;try{o=r.getOutput();}catch(e){return;}var id=''+R.getKey(o.getItem());if(id.indexOf('cyclicmagic:')!=0)return;all++;var k=id+'|'+r.getInput().getItems()[0]+r.getInput().getItems()[0].getComponentsPatch()+'|'+r.getIngredient().getItems()[0];if(seen[k])two++;seen[k]=1;});var a=b.mix(new K(I.NETHER_WART),C.createItemStack(I.POTION,P.WATER));return 'BREW '+a.get(Java.type('net.minecraft.core.component.DataComponents').POTION_CONTENTS).is(P.AWKWARD)+' '+R.getKey(b.mix(new K(I.COCOA_BEANS),a).getItem())+' recipes '+all+' twice '+two;});}; 'ready'
 expect ^BREW true cyclicmagic:potion_viscous recipes [1-9][0-9]* twice 0$ :: brB()
+# a renamed bottle that names no potion was water until 1.10 (since 1.11 the empty potion), and a machine of then brewed in an array
+js brOld=function(){return brSrv(function(l){var R=Java.type('org.kylebeep.legacyconnector.v1_9_4.bridge.Redirects194'),I=Java.type('legacyconnector.v1_12_2.net.minecraft.init.Items'),S=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack'),b=new S(I.POTIONITEM).setStackDisplayName('Flask'),w=new S(I.NETHER_WART),a=Java.to([b,null],'legacyconnector.v1_12_2.net.minecraft.item.ItemStack[]'),q=Java.to([0,1],'int[]'),can=R.canBrew(a,w,q),n=function(p){return p.getNamePrefixed('');};R.brewPotions(a,w,q);return 'OLD '+n(R.potionOf(b.getTagCompound()))+' '+n(R.potionOf(a[0].getTagCompound()))+' '+can+' '+(a[1]===null)+' '+n(Java.type('legacyconnector.v1_12_2.net.minecraft.potion.PotionUtils').getPotionFromItem(b));});}; 'ready'
+expect ^OLD water awkward true true empty$ :: brOld()
 cmd /summon minecraft:pig 0.5 101 -4.5 {NoAI:1b,PersistenceRequired:1b}
 cmd /summon minecraft:villager 4.5 101 2.5 {NoAI:1b,PersistenceRequired:1b,VillagerData:{profession:"minecraft:farmer",level:2,type:"minecraft:plains"}}
 cmd /item replace entity @s hotbar.0 with cyclicmagic:magic_net 4
@@ -40,6 +43,7 @@ reload
 wait 60
 expect ^NETS Pig Villager PIG 0 VILLAGER .$ :: brN()
 expect ^BREW true cyclicmagic:potion_viscous recipes [1-9][0-9]* twice 0$ :: brB()
+expect ^OLD water awkward true true empty$ :: brOld()
 js brSrv(function(l){var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l),n=0;brE(l,'minecraft:item').forEach(function(e){var s=S.fromModern(e.getItem()),t=s.getTagCompound();if(t!==null&&t.hasKey('id')){w.spawnEntity(new (Java.type('com.lothrazar.cyclicmagic.entity.projectile.EntityMagicNetFull'))(w,e.getX(),103,e.getZ(),s.copy()));e.discard();n++;}});return 'let out '+n;})
 wait 40
 shot back

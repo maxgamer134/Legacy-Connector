@@ -611,7 +611,7 @@ public final class Redirects194 {
         }
     };
 
-    // ------------------------------------------------------------------ potions: until 1.10.2 a bottle without a tag was a water bottle, since 1.11 it is the empty potion
+    // ------------------------------------------------------------------ potions: until 1.10.2 a bottle without the name of a known potion was a water bottle, since 1.11 it is the empty potion
 
     /** {@code PotionUtils.getPotionFromItem(stack)}. */
     public static legacyconnector.v1_12_2.net.minecraft.potion.PotionType potionOf(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
@@ -620,13 +620,19 @@ public final class Redirects194 {
 
     /** {@code PotionUtils.getPotionTypeFromNBT(tag)}. */
     public static legacyconnector.v1_12_2.net.minecraft.potion.PotionType potionOf(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag) {
-        return tag == null ? legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.WATER : legacyconnector.v1_12_2.net.minecraft.potion.PotionUtils.getPotionTypeFromNBT(tag);
+        return tag == null ? legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.WATER : potionNamed(tag.getString("Potion"));
+    }
+
+    /** {@code PotionType.getPotionTypeForName(name)}: what the registry answered for a name it did not know was water, since 1.11 it is the empty potion. */
+    public static legacyconnector.v1_12_2.net.minecraft.potion.PotionType potionNamed(String name) {
+        var type = legacyconnector.v1_12_2.net.minecraft.potion.PotionType.getPotionTypeForName(name);
+        return type != legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.EMPTY || "empty".equals(name) || "minecraft:empty".equals(name) ? type : legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.WATER;
     }
 
     /** {@code BrewingRecipeRegistry.getOutput(input, ingredient)}. */
     public static legacyconnector.v1_12_2.net.minecraft.item.ItemStack brewed(legacyconnector.v1_12_2.net.minecraft.item.ItemStack input,
             legacyconnector.v1_12_2.net.minecraft.item.ItemStack ingredient) {
-        if (input.getCount() == 1 && untaggedBottle(input)) {   // the game's own mixes were the registry's first recipe
+        if (input.getCount() == 1 && namelessBottle(input)) {   // the game's own mixes were the registry's first recipe
             var mixed = new legacyconnector.v1_12_2.net.minecraftforge.common.brewing.VanillaBrewingRecipe().getOutput(water(input), ingredient);
             if (!mixed.isEmpty()) return mixed;
         }
@@ -638,10 +644,26 @@ public final class Redirects194 {
         return !brewed(input, ingredient).isEmpty();
     }
 
+    /** {@code BrewingRecipeRegistry.canBrew(inputs, ingredient, slots)}: an array until 1.10.2, an empty slot is null. */
+    public static boolean canBrew(legacyconnector.v1_12_2.net.minecraft.item.ItemStack[] inputs, legacyconnector.v1_12_2.net.minecraft.item.ItemStack ingredient, int[] slots) {
+        if (ingredient == null || ingredient.isEmpty()) return false;
+        for (int i : slots) if (inputs[i] != null && brews(inputs[i], ingredient)) return true;
+        return false;
+    }
+
+    /** {@code BrewingRecipeRegistry.brewPotions(inputs, ingredient, slots)}. */
+    public static void brewPotions(legacyconnector.v1_12_2.net.minecraft.item.ItemStack[] inputs, legacyconnector.v1_12_2.net.minecraft.item.ItemStack ingredient, int[] slots) {
+        if (ingredient == null || ingredient.isEmpty()) return;
+        for (int i : slots) {
+            var out = inputs[i] == null ? legacyconnector.v1_12_2.net.minecraft.item.ItemStack.EMPTY : brewed(inputs[i], ingredient);
+            if (!out.isEmpty()) inputs[i] = out;
+        }
+    }
+
     /** {@code PotionHelper.doReaction(reagent, potionIn)}: {@code potionIn} itself when nothing brews. */
     public static legacyconnector.v1_12_2.net.minecraft.item.ItemStack reaction(legacyconnector.v1_12_2.net.minecraft.item.ItemStack reagent,
             legacyconnector.v1_12_2.net.minecraft.item.ItemStack potionIn) {
-        if (!untaggedBottle(potionIn)) return legacyconnector.v1_12_2.net.minecraft.potion.PotionHelper.doReaction(reagent, potionIn);
+        if (!namelessBottle(potionIn)) return legacyconnector.v1_12_2.net.minecraft.potion.PotionHelper.doReaction(reagent, potionIn);
         var water = water(potionIn);
         var out = legacyconnector.v1_12_2.net.minecraft.potion.PotionHelper.doReaction(reagent, water);
         return out == water ? potionIn : out;
@@ -649,12 +671,13 @@ public final class Redirects194 {
 
     /** {@code PotionHelper.hasConversions(input, reagent)}. */
     public static boolean reacts(legacyconnector.v1_12_2.net.minecraft.item.ItemStack input, legacyconnector.v1_12_2.net.minecraft.item.ItemStack reagent) {
-        return legacyconnector.v1_12_2.net.minecraft.potion.PotionHelper.hasConversions(untaggedBottle(input) ? water(input) : input, reagent);
+        return legacyconnector.v1_12_2.net.minecraft.potion.PotionHelper.hasConversions(namelessBottle(input) ? water(input) : input, reagent);
     }
 
-    /** One of the brewing stand's bottles without a tag. 1.8.9 wrote the potion into the damage value: such a bottle is no water. */
-    private static boolean untaggedBottle(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
-        return !stack.isEmpty() && stack.getTagCompound() == null && stack.getItemDamage() == 0
+    /** One of the brewing stand's bottles that names no known potion: water then, the empty potion today. 1.8.9 wrote the potion into the damage value: such a bottle is no water. */
+    private static boolean namelessBottle(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
+        return !stack.isEmpty() && stack.getItemDamage() == 0 && potionOf(stack) == legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.WATER
+                && legacyconnector.v1_12_2.net.minecraft.potion.PotionUtils.getPotionFromItem(stack) != legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.WATER
                 && legacyconnector.v1_12_2.net.minecraft.potion.PotionHelper.IS_POTION_ITEM.apply(stack);
     }
 

@@ -46,6 +46,10 @@ static	net/minecraftforge/common/util/EnumHelper	addEnchantmentType	(Ljava/lang/
 # --- FML up to 1.10.2 told the effective side by the thread's name; 1.11.2 on by the thread group, which started threads inherit (the shim's default)
 virtual	=net/minecraftforge/fml/common/FMLCommonHandler	getEffectiveSide	()L{S}net/minecraftforge/fml/relauncher/Side;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	getEffectiveSide
 # --- potions: a bottle without a tag was a water bottle (1.11: the empty potion)
+# --- potions: a bottle without the name of a known potion was a water bottle (1.11: the empty potion)
+static	net/minecraft/potion/PotionType	getPotionTypeForName	(Ljava/lang/String;)L{S}net/minecraft/potion/PotionType;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	potionNamed
+static	net/minecraftforge/common/brewing/BrewingRecipeRegistry	canBrew	([L{S}net/minecraft/item/ItemStack;L{S}net/minecraft/item/ItemStack;[I)Z	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	canBrew
+static	net/minecraftforge/common/brewing/BrewingRecipeRegistry	brewPotions	([L{S}net/minecraft/item/ItemStack;L{S}net/minecraft/item/ItemStack;[I)V	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	brewPotions
 static	net/minecraft/potion/PotionUtils	getPotionFromItem	(L{S}net/minecraft/item/ItemStack;)L{S}net/minecraft/potion/PotionType;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	potionOf
 static	net/minecraft/potion/PotionUtils	getPotionTypeFromNBT	(L{S}net/minecraft/nbt/NBTTagCompound;)L{S}net/minecraft/potion/PotionType;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	potionOf
 static	net/minecraftforge/common/brewing/BrewingRecipeRegistry	getOutput	(L{S}net/minecraft/item/ItemStack;L{S}net/minecraft/item/ItemStack;)L{S}net/minecraft/item/ItemStack;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	brewed
