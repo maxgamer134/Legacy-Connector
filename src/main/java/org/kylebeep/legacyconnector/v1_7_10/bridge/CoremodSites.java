@@ -1794,7 +1794,8 @@ public final class CoremodSites {
 
         /**
          * For a head hook in a method that answers true or false: what the method returned because of the hook (its own answer, or the constant the transformer
-         * returns on it, see {@link #ANSWERS}), or null when the method went on. The first hook that ends the method is the last one asked.
+         * returns on it, see {@link #ANSWERS}; a place keyed {@code #head-result} too: what a mixin's handler set), or null when the method went on. The first hook that
+         * ends the method is the last one asked.
          */
         public Boolean answers(Object... values) {
             return answersOr(said -> null, values);
@@ -1808,6 +1809,7 @@ public final class CoremodSites {
             for (Bound b : bound()) {
                 if (b.apart()) continue;
                 Object[] answered = attempt(b, values);
+                if (answered != null && answered[0] instanceof Object[] set && set[0] instanceof Boolean result) return result; // see result(Object...)
                 if (answered == null || !(answered[0] instanceof Boolean said)) continue;
                 Boolean ended = b.op.startsWith(ANSWERS) ? returned(b.op, said) : otherwise.apply(said);
                 if (ended != null) return ended;
@@ -2131,6 +2133,15 @@ public final class CoremodSites {
     static java.util.Set<String> keysOfAllPlaces() {
         java.util.Set<String> out = new java.util.TreeSet<>();
         for (Site s : List.copyOf(SITES)) java.util.Collections.addAll(out, s.keys);
+        return out;
+    }
+
+    /** Of those, the keys of the places that hand over values of 1.12.2's classes. */
+    static java.util.Set<String> keysOfPlacesFor1122() {
+        java.util.Set<String> out = new java.util.TreeSet<>();
+        for (Site s : List.copyOf(SITES)) {
+            for (Class<?> c : s.offered) if (c.getName().startsWith("legacyconnector.v1_12_2.")) java.util.Collections.addAll(out, s.keys);
+        }
         return out;
     }
 

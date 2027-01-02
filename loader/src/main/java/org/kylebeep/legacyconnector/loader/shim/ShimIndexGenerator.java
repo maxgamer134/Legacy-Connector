@@ -55,7 +55,7 @@ public final class ShimIndexGenerator {
         Map<String, ClassInfo> parents = gameParents(classes, Path.of(System.getProperty("shimIndex.classpath")));
         Files.createDirectories(output.getParent());
         try (Writer w = Files.newBufferedWriter(output, StandardCharsets.UTF_8)) {
-            new ShimIndex(classes, parents, places(args, "v1_7_10", SHARED_PLACES), places(args, "v1_12_2", List.of())).write(w);
+            new ShimIndex(classes, parents, places(args, "v1_7_10", SHARED_PLACES), places(args, "v1_12_2", SHARED_PLACES_1122)).write(w);
         }
         System.out.println("Indexed " + classes.size() + " shim classes, " + parents.size() + " game and library classes above them -> " + output);
         // what the layer does with the shim (liveness of methods and fields), for the translation-time audit; the whole runtime is read, not just the shim
@@ -76,6 +76,12 @@ public final class ShimIndexGenerator {
 
     /** Places of 1.12.2's that serve both versions. */
     private static final List<String> SHARED_PLACES = List.of("v1_12_2/client/CoremodLightmap1122.class", "v1_12_2/client/CoremodClientTicks1122.class");
+    /**
+     * Places of 1.7.10's that serve both versions: a handler of a 1.12.2 mixin is only taken out of a mixin on the layer's own class for a place listed as
+     * 1.12.2's, and that class's method may be empty or never called by the game. {@code CoremodPlacesInIndexTest} compares the list with the places' values.
+     */
+    static final List<String> SHARED_PLACES_1122 = List.of("v1_7_10/bridge/CoremodSitesJoin.class", "v1_7_10/bridge/CoremodSitesHeads.class",
+            "v1_7_10/bridge/CoremodSitesHeads$Client.class");
 
     private static final java.util.regex.Pattern PLACE = java.util.regex.Pattern.compile("=?((?:net/minecraft(?:forge)?|cpw/mods/fml)/[\\w/$]+\\.[\\w<>$]+\\([^)]*\\)[^#]+#.+)");
     private static final java.util.regex.Pattern METHOD = java.util.regex.Pattern.compile("(?:net/minecraft(?:forge)?|cpw/mods/fml)/[\\w/$]+\\.[\\w<>$]+\\([^)]*\\)[^#]+");
