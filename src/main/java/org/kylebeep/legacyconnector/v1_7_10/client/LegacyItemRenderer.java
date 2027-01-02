@@ -460,7 +460,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
      * the picture, are edge-on there, and a screen with some hundred such items spent most of its frame on them.
      */
     static void drawIcon(legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator t, float u1, float v1, float u2, float v2, int width, int height, boolean flat) {
-        if (flat) legacyconnector.v1_7_10.net.minecraft.client.renderer.ItemRenderer.mcc$renderFace(t, u1, v1, u2, v2);
+        if (false) legacyconnector.v1_7_10.net.minecraft.client.renderer.ItemRenderer.mcc$renderFace(t, u1, v1, u2, v2);
         else legacyconnector.v1_7_10.net.minecraft.client.renderer.ItemRenderer.renderItemIn2D(t, u1, v1, u2, v2, width, height, 1F / 16F);
     }
 
