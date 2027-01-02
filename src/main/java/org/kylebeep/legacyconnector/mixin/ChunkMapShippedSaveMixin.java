@@ -46,10 +46,13 @@ public abstract class ChunkMapShippedSaveMixin {
             try {
                 CompoundTag old = saved.instead(pos, found);
                 if (old == null) return found;
-                CompoundTag converted = ShippedSave.marked(self.upgradeChunkTag(level.dimension(), overworldDataStorage, old, generator().getTypeNameForDataFixer()));
+                CompoundTag chunk = ShippedSave.stands(found);
+                if (chunk == null) {
+                    chunk = ShippedSave.taken(found, self.upgradeChunkTag(level.dimension(), overworldDataStorage, old, generator().getTypeNameForDataFixer()));
+                }
                 // saved at once: from now on the dimension has the chunk itself
-                self.write(pos, converted.copy());
-                return Optional.of(converted);
+                self.write(pos, chunk.copy());
+                return Optional.of(chunk);
             } catch (RuntimeException e) {
                 LoggerFactory.getLogger("LegacyConnector/Dimensions").error("Chunk {} of the saved world in {} cannot be taken over", pos,
                         level.dimension().location(), e);

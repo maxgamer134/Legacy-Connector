@@ -37,7 +37,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class OriginalChunks {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/OriginalWorld");
-    private static final com.mojang.serialization.Codec<PalettedContainer<BlockState>> STATES = PalettedContainer.codecRW(
+    static final com.mojang.serialization.Codec<PalettedContainer<BlockState>> STATES = PalettedContainer.codecRW(
             Block.BLOCK_STATE_REGISTRY, BlockState.CODEC, PalettedContainer.Strategy.SECTION_STATES, Blocks.AIR.defaultBlockState());
 
     /** What a block is called whose number the world's list does not have. */
