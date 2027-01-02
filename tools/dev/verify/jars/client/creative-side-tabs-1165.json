@@ -1,0 +1,32 @@
+{
+ "suite": "creative-side-tabs-1165",
+ "jars": [
+  {
+   "line": [
+    "1.16.5",
+    "Immersive-Vehicles-1.16.5-25.0.0"
+   ],
+   "file": "Immersive-Vehicles-1.16.5-25.0.0.jar",
+   "project": "BCzBuhJ5",
+   "version": "z0tgYQP2",
+   "size": 5905959,
+   "sha1": "213a6609b9956ab432e66aae310a027c048631e4",
+   "sha512": "1e752395936ea556b7be6450d0864fe47f9cf572b59662d40d9a086040c8d77d72c9e437cc473072fd0b0598e673a95db5034837fb03fccd6ac5813e77a4afaa",
+   "url": "https://cdn.modrinth.com/data/BCzBuhJ5/versions/z0tgYQP2/Immersive-Vehicles-1.16.5-25.0.0.jar"
+  },
+  {
+   "line": [
+    "1.16.5",
+    "MTS Official Pack-1.16.5-V30"
+   ],
+   "file": "MTS Official Pack-1.16.5-V30.jar",
+   "project": "C7TiPPJz",
+   "version": "m0pxJQ9h",
+   "size": 71287637,
+   "sha1": "b6f87ebc75551c1357574b9a7c4122e3e61de32e",
+   "sha512": "fb85e141252cdafa51e1d46c90b1b58ab378ac00eb6428f7cec1f515830a000a1b6b6b088d491a0b9ff74fad2ede210500f60e9d30508820a76329a62adda0ec",
+   "url": "https://cdn.modrinth.com/data/C7TiPPJz/versions/m0pxJQ9h/MTS%20Official%20Pack-1.16.5-V30.jar"
+  }
+ ],
+ "missing": []
+}
