@@ -21,7 +21,7 @@ import net.minecraft.world.phys.HitResult;
  * <pre>
  * cmd &lt;slash command&gt;   shot &lt;name&gt;   wait &lt;ticks&gt;   look &lt;yaw&gt; &lt;pitch&gt;   use   forcekey &lt;lwjgl code&gt; [on|off]   useat &lt;x&gt; &lt;y&gt; &lt;z&gt;   mouse &lt;x&gt; &lt;y&gt;   click &lt;x&gt; &lt;y&gt; [button]
  * key &lt;glfw code&gt;   type &lt;text&gt;   close   title   info   quit        (x, y are GUI-scaled coordinates)
- * newworld [type]   (leave the world and create a new one through the create-world screen; answers "world ready" once the player is in it)
+ * newworld [type [name]]   (leave the world and create a new one through the create-world screen; answers "world ready" once the player is in it)
  * button &lt;0|1|2&gt; [ticks]   (a mouse button through the game's mouse handler, input events included)
  * drive &lt;modid&gt; [minutes] [screens]   (the automatic driver: everything the mod registers is used and its screens gone through; docs/wiki/Diagnostics.md)
  * survey entities|blocks [mods=a,b] [only=ns:id] [skip=ns:id] [known=STATUS@ns:id] [max=n]   (every type of the mods drawn and compared: RemoteControlSurvey)
@@ -417,7 +417,7 @@ public final class RemoteControl implements java.util.function.Consumer<Minecraf
                     mc.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(net.minecraft.network.chat.Component.literal("newworld")));
                 }
                 net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, new net.minecraft.client.gui.screens.TitleScreen());
-                newWorld = WorldScreenshotTest.createWorldDriver(type);
+                newWorld = WorldScreenshotTest.createWorldDriver(type, a.length > 1 ? String.join(" ", java.util.Arrays.copyOfRange(a, 1, a.length)) : null);
                 newWorldCreated = false;
                 newWorldTicks = 0;
                 newWorldWaited = 0;
