@@ -159,27 +159,66 @@ public final class ClientGaps1192 {
         return tab == null ? -1 : tab.getId();
     }
 
-    private static volatile java.lang.reflect.Method selectTabMethod;
+    private static final Map<String, Method> TAB_METHODS = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** {@code CreativeModeInventoryScreen.selectTab(tab)} with a 1.19.2 tab (private there as today: a mixin's shadow, an accessor). */
-    public static void selectTab(CreativeModeInventoryScreen screen, LegacyCreativeModeTab1192 tab) {
-        CreativeModeTab modern = Tabs1192.modernOf(tab);
-        if (modern == null) return;
-        try {
-            java.lang.reflect.Method m = selectTabMethod;
-            if (m == null) {
-                m = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
+    /** A method of the creative screen that takes a tab; private or protected there as in 1.19.2 (a mixin's shadow, an accessor). */
+    static Method tabMethod(String name, Class<?>... params) {
+        return TAB_METHODS.computeIfAbsent(name, n -> {
+            try {
+                Method m = CreativeModeInventoryScreen.class.getDeclaredMethod(n, params);
                 m.setAccessible(true);
-                selectTabMethod = m;
+                return m;
+            } catch (NoSuchMethodException e) {
+                throw new IllegalStateException(e);
             }
-            m.invoke(screen, modern);
+        });
+    }
+
+    private static Object callTab(Method m, CreativeModeInventoryScreen screen, Object... args) {
+        try {
+            return m.invoke(screen, args);
         } catch (java.lang.reflect.InvocationTargetException e) {
             if (e.getCause() instanceof RuntimeException r) throw r;
             if (e.getCause() instanceof Error r) throw r;
             throw new IllegalStateException(e.getCause());
-        } catch (ReflectiveOperationException e) {
+        } catch (IllegalAccessException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /** {@code CreativeModeInventoryScreen.selectTab(tab)} with a 1.19.2 tab. */
+    public static void selectTab(CreativeModeInventoryScreen screen, LegacyCreativeModeTab1192 tab) {
+        CreativeModeTab modern = Tabs1192.modernOf(tab);
+        if (modern != null) callTab(tabMethod("selectTab", CreativeModeTab.class), screen, modern);
+    }
+
+    /** {@code checkTabClicked(tab, x, y)} with a 1.19.2 tab. */
+    public static boolean checkTabClicked(CreativeModeInventoryScreen screen, LegacyCreativeModeTab1192 tab, double x, double y) {
+        CreativeModeTab modern = Tabs1192.modernOf(tab);
+        return modern != null && (Boolean) callTab(tabMethod("checkTabClicked", CreativeModeTab.class, double.class, double.class), screen, modern, x, y);
+    }
+
+    /** {@code checkTabHovering(pose, tab, x, y)} with a 1.19.2 tab. */
+    public static boolean checkTabHovering(CreativeModeInventoryScreen screen, PoseStack pose, LegacyCreativeModeTab1192 tab, int x, int y) {
+        CreativeModeTab modern = Tabs1192.modernOf(tab);
+        return modern != null && (Boolean) callTab(tabMethod("checkTabHovering", GuiGraphics.class, CreativeModeTab.class, int.class, int.class),
+                screen, Gui1192.graphics(pose), modern, x, y);
+    }
+
+    /**
+     * What a hook of {@code renderTabButton} is given for today's tab. In 1.19.2 {@code renderBg} bound the tabs image right before each call, and a hook
+     * that draws the button itself ({@code blit(pose, x, y, u, v, 28, 32)}) draws from it; today every draw names its own sprite and nothing is bound.
+     */
+    public static LegacyCreativeModeTab1192 tabToDraw(CreativeModeTab modern) {
+        LegacyCreativeModeTab1192 tab = Tabs1192.legacyOf(modern);
+        if (tab != null) com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, tab.getTabsImage());
+        return tab;
+    }
+
+    /** {@code renderTabButton(pose, tab)} with a 1.19.2 tab. */
+    public static void renderTabButton(CreativeModeInventoryScreen screen, PoseStack pose, LegacyCreativeModeTab1192 tab) {
+        CreativeModeTab modern = Tabs1192.modernOf(tab);
+        if (modern != null) callTab(tabMethod("renderTabButton", GuiGraphics.class, CreativeModeTab.class), screen, Gui1192.graphics(pose), modern);
     }
 
     /** {@code CreativeModeInventoryScreen.selectedTab} (a static int index in 1.19.2): the same answer as {@link #getSelectedTab}. */
