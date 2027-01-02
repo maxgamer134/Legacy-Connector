@@ -1822,7 +1822,12 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (state == null) return false;
         if (genLevel instanceof ServerLevel late) {
             var read = org.kylebeep.legacyconnector.core.LateWrites.chunk(late, p, state); // a late generator in a chunk that is only read yet
-            if (read != null) return org.kylebeep.legacyconnector.core.LateWrites.put(late, read, p, mcc$deepslateOre(read, late, state, p, false));
+            if (read != null) {
+                BlockState lateState = mcc$deepslateOre(read, late, state, p, false);
+                if (!org.kylebeep.legacyconnector.core.LateWrites.put(late, read, p, lateState)) return false;
+                org.kylebeep.legacyconnector.v1_7_10.bridge.ChanceTicks1710.wrote(late, p, lateState);
+                return true;
+            }
         }
         // the block whose generation callback runs below: the replacement's when the addon placed another block
         Block placedBlock = state.getBlock() == asked.getBlock() ? block : BlockBridge.rawLegacyBlock(state);
@@ -2276,7 +2281,11 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (lvl() instanceof ServerLevel late) {
             var read = org.kylebeep.legacyconnector.core.LateWrites.chunk(late, p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
             BlockState turned = read == null ? null : BlockBridge.withMeta(read.getBlockState(p), meta);
-            if (turned != null) return org.kylebeep.legacyconnector.core.LateWrites.put(late, read, p, turned);
+            if (turned != null) {
+                if (!org.kylebeep.legacyconnector.core.LateWrites.put(late, read, p, turned)) return false;
+                org.kylebeep.legacyconnector.v1_7_10.bridge.ChanceTicks1710.wrote(late, p, turned);
+                return true;
+            }
         }
         BlockState current = lvl().getBlockState(p);
         // a metadata change (a stair turned, a trapdoor opened) keeps the water of a waterlogged block

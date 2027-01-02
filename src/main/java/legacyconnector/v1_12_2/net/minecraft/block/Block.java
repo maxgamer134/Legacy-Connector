@@ -245,13 +245,26 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     public boolean hasTileEntity(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
         if (hasTileEntity || this instanceof ITileEntityProvider) return true; // Forge: an ITileEntityProvider (mcjtylib's GenericBlock is one without being a BlockContainer) has one
         // a game block or a modern mod's block with a block entity (a barrel, a chest): legacy code asks before it looks for the tile entity
+        return mcc$modernEntityBlock();
+    }
+
+    private boolean mcc$modernEntityBlock() {
         return mcc$modern instanceof net.minecraft.world.level.block.EntityBlock
                 && !(mcc$modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block);
     }
 
     public legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity createTileEntity(legacyconnector.v1_12_2.net.minecraft.world.World world,
             legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
-        return this instanceof ITileEntityProvider p ? p.createNewTileEntity(world, getMetaFromState(state)) : null;
+        if (this instanceof ITileEntityProvider p) return p.createNewTileEntity(world, getMetaFromState(state));
+        // a modern mod's block holds its own block entity; who asks the block for a tile entity (to know how to draw or carry it) gets one all the same
+        return mcc$modernEntityBlock() ? new org.kylebeep.legacyconnector.v1_12_2.bridge.AnsweredTile1122() : null;
+    }
+
+    /** {@link #createTileEntity} for the layer itself: null where the block entity is the modern block's own, and the answer above would only stand in for it. */
+    public final legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity mcc$ownTile(legacyconnector.v1_12_2.net.minecraft.world.World world,
+            legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+        var made = createTileEntity(world, state);
+        return made instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.AnsweredTile1122 ? null : made;
     }
 
     public float mcc$hardness() {

@@ -430,7 +430,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
         if (block.hasTileEntity(state)) {
             TileEntity te = getTileEntity(pos, EnumCreateEntityType.CHECK);
             if (te == null) {
-                te = block.createTileEntity(world, state);
+                te = block.mcc$ownTile(world, state);
                 world.setTileEntity(pos, te);
             }
             if (te != null) te.updateContainingBlockInfo();
@@ -533,7 +533,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             if (te != null || type != EnumCreateEntityType.IMMEDIATE) return te;
             IBlockState state = getBlockState(pos);
             if (!state.getBlock().hasTileEntity(state)) return null;
-            te = state.getBlock().createTileEntity(world, state);
+            te = state.getBlock().mcc$ownTile(world, state);
             if (mcc$alone()) world.setTileEntity(pos, te);
             else addTileEntity(pos, te); // the world would load this very chunk for it
             return te;

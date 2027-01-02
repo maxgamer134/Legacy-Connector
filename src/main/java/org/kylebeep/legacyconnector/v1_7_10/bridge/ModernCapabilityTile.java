@@ -34,6 +34,18 @@ public class ModernCapabilityTile extends TileEntity implements IEnergyHandler, 
         host = be;
     }
 
+    @Override
+    public void writeToNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
+        super.writeToNBT(tag);
+        org.kylebeep.legacyconnector.core.MovedBlockEntities.write(host, tag.mcc$modern());
+    }
+
+    @Override
+    public void readFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
+        super.readFromNBT(tag);
+        org.kylebeep.legacyconnector.core.MovedBlockEntities.read(host, tag.mcc$modern());
+    }
+
     /** The view of a block entity that {@link #offers} something: an {@code ISidedInventory} as well when it has an item handler. */
     public static ModernCapabilityTile of(BlockEntity be) {
         return ModernItemTile.hasItems(be) ? new ModernItemTile(be) : new ModernCapabilityTile(be);

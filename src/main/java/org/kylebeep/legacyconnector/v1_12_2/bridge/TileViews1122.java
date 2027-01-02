@@ -79,6 +79,13 @@ public final class TileViews1122 {
                 return true;
             }
             TileEntity view = view(world, be);
+            if (te instanceof AnsweredTile1122 answer) {
+                // the block's own answer: what a mod read into it goes into the block entity; one nothing was read into leaves it as it is
+                if (view == null) return false;
+                if (answer.data() != null) read(view, answer.data());
+                answer.placedAs(view);
+                return true;
+            }
             // a class of the mod's own is no tile of this block
             if (view == null || view == te || view.getClass() != te.getClass()) return false;
             view.readFromNBT(te.writeToNBT(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound()));
@@ -94,6 +101,16 @@ public final class TileViews1122 {
                     te.getClass().getName(), be.getBlockPos(), e);
             return false;
         }
+    }
+
+    /** A tag of another place read into the view of a block entity, which stays where it is. */
+    static void read(TileEntity view, legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag) {
+        BlockEntity be = view.mcc$host;
+        World world = view.getWorld();
+        var at = view.getPos();
+        view.readFromNBT(tag);
+        view.mcc$bind(world, at, be);
+        if (be != null) org.kylebeep.legacyconnector.core.MovedBlockEntities.changed(be);
     }
 
     /**
@@ -311,6 +328,19 @@ public final class TileViews1122 {
         }
 
         @Override
+        public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound writeToNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound compound) {
+            super.writeToNBT(compound);
+            org.kylebeep.legacyconnector.core.MovedBlockEntities.write(modern, compound.mcc$modern());
+            return compound;
+        }
+
+        @Override
+        public void readFromNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound compound) {
+            super.readFromNBT(compound);
+            org.kylebeep.legacyconnector.core.MovedBlockEntities.read(modern, compound.mcc$modern());
+        }
+
+        @Override
         public boolean hasCapability(legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability<?> capability,
                 legacyconnector.v1_12_2.net.minecraft.util.EnumFacing facing) {
             if (capability == legacyconnector.v1_12_2.net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return ModernItems1122.modern(modern, facing) != null;
@@ -363,6 +393,7 @@ public final class TileViews1122 {
         @Override
         public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound writeToNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound compound) {
             super.writeToNBT(compound);
+            if (modern instanceof BlockEntity be) org.kylebeep.legacyconnector.core.MovedBlockEntities.write(be, compound.mcc$modern());
             legacyconnector.v1_12_2.net.minecraft.inventory.ItemStackHelper.saveAllItems(compound, items);
             if (hasCustomName()) compound.setString("CustomName", getName());
             return compound;
@@ -371,7 +402,8 @@ public final class TileViews1122 {
         @Override
         public void readFromNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound compound) {
             super.readFromNBT(compound);
-            ModernStackList1122.load(compound, items);
+            if (modern instanceof BlockEntity be) org.kylebeep.legacyconnector.core.MovedBlockEntities.read(be, compound.mcc$modern());
+            ModernStackList1122.load(compound, items); // after that one: the mod may have changed them in the tag
             mcc$readName(compound);
         }
 

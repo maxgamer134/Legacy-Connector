@@ -2887,7 +2887,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             IBlockState state = StatesBridge1122.toLegacy(written);
             var block = StatesBridge1122.legacyBlock(written);
             if (state == null || block == null || !block.hasTileEntity(state)) return null;
-            TileEntity te = block.createTileEntity(this, state);
+            TileEntity te = block.mcc$ownTile(this, state);
             if (te == null) return null;
             te.setWorld(this);
             te.setPos(pos);
@@ -2910,7 +2910,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
                 IBlockState state = StatesBridge1122.toLegacy(modernState);
                 var block = StatesBridge1122.legacyBlock(modernState);
                 if (state == null || block == null || !block.hasTileEntity(state)) return null;
-                TileEntity te = block.createTileEntity(this, state);
+                TileEntity te = block.mcc$ownTile(this, state);
                 if (te instanceof org.kylebeep.legacyconnector.core.flatten.ToldByTile.OfBlock says) says.mcc$from(modernState);
                 if (te != null) {
                     te.setWorld(this);

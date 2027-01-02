@@ -46,7 +46,7 @@ public final class GuestTiles1122 {
 
     /** Puts a tile entity of a mod's class in the place of the game's block entity at {@code pos}. False: it is none, or the block takes none. */
     public static boolean put(World world, LevelAccessor level, net.minecraft.core.BlockPos pos, TileEntity tile) {
-        if (tile.getClass().getName().startsWith("legacyconnector.v1_12_2.net.minecraft.")) return false;
+        if (tile.getClass().getName().startsWith("legacyconnector.v1_12_2.net.minecraft.") || tile instanceof AnsweredTile1122) return false;
         BlockState state = level.getBlockState(pos);
         var type = TileEntityBridge1122.type();
         if (type == null || !state.hasBlockEntity() || !games(state.getBlock()) || !type.isValid(state)) return false;
