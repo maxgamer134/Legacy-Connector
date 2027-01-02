@@ -1883,6 +1883,8 @@ public final class Forge1201Transformer {
             viaCalls += FluidEquality1201.apply(node);
             // addGenericListener(filter, lambda): the lambda's event type, which Forge read with typetools (not in NeoForge 1.21.1)
             viaCalls += GenericListenerType1201.apply(node);
+            // a library that collects the files of all mods in one loop: one it cannot read (its successor's format) no longer loses all the others
+            viaCalls += JoinedFiles1201.apply(node);
             // Forge's EventAccessTransformer: non-private @SubscribeEvent methods (and their class) were public at load, so its bus registered them
             viaCalls += SubscriberAccess1201.apply(node, neoForgeJar);
             int forgeBusDefaults = ForgeBusDefault1201.apply(node, hierarchy, shim,
