@@ -131,6 +131,18 @@ public class Minecraft {
         return org.kylebeep.legacyconnector.v1_7_10.Assets1710.blockAtlas();
     }
 
+    /** Phantom: the main framebuffer (see {@link #getFramebuffer}). */
+    @Deprecated
+    public legacyconnector.v1_7_10.net.minecraft.client.shader.Framebuffer framebufferMc;
+
+    public static legacyconnector.v1_7_10.net.minecraft.client.shader.Framebuffer mcc$get$framebufferMc(Minecraft m) {
+        return m.getFramebuffer();
+    }
+
+    public static void mcc$set$framebufferMc(Minecraft m, legacyconnector.v1_7_10.net.minecraft.client.shader.Framebuffer value) {
+        legacyconnector.v1_7_10.net.minecraft.client.shader.Framebuffer.mcc$replaceMain(value);
+    }
+
     public legacyconnector.v1_7_10.net.minecraft.client.shader.Framebuffer getFramebuffer() {
         return legacyconnector.v1_7_10.net.minecraft.client.shader.Framebuffer.mcc$main();
     }
