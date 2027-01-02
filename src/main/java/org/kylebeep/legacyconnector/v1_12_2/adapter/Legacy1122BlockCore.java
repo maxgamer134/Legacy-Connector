@@ -2419,7 +2419,8 @@ public final class Legacy1122BlockCore {
     @HostOverride
     protected List<net.minecraft.world.item.ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         try {
-            return drops(legacy, state(state), params, dropWithChance, this::legacyDrops);
+            return org.kylebeep.legacyconnector.core.DropsHeard.heard(state, params, drops(legacy, state(state), params, dropWithChance, this::legacyDrops), legacy,
+                    Block::mcc$holdsItems);
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("getDrops", legacy, e, null);
             failure("getDrops", e);
@@ -2487,7 +2488,9 @@ public final class Legacy1122BlockCore {
             return;
         }
         try {
-            legacy.harvestBlock(world(level), player(player), pos(pos), state(state), te, Stacks1122.view(tool));
+            Runnable own = () -> legacy.harvestBlock(world(level), player(player), pos(pos), state(state), te, Stacks1122.view(tool));
+            if (level instanceof ServerLevel server) org.kylebeep.legacyconnector.core.DropsHeard.breaking(server, pos, state, blockEntity, player, tool, own);
+            else own.run();
             if (level instanceof ServerLevel server) ownExperience(server, player, pos, state, blockEntity, tool);
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("playerDestroy", legacy, e, null);

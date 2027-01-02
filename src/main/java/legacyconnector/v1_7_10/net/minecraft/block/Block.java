@@ -1598,6 +1598,7 @@ public class Block {
     protected final boolean mcc$harvestSilk(World world, EntityPlayer player, int x, int y, int z, int meta) {
         if (!legacyconnector.v1_7_10.net.minecraft.enchantment.EnchantmentHelper.getSilkTouchModifier(player)) return false;
         ArrayList<ItemStack> items = null;
+        boolean own = false;
         if (mcc$vanilla != null) {
             // a block of the game: its loot table knows what Silk Touch gives
             if (player.mcc$entity instanceof net.minecraft.world.entity.player.Player modern) {
@@ -1609,8 +1610,10 @@ public class Block {
             items = new ArrayList<>();
             ItemStack block = createStackedBlock(meta);
             if (block != null) items.add(block);
+            own = true;
         }
         legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.fireBlockHarvesting(items, world, this, x, y, z, meta, 0, 1.0F, true, player);
+        if (own) mcc$dropsHeard(world, x, y, z, meta, items);
         for (ItemStack stack : items) dropBlockAsItem(world, x, y, z, stack);
         return true;
     }
@@ -2017,14 +2020,36 @@ public class Block {
         if (world.isRemote || World.mcc$get$restoringBlockSnapshots(world)) return;
         // the drops event sees iron and gold ore as the ore, as it does when a player breaks it; what is still that is spawned as raw metal
         ArrayList<ItemStack> drops = mcc$modernDrops(world, x, y, z, meta, fortune, true);
-        if (drops == null) drops = getDrops(world, x, y, z, meta, fortune);
+        boolean own = drops == null;
+        if (own) drops = getDrops(world, x, y, z, meta, fortune);
         if (drops == null) return;
         // listed for the game, whose own drops event the listeners hear afterwards
         if (!mcc$isListed(this)) chance = legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.fireBlockHarvesting(drops, world, this, x, y, z, meta,
                 fortune, chance, false, harvesters.get());
+        if (own && chance >= 1.0F && !mcc$isListed(this)) mcc$dropsHeard(world, x, y, z, meta, drops);
         for (ItemStack stack : drops) {
             if (world.rand.nextFloat() <= chance) dropBlockAsItem(world, x, y, z, stack);
         }
+    }
+
+    /** Lets today's mods hear of the stacks this block's own code is about to drop ({@code DropsHeard}); the list stays as it is but for what they took. */
+    private void mcc$dropsHeard(World world, int x, int y, int z, int meta, java.util.List<ItemStack> drops) {
+        if (mcc$vanilla != null || captureDrops.get() || !(world.mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        java.util.List<net.minecraft.world.item.ItemStack> shown = new ArrayList<>(drops.size());
+        for (ItemStack stack : drops) shown.add(stack == null || stack.mcc$count() <= 0 ? net.minecraft.world.item.ItemStack.EMPTY : stack.mcc$modern());
+        int[] left = org.kylebeep.legacyconnector.core.DropsHeard.dropping(level, new net.minecraft.core.BlockPos(x, y, z), there -> mcc$showsAs(there, meta),
+                shown, Block::mcc$holdsItems);
+        if (left == null) return;
+        for (int i = left.length - 1; i >= 0; i--) {
+            if (left[i] <= 0) drops.remove(i);
+            else if (left[i] != shown.get(i).getCount()) drops.set(i, ItemStack.mcc$wrap(shown.get(i).copyWithCount(left[i])));
+        }
+    }
+
+    /** Whether the tile entity of the block holds items; one that is not there yet may. */
+    public static boolean mcc$holdsItems(net.minecraft.world.level.block.entity.BlockEntity tile) {
+        return tile instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity hosted
+                && (hosted.mcc$legacyIfPresent() == null || hosted.mcc$legacyIfPresent() instanceof legacyconnector.v1_7_10.net.minecraft.inventory.IInventory);
     }
 
     /** The block whose drops the game is asking for a list of, and the list. */

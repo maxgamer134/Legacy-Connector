@@ -696,6 +696,10 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
      */
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return org.kylebeep.legacyconnector.core.DropsHeard.heard(state, params, ownDrops(state, params), legacy, tile -> true);
+    }
+
+    private List<ItemStack> ownDrops(BlockState state, LootParams.Builder params) {
         int meta = state.getValue(META);
         float chance = params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.EXPLOSION_RADIUS) == null ? 1.0F : 0.3F;
         var origin = params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN);
