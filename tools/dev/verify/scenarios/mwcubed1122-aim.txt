@@ -1,0 +1,54 @@
+# Modern Warfare Cubed (1.12.2): the right button held raises the gun to the eye. The mod asks Mouse.isButtonDown itself and counts its aim progress over 1.2 seconds
+# (PlayerWeaponInstance.getAimChangeProgress); the gun's matrices go from one place to the other with it. Aimed, its sights stand in the middle of the picture.
+mods: 1.12.2 Modern-Warfare-Cubed
+mods: 1.12.2 Red-Core-MC-1.7-1.12-0.5.1
+failures: all
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -12 148 -12 12 148 12 minecraft:white_concrete
+cmd /fill -12 149 8 12 164 8 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+slot 0
+js mc.executeBlocking(function () { mc.getWindow().setWindowed(1280, 720); mc.options.guiScale().set(Java.type('java.lang.Integer').valueOf(1)); mc.resizeDisplay(); }); 'scale ' + mc.getWindow().getGuiScale()
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/mwcubed1122-aim.js").normalize().toAbsolutePath())); "loaded"
+wait 40
+cmd /give @s mwc:aac_honey_badger
+wait 100
+expect ^AIM aimed=false progress=0\.00  :: AIM.state()
+expect ^HIP highest [0-9] :: AIM.place('HIP')
+shot aim-hip
+forcebutton 1 on
+wait 40
+expect ^AIM aimed=true progress=1\.00  :: AIM.state()
+expect ^AIMED highest [0-9] :: AIM.place('AIMED')
+shot aim-aimed
+expect ^MOVED  :: AIM.moved('HIP', 'AIMED')
+expect ^MIDDLE  :: AIM.middle('AIMED')
+forcebutton 1 off
+wait 40
+expect ^AIM aimed=.* progress= :: AIM.state()
+# the mod holds while the button is down (its setting holdToAim)
+expect ^AIM aimed=false progress=0\.00  :: AIM.state()
+expect ^DOWN highest [0-9] :: AIM.place('DOWN')
+expect ^SAME PLACE  :: AIM.moved('HIP', 'DOWN')
+# saved, closed and opened again
+reload
+wait 100
+expect ^AIM aimed=false progress=0\.00  :: AIM.state()
+expect ^HIP2 highest [0-9] :: AIM.place('HIP2')
+shot aim-hip2
+forcebutton 1 on
+wait 40
+expect ^AIM aimed=true progress=1\.00  :: AIM.state()
+expect ^AIMED2 highest [0-9] :: AIM.place('AIMED2')
+shot aim-aimed2
+expect ^MOVED  :: AIM.moved('HIP2', 'AIMED2')
+expect ^MIDDLE  :: AIM.middle('AIMED2')
+forcebutton 1 off
+wait 40
+expect ^AIM aimed=.* progress= :: AIM.state()
+logabsent Legacy event handler com\.paneedah\.\S+ (is disabled after|of mwc is not called any more)|legacy program \d+ does not compile|asking a legacy model com\.paneedah\.[\w.]+ for quads
