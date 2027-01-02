@@ -247,7 +247,7 @@ public final class SecondWorldView {
         float far = mc.options.getEffectiveRenderDistance() * 16.0F;
         Matrix4f projection = new Matrix4f().setPerspective((float) Math.toRadians(fov),
                 (float) target.width / (float) Math.max(1, target.height), 0.05F, far * 4.0F);
-        Matrix4f rotation = new Matrix4f().rotation(view.rotation().conjugate(new org.joml.Quaternionf()));
+        Matrix4f rotation = new Matrix4f().rotation(org.kylebeep.legacyconnector.core.client.OldCameraFrame.view(view).conjugate(new org.joml.Quaternionf()));
         var position = view.getPosition();
 
         // what the main view holds now

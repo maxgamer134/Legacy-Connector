@@ -190,6 +190,38 @@ public final class Early1201 {
         }
     }
 
+    /** {@code Field.getFloat} in mod code: a stand-in answers by its row's helper ({@code Camera.yRot}), as {@link #fieldGetInt}. */
+    public static float fieldGetFloat(java.lang.reflect.Field field, Object target) throws IllegalAccessException {
+        if (field.getDeclaringClass().getName().equals(REFLECTED_FIELDS_1165)) {
+            Object value = org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.get(field, target);
+            if (value instanceof Number n && !(value instanceof Double)) return n.floatValue();
+            if (value instanceof Character c) return c;
+            if (value == null && field.getName().equals("legacy$absent")) return 0; // a field nothing answers
+            throw new IllegalArgumentException("Legacy Connector: the field is not a float (" + (value == null ? "null" : value.getClass().getName()) + ")");
+        }
+        try {
+            return field.getFloat(target);
+        } catch (IllegalAccessException e) {
+            if (!CallerAccess1201.openFor(field, target)) throw e;
+            return field.getFloat(target);
+        }
+    }
+
+    /** {@code Field.setFloat} in mod code: a stand-in's goes to its row's helper, as {@link #fieldSetInt}. */
+    public static void fieldSetFloat(java.lang.reflect.Field field, Object target, float value) throws IllegalAccessException {
+        if (field.getDeclaringClass().getName().equals(REFLECTED_FIELDS_1165)) {
+            org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.set(field, target, value);
+            return;
+        }
+        try {
+            field.setFloat(target, value);
+        } catch (IllegalAccessException e) {
+            if (FinalFields1201.put(field, target, value)) return;
+            if (!CallerAccess1201.openFor(field, target)) throw e;
+            field.setFloat(target, value);
+        }
+    }
+
     /** {@code Field.setInt} in mod code: a stand-in of an item field that became a data component writes the component. */
     public static void fieldSetInt(java.lang.reflect.Field field, Object target, int value) throws IllegalAccessException {
         if (ComponentFields1201.isStandIn(field)) {
