@@ -429,7 +429,7 @@ public final class TileEntityBridge {
             return te;
         }
         TileEntity view = org.kylebeep.legacyconnector.core.FirstView.of(VIEWS, be, TileEntityBridge::view);
-        if (view == null) view = otherVersionView(be);
+        if (view == null) view = plainView(be);
         if (view != null) {
             view.worldObj = world;
             view.xCoord = pos.getX();
@@ -585,19 +585,19 @@ public final class TileEntityBridge {
         LegacyBlockEntity foreign = org.kylebeep.legacyconnector.v1_7_10.adapter.ForeignHost1710.hostIn(be);
         if (foreign != null) return foreign.legacy();
         TileEntity view = view(be);
-        return view == null ? otherVersionView(be) : view;
+        return view == null ? plainView(be) : view;
     }
 
     /**
-     * A plain tile entity standing for another legacy version's one that offers no capability (a 1.12.2 cable or conduit): 1.7.10 code finds a tile
-     * there, and its check for an interface linked across versions sees the hosted tile through the block entity. Null for any other block entity.
-     * A new one each time, not cached: the block entity may offer a capability later (a cable added to a bundle) and is then the view of that.
+     * A plain tile entity standing for a block entity that offers no capability (a beehive, a modern mod's block that holds data of its own, a 1.12.2 cable or
+     * conduit): 1.7.10 code finds a tile there, as its block says, and its check for an interface linked across versions sees the hosted tile through the block
+     * entity. Null for the bed, which had none. A new one each time, not cached: the block entity may offer a capability later (a cable added to a bundle) and is
+     * then the view of that.
      */
-    private static TileEntity otherVersionView(net.minecraft.world.level.block.entity.BlockEntity be) {
-        if (!(be instanceof org.kylebeep.legacyconnector.core.crossversion.Hybrid.Outer)) return null;
-        TileEntity view = new TileEntity();
-        view.mcc$host = be;
-        return view;
+    private static TileEntity plainView(net.minecraft.world.level.block.entity.BlockEntity be) {
+        if (be instanceof net.minecraft.world.level.block.entity.BedBlockEntity) return null;
+        if (be instanceof LegacyBlockEntity && !(be instanceof org.kylebeep.legacyconnector.core.crossversion.Hybrid.Outer)) return null; // a mod of 1.7.10 whose block made none
+        return new PlainTile1710(be);
     }
 
     private static TileEntity view(net.minecraft.world.level.block.entity.BlockEntity be) {
@@ -729,7 +729,12 @@ public final class TileEntityBridge {
      * is written into it goes there and no longer into the block it came from, which gets a view of its own when it still stands.
      */
     private static void shows(net.minecraft.world.level.block.entity.BlockEntity be, TileEntity te) {
-        if (te.getClass() == TileEntity.class || te instanceof AnsweredTile1710) return; // never kept (otherVersionView; an answer only passes on)
+        if (te instanceof AnsweredTile1710) return; // never kept: it only passes on
+        if (te instanceof PlainTile1710) { // never kept either (plainView)
+            te.mcc$show(be);
+            te.validate();
+            return;
+        }
         TileEntity before = VIEWS.get(be);
         if (before != te) {
             if (te.mcc$host != null) VIEWS.remove(te.mcc$host, te);
@@ -769,6 +774,11 @@ public final class TileEntityBridge {
         }
     }
 
+    /** A view of a block entity 1.7.10 had no class for: the metadata a mod carries beside it does not tell the block's state. */
+    private static boolean modernOnly(TileEntity te) {
+        return te.getClass().getName().startsWith("org.kylebeep.legacyconnector.");
+    }
+
     /** A tag of another place read into the view of a block entity, which stays where it is. */
     static void read(TileEntity view, NBTTagCompound tag) {
         int x = view.xCoord, y = view.yCoord, z = view.zCoord;
@@ -794,11 +804,16 @@ public final class TileEntityBridge {
             boolean head = te instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySkull;
             if (head && te.mcc$host != null && be.getLevel() != null && !be.isRemoved()
                     && org.kylebeep.legacyconnector.core.flatten.ToldByTile.place(be.getLevel(), be.getBlockPos(), (org.kylebeep.legacyconnector.core.flatten.ToldByTile.OfBlock) te) instanceof net.minecraft.world.level.block.entity.SkullBlockEntity now) be = now;
-            if (te.mcc$host != null && org.kylebeep.legacyconnector.core.MovedBlockEntities.copy(te.mcc$host, be, registries) && !head) return true;
+            if (te.mcc$host != null && org.kylebeep.legacyconnector.core.MovedBlockEntities.copy(te.mcc$host, be, registries) && !head) {
+                if (modernOnly(te)) org.kylebeep.legacyconnector.core.MovedBlockEntities.stands(be, te.mcc$host.getBlockState());
+                return true;
+            }
             TileEntity view = org.kylebeep.legacyconnector.core.FirstView.of(VIEWS, be, TileEntityBridge::view);
             if (te instanceof AnsweredTile1710 answer) {
                 // the block's own answer: what a mod read into it goes into the block entity; one nothing was read into leaves it as it is
+                if (view == null) view = plainView(be);
                 if (view == null) return false;
+                if (view instanceof PlainTile1710 && be.getLevel() != null) view.worldObj = World.mcc$wrap(be.getLevel());
                 if (answer.data() != null) read(view, answer.data());
                 answer.placedAs(view);
                 return true;

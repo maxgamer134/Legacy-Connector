@@ -189,6 +189,19 @@ class AnsweredTile1122Test {
         return view;
     }
 
+    /** A mod that hands the items over itself takes their list out of the tag, as it did in 1.12.2: they do not come a second time out of the other data. */
+    @Test
+    void whoTakesTheItemsOutOfTheTagGetsNoneBack() {
+        var from = new BarrelBlockEntity(AT, Blocks.BARREL.defaultBlockState());
+        from.setItem(3, new ItemStack(Items.APPLE, 5));
+        var to = new BarrelBlockEntity(AT, Blocks.BARREL.defaultBlockState());
+        to.setItem(4, new ItemStack(Items.BREAD, 2));
+        var tag = TileViews1122.view(null, from).writeToNBT(new NBTTagCompound());
+        tag.removeTag("Items");
+        TileViews1122.view(null, to).readFromNBT(tag);
+        assertEquals(0, to.countItem(Items.APPLE) + to.countItem(Items.BREAD));
+    }
+
     /** The contents come once: a tag read into one that holds something replaces that and adds nothing, also when it is read twice. */
     @Test
     void whatTheBlockHeldIsReplacedAndNothingIsDoubled() {

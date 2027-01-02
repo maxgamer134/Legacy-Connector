@@ -32,7 +32,7 @@ public final class TileViews1122 {
 
     private TileViews1122() {}
 
-    /** The legacy view of a game block entity (null for one no legacy class stands for). */
+    /** The legacy view of a game block entity; a bare tile entity, never kept, for one that neither 1.12.2 had a class for nor offers it anything. */
     public static TileEntity view(World world, BlockEntity be) {
         if (be == null) return null;
         if (be instanceof LegacyMovingPiston1122 own) return own.legacy();
@@ -41,7 +41,7 @@ public final class TileViews1122 {
         if (view == null) {
             // without the lock: a view may read its block, which can wait for a chunk whose generator asks for a view as well
             view = create(be);
-            if (view == null) return null;
+            if (view == null) return be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity ? null : plain(world, be);
             synchronized (VIEWS) {
                 TileEntity first = VIEWS.putIfAbsent(be, view);
                 if (first != null) view = first;
@@ -52,6 +52,13 @@ public final class TileViews1122 {
         view.mcc$bind(world, new BlockPos(p.getX(), p.getY(), p.getZ()), be);
         if (made) TileViewData1122.load(view, be);
         refresh(view);
+        return view;
+    }
+
+    private static TileEntity plain(World world, BlockEntity be) {
+        TileEntity view = new PlainTile1122();
+        var p = be.getBlockPos();
+        view.mcc$bind(world, new BlockPos(p.getX(), p.getY(), p.getZ()), be);
         return view;
     }
 
@@ -75,6 +82,8 @@ public final class TileViews1122 {
                 if (now != null && now.getType() == be.getType()) be = now;
             }
             if (te.mcc$host != null && org.kylebeep.legacyconnector.core.MovedBlockEntities.copy(te.mcc$host, be, registries) && !inBlock) {
+                // the metadata a mod carries beside a view of a block 1.12.2 did not have does not tell its state
+                if (te.getClass().getName().startsWith("org.kylebeep.legacyconnector.")) org.kylebeep.legacyconnector.core.MovedBlockEntities.stands(be, te.mcc$host.getBlockState());
                 shows(world, be, te);
                 return true;
             }
@@ -119,6 +128,13 @@ public final class TileViews1122 {
      */
     static void shows(World world, BlockEntity be, TileEntity te) {
         if (world == null) return;
+        if (te instanceof PlainTile1122) { // never kept
+            var at = be.getBlockPos();
+            te.mcc$bind(world, new BlockPos(at.getX(), at.getY(), at.getZ()), be);
+            te.updateContainingBlockInfo();
+            te.validate();
+            return;
+        }
         TileEntity before;
         synchronized (VIEWS) {
             before = VIEWS.get(be);
@@ -402,7 +418,7 @@ public final class TileViews1122 {
         @Override
         public void readFromNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound compound) {
             super.readFromNBT(compound);
-            if (modern instanceof BlockEntity be) org.kylebeep.legacyconnector.core.MovedBlockEntities.read(be, compound.mcc$modern());
+            if (modern instanceof BlockEntity be) org.kylebeep.legacyconnector.core.MovedBlockEntities.readItems(be, modern, compound.mcc$modern());
             ModernStackList1122.load(compound, items); // after that one: the mod may have changed them in the tag
             mcc$readName(compound);
         }
