@@ -129,6 +129,53 @@ public class Template {
         return getTransformedPos(pos, placementIn.getMirror(), placementIn.getRotation());
     }
 
+    private record Trial(Template template, BlockPos pos, boolean generating) {}
+    private static final java.util.Queue<Trial> TRIAL = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    /** Trial only: how much of the buildings written since the start stands in the world, per piece of a chunk; a position counts for the last building there. */
+    public static String mcc$trial(net.minecraft.server.level.ServerLevel level) {
+        var want = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<Object[]>();
+        int n = 0, gen = 0;
+        for (Trial t : TRIAL) {
+            n++;
+            if (t.generating) gen++;
+            for (BlockInfo info : t.template.blocks) {
+                var state = info.mcc$modern != null ? info.mcc$modern : info.blockState == null ? null : org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(info.blockState);
+                if (state == null) continue;
+                BlockPos at = info.pos.add(t.pos);
+                want.put(net.minecraft.core.BlockPos.asLong(at.getX(), at.getY(), at.getZ()), new Object[] {state, t, n});
+            }
+        }
+        var parts = new java.util.TreeMap<String, int[]>();
+        int air = 0, airOk = 0, own = 0, ownOk = 0, low = 0, lowOk = 0, unloaded = 0;
+        for (var e : want.long2ObjectEntrySet()) {
+            var p = net.minecraft.core.BlockPos.of(e.getLongKey());
+            var chunk = level.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4);
+            if (chunk == null || level.isOutsideBuildHeight(p)) { unloaded++; continue; }
+            var state = (net.minecraft.world.level.block.state.BlockState) e.getValue()[0];
+            var is = chunk.getBlockState(p);
+            boolean mod = state.getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockHostBase;
+            if (!state.isAir() && !mod) continue;
+            boolean ok = state.isAir() ? is.isAir() : is.is(state.getBlock());
+            if (state.isAir()) { air++; if (ok) airOk++; } else { own++; if (ok) ownOk++; }
+            if (p.getY() < 0) { low++; if (ok) lowOk++; }
+            var t = (Trial) e.getValue()[1];
+            int[] part = parts.computeIfAbsent(e.getValue()[2] + " at " + t.pos + " gen=" + t.generating + " chunk " + (p.getX() >> 4) + "," + (p.getZ() >> 4), k -> new int[2]);
+            part[0]++;
+            if (ok) part[1]++;
+        }
+        int whole = 0;
+        var gone = new java.util.ArrayList<String>();
+        for (var e : parts.entrySet()) {
+            int[] c = e.getValue();
+            if (c[0] < 200) continue;
+            if (c[1] * 2 >= c[0]) whole++;
+            else gone.add(e.getKey() + " " + c[1] + "/" + c[0]);
+        }
+        return "buildings=" + n + " generating=" + gen + " pieces=" + whole + " gone=" + gone.size() + " air " + airOk + "/" + air + " own blocks " + ownOk + "/" + own + " below 0 " + lowOk + "/" + low
+                + " not loaded " + unloaded + " | " + String.join("; ", gone.subList(0, Math.min(12, gone.size())));
+    }
+
     public void addBlocksToWorldChunk(World worldIn, BlockPos pos, PlacementSettings placementIn) {
         placementIn.setBoundingBox(null);
         addBlocksToWorld(worldIn, pos, placementIn);
@@ -145,6 +192,7 @@ public class Template {
     public void addBlocksToWorld(World worldIn, BlockPos pos, ITemplateProcessor templateProcessor, PlacementSettings placementIn, int flags) {
         if ((blocks.isEmpty() && (placementIn.getIgnoreEntities() || entities.isEmpty()))
                 || size.getX() < 1 || size.getY() < 1 || size.getZ() < 1) return;
+        if (size.getX() >= 16) TRIAL.add(new Trial(this, pos, !mcc$liveThread(worldIn.mcc$access())));
         Block replaced = placementIn.getReplacedBlock();
         StructureBoundingBox box = placementIn.getBoundingBox();
         var access = worldIn.mcc$access();
