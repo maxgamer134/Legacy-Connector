@@ -17,12 +17,14 @@ import org.objectweb.asm.tree.VarInsnNode;
 /**
  * MOD-SPECIFIC (Tinkers' Construct 1.7.10, Tool Station and Tool Forge): the stations only make 1.7.10's own tool classes. Before they work out or hand
  * over a result, the runtime's {@code compat.tinkers.Tools1122On1710} is asked whether this is a tool of a 1.12.2 add-on; when it says no, which is
- * always the case unless the mod stands in for the 1.12.2 one, the original code runs as it is.
+ * always the case unless the mod stands in for the 1.12.2 one, the original code runs as it is. The panel beside the result is asked the same way:
+ * {@code compat.tinkers.ToolPanel1122} draws it for an add-on's tool, to which the original gives a name and no numbers.
  */
 public final class TinkersStationHooks1710 {
     static final String HOOKS = "org/kylebeep/legacyconnector/compat/tinkers/Tools1122On1710";
     static final String STATION = "tconstruct/tools/logic/ToolStationLogic", FORGE = "tconstruct/tools/logic/ToolForgeLogic";
     static final String GUI = "tconstruct/tools/inventory/";
+    static final String PANEL = "org/kylebeep/legacyconnector/compat/tinkers/ToolPanel1122", PANEL_OWNER = "tconstruct/tools/gui/ToolStationGuiHelper";
 
     private TinkersStationHooks1710() {}
 
@@ -49,6 +51,11 @@ public final class TinkersStationHooks1710 {
                 field(first, node.name, "logic", "L" + STATION + ";");
                 field(first, node.name, "invPlayer", player);
                 taken(first, "(" + inventory + player + stack + ")Z");
+            } else if (node.name.equals(PANEL_OWNER) && m.name.equals("drawToolStats") && m.desc.equals("(" + stack + "II)V")) {
+                first.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                first.add(new VarInsnNode(Opcodes.ILOAD, 1));
+                first.add(new VarInsnNode(Opcodes.ILOAD, 2));
+                first.add(new MethodInsnNode(Opcodes.INVOKESTATIC, PANEL, "draw", "(" + stack + "II)Z", false));
             } else {
                 continue;
             }
