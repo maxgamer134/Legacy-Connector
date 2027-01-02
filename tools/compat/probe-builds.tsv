@@ -1,0 +1,16 @@
+# Builds of other mods that a mod of the probe set was made against, where the newest one lacks what it uses (other_builds.py): probed in a small group
+# beside the mod, never in the shared set (that is probe-deps.tsv). mc <tab> package root <tab> https file URL <tab> SHA-256 of that file.
+# 2027-01-01: each file holds the members the newest build lacks; the hashes were checked against a download.
+1.7.10	xonin.backhand	https://github.com/GTNewHorizons/Backhand/releases/download/1.8.19/backhand-1.8.19.jar	dbfd8d8cb982ec1322fe6d69aa22345f93bc849a2090c02f95a10f60371529e6
+1.7.10	com.darkona.adventurebackpack	https://github.com/GTNewHorizons/AdventureBackpack2/releases/download/1.4.31-GTNH/adventurebackpack-1.4.31-GTNH.jar	8760e22d2119ba158516adaaa9f3f107e2712f3d8aa3ec77f5c44679ebdc3c6d
+1.7.10	com.gtnewhorizon.gtnhlib	https://cdn.modrinth.com/data/vTvnv7qp/versions/DiTukrt0/gtnhlib-0.12.6.jar	b2a7116c53924fd9c33f051b8bdef9a38fa8ca6f99cab4debcb6c96a950b50b8
+1.7.10	com.tom.cpm	https://cdn.modrinth.com/data/h1E7sQNL/versions/sWsijvbL/CustomPlayerModels-1.7.10-0.6.25b.jar	c58c54bdd635782943117dfae7a3d8aa08ba9839fa9c826940a4ff2cce1f9ec1
+1.7.10	ruiseki.okcore	https://cdn.modrinth.com/data/krUBzcyg/versions/7WUOC0FL/okcore-26.11.20.1.jar	21d652e482b4253f481a3aae376f95c4f23108fddff986e34e9d2524f245bd4d
+1.7.10	alexsocol.asjlib	https://cdn.modrinth.com/data/ZOxCC8DJ/versions/HdHJXEs4/1.7.10-ASJCore-1.5.0.1.jar	a0c8416b741e025be85e63f228c0bbf1f9842bfc5ec3984a484d73267da3bd47
+1.7.10	com.hbm	https://cdn.modrinth.com/data/M4Z75E5X/versions/tphW9ARg/HBM-NTM-%5B1.0.27_X5454%5D.jar	6b6c188c4ffbcc3732f4dd7ec6370422bce93ade294e51a8802856306590c6a1
+1.12.2	com.cleanroommc.modularui	https://cdn.modrinth.com/data/Ecvd12QC/versions/Q8TApfEv/modularui-2.4.0.jar	b77913e0856d1a23791aefd2c68f0143093534f68b13c6f699576fea80b21260
+1.12.2	goblinbob.mobends	https://cdn.modrinth.com/data/F79X5y1E/versions/hfHYTQs8/MoBends_1.12.2-1.2.2-29.09.25-all.jar	9e5a2501561a4a592051ad940dc79c05dbb60e6c4f45607187614b14a2809f14
+1.12.2	com.supermartijn642.rechiseled	https://cdn.modrinth.com/data/B0g2vT6l/versions/eQhEislk/rechiseled-1.1.5a-forge-mc1.12.jar	1317822604ba3151f175411caecc3f00a8c7f7990eb019082b0dca9d1bd255ff
+1.12.2	kotlin	https://cdn.modrinth.com/data/1mPcAmuy/versions/TZOesTJK/Forgelin-Continuous-2.3.0.0.jar	9dca31475c6eaca448f52c22d86d4f1dd5f452dd34abe2fdd174b14273f74e3f
+1.12.2	micdoodle8.mods.galacticraft	https://cdn.modrinth.com/data/ZnmdXAk2/versions/Vo88O0XF/Galacticraft-1.12.2-4.0.5.jar	55e7f15122e0b171e74954263c33a5378b570cc7e92e75ad9455d06d96f1290c
+1.12.2	com.supermartijn642.core	https://cdn.modrinth.com/data/rOUBggPv/versions/Didw1oPD/_supermartijn642corelib-1.1.21-forge-mc1.12.jar	7073266319a8b553e7e0ee58e583189bf11482020bcace3e51e4a37223ddacf1

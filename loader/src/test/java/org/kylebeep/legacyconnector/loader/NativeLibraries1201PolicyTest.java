@@ -48,6 +48,39 @@ class NativeLibraries1201PolicyTest {
         assertFalse(NativeLibraries1201.dependencyNotes(java.util.List.of(jar), Set.of("aeroblender", "terrablender")).get(jar).contains("AeroBlender is the installed"));
     }
 
+    /** A library the mod carries in META-INF/jarjar, at any depth, is installed: neither reported missing in the notes nor as a dependency. */
+    @Test
+    void aNestedModMeetsTheDependency(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        byte[] inner = zip("META-INF/mods.toml", "[[mods]]\nmodId=\"deeplib\"\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        var bytes = new java.io.ByteArrayOutputStream();
+        try (var z = new java.util.zip.ZipOutputStream(bytes)) {
+            entry(z, "META-INF/mods.toml", "[[mods]]\nmodId=\"nestedlib\"\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            entry(z, "META-INF/jarjar/deep.jar", inner);
+        }
+        java.nio.file.Path mod = dir.resolve("host.jar");
+        try (var z = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(mod))) {
+            entry(z, "META-INF/mods.toml", ("modLoader=\"javafml\"\n[[mods]]\nmodId=\"host\"\n[[dependencies.host]]\nmodId=\"nestedlib\"\nmandatory=true\n"
+                    + "[[dependencies.host]]\nmodId=\"deeplib\"\nmandatory=true\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            entry(z, "META-INF/jarjar/lib.jar", bytes.toByteArray());
+        }
+        LegacyJar jar = new LegacyJar(mod);
+        jar.version = LegacyVersion.V1_20_1;
+        LegacyModDecl decl = new LegacyModDecl();
+        decl.legacyId = "host";
+        jar.mods.add(decl);
+        assertEquals(Set.of("nestedlib", "deeplib"), NativeLibraries1201.nestedModIds(jar));
+        assertEquals(null, NativeLibraries1201.dependencyNotes(java.util.List.of(jar), Set.of()).get(jar));
+        assertTrue(LegacyDependencies.presentIds(java.util.List.of(jar), java.util.List.of(), Set.of(), java.util.List.of()).containsAll(Set.of("nestedlib", "deeplib")));
+    }
+
+    private static byte[] zip(String name, byte[] content) throws java.io.IOException {
+        var bytes = new java.io.ByteArrayOutputStream();
+        try (var z = new java.util.zip.ZipOutputStream(bytes)) {
+            entry(z, name, content);
+        }
+        return bytes.toByteArray();
+    }
+
     @Test
     void everyRowHasNameAndUrl() {
         for (NativeLibraries1201.Library l : NativeLibraries1201.table().values()) {

@@ -1,0 +1,13 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.12.2, second half: tools, weapons, mobs and decoration with very many subtypes.
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned from other suites and scenes (jars/drive-mc1122b.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.12.2 TConstruct-1.12.2-2.13.0.183.jar
+1.12.2 Mantle-1.12-1.3.3.55.jar
+1.12.2 GrimoireOfGaia3-1.12.2-1.7.2
+1.12.2 lycanitesmobs-1.12.2-2.0.8.10.jar
+1.12.2 SpartanWeaponry-1.12.2-1.6.1.jar
+1.12.2 Quark-r1.6-179.jar
+1.12.2 AutoRegLib-1.3-32.jar

@@ -377,6 +377,11 @@ public final class ClientArrays1165 {
         }
     }
 
+    /** 1.17 to 1.18.2's {@code VertexFormatElement.clearBufferState(index)}: the element's vertex attribute off. */
+    public static void clearBufferState(VertexFormatElement e, int index) {
+        com.mojang.blaze3d.platform.GlStateManager._disableVertexAttribArray(index);
+    }
+
     /** 1.16's {@code VertexFormatElement.clearBufferState()}: the element's array off again. */
     public static void clearBufferState(VertexFormatElement e) {
         switch (e.usage()) {

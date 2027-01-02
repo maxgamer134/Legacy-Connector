@@ -15,6 +15,9 @@ public final class SectionBottoms {
         int legacyconnector$bottomBlockY();
 
         void legacyconnector$setBottomBlockY(int y);
+
+        /** How many blocks of the section are not air (its own count). */
+        int legacyconnector$filledBlocks();
     }
 
     public static void set(LevelChunkSection section, int bottomY) {

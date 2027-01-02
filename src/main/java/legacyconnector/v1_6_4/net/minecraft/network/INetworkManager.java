@@ -12,7 +12,9 @@ public interface INetworkManager {
     void setNetHandler(INetHandler handler);
 
     /** The handler packets of this connection go to (1.2.5 {@code getNetHandler()}; null before a handler is set). */
-    INetHandler getNetHandler();
+    default INetHandler getNetHandler() {
+        return null;
+    }
 
     void addToSendQueue(Packet packet);
 

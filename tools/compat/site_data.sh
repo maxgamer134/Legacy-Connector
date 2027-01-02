@@ -1,5 +1,5 @@
 #!/bin/bash
-# Generated site data (docs/data/mods.json, probe.json, reports.json, resources.json; "push" also the audit-worklist-*.tsv the job wrote) for jobs that may
+# Generated site data (docs/data/mods.json, probe.json, probe-wanted.json, reports.json, resources.json; "push" also the audit-worklist-*.tsv the job wrote) for jobs that may
 # not push to master.
 # master is protected (pull request + review), so scheduled jobs write to the unprotected branch "site-data" instead; the site
 # (docs/assets/site.js) reads that branch first and falls back to the copy on master.
@@ -14,7 +14,7 @@
 # Needs full history for "pull" (actions/checkout with fetch-depth: 0).
 set -e
 cd "$(dirname "$0")/../.."
-FILES="mods.json probe.json reports.json resources.json"
+FILES="mods.json probe.json probe-wanted.json reports.json resources.json"
 has_branch() { git ls-remote --exit-code --heads origin site-data >/dev/null 2>&1; }
 case "$1" in
   pull)

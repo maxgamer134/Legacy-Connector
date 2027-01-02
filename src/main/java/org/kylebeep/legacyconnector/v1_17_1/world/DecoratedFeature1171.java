@@ -27,6 +27,12 @@ public final class DecoratedFeature1171 extends Feature<DecoratedFeature1171.Con
                 ConfiguredFeature.CODEC.fieldOf("feature").forGetter(Config::feature),
                 PlacementModifier.CODEC.listOf().fieldOf("placement").forGetter(Config::placement)).apply(i, Config::new));
 
+        /** 1.14's {@code new DecoratedFeatureConfig(feature, config, placement, placementConfig)}. */
+        public <F extends FeatureConfiguration, DC extends DecoratorConfiguration1171> Config(Feature<F> feature, F config, FeatureDecorator1171<DC> decorator,
+                                                                                               DC decoratorConfig) {
+            this(Holder.direct(new ConfiguredFeature<>(feature, config)), decorator.configured(decoratorConfig).modifiers());
+        }
+
         @Override
         public Stream<ConfiguredFeature<?, ?>> getFeatures() {
             return feature.value().getFeatures();

@@ -41,7 +41,12 @@ public final class FieldAccessRows1201 {
             new String[] {"1.19.3", "org.kylebeep.legacyconnector.v1_19_2.migrate."},
             new String[] {"1.19.4", "org.kylebeep.legacyconnector.v1_19_2.migrate."},
             new String[] {"fabric-1.20.1", "org.kylebeep.legacyconnector.fabric.v1_20_1."},
-            new String[] {"1.20.1", "org.kylebeep.legacyconnector.v1_20_1.migrate."});
+            new String[] {"1.20.1", "org.kylebeep.legacyconnector.v1_20_1.migrate."},
+            new String[] {"1.20.2", "org.kylebeep.legacyconnector.v1_20_1.migrate."},
+            new String[] {"1.20.3", "org.kylebeep.legacyconnector.v1_20_1.migrate."},
+            new String[] {"1.20.4", "org.kylebeep.legacyconnector.v1_20_1.migrate."},
+            new String[] {"1.20.5", "org.kylebeep.legacyconnector.v1_20_1.migrate."},
+            new String[] {"1.20.6", "org.kylebeep.legacyconnector.v1_20_1.migrate."});
 
     /** The last stage whose Forge had {@code ForgeRegistryEntry}; its members are rows on {@code Object}. */
     static final int LAST_REGISTRY_ENTRIES = stageOf("1.18.2");

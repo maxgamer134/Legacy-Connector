@@ -1,0 +1,26 @@
+# The Midnight 1.20.1 (#853): its blocks, sounds and biomes are all there, a new world opens and its dimension can be entered. The emptied array
+# generator of its library left the sound and block classes uninitialized: the game crashed on entering the world.
+failures: all
+mods: . SmartBrainLib-neoforge-1.21.1-1.16.11
+mods: 1.20.1 midnight-1.20.1-0.6.7
+mods: 1.20.1 lucent-1.20.1-1.5.5
+world: minecraft:normal
+expect ^LOADED true true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('midnight')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('cryptic_registry')
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+wait 40
+expect ^CONTENT blocks=[1-9][0-9][0-9]+ sounds=[1-9][0-9]+ biomes=2[0-9]$ :: (function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RG=Java.type('net.minecraft.core.registries.Registries');function n(r){var c=0,it=r.keySet().iterator();while(it.hasNext()){if(it.next().getNamespace()=='midnight')c++;}return c;}return 'CONTENT blocks='+n(BR.BLOCK)+' sounds='+n(BR.SOUND_EVENT)+' biomes='+n(server.registryAccess().registryOrThrow(RG.BIOME));})()
+expect ^FURNACE true$ :: (function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');return 'FURNACE '+(BR.BLOCK.get(RL.parse('midnight:nightstone_furnace')).getStateDefinition().getProperty('facing')!=null);})()
+# its hook of the recipe reader finds the chest's recipe by id and takes its own planks out of it
+expect ^CHEST custom=true$ :: (function(){var RL=Java.type('net.minecraft.resources.ResourceLocation');return 'CHEST custom='+server.getRecipeManager().byKey(RL.parse('minecraft:chest')).get().value().getIngredients().get(0).isCustom();})()
+cmd /execute in midnight:the_midnight run tp @s 0 140 0
+expect within 60 ^in midnight:the_midnight$ :: 'in '+mc.level.dimension().location()
+wait 300
+shot midnight1201-dimension
+cmd /setblock ~ ~-1 ~4 midnight:nightstone
+wait 20
+shot midnight1201-block
+logabsent midnight threw in its construction handler
+logabsent Could not initialize class com\.crypticmushroom
+logabsent left out data pack entry midnight:[a-z_]+ of worldgen/biome
+logabsent Couldn't parse element .*midnight:blocks/

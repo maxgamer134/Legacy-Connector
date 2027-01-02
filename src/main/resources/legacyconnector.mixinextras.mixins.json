@@ -34,6 +34,7 @@
     "LegacyBlockSpawnRuleMixin",
     "LegacyBannerUpgrade1165Mixin",
     "LegacyShield1165Mixin",
+    "LegacyShieldBlocking1165Mixin",
     "MappedRegistryOverrideMixin",
     "MultiNeighbourUpdateEdgeMixin",
     "MultiNoiseBiomeSourceLegacyBiomeMixin",

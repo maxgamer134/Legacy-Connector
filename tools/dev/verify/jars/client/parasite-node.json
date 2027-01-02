@@ -1,5 +1,0 @@
-{"suite": "parasite-node",
- "jars": [
-  {"line": ["1.12.2", "SRParasites-1.12.2v1.9.21"], "file": "SRParasites-1.12.2v1.9.21.jar", "project": "MJX7HTHx", "version": "sGgSorId", "size": 27022807, "sha1": "17225b532334c4652a698be3d41d819af2b0f051", "sha512": "b47e458c10e50635555e90b072f54e8c844e9c232702bb6bed6742462b84da51ff6bfa6268db48f4a81d8cf20c9ac85d7edb7a6905ba9d2e6266bbf1f12b3e23", "url": "https://cdn.modrinth.com/data/MJX7HTHx/versions/sGgSorId/SRParasites-1.12.2v1.9.21.jar"}
- ],
- "missing": []}

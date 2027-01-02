@@ -110,6 +110,23 @@ public class EventNetworkChannel {
         }
     }
 
+    /** Posts Forge's channel registration event on the bus of every channel named in {@code theirs}. */
+    public static void registered(java.util.Set<ResourceLocation> theirs, IPayloadContext context) {
+        List<EventNetworkChannel> channels;
+        synchronized (CHANNELS) {
+            channels = new ArrayList<>(CHANNELS);
+        }
+        for (EventNetworkChannel c : channels) {
+            if (!theirs.contains(c.name)) continue;
+            try {
+                c.bus.post(new NetworkEvent.ChannelRegistrationChangeEvent(new NetworkEvent.Context(context), NetworkEvent.RegistrationChangeType.REGISTER));
+            } catch (RuntimeException | Error e) {
+                org.kylebeep.legacyconnector.core.network.PacketFailures.failed(org.kylebeep.legacyconnector.core.network.PacketFailures.Step.HANDLE,
+                        ChannelIds.mod(c.name), null, c.name.toString(), e);
+            }
+        }
+    }
+
     /** Called by the runtime on {@link RegisterPayloadHandlersEvent}: registers every event channel created so far. */
     public static void registerAll(RegisterPayloadHandlersEvent event) {
         List<EventNetworkChannel> channels;

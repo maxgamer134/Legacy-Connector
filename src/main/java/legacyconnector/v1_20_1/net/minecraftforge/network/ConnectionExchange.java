@@ -17,6 +17,7 @@ import net.minecraft.server.network.ConfigurationTask;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.configuration.ICustomConfigurationTask;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
+import legacyconnector.v1_20_1.net.minecraftforge.event.network.ChannelRegistrationChangeEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.apache.commons.lang3.tuple.Pair;
@@ -81,6 +82,34 @@ public final class ConnectionExchange {
     static void handle(Announced theirs, IPayloadContext context, Supplier<Announced> own) {
         context.connection().channel().attr(DATA).set(new ConnectionData(theirs.mods(), theirs.channels()));
         if (context.flow().isClientbound()) context.reply(own.get());
+    }
+
+    /**
+     * Forge told mods which channels the other side listens on ({@code minecraft:register}). Listeners look for the player of that connection, so it
+     * is told once the player has joined: on the bus of each event channel the other side has (Forge up to 47) and on the game bus (Forge 48 and later).
+     */
+    static void joined(Connection connection, IPayloadContext context) {
+        ConnectionData theirs = connection.channel() == null ? null : of(connection);
+        if (theirs == null) return;
+        java.util.Set<ResourceLocation> channels = java.util.Set.copyOf(theirs.getChannels().keySet());
+        EventNetworkChannel.registered(channels, context);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new ChannelRegistrationChangeEvent(connection, ChannelRegistrationChangeEvent.Type.REGISTER, channels));
+    }
+
+    public static void onServerLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player && player.connection != null) {
+            joined(player.connection.getConnection(), new net.neoforged.neoforge.network.handling.ServerPayloadContext(player.connection, TYPE.id()));
+        }
+    }
+
+    public static final class Client {
+        private Client() {}
+
+        public static void onLogin(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) {
+            if (event.getConnection().getPacketListener() instanceof net.minecraft.network.protocol.common.ClientCommonPacketListener listener) {
+                joined(event.getConnection(), new net.neoforged.neoforge.network.handling.ClientPayloadContext(listener, TYPE.id()));
+            }
+        }
     }
 
     static void forget(Connection connection) {

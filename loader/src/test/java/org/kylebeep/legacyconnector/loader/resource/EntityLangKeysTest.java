@@ -11,9 +11,9 @@ class EntityLangKeysTest {
     @Test
     void entityNamesGetTheModernTypeKey() {
         Map<String, String> out = new LinkedHashMap<>();
-        LegacyResourceConverter.parseLang("entity.srparasites.pri_longarms.name=Primitive Longarms\nitem.foo.name=Foo\n", out);
-        assertEquals("Primitive Longarms", out.get("entity.srparasites.pri_longarms"));
-        assertEquals("Primitive Longarms", out.get("entity.srparasites.pri_longarms.name"));
+        LegacyResourceConverter.parseLang("entity.examplemod.pri_longarms.name=Primitive Longarms\nitem.foo.name=Foo\n", out);
+        assertEquals("Primitive Longarms", out.get("entity.examplemod.pri_longarms"));
+        assertEquals("Primitive Longarms", out.get("entity.examplemod.pri_longarms.name"));
         assertFalse(out.containsKey("item.foo"));
     }
 

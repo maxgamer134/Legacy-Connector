@@ -129,6 +129,11 @@ public final class Arguments1182 {
         PENDING.add(new Pending(id, type, serializer));
     }
 
+    /** Minecraft 1.13.2's {@code ArgumentTypes.register(ResourceLocation, Class, IArgumentSerializer)} (1.14 made the name a string). */
+    public static void func_197487_a(ResourceLocation name, Class<?> type, ArgumentSerializer1182<?> serializer) {
+        register(name.toString(), type, serializer);
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static synchronized void onRegister(RegisterEvent e) {
         if (!e.getRegistryKey().equals(Registries.COMMAND_ARGUMENT_TYPE)) return;

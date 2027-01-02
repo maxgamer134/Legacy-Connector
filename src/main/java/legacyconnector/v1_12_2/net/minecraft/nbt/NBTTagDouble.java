@@ -16,7 +16,7 @@ public class NBTTagDouble extends NBTPrimitive {
     }
 
     @Override
-    public NBTBase copy() {
+    public NBTTagDouble copy() {
         return new NBTTagDouble(data);
     }
 

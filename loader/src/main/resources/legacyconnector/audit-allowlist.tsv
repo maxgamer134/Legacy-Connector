@@ -133,3 +133,21 @@ override-never-called	v1_12_2:net/minecraft/world/World.getLight(Lnet/minecraft/
 field-write-self-read	v1_12_2:net/minecraft/util/math/RayTraceResult.hitInfo:*	data a mod puts on its own hit result and reads back itself
 field-write-self-read	v1_12_2:net/minecraft/util/math/RayTraceResult.subHit:I	data a mod puts on its own hit result and reads back itself
 field-write-self-read	v1_12_2:net/minecraftforge/fml/common/ModMetadata.*	mod metadata is display-only; the layer builds the mod list entry from its own records
+override-never-called	*net/minecraft/world/Explosion.doExplosion*	the game calls these only on the explosions it makes itself; a mod's own explosion is run by the mod
+override-never-called	*net/minecraft/world/Explosion.clearAffectedBlockPositions*	the game calls it only on the explosions it makes itself
+override-never-called	v1_7_10:net/minecraft/block/Block.getValidRotations*	Forge declares it and calls it nowhere; wrench mods ask it themselves
+override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getWelcomeMessage*	nothing in the 1.7.10 game or Forge calls it
+override-never-called	v1_7_10:net/minecraft/world/WorldProvider.getDepartMessage*	nothing in the 1.7.10 game or Forge calls it
+override-never-called	*net/minecraft/inventory/Container.getNextTransactionID*	bookkeeping of the 1.7.10 click protocol; the host's protocol has its own
+override-never-called	v1_7_10:net/minecraft/inventory/Container.getSlotFromInventory*	the game used it to resend one slot after a refused placement; the host resends it
+override-never-called	*net/minecraft/launchwrapper/ITweaker.*	launch wrapper tweakers have no launch to tweak here
+override-never-called	*net/minecraft/block/BlockChest.correctFacing*	vanilla structures ask it of the vanilla chest only
+override-never-called	*net/minecraftforge/fluids/IFluidTank.*	the game moves fluids through IFluidHandler; a tank's methods are the mod's own calls
+override-never-called	*net/minecraftforge/fluids/FluidTank.setCapacity*	only mods call it
+override-never-called	*net/minecraft/client/renderer/texture/TextureAtlasSprite.setIcon*	the game called these for its missing texture only
+override-shim-only	*net/minecraftforge/fml/client/registry/IRenderFactory.createRenderFor*	RenderingRegistry asks it when renderers load
+override-shim-only	v1_12_2:net/minecraft/item/Item.getArmorTexture*	the armour layer asks it through a declared-method lookup
+override-shim-only	*net/minecraftforge/common/capabilities/Capability$IStorage.*	reached through Capability.readNBT and writeNBT, which mods call
+override-shim-only	*net/minecraftforge/fml/client/GuiScrollingList.*	the mod's screen draws its own list, which calls these
+override-shim-only	v1_7_10:net/minecraft/world/gen/structure/StructureVillagePieces$*.getVillagerType*	spawnVillagers asks it, which a mod's own village piece calls
+override-shim-only	*net/minecraftforge/registries/IForgeRegistry$CreateCallback.onCreate*	RegistryBuilder.create asks it

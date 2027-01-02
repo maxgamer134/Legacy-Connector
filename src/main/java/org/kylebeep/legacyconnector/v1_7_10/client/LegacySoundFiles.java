@@ -173,6 +173,7 @@ public final class LegacySoundFiles {
                 LegacyFile file = POOL_FILES.computeIfAbsent(url.toString(), k -> Optional.ofNullable(poolFile(url))).orElse(null);
                 if (file == null) continue;
                 cache.putIfAbsent(file.sound().getPath(), new Resource(null, url::openStream));
+                LegacyWavSounds.add(file.sound().getPath(), url);
                 weighed.addSound(file.sound());
             }
             registry.put(modern.getLocation(), weighed);

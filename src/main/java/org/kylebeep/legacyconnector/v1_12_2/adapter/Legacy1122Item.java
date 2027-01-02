@@ -5,7 +5,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /** The modern item for one metadata variant of a 1.12.2 item. */
-public class Legacy1122Item extends net.minecraft.world.item.Item implements org.kylebeep.legacyconnector.core.MinedOnClient, CustomUseAction1122, OwnWear1122, org.kylebeep.legacyconnector.util.HeldStackSwap.Hosted, org.kylebeep.legacyconnector.core.CodeNames.Named, org.kylebeep.legacyconnector.core.MobGear.Weighed {
+public class Legacy1122Item extends net.minecraft.world.item.Item implements org.kylebeep.legacyconnector.core.MinedOnClient, CustomUseAction1122, OwnWear1122, org.kylebeep.legacyconnector.util.HeldStackSwap.Hosted, org.kylebeep.legacyconnector.core.CodeNames.Named, org.kylebeep.legacyconnector.core.MobGear.Weighed, org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return legacy();
+    }
+
     @Override
     public org.kylebeep.legacyconnector.core.MobGear mcc$gear() {
         return switch (legacy) {

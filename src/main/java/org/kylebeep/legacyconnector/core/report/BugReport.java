@@ -65,6 +65,7 @@ public final class BugReport {
             files.add(logs.resolve("debug.log"));
             files.add(logs.resolve("legacyconnector-report.txt"));
             files.add(logs.resolve("legacyconnector-degraded.txt"));
+            files.add(logs.resolve(org.kylebeep.legacyconnector.core.degraded.GapEvents.FILE));
             files.add(logs.resolve("legacyconnector-audit.json")); // the translation-time audit of every jar (docs/wiki/Diagnostics.md)
             addProbeFiles(logs, files);
             Path crash = newestCrashReport(game.resolve("crash-reports"), ManagementFactory.getRuntimeMXBean().getStartTime());

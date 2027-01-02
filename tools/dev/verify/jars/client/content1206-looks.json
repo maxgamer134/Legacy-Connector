@@ -1,0 +1,5 @@
+{"suite": "content1206-looks",
+ "jars": [
+  {"line": ["1.20.6", "giraffemod-1.20.6-1.2.8"], "file": "giraffemod-1.20.6-1.2.8.jar", "project": "5ENHx2LF", "version": "bF7194b0", "size": 1101397, "sha1": "0f91451607654135c7e21981b2ff3ee8edba34c0", "sha512": "e9fa497ffee1dd3fdf77aeecb293d96cd22a261a4184e34bbae74bc658f08afb8882c8c03b4b94784641a661e863de20f5f7b00b7b112ec3e6413804da400e50", "url": "https://cdn.modrinth.com/data/5ENHx2LF/versions/bF7194b0/giraffemod-1.20.6-1.2.8.jar"}
+ ],
+ "missing": []}

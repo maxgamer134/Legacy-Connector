@@ -1,0 +1,43 @@
+# KyleBeep/Legacy-Connector#312, RedPower 2.0pr5b2 (1.2.5): the mode button of the Assembler's GUI failed on a tile entity without a world and closed the GUI.
+# The GUI the server builds (with the placed tile) is the one shown. The Assembler is metadata 13 of RedPower's machine block; its mode button is at 152..166 x 37..51.
+# judge: the Assembler's GUI stays open; the mode button changes the mode, shown before and after closing, reopening and reloading the world.
+# Needs the 1.2.5 join table (-Pmappings125).
+failures: all
+mods: 1.2.5 RedPowerCore-2.0pr5b2
+mods: 1.2.5 RedPowerWiring-2.0pr5b2
+mods: 1.2.5 RedPowerWorld-2.0pr5b2
+mods: 1.2.5 RedPowerMachine-2.0pr5b2
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /fill -4 149 -4 4 153 4 minecraft:air
+cmd /tp @s 0.5 149 -2.5 0 30
+wait 40
+cmd /setblock 0 149 0 mod_redpowermachine:rpmachine[meta=13]
+wait 20
+js asMode=function(){var o='';server.executeBlocking(function(){var t=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()).getTileEntity(0,149,0);o='mode '+(t==null?'none':t.mode);});return o;}; 'ready'
+js asClick=function(){mc.executeBlocking(function(){var s=mc.screen,x=s.getGuiLeft()+159,y=s.getGuiTop()+44;s.mouseClicked(x,y,0);s.mouseReleased(x,y,0);});return 'clicked';}; 'ready'
+js asScreen=function(){var o='';mc.executeBlocking(function(){o=mc.screen==null?'no screen':String(mc.screen.getClass().getSimpleName());});return o;}; 'ready'
+useat 0 149 0
+wait 20
+expect ^LegacyContainerScreen mode 0$ :: asScreen()+' '+asMode()
+shot rp125a-open
+js asClick()
+wait 10
+expect ^LegacyContainerScreen mode 1$ :: asScreen()+' '+asMode()
+shot rp125a-clicked
+close
+wait 10
+useat 0 149 0
+wait 20
+expect ^LegacyContainerScreen mode 1$ :: asScreen()+' '+asMode()
+shot rp125a-reopened
+close
+reload
+wait 100
+js asMode=function(){var o='';server.executeBlocking(function(){var t=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()).getTileEntity(0,149,0);o='mode '+(t==null?'none':t.mode);});return o;}; 'ready'
+expect ^mode 1$ :: asMode()
+logabsent NullPointerException

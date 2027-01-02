@@ -46,7 +46,7 @@ public final class BorrowedTypeTiles1201 {
     private static void bridge(RegisterCapabilitiesEvent event, BlockEntityType type, BlockCapability neo, Capability forge) {
         event.registerBlockEntity(neo, type, (be, side) -> {
             ICapabilityProvider p = own((BlockEntity) be);
-            return p == null ? null : Caps1201.bridged(be, () -> p.getCapability(forge, (Direction) side).resolve().orElse(null));
+            return p == null ? null : Caps1201.bridged(be, () -> p.getCapability(forge, (Direction) side).resolve().filter(forge::mcc$fits).orElse(null));
         });
     }
 

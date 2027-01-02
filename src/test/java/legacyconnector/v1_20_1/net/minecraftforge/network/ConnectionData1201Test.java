@@ -10,6 +10,7 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import legacyconnector.v1_20_1.net.minecraftforge.event.network.ChannelRegistrationChangeEvent;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.FriendlyByteBuf;
@@ -58,6 +59,39 @@ class ConnectionData1201Test {
                 LoginExchange1201Test.context(c, PacketFlow.CLIENTBOUND, replies), () -> own);
         assertEquals(List.of(own), replies);
         assertEquals(Pair.of("Their Mod", "1.2"), NetworkHooks.getConnectionData(c).getModData().get("theirs"));
+    }
+
+    @Test
+    void modsAreToldTheChannelsOfTheOtherSide() {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.start();
+        Connection c = connection(PacketFlow.SERVERBOUND);
+        List<ChannelRegistrationChangeEvent> told = new ArrayList<>();
+        java.util.function.Consumer<ChannelRegistrationChangeEvent> listener = told::add;
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(ChannelRegistrationChangeEvent.class, listener);
+        ResourceLocation theirs = ResourceLocation.parse("lcjoin:theirs"), unknown = ResourceLocation.parse("lcjoin:ours_alone");
+        List<ResourceLocation> onChannel = new ArrayList<>();
+        for (ResourceLocation name : List.of(theirs, unknown)) {
+            var channel = new legacyconnector.v1_20_1.net.minecraftforge.network.event.EventNetworkChannel(name);
+            java.util.function.Consumer<NetworkEvent.ChannelRegistrationChangeEvent> seen = e -> {
+                assertEquals(NetworkEvent.RegistrationChangeType.REGISTER, e.getRegistrationChangeType());
+                assertEquals(c, e.getSource().get().getNetworkManager());
+                onChannel.add(name);
+            };
+            channel.addListener(seen);
+        }
+        try {
+            var context = LoginExchange1201Test.context(c, PacketFlow.SERVERBOUND, new ArrayList<>());
+            ConnectionExchange.handle(new ConnectionExchange.Announced(Map.of(), Map.of(CHANNEL, "3", theirs, "1")), context, () -> null);
+            assertEquals(List.of(), told, "nothing before the player has joined");
+            ConnectionExchange.joined(c, context);
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(listener);
+        }
+        assertEquals(1, told.size());
+        assertEquals(ChannelRegistrationChangeEvent.Type.REGISTER, told.get(0).getType());
+        assertEquals(java.util.Set.of(CHANNEL, theirs), told.get(0).getChannels());
+        assertEquals(c, told.get(0).getSource());
+        assertEquals(List.of(theirs), onChannel);
     }
 
     @Test

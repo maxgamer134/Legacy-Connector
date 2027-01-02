@@ -1114,3 +1114,12 @@ mekanism/api/recipes/ingredients/ChemicalStackIngredient$GasStackIngredient	meka
 mekanism/api/recipes/ingredients/ChemicalStackIngredient$InfusionStackIngredient	mekanism/api/recipes/ingredients/ChemicalStackIngredient
 mekanism/api/recipes/ingredients/ChemicalStackIngredient$PigmentStackIngredient	mekanism/api/recipes/ingredients/ChemicalStackIngredient
 mekanism/api/recipes/ingredients/ChemicalStackIngredient$SlurryStackIngredient	mekanism/api/recipes/ingredients/ChemicalStackIngredient
+# Curios 1.x (1.14 and 1.15): its API has other packages and names than every later one
+top/theillusivec4/curios/api/capability/ICurio	org/kylebeep/legacyconnector/v1_14_4/curios/Curio1144
+top/theillusivec4/curios/api/capability/ICurio$DropRule	top/theillusivec4/curios/api/type/capability/ICurio$DropRule
+top/theillusivec4/curios/api/capability/ICurioItemHandler	org/kylebeep/legacyconnector/v1_14_4/curios/CurioHandler1144
+top/theillusivec4/curios/api/capability/CuriosCapability	org/kylebeep/legacyconnector/v1_14_4/curios/CuriosCapability1144
+top/theillusivec4/curios/api/inventory/CurioStackHandler	org/kylebeep/legacyconnector/v1_14_4/curios/CurioStacks1144
+top/theillusivec4/curios/api/imc/CurioIMCMessage	org/kylebeep/legacyconnector/v1_14_4/curios/CurioImc1144
+top/theillusivec4/curios/api/CuriosAPI	org/kylebeep/legacyconnector/v1_14_4/curios/CuriosApi1144
+top/theillusivec4/curios/common/capability/CapCurioItem	org/kylebeep/legacyconnector/v1_14_4/curios/CuriosApi1144

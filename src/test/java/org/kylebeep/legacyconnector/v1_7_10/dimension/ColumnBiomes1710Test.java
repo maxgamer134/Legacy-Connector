@@ -63,6 +63,12 @@ class ColumnBiomes1710Test {
             return over != null ? over : source.getNoiseBiome(x, y, z, null);
         }
 
+        /** Made without its constructor, which fills them in; a chunk of the game always has the array. */
+        @Override
+        public net.minecraft.world.level.chunk.LevelChunkSection[] getSections() {
+            return new net.minecraft.world.level.chunk.LevelChunkSection[0];
+        }
+
         @Override
         public int getHeight(Heightmap.Types type, int x, int z) {
             return 63;

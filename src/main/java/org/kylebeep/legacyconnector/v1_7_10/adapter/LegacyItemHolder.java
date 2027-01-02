@@ -1,7 +1,12 @@
 package org.kylebeep.legacyconnector.v1_7_10.adapter;
 
 /** A modern item that stands for one metadata variant of a legacy item. */
-public interface LegacyItemHolder extends org.kylebeep.legacyconnector.core.MinedOnClient, org.kylebeep.legacyconnector.core.LegacyDurability.OneMore {
+public interface LegacyItemHolder extends org.kylebeep.legacyconnector.core.MinedOnClient, org.kylebeep.legacyconnector.core.LegacyDurability.OneMore, org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    default Object gapSubject() {
+        return legacyItem();
+    }
+
     Object legacyItem();
 
     int legacyMeta();

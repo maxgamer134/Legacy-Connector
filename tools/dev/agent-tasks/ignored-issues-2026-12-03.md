@@ -20,7 +20,7 @@ for the reporter.
 | #133 AbyssalCraft, #134 The Midnight | own list of untested survival features; #134 synchronous chunk generation | W2 |
 | #392 Engineers Workshop Reborn | global upgrade cannot be inserted; asked for details, reproduce it ourselves | W2 |
 | #178 / #184 TF2 stuff | bosses and names, cosmetics and their GUI, Australium, MvM boss spawning, contracts button, white flamethrower, remaining weapons | W4 |
-| #158 Scape and Run Parasites | magenta fragment at the relay tower base, relay_controller_dummy drawn as stone | W4 |
+| #158 | magenta fragment at the base of a tower block, a dummy block drawn as stone | W4 |
 | #289 Candy World | cookie ore, swimming sound, break animation, gummy mob spawning unverified (with #345) | W4 |
 | #282 Wolf Armor, #219 Jujutsu craft, #250 Epic Core API | fixes never run with the real mod; download and check | W4 |
 

@@ -21,7 +21,7 @@ public class NBTTagString extends NBTBase {
     }
 
     @Override
-    public NBTBase copy() {
+    public NBTTagString copy() {
         return new NBTTagString(data);
     }
 

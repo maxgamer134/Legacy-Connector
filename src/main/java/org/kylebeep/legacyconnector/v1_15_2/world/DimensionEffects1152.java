@@ -15,6 +15,7 @@ import org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyDimensionType1152;
 public final class DimensionEffects1152 extends DimensionSpecialEffects {
     private static final java.util.Map<ResourceLocation, DimensionSpecialEffects> MADE = new java.util.concurrent.ConcurrentHashMap<>();
     private final LegacyDimension1152 dimension;
+    private final org.kylebeep.legacyconnector.core.FrameAnswer<Vec3> fog = new org.kylebeep.legacyconnector.core.FrameAnswer<>();
 
     private DimensionEffects1152(LegacyDimension1152 dimension) {
         super(dimension.getCloudHeight(), dimension.hasGround(), dimension.isNaturalDimension() ? SkyType.NORMAL : SkyType.NONE, false, false);
@@ -58,7 +59,12 @@ public final class DimensionEffects1152 extends DimensionSpecialEffects {
     @Override
     public Vec3 getBrightnessDependentFogColor(Vec3 biomeFog, float brightness) {
         var level = dimension.getWorld();
-        Vec3 color = level == null ? null : dimension.getFogColor(level.getTimeOfDay(1.0F), 1.0F);
+        Vec3 color = null;
+        if (level != null) {
+            // once a frame: the game asks once per biome sample around the camera
+            var at = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            color = fog.get(dimension, 1.0F, level.getGameTime(), at.x, at.y, at.z, () -> dimension.getFogColor(level.getTimeOfDay(1.0F), 1.0F));
+        }
         return color == null ? biomeFog : color;
     }
 

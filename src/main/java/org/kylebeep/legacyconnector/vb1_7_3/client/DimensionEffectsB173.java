@@ -86,13 +86,19 @@ public final class DimensionEffectsB173 extends DimensionSpecialEffects {
         }
     }
 
+    private static final org.kylebeep.legacyconnector.core.FrameAnswer<legacyconnector.vb1_7_3.net.minecraft.util.math.Vec3d> FOG = new org.kylebeep.legacyconnector.core.FrameAnswer<>();
+
     @Override public Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
         var dimension = provider();
         if (dimension != null) {
             try {
-                float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-                float time = dimension.getTimeOfDay(dimension.world.mcc$level().getDayTime(), partial);
-                var color = dimension.getFogColor(time, partial);
+                var mc = Minecraft.getInstance();
+                float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
+                var at = mc.gameRenderer.getMainCamera().getPosition();
+                var level = dimension.world.mcc$level();
+                // once a frame: the game asks once per biome sample around the camera
+                var color = FOG.get(dimension, partial, level.getGameTime(), at.x, at.y, at.z,
+                        () -> dimension.getFogColor(dimension.getTimeOfDay(level.getDayTime(), partial), partial));
                 if (color != null) return new Vec3(color.x, color.y, color.z);
             } catch (RuntimeException | LinkageError error) { fail(dimension, "fog", error); }
         }

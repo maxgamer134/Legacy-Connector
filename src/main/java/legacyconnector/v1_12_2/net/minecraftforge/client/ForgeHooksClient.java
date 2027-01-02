@@ -151,6 +151,14 @@ public class ForgeHooksClient {
         }
     }
 
+    /** Moves a point by a matrix, as a homogeneous position: divided by w where the matrix is a projective one. */
+    public static void transform(legacyconnector.v1_12_2.org.lwjgl.util.vector.Vector3f vec, Matrix4f m) {
+        var out = new javax.vecmath.Vector4f(vec.x, vec.y, vec.z, 1);
+        m.transform(out);
+        if (Math.abs(out.w - 1) > 1e-5) out.scale(1 / out.w);
+        vec.set(out.x, out.y, out.z);
+    }
+
     /** 1.8: the matrix of an item transform. The three turns are taken as radians, although a model file gives degrees: that is how Forge had it. */
     public static Matrix4f getMatrix(legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemTransformVec3f transform) {
         Matrix4f out = new Matrix4f();

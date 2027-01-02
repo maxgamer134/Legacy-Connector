@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 /**
- * Regression test for #182 (SRParasites plus a large mod: 80% of the server tick went into failed class lookups, because
+ * Regression test for #182 (a mod with many mobs plus a large mod: 80% of the server tick went into failed class lookups, because
  * EntitySpawnPlacementRegistry.getPlacementForEntity runs per entity type per chunk per tick).
  */
 class RuntimeApis1122SynthClassTest {

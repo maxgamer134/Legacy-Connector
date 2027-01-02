@@ -429,6 +429,7 @@ public final class RecipesB173 {
                     failed++;
                     continue;
                 }
+                if (!org.kylebeep.legacyconnector.core.recipe.CraftingSize.fits(json)) continue; // it never matched in the old game either
                 String ns = r.mod() != null ? r.mod().modernId : "legacyconnector";
                 var item = r.output() == null ? null : StacksB173.modernItem(r.output().itemId, r.output().getDamage());
                 var result = item == null ? ResourceLocation.fromNamespaceAndPath(ns, "grid") : BuiltInRegistries.ITEM.getKey(item);

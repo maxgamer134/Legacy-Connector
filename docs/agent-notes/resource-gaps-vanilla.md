@@ -103,7 +103,7 @@ Mods that lose the most non-vanilla references in 1.7.10 (their own files that v
 - `block/cocoa_age2_s` (model): 1 - Forestry
 - `block/darksandstone_slit_top` (texture): 1 - Conquest Reforged
 - `block/dragonegg12` (texture): 1 - Conquest Reforged
-- `block/glass_pane_post_ends` (model): 1 - Scape and Run Parasites
+- `block/glass_pane_post_ends` (model): 1 - one mod
 - `block/hanging_lantern` (model): 1 - Future MC
 - `block/hanging_plant_1-1` (texture): 1 - Conquest Reforged
 - `block/hanging_plant_1-2` (texture): 1 - Conquest Reforged
@@ -131,5 +131,5 @@ Mods that lose the most non-vanilla references in 1.7.10 (their own files that v
 - `block/rebellion/bellows/leather_side` (texture): 1 - Conquest Reforged
 - `block/rebellion/black_pieces` (texture): 1 - Conquest Reforged
 
-Mods that lose the most non-vanilla references in 1.12.2 (their own files that vanished or were mis-pathed in translation; look at these for conversion bugs): Conquest Reforged (842); Construct's Armory (21); Quark (20); Epic Knights: Armor and Weapons (18); absentbydesign Mod (16); Future MC (14); Jurassic Reborn (12); Forestry (12); MorePlanets (9); Scape and Run Parasites (8); Consecration (6); Pixelmon TCG (4); Dramatic Trees (4); FirmaLife (4); NotEnoughPots (4)
+Mods that lose the most non-vanilla references in 1.12.2 (their own files that vanished or were mis-pathed in translation; look at these for conversion bugs): Conquest Reforged (842); Construct's Armory (21); Quark (20); Epic Knights: Armor and Weapons (18); absentbydesign Mod (16); Future MC (14); Jurassic Reborn (12); Forestry (12); MorePlanets (9); Consecration (6); Pixelmon TCG (4); Dramatic Trees (4); FirmaLife (4); NotEnoughPots (4)
 

@@ -10,7 +10,7 @@ import java.util.function.ToIntFunction;
  * Read-mostly facade over the modern registries, keyed by legacy names ({@code "minecraft:stone"},
  * {@code "modid:block_name"}) and legacy numeric ids.
  */
-public class RegistryNamespaced extends RegistrySimple implements Iterable<Object> {
+public class RegistryNamespaced extends RegistrySimple implements IObjectIntIterable {
     private final Function<String, Object> byName;
     private final Function<Object, String> nameOf;
     private final IntFunction<Object> byId;

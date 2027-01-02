@@ -107,6 +107,9 @@ public final class ReflectionCompat {
             args = withReceiver;
         }
         args = adaptResourceLocationToResourceKey(method, args);
+        if (method.getDeclaringClass() == ClassLoader.class && method.getName().equals("defineClass")) {
+            args = GeneratedClasses.arguments(args, org.kylebeep.legacyconnector.util.LegacyCallers.callerWrittenFor());
+        }
         try {
             try {
                 return invokeOpening(method, target, args);
@@ -358,13 +361,17 @@ public final class ReflectionCompat {
     }
 
     private static Class<?> forName(String name, boolean initialize, ClassLoader loader, Class<?> caller) throws ClassNotFoundException {
+        if (isNewerThanOldGame(name) && legacyApiOf(caller).length > 0) throw new ClassNotFoundException(name);
         return inGame(name, find(name, initialize, loader, caller));
     }
 
     /** {@code ClassLoader.loadClass} of a legacy mod, for the same names. */
     public static Class<?> loadClass(ClassLoader loader, String name) throws ClassNotFoundException {
-        if (name != null && isLegacyRoot(name)) {
-            Class<?> game = ofGame(name, false, legacyApiOf(Reflection.getCallerClass(2)));
+        boolean newer = isNewerThanOldGame(name);
+        if (name != null && (newer || isLegacyRoot(name))) {
+            String[] api = legacyApiOf(Reflection.getCallerClass(2));
+            if (newer && api.length > 0) throw new ClassNotFoundException(name);
+            Class<?> game = ofGame(name, false, api);
             if (game != null) return inGame(name, game);
         }
         return loader.loadClass(name);
@@ -494,6 +501,21 @@ public final class ReflectionCompat {
         } catch (ClassNotFoundException | LinkageError e) {
             return null;
         }
+    }
+
+    /** NeoForge, and packages and classes Minecraft got after 1.12.2. */
+    private static final String[] NEWER_ROOTS = {"net.neoforged.", "net.minecraft.core.", "net.minecraft.resources.", "net.minecraft.world.level.",
+            "net.minecraft.world.entity.", "net.minecraft.server.level."};
+
+    /**
+     * Whether the name is one no game up to 1.12.2 had: the host's own class of that name is not there for a mod of such a version, as on its Forge. Mods
+     * look such classes up to tell which game and loader they run on, and would take the host for the game they were written for.
+     */
+    static boolean isNewerThanOldGame(String name) {
+        if (name == null) return false;
+        if (name.equals("net.minecraft.SharedConstants")) return true;
+        for (String root : NEWER_ROOTS) if (name.startsWith(root)) return true;
+        return false;
     }
 
     private static boolean isLegacyRoot(String name) {

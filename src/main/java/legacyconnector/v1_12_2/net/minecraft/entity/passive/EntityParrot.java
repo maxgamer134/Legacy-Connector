@@ -16,7 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 
 /** 1.12.2 parrot: variant, flight, dancing to jukeboxes, mimicking mobs. The mimic sounds mods register
  * ({@link #registerMimicSound}) are the registry the layer already kept. */
-public class EntityParrot extends EntityShoulderRiding {
+public class EntityParrot extends EntityShoulderRiding implements legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityFlying {
     public EntityParrot(World world) {
         super(world);
         mcc$kindSize(0.5F, 0.9F);

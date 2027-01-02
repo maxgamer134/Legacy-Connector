@@ -277,6 +277,28 @@ class SoftLink1201Test implements Opcodes {
     }
 
     @Test
+    void aMissingClassOfTheLoaderIsReportedWhereTheLoaderCanBeSeen() {
+        var before = SoftLink1201.platform;
+        try {
+            ClassNode c = cls("mod/L", "java/lang/Object");
+            MethodNode m = method(c);
+            m.visitMethodInsn(INVOKESTATIC, "net/neoforged/fml/Gone", "run", "()V", false);
+            m.visitMethodInsn(INVOKESTATIC, "net/neoforged/fml/ModList", "get", "()V", false);
+            m.visitInsn(RETURN);
+            // no loader in sight: nothing is judged
+            SoftLink1201.platform = n -> false;
+            assertEquals(0, link(c).apply(c));
+            SoftLink1201.platform = n -> !n.equals("net/neoforged/fml/Gone");
+            SoftLink1201 s = link(c);
+            s.apply(c);
+            assertEquals(Set.of("net/neoforged/fml/Gone"), s.stats.missingClasses);
+            assertTrue(has(m, INVOKESTATIC, "get"));
+        } finally {
+            SoftLink1201.platform = before;
+        }
+    }
+
+    @Test
     void missingMethodThrowsOnlyWhenExecuted() {
         ClassNode c = cls("mod/B", "java/lang/Object");
         MethodNode m = method(c);

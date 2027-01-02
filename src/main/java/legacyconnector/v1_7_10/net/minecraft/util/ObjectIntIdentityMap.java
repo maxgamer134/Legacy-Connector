@@ -12,7 +12,7 @@ import java.util.function.ToIntFunction;
  * Object <-> numeric id map of a legacy registry (its methods kept their SRG names in 1.7.10). Backed by the
  * registry's ids; ids mods assign themselves are recorded on top (modern registries cannot be renumbered).
  */
-public class ObjectIntIdentityMap implements Iterable<Object> {
+public class ObjectIntIdentityMap implements IObjectIntIterable {
     private final IntFunction<Object> byId;
     private final ToIntFunction<Object> idOf;
     private final Map<Object, Integer> overrides = new IdentityHashMap<>();

@@ -65,7 +65,7 @@ public final class RuntimeApis1122 {
         Class<?> known = SYNTH_CLASSES.get(legacyName);
         if (known != null) return known;
         // A miss costs a stack walk and up to five class loader lookups, and the module class loader records every failed lookup in
-        // modlauncher's transformer audit trail for good (SRParasites asks for a placement type on every spawn check: 1.1 million
+        // modlauncher's transformer audit trail for good (a mod asks for a placement type on every spawn check: 1.1 million
         // entries in two minutes), so a class that was not found is not looked for again for a while.
         Long missedAt = MISSES.get(legacyName);
         long nowMs = System.currentTimeMillis();

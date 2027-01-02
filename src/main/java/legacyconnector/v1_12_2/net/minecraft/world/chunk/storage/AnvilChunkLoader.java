@@ -11,7 +11,7 @@ import legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk;
  * of the loaded chunk and saving marks it for the game's save; the static entity helpers create entities from saved NBT (with
  * their passengers) and add them to a world, as 1.12's structure and spawner code used them.
  */
-public class AnvilChunkLoader implements IChunkLoader {
+public class AnvilChunkLoader implements legacyconnector.v1_12_2.net.minecraft.world.storage.IThreadedFileIO, IChunkLoader {
     public final File chunkSaveLocation;
     /** The data fixer the loader was made with (the game's own loader upgrades chunk data). */
     private final legacyconnector.v1_12_2.net.minecraft.util.datafix.DataFixer fixer;
@@ -170,5 +170,11 @@ public class AnvilChunkLoader implements IChunkLoader {
         } else if (worldIn.spawnEntity(entityIn)) {
             for (var p : modern.getPassengers()) worldIn.spawnEntity(org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(p));
         }
+    }
+
+    /** Nothing is ever queued for writing here: the game saves the chunks. */
+    @Override
+    public boolean writeNextIO() {
+        return false;
     }
 }

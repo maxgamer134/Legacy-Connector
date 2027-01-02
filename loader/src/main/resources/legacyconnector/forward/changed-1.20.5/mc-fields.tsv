@@ -1,0 +1,12 @@
+# 1.20.5 removed it: the stack codec of item and count that 1.20.2 to 1.20.4 mods name
+net/minecraft/world/item/ItemStack	ITEM_WITH_COUNT_CODEC	Lcom/mojang/serialization/Codec;	-	none	ItemCodecs1204.withCount
+net/minecraft/world/item/crafting/CraftingRecipeCodecs	ITEM_NONAIR_CODEC	Lcom/mojang/serialization/Codec;	-	none	RemovedCodecs1204.itemNonAir
+net/minecraft/world/item/crafting/CraftingRecipeCodecs	ITEMSTACK_NONAIR_CODEC	Lcom/mojang/serialization/Codec;	-	none	RemovedCodecs1204.stackNonAir
+net/minecraft/world/item/crafting/CraftingRecipeCodecs	ITEMSTACK_OBJECT_CODEC	Lcom/mojang/serialization/Codec;	-	none	RemovedCodecs1204.stackObject
+net/minecraft/util/ExtraCodecs	COMPONENT	Lcom/mojang/serialization/Codec;	-	none	RemovedCodecs1204.component
+net/minecraft/util/ExtraCodecs	FLAT_COMPONENT	Lcom/mojang/serialization/Codec;	-	none	RemovedCodecs1204.flatComponent
+net/minecraft/advancements/critereon/BlockPredicate	BLOCKS_CODEC	Lcom/mojang/serialization/Codec;	-	none	RemovedCodecs1204.blocks
+net/minecraft/advancements/critereon/ItemPredicate	ITEMS_CODEC	Lcom/mojang/serialization/Codec;	-	none	RemovedCodecs1204.items
+net/minecraft/world/level/storage/loot/predicates/LootItemConditions	CODEC	Lcom/mojang/serialization/Codec;	-	none	RemovedCodecs1204.lootConditions
+net/minecraft/world/level/storage/loot/predicates/LootItemConditions	TYPED_CODEC	Lcom/mojang/serialization/Codec;	-	none	RemovedCodecs1204.typedLootConditions
+net/minecraft/world/item/ItemStack	RESULT_CODEC	Lcom/mojang/serialization/MapCodec;	-	none	RemovedCodecs1204.resultFields

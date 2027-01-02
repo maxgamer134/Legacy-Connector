@@ -8,7 +8,12 @@ import net.minecraft.network.chat.Component;
 import org.kylebeep.legacyconnector.v1_6_4.bridge.SingleWorldUse;
 
 /** Hosts a legacy {@link GuiScreen} that has no container (config screens, books, client-only GUIs). */
-public class LegacyScreen extends Screen implements ScreenGuard.Host {
+public class LegacyScreen extends Screen implements ScreenGuard.Host, org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return legacy;
+    }
+
     private final GuiScreen legacy;
     private boolean failed;
 

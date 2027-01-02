@@ -12,6 +12,8 @@ net/minecraft/world/level/block/EnchantmentTableBlock	net/minecraft/world/level/
 net/minecraft/world/level/block/entity/EnchantmentTableBlockEntity	net/minecraft/world/level/block/entity/EnchantingTableBlockEntity
 net/minecraft/client/gui/screens/GenericDirtMessageScreen	net/minecraft/client/gui/screens/GenericMessageScreen
 net/minecraft/network/chat/contents/LiteralContents	net/minecraft/network/chat/contents/PlainTextContents$LiteralContents
+# the Gson adapter of the players' advancement files: 1.21.1 has a codec
+net/minecraft/advancements/AdvancementProgress$Serializer	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyAdvancementProgressSerializer
 net/minecraft/advancements/FrameType	net/minecraft/advancements/AdvancementType
 net/minecraft/advancements/RequirementsStrategy	net/minecraft/advancements/AdvancementRequirements$Strategy
 net/minecraft/world/entity/SpawnPlacements$Type	net/minecraft/world/entity/SpawnPlacementType
@@ -401,3 +403,9 @@ net/minecraft/world/item/enchantment/EnchantmentCategory$12	org/kylebeep/legacyc
 net/minecraft/world/item/enchantment/EnchantmentCategory$13	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantmentCategory$13
 net/minecraft/world/item/enchantment/EnchantmentCategory$14	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantmentCategory$14
 net/minecraft/world/level/block/entity/DecoratedPotBlockEntity$Decorations	net/minecraft/world/level/block/entity/PotDecorations
+# Forge 48 to 50's channel announcement, as the package rule names it (1.20.1's was nested in NetworkEvent)
+net/neoforged/neoforge/event/network/ChannelRegistrationChangeEvent	legacyconnector/v1_20_1/net/minecraftforge/event/network/ChannelRegistrationChangeEvent
+net/neoforged/neoforge/event/network/ChannelRegistrationChangeEvent$Type	legacyconnector/v1_20_1/net/minecraftforge/event/network/ChannelRegistrationChangeEvent$Type
+# CompoundTag.builder() and what it returns
+net/neoforged/neoforge/common/util/INBTBuilder	legacyconnector/v1_20_1/net/minecraftforge/common/util/INBTBuilder
+net/neoforged/neoforge/common/util/INBTBuilder$Builder	legacyconnector/v1_20_1/net/minecraftforge/common/util/INBTBuilder$Builder

@@ -46,6 +46,11 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
         return state == null ? 0 : net.minecraft.world.level.block.Block.getId(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state));
     }
 
+    /** Forge: what a new cart starts with off the rails; a mod may change these for every cart made after. */
+    public static float defaultMaxSpeedAirLateral = 0.4F;
+    public static float defaultMaxSpeedAirVertical = -1.0F;
+    public static double defaultDragAir = 0.94999998807907104D;
+
     public EntityMinecart(World world) {
         super(world);
         mcc$set$preventEntitySpawning(this, true);
@@ -243,9 +248,9 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
 
     private boolean mcc$canUseRail = true;
     private float mcc$maxSpeedOnRail = getMaxCartSpeedOnRail(); // as Forge: a cart starts with its own cap
-    private float mcc$maxSpeedAirLateral = 0.4F;
-    private float mcc$maxSpeedAirVertical = -1.0F;
-    private double mcc$dragAir = 0.95D;
+    private float mcc$maxSpeedAirLateral = defaultMaxSpeedAirLateral;
+    private float mcc$maxSpeedAirVertical = defaultMaxSpeedAirVertical;
+    private double mcc$dragAir = defaultDragAir;
     /** 1.12: the cart faces backwards along its travel. */
     protected boolean isInReverse;
 

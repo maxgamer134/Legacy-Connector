@@ -9,6 +9,10 @@ public interface LegacyModelLoadingRegistry {
 
     void registerModelProvider(LegacyExtraModelProvider provider);
 
+    default void registerAppender(LegacyModelAppender appender) {
+        registerModelProvider(appender::appendAll);
+    }
+
     default void registerResourceProvider(Function<ResourceManager, LegacyModelResourceProvider> provider) {
         FabricModels.resourceProvider(provider);
     }

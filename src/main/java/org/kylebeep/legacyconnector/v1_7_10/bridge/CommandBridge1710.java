@@ -64,6 +64,8 @@ public final class CommandBridge1710 {
 
     private static void add(com.mojang.brigadier.CommandDispatcher<CommandSourceStack> dispatcher, String name, ICommand command) {
         dispatcher.register(build(name, command));
+        var owner = org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.ownerOf(command.getClass());
+        if (owner != null) org.kylebeep.legacyconnector.core.CommandOwners.note(name, owner.modernId);
         org.kylebeep.legacyconnector.core.OldCommandHelp.add(dispatcher, name, src -> usage(command, src));
     }
 
@@ -295,6 +297,7 @@ public final class CommandBridge1710 {
      * @return how often it succeeded; when it did not once, the last error is thrown
      */
     static int process(ICommand command, ICommandSender sender, String[] args, java.util.function.Consumer<Component> tell) {
+        org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.COMMAND, command.getClass(), command.getClass().getSimpleName());
         int target = usernameIndex(command, args);
         if (target < 0) {
             command.processCommand(sender, args);

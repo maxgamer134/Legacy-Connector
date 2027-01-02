@@ -17,3 +17,14 @@ vazkii/patchouli/client/book/gui/GuiBook	drawLock	(Lcom/mojang/blaze3d/vertex/Po
 vazkii/patchouli/client/book/gui/GuiBook	drawMarking	(Lcom/mojang/blaze3d/vertex/PoseStack;Lvazkii/patchouli/common/book/Book;IIILvazkii/patchouli/client/book/EntryDisplayState;)V	=args	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192.graphics@0,1,2,3,4,5	(Lnet/minecraft/client/gui/GuiGraphics;Lvazkii/patchouli/common/book/Book;IIILvazkii/patchouli/client/book/EntryDisplayState;)V
 vazkii/patchouli/client/book/gui/GuiBook	drawPageFiller	(Lcom/mojang/blaze3d/vertex/PoseStack;Lvazkii/patchouli/common/book/Book;)V	=args	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192.graphics@0,1	(Lnet/minecraft/client/gui/GuiGraphics;Lvazkii/patchouli/common/book/Book;)V
 vazkii/patchouli/client/book/gui/GuiBook	drawPageFiller	(Lcom/mojang/blaze3d/vertex/PoseStack;Lvazkii/patchouli/common/book/Book;II)V	=args	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192.graphics@0,1,2,3	(Lnet/minecraft/client/gui/GuiGraphics;Lvazkii/patchouli/common/book/Book;II)V
+# JEI up to 11 drew with a PoseStack (1.20 and today: GuiGraphics); calls on the viewer's own drawables and slots (Jei1192)
+mezz/jei/api/gui/drawable/IDrawable	draw	(Lcom/mojang/blaze3d/vertex/PoseStack;II)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Jei1192	draw	-
+mezz/jei/api/gui/drawable/IDrawable	draw	(Lcom/mojang/blaze3d/vertex/PoseStack;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Jei1192	draw	-
+mezz/jei/api/gui/drawable/IDrawableAnimated	draw	(Lcom/mojang/blaze3d/vertex/PoseStack;II)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Jei1192	draw	-
+mezz/jei/api/gui/drawable/IDrawableAnimated	draw	(Lcom/mojang/blaze3d/vertex/PoseStack;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Jei1192	draw	-
+mezz/jei/api/gui/drawable/IDrawableStatic	draw	(Lcom/mojang/blaze3d/vertex/PoseStack;II)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Jei1192	draw	-
+mezz/jei/api/gui/drawable/IDrawableStatic	draw	(Lcom/mojang/blaze3d/vertex/PoseStack;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Jei1192	draw	-
+mezz/jei/api/gui/drawable/IDrawableStatic	draw	(Lcom/mojang/blaze3d/vertex/PoseStack;IIIIII)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Jei1192	draw	-
+mezz/jei/api/gui/ingredient/IRecipeSlotView	drawHighlight	(Lcom/mojang/blaze3d/vertex/PoseStack;I)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Jei1192	drawHighlight	-
+mezz/jei/api/gui/ingredient/IRecipeSlotDrawable	drawHighlight	(Lcom/mojang/blaze3d/vertex/PoseStack;I)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Jei1192	drawHighlight	-
+mezz/jei/api/ingredients/IIngredientRenderer	render	(Lcom/mojang/blaze3d/vertex/PoseStack;Ljava/lang/Object;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Jei1192	render	-

@@ -89,6 +89,12 @@ public final class ModJarFiles {
      */
     public static Path getPath(FileSystem fs, String first, String... more) {
         Path path = fs.getPath(first, more);
+        // Java 8's zip file system read a backslash as a separator (a folder put together with File.separator on Windows); today's reads it as part of a name
+        if (fs != FileSystems.getDefault() && (first.indexOf('\\') >= 0 || String.join("", more).indexOf('\\') >= 0) && !java.nio.file.Files.exists(path)) {
+            first = first.replace('\\', '/');
+            more = java.util.Arrays.stream(more).map(part -> part.replace('\\', '/')).toArray(String[]::new);
+            path = fs.getPath(first, more);
+        }
         Path installed = INSTALLED.get(fs);
         if (installed == null || java.nio.file.Files.exists(path)) return path;
         try {

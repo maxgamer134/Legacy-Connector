@@ -1,0 +1,12 @@
+# NeoForge 20.2 (1.20.2) mods, loaded from mods/1.20.2/ (docs/wiki/Legacy-1.20.2-to-1.20.6-Estimate.md). Jars from Modrinth (jars/mc1202neo.json).
+# Most of them register a SimpleChannel. Registration: each must register its blocks, items and creatures.
+# expect-log: ^  gravestone: [1-9]\d* blocks, [1-9]\d* items, \d+ entities
+# expect-log: ^  toms_storage: [1-9]\d* blocks, [1-9]\d* items, \d+ entities
+# expect-log: ^  guardvillagers: \d+ blocks, [1-9]\d* items, [1-9]\d* entities
+# expect-log: ^  naturescompass: \d+ blocks, [1-9]\d* items, \d+ entities
+# expect-log: ^  explorerscompass: \d+ blocks, [1-9]\d* items, \d+ entities
+1.20.2 ExplorersCompass-1.20.2-3.0.0-neoforge.jar
+1.20.2 NaturesCompass-1.20.2-3.0.0-neoforge.jar
+1.20.2 gravestone-neoforge-1.20.2-1.0.10.jar
+1.20.2 guardvillagers-2.0.0-1.20.2.jar
+1.20.2 toms_storage-1.20.2-1.6.12.jar

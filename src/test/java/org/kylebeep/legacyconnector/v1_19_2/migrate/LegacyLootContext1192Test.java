@@ -29,6 +29,19 @@ class LegacyLootContext1192Test {
         assertNotNull(Loot1192.newContext(random, 0f, null, null, null, null, null));
     }
 
+    /** A mod's mixin shadows the builder's map of parameters and puts one in (Ecologics): it is the map the roll is made from. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void theParameterMapAModShadows() throws Exception {
+        var field = LegacyLootContextBuilder1192.class.getDeclaredField("params");
+        assertEquals(java.util.Map.class, field.getType());
+        field.setAccessible(true);
+        var builder = new LegacyLootContextBuilder1192(new net.minecraft.world.level.storage.loot.LootParams.Builder(null));
+        var origin = net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN;
+        ((java.util.Map<Object, Object>) field.get(builder)).put(origin, net.minecraft.world.phys.Vec3.ZERO);
+        assertEquals(net.minecraft.world.phys.Vec3.ZERO, builder.getOptionalParameter(origin));
+    }
+
     /** 1.18.2's and 1.19.2's builder threw IllegalArgumentException for a missing parameter (mods catch it); 1.21.1's throws NoSuchElementException. */
     @Test
     void aMissingParameterThrowsTheOldException() {

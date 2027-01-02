@@ -175,6 +175,43 @@ class Mixin1201MovedMethodTest {
     }
 
     @Test
+    void aHookOfTheOldRecipeReaderGetsTheOverloadOfItsArgumentsOrIsLeftOut() {
+        String manager = "net/minecraft/world/item/crafting/RecipeManager", stand = "org/kylebeep/legacyconnector/v1_20_1/migrate/RecipeJson1201";
+        String id = "Lnet/minecraft/resources/ResourceLocation;", json = "Lcom/google/gson/JsonObject;";
+        String cir = "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;";
+        // the game's own two arguments (a Fabric mod): the two-argument method, not whichever of the name comes first
+        ClassNode two = hook(manager, "(" + id + json + cir + ")V");
+        assertEquals(Mixin1201.RETARGETED, Mixin1201.retargetMovedMethod(two, two.invisibleAnnotations.get(0), manager));
+        assertEquals(List.of(stand), Mixin1201.targetsOf(two));
+        assertEquals(List.of("fromJson(" + id + json + ")Lnet/minecraft/world/item/crafting/Recipe;"), two.methods.get(0).visibleAnnotations.get(0).values.get(1));
+        // the callback alone says nothing of the overload
+        ClassNode none = hook(manager, "(" + cir + ")V");
+        assertEquals(Mixin1201.RETARGETED, Mixin1201.retargetMovedMethod(none, none.invisibleAnnotations.get(0), manager));
+        assertEquals(List.of("fromJson"), none.methods.get(0).visibleAnnotations.get(0).values.get(1));
+        // one argument fits neither: the mixin is left out, not applied and refused
+        ClassNode one = hook(manager, "(" + id + cir + ")V");
+        String why = Mixin1201.retargetMovedMethod(one, one.invisibleAnnotations.get(0), manager);
+        assertTrue(why != null && why.contains("no overload"), why);
+        assertEquals(List.of(manager), Mixin1201.targetsOf(one));
+    }
+
+    private static ClassNode hook(String owner, String handlerDesc) {
+        ClassNode node = new ClassNode();
+        node.name = "test/RecipeManagerMixin";
+        AnnotationNode target = new AnnotationNode("Lorg/spongepowered/asm/mixin/Mixin;");
+        target.values = new ArrayList<>(List.of("value", new ArrayList<>(List.of(Type.getObjectType(owner)))));
+        node.invisibleAnnotations = new ArrayList<>(List.of(target));
+        MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "deserialize", handlerDesc, null, null);
+        AnnotationNode at = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/At;");
+        at.values = new ArrayList<>(List.of("value", "RETURN"));
+        AnnotationNode inject = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/Inject;");
+        inject.values = new ArrayList<>(List.of("method", new ArrayList<>(List.of("fromJson")), "at", new ArrayList<>(List.of(at))));
+        m.visibleAnnotations = new ArrayList<>(List.of(inject));
+        node.methods.add(m);
+        return node;
+    }
+
+    @Test
     void aMixinThatSaysWhichSlotAnItemGoesToMovesFromMobToLivingEntity() {
         // 1.16.5 Campanion: the static Mob.getEquipmentSlotForItem; 1.21.1 asks LivingEntity's instance method
         for (String selector : new String[] {"getEquipmentSlotForItem",

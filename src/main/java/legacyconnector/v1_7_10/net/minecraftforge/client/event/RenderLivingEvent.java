@@ -21,14 +21,27 @@ public abstract class RenderLivingEvent extends Event {
         this.z = z;
     }
 
+    /** Forge 1.6.4's events have no position; mods that draw a living entity themselves post them so. */
+    public RenderLivingEvent(EntityLivingBase entity, RendererLivingEntity renderer) {
+        this(entity, renderer, 0, 0, 0);
+    }
+
     @Cancelable
     public static class Pre extends RenderLivingEvent {
+        public Pre(EntityLivingBase entity, RendererLivingEntity renderer) {
+            this(entity, renderer, 0, 0, 0);
+        }
+
         public Pre(EntityLivingBase entity, RendererLivingEntity renderer, double x, double y, double z) {
             super(entity, renderer, x, y, z);
         }
     }
 
     public static class Post extends RenderLivingEvent {
+        public Post(EntityLivingBase entity, RendererLivingEntity renderer) {
+            this(entity, renderer, 0, 0, 0);
+        }
+
         public Post(EntityLivingBase entity, RendererLivingEntity renderer, double x, double y, double z) {
             super(entity, renderer, x, y, z);
         }
@@ -41,12 +54,20 @@ public abstract class RenderLivingEvent extends Event {
 
         @Cancelable
         public static class Pre extends Specials {
+            public Pre(EntityLivingBase entity, RendererLivingEntity renderer) {
+                this(entity, renderer, 0, 0, 0);
+            }
+
             public Pre(EntityLivingBase entity, RendererLivingEntity renderer, double x, double y, double z) {
                 super(entity, renderer, x, y, z);
             }
         }
 
         public static class Post extends Specials {
+            public Post(EntityLivingBase entity, RendererLivingEntity renderer) {
+                this(entity, renderer, 0, 0, 0);
+            }
+
             public Post(EntityLivingBase entity, RendererLivingEntity renderer, double x, double y, double z) {
                 super(entity, renderer, x, y, z);
             }

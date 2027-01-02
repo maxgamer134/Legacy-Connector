@@ -64,4 +64,17 @@ class LegacySerializable1201Test {
             NativeClasses1201.setJars(List.of());
         }
     }
+
+    /** A mixin's superclass is only its target's: adding the interface would put it on every entity, a second default beside NeoForge's. */
+    @Test
+    void aMixinThatNamesItsTargetsSuperclassGetsNothing() {
+        ClassNode mixin = node("mod/mixin/LivingEntityMixin", "net/minecraft/world/entity/Entity", Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT);
+        var annotation = new org.objectweb.asm.tree.AnnotationNode("Lorg/spongepowered/asm/mixin/Mixin;");
+        annotation.values = List.of("value", List.of(org.objectweb.asm.Type.getObjectType("net/minecraft/world/entity/LivingEntity")));
+        mixin.invisibleAnnotations = new java.util.ArrayList<>(List.of(annotation));
+        Mc1201Hierarchy h = new Mc1201Hierarchy();
+        h.add(mixin);
+        assertEquals(0, Forge1201Transformer.addLegacySerializable(List.of(mixin), h));
+        assertTrue(mixin.interfaces.isEmpty());
+    }
 }

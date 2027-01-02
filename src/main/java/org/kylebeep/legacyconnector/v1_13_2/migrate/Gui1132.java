@@ -84,6 +84,11 @@ public final class Gui1132 {
         return at == null ? 0 : at[1];
     }
 
+    /** {@code gui.drawTexturedModalRect(x, y, u, v, width, height)} at a fractional place (func_175174_a): drawn at the whole pixel. */
+    public static void blitAt(Object gui, float x, float y, int u, int v, int width, int height) {
+        org.kylebeep.legacyconnector.v1_15_2.migrate.Gui1152.blit(gui, (int) x, (int) y, u, v, width, height);
+    }
+
     // ------------------------------------------------------------------ input
 
     public static double mouseX() {

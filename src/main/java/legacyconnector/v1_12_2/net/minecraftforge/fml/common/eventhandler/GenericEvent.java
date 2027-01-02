@@ -3,7 +3,7 @@ package legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler;
 import org.kylebeep.legacyconnector.core.event.GenericEventType;
 
 /** An event with a type parameter that handlers filter on. */
-public class GenericEvent<T> extends Event implements GenericEventType {
+public class GenericEvent<T> extends Event implements legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.IGenericEvent<T>, GenericEventType {
     private final Class<T> type;
 
     public GenericEvent(Class<T> type) {

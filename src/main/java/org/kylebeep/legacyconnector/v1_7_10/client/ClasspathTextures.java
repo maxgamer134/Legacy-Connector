@@ -340,6 +340,37 @@ public final class ClasspathTextures {
                 return null;
             }
         }
-        return null;
+        // jar mods rewrote the game's armour renderer to read their armour from a folder of their own, and left /armor/ empty
+        if (!name.startsWith("armor/")) return null;
+        java.nio.file.Path moved = only(name.substring(name.lastIndexOf('/') + 1), translatedRoots());
+        if (moved == null) return null;
+        try (InputStream in = java.nio.file.Files.newInputStream(moved)) {
+            LOG.info("No mod holds {}; {} of a legacy mod is drawn instead", path, moved);
+            return NativeImage.read(in);
+        } catch (Exception e) {
+            LOG.warn("Reading the legacy texture {} failed: {}", path, e.toString());
+            return null;
+        }
+    }
+
+    private static java.util.List<java.nio.file.Path> translatedRoots() {
+        var mods = net.neoforged.fml.ModList.get();
+        if (mods == null) return java.util.List.of();
+        // provenance.json is written into every translated jar by the loader
+        return mods.getModFiles().stream().map(info -> info.getFile().getSecureJar().getRootPath())
+                .filter(root -> java.nio.file.Files.isRegularFile(root.resolve("META-INF/legacyconnector/provenance.json"))).toList();
+    }
+
+    /** The one file of that name under the roots; null when there is none, or several which nothing tells apart. */
+    static java.nio.file.Path only(String file, java.util.List<java.nio.file.Path> roots) {
+        java.util.List<java.nio.file.Path> found = new java.util.ArrayList<>();
+        for (java.nio.file.Path root : roots) {
+            try (var all = java.nio.file.Files.walk(root)) {
+                all.filter(p -> p.getFileName() != null && p.getFileName().toString().equals(file)).limit(2).forEach(found::add);
+            } catch (java.io.IOException e) {
+                LOG.warn("Looking for {} failed: {}", file, e.toString());
+            }
+        }
+        return found.size() == 1 ? found.get(0) : null;
     }
 }

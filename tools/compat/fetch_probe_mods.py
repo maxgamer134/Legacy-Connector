@@ -42,14 +42,18 @@ def get(url):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
                 return r.read()
-        except Exception:
+        except Exception as e:
             if attempt == 3:
                 raise
-            time.sleep(2 * (attempt + 1))
+            # Modrinth allows 300 requests a minute and says when the next one may follow
+            wait = int(e.headers.get("X-Ratelimit-Reset") or 20) if getattr(e, "code", None) == 429 else 2 * (attempt + 1)
+            time.sleep(wait + 1)
 
 
-def newest_version(project_id, mc):
-    q = urllib.parse.urlencode({"game_versions": json.dumps([mc]), "loaders": json.dumps(["forge"])})
+def newest_version(project_id, mc, loader="forge"):
+    if loader == "both":   # one build per project: the NeoForge one where there is one, else the Forge one (1.20.2 to 1.20.6 have both)
+        return newest_version(project_id, mc, "neoforge") or newest_version(project_id, mc, "forge")
+    q = urllib.parse.urlencode({"game_versions": json.dumps([mc]), "loaders": json.dumps([loader])})
     versions = json.loads(get(f"{API}/project/{project_id}/version?{q}"))
     return versions[0] if versions else None
 
@@ -59,6 +63,11 @@ def for_version(version, mc):
     pinned, which may be a build for another Minecraft version; the version number in a FILE NAME is no evidence (a mod's own version
     often looks like a game version: a 1.19.2 build named alexsmobs-1.21.1.jar)."""
     return mc in (version.get("game_versions") or [])
+
+
+def without_builds(hits, releases):
+    """The search hits whose project has no build for any of the releases (a search hit lists every game version of its project)."""
+    return [h for h in hits if not set(releases) & set(h.get("versions") or [])]
 
 
 def lane_mods(rows, limit, skip=(), twin=lambda row: ""):
@@ -107,6 +116,8 @@ def main():
     ap.add_argument("--content", action="store_true", help="content mods only: exclude optimization and library categories and client-only mods")
     ap.add_argument("--client-extra", type=int, default=0, help="with --content: also fetch this many client-side mods (never optimization)")
     ap.add_argument("--slug", nargs="+", help="fetch these Modrinth projects (slugs) instead of the most downloaded ones")
+    ap.add_argument("--loader", default="forge", choices=["forge", "neoforge", "both"])
+    ap.add_argument("--without", nargs="+", default=[], metavar="MC", help="only projects without a build for any of these releases (1.21.1 1.20.1)")
     ap.add_argument("--depth", type=int, default=3000, help="Fabric versions: how many projects, by downloads, are looked at for mods without another build")
     a = ap.parse_args()
     if fabric_probe.is_fabric(a.mc):
@@ -145,9 +156,9 @@ def main():
                 if dep.get("version_id"):
                     v = json.loads(get(f"{API}/version/{dep['version_id']}"))
                     if not for_version(v, a.mc):   # pinned to a build of another game version: the newest one for this version instead
-                        v = newest_version(dep["project_id"], a.mc)
+                        v = newest_version(dep["project_id"], a.mc, a.loader)
                 else:
-                    v = newest_version(dep["project_id"], a.mc)
+                    v = newest_version(dep["project_id"], a.mc, a.loader)
                 if not v:
                     continue
                 fetch(v, True)
@@ -156,18 +167,19 @@ def main():
                 print(f"dependency {dep['project_id']}: {e}", file=sys.stderr)
                 stats["failed"] += 1
 
-    base = [[f"versions:{a.mc}"], ["categories:forge"], ["project_type:mod"]]
+    loaders = ["forge", "neoforge"] if a.loader == "both" else [a.loader]
+    base = [[f"versions:{a.mc}"], [f"categories:{x}" for x in loaders], ["project_type:mod"]]
 
     def search(extra, limit):
         facets = json.dumps(base + extra)
         found, offset = [], 0
         while len(found) < limit:
-            q = urllib.parse.urlencode({"facets": facets, "index": "downloads", "limit": min(100, limit - len(found)), "offset": offset})
+            q = urllib.parse.urlencode({"facets": facets, "index": "downloads", "limit": 100 if a.without else min(100, limit - len(found)), "offset": offset})
             page = json.loads(get(f"{API}/search?{q}"))["hits"]
             if not page:
                 break
-            found += page
             offset += len(page)
+            found += without_builds(page, a.without)[:limit - len(found)]
         return found
 
     if a.slug:
@@ -192,7 +204,7 @@ def main():
     for h in hits:
         try:
             seen_projects.add(h["project_id"])
-            v = newest_version(h["project_id"], a.mc)
+            v = newest_version(h["project_id"], a.mc, a.loader)
             if not v or not for_version(v, a.mc):
                 continue
             fetch(v, False)

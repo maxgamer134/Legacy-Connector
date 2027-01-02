@@ -11,3 +11,20 @@ wait 100
 expect ^TANKS filled=[1-9]\d* lost=0 :: (function(){try{var B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),IS=Java.type('net.minecraft.world.item.ItemStack'),C=Java.type('net.neoforged.neoforge.capabilities.Capabilities').FluidHandler.ITEM,F=Java.type('net.neoforged.neoforge.fluids.FluidStack'),A=Java.type('net.neoforged.neoforge.fluids.capability.IFluidHandler').FluidAction,W=Java.type('net.minecraft.world.level.material.Fluids').WATER;var f=0,lost=[];for(var k of B.ITEM.keySet()){if(k.getNamespace()!='industrialforegoing')continue;var s=new IS(B.ITEM.get(k));var h=s.getCapability(C);if(h==null)continue;var n=h.fill(new F(W,1000),A.EXECUTE);if(n<=0)continue;f++;var h2=h.getContainer().getCapability(C);var got=0;for(var i=0;i<h2.getTanks();i++)got+=h2.getFluidInTank(i).getAmount();if(got<n)lost.push(k.getPath()+':'+got+'/'+n);}return 'TANKS filled='+f+' lost='+lost.length+' '+lost.join(',');}catch(e){return 'ERR '+e;}})()
 logabsent Caught an error from mod plugin: class com\.simibubi\.create
 logabsent An exception was thrown in the code of legacy 1\.19\.2 mod '(industrialforegoing|titanium|create)'
+# The old JEI 11 runs translated here, with its own API: a Create category opens through its own screen. JEI 11 has no static runtime accessor, so the way is
+# the player's: "show uses" (U) over the mixer in the inventory; the screen that opens is JEI 11's recipe screen, turned to the mixing category.
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /give @s create:mechanical_mixer
+wait 20
+inv
+wait 20
+expect ^HOVER true :: (function(){try{var s=mc.screen,it=s.getMenu().slots.iterator();while(it.hasNext()){var l=it.next();if(String(l.getItem()).indexOf('mechanical_mixer')<0)continue;var k=mc.getWindow().getGuiScale(),D=Java.type('double').class,m=Java.type('net.minecraft.client.MouseHandler').class.getDeclaredMethod('onMove',Java.type('long').class,D,D);m.setAccessible(true);m.invoke(mc.mouseHandler,mc.getWindow().getWindow(),(s.getGuiLeft()+l.x+8)*k,(s.getGuiTop()+l.y+8)*k);return 'HOVER true';}return 'HOVER no slot in '+s;}catch(e){return 'ERR '+e;}})()
+wait 10
+key 85
+wait 20
+expect ^SHOWN create:mixing$ :: (function(){try{var s=mc.screen,f=s.getClass().getDeclaredField('logic');f.setAccessible(true);var g=f.get(s),it=g.getRecipeCategories().iterator(),seen=[];while(it.hasNext()){var c=it.next();seen.push(String(c.getRecipeType().getUid()));if(seen[seen.length-1]=='create:mixing'){g.setRecipeCategory(c);return 'SHOWN '+g.getSelectedRecipeCategory().getRecipeType().getUid();}}return 'no mixing in '+seen;}catch(e){return 'ERR '+mc.screen+' '+e;}})()
+wait 20
+shot jei11-create-mixing
+logabsent NoSuchMethodError|AbstractMethodError
+close

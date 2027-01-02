@@ -12,7 +12,9 @@ B="${JAVA_HOME_21:-$JAVA_HOME}/bin"; B=$(here "$B"); [ -x "$B/javac" ] || [ -x "
 G=$(here "${GRADLE_USER_HOME:-$HOME/.gradle}")/caches/modules-2/files-2.1
 T=$(ls $G/org.junit*/*/*/*/*.jar $G/org.opentest4j/*/*/*/*.jar $G/org.apiguardian/*/*/*/*.jar 2>/dev/null | grep -v sources | tr '\n' "$SEP")
 L=$(find $G/org.lwjgl $G/org.jetbrains/annotations $G/mezz.jei $G/dev.emi $G/maven.modrinth $G/top.theillusivec4.curios $G/vazkii.patchouli $G/com.blamejared.crafttweaker $G/com.simibubi.create $G/dev.latvian.mods $G/com.github.glitchfiend $G/com.google.code.findbugs $G/org.openjdk.nashorn $G/com.mojang $G/org.ow2.asm $G/io.github.llamalad7 -name '*.jar' ! -name '*sources*' ! -name '*natives*' ! -name '*javadoc*' 2>/dev/null | sort -r | tr '\n' "$SEP")
-CP="$W/build/jc$SEP$LEAD/nightly/runner$SEP$W/src/main/resources$SEP$W/loader/src/main/resources$SEP$X/runtime.jar$SEP$X/loader.jar$SEP$(ls $(ls -t $M/build/moddev/artifacts/neoforge-*-merged.jar | head -1) $M/build/compat-libs/*.jar | tr '\n' "$SEP")$(tr -d '\r' < $M/build/moddev/serverSubTestLegacyClasspath.txt | tr '\n' "$SEP")$L$T$SEP$(ls $LEAD/ffapi/*.jar 2>/dev/null | tr "\n" "$SEP")$M/build/classes/java/test$SEP$M/loader/build/classes/java/test"
+# only the Forgified Fabric API modules build.gradle names: with all of them (the Fabric loader's classes too) code compiled here that Gradle rejects
+FF=$(grep -oE "'fabric-[a-z0-9-]+:[^']+'" build.gradle | tr -d "'" | sort -u | while IFS=: read -r m v; do [ -f "$LEAD/ffapi/$m-$v.jar" ] && printf '%s' "$LEAD/ffapi/$m-$v.jar$SEP"; done)
+CP="$W/build/jc$SEP$LEAD/nightly/runner$SEP$W/src/main/resources$SEP$W/loader/src/main/resources$SEP$X/runtime.jar$SEP$X/loader.jar$SEP$(ls $(ls -t $M/build/moddev/artifacts/neoforge-*-merged.jar | head -1) $M/build/compat-libs/*.jar | tr '\n' "$SEP")$(tr -d '\r' < $M/build/moddev/serverSubTestLegacyClasspath.txt | tr '\n' "$SEP")$L$T$SEP$FF$M/build/classes/java/test$SEP$M/loader/build/classes/java/test"
 if [ "$1" = --test ]; then shift
   [ -f "$LEAD/nightly/runner/JcTest.class" ] || "$B/javac" -cp "$T" -d "$LEAD/nightly/runner" "$H/JcTest.java" || exit 2
   printf -- '-cp "%s"\n' "${CP//\\//}" > build/jc-test.args

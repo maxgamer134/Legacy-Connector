@@ -11,6 +11,8 @@ sites, example mods, example sites. The same member in several kinds stays separ
 """
 import sys as _sys; [_s.reconfigure(encoding="utf-8", errors="replace") for _s in (_sys.stdout, _sys.stderr) if hasattr(_s, "reconfigure")]  # Windows cp1252 consoles
 import argparse, collections, json, pathlib, re, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import leave_out  # noqa: E402
 
 ALLOWLIST = pathlib.Path(__file__).resolve().parents[2] / "loader/src/main/resources/legacyconnector/audit-allowlist.tsv"
 
@@ -53,7 +55,8 @@ def load(paths, mc=""):
 
 def write_worklist(records, mc, directory, top=150):
     """Writes <directory>/audit-worklist-<mc>.tsv from a probe's records; returns (path, mods), or None when no record was audited."""
-    mods = select(records, mc)
+    listed = leave_out.load()
+    mods = [(n, r) for n, r in select(records, mc) if not leave_out.is_out(n, listed=listed)]
     if not mods:
         return None
     path = pathlib.Path(directory) / f"audit-worklist-{mc.replace(' ', '-')}.tsv"

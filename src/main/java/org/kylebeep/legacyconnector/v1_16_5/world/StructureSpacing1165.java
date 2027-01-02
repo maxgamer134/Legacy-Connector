@@ -127,7 +127,7 @@ public final class StructureSpacing1165 {
     record Parts(net.minecraft.core.Vec3i locateOffset, StructurePlacement.FrequencyReductionMethod reduction, float frequency, int salt,
             Optional<StructurePlacement.ExclusionZone> exclusionZone) {}
 
-    private static Parts parts(StructurePlacement placement) {
+    static Parts parts(StructurePlacement placement) {
         StructurePlacementAccess a = (StructurePlacementAccess) placement;
         return new Parts(a.legacyconnector$locateOffset(), a.legacyconnector$frequencyReductionMethod(), a.legacyconnector$frequency(),
                 a.legacyconnector$salt(), a.legacyconnector$exclusionZone());

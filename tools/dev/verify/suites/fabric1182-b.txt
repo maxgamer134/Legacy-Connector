@@ -1,0 +1,12 @@
+# Fabric 1.18.2 mods, a second set: popular on Modrinth with no build for 1.21.1 (Friendly Fire needs Bookshelf). All translate offline with no unresolved
+# reference on the load path.
+fabric-1.18.2 ironchests-2.0.5-fabric.jar
+fabric-1.18.2 projectile_damage-fabric-3.1.0+1.18.2.jar
+fabric-1.18.2 wither_spawn_fix-MC1.18.2-1.0.0.jar
+fabric-1.18.2 ShowMeWhatYouGot-1.18-1.0.4.jar
+fabric-1.18.2 forgottengraves-1.18.2-3.2.1.jar
+fabric-1.18.2 IBEEditor-1.18.2-2.2.0-fabric.jar
+fabric-1.18.2 FriendlyFire-Fabric-1.18.2-11.0.4.jar
+fabric-1.18.2 Bookshelf-Fabric-1.18.2-13.3.56.jar
+lib connector-2.0.0-beta.17+1.21.1-full.jar
+lib forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar

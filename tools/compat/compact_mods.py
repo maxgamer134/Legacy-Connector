@@ -12,6 +12,8 @@ usage: compact_mods.py [mods.json] [--dry-run]     (compacts the file in place)
 """
 import sys as _sys; [_s.reconfigure(encoding="utf-8", errors="replace") for _s in (_sys.stdout, _sys.stderr) if hasattr(_s, "reconfigure")]  # Windows cp1252 consoles
 import collections, json, pathlib, re, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import leave_out  # noqa: E402
 
 DATA = pathlib.Path(__file__).resolve().parents[2] / "docs" / "data" / "mods.json"
 
@@ -26,6 +28,7 @@ def key(e):
 
 def compact(data):
     """Compacts data["mods"] in place; returns (entries removed, names unified)."""
+    data.update(leave_out.clean(data))  # every writer of mods.json passes here
     mods = data["mods"]
     spellings = collections.defaultdict(collections.Counter)
     for e in mods:

@@ -1,0 +1,11 @@
+# A mod's own OptionsList subclass (Concerto's options screen): its six-argument super call has no 1.21.1 constructor. The screen opens and draws.
+mods: 1.17.1 Concerto
+world: minecraft:flat
+wait 60
+js mc.setScreen(new (Java.type('top.gregtao.concerto.screen.ConcertoOptionsScreen'))(null)); "opened"
+wait 40
+expect ^ConcertoOptionsScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+shot options
+js mc.setScreen(null); "closed"
+logabsent NoSuchMethodError
+logabsent Soft-linked symbol executed.*(OptionsList|Option)

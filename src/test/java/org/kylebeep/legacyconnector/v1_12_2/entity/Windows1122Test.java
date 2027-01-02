@@ -47,7 +47,7 @@ class Windows1122Test {
         return Windows1122.window(id, box, LegacyInventory1122.of(box), null).createMenu(1, new Inventory(player), player);
     }
 
-    /** Scape and Run Parasites' cyst: 40 slots under an id of its own. */
+    /** A mod's cyst: 40 slots under an id of its own. */
     @Test
     void anIdOfItsOwnIsAChestOfItsFullRows() throws ReflectiveOperationException {
         assertEquals(4, assertInstanceOf(ChestMenu.class, open("mod:box", 40)).getRowCount());

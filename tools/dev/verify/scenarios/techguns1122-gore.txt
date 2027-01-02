@@ -1,0 +1,65 @@
+# Techguns 1.12.2 death effects: a zombie, a cow and an army soldier killed with the mod's own damage source at gore chance 1 (the pieces fly, the body is not
+# drawn), one zombie with the bio and one with the laser death, and one killed by a command, which dies as the game's mobs do. Each step of the chain is
+# expected on its own: the effect lists, the death type arriving at the client, the pieces in the client's world, the cancelled drawing.
+# judge: gore-burst: blood and flying pieces with the mobs' skins where the three stood, none of the three bodies left; gore-bio / gore-laser: the zombie
+# judge: dissolving green / burning, not standing plain; gore-plain: an ordinary falling zombie.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+player: safe
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function/function$ :: typeof R.client+'/'+typeof T.goreKill
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty hard
+cmd /fill -8 148 -8 8 148 10 minecraft:smooth_stone
+cmd /fill -8 149 -8 8 156 10 minecraft:air
+cmd /tp @s 0.5 150 0.5 0 12
+cmd /clear @s
+wait 40
+expect ^watching$ :: R.client(T.watchDraw)
+expect ^FX [1-9]\d* blood true trail true$ :: R.client(T.effects)
+cmd /summon minecraft:zombie -1.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["gore"]}
+cmd /summon minecraft:cow 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["gore"]}
+cmd /summon techguns:armysoldier 2.5 149 5.5
+wait 10
+expect ^SOLDIER armysoldier :: 'SOLDIER '+R.onServer(function(p){var s=T.freeze(p,'gore');return String(s);})
+wait 20
+shot gore-before
+expect ^KILLED 3 alive 0$ :: R.onServer(function(p){return T.goreKill(p,'gore','GORE');})
+wait 3
+expect ^TYPES armysoldier=GORE cow=GORE zombie=GORE$ :: R.client(function(){return T.deathTypes('gore');})
+expect ^GIBS [1-9]\d*$ :: R.client(T.newGibs)
+shot gore-burst
+expect cow=cancelled zombie=cancelled$ :: R.client(function(){return T.drawing('gore');})
+wait 12
+shot gore-burst-later
+wait 200
+cmd /summon minecraft:zombie 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["bio"]}
+wait 20
+expect ^KILLED 1 alive 0$ :: R.onServer(function(p){return T.goreKill(p,'bio','BIO');})
+wait 3
+expect ^TYPES zombie=BIO$ :: R.client(function(){return T.deathTypes('bio');})
+shot gore-bio
+expect ^DRAW zombie=cancelled$ :: R.client(function(){return T.drawing('bio');})
+wait 100
+cmd /summon minecraft:zombie 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["laser"]}
+wait 20
+expect ^KILLED 1 alive 0$ :: R.onServer(function(p){return T.goreKill(p,'laser','LASER');})
+wait 3
+expect ^TYPES zombie=LASER$ :: R.client(function(){return T.deathTypes('laser');})
+shot gore-laser
+expect ^DRAW zombie=cancelled$ :: R.client(function(){return T.drawing('laser');})
+wait 200
+expect ^GIBS \d+$ :: R.client(T.newGibs)
+cmd /summon minecraft:zombie 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["plain"]}
+wait 20
+expect ^KILLED 1$ :: R.onServer(function(p){return T.plainKill(p,'plain');})
+wait 3
+shot gore-plain
+expect ^DRAW zombie=drawn$ :: R.client(function(){return T.drawing('plain');})
+expect ^GIBS 0$ :: R.client(T.newGibs)
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -132,6 +133,8 @@ public final class BytecodeCheck {
             int hash = line.indexOf('#');
             String[] t = (hash >= 0 ? line.substring(0, hash) : line).trim().split("\\s+");
             if (t.length == 2 && t[0].endsWith("-f")) into.add(t[1].replace('.', '/'));
+            // a method line opens that method: kept as "owner name(desc)"
+            else if (t.length == 3 && t[0].endsWith("-f") && t[2].indexOf('(') > 0) into.add(t[1].replace('.', '/') + " " + t[2]);
         }
     }
 
@@ -268,6 +271,26 @@ public final class BytecodeCheck {
         }
     }
 
+    /** A method overriding a final method of a super class: the class is refused when it is defined (JVMS 5.4.5). */
+    private void checkFinalOverrides(ClassNode cls) {
+        Set<String> seen = new HashSet<>();
+        for (String above = cls.superName; above != null && !above.equals("java/lang/Object") && seen.add(above); ) {
+            ClassInfo sup = hierarchy.find(above);
+            if (sup == null) return;
+            for (MethodNode m : cls.methods) {
+                if ((m.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) != 0 || m.name.startsWith("<")) continue;
+                Integer access = sup.methods.get(m.name + m.desc);
+                if (access == null || (access & (Opcodes.ACC_FINAL | Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) != Opcodes.ACC_FINAL) continue;
+                // a package-private final method is overridden only from its own package
+                if ((access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED)) == 0
+                        && !above.substring(0, above.lastIndexOf('/') + 1).equals(cls.name.substring(0, cls.name.lastIndexOf('/') + 1))) continue;
+                if (unfinal.contains(above + " " + m.name + m.desc)) continue;
+                structure(cls, "overrides final method " + above.replace('/', '.') + "." + m.name + m.desc);
+            }
+            above = sup.superName;
+        }
+    }
+
     private void structure(ClassNode cls, String message) {
         Finding f = new Finding(cls.name, "<class>", -1, 0, message, "", "", message);
         failureCount++;
@@ -281,6 +304,7 @@ public final class BytecodeCheck {
     private void check(ClassNode cls) {
         classesChecked++;
         checkStructure(cls);
+        if ((cls.access & Opcodes.ACC_INTERFACE) == 0) checkFinalOverrides(cls);
         for (MethodNode m : cls.methods) {
             if ((m.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) != 0 || m.instructions.size() == 0) continue;
             methodsChecked++;

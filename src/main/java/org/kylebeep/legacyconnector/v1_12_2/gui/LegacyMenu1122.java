@@ -19,7 +19,12 @@ import org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122;
  * shift-click, validity, closing, menu buttons and progress bars call the legacy container. Progress bars travel as vanilla container
  * data packets, which arrive here in {@link #setData} and go to the client container's {@code updateProgressBar}.
  */
-public class LegacyMenu1122 extends AbstractContainerMenu {
+public class LegacyMenu1122 extends AbstractContainerMenu implements org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return legacy;
+    }
+
     private final Container legacy;
     /** Client only: the legacy GuiContainer this menu was created for. */
     private final Object clientGui;

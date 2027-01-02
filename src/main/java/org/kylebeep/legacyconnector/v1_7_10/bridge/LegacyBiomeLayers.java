@@ -97,6 +97,7 @@ public final class LegacyBiomeLayers {
         registered = true;
         BiomePlacement.setEntries(LegacyBiomeClimate::entries);
         org.kylebeep.legacyconnector.core.worldgen.OldBiomeMap.add(new OldBiomeMap1710());
+        org.kylebeep.legacyconnector.core.worldgen.LayerConversions.add(new LayerConversion1710());
         NeoForge.EVENT_BUS.addListener( LegacyBiomeLayers::onServerAboutToStart);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> unbind());
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {

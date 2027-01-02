@@ -427,7 +427,7 @@ public final class GeneratedPack implements PackResources {
      * A pack filter hiding the legacy mods' own blockstate files that this pack replaces. Modern Minecraft loads the blockstate file of
      * every pack and merges them, bottom pack first, and one file that fails to parse aborts the whole stack: a 1.12 Forge blockstate
      * ("forge_marker": 1 with an "inventory": [{}] variant that takes its model from "defaults") made the block's translated
-     * {@code meta=N} file in this pack unread, so the block drew as the missing model (Scape and Run: Parasites' gore piles "goresim",
+     * {@code meta=N} file in this pack unread, so the block drew as the missing model (a mod's gore piles,
      * stairs, double slabs, bushes; #110). The translation is complete, so the legacy file below is dropped. Vanilla's own namespace is
      * never filtered.
      */

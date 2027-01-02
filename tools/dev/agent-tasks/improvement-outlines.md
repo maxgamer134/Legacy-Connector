@@ -13,7 +13,7 @@ Read `BRIEF.md` and `issue-worker.md` first. Mark an outline `DONE <commit>` or 
 
 ### T2. Baselines for unbaselined suites (S)
 - Why: 1.12.2 suites (ae21122, bloodmagic1122, botania1122, enderio1122, forestry1122, quark1122, rftools1122, thaumcraft1122, twilight1122, customoregen1122) and others report NEW, so a regression in them never fails a run.
-- Approach: on master, after a clean run, `tools/dev/verify.sh --update <suite...>`. Before updating, check that flaky metrics such as srp `entities_alive` have tolerances in `verify.py`.
+- Approach: on master, after a clean run, `tools/dev/verify.sh --update <suite...>`. Before updating, check that flaky metrics such as `entities_alive` have tolerances in `verify.py`.
 - Verify: a second run of the same suites PASSes.
 
 ### T3. Stale-rating re-rater (M) DONE (branch worktree-agent-a4cd3876e39b96cbe; `tools/compat/rerate.py`, wiki Development; real run not yet done)

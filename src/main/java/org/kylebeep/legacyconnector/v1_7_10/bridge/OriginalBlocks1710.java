@@ -15,6 +15,7 @@ import org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.compat.backport.BackportStandIns1710;
 import org.kylebeep.legacyconnector.core.SavedName;
+import org.kylebeep.legacyconnector.core.original.OriginalIds;
 import org.kylebeep.legacyconnector.core.original.OriginalLane;
 import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
@@ -25,6 +26,53 @@ public final class OriginalBlocks1710 implements OriginalLane {
     @Override
     public boolean reads(boolean on1122) {
         return !on1122;
+    }
+
+    private final java.util.Map<String, java.util.Optional<OriginalIds>> shipped = new java.util.concurrent.ConcurrentHashMap<>();
+
+    @Override
+    public OriginalIds shippedIds(ResourceKey<Level> dimension) {
+        if (dimensionFolder(dimension) == null) return null;
+        return shipped.computeIfAbsent(dimension.location().getNamespace(), mod -> {
+            java.util.Map<String, Integer> blocks = new java.util.LinkedHashMap<>();
+            for (var entry : BlockBridge.numbered()) {
+                if (entry.modern() || !entry.name().startsWith(mod + ":")) continue;
+                int claimed = legacyconnector.v1_6_4.net.minecraft.util.Ids.claimedBlockId(BlockBridge.byName(entry.name()));
+                blocks.put(entry.name(), claimed);
+            }
+            java.util.List<String> items = new java.util.ArrayList<>();
+            for (var entry : ItemBridge.numbered()) if (!entry.modern() && entry.name().startsWith(mod + ":")) items.add(entry.name());
+            return java.util.Optional.ofNullable(asOriginal(blocks, items));
+        }).orElse(null);
+    }
+
+    /**
+     * The numbers 1.7.10 gave a mod alone in a world: its blocks the free block numbers in the order of registration (165 to 169, then from 176),
+     * its items those from 4096, a block's item the block's. A mod of before 1.7 states its blocks' numbers itself.
+     *
+     * @param blocks the mod's blocks in order of registration, each with the number it states or -1
+     * @param items the mod's items in order of registration
+     */
+    static OriginalIds asOriginal(java.util.Map<String, Integer> blocks, java.util.List<String> items) {
+        java.util.Map<Integer, String> blockNumbers = new java.util.LinkedHashMap<>(), itemNumbers = new java.util.LinkedHashMap<>();
+        java.util.Map<String, Integer> numberOf = new java.util.HashMap<>();
+        int next = 165;
+        for (var block : blocks.entrySet()) {
+            int number = block.getValue();
+            if (number < 0) {
+                number = next;
+                next = next == 169 ? 176 : next + 1;
+            }
+            blockNumbers.put(number, block.getKey());
+            numberOf.put(block.getKey(), number);
+        }
+        int item = 4096;
+        for (String name : items) {
+            Integer ofBlock = numberOf.get(name);
+            itemNumbers.put(ofBlock != null ? ofBlock : item++, name);
+        }
+        return blockNumbers.isEmpty() && itemNumbers.isEmpty() ? null
+                : new OriginalIds(blockNumbers, itemNumbers, java.util.Map.of(), java.util.Map.of(), java.util.Map.of(), true, false, 2);
     }
 
     @Override

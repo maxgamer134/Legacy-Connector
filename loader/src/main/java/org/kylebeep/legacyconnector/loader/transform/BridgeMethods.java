@@ -817,6 +817,21 @@ public final class BridgeMethods {
     }
 
     // ------------------------------------------------------------------ table
+    /**
+     * The older shapes (name + descriptor) that tables of the same shim name and the tables of {@code version} do not: the shim may declare such a method
+     * for those older jars, and a mod of {@code version} that has one overrides nothing by it.
+     */
+    static Set<String> formsOfOtherVersions(LegacyVersion version, Hierarchy h) {
+        LegacyVersion host = version.forward() != null ? version.forward() : version;
+        Set<String> forms = new HashSet<>();
+        for (LegacyVersion v : LegacyVersion.values()) {
+            if (v.forward() != host) continue;
+            for (Rule r : rules(v, h)) if (!(r.oldName() + r.oldDesc()).equals(r.newName() + r.newDesc())) forms.add(r.oldName() + r.oldDesc());
+        }
+        if (version.forward() != null) for (Rule r : rules(version, h)) forms.remove(r.oldName() + r.oldDesc());
+        return forms;
+    }
+
 
     static List<Rule> rules(LegacyVersion version, Hierarchy h) {
         List<String[]> raw;

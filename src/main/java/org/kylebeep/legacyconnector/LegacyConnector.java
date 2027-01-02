@@ -258,7 +258,9 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.core.worldgen.LateVeins.register();
         org.kylebeep.legacyconnector.core.degraded.LedgerStage.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS, net.neoforged.fml.loading.FMLEnvironment.dist);
         org.kylebeep.legacyconnector.core.problems.LegacyProblems.register(modBus);
+        org.kylebeep.legacyconnector.core.degraded.GapEvents.register(net.neoforged.fml.loading.FMLEnvironment.dist);
         org.kylebeep.legacyconnector.core.LegacyCrashInfo.register();
+        org.kylebeep.legacyconnector.core.SneakUse.register();
         org.kylebeep.legacyconnector.core.scripts.LegacyScripts.register(); // legacy pack scripts as data pack recipes and tags
         {
             java.util.Set<String> forge1201 = new java.util.HashSet<>(java.util.Arrays.asList(Flags.FORGE1201_MODS.get("").split(",")));
@@ -326,6 +328,9 @@ public final class LegacyConnector {
         // every legacy version: one recipe the network codec cannot write disconnected every joining player (was registered by the 1.7.10 platform only)
         org.kylebeep.legacyconnector.core.RecipeSyncGuard.register();
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.client.ScriptTooltipsClient.register();
+        org.kylebeep.legacyconnector.compat.architectury.FabricChatEvents.register(FMLEnvironment.dist.isClient()); // Architectury of Fabric 1.16.5 and 1.18.2
+        org.kylebeep.legacyconnector.compat.architectury.FabricCommandEvents.register(); // its command event, every Fabric version
+        org.kylebeep.legacyconnector.compat.fabric.ReachAttributes.register(); // the reach-entity-attributes library of Fabric mods
         if (FMLEnvironment.dist.isClient()) { // GeckoLib 3 armour of Fabric 1.16.5 mods
             modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->
                     event.enqueueWork(() -> org.kylebeep.legacyconnector.compat.fabric.GeckoArmor.register()));
@@ -636,6 +641,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.core.ServerLagLog.register(game);
         org.kylebeep.legacyconnector.core.ServerLoadLog.register(game);
         org.kylebeep.legacyconnector.core.DimensionTour.register(game);
+        org.kylebeep.legacyconnector.core.drive.Drive.register(game);
         int stopTicks = Flags.AUTOSTOP_TICKS.getInt(0);
         if (stopTicks > 0) {
             int[] ticks = {0};
@@ -649,7 +655,9 @@ public final class LegacyConnector {
                 org.kylebeep.legacyconnector.v1_7_10.entity.SelfTestClock.whenFrozen(server -> server.tickRateManager().stopSprinting());
             }
             game.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
-                if (++ticks[0] != stopTicks) return;
+                // the driver of a test run may keep the server running past its time
+                if (++ticks[0] < stopTicks || org.kylebeep.legacyconnector.core.drive.Drive.holdsStop()) return;
+                ticks[0] = Integer.MIN_VALUE; // once
                 org.kylebeep.legacyconnector.v1_6_4.bridge.SelfTest164.report();
                 LOGGER.info("Test autostop after {} ticks: saving and stopping", stopTicks);
                 long chunks = 0;

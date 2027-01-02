@@ -54,6 +54,8 @@ public final class JavaCompatRedirects {
         }
         // The game thread was "Client thread" before 1.13 and mods tell the sides apart by that name; it is "Render thread" now.
         virtualToStatic("java/lang/Thread", "getName", "()Ljava/lang/String;", COMPAT + "ThreadCompat");
+        // Java 21 has no Thread.stop(Throwable) (the in-place pipeline: forward/1.20.1/forge-call-rewrites.tsv)
+        virtualToStatic("java/lang/Thread", "stop", "(Ljava/lang/Throwable;)V", COMPAT + "ThreadCompat");
         // Java 8 accepted oversized UUID components that Java 21 rejects.
         staticToStatic("java/util/UUID", "fromString", "(Ljava/lang/String;)Ljava/util/UUID;", COMPAT + "UuidCompat", "fromString");
         // Java 15 removed the JDK Nashorn provider; use the host engine when the requested provider is absent.

@@ -94,8 +94,6 @@ R	net/minecraft/nbt/NBTBase	setName	(Ljava/lang/String;)Lnet/minecraft/nbt/NBTBa
 R	net/minecraft/server/management/ServerConfigurationManager	isPlayerOpped	(Ljava/lang/String;)Z	static	legacyconnector/v1_6_4/forward/Forward164	isPlayerOpped	(Lnet/minecraft/server/management/ServerConfigurationManager;Ljava/lang/String;)Z
 R	net/minecraft/server/management/ServerConfigurationManager	getOps	()Ljava/util/Set;	static	legacyconnector/v1_6_4/forward/Forward164	getOps	(Lnet/minecraft/server/management/ServerConfigurationManager;)Ljava/util/Set;
 R	net/minecraft/server/management/ServerConfigurationManager	addOp	(Ljava/lang/String;)V	static	legacyconnector/v1_6_4/forward/Forward164	addOp	(Lnet/minecraft/server/management/ServerConfigurationManager;Ljava/lang/String;)V
-# Forge 1.2.5 to 1.6.4: getInt() is getInt(-1); 1.7 reads the default instead, and throws when that is no whole number either
-R	net/minecraftforge/common/config/Property	getInt	()I	static	legacyconnector/v1_6_4/forward/Forward164	settingNumber	(Lnet/minecraftforge/common/config/Property;)I
 R	net/minecraft/network/Packet	readItemStack	(Ljava/io/DataInput;)Lnet/minecraft/item/ItemStack;	static	legacyconnector/v1_6_4/forward/Forward164	readItemStack	(Ljava/io/DataInput;)Lnet/minecraft/item/ItemStack;
 R	net/minecraft/network/Packet	writeItemStack	(Lnet/minecraft/item/ItemStack;Ljava/io/DataOutput;)V	static	legacyconnector/v1_6_4/forward/Forward164	writeItemStack	(Lnet/minecraft/item/ItemStack;Ljava/io/DataOutput;)V
 R	net/minecraft/nbt/NBTBase	readNamedTag	(Ljava/io/DataInput;)Lnet/minecraft/nbt/NBTBase;	static	legacyconnector/v1_6_4/forward/Forward164	readNamedTag	(Ljava/io/DataInput;)Lnet/minecraft/nbt/NBTBase;
@@ -335,3 +333,8 @@ M	net/minecraft/entity/item/EntityFallingSand	setIsAnvil	(Z)V	setHurtEntities
 M	net/minecraft/tileentity/TileEntitySign	func_142010_a	(Lnet/minecraft/entity/player/EntityPlayer;)V	func_145912_a
 M	net/minecraft/tileentity/TileEntitySign	func_142009_b	()Lnet/minecraft/entity/player/EntityPlayer;	func_145911_b
 M	net/minecraft/client/renderer/entity/RenderPlayer	func_96450_a	(Lnet/minecraft/client/entity/AbstractClientPlayer;DDDLjava/lang/String;FD)V	renderOffsetLivingLabel
+# the name tag question of a living renderer (a mod's override answers it, its super call asks the game)
+M	net/minecraft/client/renderer/entity/RendererLivingEntity	func_110813_b	(Lnet/minecraft/entity/EntityLivingBase;)Z	canRenderName
+F	net/minecraft/client/gui/GuiTextField	xPos	xPosition
+F	net/minecraft/client/gui/GuiTextField	yPos	yPosition
+G	net/minecraft/util/Session	sessionId	Ljava/lang/String;	=	getSessionID	()Ljava/lang/String;

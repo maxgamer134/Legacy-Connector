@@ -555,6 +555,16 @@ layer cannot tell those positions from world ones, so it moves none (`RenderShif
 patch names: CustomOreGen (`compat/mods/customoregen/ConfiguredVeins`, #295), whose debug wireframes sat 64 blocks above their veins. Until 2026-12 every mod with a shifted
 generator was moved, which hid the world-last effects of ore-adding mods 64 blocks under the ground (Embers' glow particles).
 
+## Legacy poses on the modern player model
+
+A pose a mod gives the legacy model (1.7.10 and 1.12.2 hooks of `setRotationAngles`) is copied onto the modern player model, and legacy armor takes
+its wearer's modern pose. Vanilla does not set every field again each frame (never the head's roll or sideways place), and one model draws all players,
+so the parts a legacy pose wrote get their built-in pose back before the next `setupAnim` (`PoseLeftovers`, `HumanoidPoseLeftoversMixin`).
+
+Of a 1.7.10 pose only the angles and places the mod changed are copied (`LegacyPlayerPose.copy`). Writing the old walking swing again is no change,
+so poses the old game did not have (swimming, gliding with an elytra, riptide, crossbow, spyglass, goat horn, brush) keep their modern shape where the
+mod does not pose. While the player glides, the swing the mod's hook is given is damped as vanilla damps it.
+
 ## 1.12.2 world events and the renderer as a listener
 
 A 1.12.2 `World` plays its level events, global sounds and particles on the modern level itself, then tells the legacy
@@ -712,6 +722,11 @@ pack puts them back from the pictures of the running game, so a resource pack's 
   has a part keeps it, and a finer pack keeps its resolution. Mods of 1.12.2 and older draw from sheets under names of their own (`LegacyGuiTextures`).
   Not covered: the two slots of the smithing table up to 1.19.2, whose window itself changed.
 - Not served: `stream_indicator.png` (no successor).
+
+**Old pictures of screens that were laid out anew.** A jar's copy of a container picture drawn for an older layout (`smithing.png` before 1.20,
+`inventory.png`, `tab_inventory.png` and `brewing_stand.png` before 1.9, `enchanting_table.png` before 1.8, a `villager.png` that is not twice as wide as high)
+does not replace the game's: the loader moves it to `textures/legacyconnector_old/<mod>/` and rewrites the jar's string constants that name it
+(`loader/resource/OldGuiLayouts`, #934). A name the code builds from parts is not caught. Fabric jars are not covered.
 
 **The sheet bound at HUD events.** Up to 1.19.2 `icons.png` was bound when Forge posted the events of the hearts, armour, food, bubbles and bars, and
 mods that draw their own hearts blit from it without binding it. `core/client/LegacyHudIcons` binds it before these events (1.12.2, 1.16.5 to

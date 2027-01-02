@@ -75,8 +75,8 @@ public enum LoaderFlags {
     MC1182("legacyconnector.mc1182", Type.STRING, "unset", Category.COMPAT, "true or false: 1.18.2 source-version handling on or off (off: such jars are translated as if they were 1.20.1 or 1.19.2 jars), wins over the config key."),
     MC1192("legacyconnector.mc1192", Type.STRING, "unset", Category.COMPAT, "true or false: 1.19.2 source-version handling on or off (off: such jars are translated as if they were 1.20.1 jars), wins over the config key."),
     FABRIC1201("legacyconnector.fabric1201", Type.STRING, "unset", Category.COMPAT, "true or false: translation of Fabric 1.20.1 mods for Sinytra Connector on or off (on unless said otherwise), wins over the config key."),
-    FABRIC1192("legacyconnector.fabric1192", Type.STRING, "unset", Category.COMPAT, "true or false: translation of Fabric 1.19.2 mods for Sinytra Connector on or off, wins over the config key."),
-    FABRIC1182("legacyconnector.fabric1182", Type.STRING, "unset", Category.COMPAT, "true or false: translation of Fabric 1.18.2 mods for Sinytra Connector on or off, wins over the config key."),
+    FABRIC1192("legacyconnector.fabric1192", Type.STRING, "unset", Category.COMPAT, "true or false: translation of Fabric 1.19.2 mods for Sinytra Connector on or off (on unless said otherwise), wins over the config key."),
+    FABRIC1182("legacyconnector.fabric1182", Type.STRING, "unset", Category.COMPAT, "true or false: translation of Fabric 1.18.2 mods for Sinytra Connector on or off (on unless said otherwise), wins over the config key."),
     FABRIC1165("legacyconnector.fabric1165", Type.STRING, "unset", Category.COMPAT, "true or false: translation of Fabric 1.16.5 mods for Sinytra Connector on or off (on unless said otherwise), wins over the config key."),
     /** true or false: 1.7.2 hosting on or off, wins over the config key. */
     MC172("legacyconnector.mc172", Type.STRING, "unset", Category.COMPAT, "true or false: 1.7.2 hosting on or off, wins over the config key."),
@@ -122,6 +122,8 @@ public enum LoaderFlags {
     CHECK_BRIDGES("legacyconnector.check.bridges", Type.STRING, "unset", Category.TOOL, "false: the offline check treats the jars as plain mods (no library bridges)."),
     /** Mods folder whose 1.12.2/api jars the offline check uses as API libraries of native mods. */
     CHECK_API_LIBRARIES("legacyconnector.check.apiLibraries", Type.PATH, "unset", Category.TOOL, "A mods folder: the jars of its 1.12.2/api folder are API libraries in the offline check, as with their native mods installed."),
+    /** A jar of the installed game's classes, for the offline tools: mixin repairs that read a method's locals use it instead of the installation. */
+    GAME_JAR("legacyconnector.gameJar", Type.PATH, "unset", Category.TOOL, "A jar of the game's classes for the offline tools, instead of the installed one."),
     /** true: the offline check runs the set's coremod class transformers over the jars' classes. */
     CHECK_COREMODS("legacyconnector.check.coremods", Type.STRING, "unset", Category.TOOL, "true: the offline check runs the set's coremod class transformers over the jars' classes."),
     /** File the offline check writes its result to as JSON. */

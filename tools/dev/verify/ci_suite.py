@@ -36,6 +36,7 @@ import suite_jars  # noqa: E402
 import verify  # noqa: E402
 import world_compare  # noqa: E402
 
+DRIVE_CHARS = 1200  # the driver's failure line ends in the frames that say whose it is (tools/dev/drive_report.py)
 LINE_CHARS, FRAMES, SCRIPT_LINES, TEST_LINES, LOG_BYTES, AFTER, HITS = 300, 12, 200, 40, 2 << 20, 5, 40
 DUMP_FRAMES = 60  # of each thread of a hang report (StuckThreads): the frames that say why are below the JDK's waiting ones
 THREAD = re.compile(r"^  \S.* \[(?:NEW|RUNNABLE|BLOCKED|WAITING|TIMED_WAITING|TERMINATED)\]$")
@@ -153,7 +154,7 @@ def trim(text):
                 continue
         else:
             continue
-        line = line[:LINE_CHARS]
+        line = line[:DRIVE_CHARS if "LegacyConnector/Drive" in line else LINE_CHARS]
         size += len(line.encode("utf-8", "replace")) + 1
         if size > LOG_BYTES:
             out.append("... (cut)")
@@ -170,6 +171,12 @@ def keep_whole(out, logs):
         os.makedirs(os.path.join(out, "full"), exist_ok=True)
         with gzip.open(os.path.join(out, "full", name + ".gz"), "wb") as f:
             f.write(text.encode("utf-8", "replace"))
+
+
+def gameplay(run):
+    """What the gameplay gap recorder found in a run folder (logs/legacyconnector-gameplay.txt), to the size of a log's share; "" without one."""
+    text = read(os.path.join(run, "logs", "legacyconnector-gameplay.txt")).strip()
+    return "\ngameplay gaps (%s):\n%s\n" % (os.path.basename(run), "\n".join(l[:LINE_CHARS] for l in text.splitlines())[:LOG_BYTES // 2]) if text else ""
 
 
 def script_logs(run):
@@ -412,8 +419,12 @@ def main(argv):
     build = "" if game else read(os.path.join(work, "verify-launch-gradle.log"))[-20000:]
     stuck = read(threads)[:LOG_BYTES]
     with open(os.path.join(out, "log.txt"), "w", encoding="utf-8") as f:
-        f.write(left_out + "".join("two worlds, one seed: %s\n" % w for w in worlds) + complaints(log, checks) + trim(game) + script_logs(run) + ("\ncrash reports:\n" + crashes if crashes else "") + build
+        f.write(left_out + "".join("two worlds, one seed: %s\n" % w for w in worlds) + complaints(log, checks) + trim(game) + script_logs(run) + gameplay(run) + ("\ncrash reports:\n" + crashes if crashes else "") + build
                 + ("\nthread dumps of the stuck server:\n" + stuck if stuck else ""))
+    driven = read(os.path.join(run, "logs", "legacyconnector-drive.txt"))
+    if driven:  # whole: log.txt keeps only the first 200 lines of its gap report
+        with open(os.path.join(out, "legacyconnector-drive.txt"), "w", encoding="utf-8") as f:
+            f.write(driven[:LOG_BYTES])
     if status == "FAIL":
         keep_whole(out, {"latest.log": read(os.path.join(run, "logs", "latest.log")), "game-output.log": game})
     if os.environ.get("GITHUB_STEP_SUMMARY"):

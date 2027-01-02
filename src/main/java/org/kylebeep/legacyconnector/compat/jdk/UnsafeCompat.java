@@ -25,8 +25,9 @@ public final class UnsafeCompat {
      */
     public static Class<?> defineClass(Unsafe unsafe, String name, byte[] bytes, int offset, int length, ClassLoader loader, ProtectionDomain domain) {
         if (loader == null) throw new UnsupportedOperationException("Unsafe.defineClass into the bootstrap class loader (" + name + ")");
+        Object[] told = GeneratedClasses.arguments(new Object[] {bytes, offset, length}, org.kylebeep.legacyconnector.util.LegacyCallers.callerWrittenFor());
         try {
-            return (Class<?>) Holder.DEFINE.invokeExact(loader, name, bytes, offset, length, domain);
+            return (Class<?>) Holder.DEFINE.invokeExact(loader, name, (byte[]) told[0], (int) told[1], (int) told[2], domain);
         } catch (RuntimeException | Error e) {
             throw e;
         } catch (Throwable t) {

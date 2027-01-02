@@ -17,8 +17,9 @@ public final class ActingHand {
 
     private ActingHand() {}
 
-    /** Runs an item's own code, called for what {@code player} holds in {@code hand}. */
-    public static <T> T with(Player player, InteractionHand hand, Supplier<T> code) {
+    /** Runs an item's own code, called for what {@code player} holds in {@code hand}. While {@link OffHandUse} runs, that item lies in the main hand's slot. */
+    public static <T> T with(Player player, InteractionHand given, Supplier<T> code) {
+        InteractionHand hand = player != null && OffHandUse.running(player) ? InteractionHand.MAIN_HAND : given;
         Acting before = NOW.get();
         NOW.set(new Acting(player, hand, player == null ? -1 : player.getInventory().selected, false));
         try {

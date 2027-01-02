@@ -250,7 +250,8 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
 
     @Override
     protected boolean shouldShowName(Entity entity) {
-        return !tagTaken && super.shouldShowName(entity);
+        // F1 hid every name in 1.7.10; the game's renderer of a living entity asks that, its base renderer, behind this one, does not
+        return !tagTaken && Minecraft.renderNames() && super.shouldShowName(entity);
     }
 
     /**

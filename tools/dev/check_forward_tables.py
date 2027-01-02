@@ -125,6 +125,16 @@ def stand_in_rows(report):
                 if tested or cls in known or cls not in in_code and expected not in ("java/lang/Object", "java/lang/Enum"):
                     report(f"standin\t{cls}", f"{d}/{name}:{line}, add to {d if d in STAGE_PACKAGES else '1.20.1'}/stand-in-supers.tsv: "
                                               f"{cls}<tab>{expected or 'its super class (no public declaration found)'}")
+    # a stand-in a loader pass names itself (a super class swapped in) and that extends a game class: without its row the hierarchy ends at it, so the
+    # inherited rows (render -> renderWidget) and the opening of final methods miss the mod's subclass
+    for java in sorted((ROOT / "loader/src/main/java").rglob("*.java")):
+        for n, text_line in enumerate(java.read_text(encoding="utf-8").splitlines(), 1):
+            for cls in re.findall(r'"(org/kylebeep/legacyconnector/[\w/]+)"', text_line):
+                if cls in known or cls in in_code or source(cls) is None:
+                    continue
+                expected = super_class(cls)
+                if expected and expected.startswith("net/minecraft/"):
+                    report(f"standin\t{cls}", f"{java.name}:{n}, add to a stand-in-supers.tsv: {cls}<tab>{expected}")
 
 
 PRIMITIVES = {"I": "int", "F": "float", "D": "double", "Z": "boolean", "J": "long", "B": "byte", "S": "short", "C": "char"}

@@ -4,15 +4,6 @@
 net/fabricmc/fabric/api/object/builder/v1/block/FabricBlockSettings	breakByTool	(Lorg/kylebeep/legacyconnector/v1_17_1/migrate/Tag1171;)Lnet/fabricmc/fabric/api/object/builder/v1/block/FabricBlockSettings;	FabricObjects1165	breakByTool
 net/fabricmc/fabric/api/object/builder/v1/block/FabricBlockSettings	breakByTool	(Lorg/kylebeep/legacyconnector/v1_17_1/migrate/Tag1171;I)Lnet/fabricmc/fabric/api/object/builder/v1/block/FabricBlockSettings;	FabricObjects1165	breakByTool
 net/fabricmc/fabric/api/object/builder/v1/block/FabricBlockSettings	breakByHand	(Z)Lnet/fabricmc/fabric/api/object/builder/v1/block/FabricBlockSettings;	FabricObjects1165	breakByHand
-# --- players by place
-net/fabricmc/fabric/api/server/PlayerStream	all	(Lnet/minecraft/server/MinecraftServer;)Ljava/util/stream/Stream;	FabricObjects1165	all
-net/fabricmc/fabric/api/server/PlayerStream	world	(Lnet/minecraft/world/level/Level;)Ljava/util/stream/Stream;	FabricObjects1165	world
-net/fabricmc/fabric/api/server/PlayerStream	watching	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/ChunkPos;)Ljava/util/stream/Stream;	FabricObjects1165	watching
-net/fabricmc/fabric/api/server/PlayerStream	watching	(Lnet/minecraft/world/entity/Entity;)Ljava/util/stream/Stream;	FabricObjects1165	watching
-net/fabricmc/fabric/api/server/PlayerStream	watching	(Lnet/minecraft/world/level/block/entity/BlockEntity;)Ljava/util/stream/Stream;	FabricObjects1165	watching
-net/fabricmc/fabric/api/server/PlayerStream	watching	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Ljava/util/stream/Stream;	FabricObjects1165	watching
-net/fabricmc/fabric/api/server/PlayerStream	around	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;D)Ljava/util/stream/Stream;	FabricObjects1165	around
-net/fabricmc/fabric/api/server/PlayerStream	around	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;D)Ljava/util/stream/Stream;	FabricObjects1165	around
 # --- renderers by dispatcher
 net/fabricmc/fabric/api/client/rendereregistry/v1/EntityRendererRegistry	register	(Lnet/minecraft/world/entity/EntityType;Lorg/kylebeep/legacyconnector/fabric/v1_16_5/ClientEntityRendererFactory;)V	FabricRenderingClient1165	register
 net/fabricmc/fabric/api/client/rendereregistry/v1/BlockEntityRendererRegistry	register	(Lnet/minecraft/world/level/block/entity/BlockEntityType;Ljava/util/function/Function;)V	FabricRenderingClient1165	register
@@ -35,3 +26,7 @@ net/fabricmc/fabric/api/biome/v1/BiomeModificationContext$GenerationSettingsCont
 net/fabricmc/fabric/api/biome/v1/BiomeModificationContext$GenerationSettingsContext	addBuiltInStructure	(Lorg/kylebeep/legacyconnector/v1_17_1/world/structure/ConfiguredStructureFeature1171;)V	FabricBiomes1165	addBuiltInStructure
 net/fabricmc/fabric/api/biome/v1/BiomeModificationContext$GenerationSettingsContext	removeStructure	(Lnet/minecraft/resources/ResourceKey;)Z	FabricBiomes1165	removeStructure
 net/fabricmc/fabric/api/biome/v1/BiomeModificationContext$GenerationSettingsContext	removeBuiltInStructure	(Lorg/kylebeep/legacyconnector/v1_17_1/world/structure/ConfiguredStructureFeature1171;)Z	FabricBiomes1165	removeBuiltInStructure
+# the biome modification calls that take the object itself, and the settings 1.21.1 biomes no longer have
+net/fabricmc/fabric/api/biome/v1/BiomeModificationContext$GenerationSettingsContext	addBuiltInFeature	(Lnet/minecraft/world/level/levelgen/GenerationStep$Decoration;Lnet/minecraft/world/level/levelgen/feature/ConfiguredFeature;)V	FabricBiomes1165	addBuiltInFeature
+net/fabricmc/fabric/api/biome/v1/BiomeModificationContext$GenerationSettingsContext	removeBuiltInFeature	(Lnet/minecraft/world/level/levelgen/GenerationStep$Decoration;Lnet/minecraft/world/level/levelgen/feature/ConfiguredFeature;)Z	FabricBiomes1165	removeBuiltInFeature
+net/fabricmc/fabric/api/biome/v1/BiomeModificationContext$GenerationSettingsContext	setBuiltInSurfaceBuilder	(Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ConfiguredSurfaceBuilder1165;)V	FabricBiomes1165	setBuiltInSurfaceBuilder

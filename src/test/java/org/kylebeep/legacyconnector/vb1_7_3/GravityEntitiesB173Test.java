@@ -37,7 +37,7 @@ class GravityEntitiesB173Test {
         LevelAccessor reads;
 
         Column() throws ReflectiveOperationException {
-            Allocated.set(this, World.class, "mcc$level", Allocated.of(ServerLevel.class));
+            Allocated.set(this, World.class, "mcc$level", Allocated.of(org.kylebeep.legacyconnector.BlocksLevel.class)); // its entities tick
         }
 
         @Override public int getBlockId(int x, int y, int z) { return y < 0 || y > 127 ? 0 : ids[y]; }

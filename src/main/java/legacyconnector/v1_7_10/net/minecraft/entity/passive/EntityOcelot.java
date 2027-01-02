@@ -179,7 +179,7 @@ public class EntityOcelot extends EntityTameable {
     }
 
     @Override
-    public EntityAgeable createChild(EntityAgeable mate) {
+    public EntityOcelot createChild(EntityAgeable mate) {
         EntityOcelot child = new EntityOcelot(mcc$world());
         if (isTamed()) {
             child.func_152115_b(func_152113_b());

@@ -53,15 +53,15 @@
 | 106 | 1.7.10 | Starminer | 0.3.x | Gravity cores/walls, rotation, space dimension need coremod | coremod-hooks | no | maintainer decision | no |
 | 106 | 1.7.10 | Starminer | 0.3.x | Overworld planets, Stardirt tint; squid invisible | worldgen | squid fixed a66483e7c; rest unknown | code work | no |
 | 107 | 1.7.10 | Witchery | 0.3.x | Long list (oven facing, brews, skins, chest lid) | entity-render | mostly fixed in 0.3.14 (5435e4819 etc.); rest unknown | reporter retest | unknown |
-| 110 | 1.12.2 | Scape and Run Parasites | 0.3.7 | Incomplete form drawn wrongly, cloud colour | entity-render | yes: c916aa9b2 (0.3.8) | reporter retest (asked 10-31) | no |
-| 110 | 1.12.2 | Scape and Run Parasites | 0.3.7 | Rupters only attack player (mod design) | not-layer | n/a | close with explanation | no |
+| 110 | 1.12.2 | a mob mod | 0.3.7 | Incomplete form drawn wrongly, cloud colour | entity-render | yes: c916aa9b2 (0.3.8) | reporter retest (asked 10-31) | no |
+| 110 | 1.12.2 | a mob mod | 0.3.7 | One mob only attacks players (mod design) | not-layer | n/a | close with explanation | no |
 | 111 | 1.7.10 | Chocolate Quest | 0.3.6 | Mod disabled: VerifyError EnchantmentProtection | load-failure | yes: 8d73863ec (0.3.7) | CLOSED this pass | no |
 | 112 | 1.7.10 | ProjectE | 0.3.6 | Postinit NPE (fixed); shears drop, gem boots step assist | item-hooks | load fixed; ISpecialArmor 429ab3feb; shears/step assist open | code work (low) | yes (ProjectE 1.21.1); lowpriority |
 | 113 | 1.12.2 | Kindred Legacy | 0.4.12 | No natural spawning, riding animations, firework particles | entity-ai-spawn | no | code work | no |
 | 113 | 1.12.2 | Kindred Legacy | 0.4.12 | Missing recipes, armor layer texture path wrong, x-ray blocks | recipe-data | no | code work (needs log) | no |
 | 114 | 1.12.2 | HBM NTM-CE | 0.3.12 | Loads after invalid-package fix; radiation/bombs/models do not work | load-failure | load yes; runtime errors (UnsafeHolder, armorArray) open | code work | no; lowpriority |
 | 118 | 1.7.10 | Fisk Superheroes | 0.3.x | Armor gray, partial suit, HUD position, flight/blade/cannon | player-ability | partial: a1a9da952 (0.3.23); HUD/abilities unknown | reporter retest (asked 11-06) | no |
-| 121 | 1.12.2 | SRP + Spartan compat | 0.3.11 | Weapons untextured, recipes | item-render | yes: be1205904 (0.3.23); recipes confirmed | CLOSED this pass | no |
+| 121 | 1.12.2 | a weapon add-on | 0.3.11 | Weapons untextured, recipes | item-render | yes: be1205904 (0.3.23); recipes confirmed | CLOSED this pass | no |
 | 124 | 1.7.10 | Roguelike Dungeons | 0.3.12 | Dungeon gen error (fixed); chests/spawners empty outside generation region | worldgen | partial: 0f226c171; reporter says still empty after fix | code work | unknown |
 | 125 | 1.12.2 | Thaumcraft 6 | maintainer (0.3.12) | Crystals invisible, gauntlet texture | model-loader | partial 629a742d (0.3.13) | lead in-game check | no; lowpriority |
 | 125 | 1.12.2 | Thaumcraft 6 | maintainer | Workbench/pedestal/focal manipulator GUIs do not open | gui-sync | unknown | lead in-game check | no |
@@ -81,7 +81,7 @@
 | 152 | 1.7.10 | Thaumcraft 4 | 0.3.10 | Nodes, bore, Thaumonomicon, GL spam, infused ores | tesr-render-state | 4 fixed in 0.4.14 (2c06dd9ef, 8c0672f3e, 29c0967d7, 33968e916); node jar, shaders, zombie AI open | touched today by lead | no |
 | 154 | 1.7.10 | Morph | 0.3.22 | Morphed model ahead/in ground, shaking, no kill animation | entity-render | partial: 1bded640a (0.3.22); rest open | code work | unknown |
 | 156 | 1.21.1 pack | Iris + Complementary | 0.3.21 | Screen-fixed dot on sky under shaders | interop-modern-mod | no cause found | code work | n/a |
-| 158 | 1.12.2 | Scape and Run Parasites | 0.3.21 | Relay scanner invisible blocks / paper; textured with only SRP | model-loader | forge:obj fixed 6293236c2; interference by other mods unknown | reporter bisect | no |
+| 158 | 1.12.2 | a mob mod | 0.3.21 | Scanner invisible blocks / paper; textured with only that mod | model-loader | forge:obj fixed 6293236c2; interference by other mods unknown | reporter bisect | no |
 | 162 | 1.12.2 | Tinkers' Construct | 0.3.22 | Material models fail to load | model-loader | yes: ed8c2c159 (0.3.23) | lead in-game check | yes (1.21.1) |
 | 163 | 1.12.2 | Immersive Engineering | 0.3.22 | Machines render as magenta | model-loader | yes: 0aeaa3959 (0.3.23) | lead in-game check | yes |
 | 164 | 1.12.2 | Mekanism | 0.3.22 | Blocks missing textures | model-loader | yes: 0aeaa3959 (0.3.23) | lead in-game check | yes |
@@ -140,7 +140,6 @@ Suggested closing sentence: "Fixed in release X (commit Y). Please comment with 
 ## 4. Duplicates and merges
 
 - Fisk Superheroes 1.7.10: #118, #151, #132 (keep #132, the maintainer umbrella; fold #118/#151 after a retest). #218 is the 1.20.1 Renewed mod, keep separate.
-- Scape and Run Parasites: #110, #158 (keep #158 as the only SRP issue; #110 point 1 is the mod's design).
 - Electroblob's Wizardry: #148, #183 (keep #148).
 - TF2 Stuff Reloaded: #145, #178, #184 (keep #178; #184 is the same reporter and the same log as #183; #145 is fixed).
 - Thaumcraft 4: keep #152 as umbrella; #221 and #234 are both tesr-render-state and could merge; #75, #78, #144, #176 stay separate.
@@ -151,7 +150,7 @@ Suggested closing sentence: "Fixed in release X (commit Y). Please comment with 
 
 ## 5. Placeholder titles
 
-- #110: "Scape and Run Parasites 1.10.9 (1.12.2)"
+- #110: "1.12.2 mob mod"
 - #144: "Thaumcraft 4.2.3.5 (1.7.10)"
 - #145: "TF2 Stuff Reloaded 1.7.3a (1.12.2)"
 - #198: "Management Wanted: More Decor (1.20.1)"
@@ -174,4 +173,4 @@ Each comment ended with the required AI-agent line.
 ## 7. Still open, not touched today
 
 Maintainer's own (never closed by me): #10 not fixed; #64 tracker; #75 trunk fixed, golems unverified; #78 lamps below y=5 open; #87 tracker leftover; #89 CTM open; #92 not fixed; #125 unverified; #132-#136 trackers; #154 partial; #156 no cause; #162-#165, #169, #171 looks fixed (0.3.23 hashes above); #168 painted items open; #170 fused quartz/painted open; #172 could not reproduce; #173, #174 looks fixed (0.4.0); #176 partial; #177 not layer; #185 needs jars; #188 partial (d78ed2e8b); #189 not layer; #190 looks fixed except green box; #192-#194 looks fixed (0abc19abb); #195 maybe fixed (8630a492a); #197 unknown; #200 not fixed; #202 not fixed; #203 not fixed; #205 looks fixed (142ccce8a).
-Others: #82 not fixed (veins below y=0); #103 not fixed (coremod); #105 waiting for reporter since 11-02, derailing open; #106 not fixed; #107 waiting for reporter since 11-02; #110 waiting for reporter since 10-31; #112 fixed but shears and step assist still open (10-31); #113 not fixed (0.4.12 retest); #114 not fixed; #118 waiting for reporter since 11-06; #124 fixed but reporter says chests empty outside region (11-02); #128 needs info; #143 not fixed: compendium text; #144 needs info (log asked 11-03); #145 waiting since 11-06; #147 waiting; #148 waiting since 11-06; #150 not fixed; #151 waiting since 11-06; #158 reporter says textured with only SRP, bisect asked 11-08; #166 waiting since 11-06; #167 waiting since 11-06; #178 needs details; #183 not fixed; #184 not fixed; #191 partial, waiting since 11-07; #198 waiting since 11-08; #201 needs info; #217 not fixed; #218 waiting since 11-08; #219 needs info; #221 not fixed (sparkle layer); #234 not fixed.
+Others: #82 not fixed (veins below y=0); #103 not fixed (coremod); #105 waiting for reporter since 11-02, derailing open; #106 not fixed; #107 waiting for reporter since 11-02; #110 waiting for reporter since 10-31; #112 fixed but shears and step assist still open (10-31); #113 not fixed (0.4.12 retest); #114 not fixed; #118 waiting for reporter since 11-06; #124 fixed but reporter says chests empty outside region (11-02); #128 needs info; #143 not fixed: compendium text; #144 needs info (log asked 11-03); #145 waiting since 11-06; #147 waiting; #148 waiting since 11-06; #150 not fixed; #151 waiting since 11-06; #158 reporter says textured with only that mod, bisect asked 11-08; #166 waiting since 11-06; #167 waiting since 11-06; #178 needs details; #183 not fixed; #184 not fixed; #191 partial, waiting since 11-07; #198 waiting since 11-08; #201 needs info; #217 not fixed; #218 waiting since 11-08; #219 needs info; #221 not fixed (sparkle layer); #234 not fixed.

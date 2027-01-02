@@ -24,7 +24,13 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 public interface Legacy1122Block extends Legacy1122BlockHostBase, net.minecraft.world.level.block.BonemealableBlock,
         org.kylebeep.legacyconnector.core.HostedBeds.Host, org.kylebeep.legacyconnector.core.BeyondCell, org.kylebeep.legacyconnector.core.PlacedOpacity, org.kylebeep.legacyconnector.core.SolidFaces,
         org.kylebeep.legacyconnector.core.RayPassed, org.kylebeep.legacyconnector.core.FluidProof,
-        net.minecraft.world.level.block.Fallable {
+        net.minecraft.world.level.block.Fallable, org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    default Object gapSubject() {
+        var core = mcc$core();
+        return core == null ? null : core.legacy();
+    }
+
     IntegerProperty META = Legacy1122BlockCore.META;
 
     /**

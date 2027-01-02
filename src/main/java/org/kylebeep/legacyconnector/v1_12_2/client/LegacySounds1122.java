@@ -16,7 +16,7 @@ import org.kylebeep.legacyconnector.core.client.SoundWalks;
 public final class LegacySounds1122 {
     /**
      * Legacy sound to its modern instance. The instance is held WEAKLY: a tickable instance references its legacy sound (the key), so a strong value in a
-     * WeakHashMap kept every key alive for good (SRParasites' Venkrol tornado creates a new looping sound whenever isSoundPlaying says no: 70 leaked per second).
+     * WeakHashMap kept every key alive for good (a mod's tornado creates a new looping sound whenever isSoundPlaying says no: 70 leaked per second).
      * While a sound plays the sound manager holds the instance, which holds the key, so the entry stays exactly that long.
      */
     private static final Map<ISound, java.lang.ref.WeakReference<SoundInstance>> PLAYING = new WeakHashMap<>();

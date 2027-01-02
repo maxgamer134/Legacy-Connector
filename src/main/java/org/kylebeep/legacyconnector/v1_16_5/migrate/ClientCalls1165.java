@@ -512,6 +512,16 @@ public final class ClientCalls1165 {
 
     // round 10 (session mc1165-render): the other vanilla models 1.16 mods build or extend
 
+    /** {@code new RavagerModel()}. */
+    public static ModelPart ravagerRoot() {
+        return Parts1165.bake(net.minecraft.client.model.RavagerModel.createBodyLayer());
+    }
+
+    /** {@code new BatModel()}. */
+    public static ModelPart batRoot() {
+        return Parts1165.bake(net.minecraft.client.model.BatModel.createBodyLayer());
+    }
+
     /** {@code new CreeperModel()}. */
     public static ModelPart creeperRoot() {
         return creeperRoot(0.0F);

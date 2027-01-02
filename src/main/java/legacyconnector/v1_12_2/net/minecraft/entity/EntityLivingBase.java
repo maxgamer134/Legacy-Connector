@@ -1920,10 +1920,9 @@ public abstract class EntityLivingBase extends Entity {
     @Override
     @SuppressWarnings("unchecked")
     public <T> T getCapability(legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability<T> capability, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing facing) {
-        T own = super.getCapability(capability, facing);
-        if (own != null) return own;
+        // Forge's order: the entity's own item handler, then what mods attached (one that answers anything it is asked for would take its place)
         if (mcc$equipmentCap() && capability != null && capability == legacyconnector.v1_12_2.net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) mcc$equipmentHandler(facing);
-        return null;
+        return super.getCapability(capability, facing);
     }
 
     /** 1.12 returned the live {@code armorArray} (a NonNullList; mods cast it, e.g. TF2's {@code ISpecialArmor.ArmorProperties.applyArmor(this, (NonNullList) getArmorInventoryList(), ...)}). */

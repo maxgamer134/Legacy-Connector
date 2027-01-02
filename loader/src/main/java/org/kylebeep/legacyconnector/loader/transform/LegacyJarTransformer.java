@@ -220,14 +220,24 @@ public final class LegacyJarTransformer {
 
     /** {@code others}: original class names of the other jars of the set; {@code peers}: their classes (empty while the jars are only scanned). */
     private Contents readPatched(LegacyJar jar, java.util.Set<String> others, Map<String, ClassInfo> peers) throws IOException {
-        Contents c = readBeforeCoremods(jar, others);
+        return readPatched(jar, others, peers, null);
+    }
+
+    /** As above; {@code deferred}: keeps the jar's large assets out of the heap until the translated jar is written (null: read whole). */
+    private Contents readPatched(LegacyJar jar, java.util.Set<String> others, Map<String, ClassInfo> peers,
+            org.kylebeep.legacyconnector.loader.DeferredAssets deferred) throws IOException {
+        Contents c = readBeforeCoremods(jar, others, deferred);
         patch(jar, c, c.classes.keySet(), () -> {});
         return afterCoremods(jar, c, peers);
     }
 
     /** The jar as the legacy coremods get to see it. */
     private Contents readBeforeCoremods(LegacyJar jar, java.util.Set<String> others) throws IOException {
-        Contents c = read(jar);
+        return readBeforeCoremods(jar, others, null);
+    }
+
+    private Contents readBeforeCoremods(LegacyJar jar, java.util.Set<String> others, org.kylebeep.legacyconnector.loader.DeferredAssets deferred) throws IOException {
+        Contents c = read(jar, deferred);
         // Forge gave obfuscated names their SRG names before any coremod or access transformer saw the class
         c.notes.addAll(ObfuscatedNames.apply(jar, c.classes, others, () -> c.foreignLetters[0] = true));
         if (accessTransformers != null && jar.version != LegacyVersion.V1_20_1) {
@@ -294,11 +304,71 @@ public final class LegacyJarTransformer {
                 c.classes.keySet().removeAll(jar.droppedClasses);
                 c.notes.add("Left out " + (before - c.classes.size()) + " class(es) another jar of the set owns (the mod that owns a package wins, see Mc125Builds)");
             }
-            c.notes.addAll(Notch125To147.apply(jar, c.classes));
+            c.notes.addAll(Notch125To147.apply(jar, c.classes, shim));
         }
         else if (jar.neighbour != null) c.notes.add(NeighbourNames.apply(jar.neighbour, jar.version.id(), c.classes));
         c.notes.addAll(editedEnums(c.classes, jar.version));
+        c.notes.addAll(editedMembers(c.classes, jar.version, shim));
         return c;
+    }
+
+    /**
+     * What a 1.4.7 to 1.6.4 jar mod added to its obfuscated copies of game classes, which its own classes use ({@link EditedMembers}; 1.0 to 1.3.2 do it in their own name
+     * step). The copies themselves are left out afterwards ({@link #dropBundledVanilla}), which is how they are recognised here: a notch name of the version
+     * whose SourceFile is the vanilla class's. A class of the same letters that is the mod's own is not one.
+     */
+    static List<String> editedMembers(Map<String, byte[]> classes, LegacyVersion version, org.kylebeep.legacyconnector.loader.shim.ShimIndex shim) {
+        if (!version.numericIds()) return List.of();
+        org.kylebeep.legacyconnector.loader.mapping.NotchNames notch = org.kylebeep.legacyconnector.loader.mapping.NotchNames.get(version.id());
+        if (notch == null || notch.isEmpty()) return List.of();
+        EditedMembers.Game game = new EditedMembers.Game() {
+            private final Map<String, Boolean> names = new java.util.HashMap<>();
+
+            @Override
+            public boolean hasClass(String name) {
+                return names.computeIfAbsent(name, n -> {
+                    if (n.indexOf('/') >= 0 || notch.mcpClass(n) == null) return false;
+                    byte[] own = classes.get(n);
+                    return own == null || vanillaCopy(own, notch.mcpClass(n));
+                });
+            }
+
+            @Override
+            public boolean hasMember(String owner, String name, String desc) {
+                return desc.startsWith("(") ? notch.method(owner, name, desc, null) != null : notch.field(owner, name, null) != null;
+            }
+
+            @Override
+            public String superOf(String name) {
+                String[] up = notch.supertypes(name);
+                return up == null ? null : up[0];
+            }
+
+            // one name for the field however it is reached: a layer that draws for the mod reads it as CoremodFields names it
+            @Override
+            public String stateName(String name) {
+                String mcp = notch.mcpClass(name);
+                return mcp.substring(mcp.lastIndexOf('/') + 1);
+            }
+        };
+        List<String> notes = new java.util.ArrayList<>(EditedMembers.apply(classes, game, (owner, member) -> Notch125To147.provided(shim, notch.mcpClass(owner), member)));
+        notes.addAll(EditedParticles.apply(classes, game::hasClass));
+        return notes;
+    }
+
+    /** Whether the class file was compiled from the vanilla class of that MCP name. */
+    private static boolean vanillaCopy(byte[] bytes, String mcp) {
+        try {
+            ClassNode node = new ClassNode();
+            new ClassReader(bytes).accept(node, ClassReader.SKIP_CODE | ClassReader.SKIP_FRAMES);
+            String outer = mcp.substring(mcp.lastIndexOf('/') + 1);
+            int dollar = outer.indexOf('$');
+            if (dollar >= 0) outer = outer.substring(0, dollar);
+            String source = node.sourceFile == null ? "" : node.sourceFile.replaceAll("INNER\\d+(?=\\.java$)", "");
+            return source.equals(outer + ".java");
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     /** Constants a 1.4.7 to 1.6.4 jar mod wrote into its obfuscated copy of a game enum ({@link EditedEnums}; the older versions and Beta do it in their own name step). */
@@ -363,6 +433,14 @@ public final class LegacyJarTransformer {
         public final List<String> mixinsInPlace = new ArrayList<>();
         /** 1.20.1 pipeline: what became of the jar's mixins, for the offline survey ({@link Mixin1201Survey}); null when the jar went another way. */
         Mixin1201.Stats mixins;
+
+        /** The mixin classes, injection targets and accessors the translation dropped because 1.21.1 has no place for them, one line each. */
+        public List<String> mixinDropped() {
+            if (mixins == null) return List.of();
+            List<String> out = new ArrayList<>(mixins.dropped);
+            mixins.repair.droppedTargets.forEach(t -> out.add(t.replace('\t', ' ')));
+            return out;
+        }
         public int classes;
         public int compatRedirects;
         public int virtualFieldRedirects;
@@ -382,18 +460,28 @@ public final class LegacyJarTransformer {
     private record Contents(Map<String, byte[]> classes, Map<String, byte[]> other, Manifest manifest, List<String> notes, boolean[] foreignLetters) {}
 
     private static Contents read(LegacyJar jar) throws IOException {
+        return read(jar, null);
+    }
+
+    private static Contents read(LegacyJar jar, org.kylebeep.legacyconnector.loader.DeferredAssets deferred) throws IOException {
         Map<String, byte[]> classes = new LinkedHashMap<>();
         Map<String, byte[]> other = new LinkedHashMap<>();
         Manifest manifest = null;
         try (ZipFile zip = new ZipFile(jar.existing().toFile())) {
             MultiReleaseCopies copies = MultiReleaseCopies.of(zip);
+            // counts the deferred assets only, as before this read had no limit on the rest
+            var budget = new org.kylebeep.legacyconnector.loader.ArchiveBudget(Long.MAX_VALUE, Long.MAX_VALUE);
             Enumeration<? extends ZipEntry> entries = zip.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry e = entries.nextElement();
                 if (e.isDirectory() || ClassRefs.isMacFile(e.getName())) continue;
                 byte[] data;
-                try (InputStream in = zip.getInputStream(e)) {
-                    data = in.readAllBytes();
+                if (deferred != null && deferred.wants(e)) {
+                    data = deferred.take(e, budget);
+                } else {
+                    try (InputStream in = zip.getInputStream(e)) {
+                        data = in.readAllBytes();
+                    }
                 }
                 String name = e.getName();
                 if (name.matches("(?i)(.*/)?(lib|libs|libraries)/[^/]+\\.jar")) {
@@ -418,7 +506,7 @@ public final class LegacyJarTransformer {
                 name = copies.nameOf(name);
                 if (name == null) continue;
                 if (name.equals(JarFile.MANIFEST_NAME)) {
-                    manifest = new Manifest(new ByteArrayInputStream(data));
+                    manifest = org.kylebeep.legacyconnector.loader.LenientManifest.read(data);
                 } else if (name.endsWith(".class") && name.startsWith("java/")) {
                     // a stray class in the JDK's own package tree (JEI 1.12.2 ships java/mezz/jei/config/Tags): Java 8 never loaded it, but
                     // the module layer refuses to define such a package at all and the game does not start
@@ -595,6 +683,21 @@ public final class LegacyJarTransformer {
         return shim.contains(version.linkPrefix() + forwarded) || version.forward() != null && shim.contains(version.shimPrefix() + forwarded);
     }
 
+    private boolean shimHas(LegacyVersion version, String name) {
+        String forwarded = org.kylebeep.legacyconnector.loader.mapping.ForwardRenames.map(version, name);
+        return shim.contains(version.linkPrefix() + forwarded)
+                || version.forward() != null && shim.contains(version.shimPrefix() + forwarded);
+    }
+
+    /** The enum whose constant body the class is ({@code Outer$2 extends Outer}, flagged as enum), or null. */
+    static String enumConstantBodyOf(String name, byte[] bytes) {
+        int at = name.lastIndexOf('$');
+        if (bytes == null || at < 0 || at == name.length() - 1 || !name.substring(at + 1).chars().allMatch(Character::isDigit)) return null;
+        String owner = name.substring(0, at);
+        ClassReader reader = new ClassReader(bytes);
+        return owner.equals(reader.getSuperName()) && (reader.getAccess() & org.objectweb.asm.Opcodes.ACC_ENUM) != 0 ? owner : null;
+    }
+
     int relocateBundled(LegacyJar jar, Map<String, byte[]> classes, LegacyRemapper remapper) {
         String privateRoot = "legacyconnector_extra/" + (jar.hasMods() ? jar.mods.get(0).modernId() : LegacyModDecl.toModernId(stripJar(jar.fileName()))) + "/";
         boolean bundlesBetaTwl = jar.version == LegacyVersion.VB1_7_3
@@ -644,9 +747,9 @@ public final class LegacyJarTransformer {
                 continue;
             }
             if (!remapper.relocatedRoot(name) && !remapper.relocatedForVersion(name)) continue;
-            String forwarded = org.kylebeep.legacyconnector.loader.mapping.ForwardRenames.map(jar.version, name);
-            if (shim.contains(jar.version.linkPrefix() + forwarded)
-                    || (jar.version.forward() != null && shim.contains(jar.version.shimPrefix() + forwarded))) {
+            String enumOwner = enumConstantBodyOf(name, classes.get(name));
+            if (shimHas(jar.version, name) || enumOwner != null && shimHas(jar.version, enumOwner)) {
+                // a constant body of a bundled enum goes with its enum: only that enum's initialiser names it, and it cannot extend the shim's
                 classes.remove(name);
                 dropped++;
             } else {
@@ -939,19 +1042,10 @@ public final class LegacyJarTransformer {
             if (name.indexOf('/') >= 0) continue;
             String mcp = notch.mcpClass(name);
             if (mcp == null) continue;
-            try {
-                ClassNode node = new ClassNode();
-                new ClassReader(classes.get(name)).accept(node, ClassReader.SKIP_CODE | ClassReader.SKIP_FRAMES);
-                String outer = mcp.substring(mcp.lastIndexOf('/') + 1);
-                int dollar = outer.indexOf('$');
-                if (dollar >= 0) outer = outer.substring(0, dollar);
-                String source = node.sourceFile == null ? "" : node.sourceFile.replaceAll("INNER\\d+(?=\\.java$)", "");
-                if (source.equals(outer + ".java")) {
-                    classes.remove(name);
-                    dropped++;
-                }
-            } catch (RuntimeException ignored) {
-                // unreadable: kept, reported later
+            // an unreadable class is kept and reported later
+            if (vanillaCopy(classes.get(name), mcp)) {
+                classes.remove(name);
+                dropped++;
             }
         }
         return dropped;
@@ -1090,12 +1184,20 @@ public final class LegacyJarTransformer {
     /** @param peers classes of the other legacy jars of the same version (see {@link #scan}), by name */
     public Result transform(LegacyJar jar, Path output, Map<String, ClassInfo> peers) throws IOException {
         if (jar.version == LegacyVersion.V1_20_1) return new Forge1201Transformer(shim).overlayOriginal(overlayOriginal(jar, output)).transform(jar, output, peers);
+        // the jar's large assets stay in it until the translated jar is written (DeferredAssets)
+        try (var deferred = new org.kylebeep.legacyconnector.loader.DeferredAssets(jar.existing(), org.kylebeep.legacyconnector.loader.DeferredAssets.SHIM)) {
+            return transform(jar, output, peers, deferred);
+        }
+    }
+
+    private Result transform(LegacyJar jar, Path output, Map<String, ClassInfo> peers, org.kylebeep.legacyconnector.loader.DeferredAssets deferred)
+            throws IOException {
         Result result = new Result();
         LegacyVersion version = jar.version;
         LegacyRemapper remapper = remapperFor(version, jar.sourceVersion, result.demand);
 
         SetView set = SetView.of(peers);
-        Contents contents = readPatched(jar, set.names(), peers);
+        Contents contents = readPatched(jar, set.names(), peers, deferred);
         TranslationDeps.record(SetAnswersHosted.SELF, "");
         if (contents.foreignLetters[0]) remapper.foreignLetters();
         Map<String, byte[]> classes = contents.classes;
@@ -1180,6 +1282,16 @@ public final class LegacyJarTransformer {
             for (ClassNode node : nodes.values()) ForgeEventConstructors.apply(node, hierarchy, event);
         } else if (version == LegacyVersion.V1_7_10) {
             eventClasses1710(nodes.values(), hierarchy);
+        }
+
+        // Old pictures of screens the game has laid out anew are the jar's own, not the game's (#934).
+        Map<String, String> oldScreens = org.kylebeep.legacyconnector.loader.resource.OldGuiLayouts.plan(other,
+                (jar.sourceVersion != null ? jar.sourceVersion : version).id(),
+                jar.hasMods() ? jar.mods.get(0).modernId() : LegacyModDecl.toModernId(stripJar(jar.fileName())));
+        if (!oldScreens.isEmpty()) {
+            for (ClassNode node : nodes.values()) org.kylebeep.legacyconnector.loader.resource.OldGuiLayouts.rewrite(node, oldScreens);
+            result.notes.add("Has pictures of screens the game has since laid out differently; they are used by its own screens only: "
+                    + oldScreens.keySet().stream().map(n -> n.substring(n.lastIndexOf('/') + 1)).collect(java.util.stream.Collectors.joining(", ")));
         }
 
         // Pass 2: call-site fixes and link checking, then serialize.
@@ -1334,6 +1446,10 @@ public final class LegacyJarTransformer {
         int emptyStackConversions = 0;
         int slotWrites = 0, versionQuestions = 0, numberTables = 0;
         int livingCasts = 0;
+        GapMarksShim gapMarks = new GapMarksShim(hierarchy,
+                jar.hasMods() ? jar.mods.get(0).modernId() : LegacyModDecl.toModernId(stripJar(jar.fileName())),
+                BridgeMethods.formsOfOtherVersions(jar.sourceVersion != null && jar.sourceVersion.isSourceOn1122() && version == LegacyVersion.V1_12_2
+                        ? jar.sourceVersion : version, hierarchy));
         for (ClassNode node : nodes.values()) {
             if (LegacyAsmVisitorApi.upgrade(node)) {
                 result.compatRedirects++;
@@ -1418,6 +1534,7 @@ public final class LegacyJarTransformer {
             BuildingMarks.apply(node, hierarchy, version);
             // last: every pass before this one knows the game's classes by their relocated names
             result.compatRedirects += GameClassNames.apply(node, version, shim);
+            gapMarks.apply(node);
             dropFramesOfOldClasses(node);
             outClasses.put(node.name + ".class", bytes(node));
             result.classes++;
@@ -1443,8 +1560,9 @@ public final class LegacyJarTransformer {
         if (version == LegacyVersion.V1_7_10 || version.forward() == LegacyVersion.V1_7_10) resources.keepLaterVanilla(true);
         else if (version == LegacyVersion.V1_12_2) resources.keepLaterVanilla(false);
         Map<String, byte[]> outResources = new LinkedHashMap<>();
+        if (gapMarks.manifest() != null) outResources.put(GapHooks1201.MANIFEST, gapMarks.manifest().getBytes(java.nio.charset.StandardCharsets.UTF_8));
         for (var e : other.entrySet()) {
-            String name = e.getKey();
+            String name = oldScreens.getOrDefault(e.getKey(), e.getKey());
             if (isSignatureFile(name)) continue;
             // JS coremods are Forge 1.13+'s: a legacy jar carries them for its modern half (one jar for several versions), and NeoForge would run them
             // against 1.21 classes. The legacy half's coremods are FML plugins, handled apart.
@@ -1518,7 +1636,7 @@ public final class LegacyJarTransformer {
             // a mixin that is not applied is never loaded: what it references of the legacy API is not a placeholder in use
             result.links.forgetReferencesFrom(droppedMixins);
         }
-        byte[] additions = CoremodAdditionMixins.config(jar, nodes.keySet());
+        byte[] additions = CoremodAdditionMixins.config(jar, nodes);
         if (additions != null) {
             String config = CoremodAdditionMixins.configName(jar);
             outResources.put(config, additions);
@@ -1861,7 +1979,7 @@ public final class LegacyJarTransformer {
         ZipEntry entry = new ZipEntry(name);
         entry.setTime(0); // reproducible output
         jos.putNextEntry(entry);
-        jos.write(data);
+        org.kylebeep.legacyconnector.loader.DeferredAssets.writeTo(data, jos);
         jos.closeEntry();
     }
 

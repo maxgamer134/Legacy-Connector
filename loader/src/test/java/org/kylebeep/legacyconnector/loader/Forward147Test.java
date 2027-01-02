@@ -42,9 +42,11 @@ class Forward147Test {
     void flatNamesMoveIntoThePackagesOf152AndThenFollowTheForwardRenames() {
         assertEquals("net/minecraft/block/Block", ForwardRenames.flat(LegacyVersion.V1_4_7, "net/minecraft/src/Block"));
         assertEquals("net/minecraft/entity/player/EntityPlayer$EnumStatus", ForwardRenames.flat(LegacyVersion.V1_4_7, "net/minecraft/src/EntityPlayer$EnumStatus"));
-        // the ModLoader emulation stays flat; other versions are untouched
+        // the ModLoader emulation stays flat; some rebuilt 1.5.2 and 1.6.4 jars name game classes flat too, later versions are untouched
         assertEquals("net/minecraft/src/BaseMod", ForwardRenames.flat(LegacyVersion.V1_4_7, "net/minecraft/src/BaseMod"));
-        assertEquals("net/minecraft/src/Block", ForwardRenames.flat(LegacyVersion.V1_5_2, "net/minecraft/src/Block"));
+        assertEquals("net/minecraft/block/Block", ForwardRenames.flat(LegacyVersion.V1_5_2, "net/minecraft/src/Block"));
+        assertEquals("net/minecraft/src/BaseMod", ForwardRenames.flat(LegacyVersion.V1_5_2, "net/minecraft/src/BaseMod"));
+        assertEquals("net/minecraft/src/Block", ForwardRenames.flat(LegacyVersion.V1_7_10, "net/minecraft/src/Block"));
         assertEquals("net/minecraft/block/Block", ForwardRenames.map(LegacyVersion.V1_4_7, "net/minecraft/src/Block"));
         // flat name -> 1.5.2 package -> 1.6.4 forward rename (Icon style renames of the 1.7.10 shim)
         assertEquals("net/minecraft/block/Block$SoundType", ForwardRenames.map(LegacyVersion.V1_4_7, "net/minecraft/src/StepSound"));

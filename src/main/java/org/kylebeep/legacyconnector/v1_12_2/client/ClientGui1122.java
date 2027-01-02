@@ -164,10 +164,33 @@ public final class ClientGui1122 {
             return;
         }
         GuiScreen[] replace = new GuiScreen[1];
-        if (ScreenEvents1122.openLegacy(screen, replace)) return;
+        var replaced = org.kylebeep.legacyconnector.v1_7_10.client.ScreenGuard.REPLACED;
+        // shown by a GuiOpenEvent handler for the screen that is opening
+        var enclosing = replaced.announced();
+        if (enclosing != null && org.kylebeep.legacyconnector.v1_7_10.client.ScreenGuard.broken(screen)) {
+            replaced.refuse();
+            return;
+        }
+        var before = mc.screen;
+        java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> meant = () -> host(screen);
+        var announcement = replaced.begin(meant);
+        boolean cancelled;
+        try {
+            cancelled = ScreenEvents1122.openLegacy(screen, replace);
+        } finally {
+            replaced.end(announcement);
+        }
+        if (cancelled) {
+            if (!(announcement.refused() && mc.screen == before)) return;
+            replace[0] = screen;
+        }
+        if (replace[0] != screen && org.kylebeep.legacyconnector.v1_7_10.client.ScreenGuard.broken(replace[0])) replace[0] = screen;
         // a mod that swaps the title screen from its tick would put a broken screen back every time
         if (mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen && org.kylebeep.legacyconnector.v1_7_10.client.ScreenGuard.broken(replace[0])) return;
-        mc.setScreen(host(replace[0]));
+        var shown = host(replace[0]);
+        if (enclosing != null) replaced.replaces(shown, enclosing);
+        else if (replace[0] != screen) replaced.replaces(shown, meant);
+        mc.setScreen(shown);
         tickManual();
     }
 

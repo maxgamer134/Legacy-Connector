@@ -96,6 +96,10 @@ public final class GuiBridge {
         }
         if (!(player.mcc$entity instanceof ServerPlayer sp)) return;
         Object element = handler.getServerGuiElement(id, player, world, x, y, z);
+        // Minecraft 1.2.5 single player had one world: the GUI built here holds the placed tile entity, so it is the one shown. One built again on the client
+        // got a tile of its own without a world, and what its buttons changed was lost (RedPower's Assembler failed on the null world)
+        if (FMLEnvironment.dist.isClient() && element instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen screen
+                && org.kylebeep.legacyconnector.v1_6_4.bridge.Mc125Host.singleWorld(screen) && Client.showServers(sp, screen)) return;
         // Forge 3.x (Minecraft 1.2.5) had one getGuiElement for both sides and RedPower 2's answers the GuiContainer (its container inside) on the server as well: the
         // container is the server's, hosted by the menu, or the client's screen would run on a menu the server does not know (every slot click lost)
         if (element instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer gc && gc.inventorySlots != null) element = gc.inventorySlots;
@@ -229,6 +233,11 @@ public final class GuiBridge {
         static LegacyMenu createMenu(int windowId, Inventory inv, String modId, int id, int x, int y, int z) {
             if (modId.equals(org.kylebeep.legacyconnector.v1_6_4.bridge.SingleWorldGuis.STAGED)) return org.kylebeep.legacyconnector.v1_6_4.bridge.SingleWorldGuis.clientMenu(windowId, inv, id);
             return org.kylebeep.legacyconnector.v1_7_10.client.ClientGui.createMenu(menuType, handlerFor(modId), windowId, inv, id, x, y, z);
+        }
+
+        static boolean showServers(ServerPlayer player, legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen screen) {
+            flushVehiclePassengers(player);
+            return org.kylebeep.legacyconnector.v1_6_4.bridge.SingleWorldGuis.showServers(player, screen);
         }
 
         static void showClientOnly(IGuiHandler handler, EntityPlayer player, int id, World world, int x, int y, int z) {

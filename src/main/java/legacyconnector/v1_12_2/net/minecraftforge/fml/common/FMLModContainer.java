@@ -215,7 +215,12 @@ public class FMLModContainer implements ModContainer {
 
     /** The Minecraft versions the descriptor accepts. */
     public VersionRange acceptableMinecraftVersionRange() {
-        return minecraftAccepted;
+        return minecraftAccepted == null ? ModContainer.super.acceptableMinecraftVersionRange() : minecraftAccepted;
+    }
+
+    @Override
+    public java.security.cert.Certificate getSigningCertificate() {
+        return org.kylebeep.legacyconnector.core.JarCertificates.first(getSource());
     }
 
     @Override
@@ -247,7 +252,18 @@ public class FMLModContainer implements ModContainer {
     }
 
     public int getClassVersion() {
+        if (classVersion == 0 && getMod() != null) classVersion = mcc$classVersion(getMod().getClass());
         return classVersion;
+    }
+
+    /** The major version in the class's own file; 0 when it cannot be read. */
+    private static int mcc$classVersion(Class<?> type) {
+        try (InputStream in = type.getResourceAsStream("/" + type.getName().replace('.', '/') + ".class")) {
+            byte[] head = in == null ? new byte[0] : in.readNBytes(8);
+            return head.length < 8 ? 0 : (head[6] & 0xFF) << 8 | head[7] & 0xFF;
+        } catch (IOException e) {
+            return 0;
+        }
     }
 
     @Override

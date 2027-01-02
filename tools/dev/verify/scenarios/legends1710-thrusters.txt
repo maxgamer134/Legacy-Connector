@@ -31,4 +31,29 @@ wait 15
 expect ^FLAMES true :: (function(){var l=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().effectRenderer.fxLayers,n=[];for(var i=0;i<l.length;i++)n.push(l[i].size());return 'FLAMES '+(l.length>8&&n[8]>0)+' layers '+n;})()
 expect ^ORANGE true :: (function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),n=0;for(var y=0;y<i.getHeight();y++)for(var x=0;x<i.getWidth();x++){var c=i.getPixelRGBA(x,y);if((c&255)>240&&((c>>8)&255)>90&&((c>>16)&255)<30)n++;}i.close();return 'ORANGE '+(n>20)+' pixels '+n;})()
 shot legends-thrusters
+# koonfam 2027-01-01: landing while turning in the flying animation left the head rolled to the side. The mod writes the head's roll only while it flies,
+# and 1.7.10 asked for a new armor model every frame; here the player's modern head kept the roll.
+wait 300
+forcekey 57 on
+jump 30
+forcekey 57 off
+wait 20
+js mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true); mc.options.keyLeft.setDown(true); 'flying forward and turning'
+expect within 100 ^ROLL true :: (function(){var z=mc.getEntityRenderDispatcher().getRenderer(mc.player).getModel().head.zRot;return 'ROLL '+(Math.abs(z)>0.2)+' head roll '+z+' grounded '+mc.player.onGround();})()
+cmd /tp @s ~ -60 ~
+wait 20
+expect within 60 ^LANDED true :: (function(){var z=mc.getEntityRenderDispatcher().getRenderer(mc.player).getModel().head.zRot;return 'LANDED '+(mc.player.onGround()&&Math.abs(z)<0.01)+' head roll '+z;})()
+js mc.options.keyUp.setDown(false); mc.options.keySprint.setDown(false); mc.options.keyLeft.setDown(false); 'keys up'
+shot legends-landed
+# koonfam 2027-01-01: the arms swung while gliding with an elytra. The mod writes the walking swing again for every player; the old game had no elytra.
+cmd /item replace entity @s armor.head with minecraft:air
+cmd /item replace entity @s armor.chest with minecraft:elytra
+cmd /item replace entity @s armor.legs with minecraft:air
+cmd /item replace entity @s armor.feet with minecraft:air
+cmd /tp @s 0.5 150 0.5 0 0
+wait 10
+expect ^GLIDE true :: (function(){var V=Java.type('net.minecraft.world.phys.Vec3');server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){server.getPlayerList().getPlayers().get(0).startFallFlying();return true;}})).get();mc.player.startFallFlying();mc.player.setDeltaMovement(new V(0,0,1.5));return 'GLIDE '+mc.player.isFallFlying()+' ticks '+mc.player.getFallFlyingTicks();})()
+wait 15
+expect within 40 ^ARMS true :: (function(){var m=mc.getEntityRenderDispatcher().getRenderer(mc.player).getModel(),r=m.rightArm.xRot,l=m.leftArm.xRot;return 'ARMS '+(mc.player.isFallFlying()&&mc.player.getFallFlyingTicks()>4&&Math.abs(r)<0.15&&Math.abs(l)<0.15)+' right '+r+' left '+l+' ticks '+mc.player.getFallFlyingTicks();})()
+shot legends-glide
 logabsent A coremod hook failed \(particle

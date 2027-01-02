@@ -60,7 +60,7 @@ public class TextComponentTranslation extends TextComponentBase {
             if ("%".equals(type) && "%%".equals(whole)) {
                 addLiteral("%");
             } else {
-                if (!"s".equals(type)) throw new IllegalArgumentException("Unsupported format: '" + whole + "'");
+                if (!"s".equals(type)) throw new TextComponentTranslationFormatException(this, "Unsupported format: '" + whole + "'");
                 String index = m.group(1);
                 int i = index != null ? Integer.parseInt(index) - 1 : next++;
                 if (i < formatArgs.length) children.add(getFormatArgumentAsComponent(i));
@@ -77,7 +77,7 @@ public class TextComponentTranslation extends TextComponentBase {
     }
 
     private ITextComponent getFormatArgumentAsComponent(int index) {
-        if (index >= formatArgs.length) throw new IllegalArgumentException("Invalid index " + index);
+        if (index >= formatArgs.length) throw new TextComponentTranslationFormatException(this, index);
         Object o = formatArgs[index];
         ITextComponent c;
         if (o instanceof ITextComponent t) {

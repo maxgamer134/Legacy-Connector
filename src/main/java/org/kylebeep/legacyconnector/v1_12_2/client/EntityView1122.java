@@ -29,8 +29,16 @@ final class EntityView1122 {
         }
     };
 
+    /** Whether the renderer has a {@code shouldRender} of its own. */
+    static boolean ownTest(Render<?> renderer) {
+        return renderer != null && OWN_TEST.get(renderer.getClass());
+    }
+
     static boolean inView(Entity legacy, Render<Entity> renderer, Predicate<AABB> visible, double camX, double camY, double camZ) {
-        if (renderer != null && OWN_TEST.get(renderer.getClass())) return renderer.shouldRender(legacy, camera(visible), camX, camY, camZ);
+        if (ownTest(renderer)) return renderer.shouldRender(legacy, camera(visible), camX, camY, camZ);
+        // how a 1.12 entity hides itself (an invisible light helper answers false: its default renderer would draw a white box)
+        if (org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.overrides(legacy.getClass(), "isInRangeToRender3d", double.class, double.class, double.class)
+                && !legacy.isInRangeToRender3d(camX, camY, camZ)) return false;
         if (legacy.ignoreFrustumCheck || visible.test(box(legacy))) return true;
         if (!(legacy instanceof EntityLiving living) || !living.getLeashed()) return false;
         Entity holder = living.getLeashHolder();

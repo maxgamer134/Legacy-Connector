@@ -43,6 +43,8 @@ public final class ToolTags1122 {
                     // a harvest rule that needs a world: the block has no tool tags
                 }
                 if (crop) org.kylebeep.legacyconnector.core.pack.FarmlandPlants.add(tags, BuiltInRegistries.BLOCK.getKey(part.block()).toString());
+                // Forge's isWood: leaves beside it stay. 1.13 leaf decay asks the block tag, whether or not the log is in the ore dictionary
+                if (saysWood(b)) tags.computeIfAbsent("minecraft:logs", k -> new LinkedHashSet<>()).add(BuiltInRegistries.BLOCK.getKey(part.block()).toString());
                 // leads and their knots take a BlockFence (1.12.2 ItemLead, EntityLeashKnot): the modern ones ask this tag
                 if (b instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockFence) {
                     tags.computeIfAbsent("minecraft:fences", k -> new LinkedHashSet<>()).add(BuiltInRegistries.BLOCK.getKey(part.block()).toString());
@@ -176,6 +178,15 @@ public final class ToolTags1122 {
 
     private static void tag(Map<String, Set<String>> tags, String tag, String id) {
         tags.computeIfAbsent(tag, k -> new LinkedHashSet<>()).add(id);
+    }
+
+    /** A mod block that answers yes to {@code isWood} for itself as a whole. */
+    private static boolean saysWood(Block b) {
+        try {
+            return b.isWood(null, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.ORIGIN);
+        } catch (RuntimeException | LinkageError e) {
+            return false; // an answer that depends on the block in the world, or vanilla's tag read before tags are bound
+        }
     }
 
     /** @param metas the block metadata the modern block holds, or null for all of them */

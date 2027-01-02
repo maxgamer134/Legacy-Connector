@@ -639,7 +639,7 @@ public final class TwinOres1165 {
         if (recolored == null) return null;
         out.put("assets/" + id.getNamespace() + "/textures/" + id.getPath() + "_deepslate.png", () -> recolored);
         byte[] anim = readBytes(id.getNamespace(), texPath + ".mcmeta", out);
-        if (anim != null) out.put("assets/" + id.getNamespace() + "/textures/" + id.getPath() + "_deepslate.png.mcmeta", () -> anim);
+        if (anim != null) out.put("assets/" + id.getNamespace() + "/textures/" + id.getPath() + "_deepslate.png.mcmeta", () -> org.kylebeep.legacyconnector.core.pack.StrictMcmeta.of(anim));
         return id + "_deepslate";
     }
 

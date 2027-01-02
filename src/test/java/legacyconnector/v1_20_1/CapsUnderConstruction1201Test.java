@@ -24,7 +24,7 @@ import org.kylebeep.legacyconnector.GameForTests;
  */
 class CapsUnderConstruction1201Test {
     private static int attached;
-    private static final Object VALUE = new Object();
+    private static final Object VALUE = new net.neoforged.neoforge.energy.EnergyStorage(1);
 
     /** An entity as the layer's mixin makes it. */
     private static class Base implements Caps1201.Holder1201, ICapabilityProvider {

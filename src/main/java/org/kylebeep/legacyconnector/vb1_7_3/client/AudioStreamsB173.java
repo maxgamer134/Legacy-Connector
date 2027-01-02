@@ -6,7 +6,7 @@ import javax.sound.sampled.*;
 import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.client.sounds.JOrbisAudioStream;
 
-/** AudioMod effects used both OGG and WAV; the host's default decoder accepts only OGG. */
+/** OGG or WAV by the first bytes (Beta's AudioMod and the sound pools of 1.4 to 1.6 had both); the host's default decoder accepts only OGG. */
 public final class AudioStreamsB173 {
     private AudioStreamsB173(){}
     public static AudioStream open(InputStream input) throws IOException {
@@ -16,7 +16,7 @@ public final class AudioStreamsB173 {
             if(java.util.Arrays.equals(magic,new byte[]{'O','g','g','S'}))return new JOrbisAudioStream(in);
             AudioInputStream source=AudioSystem.getAudioInputStream(in);
             AudioFormat format=source.getFormat();
-            if(format.getChannels()<1||format.getChannels()>2)throw new IOException("Beta audio must be mono or stereo");
+            if(format.getChannels()<1||format.getChannels()>2)throw new IOException("Legacy audio must be mono or stereo");
             AudioFormat pcm=new AudioFormat(AudioFormat.Encoding.PCM_SIGNED,format.getSampleRate(),16,format.getChannels(),2*format.getChannels(),format.getSampleRate(),false);
             AudioInputStream converted=AudioSystem.getAudioInputStream(pcm,source);
             return new AudioStream(){
@@ -27,7 +27,7 @@ public final class AudioStreamsB173 {
                 }
                 public void close()throws IOException{converted.close();}
             };
-        }catch(UnsupportedAudioFileException|IllegalArgumentException e){in.close();throw new IOException("Unsupported Beta audio data",e);}
+        }catch(UnsupportedAudioFileException|IllegalArgumentException e){in.close();throw new IOException("Unsupported legacy audio data",e);}
         catch(IOException|RuntimeException e){in.close();throw e;}
     }
 }

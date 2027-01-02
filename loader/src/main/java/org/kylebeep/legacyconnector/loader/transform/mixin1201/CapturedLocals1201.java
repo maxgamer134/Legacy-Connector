@@ -3,10 +3,18 @@ package org.kylebeep.legacyconnector.loader.transform.mixin1201;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.TreeMap;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.regex.Matcher;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AnnotationNode;
+import org.objectweb.asm.tree.TypeInsnNode;
+import org.objectweb.asm.tree.LocalVariableNode;
+import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
@@ -18,11 +26,20 @@ import org.objectweb.asm.tree.VarInsnNode;
  * ({@code Y} rows of mixin-targets.tsv) and the count of a {@code JUMP} point ({@code J} rows). Mixin compares the captured types with the locals in scope and
  * skips a handler that does not fit ("LVT has incompatible changes", a warning only), so the hook was lost without an error. Last step of the repair: the
  * selectors and target parameters are 1.21.1's by then.
+ *
+ * <p>Without a row, the captured types are looked up, in order, among the locals 1.21.1's code holds at the point: a method that only gained locals
+ * (NeoForge's events and their flags) still holds the old ones in the old order. The handler then takes the added ones too and ignores them. Only when
+ * there is exactly one way to place the captured types; else the handler stays as it was (Mixin skips it).
  */
 final class CapturedLocals1201 {
     private CapturedLocals1201() {}
 
+    /** The rows alone, without the game's code to look at. */
     static boolean apply(ClassNode node, List<String> hosts, InjectionRepair.Counts counts) {
+        return apply(node, hosts, null, counts);
+    }
+
+    static boolean apply(ClassNode node, List<String> hosts, HostIndex idx, InjectionRepair.Counts counts) {
         boolean changed = false;
         for (MethodNode handler : new ArrayList<>(node.methods)) {
             List<String> hooks = InjectionRepair.hookLines(handler);
@@ -30,7 +47,7 @@ final class CapturedLocals1201 {
             try {
                 for (AnnotationNode a : InjectionRepair.injectorAnnotations(handler)) {
                     changed |= jumps(a, hosts, node.name + "." + handler.name, counts);
-                    if (a.desc.endsWith("/injection/Inject;") && InjectionRepair.hasLocalsCapture(a)) changed |= locals(node, handler, a, hosts, counts);
+                    if (a.desc.endsWith("/injection/Inject;") && InjectionRepair.hasLocalsCapture(a)) changed |= locals(node, handler, a, hosts, counts) || insertedLocals(node, handler, a, hosts, idx, counts);
                 }
             } catch (RuntimeException e) {
                 changed = true;
@@ -136,5 +153,202 @@ final class CapturedLocals1201 {
         else return null;
         TargetRemap.retire(handler);
         return w;
+    }
+
+    // ---- locals the method gained ------------------------------------------------------------------------------------------
+
+    private static boolean insertedLocals(ClassNode node, MethodNode handler, AnnotationNode a, List<String> hosts, HostIndex idx, InjectionRepair.Counts counts) {
+        if (idx == null || InjectionRepair.injectorAnnotations(handler).size() != 1 || handler.visibleParameterAnnotations != null || handler.invisibleParameterAnnotations != null) return false;
+        List<Matcher> selectors = selectors(a);
+        AnnotationNode at = InjectionRepair.singleAt(a);
+        if (selectors.size() != 1 || at == null || a.values.contains("slice")) return false;
+        Matcher m = selectors.get(0);
+        List<String> owners = m.group(1) != null ? List.of(m.group(1).substring(1, m.group(1).length() - 1)) : hosts;
+        if (owners.size() != 1) return false;
+        Type[] ha = Type.getArgumentTypes(handler.desc);
+        int cb = HandlerResigner.callbackIndex(ha);
+        if (cb < 0 || cb == ha.length - 1) return false;
+        String desc = m.group(3);
+        if (desc == null) {
+            HostIndex.Lookup lk = idx.methods(owners.get(0), m.group(2));
+            if (lk == null || lk.declared().size() != 1) return false;
+            desc = lk.declared().get(0);
+        }
+        if (!Arrays.asList(ha).subList(0, cb).equals(Arrays.asList(Type.getArgumentTypes(desc)))) return false;
+        MethodNode code = idx.code(owners.get(0), m.group(2), desc);
+        if (code == null) return false;
+        List<Type> captured = Arrays.asList(ha).subList(cb + 1, ha.length);
+        List<ParamAlignment.Insert> inserts = null;
+        List<Type> placed = null;
+        for (int point : points(code, at)) {
+            List<Type> locals = localsAt(code, point);
+            if (locals == null) return false;
+            if (locals.size() >= captured.size() && locals.subList(0, captured.size()).equals(captured)) return false; // fits as it is
+            int[] where = place(captured, locals, idx);
+            if (where == null) return false;
+            List<ParamAlignment.Insert> here = new ArrayList<>();
+            List<Type> types = new ArrayList<>();
+            for (int k = 0, i = 0; k <= where[where.length - 1]; k++) {
+                if (i < where.length && where[i] == k) {
+                    types.add(locals.get(k));
+                    i++;
+                } else here.add(new ParamAlignment.Insert(cb + 1 + i, locals.get(k).getDescriptor()));
+            }
+            // every occurrence of the point has to ask for the same handler
+            if (inserts != null && (!inserts.equals(here) || !placed.equals(types))) return false;
+            inserts = here;
+            placed = types;
+        }
+        if (inserts == null) return false;
+        // a local held as a subtype of the captured type (ServerPlayer for Player): the parameter takes the type the method holds
+        Type[] typed = ha.clone();
+        for (int i = 0; i < placed.size(); i++) typed[cb + 1 + i] = placed.get(i);
+        String newDesc = Type.getMethodDescriptor(Type.getReturnType(handler.desc), typed);
+        if (inserts.isEmpty() && newDesc.equals(handler.desc)) return false;
+        if (!newDesc.equals(handler.desc)) {
+            handler.signature = SugarSignature.carry(handler.signature, handler.desc, newDesc);
+            handler.desc = newDesc;
+        }
+        if (!inserts.isEmpty() && !HandlerResigner.resign(handler, inserts)) return false;
+        counts.repaired++;
+        counts.handlersChanged++;
+        counts.notes.add("Mixin " + node.name + "." + handler.name + ": the locals captured in " + m.group(2) + " are placed among the ones 1.21.1 holds there");
+        return true;
+    }
+
+    /** The instructions an {@code @At} names, or none when its form is not understood. */
+    private static List<Integer> points(MethodNode code, AnnotationNode at) {
+        String value = null, target = null;
+        for (int i = 0; at.values != null && i + 1 < at.values.size(); i += 2) {
+            Object v = at.values.get(i + 1);
+            switch (String.valueOf(at.values.get(i))) {
+                case "value" -> value = String.valueOf(v);
+                case "target" -> target = String.valueOf(v);
+                case "ordinal" -> { }
+                case "shift" -> {
+                    if (v instanceof String[] e && "BY".equals(e[1])) return List.of();
+                }
+                case "remap" -> { }
+                default -> {
+                    return List.of();
+                }
+            }
+        }
+        List<Integer> out = new ArrayList<>();
+        int i = 0;
+        for (AbstractInsnNode insn : code.instructions) {
+            if ("RETURN".equals(value) || "TAIL".equals(value)) {
+                if (insn.getOpcode() >= Opcodes.IRETURN && insn.getOpcode() <= Opcodes.RETURN) out.add(i);
+            } else if (target != null && ("INVOKE".equals(value) || "INVOKE_ASSIGN".equals(value)) && insn instanceof MethodInsnNode c) {
+                if (target.equals("L" + c.owner + ";" + c.name + c.desc)) out.add(i);
+            } else if (target != null && "FIELD".equals(value) && insn instanceof FieldInsnNode f) {
+                Integer opcode = InjectionRepair.intValue(at, "opcode");
+                if (target.equals("L" + f.owner + ";" + f.name + ":" + f.desc) && (opcode == null || opcode == -1 || opcode == f.getOpcode())) out.add(i);
+            }
+            i++;
+        }
+        if ("TAIL".equals(value)) return out.isEmpty() ? out : List.of(out.get(out.size() - 1));
+        Integer ordinal = InjectionRepair.intValue(at, "ordinal");
+        if (ordinal == null || ordinal < 0) return out;
+        return ordinal < out.size() ? List.of(out.get(ordinal)) : List.of();
+    }
+
+    /** The types of the locals after the parameters at an instruction, by slot, as Mixin hands them to a capturing handler; null when one is not known. */
+    static List<Type> localsAt(MethodNode code, int point) {
+        int first = (code.access & Opcodes.ACC_STATIC) != 0 ? 0 : 1;
+        for (Type t : Type.getArgumentTypes(code.desc)) first += t.getSize();
+        if (code.localVariables == null || code.localVariables.isEmpty()) return null;
+        AbstractInsnNode[] insns = code.instructions.toArray();
+        TreeMap<Integer, Type> slots = new TreeMap<>();
+        for (LocalVariableNode v : code.localVariables) {
+            if (v.index >= first && code.instructions.indexOf(v.start) <= point && point < code.instructions.indexOf(v.end)) slots.put(v.index, Type.getType(v.desc));
+        }
+        // the compiler's own locals (a for-each loop's iterator) have no name: those stored before a loop that runs around the point
+        Map<Integer, Integer> unnamed = new HashMap<>();
+        for (int j = 0; j < point; j++) {
+            if (insns[j] instanceof VarInsnNode s && s.getOpcode() >= Opcodes.ISTORE && s.getOpcode() <= Opcodes.ASTORE && s.var >= first) {
+                if (named(code, s.var, j)) unnamed.remove(s.var);
+                else unnamed.put(s.var, j);
+            }
+        }
+        for (Map.Entry<Integer, Integer> e : unnamed.entrySet()) {
+            if (slots.containsKey(e.getKey()) || !loopAround(code, e.getValue(), point)) continue;
+            Type type = stored((VarInsnNode) insns[e.getValue()]);
+            if (type == null) return null;
+            slots.put(e.getKey(), type);
+        }
+        return new ArrayList<>(slots.values());
+    }
+
+    /** Whether the store at {@code store} starts a variable the local variable table names. */
+    private static boolean named(MethodNode code, int slot, int store) {
+        for (LocalVariableNode v : code.localVariables) {
+            if (v.index != slot) continue;
+            int start = code.instructions.indexOf(v.start), end = code.instructions.indexOf(v.end);
+            if (start <= store && store < end) return true;
+            // the range begins right after the first store: only labels and line numbers may lie between
+            if (start > store) {
+                AbstractInsnNode n = code.instructions.get(store).getNext();
+                while (n != null && n.getOpcode() < 0) {
+                    if (n == v.start) return true;
+                    n = n.getNext();
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean loopAround(MethodNode code, int store, int point) {
+        int i = 0;
+        for (AbstractInsnNode insn : code.instructions) {
+            if (i > point && insn instanceof JumpInsnNode jump) {
+                int to = code.instructions.indexOf(jump.label);
+                if (to > store && to <= point) return true;
+            }
+            i++;
+        }
+        return false;
+    }
+
+    private static Type stored(VarInsnNode store) {
+        switch (store.getOpcode()) {
+            case Opcodes.ISTORE:
+                return Type.INT_TYPE;
+            case Opcodes.LSTORE:
+                return Type.LONG_TYPE;
+            case Opcodes.FSTORE:
+                return Type.FLOAT_TYPE;
+            case Opcodes.DSTORE:
+                return Type.DOUBLE_TYPE;
+            default:
+                AbstractInsnNode p = store.getPrevious();
+                while (p != null && p.getOpcode() < 0) p = p.getPrevious();
+                if (p instanceof MethodInsnNode c && Type.getReturnType(c.desc).getSort() >= Type.ARRAY) return Type.getReturnType(c.desc);
+                if (p instanceof FieldInsnNode f && Type.getType(f.desc).getSort() >= Type.ARRAY) return Type.getType(f.desc);
+                if (p instanceof TypeInsnNode t && t.getOpcode() == Opcodes.CHECKCAST) return Type.getObjectType(t.desc);
+                return null;
+        }
+    }
+
+    /** Where each captured type stands among the locals, keeping their order; null unless there is exactly one such placing. */
+    static int[] place(List<Type> captured, List<Type> locals, HostIndex idx) {
+        int n = captured.size();
+        int[] first = new int[n], last = new int[n];
+        for (int i = 0, k = 0; i < n; i++, k++) {
+            while (k < locals.size() && !holds(captured.get(i), locals.get(k), idx)) k++;
+            if (k == locals.size()) return null;
+            first[i] = k;
+        }
+        for (int i = n - 1, k = locals.size() - 1; i >= 0; i--, k--) {
+            while (k >= 0 && !holds(captured.get(i), locals.get(k), idx)) k--;
+            if (k < 0) return null;
+            last[i] = k;
+        }
+        return Arrays.equals(first, last) ? first : null;
+    }
+
+    private static boolean holds(Type captured, Type local, HostIndex idx) {
+        return captured.equals(local) || captured.getSort() == Type.OBJECT && local.getSort() == Type.OBJECT
+                && idx.allSupers(local.getInternalName()).contains(captured.getInternalName());
     }
 }

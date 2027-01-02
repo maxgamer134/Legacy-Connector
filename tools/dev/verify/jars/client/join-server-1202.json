@@ -1,0 +1,5 @@
+{"suite": "join-server-1202",
+ "jars": [
+  {"line": ["1.20.2", "architectury-10.1.20-neoforge.jar"], "file": "architectury-10.1.20-neoforge.jar", "project": "lhGA9TYQ", "version": "PByNovaH", "size": 577299, "sha1": "562e720b88cefab38b7c3b3653eaaca538a27c3e", "sha512": "4a00ab4b5040c515c17343225f414dc437f83b73c82418a795bc98a76a5757c4e7d6b694f5d6faae23dff69b6c32b6ba52a5ad16e4c8e7b2fd7ae2ee847f8067", "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/PByNovaH/architectury-10.1.20-neoforge.jar"}
+ ],
+ "missing": []}

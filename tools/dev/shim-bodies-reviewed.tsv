@@ -1279,3 +1279,46 @@ b1.7.3	World.spawnGlobalEntity/1	ok	matches, or the modern game does the same
 1.12.2	ForgeHooks.getContainerItem/1	fixed	a worn-out container posts PlayerDestroyItemEvent
 1.12.2	ItemBlock.onItemUse/8	fixed	places getMetadata(stack.getMetadata())
 1.7.10	ShapelessRecipes.matches/2	ok	matches
+1.7.10	EntityPlayer.dropPlayerItemWithRandomChoice/2	ok	does what the original does
+1.7.10	Fluid.getLocalizedName/1	ok	does what the original does
+1.7.10	Loader.activeModContainer/0	ok	does what the original does
+1.7.10	Entity.extinguish/0	ok	does what the original does
+1.7.10	ItemStack.getItemSpriteNumber/0	ok	does what the original does
+1.7.10	World.canMineBlock/4	ok	does what the original does
+1.7.10	FurnaceRecipes.getSmeltingResult/1	ok	does what the original does
+1.7.10	ItemStack.setStackDisplayName/1	ok	does what the original does
+1.7.10	EntityLivingBase.heal/1	ok	does what the original does
+1.7.10	FluidTank.readFromNBT/1	ok	does what the original does
+1.7.10	FluidTank.setFluid/1	ok	does what the original does
+1.7.10	World.doesBlockHaveSolidTopSurface/4	ok	does what the original does
+1.7.10	World.getPlayerEntityByName/1	ok	does what the original does
+1.7.10	InventoryPlayer.decrStackSize/2	ok	does what the original does
+1.7.10	FluidTank.getInfo/0	ok	does what the original does
+1.7.10	EntityList.createEntityByName/2	ok	does what the original does
+1.7.10	World.isDaytime/0	ok	does what the original does
+1.7.10	Entity.addVelocity/3	ok	does what the original does
+1.7.10	OreDictionary.getOreID/1	ok	does what the original does
+1.7.10	Item.getDamage/1	ok	does what the original does
+1.7.10	Fluid.getLocalizedName/0	ok	does what the original does
+1.7.10	World.updateNeighborsAboutBlockChange/4	ok	does what the original does
+1.7.10	World.playAuxSFXAtEntity/6	ok	does what the original does
+1.7.10	EntityLivingBase.setHealth/1	ok	does what the original does
+1.7.10	World.canPlaceEntityOnSide/8	ok	does what the original does
+1.7.10	Item.getMovingObjectPositionFromPlayer/3	ok	does what the original does
+1.7.10	PotionEffect.getAmplifier/0	ok	does what the original does
+1.7.10	Entity.mountEntity/1	ok	does what the original does
+1.7.10	World.notifyBlockOfNeighborChange/4	ok	does what the original does
+1.7.10	Item.isDamageable/0	ok	does what the original does
+1.7.10	World.getHeightValue/2	ok	does what the original does
+1.7.10	DamageSource.causePlayerDamage/1	ok	does what the original does
+1.7.10	ItemStack.getItemDamageForDisplay/0	ok	does what the original does
+1.7.10	Block.setBlockUnbreakable/0	ok	does what the original does
+1.7.10	ItemStack.addEnchantment/2	ok	does what the original does
+1.7.10	World.addBlockEvent/6	ok	does what the original does
+1.7.10	FluidRegistry.getFluidStack/2	ok	does what the original does
+1.7.10	Entity.getBrightnessForRender/1	ok	does what the original does
+1.7.10	World.isThundering/0	ok	does what the original does
+1.7.10	TileEntity.receiveClientEvent/2	ok	does what the original does
+1.7.10	CommandBase.getListOfStringsMatchingLastWord/2	ok	does what the original does
+1.7.10	Entity.getDistanceToEntity/1	ok	does what the original does
+1.7.10	EntityLivingBase.isChild/0	ok	asks the host, which answers for the game's own creatures as their classes did

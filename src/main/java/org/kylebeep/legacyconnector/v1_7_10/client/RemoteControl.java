@@ -23,6 +23,7 @@ import net.minecraft.world.phys.HitResult;
  * key &lt;glfw code&gt;   type &lt;text&gt;   close   title   info   quit        (x, y are GUI-scaled coordinates)
  * newworld [type]   (leave the world and create a new one through the create-world screen; answers "world ready" once the player is in it)
  * button &lt;0|1|2&gt; [ticks]   (a mouse button through the game's mouse handler, input events included)
+ * drive &lt;modid&gt; [minutes] [screens]   (the automatic driver: everything the mod registers is used and its screens gone through; docs/wiki/Diagnostics.md)
  * survey entities|blocks [mods=a,b] [only=ns:id] [skip=ns:id] [known=STATUS@ns:id] [max=n]   (every type of the mods drawn and compared: RemoteControlSurvey)
  * player safe|mortal|falls|real   (whether the test player takes no harm and hovers where there is no ground: ServerPlayerScript)
  * js &lt;JavaScript&gt;   (the rest of the file, several lines allowed; see DevScript)
@@ -35,6 +36,7 @@ public final class RemoteControl implements java.util.function.Consumer<Minecraf
     private String current;      // id of the command in progress
     private int waitTicks;
     private RemoteControlSurvey survey;
+    private org.kylebeep.legacyconnector.core.drive.ClientDrive drive;
     private String pendingShot;
     private int shotDelay;
 
@@ -108,6 +110,19 @@ public final class RemoteControl implements java.util.function.Consumer<Minecraf
             }
             if (done != null) {
                 survey = null;
+                finish(done);
+            }
+            return;
+        }
+        if (drive != null) {
+            String done;
+            try {
+                done = drive.tick(mc);
+            } catch (RuntimeException e) {
+                done = "error: " + e;
+            }
+            if (done != null) {
+                drive = null;
                 finish(done);
             }
             return;
@@ -222,6 +237,9 @@ public final class RemoteControl implements java.util.function.Consumer<Minecraf
             }
             case "player" -> finish("player " + org.kylebeep.legacyconnector.core.ServerPlayerScript.mode(a[0]));
             case "survey" -> survey = new RemoteControlSurvey(a, out);
+            // "drive <modid> [minutes] [screens]": everything the mod registers is used, and its screens are gone through (core.drive)
+            case "drive" -> drive = new org.kylebeep.legacyconnector.core.drive.ClientDrive(mc, a[0], a.length > 1 ? Integer.parseInt(a[1]) : 2,
+                    a.length > 2 && a[2].equals("screens"));
             case "wait" -> waitTicks = Integer.parseInt(a[0]);
             case "shot" -> {
                 if (a.length < 2 || !a[1].equals("chat")) mc.gui.getChat().clearMessages(false); // "shot <name> chat" leaves the chat in the picture

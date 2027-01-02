@@ -65,12 +65,12 @@ public class EntityXPOrb extends Entity {
     private void mcc$local(int value) {
         mcc$localValue = value;
         var o = mcc$orb();
-        if (o != null) org.kylebeep.legacyconnector.v1_12_2.entity.OrbAccess1122.setValue(o, value);
+        if (o != null) org.kylebeep.legacyconnector.core.MergedOrbs.setValue(o, value);
     }
 
     public static int mcc$get$xpValue(EntityXPOrb e) {
         var o = e.mcc$orb();
-        return o != null ? o.getValue() : e.mcc$localValue;
+        return o != null ? org.kylebeep.legacyconnector.core.MergedOrbs.value(o) : e.mcc$localValue;
     }
 
     public static void mcc$set$xpValue(EntityXPOrb e, int v) {

@@ -52,5 +52,7 @@ net/minecraft/block/BlockFence	canConnectTo	(Lnet/minecraft/world/IBlockAccess;L
 net/minecraftforge/registries/IForgeRegistry$AddCallback	onAdd	(Lnet/minecraftforge/registries/IForgeRegistryEntry;ILjava/util/Map;)V	onAdd	(Lnet/minecraftforge/registries/IForgeRegistryInternal;Lnet/minecraftforge/registries/RegistryManager;ILnet/minecraftforge/registries/IForgeRegistryEntry;Lnet/minecraftforge/registries/IForgeRegistryEntry;)V	3,2,0	declarations
 # up to 1.11.2 the pickup hook was also handed the stack, which it did not read (Forge 1.8.9 ForgeEventFactory.onItemPickup)
 net/minecraftforge/event/ForgeEventFactory	onItemPickup	(Lnet/minecraft/entity/item/EntityItem;Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/item/ItemStack;)I	onItemPickup	(Lnet/minecraft/entity/item/EntityItem;Lnet/minecraft/entity/player/EntityPlayer;)I	0,1,none
+# JEI up to 4.2 named the one method of a subtype interpreter getSubtypeInfo (a class or a lambda of such a jar has only that)
+mezz/jei/api/ISubtypeRegistry$ISubtypeInterpreter	getSubtypeInfo	(Lnet/minecraft/item/ItemStack;)Ljava/lang/String;	apply	(Lnet/minecraft/item/ItemStack;)Ljava/lang/String;
 # up to 1.11.2 a list drew its rows without the partial tick (func_148120_b; 1.12: func_192638_a)
 net/minecraft/client/gui/GuiSlot	drawSelectionBox	(IIII)V	drawSelectionBox	(IIIIF)V	0,1,2,3

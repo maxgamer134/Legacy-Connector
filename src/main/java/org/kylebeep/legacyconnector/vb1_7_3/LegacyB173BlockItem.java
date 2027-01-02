@@ -13,7 +13,12 @@ import org.kylebeep.legacyconnector.util.Declared;
  * item with subtypes (Minefactory's machines are one block with a metadata per machine) names each by the legacy
  * {@code getItemNameIS(stack)} ({@link #setNames}) and shows each with its own model through the {@link #META} model property.
  */
-public class LegacyB173BlockItem extends BlockItem {
+public class LegacyB173BlockItem extends BlockItem implements org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return legacy;
+    }
+
     /** Item model property: the stack's metadata / 16 (models select the subtype with overrides on it). */
     public static final ResourceLocation META = ResourceLocation.fromNamespaceAndPath("legacyconnector", "b173_meta");
 

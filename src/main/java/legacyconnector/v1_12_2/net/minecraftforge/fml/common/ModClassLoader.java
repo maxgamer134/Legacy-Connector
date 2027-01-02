@@ -36,4 +36,13 @@ public class ModClassLoader extends URLClassLoader {
     public Class<?> loadBaseModClass(String modClazzName) throws ClassNotFoundException {
         return Class.forName(modClazzName, false, this);
     }
+
+    /** Whether classes are loaded from that file: one added here, or a loaded mod's jar. */
+    public boolean containsSource(File source) {
+        if (source == null) return false;
+        File wanted = source.getAbsoluteFile();
+        for (URL url : getURLs()) if (url.getPath().equals(wanted.toURI().getPath())) return true;
+        for (var mod : Loader.instance().getModList()) if (mod.getSource() != null && mod.getSource().getAbsoluteFile().equals(wanted)) return true;
+        return false;
+    }
 }

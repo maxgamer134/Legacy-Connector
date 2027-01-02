@@ -64,12 +64,26 @@ public final class NeighbourUpdates {
             }
             UnloadingChunk.wrote(level, pos);
         }
-        if (!enter(level, pos)) return level.setBlock(pos, state, how);
+        boolean quiet = (how & QUIET) != 0 && level instanceof ServerLevel server && server.getServer().isSameThread();
+        if (quiet) quietWrites++;
+        boolean edge = enter(level, pos);
         try {
             return level.setBlock(pos, state, how);
         } finally {
-            atEdge--;
+            if (edge) atEdge--;
+            if (quiet) quietWrites--;
         }
+    }
+
+    /** Quiet writes of old mods that are running. Only the server thread changes it. */
+    private static int quietWrites;
+
+    /**
+     * Whether a sand or gravel hears nothing of the change beside it: a write without flag 1 is running. Up to 1.12 such a write told no block, and sand
+     * that hung in the air stayed until something else changed beside it; today the shape update alone starts its fall.
+     */
+    public static boolean heldUp(LevelAccessor level) {
+        return quietWrites > 0 && level instanceof ServerLevel server && server.getServer().isSameThread();
     }
 
     /**

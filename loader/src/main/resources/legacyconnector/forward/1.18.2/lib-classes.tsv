@@ -6,3 +6,14 @@ dev/architectury/event/events/common/ChatEvent$ChatComponent	org/kylebeep/legacy
 # Architectury 4's RegistryEntry was its ForgeRegistryEntry (getRegistryName/setRegistryName/getRegistryType); Architectury 13 has none. Like
 # ForgeRegistryEntry (forge-classes.tsv) it becomes Object, and its methods reach the registry name helpers of mc-calls.tsv
 dev/architectury/core/RegistryEntry	java/lang/Object
+# JEI 5 to 9: recipe viewer types JEI 19 no longer has (v1_18_2/jei7)
+mezz/jei/api/ingredients/IIngredients	org/kylebeep/legacyconnector/v1_18_2/jei7/IIngredients7
+mezz/jei/api/gui/IRecipeLayout	org/kylebeep/legacyconnector/v1_18_2/jei7/IRecipeLayout7
+mezz/jei/api/gui/ingredient/IGuiIngredientGroup	org/kylebeep/legacyconnector/v1_18_2/jei7/IGuiIngredientGroup7
+mezz/jei/api/gui/ingredient/IGuiItemStackGroup	org/kylebeep/legacyconnector/v1_18_2/jei7/IGuiItemStackGroup7
+mezz/jei/api/gui/ingredient/IGuiFluidStackGroup	org/kylebeep/legacyconnector/v1_18_2/jei7/IGuiFluidStackGroup7
+mezz/jei/api/gui/ingredient/IGuiIngredient	org/kylebeep/legacyconnector/v1_18_2/jei7/IGuiIngredient7
+mezz/jei/api/gui/ingredient/ITooltipCallback	org/kylebeep/legacyconnector/v1_18_2/jei7/ITooltipCallback7
+mezz/jei/api/constants/VanillaRecipeCategoryUid	org/kylebeep/legacyconnector/v1_18_2/jei7/VanillaRecipeCategoryUid7
+mezz/jei/api/recipe/IFocus$Mode	org/kylebeep/legacyconnector/v1_18_2/jei7/FocusMode7
+mezz/jei/api/ingredients/subtypes/ISubtypeInterpreter	org/kylebeep/legacyconnector/v1_18_2/jei7/SubtypeInterpreter7

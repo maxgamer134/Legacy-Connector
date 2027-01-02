@@ -79,6 +79,11 @@ public class ForgeEventFactory {
         return event.success;
     }
 
+    /** Forge up to 1.6.4: the same event without the block's position, which it did not have (y is -1 then, as Forge says it for an unknown one). */
+    public static float getBreakSpeed(EntityPlayer player, Block block, int metadata, float original) {
+        return getBreakSpeed(player, block, metadata, original, 0, -1, 0);
+    }
+
     /** Posts {@code BreakSpeed}; the new mining speed, or -1 when a handler cancelled (the block cannot be mined). */
     public static float getBreakSpeed(EntityPlayer player, Block block, int metadata, float original, int x, int y, int z) {
         var event = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed(player, block, metadata, original, x, y, z);

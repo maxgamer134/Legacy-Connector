@@ -514,4 +514,9 @@ public class MinecraftServer implements ICommandSender, Runnable {
         Thread thread = mcc$server.getRunningThread();
         if (thread != null && thread.getState() == Thread.State.NEW) thread.start();
     }
+
+    /** No usage statistics are collected or sent. */
+    public boolean isSnooperEnabled() {
+        return false;
+    }
 }

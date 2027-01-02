@@ -16,6 +16,10 @@ public class ChunkGeneratorEvent extends Event {
         this.gen = gen;
     }
 
+    public legacyconnector.v1_12_2.net.minecraft.world.gen.IChunkGenerator getGen() {
+        return gen;
+    }
+
     public legacyconnector.v1_12_2.net.minecraft.world.gen.IChunkGenerator getGenerator() {
         return gen;
     }

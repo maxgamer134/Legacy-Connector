@@ -178,6 +178,12 @@ public interface INetHandlerPlayClient extends INetHandler {
     default void handleSpawnMob(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSpawnMob packet) {
     }
 
+    default void handleSpawnExperienceOrb(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSpawnExperienceOrb packet) {
+    }
+
+    default void handleSpawnPainting(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSpawnPainting packet) {
+    }
+
     default void handleSpawnObject(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSpawnObject packet) {
     }
 

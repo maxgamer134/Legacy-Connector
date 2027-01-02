@@ -42,3 +42,7 @@ legacyconnector/v1_20_1/net/minecraftforge/client/ConfigScreenHandler.getGuiFact
 net/neoforged/neoforge/event/level/ChunkDataEvent.getData()Lnet/minecraft/nbt/CompoundTag;	org/kylebeep/legacyconnector/core/ChunkLevelTag.data1165
 net/neoforged/neoforge/event/level/ChunkDataEvent$Load.getData()Lnet/minecraft/nbt/CompoundTag;	org/kylebeep/legacyconnector/core/ChunkLevelTag.data1165
 net/neoforged/neoforge/event/level/ChunkDataEvent$Save.getData()Lnet/minecraft/nbt/CompoundTag;	org/kylebeep/legacyconnector/core/ChunkLevelTag.data1165
+# a mod file's loader was one name; NeoForge lists the language loaders it requires
+net/neoforged/fml/loading/moddiscovery/ModFileInfo.getModLoader()Ljava/lang/String;	org/kylebeep/legacyconnector/v1_16_5/migrate/EarlyMods1165.modLoader
+# Forge's selective resource reload: the game reloads everything
+net/neoforged/neoforge/client/ClientHooks.refreshResources(Lnet/minecraft/client/Minecraft;[Lorg/kylebeep/legacyconnector/v1_16_5/migrate/VanillaResourceType1165;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Probed1165.refreshResources

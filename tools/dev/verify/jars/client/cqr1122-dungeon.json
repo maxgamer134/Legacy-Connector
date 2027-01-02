@@ -1,0 +1,6 @@
+{"suite": "cqr1122-dungeon",
+ "jars": [
+  {"line": ["1.12.2", "Chocolate_Quest_Repoured-1.12.2-2.8.0B"], "file": "Chocolate_Quest_Repoured-1.12.2-2.8.0B.jar", "project": "kE2SJN9H", "version": "h7q1h2ao", "size": 10484138, "sha1": "b1d232b173fe2636cfcca52a60bf7163a36181d6", "sha512": "6a0bf5b869e26eeb3272b92dec6bbe0fc2ecd867c4a4e350b6bfd4c71df23b7f1478d6a4a244d77b90e9d8b19182174f7e89ce8158188271d4def0984a6468ee", "url": "https://cdn.modrinth.com/data/kE2SJN9H/versions/h7q1h2ao/Chocolate_Quest_Repoured-1.12.2-2.8.0B.jar"},
+  {"line": ["1.12.2", "geckolib-forge-1.12.2-3.0.31"], "file": "geckolib-forge-1.12.2-3.0.31.jar", "project": "8BmcQJ2H", "version": "PePYVhnE", "size": 3702893, "sha1": "abab17e7e19cba9ab575425a32419eb9db9cb876", "sha512": "c8ed9400b4bf5a087d959878e4ddf16bb273b7b05cfb00b03f85757ff8b4348877e0b971bc8a69b11f8d01dc18274d14194dd221e6aa914689d53e81c3c91334", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/PePYVhnE/geckolib-forge-1.12.2-3.0.31.jar"}
+ ],
+ "missing": []}

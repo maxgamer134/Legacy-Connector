@@ -385,6 +385,13 @@ the sub-test directory, and `-PcoremodReport` to list the places without equival
   longest part of a large pack's start) in the test folder's `config/modernfix-mixins.properties` whenever ModernFix is among the performance mods.
   `DYNRES=0` leaves the option alone, for example to tell a missing model caused by on-demand loading from one the layer caused.
 
+## Mixed-in interfaces (`tools/compat/check_mixin_interfaces.py`)
+
+`python tools/compat/check_mixin_interfaces.py <neoforge-merged.jar> <translated jars or folder> <layer runtime.jar> <forgified-fabric-api folder>` reads every mixin and
+resolves, on each concrete game class, the methods of the interfaces the mixins add: `CLASH` (two defaults, no class method: the call throws) and `MISSING`
+(no implementation: `AbstractMethodError`). Such a fault otherwise shows only when the game first calls the method. It reads a mixin a plugin switches off as
+applied, and a `MISSING` can be the mod's own (compare its original jar).
+
 ## Quiet merge gate
 
 `tools/dev/gate.sh [compile|index|check ...]` runs the steps in one Gradle invocation with `--continue` (one run reports every failing
@@ -738,6 +745,13 @@ and the two steps (`tools/dev/verify/scenarios/survey-mobs1152.txt`). Options: `
 game: the log's last `[survey]` line is the one before it), `known=STATUS@ns:id` (a finding the mod brings itself: listed, but no failure; write
 the reason above the step), `max=n`. Open the sheet: a picture can change without looking right.
 
+## Members older jars cannot have (`tools/compat/missing_interface_members.py`)
+
+The shim carries the newest shape of its version family, so a jar of an older hosted version can leave an abstract member without a body: an
+`AbstractMethodError` at its first call. The tool reads translated jars (the translation caches by default) and lists such members per source
+version; `--shim <runtime.jar|classes>` names the shim. Each real finding gets the old version's answer: a default body in the shim, or a row in
+`bridge-methods.tsv` when the old method has another name or shape.
+
 ## Re-rating stale rows (`tools/compat/rerate.py`)
 
 Rows of `docs/data/mods.json` rated "fails" long ago often predate fixes, and probe results never override client or corpus rows. `rerate.py`
@@ -798,6 +812,7 @@ shot tc4-book                         screenshot
 logabsent StackOverflowError          fails when logs/latest.log contains the pattern
 serverexpect ^1$ :: server.getPlayerCount()   an expect evaluated on the dedicated server's thread (binding `server`; needs server:)
 serverlogabsent Server thread/ERROR   the same for the dedicated server's logs/latest.log, of every start of it (needs server:)
+crashes: allowed                       the scenario wants a crash report; without this line one (game or server, also written on leaving) fails it
 serverrestart                         the client leaves, the dedicated server saves and stops, a new process opens the same world and the client joins again (needs server:); its earlier logs are server-start<n>*.log
 ```
 
@@ -835,7 +850,7 @@ scenario's `logabsent` reads the launch part of the log and its own part, its fo
 `group.txt`. The first failure ends the group: the scenarios after it run again alone, each in its own client. A launch is about 60% of a
 scenario's time (36 s median on a Linux machine), so a group of n saves about n-1 launches.
 
-Shipped: `tc4-book`, `tc4-bow`, `villager-professions`, `fluid-bucket`, `te147-gauge`, `zen-client-forms`
+Shipped: `tc4-book`, `tc4-bow`, `fluid-bucket`, `te147-gauge`, `zen-client-forms`
 (legacy ZenScript on KubeJS with TConstruct 1.12.2: a liquid's tooltip on its bucket, a `setLocalization` name, an ore-tag fuel burning, a script-hardened
 block digging slower; KubeJS, Rhino and Architectury found through `SEARCH_EXTRA`), `create1165-chunk-unload` (1.16.5 Create's replaced `FULL` status:
 `/create util chunk unload` keeps a chunk from loading until `/create util chunk clear`). Scenario JavaScript that reads block entities or calls legacy block code
@@ -1189,7 +1204,7 @@ In the first pass the project with the most classes stands, because the other mo
 3.3 of a fork is not newer than 1.0.27 of the mod), and a server archive only when there is no other. Two mods that merely bundle one library stay both.
 Such a pass translates only the forks (`checkLegacyMod -PcheckRate=<file with one jar path per line>`), and the output says how many passes ran.
 An old library the layer replaces by a modern mod (JEI 4, Waila, Baubles) has no link result; its record names that mod (`bridge`) and the site says to
-install it (status `native`). `--all-builds` probes everything in one set anyway;
+install it (`native`, not in `probe.json`). `--all-builds` probes everything in one set anyway;
 `--only <regex>` probes a left out build alone. The 1.13.2 to 1.20.1 probes use the gap report, which this does not change.
 
 - `--mc 1.20.1` (Forge 1.20.1 jars) runs `./gradlew gap1201` instead (no shim to link against: the jar is renamed like the layer does and every reference is resolved against Minecraft 1.21.1 + NeoForge + the other jars) and records the same kinds; corpus: `tools/compat/corpus1201.py test-mods-1201`, ranking: `tools/compat/gap1201_rank.py`, results in [Legacy-1.20.1-Corpus](Legacy-1.20.1-Corpus.md).
@@ -1197,7 +1212,7 @@ install it (status `native`). `--all-builds` probes everything in one set anyway
   translator as one set (`FabricSurvey`, the rules of `FabricLane`) and what is left is checked like the Forge jars, against Minecraft 1.21.1, NeoForge, the
   layer's helpers, Sinytra Connector and Forgified Fabric API, Kotlin and Cardinal Components for 1.21.1 (`fabric_probe.py` downloads the builds the
   regression sets pin, SHA-512 checked, into `build/fabric-probe`). The jars inside a jar count as its code. `<report>.status.tsv` has a line for every jar without a
-  link result (`refused`, `version`, `failed`), for a needed mod nobody provides (`needs`: rated `missing-dependency`, Connector stops the game at it) and for
+  link result (`refused`, `version`, `failed`), for a needed mod nobody provides (`needs`: rated `missing-dependency`, Connector stops the game at it, so the mod is not listed) and for
   what the translation took out (`lost`: in the mod's note, not in the rating). A failed or missing jar is a layer gap, never "links"; the Forge reports write the
   same file. `fetch_probe_mods.py "1.20.1 Fabric" <dir>` takes content mods and libraries that no Forge build and no 1.21.1 build covers (`fabric_only_mods.py`).
 - A 1.13.2 to 1.20.1 probe (and `tools/compat/atm9_run.py`, which calls it) needs `build/moddev/artifacts/neoforge-*-merged.jar` and the layer's classes: in a
@@ -1205,6 +1220,27 @@ install it (status `native`). `--all-builds` probes everything in one set anyway
   probe stops with "no build/moddev/artifacts/neoforge-*-merged.jar" (wiki [ATM 9 run](Legacy-1.20.1-ATM9-Run.md), "How to re-run").
 - It runs `./gradlew checkLegacyMod -PlegacyJar=... -PcheckJson=<file>` on all jars as ONE mod set (mods that extend each other link), then
   merges the per-jar records into `docs/data/mods.json` with source `probe`.
+- **What is not listed** (2027-01-01). A mod that needs a mod or library the set does not hold (`gap_dep`, every version, also when it links otherwise), what the
+  layer skips for a native build (`native`) and what it does not translate (`obsolete`) have no row or count in `probe.json`; `mods.json` has no entry for
+  `gap_dep` and `obsolete` (an earlier probe entry of that mod and version is removed) and keeps the `native` ones, which tell a searcher to install the
+  native build. The run prints how many were left out and why. Engine mods stay listed.
+- **Declared dependencies** (1.13.2 to 1.20.x; Fabric `depends` through the gap tool): a mandatory `mods.toml` dependency off the client, also of a nested
+  mod, that no jar of the set declares or provides and that is not the game's, the layer's or a library of `libraries.tsv` makes the mod `gap_dep` even
+  when it links.
+- **Where a missing reference comes from** (`tools/compat/gap_origin.py`, stored in the record as `gapOrigin`, judged against the classes of every jar of the
+  folder, jars in jars included, and for Fabric the native mods beside the set): ours (Minecraft, Forge, NeoForge, the layer, or code the jar ships that did not
+  survive the translation: `gap_shim`, whatever else is missing), another mod's build without that member or class (`gap_mod`), an absent mod or library
+  (`gap_dep`), removed Java code (`gap_lib`), or the mod's own defect (a class of its own it never shipped, `mod-defects.tsv`).
+- **Wanted dependencies.** `docs/data/probe-wanted.json` (kept on `site-data` with the other data) lists per Minecraft version the missing mod ids and packages, who
+  needs them, since when and in how many runs. With `--resolve-deps` the next run downloads them before its first pass. Dependencies the Modrinth search does not
+  find by name go into `tools/compat/probe-deps.tsv` (version, id or package root, project slug or https URL with SHA-256). An entry goes when the dependency is found.
+- **Another version of another mod** (`other_builds.py`, with `--resolve-deps`). The set holds the newest build of every mod, and a mod rated `gap_mod` because the
+  newest build lacks what it uses is probed again in a small group: the mod, the other build and the jars its classes name, never two jars with the same classes.
+  The other build is a pin of `probe-builds.tsv` (URL and SHA-256), else up to two older Modrinth builds of the same project that declare the missing members; a set
+  with two copies of one package is tried without the copy that lacks the member. The better result counts and its note names the build; without one the row says
+  `needs <mod> in another version; none found`. At most four groups per version, none after `PROBE_OTHER_BUILDS_UNTIL` (epoch seconds).
+- **Cleaning published data** from before these rules: `python tools/compat/clean_site_data.py [--data DIR] [--write]` (local-pack runs, native and obsolete rows and
+  counts; dry run by default). A local pack run (`atm9_run.py`) is no site data: `--write` records it in `tools/dev/atm9-probe.json`, which `gen_suites_1201.py` reads.
 - `links` (every reference resolves; missing legacy API is synthesized) becomes status `loads`, `unresolved` becomes `fails` with the first
   unresolved references in the note. Library jars without a mod are not listed; a coremod jar listed by its plugin's mod container
   (`CoreModContainers`, Player API) counts as a mod: its record's mod has `"source": "coremod container"`, and the site note says so.
@@ -1231,9 +1267,9 @@ install it (status `native`). `--all-builds` probes everything in one set anyway
     when it translates such a jar. The gap tool writes `<report>.engine.tsv`, and `tools/compat/probe.py` lists the flagged jars as "engine suspects" and records
     `engineSuspect`. Check each flagged jar by hand before adding a row. `java -cp <loader classes + asm> org.kylebeep.legacyconnector.loader.EngineSignature <jar or dir>...`
     surveys a folder.
-  - **Since 2026-12-21 `native` is no longer a kind of new runs**: a mod with a native NeoForge 1.21.1 build is rated by its own link result like every
+  - **Since 2026-12-21 `native` is no longer a rating**: a mod with a native NeoForge 1.21.1 build is rated by its own link result like every
     other mod (the maintainer wants the 1.16.5-1.20.1 numbers to cover every jar) and only carries the `nativeUrl` hint; only the libraries the layer itself skips for
-    their native build are still counted as `native`, and so is an old library the layer replaces by a modern mod (NEI, JEI 4, Waila, Baubles, The One Probe,
+    their native build are `native` (in `mods.json` alone since 2027-01-01), and so is an old library the layer replaces by a modern mod (NEI, JEI 4, Waila, Baubles, The One Probe,
     Patchouli; `bridge` in its record names the mod to install). Runs recorded before that date keep their `native` counts, and the site still draws them. What follows
     describes the lookup, which is unchanged, and the old status.
   - Packages several jars of the set ship (a fork beside the original mod, two mods shading two versions of a library): every jar is linked against its
@@ -1282,7 +1318,7 @@ install it (status `native`). `--all-builds` probes everything in one set anyway
   project's file list from cfwidget and the jar from CurseForge's CDN (no API key; size and zip checked). Same rule for the jars.
 - **CI.** `.github/workflows/probe.yml` runs fetch + probe for every supported version (1.2.5 in a separate, non-failing step: MCArchive jars, mapping download at build time; 1.15.2, 1.14.4, 1.13.2, the Fabric versions, 1.3.2, 1.1 and 1.0 in the second job `probe-new`, which starts after the first because both write the same data files) on every published release, weekly and on demand
   (`workflow_dispatch`, input `limit`; the input `versions`, e.g. `1.20.1 Fabric, 1.19.2 Fabric`, probes only those and skips the first job; one version is
-  `tools/compat/probe_ci.sh <version>`), then commits `docs/data/mods.json` and `docs/data/probe.json`. The jars exist only on the runner.
+  `tools/compat/probe_ci.sh <version>`), then pushes `docs/data/mods.json`, `probe.json` and `probe-wanted.json` to `site-data`. The jars exist only on the runner.
   Local runs against your own corpus (`test-mods2`) work the same way, only the committed results matter.
 
 ## Copy survey (could the old game's own code fill the stubs?)
@@ -1590,6 +1626,10 @@ as in 1.7.10); downward ones end at the floor the shim worlds emulate below the 
 a new hit is a bug only if it reads the world through a path that does not emulate that floor.
 
 ## Bytecode check (VerifyError smoke test without the game)
+
+`checkLegacyMod` also lists the abstract methods a translated jar's concrete classes and lambdas leave open (`OpenAbstracts`, `abstractOpen` in the
+`-PcheckJson` record): an interface of the game or a library changed shape, the references all link, and the first call is an `AbstractMethodError`. It does
+not change the jar's rating.
 
 `checkLegacyMod` also runs `loader/.../tools/BytecodeCheck` on every translated jar (on by default; `-Pverify=false` skips it): ASM's data-flow analyzer
 over each method of every class, client-only classes included, with type relations answered by `Hierarchy` from class files (nothing is loaded or

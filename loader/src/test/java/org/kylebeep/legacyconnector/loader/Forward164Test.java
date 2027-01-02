@@ -54,4 +54,18 @@ class Forward164Test {
         assertEquals("net/minecraft/block/Block", n.mcpClass("aqz"));
         assertNull(n.mcpClass("net"));
     }
+
+    /** Jars of 1.5.2 and 1.6.4 rebuilt with newer tools name game classes net/minecraft/src/<Name>, beside SRG member names. */
+    @Test
+    void flatClassNamesOfRebuiltJarsAreThePackagedClasses() {
+        for (LegacyVersion v : new LegacyVersion[] {LegacyVersion.V1_5_2, LegacyVersion.V1_6_4}) {
+            assertEquals("net/minecraft/client/gui/GuiScreen", ForwardRenames.flat(v, "net/minecraft/src/GuiScreen"), v.id());
+            assertEquals("net/minecraft/client/gui/GuiScreen$Inner", ForwardRenames.flat(v, "net/minecraft/src/GuiScreen$Inner"), v.id());
+            assertEquals("net/minecraft/command/CommandBase", ForwardRenames.flat(v, "net/minecraft/src/CommandBase"), v.id());
+            // ModLoader's API has no packaged name, and a mod's own class beside it stays
+            assertEquals("net/minecraft/src/ModLoader", ForwardRenames.flat(v, "net/minecraft/src/ModLoader"), v.id());
+            assertEquals("net/minecraft/src/mod_Example", ForwardRenames.flat(v, "net/minecraft/src/mod_Example"), v.id());
+        }
+        assertEquals("net/minecraft/src/GuiScreen", ForwardRenames.flat(LegacyVersion.V1_7_10, "net/minecraft/src/GuiScreen"));
+    }
 }

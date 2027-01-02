@@ -130,15 +130,27 @@ public final class ScreenEvents1710 {
 
     /** Forge asked for every screen, whoever opened it; a handler can keep it closed or put another in its place. */
     static void onOpening(ScreenEvent.Opening e) {
-        if (!wants(GuiOpenEvent.class) || waits(e.getNewScreen())) return;
+        // a replaced screen coming back after the replacement failed is not offered to be replaced again
+        if (ScreenGuard.REPLACED.restoring(e.getNewScreen()) || !wants(GuiOpenEvent.class) || waits(e.getNewScreen())) return;
         GuiScreen original = hosted(e.getNewScreen());
         if (original == null) original = ModernViews1710.opening(e.getNewScreen());
         GuiOpenEvent legacy = new GuiOpenEvent(original);
-        if (MinecraftForge.EVENT_BUS.post(legacy)) {
-            e.setCanceled(true);
+        net.minecraft.client.gui.screens.Screen meant = e.getNewScreen();
+        var announcement = ScreenGuard.REPLACED.begin(() -> meant);
+        boolean cancelled;
+        try {
+            cancelled = MinecraftForge.EVENT_BUS.post(legacy);
+        } finally {
+            ScreenGuard.REPLACED.end(announcement);
+        }
+        if (cancelled) {
+            // the mod cancelled to show a screen that failed before, and nothing took its place: the game's opens
+            if (!(announcement.refused() && net.minecraft.client.Minecraft.getInstance().screen == e.getCurrentScreen())) e.setCanceled(true);
         } else if (legacy.gui != original && !ScreenGuard.broken(legacy.gui)
                 && (legacy.gui == null || !ModernViews1710.dresses(legacy.gui, original, e.getNewScreen()))) {
-            e.setNewScreen(legacy.gui == null ? null : ClientGui.inPlaceOf(e.getNewScreen(), legacy.gui));
+            net.minecraft.client.gui.screens.Screen shown = legacy.gui == null ? null : ClientGui.inPlaceOf(meant, legacy.gui);
+            ScreenGuard.REPLACED.replaces(shown, () -> meant);
+            e.setNewScreen(shown);
         }
     }
 }
