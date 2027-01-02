@@ -1,49 +1,22 @@
 name: Check
 
-# The merge gate in CI (tools/dev/gate.sh): compile, shim index, and `check` (the unit tests of the runtime and the loader, the shim
-# member check, the mod-specific code check) on every pull request and every push to master. The regression suites
-# (tools/dev/verify.sh) need mod jars that cannot be redistributed, so they stay a local step.
+# A throwaway branch: only the test classes named in tools/dev/gh-tests/plan.json, then its controls. The whole gate is not run here.
+run-name: "Own tests: ${{ github.ref_name }}"
 on:
-  pull_request:
-  push:
-    branches: [master]
-    paths-ignore:
-      - "docs/**"
-      - "**.md"
-      - ".github/description/**"
-      - ".github/ISSUE_TEMPLATE/**"
-      - "tools/compat/**"
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: check-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  check:
+  own-tests:
+    name: Own tests
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 2   # the commit before: the pull request's base, or master before a push of one commit
-
-      # What the gate below would reject after minutes, in the first one. A push to master is only told (a warning), never failed by it.
-      - name: Quick check
-        continue-on-error: ${{ github.event_name != 'pull_request' }}
-        env:
-          BEFORE: ${{ github.event.before }}
-        run: |
-          base=
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            base=$(git rev-parse -q --verify 'HEAD^1') || base=
-          elif [ -n "$BEFORE" ] && git fetch -q --depth=1 origin "$BEFORE"; then
-            base=$BEFORE
-          fi
-          python3 tools/dev/quick_check.py $base
+          persist-credentials: false
 
       - uses: actions/setup-java@v6
         with:
@@ -51,137 +24,33 @@ jobs:
           java-version: 21
 
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
 
-      - name: Pinned downloads
-        uses: ./.github/actions/pinned-downloads
+      # The old Forge and MCP archives from the default branch's cache, so that an outage of their server ends no run. Nothing is saved here.
+      - name: Name the folder of the pinned downloads
+        if: hashFiles('gradle/pinned-downloads.tsv') != ''
+        run: echo "LEGACYCONNECTOR_DOWNLOADS=$HOME/legacyconnector-downloads" >> "$GITHUB_ENV"
 
-      - name: Gate (compile, shim index, check)
-        run: |
-          chmod +x gradlew
-          JAVA_HOME_21="$JAVA_HOME" bash tools/dev/gate.sh
+      - name: Restore the pinned downloads
+        if: hashFiles('gradle/pinned-downloads.tsv') != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/legacyconnector-downloads
+          key: pinned-downloads-${{ hashFiles('gradle/pinned-downloads.tsv') }}
+          restore-keys: |
+            pinned-downloads-
 
-      # tools/dev/shim-members.txt.gz written anew from this build's index, for a commit that takes or moves members on purpose
-      - name: Shim member list of this build
-        if: always()
-        run: |
-          index=build/generated/shimIndex/legacyconnector/shim-index.txt
-          if [ -f "$index" ]; then python3 tools/dev/check_shim_members.py --update --snapshot build/devtools/shim-members.txt.gz; fi
+      - name: Run the named test classes
+        env:
+          ORG_GRADLE_PROJECT_testTables: 'true'
+        run: python3 tools/dev/gh-tests/own_tests.py tools/dev/gh-tests/plan.json
 
-      - name: Upload the shim member list
+      - name: Upload the report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: shim-members
-          path: build/devtools/shim-members.txt.gz
+          name: own-tests
+          path: build/own-tests
           if-no-files-found: ignore
-
-      - name: Upload the gate log and test reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gate-reports
-          path: |
-            build/devtools/gate.log
-            build/reports/tests
-            loader/build/reports/tests
-          if-no-files-found: ignore
-
-  # This comparison builds its own classes and fetches only temporary official jars, so it can run beside the gate.
-  original-check:
-    name: Original API Comparison
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Pinned downloads
-        uses: ./.github/actions/pinned-downloads
-
-      # The official old jars are fetched for this step alone and deleted afterward: never cached, uploaded, or printed.
-      - name: Original against ours (fetches the official jars, keeps nothing)
-        run: bash tools/dev/original-check/run.sh
-
-      - name: Upload original comparison reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: original-check-reports
-          path: build/devtools/original-check
-          if-no-files-found: ignore
-
-  server-smoke:
-    name: NeoForge Server Smoke Test
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Pinned downloads
-        uses: ./.github/actions/pinned-downloads
-
-      - name: Start, tick, and stop the headless server
-        env:
-          MINECRAFT_EULA: 'true'
-        run: bash tools/dev/server-smoke.sh
-
-      - name: Upload server logs and crash reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: server-smoke-reports
-          path: |
-            build/devtools/server-smoke/*/gradle.log
-            build/devtools/server-smoke/*/logs/latest.log
-            build/devtools/server-smoke/*/crash-reports/
-          if-no-files-found: ignore
-
-  # the jar players get, in a NeoForge server set up by the official installer: the other jobs run from the build folders
-  packaged-smoke:
-    name: Packaged Jar Smoke Test
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Pinned downloads
-        uses: ./.github/actions/pinned-downloads
-
-      - name: Build the jar, start and stop the server three times
-        env:
-          MINECRAFT_EULA: 'true'
-        run: bash tools/dev/packaged-smoke.sh
-
-      - name: Upload server logs and crash reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: packaged-smoke-reports
-          path: build/devtools/packaged-smoke/*/reports/
-          if-no-files-found: ignore
+          retention-days: 7

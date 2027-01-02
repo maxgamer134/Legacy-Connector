@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/v1_19_2/migrate/Stage1Blocks.java b/src/main/java/org/kylebeep/legacyconnector/v1_19_2/migrate/Stage1Blocks.java
+index c9028c4820..be4f160673 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/v1_19_2/migrate/Stage1Blocks.java
++++ b/src/main/java/org/kylebeep/legacyconnector/v1_19_2/migrate/Stage1Blocks.java
+@@ -13,7 +13,7 @@ public final class Stage1Blocks {
+ 
+     /** A sign takes its text before it has a level, as in a structure while the land is made; 1.20's own update asks the level. */
+     private static boolean change(SignBlockEntity sign, java.util.function.UnaryOperator<net.minecraft.world.level.block.entity.SignText> change) {
+-        if (sign.getLevel() != null) return sign.updateText(change, true);
++        if (sign != null) return sign.updateText(change, true);
+         sign.frontText = change.apply(sign.frontText);
+         return true;
+     }

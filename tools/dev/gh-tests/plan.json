@@ -1,0 +1,16 @@
+{
+ "main": [
+  "*.SignBeforeLevelTest"
+ ],
+ "loader": [],
+ "controls": [
+  {
+   "name": "sign-alone-main",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "*.SignBeforeLevelTest"
+   ],
+   "loader": []
+  }
+ ]
+}
