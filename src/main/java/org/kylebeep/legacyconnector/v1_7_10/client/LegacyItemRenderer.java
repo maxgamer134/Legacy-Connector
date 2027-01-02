@@ -137,13 +137,13 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
             if (type != ItemRenderType.INVENTORY && type != ItemRenderType.ENTITY && view.getItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemBlock ib
                     && view.getItemSpriteNumber() == 0 && holdBlock(ib.mcc$block(), view, context, pose, buffers, light, overlay)) return;
             if (context != ItemDisplayContext.GUI) {
-                renderIcon(view, pose, buffers, light, overlay, true);
+                renderIcon(view, pose, buffers, light, overlay, true, false);
                 return;
             }
             // RenderItem drew a slot's icon with lighting off; lit it took half the light
             Object slot = RenderContext.beginSlotItem(false);
             try {
-                renderIcon(view, pose, buffers, light, overlay, true);
+                renderIcon(view, pose, buffers, light, overlay, true, true);
             } finally {
                 RenderContext.endSlotItem(slot);
             }
@@ -452,10 +452,20 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     /** The stack's plain icon in the 0..1 square of an item model (what a slot draws when no renderer is asked), for {@code RenderItem}'s self-draw. */
     public static void drawPlainIcon(ItemStack view, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        renderIcon(view, pose, buffers, light, overlay, false);
+        renderIcon(view, pose, buffers, light, overlay, false, true);
     }
 
-    private static void renderIcon(ItemStack view, PoseStack pose, MultiBufferSource buffers, int light, int overlay, boolean shimmer) {
+    /**
+     * One pass of an icon. In a slot ({@code flat}) 1.7.10 drew it as a single face; the sides of the item in the hand, two faces for each row and column of
+     * the picture, are edge-on there, and a screen with some hundred such items spent most of its frame on them.
+     */
+    static void drawIcon(legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator t, float u1, float v1, float u2, float v2, int width, int height, boolean flat) {
+        if (flat) legacyconnector.v1_7_10.net.minecraft.client.renderer.ItemRenderer.mcc$renderFace(t, u1, v1, u2, v2);
+        else legacyconnector.v1_7_10.net.minecraft.client.renderer.ItemRenderer.renderItemIn2D(t, u1, v1, u2, v2, width, height, 1F / 16F);
+    }
+
+    /** {@code flat}: as in a slot, one face without thickness. */
+    private static void renderIcon(ItemStack view, PoseStack pose, MultiBufferSource buffers, int light, int overlay, boolean shimmer, boolean flat) {
         var item = view.getItem();
         pose.pushPose();
         RenderContext.beginWorld(pose, buffers, light, overlay);
@@ -483,10 +493,10 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                 if (icon == null) continue;
                 int color = item.getColorFromItemStack(view, pass);
                 legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glColor4f((color >> 16 & 255) / 255F, (color >> 8 & 255) / 255F, (color & 255) / 255F, 1F);
-                legacyconnector.v1_7_10.net.minecraft.client.renderer.ItemRenderer.renderItemIn2D(legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$get$instance(),
-                        icon.getMinU(), icon.getMinV(), icon.getMaxU(), icon.getMaxV(), icon.getIconWidth(), icon.getIconHeight(), 1F / 16F);
+                drawIcon(legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$get$instance(),
+                        icon.getMinU(), icon.getMinV(), icon.getMaxU(), icon.getMaxV(), icon.getIconWidth(), icon.getIconHeight(), flat);
                 if (shimmer && item.hasEffect(view, pass) && !Boolean.FALSE.equals(view.mcc$modern().get(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE))) {
-                    shimmer(icon.getIconWidth(), icon.getIconHeight());
+                    shimmer(icon.getIconWidth(), icon.getIconHeight(), flat);
                     textures.bindTexture(textures.getResourceLocation(view.getItemSpriteNumber()));
                 }
             }
@@ -506,7 +516,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
      * 1.7.10's shimmer of an icon with thickness ({@code ItemRenderer.renderItem}): the same faces twice more with the scrolling enchantment texture, additive,
      * where the icon has pixels (depth EQUAL). The game adds no shimmer to an item that draws itself, and an icon drawn here is one.
      */
-    private static void shimmer(int width, int height) {
+    private static void shimmer(int width, int height, boolean flat) {
         legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().getTextureManager().bindTexture(GLINT);
         boolean lighting = RenderContext.isLightingEnabled();
         legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDepthFunc(514); // GL_EQUAL
@@ -523,8 +533,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
             RenderContext.translate(k == 0 ? now % 3000L / 3000F * 8F : -(now % 4873L / 4873F * 8F), 0F, 0F);
             RenderContext.rotate(k == 0 ? -50F : 10F, 0F, 0F, 1F);
             legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glMatrixMode(5888); // GL_MODELVIEW
-            legacyconnector.v1_7_10.net.minecraft.client.renderer.ItemRenderer.renderItemIn2D(legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$get$instance(),
-                    0F, 0F, 1F, 1F, width, height, 1F / 16F);
+            drawIcon(legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$get$instance(), 0F, 0F, 1F, 1F, width, height, flat);
             legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glMatrixMode(5890);
             legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glPopMatrix();
             legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glMatrixMode(5888);

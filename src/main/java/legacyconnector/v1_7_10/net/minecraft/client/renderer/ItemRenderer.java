@@ -254,11 +254,8 @@ public class ItemRenderer {
         }
     }
 
-    /**
-     * Draws an item icon as a flat sprite with thickness: the front and back faces, and one strip per pixel along each edge
-     * (the thick look of held tools). {@code u1..v2} are the icon's atlas coordinates, {@code width}/{@code height} its pixels.
-     */
-    public static void renderItemIn2D(Tessellator t, float u1, float v1, float u2, float v2, int width, int height, float thickness) {
+    /** The icon as {@code RenderItem} drew it in a slot: one face, where {@link #renderItemIn2D} has its front. */
+    public static void mcc$renderFace(Tessellator t, float u1, float v1, float u2, float v2) {
         t.startDrawingQuads();
         t.setNormal(0.0F, 0.0F, 1.0F);
         t.addVertexWithUV(0.0D, 0.0D, 0.0D, u1, v2);
@@ -266,6 +263,14 @@ public class ItemRenderer {
         t.addVertexWithUV(1.0D, 1.0D, 0.0D, u2, v1);
         t.addVertexWithUV(0.0D, 1.0D, 0.0D, u1, v1);
         t.draw();
+    }
+
+    /**
+     * Draws an item icon as a flat sprite with thickness: the front and back faces, and one strip per pixel along each edge
+     * (the thick look of held tools). {@code u1..v2} are the icon's atlas coordinates, {@code width}/{@code height} its pixels.
+     */
+    public static void renderItemIn2D(Tessellator t, float u1, float v1, float u2, float v2, int width, int height, float thickness) {
+        mcc$renderFace(t, u1, v1, u2, v2);
         t.startDrawingQuads();
         t.setNormal(0.0F, 0.0F, -1.0F);
         t.addVertexWithUV(0.0D, 1.0D, -thickness, u1, v1);
