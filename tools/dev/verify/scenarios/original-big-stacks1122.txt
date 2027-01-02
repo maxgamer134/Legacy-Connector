@@ -1,7 +1,7 @@
 # Stacks up to 8192 with StackUp and a CraftTweaker script (1.12.2): in a new world crafted, shift clicked, taken up by a hopper, thrown down and picked up, lost in a
 # death and found again, kept in the game's and in a mod's own inventory (Mekanism's personal chest) through saving and reopening, and thrown out of a broken
 # chest; then a world the original 1.12.2 server made with the same mods and script (spec forge1122stacks): every count as the original saved it.
-#   SEARCH_EXTRA=<test jars> JAVA8_HOME=<Java 8> MINECRAFT_EULA=true tools/dev/verify-client.sh big-stacks1122
+#   SEARCH_EXTRA=<test jars> JAVA8_HOME=<Java 8> MINECRAFT_EULA=true tools/dev/verify-client.sh original-big-stacks1122
 mods: 1.12.2 StackUp-0.2.5
 mods: 1.12.2 CraftTweaker2-1.12-4.1.20.574
 mods: 1.12.2 Mekanism-1.12.2
@@ -10,7 +10,7 @@ original: forge1122stacks
 player: mortal
 failures: all
 wait 40
-js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/big-stacks1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/original-big-stacks1122.js").normalize().toAbsolutePath())); "loaded"
 expect ^cobblestone 8192, oak_planks 8192, birch_planks 8192, oak_log 8192, ender_pearl 4096, gravel 64, diamond_sword 1 stackup true$ :: BS.sizes()
 cmd /gamerule doMobSpawning false
 cmd /gamemode survival
@@ -58,7 +58,7 @@ wait 40
 js BS.toItems(0, -60, 0, 8)
 wait 60
 expect ^cobblestone 5000$ :: BS.inv()
-shot big-stacks1122-new
+shot original-big-stacks1122-new
 # saved and opened again
 reload
 wait 60
@@ -94,4 +94,4 @@ expect ^cobblestone 2000$ :: BS.box(6, 150, 1)
 expect ^items 5000$ :: BS.lying(10, 150, 1, 2)
 expect ^cobblestone 8192, ender_pearl 4096, osmium_ingot 3000$ :: BS.inv()
 expect ^cobblestone 5000$ :: BS.ender()
-shot big-stacks1122-original
+shot original-big-stacks1122-original

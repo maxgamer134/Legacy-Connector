@@ -15,24 +15,26 @@ import org.kylebeep.legacyconnector.GameForTests;
 
 /** An old mod or script that gives one of the game's own items another stack size, as CraftTweaker's {@code <minecraft:cobblestone>.maxStackSize = 8192} does. */
 class VanillaStackSizesTest {
-    private static final List<Item> TOUCHED = List.of(Items.COBBLESTONE, Items.GRAVEL, Items.WHITE_WOOL, Items.RED_WOOL, Items.BLACK_WOOL, Items.INK_SAC, Items.BONE_MEAL,
-            Items.ENDER_PEARL, Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.DIAMOND_SWORD, Items.BARRIER);
+    /** Filled once the game is booted: the items cannot be read before. */
+    private static List<Item> touched;
     private final List<DataComponentMap> before = new java.util.ArrayList<>();
 
     @BeforeAll
     static void game() {
         GameForTests.boot();
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
+        touched = List.of(Items.COBBLESTONE, Items.GRAVEL, Items.WHITE_WOOL, Items.RED_WOOL, Items.BLACK_WOOL, Items.INK_SAC, Items.BONE_MEAL,
+                Items.ENDER_PEARL, Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.DIAMOND_SWORD, Items.BARRIER);
     }
 
     @BeforeEach
     void remember() {
-        for (Item item : TOUCHED) before.add(item.components());
+        for (Item item : touched) before.add(item.components());
     }
 
     @AfterEach
     void restore() {
-        for (int i = 0; i < TOUCHED.size(); i++) TOUCHED.get(i).components = before.get(i);
+        for (int i = 0; i < touched.size(); i++) touched.get(i).components = before.get(i);
     }
 
     private static int size(Item item) {
