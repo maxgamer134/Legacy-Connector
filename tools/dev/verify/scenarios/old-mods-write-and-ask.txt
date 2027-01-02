@@ -81,3 +81,5 @@ expect within 20 ^BUTTONS out out in$ :: sButtons()
 cmd /gamerule randomTickSpeed 3
 wait 10
 shot old-mods-write-and-ask-reopened
+# a mod that takes the list of items out of the data hands them over itself: the barrels at x 1 (1.12.2) and 2 (1.7.10) get none out of the rest, and lose what they held
+expect ^TAKEN OUT 0 0$ :: sS(function(w){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(w),P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),T=Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound'),V=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(w),O=Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound'),n=W.getTileEntity(new P(-2,150,6)).writeToNBT(new T()),o=new O();n.removeTag('Items');W.getTileEntity(new P(1,152,7)).readFromNBT(n);V.getTileEntity(-2,150,6).writeToNBT(o);o.removeTag('Items');V.getTileEntity(2,152,7).readFromNBT(o);return 'TAKEN OUT '+[1,2].map(function(x){return w.getBlockEntity(new sP(x,152,7)).countItem(sI.APPLE);}).join(' ');})

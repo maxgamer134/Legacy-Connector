@@ -31,7 +31,7 @@ public class VanillaInventoryTile extends TileEntity implements IInventory {
     @Override
     public void readFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         super.readFromNBT(tag);
-        if (inv instanceof net.minecraft.world.level.block.entity.BlockEntity be) org.kylebeep.legacyconnector.core.MovedBlockEntities.read(be, tag.mcc$modern());
+        if (inv instanceof net.minecraft.world.level.block.entity.BlockEntity be) org.kylebeep.legacyconnector.core.MovedBlockEntities.readItems(be, inv, tag.mcc$modern());
         ViewItems1710.read(this, inv, tag);
     }
 

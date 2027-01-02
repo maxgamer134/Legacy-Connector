@@ -184,6 +184,22 @@ class AnsweredTile1710Test {
         assertSame(Items.BEEF, to.getItems().get(1).getItem());
     }
 
+    /** A mod that hands the items over itself takes their list out of the tag, as it did in 1.7.10: they do not come a second time out of the other data. */
+    @Test
+    void whoTakesTheItemsOutOfTheTagGetsNoneBack() throws Exception {
+        for (boolean first : new boolean[] {true, false}) {
+            var to = level();
+            barrel(to).setItem(4, new ItemStack(Items.BREAD, 2));
+            NBTTagCompound tag = carried();
+            tag.removeTag("Items");
+            TileEntity made = legacy(Blocks.BARREL).createTileEntity(null, 0);
+            if (first) made.readFromNBT(tag);
+            World.mcc$wrap((Level) to).setTileEntity(1, 64, 2, made);
+            if (!first) made.readFromNBT(tag);
+            assertTrue(barrel(to).isEmpty(), first ? "read, then put" : "put, then read");
+        }
+    }
+
     /** The contents come once: a tag read into one that holds something replaces that and adds nothing, also when it is read twice. */
     @Test
     void whatTheBlockHeldIsReplacedAndNothingIsDoubled() {
