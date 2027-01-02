@@ -385,6 +385,7 @@ public final class ItemStack {
             replacement.applyComponents(mcc$stack.getComponentsPatch());
             if (storedMeta != null) replacement.set(org.kylebeep.legacyconnector.core.data.CompatComponents.legacyMeta(), storedMeta);
             else replacement.remove(org.kylebeep.legacyconnector.core.data.CompatComponents.legacyMeta());
+            ItemBridge.numberAsWear(replacement);
         }
         if (mcc$wrapped && !mcc$stack.isEmpty() && !replacement.isEmpty()) {
             // a view of the stack a slot holds: change that stack, as 1.7.10 did (the slot keeps no copy)
@@ -711,6 +712,7 @@ public final class ItemStack {
         // the components the legacy tag carried go back where they came from (see ComponentCarrier)
         var carried = shown.get(ComponentCarrier.KEY);
         boolean applies = carried != null && (base.whole || !carried.equals(base.carried));
+        int number = applies && base.whole ? ItemBridge.legacyDamage(mcc$item, mcc$stack) : 0;
         var applied = applies ? ComponentCarrier.apply(mcc$stack, carried) : null;
 
         CompoundTag raw = parts.strip(mcc$stack, shown);
@@ -729,6 +731,8 @@ public final class ItemStack {
         boolean[] own = parts.write(mcc$stack, shown, base.whole || applies ? null : base.values, applied, current == null ? null : current.getUnsafe(), raw);
         if (special && raw.isEmpty()) mcc$stack.remove(DataComponents.CUSTOM_DATA);
         else mcc$stack.set(DataComponents.CUSTOM_DATA, CustomData.of(raw));
+        ItemBridge.numberAsWear(mcc$stack); // a tool whose maximum its tag tells
+        if (applies && base.whole) ItemBridge.numberCounts(mcc$stack, number);
         mcc$enchantmentsWait = !EnchantmentTags.ready() && EnchantmentTags.waiting(mcc$stack);
 
         if (stale) mcc$bringUp(shown, raw, own);

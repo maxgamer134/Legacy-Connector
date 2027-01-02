@@ -2091,6 +2091,29 @@ public final class ItemBridge {
         return stack.isDamageableItem() || stack.has(DataComponents.UNBREAKABLE) && stack.has(DataComponents.MAX_DAMAGE);
     }
 
+    /**
+     * The number of a stack made before its tag or its newer components were on it (a save, a message, a mod's own record of number, damage and tag). A tool
+     * whose maximum only those tell was no tool then, and its damage was kept as a value without a meaning: it came back unworn. Now that the stack is
+     * whole, that value is its wear. The wildcard stays.
+     */
+    public static void numberAsWear(net.minecraft.world.item.ItemStack stack) {
+        Integer number = stack.get(CompatComponents.legacyMeta());
+        if (number == null || number <= 0 || number == Short.MAX_VALUE || stack.getItem() instanceof LegacyItemHolder
+                || !hasDurability(stack) && !stack.has(DataComponents.MAX_DAMAGE)) return; // a save of an earlier version kept the maximum alone
+        stack.remove(CompatComponents.legacyMeta());
+        stack.setDamageValue(number);
+    }
+
+    /**
+     * The number is what 1.7.10 mods see and change. A stack with a durability of its own has its wear among the components that travel beside it too, and
+     * those do not know of a mod that repaired the saved tool. Wear too large for the saved number is the same wear when the number is what is left of it.
+     */
+    public static void numberCounts(net.minecraft.world.item.ItemStack stack, int number) {
+        if (number != Short.MAX_VALUE && !(stack.getItem() instanceof LegacyItemHolder) && stack.has(DataComponents.DAMAGE)
+                && org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.wornByItself(stack)
+                && (short) stack.getDamageValue() != (short) number) stack.setDamageValue(number);
+    }
+
     public static int legacyDamage(Item item, net.minecraft.world.item.ItemStack stack) {
         Integer explicit = stack.get(CompatComponents.legacyMeta());
         if (explicit != null) {
@@ -2299,6 +2322,8 @@ public final class ItemBridge {
             var said = modern.getComponentsPatch();
             net.minecraft.core.component.DataComponentPatch.CODEC.parse(ops, saved).result()
                     .ifPresent(newer -> modern.applyComponents(newer.forget(type -> said.get(type) != null)));
+            numberAsWear(modern);
+            numberCounts(modern, nbt.getShort("Damage"));
         } catch (RuntimeException | LinkageError e) {
             // item, number and tag stay
         }

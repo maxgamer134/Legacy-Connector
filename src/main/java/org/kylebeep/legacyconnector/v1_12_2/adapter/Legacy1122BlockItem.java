@@ -445,6 +445,12 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem impl
     }
 
     @Override
+    public void verifyComponentsAfterLoad(ItemStack stack) {
+        super.verifyComponentsAfterLoad(stack);
+        Legacy1122Item.movedWear(legacy, stack);
+    }
+
+    @Override
     public boolean mcc$damageable(ItemStack stack) {
         return Legacy1122Item.damageable(legacy, stack);
     }

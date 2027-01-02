@@ -76,6 +76,22 @@ class OwnWear1122MixinTest {
         has(out, "stored armor share=14/20");
         has(out, "game's left=0 damage=-");
 
+        // a worn tool whose maximum only its tag tells, kept by a 1.7.10 mod: saved, sent, as number, damage and tag, its tag filled afterwards
+        for (String how : List.of("saved", "sent", "sent by FML", "recorded", "filled", "turned")) has(out, "wear " + how + " 37+null max=100");
+        has(out, "wear repaired 5+null max=100");
+        has(out, "wear any 0+32767 max=100");
+        // without the tag it is no tool: the number stays what it is
+        has(out, "wear untagged 0+37 max=0");
+        // what earlier versions stored: healed once, and a tool used since keeps its later damage
+        has(out, "wear healed 37+null max=100");
+        has(out, "wear used since 41+null max=100");
+        // a durability of the stack's own on an item without one
+        has(out, "wear own saved 7+null max=50");
+        has(out, "wear own new 0+null max=50");
+        has(out, "wear own repaired 0+null max=50");
+        has(out, "wear own saved by earlier versions 7+null max=50");
+        has(out, "wear own in 1.12.2 7+null max=50");
+
         // the number of a stack is the same through every view of it
         has(out, "number on first=1/1 second=1 copy=1 saved=1 equal=true air+1 x1");
         has(out, "number off first=0/0 second=0 copy=0 saved=0 equal=true air+null x1");
