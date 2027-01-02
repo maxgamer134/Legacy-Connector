@@ -1,0 +1,12 @@
+# Trial: where the cave markers of a 1.12.2 mod stay, and who wrote them last.
+mods: 1.12.2 Exploration Expansion
+world: minecraft:normal
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/exploration1122-boss-blocks.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /gamemode spectator @s
+wait 40
+js EE.next()
+expect within 900 ^done .*bosses (?=.*mutanthusk=) :: EE.rooms("minecraft:desert", "mutanthusk", 12)
+js EE.next()
+expect within 900 ^done .*bosses (?=.*mutantflower=) :: EE.rooms("minecraft:jungle", "mutantflower", 12)

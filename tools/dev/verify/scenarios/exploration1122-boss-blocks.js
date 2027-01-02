@@ -25,7 +25,7 @@ var EE = (function () {
                 for (var i = 0; i < 4096; i++) {
                     var k = "" + R.BLOCK.getKey(s.getBlockState(i & 15, i >> 8, (i >> 4) & 15).getBlock());
                     if (k.indexOf(NS) != 0) continue; k = k.substring(NS.length);
-                    if (BLOCKS.indexOf(k) >= 0) left[k] = (left[k] || 0) + 1; else if (MARK.indexOf(k) >= 0) { k += "@" + ("" + s.getNoiseBiome((i & 15) >> 2, i >> 10, ((i >> 4) & 15) >> 2).unwrapKey().get().location().getPath()); markers[k] = (markers[k] || 0) + 1; }
+                    if (BLOCKS.indexOf(k) >= 0) left[k] = (left[k] || 0) + 1; else if (MARK.indexOf(k) >= 0) { log.info("MARKLEFT " + k + " at " + (c.getPos().getMinBlockX() + (i & 15)) + ", " + (c.getSectionYFromSectionIndex(secs.indexOf ? secs.indexOf(s) : 0) * 16 + (i >> 8)) + ", " + (c.getPos().getMinBlockZ() + ((i >> 4) & 15))); k += "@" + ("" + s.getNoiseBiome((i & 15) >> 2, i >> 10, ((i >> 4) & 15) >> 2).unwrapKey().get().location().getPath()); markers[k] = (markers[k] || 0) + 1; }
                 }
             }
         }
@@ -103,7 +103,44 @@ var EE = (function () {
             if (!self.last) return "nothing to visit";
             var p = server.getPlayerList().getPlayers().get(0), l = server.overworld();
             for (var e of l.getAllEntities()) if (("" + R.ENTITY_TYPE.getKey(e.getType())) == NS + self.last[0]) { e.setNoAi(true); e.setInvulnerable(true); self.last = [self.last[0], e.getX(), e.getY(), e.getZ()]; }
-            p.teleportTo(l, self.last[1], self.last[2] + 2, self.last[3] - 9, 0, 5); return "visiting " + self.last[0];
+            var b = null, C = Java.type("net.minecraft.world.level.ClipContext"), V = Java.type("net.minecraft.world.phys.Vec3");
+            for (var e of l.getAllEntities()) if (("" + R.ENTITY_TYPE.getKey(e.getType())) == NS + self.last[0]) b = e;
+            var mid = new V(b.getX(), b.getY() + b.getBbHeight() / 2, b.getZ()), best = null;
+            for (var x = -12; x <= 12; x++) for (var y = -4; y <= 8; y++) for (var z = -12; z <= 12; z++) {
+                var d = Math.sqrt(x * x + z * z); if (d < 5 || d > 12) continue;
+                var q = new Pos(Math.floor(b.getX()) + x, Math.floor(b.getY()) + y, Math.floor(b.getZ()) + z), eye = new V(q.getX() + 0.5, q.getY() + 1.62, q.getZ() + 0.5);
+                if (!l.isEmptyBlock(q) || !l.isEmptyBlock(q.above()) || l.isEmptyBlock(q.below())) continue;
+                if (("" + l.clip(new C(eye, mid, C.Block.VISUAL, C.Fluid.ANY, b)).getType()) != "MISS") continue;
+                if (best == null || Math.abs(d - 9) < best[0]) best = [Math.abs(d - 9), eye];
+            }
+            if (best == null) return "no free place beside " + self.last[0] + " at " + mid;
+            var f = best[1], w = mid.subtract(f);
+            p.teleportTo(l, f.x, f.y - 1.62, f.z, -Math.atan2(w.x, w.z) * 180 / Math.PI, -Math.atan2(w.y, Math.sqrt(w.x * w.x + w.z * w.z)) * 180 / Math.PI);
+            return "visiting " + self.last[0];
+        });
+    };
+    /** Builds one of the mod's own rooms the way its cave code does (the template through the 1.12.2 world) and says whether the boss block stands in it. */
+    self.build = function (room, block, x, y, z) {
+        return sync(function () {
+            var V = "legacyconnector.v1_12_2.net.minecraft.", l = server.overworld();
+            for (var cx = (x >> 4) - 1; cx <= (x >> 4) + 3; cx++) for (var cz = (z >> 4) - 1; cz <= (z >> 4) + 3; cz++) l.setChunkForced(cx, cz, true);
+            var w = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(l), T = Java.type(V + "world.gen.structure.template.TemplateManager");
+            var S = Java.type(V + "world.gen.structure.template.PlacementSettings"), RL = Java.type(V + "util.ResourceLocation"), BP = Java.type(V + "util.math.BlockPos");
+            var made = T.mcc$forWorld(w).getTemplate(w.getMinecraftServer(), new RL("exploration_expantion", room));
+            if (made == null) return "no room " + room;
+            made.addBlocksToWorldChunk(w, new BP(x, y, z), new S().setIgnoreEntities(false));
+            self.place = null;
+            for (var q of Pos.betweenClosed(x, y, z, x + 32, y + 32, z + 32)) if (("" + R.BLOCK.getKey(l.getBlockState(q).getBlock())) == NS + block) self.place = [q.getX(), q.getY(), q.getZ()];
+            return "built " + room + (self.place ? " with " : " without ") + block;
+        });
+    };
+    /** The boss blocks that still stand in the room built at x, y, z, and the bosses within 64 blocks of it. */
+    self.room = function (x, y, z) {
+        return sync(function () {
+            var l = server.overworld(), c = {}, m = {};
+            for (var q of Pos.betweenClosed(x, y, z, x + 32, y + 32, z + 32)) { var k = "" + R.BLOCK.getKey(l.getBlockState(q).getBlock()); if (k.indexOf(NS) == 0 && BLOCKS.indexOf(k.substring(NS.length)) >= 0) { k = k.substring(NS.length); c[k] = (c[k] || 0) + 1; } }
+            for (var e of l.getAllEntities()) { var n = ("" + R.ENTITY_TYPE.getKey(e.getType())).replace(NS, ""); if (BOSS.indexOf(n) >= 0 && Math.abs(e.getX() - x - 16) < 64 && Math.abs(e.getZ() - z - 16) < 64) { m[n] = (m[n] || 0) + 1; self.last = [n, e.getX(), e.getY(), e.getZ()]; } }
+            return "blocks " + show(c) + " bosses " + show(m);
         });
     };
     return self;

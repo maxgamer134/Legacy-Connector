@@ -40,7 +40,8 @@ import org.slf4j.LoggerFactory;
  * is anything done; elsewhere a generator runs untouched, with its own per-chunk chance. There, each legacy generator call is
  * journaled: every write keeps the block it replaced. A write into a modern structure piece's box is refused, unless it only turns
  * natural ground (stone, dirt, sand, gravel...) into another non-air block (ores in the rock under a house) or stands on open natural ground: the box
- * of a village piece takes in the grass around the house, where a generator built in 1.7.10 too once its own look at the site was content. After the call:
+ * of a village piece takes in the grass around the house, where a generator built in 1.7.10 too once its own look at the site was content. A place the
+ * call itself wrote to is judged by what stood there before the call: a marker block it takes away again gives the ground back. After the call:
  * <ul>
  * <li>when the call built something ({@value #BUILD_MIN} or more "build" writes: a block into air, water or a replaceable plant, a
  * block removed, or a block entity) and at least {@value #REFUSED_MIN} of them were refused, it was a structure crossing a modern
@@ -299,7 +300,11 @@ public final class InPlaceStructureGuard {
             BlockState prev = j.region.getBlockState(pos);
             boolean build = isBuild(prev, next);
             int open = openAbove(j, pos);
-            if (inside(j.boxes, pos) && !(isGround(prev) && !next.isAir()) && !(pos.getY() >= open && isOpen(prev))) {
+            // a place the call wrote to already is judged by what stood there before it: its own block is no part of the other structure
+            Old own = j.old.get(pos);
+            BlockState stood = own == null ? prev : own.state();
+            if (inside(j.boxes, pos) && !(isGround(stood) && !next.isAir()) && !(pos.getY() >= open && isOpen(stood))) {
+                if (own != null && prev != stood) giveBack(j, pos, prev, stood);
                 j.refused.put(pos.immutable(), next);
                 if (build) {
                     j.builds++;
@@ -349,6 +354,18 @@ public final class InPlaceStructureGuard {
         BlockEntity made = make.apply(refused);
         if (made != null) detached.put(pos.immutable(), made);
         return made;
+    }
+
+    /**
+     * The call takes a block of its own away again (a marker that started a cave or a house, then goes) where it may not dig: the ground that stood there
+     * comes back. Without it the marker would stay in the rock for good, which the old game never left there.
+     */
+    private static void giveBack(Journal j, BlockPos pos, BlockState own, BlockState stood) {
+        BlockPos at = pos.immutable();
+        LegacyGeneratorStructures.observeWrite(j.region, at, own, stood);
+        LegacyStructureFiles.wrote(j.region, at, own, stood);
+        if (own.hasBlockEntity() && own.getBlock() instanceof TakenBack block) replaced(j.region, at, stood, () -> block.mcc$takenBack(j.region, at, own));
+        else j.region.setBlock(at, stood, 2 | 16);
     }
 
     /** What a generator may build into on open ground: air, plants and leaves. */
@@ -499,6 +516,7 @@ public final class InPlaceStructureGuard {
         }
         org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.discardSince(j.heldMark);
         List<Map.Entry<BlockPos, Old>> entries = new ArrayList<>(j.old.entrySet());
+        LOG.info("Trial undone call, center {}", j.region.getCenter());
         Collections.reverse(entries);
         for (var e : entries) {
             try {

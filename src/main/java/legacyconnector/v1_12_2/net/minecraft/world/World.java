@@ -1326,11 +1326,25 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         return mcc$writeState(pos, state, flags, true);
     }
 
+    private static final java.util.Set<Long> mcc$marks = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Trial only. */
+    private void mcc$trace(String what, net.minecraft.core.BlockPos p, IBlockState state) {
+        if (state == null || state.getBlock() == null) return;
+        String name = String.valueOf(state.getBlock().getRegistryName());
+        boolean mark = name.endsWith("cavegen") || name.endsWith("cavesgen");
+        if (mark) mcc$marks.add(p.asLong());
+        if (mark || mcc$marks.contains(p.asLong())) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Trial").info("{} {} at {} {} shift {} center {} thread {}", what, name, p.toShortString(),
+                acc().getClass().getSimpleName(), SHIFT.get()[0], acc() instanceof net.minecraft.server.level.WorldGenRegion r ? r.getCenter() : "-", Thread.currentThread().getName());
+    }
+
     private boolean mcc$writeState(BlockPos pos, IBlockState state, int flags, boolean internal) {
         if (mcc$quiet()) flags = (flags & ~1) | 16; // no neighbour updates, no shape updates (both read the neighbouring chunks)
         var p = modern(pos);
-        if (internal ? mcc$outsideBuildHeight(pos) : isOutsideBuildHeight(pos)) return false;
+        mcc$trace("write", p, state);
+        if (internal ? mcc$outsideBuildHeight(pos) : isOutsideBuildHeight(pos)) { mcc$trace("height", p, state); return false; }
         if (outsideRegion(p)) {
+            mcc$trace("outside", p, state);
             org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.DEFERRED);
             if (WALLS.get() != null) mcc$buildsOutside(p, StatesBridge1122.toModern(state));
             deferOutsideRegion(p, state);
@@ -1362,6 +1376,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             modernState = org.kylebeep.legacyconnector.core.flatten.ToldByTile.stays(acc().getBlockState(p), modernState);
         }
         if (!org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.allowWrite(acc(), p, modernState)) {
+            mcc$trace("guard refused", p, state);
             org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.DROPPED_STRUCTURE_GUARD);
             return false; // into a modern structure / observed as a build
         }
@@ -1377,6 +1392,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
                 legacyconnector.v1_7_10.net.minecraft.world.World.mcc$tickGeneratedFluid(region, p, modernState);
                 ensureGeneratedBlockEntity(region, p, modernState);
                 if (org.kylebeep.legacyconnector.core.PlacedSpawner.made(beforeState, modernState)) org.kylebeep.legacyconnector.core.PlacedSpawner.pig(region.getChunk(p), p);
+                mcc$trace("region placed, before " + before, p, state);
                 // 1.12's Chunk.setBlockState ran onBlockAdded when the block changed, in population too
                 if (before != modernState.getBlock()) {
                     org.kylebeep.legacyconnector.core.worldgen.LegacyRailShapes.connect(region, p, modernState);
@@ -1439,6 +1455,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
      */
     private void mcc$generatedBlockAdded(BlockPos pos, IBlockState state) {
         if (state == null) return;
+        mcc$trace("added", modern(pos), state);
         Block block = state.getBlock();
         if (block == null || !mcc$addedInGeneration(block, state) || mcc$besideUnknown(block, pos)) return;
         try {
