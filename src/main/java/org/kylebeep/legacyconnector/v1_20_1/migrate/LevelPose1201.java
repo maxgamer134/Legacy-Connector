@@ -34,7 +34,7 @@ public final class LevelPose1201 {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft == null || minecraft.level == null || minecraft.gameRenderer == null) return pose;
         Camera camera = minecraft.gameRenderer.getMainCamera();
-        return camera == null ? pose : whole(pose, RenderSystem.getModelViewMatrix(), camera.rotation());
+        return camera == null ? pose : whole(pose, RenderSystem.getModelViewMatrix(), org.kylebeep.legacyconnector.core.client.OldCameraFrame.view(camera));
     }
 
     /**

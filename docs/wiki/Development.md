@@ -1600,6 +1600,10 @@ one, for a worktree). Forge and Fabric jars may be mixed; Fabric jars need `--in
 tiny file). Without options only methods under an old id (`func_`, `m_`, `method_`) are listed: those override the game's method for certain. `--named [MODS]` adds public methods
 under a plain name that at least MODS mods declare (default 3), which is where Forge's extension methods show (`getShareTag`, `onInventoryTick`); most others there are mod APIs.
 Columns: mods, classes, method, old id or `named`, the game classes below, one example.
+`--old-game <client.jar>` (the source version's client jar, your own download from Mojang, never committed) leaves out what the old game did not call either and
+adds who called it (`tools/compat/old_game_callers.py`); a method without a vanilla id stays, marked `?`. `call row` at the end of a line: a `mc-calls.tsv` `@virtual`
+row runs the override for calls from mod code, which says nothing about the game's own callers. Java passes and mixins are not read, so most rows near the top are
+handled already.
 
 A listed method may be handled already: by a loader pass (`BlockEntity1165Pass`), a mixin or event that finds it by signature (`ShareTags1201`), or the Forge facade. Read
 before adding a row. A super class of another jar is followed (`--deps` names a library that is not in the set), and so are the default methods of mods' interfaces. Tested by `tools/compat/test_dead_overrides.py`.
@@ -1680,6 +1684,15 @@ What it cannot see (so a clean run is not "the game works"):
 - Stack-map frames (recomputed by the analyzer, not read), access checks (private/package access across classes), and types the verifier cannot
   resolve (unknown types count as assignable; an unresolved class in a control-flow merge skips that method).
 - Methods the analyzer skips because of its limits are counted in `methods skipped`; none were skipped in the sets above.
+
+## Call cycles (`tools/compat/FindCallCycles.java`)
+
+Finds, without a game, calls that come back to themselves through the layer: a mod method calls a helper, and the helper calls the same method on
+the same object again (a `StackOverflowError` in game). Compile the one file against ASM (`asm`, `asm-tree`, `asm-analysis`) and run it over
+*translated* jars (`checkLegacyMod` with `-Dlegacyconnector.check.keep=<dir>`):
+`FindCallCycles [--hooks] --game <merged game jar> --layer <loader and runtime classes> --mods <jar or dir>...`.
+A cycle marked `guarded` passes a method that asks `SuperCalls.reentered`. Other guards (a `ThreadLocal` flag, a condition) are not seen, so read each
+finding before changing anything. `--hooks` ignores which object is called and follows the layer's mixins instead.
 
 ## Link audit (whole pack against the real class path)
 

@@ -85,4 +85,29 @@ class VertexConsumerBridge1201Test {
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         n.accept(cw);
     }
+
+    /** 1.21.1's putBulkData (with alpha) calls the class's override of 1.20.1's, in a subclass of the mod's consumer too; each argument from its own slot. */
+    @Test
+    void theGamesPutBulkDataCallsTheLegacyOverride() {
+        String quad = "(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lnet/minecraft/client/renderer/block/model/BakedQuad;";
+        ClassNode n = new ClassNode();
+        n.version = Opcodes.V21;
+        n.access = Opcodes.ACC_PUBLIC;
+        n.name = "x/Separating";
+        n.superName = "x/Base";
+        n.interfaces = new ArrayList<>();
+        n.methods.add(stub("putBulkData", quad + "[FFFF[IIZ)V"));
+        n.methods.add(stub("putBulkData", quad + "FFFII)V"));
+        assertEquals(2, VertexConsumerBridge1201.apply(n));
+        assertEquals(0, VertexConsumerBridge1201.apply(n));
+        assertEquals("25:0 25:1 25:2 25:3 23:4 23:5 23:6 25:8 21:9 21:10", loads(n, quad + "[FFFFF[IIZ)V"));
+        assertEquals("25:0 25:1 25:2 23:3 23:4 23:5 21:7 21:8", loads(n, quad + "FFFFII)V"));
+    }
+
+    private static String loads(ClassNode n, String desc) {
+        MethodNode bridge = n.methods.stream().filter(m -> m.name.equals("putBulkData") && m.desc.equals(desc)).findFirst().orElseThrow();
+        java.util.StringJoiner out = new java.util.StringJoiner(" ");
+        for (var insn : bridge.instructions) if (insn instanceof org.objectweb.asm.tree.VarInsnNode v) out.add(v.getOpcode() + ":" + v.var);
+        return out.toString();
+    }
 }

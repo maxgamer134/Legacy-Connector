@@ -1,0 +1,31 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over more Fabric 1.20.1 mods: the most downloaded ones without an official NeoForge
+# 1.21.1 build that no other suite runs, with what they need. Each was translated offline before it was listed.
+# Left out:
+#   numismatic-overhaul: needs owo-lib NbtKey and PacketBufSerializer
+#   betterend: BCLib recipe builders are taken for data generation and stripped
+#   betternether: needs BCLib (same)
+#   bclib: its *RecipeBuilder classes are stripped as data generation
+#   owo-lib: only a dependency of numismatic overhaul
+#   friends-and-foes: needs Fabric API 1.20.1 FabricBrewingRecipeRegistry, which the layer does not have
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+fabric-1.20.1 adventurez-1.4.20.jar
+fabric-1.20.1 BOMD-1.7.5-1.20.1.jar
+fabric-1.20.1 beautify-3.7.6-fabric+1.20.1.jar
+fabric-1.20.1 wraith-waystones-3.3.3+mc1.20.1.jar
+fabric-1.20.1 minecells-1.9.2.jar
+fabric-1.20.1 connectiblechains-2.5.7+1.20.1.jar
+fabric-1.20.1 inmis-2.7.2-1.20.1.jar
+fabric-1.20.1 niftycarts-20.1.5.jar
+fabric-1.20.1 dragonloot-1.1.4.jar
+fabric-1.20.1 pokeblocks-1.4.0-1.20.1.jar
+fabric-1.20.1 convenientdecor-0.4.3.jar
+fabric-1.20.1 guardvillagers-2.0.9-1.20.1.jar
+lib connector-2.0.0-beta.17+1.21.1-full.jar
+lib forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+lib cloth-config-15.0.166-neoforge.jar
+lib fabric-language-kotlin-1.13.14+kotlin.2.4.20.jar
+lib cardinal-components-api-6.1.3.jar
+lib geckolib-neoforge-1.21.1-4.9.6.jar
+lib ForgeConfigAPIPort-v21.1.6-1.21.1-NeoForge.jar

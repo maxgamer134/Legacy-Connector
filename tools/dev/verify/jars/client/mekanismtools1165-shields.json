@@ -1,0 +1,6 @@
+{"suite": "mekanismtools1165-shields",
+ "jars": [
+  {"line": ["1.16.5", "Mekanism-1.16.5"], "file": "Mekanism-1.16.5-10.1.2.457.jar", "project": "Ce6I4WUE", "version": "DlhxRTKL", "size": 11181433, "sha1": "e7ec62394e8ac4b254c4e7cc57360903d7c35980", "sha512": "6b906230132d900cd2d4c76061840793461a9565c32b06e9c63c4732d1308845666ee5ccf3ee970eecd647a1dda173d7f5d8bf893d5a0a812895a6b96c16a114", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/10.1.2.457/Mekanism-1.16.5-10.1.2.457.jar"},
+  {"line": ["1.16.5", "MekanismTools-1.16.5"], "file": "MekanismTools-1.16.5-10.1.2.457.jar", "project": "tqQpq1lt", "version": "tPG7WKTD", "size": 368033, "sha1": "4c55b475ea737e191f42ce5dd6ce2a3a03691fa5", "sha512": "b2d50bba20170fedceb5d3111003302e2b581ff0c22ddedfb04998ec0e1fcfa79888504579a4cfdcf17449b73a722dbe5996f29578dfb16c4bb1892e3772d0b5", "url": "https://cdn.modrinth.com/data/tqQpq1lt/versions/10.1.2.457/MekanismTools-1.16.5-10.1.2.457.jar"}
+ ],
+ "missing": []}

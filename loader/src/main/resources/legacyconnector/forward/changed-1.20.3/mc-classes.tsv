@@ -78,7 +78,6 @@ net/neoforged/neoforge/fluids/IFluidBlock	legacyconnector/v1_20_1/net/minecraftf
 net/neoforged/neoforge/fluids/capability/FluidHandlerBlockEntity	legacyconnector/v1_20_1/net/minecraftforge/fluids/capability/FluidHandlerBlockEntity
 net/neoforged/neoforge/fluids/capability/ItemFluidContainer	legacyconnector/v1_20_1/net/minecraftforge/fluids/capability/ItemFluidContainer
 net/neoforged/neoforge/fluids/capability/wrappers/FluidBlockWrapper	legacyconnector/v1_20_1/net/minecraftforge/fluids/capability/wrappers/FluidBlockWrapper
-net/neoforged/neoforge/items/wrapper/EmptyHandler	net/neoforged/neoforge/items/wrapper/EmptyItemHandler
 net/neoforged/neoforge/network/ConnectionData	legacyconnector/v1_20_1/net/minecraftforge/network/ConnectionData
 net/neoforged/neoforge/network/HandshakeHandler	legacyconnector/v1_20_1/net/minecraftforge/network/HandshakeHandler
 net/neoforged/neoforge/network/HandshakeHandler$HandshakeConsumer	legacyconnector/v1_20_1/net/minecraftforge/network/HandshakeHandler$HandshakeConsumer

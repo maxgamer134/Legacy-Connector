@@ -61,19 +61,29 @@ public final class OreBackgrounds {
             String domain = colon < 0 ? "minecraft" : name.substring(0, colon);
             String path = colon < 0 ? name : name.substring(colon + 1);
             if (domain.equals("minecraft") || !isOreName(path) && !ORE_SPRITES.contains(Ids.namespace(domain) + ":blocks/" + Ids.normalizePath(path))) continue;
-            byte[] original = LegacySprites.modTexture(domain, "textures/blocks/" + path + ".png");
-            if (original == null) continue;
-            try {
-                byte[] recolored = recolor(original, hosts, path.toLowerCase(Locale.ROOT));
-                if (recolored == null) continue;
-                String file = "assets/" + Ids.namespace(domain) + "/textures/blocks/" + Ids.normalizePath(path) + ".png";
-                out.put(file, () -> recolored);
-                changed++;
-            } catch (IOException | RuntimeException e) {
-                // keep the original texture
-            }
+            if (replaceRock(domain, path, hosts, out)) changed++;
         }
         LOG.info("Replaced the stone, netherrack or end stone background of {} legacy ore textures with the modern textures", changed);
+    }
+
+    /**
+     * Puts the block texture {@code domain:blocks/path} with the modern rocks into the generated pack, and its {@code .mcmeta} beside it: the
+     * game reads a texture's metadata only from the pack that provides the picture or one above it, so without the copy an animated ore showed
+     * all its frames at once. False when the texture keeps its own picture.
+     */
+    static boolean replaceRock(String domain, String path, BufferedImage[] hosts, Map<String, Supplier<byte[]>> out) {
+        byte[] original = LegacySprites.modTexture(domain, "textures/blocks/" + path + ".png");
+        if (original == null) return false;
+        try {
+            byte[] recolored = recolor(original, hosts, path.toLowerCase(Locale.ROOT));
+            if (recolored == null) return false;
+            String file = "assets/" + Ids.namespace(domain) + "/textures/blocks/" + Ids.normalizePath(path) + ".png";
+            out.put(file, () -> recolored);
+            copyAnimation(domain, "blocks/" + path, file, out);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false; // keep the original texture
+        }
     }
 
     /** Sprites ({@code namespace:blocks/name}) drawn by ore blocks, whatever their file names say (NetherOres' textures are called Copper, Tin ...). */

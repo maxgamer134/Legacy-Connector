@@ -439,6 +439,11 @@ public final class OreDictBridge {
         modern("oreCopper", net.minecraft.world.item.Items.COPPER_ORE);
         modern("oreCopper", net.minecraft.world.item.Items.DEEPSLATE_COPPER_ORE);
         if (org.kylebeep.legacyconnector.core.LegacyConfig.rawOresAsOres()) modern("oreCopper", net.minecraft.world.item.Items.RAW_COPPER);
+        // raw iron and gold are what the game's ores drop now: legacy machines take them as the ore, as with copper
+        if (org.kylebeep.legacyconnector.core.LegacyConfig.rawOresAsOres()) {
+            modern("oreIron", net.minecraft.world.item.Items.RAW_IRON);
+            modern("oreGold", net.minecraft.world.item.Items.RAW_GOLD);
+        }
         modern("ingotCopper", net.minecraft.world.item.Items.COPPER_INGOT);
         modern("blockCopper", net.minecraft.world.item.Items.COPPER_BLOCK);
         reg("blockLapis", new ItemStack(Blocks.lapis_block));

@@ -723,3 +723,4 @@ net/minecraft/tags/FluidTags	resetCount	I	-	none	org/kylebeep/legacyconnector/v1
 net/minecraft/tags/EntityTypeTags	resetCount	I	-	none	org/kylebeep/legacyconnector/v1_15_2/migrate/Members1152.tagGeneration
 # Forge 31's CompositeModel.SUBMODEL_DATA
 net/neoforged/neoforge/client/model/CompositeModel	SUBMODEL_DATA	Lnet/neoforged/neoforge/client/model/data/ModelProperty;	net/neoforged/neoforge/client/model/CompositeModel$Data.PROPERTY	-	-
+net/minecraft/world/level/levelgen/feature/Feature	NOISE_AFFECTING_FEATURES	Ljava/util/List;	-	none	org/kylebeep/legacyconnector/v1_15_2/migrate/Probed1152.noiseAffectingFeatures

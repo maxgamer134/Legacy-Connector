@@ -48,3 +48,6 @@ net/fabricmc/fabric/api/biome/v1/BiomeModificationContext$GenerationSettingsCont
 net/fabricmc/fabric/api/biome/v1/BiomeModificationContext$GenerationSettingsContext	removeBuiltInCarver	(Lnet/minecraft/world/level/levelgen/GenerationStep$Carving;Lnet/minecraft/world/level/levelgen/carver/ConfiguredWorldCarver;)Z	org/kylebeep/legacyconnector/fabric/v1_16_5/FabricBiomes1165	removeBuiltInCarver
 # --- FabricRegistry.build of that interface
 net/minecraft/core/Registry	build	(Ljava/util/Set;)V	org/kylebeep/legacyconnector/fabric/v1_16_5/FabricObjects1165	buildRegistry	-
+# --- 1.18.1 jars: tag objects (1.18.2 has keys)
+org/kylebeep/legacyconnector/v1_17_1/migrate/Tag1171$Named	method_15141	(Ljava/lang/Object;)Z	=	contains	(Ljava/lang/Object;)Z
+net/minecraft/world/level/material/FluidState	is	(Lnet/minecraft/tags/Tag;)Z	org/kylebeep/legacyconnector/v1_17_1/migrate/Tags1171	fluidStateIs	(Lnet/minecraft/world/level/material/FluidState;Lorg/kylebeep/legacyconnector/v1_17_1/migrate/Tag1171;)Z

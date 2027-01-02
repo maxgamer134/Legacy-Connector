@@ -2355,3 +2355,6 @@ net/minecraft/client/renderer/texture/TextureAtlasSprite	<init>	(Lnet/minecraft/
 # the same super call with the LivingEntity constructors 1.19.4 folded into the Entity ones
 net/minecraft/network/protocol/game/ClientboundAddEntityPacket	<init>	(Lnet/minecraft/world/entity/LivingEntity;)V@special	=args	0,org/kylebeep/legacyconnector/v1_20_1/migrate/RoundCompat.tracker@0	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/server/level/ServerEntity;)V
 net/minecraft/network/protocol/game/ClientboundAddEntityPacket	<init>	(Lnet/minecraft/world/entity/LivingEntity;I)V@special	=args	0,org/kylebeep/legacyconnector/v1_20_1/migrate/RoundCompat.tracker@0,1	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/server/level/ServerEntity;I)V
+# LootTable.getRandomItems(context, consumer) ran no global loot modifiers up to Forge 45 (1.20.1's later builds and 1.21.1 run them): a modifier
+# that added another table's loot through it met itself again until the stack ran out
+net/minecraft/world/level/storage/loot/LootTable	getRandomItems	(Lnet/minecraft/world/level/storage/loot/LootContext;Ljava/util/function/Consumer;)V	org/kylebeep/legacyconnector/v1_20_1/migrate/MiddleCompat	randomItems	(Lnet/minecraft/world/level/storage/loot/LootTable;Lnet/minecraft/world/level/storage/loot/LootContext;Ljava/util/function/Consumer;)V

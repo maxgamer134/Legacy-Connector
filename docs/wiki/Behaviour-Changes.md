@@ -95,6 +95,7 @@ porting notes that were used.
 |---|---|---|---|---|
 | Villages are doors; now beds and job blocks. Professions changed | village mods | handled (`villagers.jobSites`, `villages.legacyBuildings`); mods that ask for door villages get them | `core/LegacyConfig.java`, `shim 1122/net/minecraft/village/VillageCollection.java` | traced |
 | Block drops are code; now loot tables | mods changing vanilla drops | handled (harvest events) | `core/OldOreDrops.java:15` | traced |
+| No composter; now plants, seeds and food can be composted | nobody: a mod from before 1.14 could not put its items into one | nothing to do (a mod of 1.14.4 or later that adds compost chances keeps them) | `v1_16_5/migrate/DataMaps1165.java` | traced |
 | Light engine rewritten, light updates are late | mods that read light right after writing a block | handled for the cases found | `core/LightViews.java` | read only |
 | Vanilla recipes list items, not ore dictionary names | modpacks relying on mod ores in vanilla recipes | handled (1.7.10); 1.12.2 mods register tags | [Recipes](Recipes.md), "Vanilla recipes take legacy ore items" | traced |
 | Sneaking height 1.65; now 1.5 | none known | native | none | no code |
@@ -127,7 +128,7 @@ porting notes that were used.
 | Change (old, new) | Who depends | Mark | Where | Sure |
 |---|---|---|---|---|
 | Experience orbs merge only as entities; now one orb stands for a `count` of equal orbs | magnets and XP collectors that read an orb's value and remove it | fixed (1.7.10 and 1.12.2 families, and 1.13.2 to 1.16.5 in place) | `core/MergedOrbs.java` | traced |
-| Iron and gold ore drop themselves; now raw metal | tools that change ore drops | handled for loot modifiers and the older lanes' drop lists; **open**: a 1.14.4 to 1.16.5 mod that calls a block's drops itself | `core/OldOreDrops.java:15` | traced |
+| Iron and gold ore drop themselves (copper did not exist); now raw metal | the mods' crushers, pulverizers and drop-changing tools | handled: ore dictionary of 1.12.2 and older (`oreDictionary.rawOresAsOres`), the ore inputs of 1.13.2 to 1.16.5 recipe files (same switch; Create, Immersive Engineering, Mekanism, Thermal and Tinkers 1.16.5 have such recipes), loot modifiers and drop lists. Not covered: a 1.13.2 to 1.16.5 machine that tests the ore tag in code, or a recipe that names the ore block itself. Left as it is: a mod that calls a block's drops itself gets raw metal, which is what it should drop | `core/OldOreDrops.java`, `v1_16_5/migrate/RawOreIngredients1165.java` | traced |
 | Water cauldron is one block with a level; now `water_cauldron` | machines filling or draining cauldrons | handled | `core/flatten/VanillaFlattening.java`, `shim 1122/net/minecraft/block/BlockCauldron.java` | traced |
 | Rails wash away in water; now waterloggable | legacy tracks | handled | [Bridges](Bridges.md), "Mods' tracks" | traced |
 | OpenGL fixed function removed (core profile) | every rendering mod | handled | [Rendering](Rendering.md) | traced |
@@ -167,7 +168,7 @@ porting notes that were used.
 | Change (old, new) | Who depends | Mark | Where | Sure |
 |---|---|---|---|---|
 | Item NBT; now data components | every mod with item data | handled | `core/OldStackTags.java:21`, [Bridges](Bridges.md), "Other item data in a stack's NBT" | traced |
-| An item could have durability and stack; now one of the two | few mod items | **open** (the game refuses; the layer makes them stack to 1) | `v1_7_10/bridge/ItemBridge.java:1522` | traced |
+| An item could have durability and stack; now one of the two | few mod items | closed: 1.21.1 refuses an item with both, and without durability the item would not wear. The layer keeps durability, so two unused copies take a slot each, and a recipe that made several gives one | `v1_7_10/bridge/ItemBridge.java`, `v1_12_2/bridge/ItemBridge1122.java` | traced |
 | Stack limit up to 64 assumed; now a component up to 99 | mods asking for bigger stacks | handled (cut to 99) | [Bridges](Bridges.md), "Stack sizes" | traced |
 | Spawn chunks radius 10; now 2 | machines that relied on spawn chunks | native (a game rule now) | none | no code |
 | Map marker sheet removed | mods drawing map icons | handled | `v1_12_2/client/MapIcons1122.java:17`, `v1_20_1/client/MapIcons1201.java:22` | traced |
@@ -214,7 +215,7 @@ what is listed is what the running game does differently around it. Sources: [Be
 | Food healed at once; Beta 1.8 added hunger | Beta 1.7.3 food mods | handled (the mod's own food code heals) | `vb1_7_3/PlasticCraftBlocksSelfTestB173.java:81` | traced |
 | Food did not stack before Beta 1.8 | Beta 1.7.3 food mods | handled (the item's own maximum) | `vb1_7_3/BridgeB173.java:213` | traced |
 | Experience, sprinting, sword blocking, bow charging (Beta 1.8) | mods from before | native (the running game's player) | none | no code |
-| World height 128; 1.2 made it 256 and 1.18 added the space below 0 | generators | handled for 1.7.10 shim lanes (deep layer); Beta mods' ores stay between 0 and 127: **open** | `core/worldgen/OreSpread.java` | traced |
+| World height 128; 1.2 made it 256 and 1.18 added the space below 0 | generators | handled for 1.7.10 shim lanes (deep layer). Beta mods' ores: closed, they generate at the mod's own heights and amounts as in Beta (and take today's rock kinds for stone); that the added depth holds none of them takes nothing away | `core/worldgen/OreSpread.java`, `vb1_7_3/BlocksB173.java` | traced |
 | Single player was one world; 1.3 split client and server | mods of 1.2.5 and older | handled for 1.2.5 | `v1_7_10/adapter/ItemCallbacks.java` | traced |
 | Hoppers and comparators (1.5) reach every inventory | old mods' containers | native by project rule (containers are exposed) | none | traced |
 | Sneaking with an item in hand still used the block (before 1.4.6) | 1.2.5 and older machines that read the sneak key in their right click (17 jars of 91 tested; none of 86 Beta jars) | handled for those blocks; other blocks keep today's rule | `core/SneakUse.java` | traced |

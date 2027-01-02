@@ -77,4 +77,3 @@ net/neoforged/neoforge/event/level/BlockEvent$CropGrowEvent$Pre	net/neoforged/ne
 net/neoforged/neoforge/event/level/SaplingGrowTreeEvent	legacyconnector/v1_20_1/net/minecraftforge/event/level/SaplingGrowTreeEvent
 net/neoforged/neoforge/fluids/IFluidBlock	legacyconnector/v1_20_1/net/minecraftforge/fluids/IFluidBlock
 net/neoforged/neoforge/fluids/capability/wrappers/FluidBlockWrapper	legacyconnector/v1_20_1/net/minecraftforge/fluids/capability/wrappers/FluidBlockWrapper
-net/neoforged/neoforge/items/wrapper/EmptyHandler	net/neoforged/neoforge/items/wrapper/EmptyItemHandler

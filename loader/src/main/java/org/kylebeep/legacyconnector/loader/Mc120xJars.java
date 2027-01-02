@@ -81,6 +81,47 @@ public final class Mc120xJars {
         return false;
     }
 
+    /**
+     * The release of a jar whose {@code mods.toml} needs {@code neoforge} and not {@code forge}, though its Minecraft range also holds 1.20.1 (a template's
+     * lower bound): NeoForge 1.20.1 still went by the name {@code forge}, so this is a 1.20.2 or later build, and hosted as 1.20.1 it misses the classes
+     * NeoForge had by then. Null for every other jar.
+     */
+    static String byNeoForge(Path path, String mc, String forgeRange, String neoForgeRange) {
+        if (neoForgeRange == null || forgeRange != null) return null;
+        String folder = folderOf(path), neo = fromNeoForge(neoForgeRange);
+        if (mc != null && !mc.contains("${") && !LegacyJarInspector.namesNoVersion(mc) && RELEASES.stream().noneMatch(r -> holds(mc, r))) return null;
+        String release = folder != null ? folder : neo != null ? neo : "1.20.4";
+        return enabled(release) ? release : null;
+    }
+
+    private static final java.util.regex.Pattern SRG_ID = java.util.regex.Pattern.compile("[mf]_\\d+_");
+
+    /**
+     * 1.20.4 for a Forge jar that states no Minecraft version and names an SRG id 1.20.1 does not have ({@code newerIds}): it was compiled against a later
+     * game, and taken for a 1.20.1 one it keeps those names unmapped, so calls fail and overrides are never called. Null otherwise.
+     */
+    static String bySrgIds(java.util.zip.ZipFile zip, Path path, String mc, java.util.function.Supplier<java.util.Set<String>> newerIds) {
+        if (mc != null && !mc.isBlank() && !mc.contains("${") && !LegacyJarInspector.namesNoVersion(mc)) return null;
+        // a version folder says which release: it is honoured here even beside a Forge bound too low to name one
+        String release = folderOf(path) != null ? folderOf(path) : "1.20.4";
+        if (!enabled(release)) return null;
+        java.util.Set<String> ids = null;
+        for (var entries = zip.entries(); entries.hasMoreElements();) {
+            var entry = entries.nextElement();
+            if (!entry.getName().endsWith(".class")) continue;
+            try (var in = zip.getInputStream(entry)) {
+                var found = SRG_ID.matcher(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.ISO_8859_1));
+                while (found.find()) {
+                    if (ids == null) ids = newerIds.get();
+                    if (ids.contains(found.group())) return release;
+                }
+            } catch (java.io.IOException e) {
+                return null; // the translation reports a jar it cannot read
+            }
+        }
+        return null;
+    }
+
     private static String detect(Path path, String mc, int forgeMajor, String neoForgeRange) {
         String folder = folderOf(path);
         boolean stated = mc != null && !mc.isBlank() && !mc.contains("${") && !LegacyJarInspector.namesNoVersion(mc);

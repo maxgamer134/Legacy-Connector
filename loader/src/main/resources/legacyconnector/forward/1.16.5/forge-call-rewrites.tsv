@@ -46,3 +46,5 @@ net/neoforged/neoforge/event/level/ChunkDataEvent$Save.getData()Lnet/minecraft/n
 net/neoforged/fml/loading/moddiscovery/ModFileInfo.getModLoader()Ljava/lang/String;	org/kylebeep/legacyconnector/v1_16_5/migrate/EarlyMods1165.modLoader
 # Forge's selective resource reload: the game reloads everything
 net/neoforged/neoforge/client/ClientHooks.refreshResources(Lnet/minecraft/client/Minecraft;[Lorg/kylebeep/legacyconnector/v1_16_5/migrate/VanillaResourceType1165;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Probed1165.refreshResources
+# NeoForge's config spec no longer is a config wrapper
+net/neoforged/neoforge/common/ModConfigSpec.configFormat()Lcom/electronwill/nightconfig/core/ConfigFormat;	org/kylebeep/legacyconnector/v1_16_5/migrate/EarlyMods1165.configFormat

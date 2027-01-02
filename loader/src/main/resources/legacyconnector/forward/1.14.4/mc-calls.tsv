@@ -707,3 +707,15 @@ net/neoforged/neoforge/client/ClientHooks	renderLitItem	(Lnet/minecraft/client/r
 net/neoforged/neoforge/common/NeoForgeConfig$Client	$get$allowEmissiveItems	()Lnet/neoforged/neoforge/common/ModConfigSpec$BooleanValue;	org/kylebeep/legacyconnector/v1_14_4/migrate/Leftovers1144	allowEmissiveItems	(Lnet/neoforged/neoforge/common/NeoForgeConfig$Client;)Lnet/neoforged/neoforge/common/ModConfigSpec$BooleanValue;
 # 1.14's portal.isPortal(level, pos): the empty frame around the position, along either axis, or null
 net/minecraft/world/level/block/NetherPortalBlock	isPortal	(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/portal/PortalShape;	org/kylebeep/legacyconnector/v1_14_4/migrate/Leftovers1144	emptyPortal	-
+# members 1.15 removed that mods call (Probed1144)
+net/minecraft/client/renderer/entity/EntityRenderer	renderFlame	(Lnet/minecraft/world/entity/Entity;DDDF)V	Probed1144	renderFlame	-
+net/minecraft/client/renderer/entity/EntityRenderer	renderShadow	(Lnet/minecraft/world/entity/Entity;DDDFF)V	Probed1144	renderShadow	-
+net/minecraft/client/renderer/entity/LivingEntityRenderer	$get$onlySolidLayers	()Z	Probed1144	onlySolidLayers	-
+net/minecraft/client/renderer/entity/LivingEntityRenderer	$set$onlySolidLayers	(Z)V	Probed1144	onlySolidLayers	-
+net/minecraft/client/renderer/entity/player/PlayerRenderer	renderRightHand	(Lnet/minecraft/client/player/AbstractClientPlayer;)V	Probed1144	renderRightHand	-
+net/minecraft/client/renderer/entity/player/PlayerRenderer	renderLeftHand	(Lnet/minecraft/client/player/AbstractClientPlayer;)V	Probed1144	renderLeftHand	-
+com/mojang/blaze3d/platform/NativeImage	$get$size	()I	Probed1144	imageSize	-
+net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection	$get$compiled	()Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher$CompiledSection;	Probed1144	compiled	-
+# 1.14 setupAnim with a scale, called on the zombie model class
+net/minecraft/client/model/AbstractZombieModel	setupAnim	(Lnet/minecraft/world/entity/monster/Monster;FFFFFF)V@special	Model1144	superSetupAnim	(Ljava/lang/Object;Lnet/minecraft/world/entity/Entity;FFFFFF)V
+net/minecraft/client/model/AbstractZombieModel	setupAnim	(Lnet/minecraft/world/entity/monster/Monster;FFFFFF)V	Model1144	callZombieSetupAnim	(Lnet/minecraft/client/model/AbstractZombieModel;Lnet/minecraft/world/entity/LivingEntity;FFFFFF)V

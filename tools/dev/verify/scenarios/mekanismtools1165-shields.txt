@@ -1,0 +1,100 @@
+# 1.16.5: a mod draws its shields with an item renderer of its own, which takes the game's shield model from the field the constructor filled there.
+# Read in the jar: RenderMekanismShieldItem calls super() and reads shieldModel (field_187318_g) at each draw. Without the model the game ends at the first
+# shield that is drawn: in the hand, in a slot, on the ground, held by a mob or an armour stand, in the message of a new recipe (no shield needs to be
+# there, and it comes by itself soon after a world is opened), or in the recipe book.
+mods: 1.16.5 Mekanism-1.16.5
+mods: 1.16.5 MekanismTools-1.16.5
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /tp @s 0.5 -60 0.5 0 15
+js R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;L=Java.type('net.minecraft.resources.ResourceLocation');S=Java.type('net.minecraft.world.item.ItemStack');X=Java.type('net.neoforged.neoforge.client.extensions.common.IClientItemExtensions');B=Java.type('net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer');SHIELD=function(n){var r=X.of(new S(R.get(L.parse('mekanismtools:'+n+'_shield')))).getCustomRenderer(),f=B.class.getDeclaredField('shieldModel');f.setAccessible(true);return f.get(r);};RENDERER=function(n){return X.of(new S(R.get(L.parse('mekanismtools:'+n+'_shield')))).getCustomRenderer().getClass().getSimpleName();};ALL=['bronze','lapis_lazuli','osmium','refined_glowstone','refined_obsidian','steel'];HAVE=function(){return 'models '+ALL.map(function(n){return SHIELD(n)==null?'none':'there';}).join(' ');}; 1
+# the renderer is the mod's own and has the model before anything is drawn
+expect ^RenderMekanismShieldItem$ :: RENDERER('bronze')
+expect ^models there there there there there there$ :: HAVE()
+# in the hand and in the hotbar
+slot 0
+cmd /item replace entity @s hotbar.0 with mekanismtools:bronze_shield
+cmd /item replace entity @s hotbar.1 with mekanismtools:lapis_lazuli_shield
+cmd /item replace entity @s hotbar.2 with mekanismtools:osmium_shield
+cmd /item replace entity @s hotbar.3 with mekanismtools:refined_glowstone_shield
+cmd /item replace entity @s hotbar.4 with mekanismtools:refined_obsidian_shield
+cmd /item replace entity @s hotbar.5 with mekanismtools:steel_shield
+cmd /item replace entity @s hotbar.6 with minecraft:shield
+cmd /item replace entity @s weapon.offhand with mekanismtools:steel_shield
+wait 40
+expect ^bronze_shield steel_shield$ :: R.getKey(mc.player.getMainHandItem().getItem()).getPath()+' '+R.getKey(mc.player.getOffhandItem().getItem()).getPath()
+shot shields-hand
+# on the ground, in the hand of a mob and of an armour stand
+cmd /summon minecraft:item -1.5 -59.5 3.5 {NoGravity:1b,Age:-32768,PickupDelay:32767,Item:{id:"mekanismtools:osmium_shield",count:1}}
+cmd /summon minecraft:zombie 0.5 -60 3.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Invulnerable:1b,Rotation:[180f,0f],Tags:["lcshield"],ArmorItems:[{},{},{},{id:"minecraft:iron_helmet",count:1}],HandItems:[{id:"mekanismtools:bronze_shield",count:1},{id:"mekanismtools:refined_glowstone_shield",count:1}]}
+cmd /summon minecraft:armor_stand 2.5 -60 3.5 {ShowArms:1b,Invulnerable:1b,Rotation:[180f,0f],Tags:["lcshield"],HandItems:[{id:"mekanismtools:steel_shield",count:1},{id:"minecraft:shield",count:1}]}
+wait 40
+shot shields-around
+# in the inventory
+inv
+wait 20
+shot shields-inventory
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+# in the message of a new recipe
+cmd /recipe take @s *
+wait 20
+cmd /recipe give @s mekanismtools:bronze/shield
+expect within 5 ^the message is there$ :: mc.getToasts().getToast(Java.type('net.minecraft.client.gui.components.toasts.RecipeToast').class,Java.type('net.minecraft.client.gui.components.toasts.Toast').NO_TOKEN)==null?'no message':'the message is there'
+wait 20
+shot shields-recipe-message
+# in the recipe book, which knows no other recipe now
+cmd /gamemode survival
+js mc.execute(function(){mc.player.getRecipeBook().setOpen(Java.type('net.minecraft.world.inventory.RecipeBookType').CRAFTING,true);}); 'open'
+js FIELD=function(o,c,n){var f=Java.type(c).class.getDeclaredField(n);f.setAccessible(true);return f.get(o);};BOOK=function(){if(mc.screen==null||mc.screen.getRecipeBookComponent===undefined)return 'no book in '+mc.screen;var P='net.minecraft.client.gui.screens.recipebook.',g=FIELD(FIELD(mc.screen.getRecipeBookComponent(),P+'RecipeBookComponent','recipeBookPage'),P+'RecipeBookPage','buttons'),o=[];g.forEach(function(b){if(b.visible)o.push(''+b.getRecipe().id());});return mc.screen.getClass().getSimpleName()+' shows '+o.join(' ');}; 'ready'
+# at a crafting table: the book of the inventory leaves out what does not fit into its four slots
+cmd /setblock 0 -60 2 minecraft:crafting_table
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 20
+use
+wait 20
+expect within 10 ^CraftingScreen shows mekanismtools:bronze/shield$ :: BOOK()
+shot shields-recipe-book
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+cmd /gamemode creative
+cmd /setblock 0 -60 2 minecraft:air
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 120
+# after the resources are loaded again (F3+T) the model is there, and a new one
+js BEFORE=SHIELD('bronze'); mc.execute(function(){mc.reloadResourcePacks();}); 'loading'
+wait 40
+expect within 180 ^loaded, a new model$ :: mc.getOverlay()!=null?'loading':SHIELD('bronze')==null?'loaded, no model':SHIELD('bronze').equals(BEFORE)?'loaded, the old model':'loaded, a new model'
+expect ^models there there there there there there$ :: HAVE()
+wait 20
+shot shields-after-loading
+# the world opened again
+reload
+wait 60
+expect ^bronze_shield steel_shield$ :: R.getKey(mc.player.getMainHandItem().getItem()).getPath()+' '+R.getKey(mc.player.getOffhandItem().getItem()).getPath()
+expect ^models there there there there there there$ :: HAVE()
+shot shields-world-again
+cmd /recipe take @s *
+wait 20
+cmd /recipe give @s mekanismtools:bronze/shield
+expect within 5 ^the message is there$ :: mc.getToasts().getToast(Java.type('net.minecraft.client.gui.components.toasts.RecipeToast').class,Java.type('net.minecraft.client.gui.components.toasts.Toast').NO_TOKEN)==null?'no message':'the message is there'
+wait 20
+shot shields-recipe-message-again
+cmd /gamemode survival
+js mc.execute(function(){mc.player.getRecipeBook().setOpen(Java.type('net.minecraft.world.inventory.RecipeBookType').CRAFTING,true);}); 'open'
+cmd /setblock 0 -60 2 minecraft:crafting_table
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 20
+use
+wait 20
+expect within 10 ^CraftingScreen shows mekanismtools:bronze/shield$ :: BOOK()
+shot shields-recipe-book-again
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+cmd /gamemode creative
+cmd /setblock 0 -60 2 minecraft:air
+cmd /tp @s 0.5 -60 0.5 0 15
+logabsent RenderMekanismShieldItem
+logabsent Rendering item
+logabsent NoSuchMethodError
+logabsent NoSuchFieldError

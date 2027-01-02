@@ -226,7 +226,7 @@ public final class FixedFunctionPrograms {
     static Matrix4f eyeToWorld() {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.gameRenderer == null) return new Matrix4f();
-        return new Matrix4f().rotation(mc.gameRenderer.getMainCamera().rotation());
+        return new Matrix4f().rotation(org.kylebeep.legacyconnector.core.client.OldCameraFrame.view(mc.gameRenderer.getMainCamera()));
     }
 
     /** Diffuse lighting by the normals, the lightmap and the overlay (formats without the attribute ignore the switch). */

@@ -76,6 +76,15 @@ public final class FacadeCompat {
         return new ServerboundCustomPayloadPacket(rawPayload(id, data));
     }
 
+    /** {@code new ClientboundCustomPayloadPacket(buffer)} of 20.2 to 20.4. */
+    public static ClientboundCustomPayloadPacket newClientboundPayload(FriendlyByteBuf data) {
+        return newClientboundPayload(data.readResourceLocation(), data);
+    }
+
+    public static ServerboundCustomPayloadPacket newServerboundPayload(FriendlyByteBuf data) {
+        return newServerboundPayload(data.readResourceLocation(), data);
+    }
+
     /** The channel of a custom payload packet built empty ({@code new SCustomPayloadPlayPacket()}) until the mod names it. */
     private static final ResourceLocation UNNAMED = ResourceLocation.fromNamespaceAndPath("legacyconnector", "unnamed_payload");
 

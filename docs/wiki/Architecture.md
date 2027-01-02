@@ -181,6 +181,10 @@ and isolated (today: the DragonAPI crafting/smelting hooks in `CoremodHooks`).
   `config/<name>.cfg`, else its default, and off when a compat-handled mod is present or absent against the field's wish. A config switched
   off is left out of the translated jar; the `B:` lines are part of the translation cache key, so changing a switch translates the jar again.
   Before this, every such config whose targets existed was applied, including patches the player never turned on.
+  1.12.2: the mod's own code decides which of its configs it queues (`MixinQueue`): MixinBooter's early and late loaders (`getMixinConfigs`,
+  `shouldMixinConfigQueue`) are asked with the installed mods, and `Mixins.addConfiguration` behind `Loader.isModLoaded` is read from the bytecode; a loader
+  that cannot be asked keeps the choice by targets. Under that, a mixin whose field types, method signatures or supertypes name a class that no installed
+  jar holds is left out with a note in the report, because Mixin would fail its whole target class.
   A jar that only declares mixin configs (Mixin's `TweakClass`, no `@Mod`, no coremod: 1.7.10 mods split this way to load their mixins after their
   coremod) is skipped, and its configs are given to the jar that holds the config's mixin package (`MixinOnlyJars`).
 - Client calls from common code (`ClientOnlyMethodGuard`): 1.7.10 mods called client helpers from code that runs on both sides (a projectile's trail

@@ -259,6 +259,7 @@ public final class OldBody1201 {
     }
 
     static double myRidingOffset(Entity entity, String version) {
+        if (entity instanceof LegacyRidingOffset204 source) return source.getMyRidingOffset(entity.getVehicle());
         return entity instanceof LegacyMyRidingOffsetSource source ? source.getMyRidingOffset() : rider(entity, version);
     }
 

@@ -189,6 +189,17 @@ public final class SavedDataFiles {
         }
     }
 
+    /** {@code task} without what it throws: the chain of saving tasks stops for good at one that does. */
+    public static Runnable contained(Runnable task) {
+        return () -> {
+            try {
+                task.run();
+            } catch (Throwable t) {
+                LOG.error("A task of saving the world's data failed; the ones after it go on", t);
+            }
+        };
+    }
+
     /**
      * Puts a copy of a file of the layer's own, which could not be read, beside it ({@code <name>.damaged-<n>}) before something else is written there. A file
      * that fails at every start is copied once as long as it stays the same; no copy is ever replaced. True when there is no such file or a copy of it exists;
@@ -210,6 +221,8 @@ public final class SavedDataFiles {
             }
             Path copy = file.resolveSibling(name + Math.min(n, most));
             part = file.resolveSibling(copy.getFileName() + ".part"); // half a copy must not stand for the file
+            // the game lists this folder on another thread after each read, and fails when a file of it goes away meanwhile
+            net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
             Files.copy(file, part, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             Files.move(part, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             LOG.error("Saved data in {} could not be read. The old file is kept as {}", file, copy.getFileName());

@@ -35,3 +35,21 @@ net/minecraft/server/packs/repository/Pack$Metadata	<init>	(Lnet/minecraft/netwo
 net/minecraft/server/packs/PathPackResources$PathResourcesSupplier	<init>	(Ljava/nio/file/Path;Z)V	Later120Packs	pathSupplier	-
 net/minecraft/server/packs/FilePackResources$FileResourcesSupplier	<init>	(Ljava/io/File;Z)V	Later120Packs	fileSupplier	-
 net/minecraft/server/packs/FilePackResources$FileResourcesSupplier	<init>	(Ljava/nio/file/Path;Z)V	Later120Packs	fileSupplier	-
+# how far a rider sat above the seat of its vehicle, 20.2 to 20.4
+net/minecraft/world/entity/Entity	getMyRidingOffset	(Lnet/minecraft/world/entity/Entity;)F	RemovedAfter1204	ridingOffset	-
+net/minecraft/world/entity/Entity	getMyRidingOffset	(Lnet/minecraft/world/entity/Entity;)F@special	RemovedAfter1204	superRidingOffset	-
+# 20.x saved and read without the registry provider
+net/neoforged/neoforge/common/util/INBTSerializable	serializeNBT	()Lnet/minecraft/nbt/Tag;	RemovedAfter1204	serializeNbt	-
+net/neoforged/neoforge/common/util/INBTSerializable	deserializeNBT	(Lnet/minecraft/nbt/Tag;)V	RemovedAfter1204	deserializeNbt	-
+# RecipeManager.fromJson of 20.2 to 20.4 was public; 1.21.1 has it protected, with a registry provider
+net/minecraft/world/item/crafting/RecipeManager	fromJson	(Lnet/minecraft/resources/ResourceLocation;Lcom/google/gson/JsonObject;)Lnet/minecraft/world/item/crafting/RecipeHolder;	RemovedAfter1204	recipeHolderFromJson	-
+net/minecraft/world/item/crafting/RecipeManager	fromJson	(Lnet/minecraft/resources/ResourceLocation;Lcom/google/gson/JsonObject;Lnet/neoforged/neoforge/common/conditions/ICondition$IContext;)Lnet/minecraft/world/item/crafting/RecipeHolder;	RemovedAfter1204	recipeHolderFromJson	-
+# removed with item components (1.20.5)
+net/minecraft/world/item/armortrim/ArmorTrim	getTrim	(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/item/ItemStack;Z)Ljava/util/Optional;	RemovedAfter1204	armorTrim	-
+net/minecraft/world/RandomizableContainer	setBlockEntityLootTable	(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/util/RandomSource;Lnet/minecraft/core/BlockPos;Lnet/minecraft/resources/ResourceLocation;)V	RemovedAfter1204	blockEntityLootTable	-
+net/minecraft/world/entity/player/Player	getPickRange	(Z)F	RemovedAfter1204	pickRange	-
+net/minecraft/world/level/block/entity/SkullBlockEntity	resolveGameProfile	(Lnet/minecraft/nbt/CompoundTag;)V	RemovedAfter1204	resolveSkullProfile	-
+net/neoforged/neoforge/common/crafting/IngredientType	<init>	(Lcom/mojang/serialization/Codec;)V	RemovedAfter1204	ingredientType	-
+# 20.2 to 20.4 could build the packet from the bytes it was sent as: channel id, then data
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	<init>	(Lnet/minecraft/network/FriendlyByteBuf;)V	FacadeCompat	newClientboundPayload
+net/minecraft/network/protocol/common/ServerboundCustomPayloadPacket	<init>	(Lnet/minecraft/network/FriendlyByteBuf;)V	FacadeCompat	newServerboundPayload

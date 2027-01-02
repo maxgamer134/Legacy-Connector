@@ -317,5 +317,26 @@ class LedgerTop(unittest.TestCase):
         self.assertIn("- swallowed 3x n: often odd", ci_suite.report("s", "PASS", [], [], [], {}, top))
 
 
+class DriveSuiteTest(unittest.TestCase):
+    """A run of the gameplay driver without its last line fails, whatever the rest of it says."""
+
+    def problems(self, suite, log):
+        entry = {"metrics": {"server_done": 1, "reached_selftest": 1, "launches": 1}}
+        return ci_suite.judge(suite, {"missing": [], "jars": []}, entry, ["0"], {}, [], log + "\nAll dimensions are saved\n")[1]
+
+    def test_without_drive_done_it_fails_with_the_number_left(self):
+        log = "x [LegacyConnector/Drive/]: DRIVE block a:b (1408 left)\nx [LegacyConnector/Drive/]: DRIVE item a:c (1407 left)\nat a.B(C.java:1)"
+        self.assertEqual(["the driver did not finish (no DRIVE DONE): 1407 subjects left"], self.problems("drive-mc1152", log))
+        self.assertEqual([], self.problems("drive-mc1152", log + "\nx: DRIVE DONE: 1445 subjects driven"))
+        self.assertEqual(["the driver did not finish (no DRIVE DONE): it did not start"], self.problems("drive-mc1152", ""))
+        self.assertEqual([], self.problems("mc1152", log))
+
+    def test_the_cut_log_still_says_that_the_driver_ended(self):
+        flood = "[12:00:00] [Server thread/ERROR] [x]: " + "y" * 250 + "\n"
+        cut = ci_suite.trim(flood * 10000 + "[12:00:01] [Server thread/INFO] [LegacyConnector/Drive/]: DRIVE DONE: 5 subjects driven\n")
+        self.assertIn("... (cut)", cut)
+        self.assertIn("DRIVE DONE: 5 subjects driven", cut)
+
+
 if __name__ == "__main__":
     unittest.main()

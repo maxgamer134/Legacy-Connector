@@ -128,7 +128,8 @@ public class WorldType {
     // Forge hooks with plain types (the ones naming generator classes are left to the mod's own overrides)
 
     public int getMinimumSpawnHeight(World world) {
-        return this == FLAT ? 4 : world.getSeaLevel() + 1;
+        if (this != FLAT) return world.getSeaLevel() + 1;
+        return world == null ? 4 : org.kylebeep.legacyconnector.core.worldgen.FlatGround.spawnHeight(world.mcc$access());
     }
 
     public double getHorizon(World world) {

@@ -1,0 +1,29 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over more Fabric 1.19.2 mods: the most downloaded ones without an official NeoForge
+# 1.21.1 build that no other suite runs, with what they need. Each was translated offline before it was listed.
+# Left out:
+#   things: needs owo-lib NbtKey
+#   xp-storage: needs Cardinal Components internals (ComponentRegistrationInitializer, CcaAsmHelper)
+#   universal-graves: Polymer: ClientboundPingPacket, login and light packet constructors, Connection.setProtocol
+#   polymer: only a dependency of universal graves
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+fabric-1.19.2 Origins-1.19.2-1.7.1.jar
+fabric-1.19.2 quartz-elevator-2.1.5+1.19.jar
+fabric-1.19.2 ExtendedDrawers-1.4.5+mc.1.19.2.jar
+fabric-1.19.2 CosmeticArmor-1.19-1.4.2.jar
+fabric-1.19.2 Decorative+Blocks-fabric-1.19.2-3.1.1.jar
+fabric-1.19.2 HorseBuff-1.19-2.0.1.jar
+fabric-1.19.2 voidz-1.0.9.jar
+fabric-1.19.2 universal_ores-1.4.2.jar
+fabric-1.19.2 cultural-delights-fabric-0.14.12+1.19.2.jar
+fabric-1.19.2 chalk-2.2.0+1.19.jar
+fabric-1.19.2 adventurez-1.4.18.jar
+fabric-1.19.2 dawn-3.5.0.jar
+fabric-1.19.2 farmers-delight-fabric-1.3.10.2.jar
+lib connector-2.0.0-beta.17+1.21.1-full.jar
+lib forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+lib trinkets-3.10.0.jar
+lib owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar
+lib cloth-config-15.0.166-neoforge.jar
+lib architectury-13.0.12-neoforge.jar

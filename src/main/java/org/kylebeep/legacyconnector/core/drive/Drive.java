@@ -12,6 +12,7 @@ import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -60,13 +61,26 @@ public final class Drive {
     public static void register(IEventBus game) {
         if (!Flags.DRIVE.on()) return;
         wanted = true;
+        quietRepeats();
         listen(game);
+    }
+
+    private static LogOnce repeats;
+
+    private static void quietRepeats() {
+        if (repeats != null) return;
+        try {
+            repeats = LogOnce.install();
+        } catch (RuntimeException | LinkageError e) {
+            LOG.warn("DRIVE: repeated exceptions stay in the log: {}", e.toString());
+        }
     }
 
     private static void listen(IEventBus game) {
         if (listening) return;
         listening = true;
-        game.addListener((ServerTickEvent.Post e) -> {
+        // before the mods' listeners: one of theirs that throws keeps the bus from the ones after it
+        game.addListener(EventPriority.HIGHEST, (ServerTickEvent.Post e) -> {
             if (wanted) tick(e.getServer());
         });
     }
@@ -79,6 +93,8 @@ public final class Drive {
         over = false;
         quiet = 0;
         waited = 0;
+        report = null;
+        quietRepeats();
         listen(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
     }
 
@@ -87,15 +103,24 @@ public final class Drive {
         return wanted && !over;
     }
 
-    /** True while a drive runs: what throws in a tick is then reported and the server goes on (the {@code Drive*GuardMixin}s). */
+    /**
+     * True from the start of a run that asked for the driver until the drive ended: what throws in a tick is then reported and the server goes on
+     * (the {@code Drive*GuardMixin}s). Before the drive too: the other self tests place and remove the mods' blocks, and their delayed code runs.
+     */
     public static boolean guards() {
-        return engine != null && !over;
+        return wanted && !over;
     }
 
     /** Something of a tick threw while a drive ran. */
     public static void crashed(String mod, String object, String step, Throwable t) {
         if (t instanceof OutOfMemoryError e) throw e;
-        stage.failed(mod, object, step, t);
+        String line = report().ticked(mod, object, step, t);
+        if (line != null) LOG.warn(line, t);
+    }
+
+    private static DriveReport report() {
+        if (report == null) report = new DriveReport();
+        return report;
     }
 
     /** True while a test run that asked for the driver has not seen it end: the automatic stop of the test server waits. */
@@ -141,7 +166,7 @@ public final class Drive {
             }
             return;
         }
-        report = new DriveReport();
+        report(); // it may hold what threw before the drive
         before = GapEvents.result();
         Set<String> mods = mods();
         stage.open(report);
@@ -207,6 +232,12 @@ public final class Drive {
         } catch (RuntimeException | LinkageError e) {
             LOG.error("DRIVE: the tidying up failed", e);
         }
+        if (repeats != null) {
+            String left = repeats.summary();
+            if (left != null) LOG.info("{}", left);
+            repeats.remove();
+            repeats = null;
+        }
         if (server.tickRateManager().isSprinting()) server.tickRateManager().stopSprinting();
         stage = null;
         engine = null;
@@ -220,6 +251,7 @@ public final class Drive {
         out.add("DRIVE DONE: " + engine.started() + " subjects driven, " + plan.left() + " not reached, " + engine.abandoned() + " cut off, "
                 + report.failureCount() + " different failures, " + engine.ticks() + " ticks");
         out.addAll(report.failureLines());
+        out.addAll(report.setAsideLines());
         if (report.setAside() > 0) {
             out.add("DRIVE set aside: " + report.setAside() + " exceptions that say they are meant, or that a stack without data causes in the original too");
         }

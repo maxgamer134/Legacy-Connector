@@ -178,3 +178,6 @@ org/kylebeep/legacyconnector/fabric/v1_20_1/LegacyPacketContext	getPacketEnviron
 net/fabricmc/fabric/impl/client/rendering/FabricShaderProgram	rewriteAsId	(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;	FabricRemoved	rewriteAsId	-
 # the root registry's walk reaches the registries that are data now (Registrate registers per registry it finds: a mod's enchantments)
 net/minecraft/core/Registry	forEach	(Ljava/util/function/Consumer;)V	org/kylebeep/legacyconnector/v1_20_1/migrate/HolderCompat	rootForEach	-
+# --- the particle maps Fabric API's accessor no longer has (client)
+net/fabricmc/fabric/mixin/client/particle/ParticleManagerAccessor	getSpriteAwareFactories	()Ljava/util/Map;	FabricParticles	spriteSets	(Ljava/lang/Object;)Ljava/util/Map;
+net/fabricmc/fabric/mixin/client/particle/ParticleManagerAccessor	getFactories	()Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;	FabricParticles	factories	(Ljava/lang/Object;)Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;

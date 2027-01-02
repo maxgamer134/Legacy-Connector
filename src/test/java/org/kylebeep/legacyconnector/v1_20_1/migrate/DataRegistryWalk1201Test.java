@@ -36,4 +36,13 @@ class DataRegistryWalk1201Test {
         HolderCompat.rootForEach(BuiltInRegistries.SOUND_EVENT, seen::add);
         assertEquals(BuiltInRegistries.SOUND_EVENT.size(), seen.size());
     }
+
+    /** A registrar asks the root registry whether it holds the registry before it makes one of that name. */
+    @Test
+    void theRootRegistryHoldsThem() {
+        for (ResourceKey<?> key : List.of(Registries.ENCHANTMENT, Registries.PAINTING_VARIANT, Registries.BANNER_PATTERN)) {
+            assertTrue(HolderCompat.registryContainsKey(BuiltInRegistries.REGISTRY, key.location()), key.toString());
+            assertEquals(key, ((Registry<?>) HolderCompat.registryGet(BuiltInRegistries.REGISTRY, key.location())).key());
+        }
+    }
 }

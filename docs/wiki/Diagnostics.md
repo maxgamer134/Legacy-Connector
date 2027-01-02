@@ -142,7 +142,8 @@ occasion above judges (`onBlockActivated`, `breakBlock`, `onUpdate`, `attackEnti
 its `@SubscribeEvent` / `@ForgeSubscribe` listeners and its lifecycle and IMC handlers (`@Mod.EventHandler` and the older
 annotations; only those of a `@Mod` class and of both sides; the events FML gives every mod count as posted, so a handler of theirs that never ran is a suspect). Packet handlers
 (`onMessage`, `onPacketData`) are judged when a message for them arrived, commands when one is typed; a packet nobody sent is `not tried`. The tick handlers of 1.2.5 to
-1.6.4 are judged while a server runs; key handlers are only counted as tried or not. The class files are too old for the linked call, so the mark is `Reach.h(flag)`: one array
+1.6.4 are judged while a server runs; key handlers are only counted as tried or not. Beta's `HandlePacket`,
+`HandleCommand` and server `OnTickInGame` are judged the same way. The class files are too old for the linked call, so the mark is `Reach.h(flag)`: one array
 read per call once set. Measured once (2027-01-02): a warm mark costs nothing measurable, 50,000 different
 marks called in random order 2.3 ns each; adding the marks to a 4449-class jar took 5 ms, 1.5 % of a bare read and write of its classes. The modern host a mod's object stands in (`core/degraded/GapSubject`) gives the class judged. `diag.gaps = false` stops the
 report, not the flags. What no run can tell, because nothing of a mod happens to try it, is read offline:
@@ -179,7 +180,10 @@ not tried on a server: that is the client part's, or nothing's. The log lists ev
 
 The area is a floor at 30000, 200, 30000 in the overworld. The player is a server player with no client, takes no harm and is put back before every
 step. Mob spawning is off while it runs. What throws in a tick does not end the run (`mixin/Drive*GuardMixin`, only while a drive runs): an entity or
-block entity that throws is reported and taken out, anything else of a tick or a queued task is reported as `- server`. An endless loop still ends it.
+block entity that throws is reported and taken out, anything else of a tick or a queued task is reported as `- server`, a throwing level or server tick listener too (from the start of the run, before the
+drive itself). Delayed code that writes to a block that is gone is listed as `DRIVE set aside`, not as a failure. An endless loop still ends it.
+While a drive runs an exception is written to the log in full once and then counted (`DRIVE log:`). A drive suite without `DRIVE DONE` fails and says how many subjects were left.
+A hosted entity whose tick the layer itself catches is removed at its first failure, so one broken entity does not fill the counts.
 Not counted: exceptions that say they are meant, and a stack without data failing on its missing data (listed as `DRIVE set aside`). It starts after the server self tests, and the automatic stop of a test server waits for it.
 
 * Order: mods take turns by what they have had, and so do the kinds inside a mod; one subject of every class comes first, most untried marked methods first. Up to 36 subjects are driven side by side, each on its own floor. The order and

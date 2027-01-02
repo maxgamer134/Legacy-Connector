@@ -8,9 +8,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /**
- * Names the saved data whose file failed to write. NeoForge writes it on the I/O pool, so a runtime exception there (a null key in the tag the
- * mod built: {@code DataOutputStream.writeUTF(null)}) reached the server's stop with no trace of which mod's data it was. The write still fails as
- * before; this only logs its class first (a handler of {@code @ModifyArg} sees the call's arguments only, not the file).
+ * Saved data whose file fails to write is named, and fails alone. NeoForge writes it on the I/O pool in one chain of tasks: a runtime exception (a null key
+ * in the tag a mod built: {@code DataOutputStream.writeUTF(null)}) failed the chain, so no saved data queued after it was written for the rest of the
+ * run, and the server's stop ended in that exception instead of a saved world. The old file stays, as the game writes beside it and renames.
  */
 @Mixin(SavedData.class)
 public abstract class SavedDataWriteAttributionMixin {
@@ -24,8 +24,7 @@ public abstract class SavedDataWriteAttributionMixin {
             try {
                 write.run();
             } catch (RuntimeException e) {
-                LEGACYCONNECTOR$LOG.error("Saved data {} could not be written: {}", owner, e.toString());
-                throw e;
+                LEGACYCONNECTOR$LOG.error("Saved data {} could not be written; the other saved data is", owner, e);
             }
         };
     }

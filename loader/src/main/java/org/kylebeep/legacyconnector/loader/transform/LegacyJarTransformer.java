@@ -1603,7 +1603,9 @@ public final class LegacyJarTransformer {
                 if (!tiles.isEmpty()) {
                     outResources.putAll(tiles);
                     resources.addsTextures();
-                    result.notes.add("Cut " + cutter.sheets().size() + " sprite sheet(s) into " + tiles.size() + " texture(s)");
+                    // counted by their folders: numbered sheets are named by no literal
+                    long cut = tiles.keySet().stream().map(k -> k.substring(0, k.lastIndexOf('/'))).filter(k -> !k.endsWith("/override") && !k.endsWith("/whole")).distinct().count();
+                    result.notes.add("Cut " + cut + " sprite sheet(s) into " + tiles.size() + " texture(s)");
                 }
             }
         }

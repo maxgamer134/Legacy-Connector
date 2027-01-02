@@ -259,13 +259,29 @@ final class DriveStage {
         if (line != null) Drive.LOG.warn(line, t);
     }
 
+    /**
+     * A block entity that is still there after its block went: the block's removal did not take it along, and the next block at this place answers with it.
+     * Reported with the block it belonged to, then taken out so that the next subject is not blamed.
+     */
+    private void leftBehind(BlockState had, BlockPos p) {
+        net.minecraft.world.level.block.entity.BlockEntity stays = level.getChunkAt(p).getBlockEntities().get(p);
+        if (stays == null) return;
+        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(had.getBlock());
+        failed(block.getNamespace(), block.toString(), "removal", new IllegalStateException(
+                "the block entity " + stays.getClass().getName() + " stayed after the block was replaced with " + level.getBlockState(p)));
+        level.removeBlockEntity(p);
+    }
+
     /** Takes everything of a place away and, with {@code floor}, lays its floor again. */
     void clear(int place, boolean floor) {
         BlockPos c = corner(place);
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
         for (BlockPos p : BlockPos.betweenClosed(c.offset(0, -2, 0), c.offset(SIZE - 1, 8, SIZE - 1))) {
             BlockState want = floor && p.getY() == Y - 1 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState();
-            if (level.getBlockState(p) != want) level.setBlock(p, want, flags);
+            BlockState had = level.getBlockState(p);
+            if (had == want) continue;
+            level.setBlock(p, want, flags);
+            leftBehind(had, p);
         }
         for (Entity e : entities(place, Entity.class)) e.discard();
     }

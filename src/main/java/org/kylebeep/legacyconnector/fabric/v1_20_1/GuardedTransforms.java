@@ -1,11 +1,19 @@
 package org.kylebeep.legacyconnector.fabric.v1_20_1;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.util.Arrays;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.util.Textifier;
+import org.objectweb.asm.util.TraceMethodVisitor;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -23,17 +31,22 @@ public final class GuardedTransforms {
     private static void apply(Consumer<ClassNode> transform, ClassNode node) {
         ClassNode before = new ClassNode();
         node.accept(before);
+        Map<MethodNode, AbstractInsnNode[]> insns = new IdentityHashMap<>();
+        for (MethodNode m : node.methods) insns.put(m, m.instructions.toArray());
         try {
             transform.accept(node);
         } catch (RuntimeException | LinkageError | AssertionError e) {
-            restore(node, before);
+            restore(node, before, insns);
             LoggerFactory.getLogger("LegacyConnector/Fabric").warn("A mod's edit of {} does not fit this version and was undone; what it changed there does "
                     + "not work ({}: {})", node.name, transform.getClass().getName(), e.toString());
         }
     }
 
-    /** The methods and fields as they were, in the same objects: Mixin is working on the node. */
-    static void restore(ClassNode node, ClassNode before) {
+    /**
+     * The methods and fields as they were, in the same objects: Mixin is working on the node and holds on to a method's instruction list (and places in it),
+     * so a list replaced here took everything Mixin added to it later (the field initializers and hooks of {@code Player}'s constructor).
+     */
+    private static void restore(ClassNode node, ClassNode before, Map<MethodNode, AbstractInsnNode[]> insns) {
         node.access = before.access;
         node.superName = before.superName;
         node.interfaces = before.interfaces;
@@ -47,14 +60,35 @@ public final class GuardedTransforms {
                 continue;
             }
             now.access = old.access;
-            now.instructions = old.instructions;
-            now.tryCatchBlocks = old.tryCatchBlocks;
-            now.localVariables = old.localVariables;
             now.maxStack = old.maxStack;
             now.maxLocals = old.maxLocals;
+            AbstractInsnNode[] original = insns.get(now);
+            if (original != null && text(original).equals(text(old.instructions.toArray()))) {
+                // its own instructions, put back where the edit moved or added some; the copy's try blocks would name the copy's labels
+                if (!Arrays.equals(original, now.instructions.toArray())) {
+                    for (AbstractInsnNode in : now.instructions.toArray()) now.instructions.remove(in);
+                    for (AbstractInsnNode in : original) now.instructions.add(in);
+                }
+                continue;
+            }
+            for (AbstractInsnNode in : now.instructions.toArray()) now.instructions.remove(in);
+            now.instructions.add(old.instructions);
+            now.tryCatchBlocks.clear();
+            now.tryCatchBlocks.addAll(old.tryCatchBlocks);
+            now.localVariables = old.localVariables;
         }
         Set<String> fields = new HashSet<>();
         for (FieldNode old : before.fields) fields.add(old.name + old.desc);
         node.fields.removeIf(f -> !fields.contains(f.name + f.desc));
+    }
+
+    /** The instructions as text, to see whether the edit changed one in place. */
+    private static String text(AbstractInsnNode[] instructions) {
+        Textifier printer = new Textifier();
+        TraceMethodVisitor trace = new TraceMethodVisitor(printer);
+        for (AbstractInsnNode in : instructions) in.accept(trace);
+        StringWriter out = new StringWriter();
+        printer.print(new PrintWriter(out));
+        return out.toString();
     }
 }

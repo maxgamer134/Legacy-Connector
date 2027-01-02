@@ -168,6 +168,7 @@ public final class Forge1201Runtime {
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments::contribute);
         // the items the game's own enchantments took by class, in the tags 1.21.1 reads; in the bottom pack, so that any other pack can take one out
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addRecipeContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.EnchantableItems1201::contribute);
+        org.kylebeep.legacyconnector.core.pack.GeneratedPack.addRecipeContributor(org.kylebeep.legacyconnector.v1_16_5.migrate.RawOreIngredients1165::contribute);
         // music discs: a jukebox_song data pack entry per legacy RecordItem plus the item's default jukebox_playable component
         modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyJukeboxSongs::onModifyDefaultComponents);
         // the main-hand modifiers 1.20.1 swords and tools set in their constructors: the item's default attribute_modifiers component

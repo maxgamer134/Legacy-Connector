@@ -106,6 +106,8 @@ public final class FieldAccessRows1201 {
     /** Fields that kept their erased type while their elements changed: the type says nothing, the caller's version decides (the loader's {@code Mixin1201.REKEYED_FIELDS}).
      * Also fields 1.21.1 kept but no longer reads ({@code DimensionSpecialEffects.EFFECTS}): what a mod puts there must reach what the game asks now. */
     static final java.util.Set<String> REKEYED = java.util.Set.of("net/minecraft/server/level/ChunkMap$TrackedEntity.seenBy",
+            "net/minecraft/client/Camera.rotation", "net/minecraft/client/Camera.xRot", "net/minecraft/client/Camera.yRot", // another frame, and the view's source
+            "net/minecraft/client/renderer/entity/EntityRenderDispatcher.cameraOrientation",
             "net/minecraft/client/renderer/MultiBufferSource$BufferSource.fixedBuffers",
             "net/minecraft/client/renderer/DimensionSpecialEffects.EFFECTS",
             "net/minecraft/client/color/block/BlockColors.blockColors",
@@ -170,7 +172,7 @@ public final class FieldAccessRows1201 {
      * The accessor of a field 1.21.1 still has by that name but with another type ({@code ItemOverrides.overrides}, a list in 1.16, an array now;
      * {@code ModelPart.children}, a list, a map now), when a row of the calling mod's stage or a later one answers it in the old type: the mod casts what
      * it reads to that type. Null when the field's value still fits the old type, when no translated mod asks, and for primitive fields (reflection
-     * converts those, or the mod fails as it would have).
+     * converts those, or the mod fails as it would have) unless they are {@link #REKEYED}.
      */
     public static Accessor retyped(java.lang.reflect.Field real) {
         if (!gameField(real)) return null;
@@ -187,7 +189,7 @@ public final class FieldAccessRows1201 {
     static Accessor retyped(java.lang.reflect.Field real, int fromStage) {
         String key = real.getDeclaringClass().getName().replace('.', '/') + "." + real.getName();
         Row[] staged = rows().get(key);
-        if (staged == null || real.getType().isPrimitive()) return null;
+        if (staged == null || real.getType().isPrimitive() && !REKEYED.contains(key)) return null;
         for (int stage = fromStage; stage < staged.length; stage++) {
             Row row = staged[stage];
             if (row == null) continue;

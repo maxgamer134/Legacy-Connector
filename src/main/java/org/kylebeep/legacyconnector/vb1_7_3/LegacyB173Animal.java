@@ -232,6 +232,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
             org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("b1.7.3 mob tick", legacy, error);
             var log=org.slf4j.LoggerFactory.getLogger("LegacyConnector/b1.7.3/Animals");
             if(TICK_FAILURES.add(legacy.getClass()))log.error("b1.7.3 mob {} threw while ticking; that tick is skipped (further failures of this class are not logged)",legacy.getClass().getName(),error);
+            if(org.kylebeep.legacyconnector.core.drive.Drive.guards())discard();
         }}
     @Override public void rideTick(){
         if(legacy==null||level().isClientSide){super.rideTick();return;}

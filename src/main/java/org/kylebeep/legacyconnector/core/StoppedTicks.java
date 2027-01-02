@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import org.kylebeep.legacyconnector.core.degraded.DegradedOwners;
+import org.kylebeep.legacyconnector.core.drive.Drive;
 import org.kylebeep.legacyconnector.core.problems.LegacyProblems;
 import org.slf4j.LoggerFactory;
 
@@ -39,6 +40,11 @@ public final class StoppedTicks {
      * @return whether it ticks no more; at once for one that was stopped in this session and has been loaded again since
      */
     public static boolean failed(Entity host, Class<?> legacy, Throwable error, int consecutive) {
+        // under the test driver it goes at once: one that throws every tick fills the log's counts and hides what else fails
+        if (Drive.guards()) {
+            host.discard();
+            return true;
+        }
         if (STOPPED.contains(host.getUUID())) return true;
         if (consecutive < FAILURES) return false;
         STOPPED.add(host.getUUID());

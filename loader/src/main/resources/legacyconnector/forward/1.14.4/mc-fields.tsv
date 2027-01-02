@@ -116,3 +116,5 @@ net/minecraft/client/renderer/BiomeColors	FOLIAGE_COLOR_RESOLVER	Lorg/kylebeep/l
 net/minecraft/client/renderer/BiomeColors	WATER_COLOR_RESOLVER	Lorg/kylebeep/legacyconnector/v1_14_4/client/OldColorResolver1144;	-	none	org/kylebeep/legacyconnector/v1_14_4/migrate/ClientLeftovers1144.water
 # sprite names of the empty armour slots, feet first
 net/minecraft/world/inventory/InventoryMenu	TEXTURE_EMPTY_SLOTS	[Ljava/lang/String;	-	none	org/kylebeep/legacyconnector/v1_14_4/migrate/Misc1144.emptyArmorSlots
+# the colour drawn with now (GlColor1144)
+com/mojang/blaze3d/platform/GlStateManager	COLOR	Lorg/kylebeep/legacyconnector/v1_14_4/migrate/GlColor1144;	-	none	org/kylebeep/legacyconnector/v1_14_4/migrate/GlColor1144.current

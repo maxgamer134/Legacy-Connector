@@ -111,4 +111,28 @@ public final class Probed1152 {
             org.kylebeep.legacyconnector.v1_16_5.migrate.Resources1165.add(reloadable, pack);
         }
     }
+
+    /** 1.15's {@code ThrowableEntity.ignoreEntity}: kept for the mod that reads it back (the game leaves a projectile's owner out itself). */
+    public static net.minecraft.world.entity.Entity entityToIgnore(net.minecraft.world.entity.projectile.ThrowableProjectile projectile) {
+        return IGNORED.get(projectile);
+    }
+
+    public static void entityToIgnore(net.minecraft.world.entity.projectile.ThrowableProjectile projectile, net.minecraft.world.entity.Entity ignored) {
+        IGNORED.put(projectile, ignored);
+    }
+
+    private static final java.util.Map<net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity> IGNORED =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /** 1.15's {@code AbstractArrow.ticksInAir}: the arrow's age. */
+    public static int flightTime(net.minecraft.world.entity.projectile.AbstractArrow arrow) {
+        return arrow.tickCount;
+    }
+
+    public static void flightTime(net.minecraft.world.entity.projectile.AbstractArrow arrow, int ticks) {}
+
+    /** 1.15's {@code Feature.NOISE_AFFECTING_FEATURES}: the structures the terrain bends to; 1.21.1 names them per structure. */
+    public static java.util.List<Object> noiseAffectingFeatures() {
+        return new java.util.ArrayList<>();
+    }
 }

@@ -264,6 +264,21 @@ public final class ReflectedFields1165 {
         }
     }
 
+    /** {@code lookup.unreflectSetter(field)}: for a stand-in, a handle of {@link #set} shaped like the setter of the field the mod asked for. */
+    public static java.lang.invoke.MethodHandle unreflectSetter(java.lang.invoke.MethodHandles.Lookup lookup, Field field) throws IllegalAccessException {
+        if (field.getDeclaringClass() != ReflectedFields1165.class) return lookup.unreflectSetter(field);
+        try {
+            java.lang.invoke.MethodHandle set = java.lang.invoke.MethodHandles.lookup().findStatic(ReflectedFields1165.class, "set",
+                    java.lang.invoke.MethodType.methodType(void.class, Field.class, Object.class, Object.class));
+            set = java.lang.invoke.MethodHandles.insertArguments(set, 0, field);
+            var accessor = ACCESSORS.get(field);
+            if (INSTANCE_FIELDS.contains(field.getName()) || accessor != null && accessor.instance()) return set;
+            return java.lang.invoke.MethodHandles.insertArguments(set, 0, new Object[] {null});
+        } catch (NoSuchMethodException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
+
     /** The read-only view behind {@link #locations}: an item (or its delegate) answers the model location of its item model. */
     private static final class ClientItemModels extends java.util.AbstractMap<Object, Object> {
         static final ClientItemModels MAP = new ClientItemModels();

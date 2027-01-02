@@ -1,0 +1,26 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over more Fabric 1.18.2 mods: the most downloaded ones without an official NeoForge
+# 1.21.1 build that no other suite runs, with what they need. Each was translated offline before it was listed.
+# Left out:
+#   mythicmetals: needs owo-lib Fabric API that owo NeoForge does not have (NbtKey, OwoItemSettings.group)
+#   alloy-forgery: only a dependency of mythicmetals
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+fabric-1.18.2 terrestria-4.0.6.jar
+fabric-1.18.2 rocks-1.6.0.jar
+fabric-1.18.2 lovely_snails-1.0.4+1.18.jar
+fabric-1.18.2 lunade-copper-pipe-1.12.1-1.18.2.jar
+fabric-1.18.2 respawnablepets-1.18-4.jar
+fabric-1.18.2 openblockselevator-0.0.3-1.18.X.jar
+fabric-1.18.2 1.18-magicmirror-1.0.0.jar
+fabric-1.18.2 fennecfox-fabric-1.18.2-1.0.0.jar
+fabric-1.18.2 profundis-1.3.0.jar
+fabric-1.18.2 chalk-2.0.0+1.18.2.jar
+fabric-1.18.2 cinderscapes-2.0.2.jar
+fabric-1.18.2 gravestones-v1.11.1.jar
+fabric-1.18.2 infwithmend-1.0.2.jar
+lib connector-2.0.0-beta.17+1.21.1-full.jar
+lib forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+lib midnightlib-neoforge-1.10.1+1.21.1.jar
+lib cloth-config-15.0.166-neoforge.jar
+lib owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar

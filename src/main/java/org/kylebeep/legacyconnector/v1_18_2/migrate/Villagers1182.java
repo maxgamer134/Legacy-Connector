@@ -82,6 +82,22 @@ public final class Villagers1182 {
     }
 
     /**
+     * The game's own {@code PoiType.register(id, states, maxTickets, validRange)} (private; Fabric mods open it), gone with the 1.19 records: the type
+     * under that id, its block states mapped by NeoForge's registry callback.
+     */
+    @SuppressWarnings("rawtypes")
+    public static PoiType registerPoiType(String id, Set states, int maxTickets, int validRange) {
+        return net.minecraft.core.Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, net.minecraft.resources.ResourceLocation.parse(id),
+                newPoiType(id, states, maxTickets, validRange));
+    }
+
+    /** {@code VillagerProfession.register(id, jobSite, workSound)}: a profession that asks for no items and has no secondary job site. */
+    public static VillagerProfession registerProfession(String id, PoiType jobSite, SoundEvent workSound) {
+        return net.minecraft.core.Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, net.minecraft.resources.ResourceLocation.parse(id),
+                newProfession(id, jobSite, ImmutableSet.of(), ImmutableSet.of(), workSound));
+    }
+
+    /**
      * A 1.16-1.18 profession's one job site type as 1.19's predicate over holders (a mod subclass's super call takes it too): the holders whose type the
      * job site type's own predicate accepts ({@link #predicate}: the type itself unless it was made with another), asked each time as 1.16's tasks
      * asked it; none for null.
