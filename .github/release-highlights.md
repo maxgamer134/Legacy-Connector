@@ -32,3 +32,7 @@
 - **The Lord of the Rings Mod** (1.7.10) no longer stutters in Middle-earth: looking up biomes and the fog color took most of each frame.
 - **Chocolate Quest Repoured** (1.12.2): mobs walk again, and its structures keep their blocks and doors.
 - **Evil Minecraft** (1.2.5) and other mods with numbered texture sheets show all their item and block pictures.
+- **Worlds are saved reliably:** one failing task could stop the game from saving the data of mods for the rest of the session. That is caught now, and one damaged file no longer keeps the others from loading.
+- **Optional parts of 1.12.2 mods** that change another mod are applied only where the mod itself asks for them. They were applied always and could end the game at the start.
+- **The Lord of the Rings Mod** (1.7.10): weapons swing at the air, spawner items know their kind, ores are animated, and its structures also appear in flat worlds.
+- **Create for Fabric 1.19.2:** armor and moving parts are drawn.

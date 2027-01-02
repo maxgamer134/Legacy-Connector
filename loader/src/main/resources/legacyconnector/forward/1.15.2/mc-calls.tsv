@@ -1465,3 +1465,11 @@ net/minecraft/client/renderer/blockentity/TheEndPortalRenderer	getPasses	(D)I	Pr
 net/minecraft/server/packs/resources/ResourceManager	add	(Lnet/minecraft/server/packs/PackResources;)V	Probed1152	addPack	-
 net/minecraft/world/level/LevelReader	noCollision	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/Set;)Z	=args	0,1	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Z
 net/minecraft/client/model/Model	<init>	()V	=args	org/kylebeep/legacyconnector/v1_15_2/migrate/Probed1152Client.modelRenderType@	(Ljava/util/function/Function;)V
+# 1.14 and 1.15 SpriteRenderer (ThrownItemRenderer now): made from the render context; a scale is dropped
+net/minecraft/client/renderer/entity/ThrownItemRenderer	<init>	(Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;Lnet/minecraft/client/renderer/entity/ItemRenderer;)V	=args	org/kylebeep/legacyconnector/v1_16_5/migrate/Render1165.entityContext@0	(Lnet/minecraft/client/renderer/entity/EntityRendererProvider$Context;)V
+net/minecraft/client/renderer/entity/ThrownItemRenderer	<init>	(Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;Lnet/minecraft/client/renderer/entity/ItemRenderer;F)V	=args	org/kylebeep/legacyconnector/v1_16_5/migrate/Render1165.entityContext@0	(Lnet/minecraft/client/renderer/entity/EntityRendererProvider$Context;)V
+# 1.15 projectile fields 1.16 removed
+net/minecraft/world/entity/projectile/ThrowableProjectile	$get$entityToIgnore	()Lnet/minecraft/world/entity/Entity;	Probed1152	entityToIgnore	-
+net/minecraft/world/entity/projectile/ThrowableProjectile	$set$entityToIgnore	(Lnet/minecraft/world/entity/Entity;)V	Probed1152	entityToIgnore	-
+net/minecraft/world/entity/projectile/AbstractArrow	$get$flightTime	()I	Probed1152	flightTime	-
+net/minecraft/world/entity/projectile/AbstractArrow	$set$flightTime	(I)V	Probed1152	flightTime	-

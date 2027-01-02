@@ -506,4 +506,31 @@ class LegacyMixinConfigsTest implements Opcodes {
         classes.put("mod/Plain", bytes(plain("mod/Plain")));
         assertTrue(LegacyMixinConfigs.retargetShadowFields(classes).isEmpty());
     }
+
+    /** A field, signature or interface of a class no jar holds makes Mixin fail the target class: such a mixin is left out, code that names one is not (#942). */
+    @Test
+    void mixinsShapedAroundAnAbsentClassAreLeftOut() {
+        ClassNode target = plain("mod/Machine");
+        ClassNode field = mixin("mod/mixin/FieldMixin", "java/lang/Object", target.name);
+        field.fields.add(new FieldNode(ACC_PRIVATE, "helper", "Lother/gone/Helper;", null, null));
+        ClassNode signature = mixin("mod/mixin/SignatureMixin", "java/lang/Object", target.name);
+        MethodNode lambda = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "lambda$0", "([Lother/gone/Helper;)V", null, null);
+        lambda.visitInsn(RETURN);
+        signature.methods.add(lambda);
+        ClassNode shaped = mixin("mod/mixin/InterfaceMixin", "java/lang/Object", target.name);
+        shaped.interfaces.add("other/gone/Api");
+        ClassNode body = mixin("mod/mixin/BodyMixin", "java/lang/Object", target.name);
+        MethodNode asks = new MethodNode(ACC_PRIVATE, "asks", "(Ljava/lang/Object;)Z", null, null);
+        asks.visitVarInsn(ALOAD, 1);
+        asks.visitTypeInsn(INSTANCEOF, "other/gone/Helper");
+        asks.visitInsn(IRETURN);
+        body.methods.add(asks);
+        Map<String, byte[]> other = files("mixins.mod.json", config("mod.mixin", List.of("FieldMixin", "SignatureMixin", "InterfaceMixin", "BodyMixin"), null, null));
+        Map<String, ClassNode> nodes = new HashMap<>();
+        for (ClassNode n : List.of(target, field, signature, shaped, body)) nodes.put(n.name, n);
+        java.util.Set<String> dropped = new java.util.HashSet<>();
+        List<String> notes = LegacyMixinConfigs.apply(new LegacyJar(Path.of("shapes.jar")), other, nodes, hierarchy(target, field, signature, shaped, body), dropped, name -> name);
+        assertEquals(java.util.Set.of("mod.mixin.FieldMixin", "mod.mixin.SignatureMixin", "mod.mixin.InterfaceMixin"), dropped, notes.toString());
+        assertTrue(notes.stream().anyMatch(n -> n.contains("FieldMixin, SignatureMixin left out") && n.contains("other.gone.Helper")), notes.toString());
+    }
 }

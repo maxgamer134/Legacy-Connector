@@ -65,8 +65,20 @@ class GapMarksShimTest {
         String pre = "legacyconnector/v1_7_10/cpw/mods/fml/common/event/FMLPreInitializationEvent";
         MethodNode handler = method(c, "load", "(L" + pre + ";)V");
         handler.visibleAnnotations = List.of(new AnnotationNode("Llegacyconnector/v1_7_10/cpw/mods/fml/common/Mod$EventHandler;"));
+        c.visibleAnnotations = List.of(new AnnotationNode("Llegacyconnector/v1_7_10/cpw/mods/fml/common/Mod;"));
+        MethodNode client = method(c, "client", "(L" + pre + ";)V");
+        client.visibleAnnotations = List.of(new AnnotationNode("Llegacyconnector/v1_7_10/cpw/mods/fml/common/Mod$EventHandler;"),
+                new AnnotationNode("Llegacyconnector/v1_7_10/cpw/mods/fml/relauncher/SideOnly;"));
+        ClassNode other = new ClassNode();
+        other.name = "mod/Hooks";
+        other.superName = "java/lang/Object";
+        MethodNode never = method(other, "load", "(L" + pre + ";)V");
+        never.visibleAnnotations = handler.visibleAnnotations = List.of(new AnnotationNode("Llegacyconnector/v1_7_10/cpw/mods/fml/common/Mod$EventHandler;"));
         GapMarksShim marks = marks();
         marks.apply(c);
+        marks.apply(other);
+        assertEquals(1, client.instructions.size());
+        assertEquals(1, never.instructions.size());
         assertEquals(3, handler.instructions.size());
         assertEquals("mod/Main\tload\t(L" + pre + ";)V\tlistener\t" + pre + "\tm\n", marks.manifest());
     }

@@ -324,6 +324,38 @@ class BuildHeightRewriterTest implements Opcodes {
         assertEquals(3, m.maxStack, "grows once per method, not per comparison");
     }
 
+    /** {@code while (getY(j) >= 0)} of a structure generator: {@code aload this; iload j; invokevirtual getY; iflt}. */
+    private static MethodNode offsetLoop(ClassNode n, String callee) {
+        MethodNode m = method(n, ACC_PUBLIC, "(L" + WORLD + ";II)V");
+        Label l = new Label();
+        m.visitVarInsn(ALOAD, 0);
+        m.visitVarInsn(ILOAD, 2);
+        m.visitMethodInsn(INVOKEVIRTUAL, "mod/Placer", callee, "(I)I", false);
+        m.visitJumpInsn(IFLT, l);
+        m.visitInsn(RETURN);
+        m.visitLabel(l);
+        m.visitInsn(RETURN);
+        return m;
+    }
+
+    @Test
+    void aStructureGeneratorsOffsetHeightIsComparedWithTheWorldsBottom() {
+        ClassNode n = node();
+        n.superName = LegacyVersion.V1_7_10.linkPrefix() + "net/minecraft/world/gen/feature/WorldGenerator";
+        MethodNode m = offsetLoop(n, "getY");
+        assertEquals(1, BuildHeightRewriter.apply(n, hierarchy(), LegacyVersion.V1_7_10));
+        assertEquals(List.of(ALOAD + " 0", ILOAD + " 2", INVOKEVIRTUAL + " getY(I)I", ALOAD + " 1", helperCall("bottom"), String.valueOf(IF_ICMPLT),
+                String.valueOf(RETURN), String.valueOf(RETURN)), ops(m));
+
+        ClassNode other = node();
+        MethodNode plain = offsetLoop(other, "getY"); // not a world generator
+        assertEquals(0, BuildHeightRewriter.apply(other, hierarchy(), LegacyVersion.V1_7_10));
+        ClassNode notY = node();
+        notY.superName = n.superName;
+        offsetLoop(notY, "getCount"); // not a height
+        assertEquals(0, BuildHeightRewriter.apply(notY, hierarchy(), LegacyVersion.V1_7_10));
+    }
+
     @Test
     void tileLocalDerivedFromYCoordAsksTheTilesWorld() {
         ClassNode n = node();

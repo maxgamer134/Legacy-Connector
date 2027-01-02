@@ -56,6 +56,33 @@ class Mc120xJarsTest {
     }
 
     @Test
+    void aJarOfNoStatedVersionWithNewerSrgIdsIsA1204One() throws java.io.IOException {
+        Path file = java.nio.file.Files.createTempFile("srg", ".jar");
+        try (var out = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(file))) {
+            out.putNextEntry(new java.util.zip.ZipEntry("a/B.class"));
+            out.write("...m_308003_...".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        try (var zip = new java.util.zip.ZipFile(file.toFile())) {
+            java.util.function.Supplier<java.util.Set<String>> newer = () -> java.util.Set.of("m_308003_");
+            assertEquals("1.20.4", Mc120xJars.bySrgIds(zip, IN_MODS, null, newer));
+            assertEquals("1.20.3", Mc120xJars.bySrgIds(zip, Path.of("mods", "1.20.3", "a.jar"), null, newer));
+            assertNull(Mc120xJars.bySrgIds(zip, IN_MODS, "[1.20.1]", newer));
+            assertNull(Mc120xJars.bySrgIds(zip, IN_MODS, null, java.util.Set::of));
+        } finally {
+            java.nio.file.Files.delete(file);
+        }
+    }
+
+    @Test
+    void aModsTomlThatNeedsNeoForgeAndNotForgeIsAfter1201() {
+        assertEquals("1.20.4", Mc120xJars.byNeoForge(IN_MODS, "[1.20,)", null, "[20,)"));
+        assertEquals("1.20.2", Mc120xJars.byNeoForge(IN_MODS, "[1.20,1.21)", null, "[20.2,)"));
+        assertNull(Mc120xJars.byNeoForge(IN_MODS, "[1.20.1]", null, "[1,)"));
+        assertNull(Mc120xJars.byNeoForge(IN_MODS, "[1.20,)", "[47,)", "[20,)"));
+        assertNull(Mc120xJars.byNeoForge(IN_MODS, "[1.20,)", null, null));
+    }
+
+    @Test
     void eachReleaseHasAToggle() {
         Properties off = new Properties();
         off.setProperty("versions.minecraft1204", "false");

@@ -121,3 +121,4 @@ net/minecraft/client/model/SignModel	org/kylebeep/legacyconnector/v1_14_4/migrat
 net/minecraft/realms/Realms	org/kylebeep/legacyconnector/v1_14_4/client/Realms1143	hand
 # 1.14's portal frame (a nested class of the portal block until 1.16)
 net/minecraft/world/level/block/NetherPortalBlock$PortalShape	net/minecraft/world/level/portal/PortalShape	hand
+com/mojang/blaze3d/platform/GlStateManager$Color	org/kylebeep/legacyconnector/v1_14_4/migrate/GlColor1144	hand

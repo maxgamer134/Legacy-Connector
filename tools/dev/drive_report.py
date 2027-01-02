@@ -23,7 +23,7 @@ PREFIX = re.compile(r"^\[[^\]]*\].*?\]: ")
 FAILED = re.compile(r"^DRIVE FAILED (?!the )(?P<mod>\S+) (?P<object>tooltips \d+|\S+) (?P<step>.*?): (?P<type>[\w.$]+) \((?P<message>.*)\), at (?P<rest>.*?)"
                     r"(?: \(x(?P<count>\d+)\))?$")
 DRIVER_FAILED = re.compile(r"^DRIVE FAILED: (?P<what>.*)$")
-SUBJECT = re.compile(r"^DRIVE (?P<what>(?:block|item|entity|effect|enchantment|command|advancement|screen) .*?)(?: \(\d+ left\))?$")
+SUBJECT = re.compile(r"^DRIVE (?P<what>(?:block|item|entity|effect|enchantment|command|advancement|screen|feature|player) .*?)(?: \((?P<left>\d+) left\))?$")
 GAP = re.compile(r"^(?:DRIVE GAPS )?\s*(?P<tier>GAP|suspect)\s+(?P<method>\S+): (?P<happened>.*?) x(?P<count>\d+), (?P<why>.*)$")
 NOEFFECT = re.compile(r"^DRIVE NOEFFECT (?P<mod>\S+) (?P<object>\S+) (?P<check>\S+): (?P<what>.*)$")
 CHECK = re.compile(r"^DRIVE CHECK (?P<check>\S+): (?P<flagged>\d+) of (?P<tried>\d+) flagged")
@@ -41,7 +41,7 @@ def parse(text):
     noeffect, checks = {}, {}
     mod = None
     started = done = False
-    last = driver = None
+    last = driver = left = None
     for line in messages(text):
         if line.startswith(("DRIVE START:", "DRIVE CLIENT START")):
             started = True
@@ -66,12 +66,13 @@ def parse(text):
             count = int(m["count"])
             gaps[key] = (m["tier"], max(count, gaps.get(key, ("", 0, ""))[1]), m["why"])
         elif (m := SUBJECT.match(line)):
-            last = m["what"]
+            last, left = m["what"], m["left"] or left
     unfinished = None
     if driver:
         unfinished = driver
     elif started and not done:
-        unfinished = "no DRIVE DONE (crash, hang or time limit); the last subject named: %s" % (last or "none")
+        unfinished = "no DRIVE DONE (crash, hang, time limit or a cut log); %sthe last subject named: %s" % (
+            "%s subjects left, " % left if left else "", last or "none")
     return {"failures": failures, "gaps": gaps, "unfinished": unfinished, "noeffect": noeffect, "checks": checks}
 
 

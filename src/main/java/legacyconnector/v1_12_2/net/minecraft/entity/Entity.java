@@ -900,7 +900,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public static float mcc$get$stepHeight(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? m.maxUpStep() : e.mcc$local_stepHeight;
+        return m != null ? org.kylebeep.legacyconnector.core.LegacyStepHeight.field(m) : e.mcc$local_stepHeight;
     }
 
     /** The modern step height is an attribute of living entities: a mod's value becomes its base. */

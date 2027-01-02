@@ -72,6 +72,41 @@ public final class DriveReport {
         return out;
     }
 
+    /** A mod's delayed or ticking code that writes to its block after the block went, without looking: the original does the same. */
+    private static final java.util.regex.Pattern BLOCK_GONE = java.util.regex.Pattern.compile(
+            "Cannot set property .* as it does not exist in Block\\{minecraft:air\\}");
+    private final Map<String, String> setAsideTicks = new LinkedHashMap<>();
+
+    /**
+     * Notes an exception that a tick of the game threw. The line to log, or null when the same one was seen before: a failure, or set aside with
+     * its text when it is the mod's own mistake of writing to a block that is gone.
+     */
+    public String ticked(String mod, String object, String step, Throwable t) {
+        Throwable root = root(t);
+        if (root.getMessage() == null || !BLOCK_GONE.matcher(root.getMessage()).find()) return failed(mod, object, step, t);
+        setAside++;
+        String frame = "";
+        for (StackTraceElement f : root.getStackTrace()) {
+            // past the layer's stand-in for the call, the mod's own line
+            if (ofMod(f.getClassName())) {
+                frame = ", mod " + shown(f);
+                break;
+            }
+        }
+        String line = "DRIVE set aside " + mod + " " + object + " " + step + ": " + root.getClass().getName() + " (" + root.getMessage() + ")" + frame;
+        return setAsideTicks.putIfAbsent(root.getMessage() + frame, line) == null ? line : null;
+    }
+
+    public List<String> setAsideLines() {
+        return new ArrayList<>(setAsideTicks.values());
+    }
+
+    private static Throwable root(Throwable t) {
+        Throwable root = t;
+        for (int i = 0; i < 20 && root.getCause() != null && root.getCause() != root; i++) root = root.getCause();
+        return root;
+    }
+
     static boolean harmfulWord(String word) {
         return HARMFUL.matcher(word).matches();
     }
@@ -82,8 +117,7 @@ public final class DriveReport {
 
     /** Notes one exception; the line to log, or null when the same one was seen before. */
     public String failed(String mod, String object, String step, Throwable t) {
-        Throwable root = t;
-        for (int i = 0; i < 20 && root.getCause() != null && root.getCause() != root; i++) root = root.getCause();
+        Throwable root = root(t);
         if (root.getMessage() != null && NOT_A_FINDING.matcher(root.getMessage()).find()) {
             setAside++;
             return null;

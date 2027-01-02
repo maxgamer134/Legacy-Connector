@@ -1699,6 +1699,15 @@ net/minecraft/client/Camera	rotation	()Lorg/joml/Quaternionf;	Round10ClientCompa
 net/minecraft/client/Camera	setAnglesInternal	(FF)V	Round10ClientCompat	cameraSetAnglesInternal
 net/minecraft/client/renderer/entity/EntityRenderDispatcher	cameraOrientation	()Lorg/joml/Quaternionf;	Round10ClientCompat	cameraOrientation
 net/minecraft/client/renderer/entity/EntityRenderDispatcher	overrideCameraOrientation	(Lorg/joml/Quaternionf;)V	Round10ClientCompat	overrideCameraOrientation
+# the same quaternion read or written as a field: half a turn apart too; and the angles, which turned the view by themselves (OldCameraFrame)
+net/minecraft/client/Camera	$get$rotation	()Lorg/joml/Quaternionf;	org/kylebeep/legacyconnector/core/client/OldCameraFrame	rotation
+net/minecraft/client/Camera	$set$rotation	(Lorg/joml/Quaternionf;)V	org/kylebeep/legacyconnector/core/client/OldCameraFrame	setRotation
+net/minecraft/client/Camera	$get$xRot	()F	org/kylebeep/legacyconnector/core/client/OldCameraFrame	xRot
+net/minecraft/client/Camera	$set$xRot	(F)V	org/kylebeep/legacyconnector/core/client/OldCameraFrame	setXRot
+net/minecraft/client/Camera	$get$yRot	()F	org/kylebeep/legacyconnector/core/client/OldCameraFrame	yRot
+net/minecraft/client/Camera	$set$yRot	(F)V	org/kylebeep/legacyconnector/core/client/OldCameraFrame	setYRot
+net/minecraft/client/renderer/entity/EntityRenderDispatcher	$get$cameraOrientation	()Lorg/joml/Quaternionf;	Round10ClientCompat	cameraOrientation
+net/minecraft/client/renderer/entity/EntityRenderDispatcher	$set$cameraOrientation	(Lorg/joml/Quaternionf;)V	Round10ClientCompat	overrideCameraOrientation
 # Create/Destroy gap round: record accessor renamed
 net/minecraft/network/protocol/game/ServerboundSetCreativeModeSlotPacket	getSlotNum	()I	=	slotNum	()S
 com/mojang/serialization/Codec	unit	(Ljava/util/function/Supplier;)Lcom/mojang/serialization/Codec;	Round17Compat	codecUnit
@@ -2571,6 +2580,7 @@ net/minecraft/world/level/block/state/StateDefinition$Builder	add	([Lnet/minecra
 net/minecraft/client/renderer/Sheets	addWoodType	(Lnet/minecraft/world/level/block/state/properties/WoodType;)V	Sheets1201	addWoodType	-
 # a reflected field the layer stands in (ReflectedFields1165: Forge's item model locations, capNBT...): the getter handle reads the stand-in
 java/lang/invoke/MethodHandles$Lookup	unreflectGetter	(Ljava/lang/reflect/Field;)Ljava/lang/invoke/MethodHandle;	org/kylebeep/legacyconnector/v1_16_5/migrate/ReflectedFields1165	unreflectGetter	-
+java/lang/invoke/MethodHandles$Lookup	unreflectSetter	(Ljava/lang/reflect/Field;)Ljava/lang/invoke/MethodHandle;	org/kylebeep/legacyconnector/v1_16_5/migrate/ReflectedFields1165	unreflectSetter	-
 # A mod's ReloadableResourceManager.registerReloadListener off the render thread (client setup runs on reload workers): handed to the game thread
 net/minecraft/server/packs/resources/ReloadableResourceManager	registerReloadListener	(Lnet/minecraft/server/packs/resources/PreparableReloadListener;)V	ReloadListeners1201	register	-
 # 1.20.1 FilePackResources.file (1.21.1: in the pack's SharedZipFileAccess): a mixin's shadow of it reads the pack's zip file
@@ -3471,6 +3481,7 @@ net/minecraft/client/gui/screens/multiplayer/ServerSelectionList	<init>	(Lnet/mi
 net/minecraft/core/BlockMath	getUVLockTransform	(Lcom/mojang/math/Transformation;Lnet/minecraft/core/Direction;Ljava/util/function/Supplier;)Lcom/mojang/math/Transformation;	=pop	-	(Lcom/mojang/math/Transformation;Lnet/minecraft/core/Direction;)Lcom/mojang/math/Transformation;
 # a generator that hands the terrain to another one: 1.21.1 takes no executor
 net/minecraft/world/level/chunk/ChunkGenerator	fillFromNoise	(Ljava/util/concurrent/Executor;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkAccess;)Ljava/util/concurrent/CompletableFuture;	=args	1,2,3,4	(Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkAccess;)Ljava/util/concurrent/CompletableFuture;
+net/minecraft/world/level/chunk/ChunkGenerator	createBiomes	(Ljava/util/concurrent/Executor;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkAccess;)Ljava/util/concurrent/CompletableFuture;	=args	1,2,3,4	(Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkAccess;)Ljava/util/concurrent/CompletableFuture;
 # Forge's Block.dropResources with its dropXp flag (a laser that keeps the experience)
 net/minecraft/world/level/block/Block	dropResources	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;Z)V	BlockDrops1201	dropResources	-
 # super(fluid, amount, tag) of a mod's own FluidStack: the plain row names a factory
@@ -3740,5 +3751,3 @@ net/minecraft/client/particle/FireworkParticles$Starter	createParticleShape	(D[[
 net/minecraft/client/particle/FireworkParticles$Starter	createParticleBall	(DI[I[IZZ)V	=args	0,1,RemovedAfter1204.intList@2,RemovedAfter1204.intList@3,4,5	(DILit/unimi/dsi/fastutil/ints/IntList;Lit/unimi/dsi/fastutil/ints/IntList;ZZ)V
 net/minecraft/client/particle/FireworkParticles$Starter	createParticleBurst	([I[IZZ)V	=args	RemovedAfter1204.intList@0,RemovedAfter1204.intList@1,2,3	(Lit/unimi/dsi/fastutil/ints/IntList;Lit/unimi/dsi/fastutil/ints/IntList;ZZ)V
 net/minecraft/nbt/CompoundTag	builder	()Llegacyconnector/v1_20_1/net/minecraftforge/common/util/INBTBuilder$Builder;	RemovedAfter1204	nbtBuilder	-
-# LootTable.getRandomItems(context, consumer) ran no global loot modifiers up to 1.20.1; 1.21.1's does (a modifier rolling a table recursed)
-net/minecraft/world/level/storage/loot/LootTable	getRandomItems	(Lnet/minecraft/world/level/storage/loot/LootContext;Ljava/util/function/Consumer;)V	MiddleCompat	randomItems	(Lnet/minecraft/world/level/storage/loot/LootTable;Lnet/minecraft/world/level/storage/loot/LootContext;Ljava/util/function/Consumer;)V

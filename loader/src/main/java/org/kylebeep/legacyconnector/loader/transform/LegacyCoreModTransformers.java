@@ -300,8 +300,9 @@ public final class LegacyCoreModTransformers {
         // tweakers the manifests name, in FML's order: by TweakOrder, else as the jars were found
         List<LegacyJar> tweaked = legacy.stream().filter(j -> j.ownTweaker() != null).sorted(Comparator.comparingInt(j -> j.tweakOrder)).toList();
         // jars that need the class loader only: the code that lists their mixins is asked over it
-        LegacyJar asking = !coremods.isEmpty() || !tweaked.isEmpty() || !selfRegistered.isEmpty() || api != LegacyVersion.V1_7_10 ? null
-                : legacy.stream().filter(j -> j.version == api && LateMixinLists1710.asks(j.path)).findFirst().orElse(null);
+        LegacyJar asking = !coremods.isEmpty() || !tweaked.isEmpty() || !selfRegistered.isEmpty() ? null
+                : legacy.stream().filter(j -> j.version == api && (api == LegacyVersion.V1_7_10 ? LateMixinLists1710.asks(j.path)
+                        : api == LegacyVersion.V1_12_2 && MixinQueue.asks(j.path))).findFirst().orElse(null);
         if (coremods.isEmpty() && tweaked.isEmpty() && selfRegistered.isEmpty() && asking == null) return empty();
         LegacyVersion lead = (!coremods.isEmpty() ? coremods.get(0) : !tweaked.isEmpty() ? tweaked.get(0) : asking != null ? asking : selfRegistered.keySet().iterator().next()).version;
         LegacyStdout.install(); // their raw prints become log lines, as under FML (launchers read the console as log events)

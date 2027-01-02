@@ -744,11 +744,11 @@ public final class AssetsB173 implements GeneratedPack.Contributor {
             String vanilla = VANILLA_TERRAIN.get(index);
             if (vanilla != null) return "minecraft:block/" + vanilla;
             var sprite = VanillaSpritesB173.sprite(index);
-            return sprite == null ? null : write(null, "vanilla_sprite_" + index, sprite);
+            return sprite == null ? drawn(mod, sheet, index) : write(null, "vanilla_sprite_" + index, sprite);
         }
         if (sheet.equals(ITEMS)) {
             String vanilla = VANILLA_ITEMS.get(index);
-            return vanilla == null ? null : "minecraft:item/" + vanilla;
+            return vanilla == null ? drawn(mod, sheet, index) : "minecraft:item/" + vanilla;
         }
         BufferedImage img = sheets.computeIfAbsent(sheet, s -> image(mod, s));
         if (img == null || index < 0 || index > 255) return null;
@@ -757,6 +757,22 @@ public final class AssetsB173 implements GeneratedPack.Contributor {
         BufferedImage sprite = img.getSubimage((index % 16) * tile, (index / 16) * tile, tile, tile);
         String base = sheet.toLowerCase(Locale.ROOT).replaceAll("\\.png$", "").replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
         return write(mod, base + "_" + index, sprite);
+    }
+
+    /** A place of the game's sheet with no texture to point at: what the mod's jar drew there in its own copy of the sheet, or null. */
+    private String drawn(LegacyModRecord mod, String sheet, int index) {
+        BufferedImage copy = sheets.computeIfAbsent((mod == null ? "" : mod.modernId) + ":" + sheet, s -> image(mod, sheet));
+        BufferedImage tile = copy == null ? null : drawnTile(copy, index);
+        return tile == null ? null : write(mod, (sheet.equals(ITEMS) ? "items_" : "terrain_") + index, tile);
+    }
+
+    /** Tile {@code index} of a 16 by 16 sheet, or null when the sheet has none or nothing is drawn in it. */
+    static BufferedImage drawnTile(BufferedImage sheet, int index) {
+        int size = sheet.getWidth() / 16;
+        if (size <= 0 || index < 0 || index > 255 || sheet.getHeight() < size * 16) return null;
+        BufferedImage tile = sheet.getSubimage(index % 16 * size, index / 16 * size, size, size);
+        for (int argb : tile.getRGB(0, 0, size, size, null, 0, size)) if (argb >>> 24 != 0) return tile;
+        return null;
     }
 
     private boolean hasAlpha(String ref) {

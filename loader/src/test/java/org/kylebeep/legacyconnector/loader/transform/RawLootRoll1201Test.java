@@ -14,7 +14,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * A loot modifier of a mod that adds another table's loot through {@code getRandomItems(context, consumer)}: 1.21.1's runs the global loot modifiers, the
- * old one did not, so the modifier met itself again until the stack ran out.
+ * old one of up to 1.19.4 did not, so the modifier met itself again until the stack ran out.
  */
 class RawLootRoll1201Test implements Opcodes {
     private static final String TABLE = "net/minecraft/world/level/storage/loot/LootTable";
@@ -22,7 +22,7 @@ class RawLootRoll1201Test implements Opcodes {
 
     @Test
     void theOldRollWithoutModifiersStaysOne() {
-        for (String source : List.of("1.18.2", "1.19.2", "1.20.1")) {
+        for (String source : List.of("1.16.5", "1.18.2", "1.19.2", "1.19.4", "1.20.1")) {
             ClassNode node = new ClassNode();
             node.version = V17;
             node.access = ACC_PUBLIC;
@@ -42,7 +42,7 @@ class RawLootRoll1201Test implements Opcodes {
 
             List<String> calls = new ArrayList<>();
             for (var in : m.instructions) if (in instanceof MethodInsnNode c) calls.add(c.getOpcode() + " " + c.name);
-            assertEquals(List.of(INVOKESTATIC + " randomItems"), calls, source);
+            assertEquals(List.of(source.equals("1.20.1") ? INVOKEVIRTUAL + " getRandomItems" : INVOKESTATIC + " randomItems"), calls, source);
         }
     }
 }

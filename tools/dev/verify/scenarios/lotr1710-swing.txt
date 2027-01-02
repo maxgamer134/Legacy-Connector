@@ -1,0 +1,29 @@
+# The Lord of the Rings Mod (1.7.10) has its own search for the crosshair target, which leaves null when there is nothing: a click at the air still
+# swung in 1.7.10, and did not here ("Null returned as 'hitResult'" in the log, #941). A bare hand and a sword are swung at the sky, then at the ground.
+#   Control: the build before the repair (SWING air says swung 0 ticks, and the log line appears).
+mods: 1.7.10 LOTRMod
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+js sN=0; Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(mc.player!==null&&mc.player.swinging)sN++;}})); sw=function(l){var a='SWING '+l+' swung '+sN+' ticks, pitch '+Math.round(mc.player.getXRot());sN=0;return a;}; 'counting'
+wait 40
+look 0 -90
+wait 20
+js sw('before')
+button 0 2
+wait 20
+expect ^SWING air swung [1-9]\d* ticks, pitch -90 :: sw('air')
+cmd /give @s lotr:item.swordgondor
+wait 40
+js sw('before')
+button 0 2
+wait 60
+expect ^SWING sword swung [1-9]\d* ticks :: sw('sword')
+look 0 60
+wait 60
+js sw('before')
+button 0 2
+wait 20
+expect ^SWING ground swung [1-9]\d* ticks :: sw('ground')
+logabsent Null returned as 'hitResult'
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError

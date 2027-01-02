@@ -16,12 +16,19 @@ Give one version's jars at a time. --intermediary: FabricMC's intermediary mappi
 maven.fabricmc.net/net/fabricmc/intermediary/<version>/); without it Fabric jars are skipped. --build: a checkout that has loader/build (the name tables of
 `./gradlew :loader:genSrgMojang<version>`), when this one (a worktree) has none.
 
+--old-game <client.jar of the version, from Mojang>: lists only what the old game itself called (old_game_callers.py), with the callers as a last
+column; methods without a vanilla id (Forge's, a mod's named ones) stay, marked "?". "call row" in the last column: a mc-calls "@virtual" row runs the override
+for calls from mod code; whether anything does for the game's own callers (a mixin, a loader pass) is to be looked up, as it is for every row: the tool does
+not read Java passes.
+
 A loader pass written in Java, a mixin of the layer or an event may still handle a listed method: read before adding a row.
 """
 import argparse, collections, io, json, pathlib, re, struct, sys, zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "dev"))
 import audit_stage_rows as audit  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import old_game_callers  # noqa: E402
 
 STATIC, PRIVATE, BRIDGE, SYNTHETIC, PUBLIC, ABSTRACT = 0x0008, 0x0002, 0x0040, 0x1000, 0x0001, 0x0400
 OBJECT = {"toString()Ljava/lang/String;", "hashCode()I", "equals(Ljava/lang/Object;)Z", "clone()Ljava/lang/Object;", "finalize()V"}
@@ -69,6 +76,15 @@ def parse(b):
             if kind:
                 found.append((access, n, d))
     return name, pool[pool[sup]] if sup else None, interfaces, found
+
+
+def tiny_text(mappings):
+    """The text of --intermediary: the tiny file, or the jar that holds mappings/mappings.tiny."""
+    path = pathlib.Path(mappings)
+    if path.suffix == ".jar":
+        with zipfile.ZipFile(path) as z:
+            return z.read("mappings/mappings.tiny").decode("utf-8")
+    return path.read_text(encoding="utf-8")
 
 
 def intermediary(tiny, client):
@@ -256,6 +272,11 @@ def build_game(version, renames, names, final):
     return Game(final, names, up, alive)
 
 
+def virtual_rows(rows):
+    """{(name, descriptor)} of the mc-calls rows that run a mod's own override for calls ("@virtual", "@special")."""
+    return {(r[1], r[2].split("@")[0]) for r in rows if len(r) > 2 and r[2].endswith(("@virtual", "@special"))}
+
+
 def forge_game(v):
     renames, names = audit.class_renames(v), audit.chain_names(v)
     mojang = {}
@@ -274,26 +295,33 @@ def forge_game(v):
 
 
 def fabric_game(v, mappings):
-    path = pathlib.Path(mappings)
-    if path.suffix == ".jar":
-        with zipfile.ZipFile(path) as z:
-            tiny = z.read("mappings/mappings.tiny").decode("utf-8")
-    else:
-        tiny = path.read_text(encoding="utf-8")
+    tiny = tiny_text(mappings)
     renames = audit.class_renames(v)
     classes, methods = intermediary(tiny, (audit.MAPPINGS / f"{v}-client.txt").read_text(encoding="utf-8"))
     final = {i: renames.get(m, m) for i, m in classes.items()}
     return build_game(v, renames, methods, final)
 
 
-def report(found, top):
+def report(found, top, old_game=None, virtual=()):
     merged = collections.defaultdict(set)
     for (m, d, old), where in found.items():
         merged[m, d, old].update(where)
-    for (m, d, old), where in sorted(merged.items(), key=lambda e: (-len({w[0] for w in e[1]}), e[0]))[:top]:
+    printed = 0
+    for (m, d, old), where in sorted(merged.items(), key=lambda e: (-len({w[0] for w in e[1]}), e[0])):
+        column = ""
+        if old_game:
+            callers = old_game.callers(old)
+            if callers == []:
+                continue
+            column = "\t" + ("?" if callers is None else f"{len(callers)}: {','.join(callers[:6])}")
+        printed += 1
+        if printed > top:
+            break
+        if (m, d) in virtual:   # calls from mod code reach it; whether the game's own callers do is a mixin or a pass to look for
+            column += "\tcall row"
         roots = collections.Counter(w[2].rsplit("/", 1)[-1] for w in where).most_common(3)
         kind = old if OLD_ID.match(old) else "named"
-        print(f"{len({w[0] for w in where})}\t{len(where)}\t{m}{re.sub(r'L[^;]*/', '', d)}\t{kind}\t{','.join(r for r, _ in roots)}\t{min(where)[0][:24]} {min(where)[1]}")
+        print(f"{len({w[0] for w in where})}\t{len(where)}\t{m}{re.sub(r'L[^;]*/', '', d)}\t{kind}\t{','.join(r for r, _ in roots)}\t{min(where)[0][:24]} {min(where)[1]}{column}")
 
 
 def main():
@@ -304,6 +332,7 @@ def main():
     ap.add_argument("--named", type=int, nargs="?", const=3, default=0)
     ap.add_argument("--intermediary")
     ap.add_argument("--build")
+    ap.add_argument("--old-game", help="the version's client.jar: list only what the old game called")
     ap.add_argument("--deps", action="append", default=[], help="a jar or jar dir the scanned jars extend classes of (followed, not listed)")
     a = ap.parse_args()
     if a.build:
@@ -338,7 +367,13 @@ def main():
     elif fabric:
         skipped = len(fabric)
     print(f"{len(forge)} Forge jars, {len(fabric)} Fabric jars" + (f" ({skipped} skipped: no --intermediary)" if skipped else ""), file=sys.stderr)
-    report(found, a.top)
+    old_game = None
+    if a.old_game:
+        tsrg = audit.ROOT / f"loader/build/tmp/mcpconfig{a.version.replace('.', '')}/joined.tsrg"
+        old_game = old_game_callers.load(a.old_game, tsrg.read_text(encoding="utf-8"), (audit.MAPPINGS / f"{a.version}-client.txt").read_text(encoding="utf-8"),
+                                        tiny_text(a.intermediary) if a.intermediary else None)
+    chain = audit.STAGES[audit.STAGES.index(a.version):]
+    report(found, a.top, old_game, virtual_rows(r for s in chain for r in audit.rows_cached(s, "mc-calls.tsv")))
 
 
 if __name__ == "__main__":

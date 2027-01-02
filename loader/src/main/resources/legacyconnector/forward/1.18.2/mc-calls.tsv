@@ -493,6 +493,8 @@ net/minecraft/world/entity/Entity	gameEvent	(Lnet/minecraft/world/level/gameeven
 net/minecraft/server/level/ColumnPos	<init>	(Lnet/minecraft/core/BlockPos;)V	=args	0>getX,0>getZ	(II)V
 net/minecraft/world/entity/Entity	eyeBlockPosition	()Lnet/minecraft/core/BlockPos;	org/kylebeep/legacyconnector/v1_18_2/migrate/Calls1182	eyeBlockPosition	-
 net/minecraft/world/level/block/entity/BlockEntity	getTileData	()Lnet/minecraft/nbt/CompoundTag;	org/kylebeep/legacyconnector/v1_16_5/migrate/LevelChunks1165	tileData	(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/nbt/CompoundTag;
+# super.getTileData(): the block entity's own data, not the helper, whose virtual call is the override asking
+net/minecraft/world/level/block/entity/BlockEntity	getTileData	()Lnet/minecraft/nbt/CompoundTag;@special	=	getPersistentData	()Lnet/minecraft/nbt/CompoundTag;
 # Forge 40's condition context answered a tag as a 1.18 Tag of holders (1.19 Forge: a collection of holders)
 net/neoforged/neoforge/common/conditions/ICondition$IContext	getTag	(Lnet/minecraft/tags/TagKey;)Lorg/kylebeep/legacyconnector/v1_17_1/migrate/Tag1171;	org/kylebeep/legacyconnector/v1_18_2/migrate/Calls1182	conditionTag	-
 
@@ -1059,3 +1061,6 @@ net/minecraft/advancements/critereon/LocationPredicate$Builder	setStructure	(Lne
 net/neoforged/neoforge/client/ClientHooks	hasPresetEditor	(Ljava/util/Optional;)Z	org/kylebeep/legacyconnector/v1_16_5/client/WorldPreset1165	hasPresetEditor	-
 # the element switches its attribute off by index (Armourer's Workshop's own vertex buffers)
 com/mojang/blaze3d/vertex/VertexFormatElement	clearBufferState	(I)V	org/kylebeep/legacyconnector/v1_16_5/client/ClientArrays1165	clearBufferState	(Lcom/mojang/blaze3d/vertex/VertexFormatElement;I)V
+# the private static register methods (Fabric mods open them), gone with the records
+net/minecraft/world/entity/ai/village/poi/PoiType	register	(Ljava/lang/String;Ljava/util/Set;II)Lnet/minecraft/world/entity/ai/village/poi/PoiType;	org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182	registerPoiType	-
+net/minecraft/world/entity/npc/VillagerProfession	register	(Ljava/lang/String;Lnet/minecraft/world/entity/ai/village/poi/PoiType;Lnet/minecraft/sounds/SoundEvent;)Lnet/minecraft/world/entity/npc/VillagerProfession;	org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182	registerProfession	-

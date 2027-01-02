@@ -28,7 +28,8 @@ import org.objectweb.asm.tree.TypeInsnNode;
  * (with everything in the class that uses it); a class whose superclass, interfaces or constructor cannot link is dropped as a whole. Only references that are
  * PROVEN missing count: the class sits in a package of a library jar that is installed natively and the jar does not hold it (see
  * {@link NativeClasses1201#presence}), or, when the whole mod set is known, no jar of the game holds it at all ({@link #absent}: the old Flywheel's
- * {@code com.jozufozu} classes beside Create 6). The second kind counts only as the owner of a called or accessed member, which is what Mixin refuses: a
+ * {@code com.jozufozu} classes beside Create 6). The second kind counts where Mixin looks the class up and refuses the mixin: the owner of a called or
+ * accessed member, a superclass or interface, the type of a field, a class in a method's signature (#942). In other places of a method's code it does not: a
  * handler may name an optional mod's class behind a check (an {@code instanceof}), and runs without it. A class nobody can judge stays.
  */
 final class MixinMissingRefs1201 {
@@ -81,8 +82,9 @@ final class MixinMissingRefs1201 {
             return 0;
         }
         String witness = null;
-        if (node.superName != null && miss.test(node.superName)) witness = node.superName;
-        if (witness == null && node.interfaces != null) for (String i : node.interfaces) if (miss.test(i)) witness = i;
+        Predicate<String> shape = miss.or(absent);
+        if (node.superName != null && shape.test(node.superName)) witness = node.superName;
+        if (witness == null && node.interfaces != null) for (String i : node.interfaces) if (shape.test(i)) witness = i;
         if (witness != null) {
             drop(node, st, "its superclass or interface " + witness.replace('/', '.') + " does not exist at run time");
             return 0;
@@ -91,7 +93,7 @@ final class MixinMissingRefs1201 {
         Set<String> badFields = new HashSet<>(), badMethods = new HashSet<>();
         java.util.Map<String, String> why = new java.util.HashMap<>();
         for (FieldNode f : node.fields) {
-            String w = firstMissing(f.desc, f.visibleAnnotations, f.invisibleAnnotations, miss);
+            String w = firstMissing(f.desc, f.visibleAnnotations, f.invisibleAnnotations, miss, shape);
             if (w != null) {
                 badFields.add(f.name + ":" + f.desc);
                 why.put("f " + f.name, w);
@@ -180,7 +182,7 @@ final class MixinMissingRefs1201 {
         Consumer<String> owner = n -> {
             if (found[0] == null && n != null && missOwner.test(n)) found[0] = n;
         };
-        descTypes(m.desc, visit);
+        descTypes(m.desc, owner);
         if (m.exceptions != null) m.exceptions.forEach(visit);
         annotations(m.visibleAnnotations, visit);
         annotations(m.invisibleAnnotations, visit);
@@ -211,12 +213,14 @@ final class MixinMissingRefs1201 {
         return found[0] == null ? null : "it references " + found[0].replace('/', '.') + ", which does not exist at run time";
     }
 
-    private static String firstMissing(String desc, List<AnnotationNode> a, List<AnnotationNode> b, Predicate<String> miss) {
+    private static String firstMissing(String desc, List<AnnotationNode> a, List<AnnotationNode> b, Predicate<String> miss, Predicate<String> missType) {
         String[] found = {null};
         Consumer<String> visit = n -> {
             if (found[0] == null && n != null && miss.test(n)) found[0] = n;
         };
-        descTypes(desc, visit);
+        descTypes(desc, n -> {
+            if (found[0] == null && n != null && missType.test(n)) found[0] = n;
+        });
         annotations(a, visit);
         annotations(b, visit);
         return found[0] == null ? null : "its type or annotation references " + found[0].replace('/', '.') + ", which does not exist at run time";

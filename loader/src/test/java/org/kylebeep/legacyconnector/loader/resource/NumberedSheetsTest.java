@@ -94,6 +94,14 @@ class NumberedSheetsTest {
     }
 
     @Test
+    void aFolderOrTheRootIsNoSheetNameAndCaseDoesNotCount() throws IOException {
+        SheetCutter cutter = new SheetCutter();
+        cutter.scan(List.of(handedToTheRuntime("/"), handedToTheRuntime("/Anim/"), handedToTheRuntime(""), handedToTheRuntime("/Gui/Items")));
+        var out = cutter.cut(new LinkedHashMap<>(Map.of("1.png", sheet(3), "anim/2.png", sheet(3), "gui/ITEMS4.png", sheet(3)))).keySet();
+        assertEquals(Set.of("assets/legacy147/textures/blocks/gui_items4_png/3.png"), out);
+    }
+
+    @Test
     void aPictureInAFreePlaceOfTheGamesSheetIsCut() throws IOException {
         // place 193 of the items sheet was empty in every version of the game; the table of originals calls it the leather overlay all the same
         var out = OldGameTextures.replacements(new LinkedHashMap<>(Map.of("gui/items.png", sheet(193))), new ArrayList<>());

@@ -300,7 +300,7 @@ public final class Round15ClientCompat {
     public static Matrix3f getInverseViewRotationMatrix() {
         if (inverseViewRotation != null) return new Matrix3f(inverseViewRotation);
         Camera camera = Minecraft.getInstance().gameRenderer == null ? null : Minecraft.getInstance().gameRenderer.getMainCamera();
-        return camera == null ? new Matrix3f() : new Matrix3f().rotation(camera.rotation());
+        return camera == null ? new Matrix3f() : new Matrix3f().rotation(org.kylebeep.legacyconnector.core.client.OldCameraFrame.view(camera));
     }
 
     // ---- batch 2: widgets, layouts, shaders --------------------------------------------------------------------------------------

@@ -34,6 +34,7 @@ import org.objectweb.asm.tree.VarInsnNode;
  *   <li>{@code iload y; sipush 256; if_icmp* L} becomes {@code iload y; aload world; invokestatic BuildHeight.top; if_icmp* L}, and
  *       {@code sipush 255} likewise {@code BuildHeight.lastY} (top - 1).</li>
  * </ul>
+ * <p>A structure generator's own offset height ({@code getY(j) >= 0}, {@link #offsetY}) is a y as well.</p>
  * <p>Two more y sources: a tile entity's local derived from {@code yCoord} ({@link #tileLocals}), and the {@code double y} of an
  * instance method {@code (double x, double y, double z, ...)} of a class holding one world field (rays, {@link #doubleY}).</p>
  * <p>{@code (int)} of an entity's {@code posY} and of that ray {@code y} becomes floor (see {@link #floorPosY}).</p>
@@ -66,6 +67,7 @@ public final class BuildHeightRewriter {
         String helperArg = "(L" + access + ";)I";
         Map<String, Boolean> worldLike = new HashMap<>();
         String worldField = null;
+        Boolean worldGenerator = null;
         int rewritten = 0;
         for (MethodNode m : node.methods) {
             if (m.instructions == null || m.instructions.size() == 0) continue;
@@ -73,6 +75,12 @@ public final class BuildHeightRewriter {
             rewritten += voidPosY(m, BuildHeightRewriter::readsEntityY, HELPER, entity);
             rewritten += blockOfEntityY(m, BuildHeightRewriter::readsEntityY, HELPER, entity);
             rewritten += voidViewY(m);
+            if (worldGenerator == null) {
+                worldGenerator = isSubclassOf(node.superName, version.linkPrefix() + "net/minecraft/world/gen/feature/WorldGenerator", hierarchy, 0);
+            }
+            if (worldGenerator) {
+                rewritten += offsetY(node.name, m, t -> worldLike.computeIfAbsent(t, n -> isWorldLike(n, world, access, hierarchy, 0)), helperArg);
+            }
             // IGuiHandler's (id, player, world, x, y, z): y is a marker there, not a height (Railcraft's entity GUIs pass x = entity id, y = -1)
             if (m.name.equals("getServerGuiElement") || m.name.equals("getClientGuiElement")) continue;
             int[] slots = slots(m, t -> worldLike.computeIfAbsent(t, n -> isWorldLike(n, world, access, hierarchy, 0)));
@@ -125,6 +133,44 @@ public final class BuildHeightRewriter {
         }
         return rewritten;
     }
+
+    /**
+     * Structure generators build from an origin of their own and ask for a layer by its offset: {@code for (j = 5; !solid(x, j, z) && getY(j) >= 0; --j)}
+     * lays a wall down to the ground (The Lord of the Rings' structures, some three hundred such loops). On the ground of a modern flat world (y -61)
+     * every one of those tests failed at once, so a fortress stood without its lower walls. In an instance method of a world generator that holds a world
+     * parameter, a call of its own {@code get..Y(int)} compared with zero compares with the bottom of that world's build range instead.
+     */
+    private static int offsetY(String owner, MethodNode m, java.util.function.Predicate<String> isWorld, String helperArg) {
+        if ((m.access & Opcodes.ACC_STATIC) != 0) return 0;
+        int worldSlot = -1;
+        int slot = 1;
+        for (Type t : Type.getArgumentTypes(m.desc)) {
+            if (t.getSort() == Type.OBJECT && isWorld.test(t.getInternalName())) {
+                worldSlot = slot;
+                break;
+            }
+            slot += t.getSize();
+        }
+        if (worldSlot < 0 || storesTo(m, worldSlot)) return 0;
+        int n = 0;
+        for (AbstractInsnNode insn = m.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            if (!(insn instanceof MethodInsnNode call) || call.getOpcode() != Opcodes.INVOKEVIRTUAL || !call.owner.equals(owner)
+                    || !call.desc.equals("(I)I") || !OFFSET_Y.matcher(call.name).matches()) continue;
+            AbstractInsnNode next = insn.getNext();
+            if (next == null) break;
+            int op = next.getOpcode();
+            if (op != Opcodes.IFLT && op != Opcodes.IFGE && op != Opcodes.IFLE && op != Opcodes.IFGT) continue;
+            JumpInsnNode jump = (JumpInsnNode) next;
+            m.instructions.insert(insn, helper(worldSlot, "bottom", helperArg));
+            jump.setOpcode(op - Opcodes.IFLT + Opcodes.IF_ICMPLT);
+            insn = jump;
+            n++;
+        }
+        if (n > 0) m.maxStack += 1;
+        return n;
+    }
+
+    private static final java.util.regex.Pattern OFFSET_Y = java.util.regex.Pattern.compile("get[A-Za-z]*Y");
 
     /**
      * A block coordinate derived from y by a division ({@code int by = (y - (y % 5)) / 5; if (by < 0) return null;}: Billund keeps five stud layers

@@ -1,0 +1,5 @@
+{"suite": "lotr1710-swing",
+ "jars": [
+  {"line": ["1.7.10", "LOTRMod"], "file": "LOTRMod v36.15.jar", "project": "curseforge", "version": "4091561", "size": 28936383, "sha1": "6c20c3dd086ab9b125a4a1bc1fdff855c0c9a2e1", "sha512": "10bbc559909cdf244fac4d48794bcf5da4845bb0feb12eb727952a09fbe343c24be1469213945db713398ac78f565fdcf0909736941cc1d2262451ddccec4c1c", "url": "https://mediafilez.forgecdn.net/files/4091/561/LOTRMod%20v36.15.jar"}
+ ],
+ "missing": []}

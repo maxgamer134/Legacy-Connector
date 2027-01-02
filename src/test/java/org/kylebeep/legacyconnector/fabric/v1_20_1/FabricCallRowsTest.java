@@ -60,6 +60,16 @@ class FabricCallRowsTest {
                 .anyMatch(line -> line.endsWith("\t" + written)), written);
     }
 
+    /** A 1.18.1 Fabric jar reads the tag constants as objects, as a Forge one does: the vanilla rows of stage 1.18.1 are in the Fabric table too. */
+    @Test
+    void theTagConstantsOf1181AreTheForgeStagesRows() throws Exception {
+        String forward = "loader/src/main/resources/legacyconnector/forward/";
+        java.util.function.Predicate<String> constant = line -> line.startsWith("net/minecraft/tags/") && line.contains("Tags1171.") && line.endsWith("Field");
+        List<String> forge = Files.readAllLines(Path.of(forward + "1.18.1/mc-fields.tsv")).stream().filter(constant).toList();
+        assertTrue(forge.size() > 150, "rows: " + forge.size());
+        assertEquals(forge, Files.readAllLines(Path.of(forward + "fabric-1.18.2/mc-fields.tsv")).stream().filter(constant).toList());
+    }
+
     /**
      * Fabric API's block settings accessor keeps its name: its 1.21.1 getters are reached by the rows keyed on it. Renamed to the settings class itself,
      * the calls named methods the settings do not have.

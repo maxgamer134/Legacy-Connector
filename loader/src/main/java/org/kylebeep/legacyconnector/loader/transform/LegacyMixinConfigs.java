@@ -153,6 +153,8 @@ final class LegacyMixinConfigs {
                 java.util.Set<String> refusedNames = own == null ? java.util.Set.of() : own.refused().getOrDefault(name, java.util.Set.of());
                 boolean toggles = cfg.has("plugin") && extendsBooterPlugin(cfg, nodes);
                 List<String> dropped = new ArrayList<>();
+                // mixins left out because of a class they name that is not there, by that class
+                Map<String, List<String>> gone = new java.util.TreeMap<>();
                 // which mixin classes of the jar apply: a mixin whose superclass is a mixin that does not apply cannot apply either (Mixin
                 // fails the whole target class, and a failed super call is a fatal transformer error)
                 java.util.Set<String> mixinClasses = new java.util.HashSet<>(), ok = new java.util.HashSet<>(), reduced = new java.util.TreeSet<>();
@@ -174,6 +176,11 @@ final class LegacyMixinConfigs {
                         }
                         if (node == null || missingSpongeListenerType(node, hierarchy) || namesAbsentClass(node, hierarchy)) continue;
                         if (targetsLegacy(node, nodes, hierarchy, shimTargets)) {
+                            String absent = absentInShape(node, nodes, hierarchy);
+                            if (absent != null) {
+                                gone.computeIfAbsent(absent, k -> new ArrayList<>()).add(m.getAsString());
+                                continue;
+                            }
                             ok.add(cls);
                             continue;
                         }
@@ -189,6 +196,12 @@ final class LegacyMixinConfigs {
                             }
                         }
                         boolean fits = MixinInterfaceParts.reduce(node, hierarchy, changes);
+                        // what is left of it may still name one
+                        String absent = fits ? absentInShape(node, nodes, hierarchy) : null;
+                        if (absent != null) {
+                            gone.computeIfAbsent(absent, k -> new ArrayList<>()).add(m.getAsString());
+                            fits = false;
+                        }
                         MixinsInPlace1710.applied(node, changes, fits, reported, inPlace);
                         inPlace.state.kept(cls, fits);
                         if (fits) {
@@ -238,6 +251,10 @@ final class LegacyMixinConfigs {
                     cfg.add(section, out);
                 }
                 if (total == 0) continue; // not a mixin config after all
+                for (var e : gone.entrySet()) {
+                    notes.add("Mixin config " + name + ": " + String.join(", ", e.getValue()) + " left out: a field, method signature or supertype names "
+                            + e.getKey().replace('/', '.') + ", which no installed jar holds (Mixin would fail its whole target class)");
+                }
                 if (refused > 0) notes.add("Mixin config " + name + ": " + refused + " of " + total + " mixin(s) are not for this mod set or configuration, as the mod's own config plugin decides");
                 if (kept == 0) {
                     notes.add("Mixin config " + name + ": none of its " + total + " mixin(s) target a translated mod class; not applied");
@@ -453,6 +470,31 @@ final class LegacyMixinConfigs {
             }
         }
         return false;
+    }
+
+    /**
+     * A class the mixin's shape names that is not there, or null: its superclass, an interface it adds, the type of a field or a class in a method's
+     * signature. Mixin looks each of these up while it applies the mixin (a field of an absent mod's type: {@code ClassMetadataNotFoundException}),
+     * and one it does not find fails the whole target class and with it the mod that owns the target (#942). It would fail on the original game too, so
+     * such a mixin is one the mod applies only beside that mod, by a condition that was not read. A class named only in a method's code is the business
+     * of {@link #namesAbsentClass}. Constructors are not merged.
+     */
+    private static String absentInShape(ClassNode mixin, Map<String, ClassNode> nodes, Hierarchy hierarchy) {
+        java.util.function.Predicate<String> absent = n -> !nodes.containsKey(n) && hierarchy.isAbsent(n);
+        if (mixin.superName != null && absent.test(mixin.superName)) return mixin.superName;
+        for (String i : mixin.interfaces) if (absent.test(i)) return i;
+        List<Type> types = new ArrayList<>();
+        for (var field : mixin.fields) types.add(Type.getType(field.desc));
+        for (var method : mixin.methods) {
+            if (method.name.startsWith("<")) continue;
+            types.add(Type.getReturnType(method.desc));
+            java.util.Collections.addAll(types, Type.getArgumentTypes(method.desc));
+        }
+        for (Type t : types) {
+            if (t.getSort() == Type.ARRAY) t = t.getElementType();
+            if (t.getSort() == Type.OBJECT && absent.test(t.getInternalName())) return t.getInternalName();
+        }
+        return null;
     }
 
     /** A Sponge event listener merged into an otherwise usable target cannot be reflected when

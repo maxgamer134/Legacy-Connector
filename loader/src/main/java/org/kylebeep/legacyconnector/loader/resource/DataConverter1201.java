@@ -679,6 +679,19 @@ public final class DataConverter1201 {
 
     private static final java.util.regex.Pattern INLINE_DIMENSION = java.util.regex.Pattern.compile("data/([^/]+)/dimension/(.+)\\.json");
 
+    /** Set while the jar of a mod from before 1.17 is converted ({@link #convertJar(Map, Stats, boolean)}). */
+    private static final ThreadLocal<Boolean> BEFORE_RAW_ORES = ThreadLocal.withInitial(() -> false);
+
+    /** {@link #convertJar(Map, Stats)} for a mod written for {@code beforeRawOres} versions: its recipes' ore inputs take the raw metal too. */
+    public static Map<String, byte[]> convertJar(Map<String, byte[]> entries, Stats stats, boolean beforeRawOres) {
+        BEFORE_RAW_ORES.set(beforeRawOres);
+        try {
+            return convertJar(entries, stats);
+        } finally {
+            BEFORE_RAW_ORES.set(false);
+        }
+    }
+
     /**
      * {@link #convertAll} for a whole jar: its own pack and every pack inside it ({@link JarPacks}). The Forge tags the jar's own pack ships count for the
      * packs inside it too.
@@ -1762,6 +1775,7 @@ public final class DataConverter1201 {
                 recipeBody(r, bc);
                 generic(r, bc, false);
                 keepOriginal(r, original, bc);
+                rawOreInputs(r, bc);
                 c.categories.addAll(bc.categories);
                 choices.add(r);
             }
@@ -1773,6 +1787,7 @@ public final class DataConverter1201 {
         recipeBody(o, c);
         generic(o, c, false);
         keepOriginal(o, original, c);
+        rawOreInputs(o, c);
         outs.add(new Out(path, bytes(o)));
         return outs;
     }
@@ -1805,6 +1820,34 @@ public final class DataConverter1201 {
         if (compare.equals(original)) return;
         converted.add(ORIGINAL_KEY, original);
         c.hit("recipe_original_kept");
+    }
+
+    /** The tags a pre-1.17 recipe's ore input is renamed to; the runtime fills them ({@code RawOreIngredients1165}). */
+    private static final Map<String, String> OLD_ORE_TAGS = Map.of("c:ores/iron", "legacyconnector:old_ores/iron",
+            "c:ores/gold", "legacyconnector:old_ores/gold", "c:ores/copper", "legacyconnector:old_ores/copper");
+    /** Recipe keys that hold no input: what comes out, and the conditions. */
+    private static final Set<String> NOT_INPUTS = Set.of("conditions", "neoforge:conditions", "forge:conditions", "result", "results", "output",
+            "outputs", "secondary", "secondaries");
+
+    /**
+     * 1.17 made iron and gold ore drop raw metal. A mod from before has no recipe that takes it, so its crushers refused what mining now gives: where
+     * such a recipe takes the ore, it takes the raw metal too. Only this mod's recipes; the ore tags themselves are not touched.
+     */
+    private static void rawOreInputs(JsonElement e, Ctx c) {
+        if (!BEFORE_RAW_ORES.get()) return;
+        if (e instanceof JsonArray a) {
+            for (JsonElement inner : a) rawOreInputs(inner, c);
+        } else if (e instanceof JsonObject o) {
+            for (String k : new ArrayList<>(o.keySet())) {
+                if (NOT_INPUTS.contains(k)) continue;
+                if (k.equals("tag") && o.get(k) instanceof JsonPrimitive p && p.isString() && OLD_ORE_TAGS.containsKey(p.getAsString())) {
+                    o.addProperty(k, OLD_ORE_TAGS.get(p.getAsString()));
+                    c.hit("raw_ore_inputs");
+                } else {
+                    rawOreInputs(o.get(k), c);
+                }
+            }
+        }
     }
 
     private static void recipeBody(JsonObject o, Ctx c) {

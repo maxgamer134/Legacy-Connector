@@ -130,7 +130,8 @@ public final class SheetCutter {
         for (String prefix : numbered) {
             // a number of its own: the sheet without one is named by a literal, or is the game's
             // (a prefix may be a whole file name: an edited member may hand over the full path)
-            if (key.startsWith(prefix) && key.length() - 4 > prefix.length() && key.substring(prefix.length(), key.length() - 4).matches("[0-9]+")) return true;
+            // and a folder is no sheet's name: "/anim/" + n + ".png" counts the frames of something
+            if (!prefix.endsWith("/") && key.startsWith(prefix) && key.length() - 4 > prefix.length() && key.substring(prefix.length(), key.length() - 4).matches("[0-9]+")) return true;
         }
         return false;
     }

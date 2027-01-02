@@ -429,10 +429,6 @@ public final class Render1165 {
         return Minecraft.getInstance().getBlockEntityRenderDispatcher();
     }
 
-    public static net.minecraft.client.model.geom.EntityModelSet itemRendererModels() {
-        return Minecraft.getInstance().getEntityModels();
-    }
-
     // ---- batch 4 (2026-12-14)
 
     /** {@code BlockEntityRenderDispatcher.instance} (static until 1.17): the game's dispatcher. */

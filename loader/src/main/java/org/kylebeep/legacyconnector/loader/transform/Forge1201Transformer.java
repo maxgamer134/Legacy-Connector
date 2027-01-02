@@ -2869,7 +2869,8 @@ public final class Forge1201Transformer {
         }
         // the data and resource packs: 1.21 folder names, recipe/loot/advancement/tag/model formats, forge: ids, pack.mcmeta (DataConverter1201)
         DataConverter1201.Stats dataStats = new DataConverter1201.Stats();
-        outResources = new LinkedHashMap<>(DataConverter1201.convertJar(outResources, dataStats));
+        boolean beforeRawOres = Set.of("1.13.2", "1.14.4", "1.15.2", "1.16.1", "1.16.5").contains(source);
+        outResources = new LinkedHashMap<>(DataConverter1201.convertJar(outResources, dataStats, beforeRawOres));
         if (dataStats.total() > 0) result.notes.add("Data and resources converted to the 1.21.1 formats: " + dataStats);
         Integer approximated = dataStats.counts.get("noise_settings_approximated");
         if (approximated != null) {

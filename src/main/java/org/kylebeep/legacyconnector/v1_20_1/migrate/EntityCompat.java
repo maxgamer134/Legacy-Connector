@@ -40,7 +40,7 @@ public final class EntityCompat {
 
     /** {@code entity.maxUpStep} (field read): the step height, an attribute since 1.20.5. */
     public static float maxUpStep(Entity entity) {
-        return entity.maxUpStep();
+        return org.kylebeep.legacyconnector.core.LegacyStepHeight.field(entity);
     }
 
     /** Forge's {@code entity.getStepHeight()}. */

@@ -31,4 +31,9 @@ public final class EarlyMods1165 {
         var loaders = file.requiredLanguageLoaders();
         return loaders.isEmpty() ? "" : loaders.getFirst().languageName();
     }
+
+    /** Forge's {@code ForgeConfigSpec.configFormat()}: its configs are TOML files. */
+    public static com.electronwill.nightconfig.core.ConfigFormat<?> configFormat(net.neoforged.neoforge.common.ModConfigSpec spec) {
+        return com.electronwill.nightconfig.toml.TomlFormat.instance();
+    }
 }

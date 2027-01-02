@@ -202,11 +202,11 @@ public final class LateMixinLists1710 {
         return constructor.newInstance();
     }
 
-    private interface Question {
+    interface Question {
         void ask() throws Throwable;
     }
 
-    private static Throwable run(ClassLoader context, Question question) {
+    static Throwable run(ClassLoader context, Question question) {
         Throwable[] failed = new Throwable[1];
         Thread t = new Thread(() -> {
             try {
@@ -226,7 +226,7 @@ public final class LateMixinLists1710 {
         return t.isAlive() ? new java.util.concurrent.TimeoutException("no answer in " + LIMIT_MILLIS / 1000 + " s") : failed[0];
     }
 
-    private static String reason(Throwable t) {
+    static String reason(Throwable t) {
         while (t.getCause() != null && t.getCause() != t && (t instanceof java.lang.reflect.InvocationTargetException || t instanceof ExceptionInInitializerError)) t = t.getCause();
         return t.toString();
     }

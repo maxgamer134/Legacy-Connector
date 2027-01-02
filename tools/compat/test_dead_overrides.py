@@ -2,6 +2,7 @@
 import io, unittest, zipfile
 
 import dead_overrides as dead
+import old_game_callers
 
 PUBLIC, BRIDGE, SYNTHETIC = 0x0001, 0x0040, 0x1000
 
@@ -18,6 +19,18 @@ def mod(name, *methods, sup="old/Item"):
 
 def listed(jars, alive=(), named=0):
     return sorted((m, d, old, len({w[0] for w in where})) for (m, d, old), where in dead.dead(jars, game(alive), named).items())
+
+
+class OldGameCallers(unittest.TestCase):
+    def test_ids_of_both_mapping_files(self):
+        tsrg = "tsrg2 left right\na net/minecraft/A 1\n\tb (I)V m_1_ 2\n"
+        self.assertEqual({("a", "b", "(I)V")}, old_game_callers.srg_methods(tsrg)["m_1_"])
+        tiny = "tiny\t2\t0\tofficial\tintermediary\nc\ta\tnet/minecraft/class_1\n\tm\t(I)V\tb\tmethod_2\n"
+        self.assertEqual({("a", "b", "(I)V")}, old_game_callers.intermediary_methods(tiny)["method_2"])
+
+    def test_only_the_calls_rows_that_run_a_mods_own_override_mark_a_method(self):
+        rows = [["mc/Item", "use", "()V@virtual", "H", "use"], ["mc/Item", "other", "()V", "H", "other"]]
+        self.assertEqual({("use", "()V")}, dead.virtual_rows(rows))
 
 
 class Scan(unittest.TestCase):

@@ -756,7 +756,8 @@ public final class MiddleCompat {
     // ------------------------------------------------------------------ loot
 
     /**
-     * {@code table.getRandomItems(context, consumer)}: up to Forge 1.20.1 the rolled stacks, split, without the global loot modifiers; 1.21.1 runs them.
+     * {@code table.getRandomItems(context, consumer)} up to 1.19.4: the rolled stacks, split, without the global loot modifiers; 1.20.1's Forge, in its later
+     * builds, and 1.21.1 run them (so 1.20.1 mods keep the game's method).
      * A modifier that adds another table's loot with it went through every modifier again, itself included, until the stack ran out.
      */
     public static void randomItems(net.minecraft.world.level.storage.loot.LootTable table, net.minecraft.world.level.storage.loot.LootContext context,

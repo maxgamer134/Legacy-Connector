@@ -30,6 +30,11 @@ def helper_package(stage):
     return 'org/kylebeep/legacyconnector/' + PACKAGE[stage] + '/migrate/'
 
 
+def fabric_only(earlier, later):
+    """Whether jars exist that pass the earlier stage and not the later one, because that is Fabric's."""
+    return later.startswith('fabric-') and not earlier.startswith('fabric-')
+
+
 def norm(kind, stage, f):
     """The parsed row as Mc1201Tables.load sees it (None: not a row of that table)."""
     if kind == 'calls':
@@ -87,7 +92,9 @@ def redundant():
             for key, occ in per[s].items():
                 if len(occ) != 1 or occ[0][0].startswith('lib-'):
                     continue
-                nxt = next((per[t][key] for t in STAGES[si + 1:] if t not in SIDE and key in per[t]), None)
+                # a Forge jar passes no Fabric stage: the same row there makes none of a Forge stage redundant, another row there has to stay beaten
+                nxt = next((per[t][key] for t in STAGES[si + 1:] if t not in SIDE and key in per[t]
+                            and not (fabric_only(s, t) and per[t][key][-1][2] == occ[0][2])), None)
                 if nxt is None:
                     continue
                 if nxt[-1][2] == occ[0][2]:   # the later stage's effective row (last one wins inside a stage)
@@ -97,11 +104,11 @@ def redundant():
         s = STAGES[si]
         here = rows_of(s, 'bridges')
         for file, i, n in here:
-            if n[2] in later and not file.startswith('lib-'):
+            if any(not fabric_only(s, t) for t in later.get(n[2], ())) and not file.startswith('lib-'):
                 drop.setdefault((s, file), set()).add(i)
         for file, i, n in here:
             if s not in SIDE:
-                later[n[2]] = s
+                later.setdefault(n[2], set()).add(s)
     return drop
 
 

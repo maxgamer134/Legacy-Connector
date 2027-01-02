@@ -223,4 +223,9 @@ public abstract class LegacyNoiseGenerator1152 extends LegacyChunkGenerator1152 
             }
         }
     }
+
+    /** 1.15's {@code getContribution}: how much a nearby structure piece raises a noise cell; the terrain does not bend to structures here. */
+    protected static double getContribution(int x, int y, int z) {
+        return 0.0;
+    }
 }

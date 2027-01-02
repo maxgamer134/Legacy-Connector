@@ -7,6 +7,11 @@ package legacyconnector.v1_20_1.net.minecraftforge.resource;
 public final class ResourcePackLoader {
     private ResourcePackLoader() {}
 
+    /** 1.14 to 1.16's {@code IPackInfoFinder}, which a mod's own pack finder holds and calls; the layer itself makes none. */
+    public interface IPackInfoFinder {
+        void addPackInfosToMap(java.util.Map<?, ?> packs, org.kylebeep.legacyconnector.v1_19_2.migrate.PackConstructor1192 constructor);
+    }
+
     /** The mod's own resources as a pack (NeoForge answers a resources supplier). */
     public static java.util.Optional<PathPackResources> getPackFor(String modId) {
         var file = net.neoforged.fml.ModList.get().getModFileById(modId);

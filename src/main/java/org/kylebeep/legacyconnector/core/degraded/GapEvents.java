@@ -75,6 +75,7 @@ public final class GapEvents {
         });
         on(bus, EventPriority.LOWEST, BlockEvent.BreakEvent.class, e -> {
             block(Trigger.BLOCK_BREAK, e.getState());
+            if (Gaps.hasHooks() && harvests(e)) block(Trigger.BLOCK_HARVEST, e.getState());
             if (!e.getPlayer().isCreative()) item(Trigger.ITEM_MINE, e.getPlayer().getMainHandItem());
         });
         on(bus, EventPriority.LOWEST, BlockEvent.EntityPlaceEvent.class, e -> {
@@ -138,6 +139,15 @@ public final class GapEvents {
             else if (!held.isEmpty()) block(Trigger.BLOCK_USE_ITEM, state);
         }
         if (e.getUseItem() != TriState.FALSE) item(Trigger.ITEM_USE_ON, held);
+    }
+
+    /** Whether the game will run the block's harvest after this break (ServerPlayerGameMode.destroyBlock's own question). */
+    private static boolean harvests(BlockEvent.BreakEvent e) {
+        try {
+            return !e.getPlayer().isCreative() && e.getState().canHarvestBlock(e.getLevel(), e.getPos(), e.getPlayer());
+        } catch (RuntimeException | LinkageError error) {
+            return false; // a mod's rule that throws: the break itself will say so
+        }
     }
 
     private static void block(Trigger trigger, BlockState state) {

@@ -2821,6 +2821,12 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         return level == null || mcc$legacyRange(level) ? 0 : level.getMinBuildHeight();
     }
 
+    /** {@code WorldType.FLAT.getMinimumSpawnHeight}: the first free block of this flat world, as the legacy code of this thread counts y. */
+    public int mcc$flatSpawnHeight() {
+        LevelAccessor level = lvl();
+        return level == null ? 4 : mcc$legacyY(org.kylebeep.legacyconnector.core.worldgen.FlatGround.spawnHeight(level));
+    }
+
     /** One above the highest y blocks can be at (see {@link #mcc$buildBottom}); 256 in generation views. */
     public int mcc$buildTop() {
         LevelAccessor level = lvl();
