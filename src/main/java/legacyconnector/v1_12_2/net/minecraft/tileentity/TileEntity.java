@@ -203,6 +203,8 @@ public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraf
                 var ctor = Declared.constructor(cls);
                 ctor.setAccessible(true);
                 te = ctor.newInstance();
+            } else if (org.kylebeep.legacyconnector.core.MovedBlockEntities.in(compound.mcc$modern())) {
+                te = new org.kylebeep.legacyconnector.v1_12_2.bridge.AnsweredTile1122(); // a modern machine's, which a mod carries
             }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             mcc$createFailed(compound, e);
