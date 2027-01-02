@@ -570,6 +570,10 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
         return m.getFramebuffer();
     }
 
+    public static void mcc$set$framebuffer(Minecraft m, legacyconnector.v1_12_2.net.minecraft.client.shader.Framebuffer value) {
+        if (CLIENT) legacyconnector.v1_12_2.net.minecraft.client.shader.Framebuffer.mcc$replaceMain(value);
+    }
+
     /** The main framebuffer the world and screens draw into. */
     public legacyconnector.v1_12_2.net.minecraft.client.shader.Framebuffer getFramebuffer() {
         return CLIENT ? legacyconnector.v1_12_2.net.minecraft.client.shader.Framebuffer.mcc$main() : null;

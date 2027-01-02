@@ -27,7 +27,7 @@ public class Framebuffer {
     public float[] framebufferColor = {1.0F, 1.0F, 1.0F, 0.0F};
     public int framebufferFilter = 9728;
     private RenderTarget mcc$target;
-    private final boolean mcc$isMain;
+    private boolean mcc$isMain;
 
     public Framebuffer() {
         this.mcc$isMain = false;
@@ -50,9 +50,26 @@ public class Framebuffer {
     /** The game's main framebuffer ({@code Minecraft.getFramebuffer()}). */
     public static synchronized Framebuffer mcc$main() {
         RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
-        if (main == null || main.mcc$target != target) main = new Framebuffer(target);
+        if (main == null) main = new Framebuffer(target);
+        main.mcc$target = target;
         main.mcc$sync();
         return main;
+    }
+
+    /**
+     * A mod puts a framebuffer of its own in place of the game's ({@code Minecraft.framebufferMc}). The game drew into that one from then on and {@code getFramebuffer}
+     * answered it; here the game keeps its target, and the mod's framebuffer stands for it. A mod that asks in every frame whether it is still there, and
+     * found the game's again, made one after the other until the memory was full.
+     */
+    public static synchronized void mcc$replaceMain(Framebuffer value) {
+        if (value == null || value.mcc$isMain || !renderThread()) return;
+        value.deleteFramebuffer(); // the picture it had room for is the game's
+        value.mcc$isMain = true;
+        value.mcc$target = Minecraft.getInstance().getMainRenderTarget();
+        value.useDepth = value.mcc$target.useDepth;
+        value.mcc$target.bindWrite(false); // deleting left the window bound
+        main = value;
+        value.mcc$sync();
     }
 
     /** A view of a target the shim does not own (a post chain's temporary target): never resized or deleted through it. */
