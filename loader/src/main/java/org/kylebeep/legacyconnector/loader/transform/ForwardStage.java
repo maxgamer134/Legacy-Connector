@@ -113,7 +113,7 @@ public record ForwardStage(String source, String target, String dir, String help
     public static final ForwardStage G_1206 = later("1.20.6", "changed-1.21");
     public static final ForwardStage G_1205 = later("1.20.5", "changed-1.21");
     public static final ForwardStage G_1204 = later("1.20.4", "changed-1.21,changed-1.20.5");
-    public static final ForwardStage G_1203 = later("1.20.3", "changed-1.21,changed-1.20.5");
+    public static final ForwardStage G_1203 = later("1.20.3", "changed-1.21,changed-1.20.5,changed-1.20.3");
     public static final ForwardStage G_1202 = later("1.20.2", "changed-1.21,changed-1.20.5,changed-1.20.3");
 
     private static ForwardStage later(String release, String changes) {

@@ -129,7 +129,8 @@ def wrong_picks(doc, folder):
 def trim(text):
     """The lines worth publishing: the layer's own, errors, and the first frames of each trace. What a mod prints over several lines is dropped."""
     out, frames, size, script, test, limit = [], 0, 0, 0, 0, FRAMES
-    for line in text.splitlines():
+    lines = text.splitlines()
+    for at, line in enumerate(lines):
         if STAMPED.match(line):
             # (Sinytra Connector lists the failing mixins on the lines after)
             limit = FRAMES
@@ -158,6 +159,8 @@ def trim(text):
         size += len(line.encode("utf-8", "replace")) + 1
         if size > LOG_BYTES:
             out.append("... (cut)")
+            # that a driver's run ended is said however much stood before it
+            out += [later[:DRIVE_CHARS] for later in lines[at:] if "DRIVE DONE:" in later]
             break
         out.append(line)
     return "\n".join(out) + "\n"
@@ -288,6 +291,10 @@ def judge(suite, doc, entry, exits, baseline, checks, log, suites_dir=None):
             problems.append("%s: the server did not get there" % key)
     if "All dimensions are saved" not in log:
         problems.append("the server did not save and stop")
+    # whatever ended it: a run of the gameplay driver that did not say it is done tried only a part
+    if suite.startswith("drive-") and "DRIVE DONE:" not in log:
+        left = re.findall(r"(?m)DRIVE [a-z]+ .*\((\d+) left\)[ \t\r]*$", log)
+        problems.append("the driver did not finish (no DRIVE DONE): %s" % ("%s subjects left" % left[-1] if left else "it did not start"))
     complete = not doc["missing"]
     base = baseline.get(suite) if complete else None
     regressions = verify.compare(base, metrics, verify.unstable_metrics(suite, suites_dir), suite)[1]

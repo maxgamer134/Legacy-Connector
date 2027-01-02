@@ -1401,7 +1401,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     public static float mcc$get$stepHeight(Entity e) {
         if (!Float.isNaN(e.mcc$oddStepHeight)) return e.mcc$oddStepHeight;
         var m = e.mcc$entity;
-        return m instanceof net.minecraft.world.entity.LivingEntity ? m.maxUpStep() : e.mcc$local_stepHeight;
+        return m instanceof net.minecraft.world.entity.LivingEntity ? org.kylebeep.legacyconnector.core.LegacyStepHeight.field(m) : e.mcc$local_stepHeight;
     }
 
     public static void mcc$set$stepHeight(Entity e, float v) {

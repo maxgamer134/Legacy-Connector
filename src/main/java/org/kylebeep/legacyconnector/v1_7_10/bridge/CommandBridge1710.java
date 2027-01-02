@@ -297,7 +297,7 @@ public final class CommandBridge1710 {
      * @return how often it succeeded; when it did not once, the last error is thrown
      */
     static int process(ICommand command, ICommandSender sender, String[] args, java.util.function.Consumer<Component> tell) {
-        org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.COMMAND, command.getClass(), command.getClass().getSimpleName());
+        org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.COMMAND, command.getClass(), org.kylebeep.legacyconnector.core.degraded.Gaps.label(command.getClass()));
         int target = usernameIndex(command, args);
         if (target < 0) {
             command.processCommand(sender, args);

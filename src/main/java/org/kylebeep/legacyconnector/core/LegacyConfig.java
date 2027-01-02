@@ -102,8 +102,8 @@ public final class LegacyConfig {
             # (the subtype blocks stay registered, and their blocks in saved worlds turn back into the base block on chunk load).
             blocks.flattenSubtypes = true
 
-            # The game's raw ores (raw iron, gold, copper) count as ores in the 1.12.2 ore dictionary (oreIron, ...), so legacy machines take them
-            # like the ore block: a pulverizer makes 2 dust of each raw ore, on top of the extra raw ores Fortune drops. false: raw ores only
+            # The game's raw ores (raw iron, gold, copper) count as ores for legacy machines: in the ore dictionary (oreIron, ...) of 1.12.2 and
+            # older mods, and in the ore inputs of the recipe files of 1.13.2 to 1.16.5 mods, which take them like the ore block: a pulverizer makes 2 dust of each raw ore, on top of the extra raw ores Fortune drops. false: raw ores only
             # smelt 1:1 in legacy furnaces (deepslate and copper ores count as ores either way).
             oreDictionary.rawOresAsOres = true
 
@@ -870,7 +870,7 @@ public final class LegacyConfig {
         return null;
     }
 
-    /** {@code oreDictionary.rawOresAsOres} (on): raw iron, gold and copper are in the 1.12.2 ore dictionary as oreIron, oreGold, oreCopper (VanillaOres). */
+    /** {@code oreDictionary.rawOresAsOres} (on): raw iron, gold and copper count as ores: ore dictionary (VanillaOres, OreDictBridge), old recipe files (RawOreIngredients1165). */
     public static boolean rawOresAsOres() {
         return bool("oreDictionary.rawOresAsOres", true);
     }

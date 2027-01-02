@@ -1,15 +1,18 @@
 # Chocolate Quest Repoured 2.8.0B: a mob of the mod placed some blocks from a survival player walks to him. Its navigator only notes the path in the legacy
 # field (its own setPath) and 1.12.2 walked that field (#938).
+# Then he hits: EntityAIAttack strikes within reach (1.45 blocks) every 5 ticks, with an empty hand when summoned with data as here, for the attack
+# damage attribute (2, on hard 3). The player has to be mortal for that; he goes back to creative before he dies.
 # judge: cqr-walk: the skeleton right in front of the player.
 failures: all
 mods: 1.12.2 Chocolate_Quest_Repoured-1.12.2-2.8.0B
 mods: 1.12.2 geckolib-forge-1.12.2-3.0.31
 world: minecraft:flat
-player: safe
+player: mortal
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/cqr1122.js").normalize().toAbsolutePath())); "loaded"
 cmd /gamerule doDaylightCycle false
 cmd /gamerule doMobSpawning false
+cmd /gamerule naturalRegeneration false
 cmd /time set 6000
 cmd /difficulty hard
 cmd /fill -8 148 -10 8 148 12 minecraft:stone
@@ -38,5 +41,8 @@ js 'TRACE+ '+java.lang.System.getProperty('lc.trace').substring(450,670)
 js 'TRACE+ '+java.lang.System.getProperty('lc.trace').substring(670,890)
 js 'TRACE+ '+java.lang.System.getProperty('lc.trace').substring(890,1110)
 expect within 30 ^NEAR true :: R.onServer(function(p){var l=p.serverLevel().getEntitiesOfClass(Java.type('net.minecraft.world.entity.Mob').class, p.getBoundingBox().inflate(40));var s='';for(var i=0;i<l.size();i++){var e=l.get(i);if(String(e.getType()).indexOf('cqrepoured')>=0)return 'NEAR '+(e.distanceTo(p)<5)+' '+e.distanceTo(p).toFixed(1);}return 'NEAR none';})
+expect within 10 ^HURT true :: C.health()
+js C.health()
+cmd /gamemode creative @s
 shot cqr-walk
 logabsent NullPointerException

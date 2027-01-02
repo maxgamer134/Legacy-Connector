@@ -76,7 +76,10 @@ STUBS = {
                                              "protected void func_70088_a() {} public void func_70037_a(NBTTagCompound t) {} "
                                              "public void func_70014_b(NBTTagCompound t) {} public void func_70636_d() {} public abstract ItemStack func_70694_bm(); "
                                              "public abstract ItemStack func_71124_b(int s); public abstract void func_70062_b(int s, ItemStack i); "
-                                             "public abstract ItemStack[] func_70035_c(); }",
+                                             "public abstract ItemStack[] func_70035_c(); "
+                                             "protected int field_70716_bi; protected double field_70709_bj, field_70710_bk, field_110152_bk, "
+                                             "field_70712_bm, field_70705_bn; "
+                                             "public void func_70056_a(double x, double y, double z, float yaw, float pitch, int steps) {} }",
     "net/minecraft/util/DamageSource": "package net.minecraft.util; public class DamageSource {}",
     "net/minecraft/entity/boss/EntityDragonPart": "package net.minecraft.entity.boss; public class EntityDragonPart {}",
     "net/minecraft/entity/IEntityMultiPart": "package net.minecraft.entity; public interface IEntityMultiPart { net.minecraft.world.World func_82194_d(); "
@@ -90,7 +93,7 @@ STUBS = {
                                                 "protected void func_70014_b(net.minecraft.nbt.NBTTagCompound t) {} }",
     "net/minecraft/entity/Entity": "package net.minecraft.entity; public abstract class Entity { public net.minecraft.world.World field_70170_p; "
                                    "public double field_70165_t, field_70163_u, field_70161_v, field_70142_S, field_70137_T, field_70136_U; "
-                                   "protected DataWatcher field_70180_af; public int field_70173_aa; public Entity(net.minecraft.world.World w) {} "
+                                   "protected DataWatcher field_70180_af; public int field_70173_aa; public float field_70129_M; public Entity(net.minecraft.world.World w) {} "
                                    "protected abstract void func_70088_a(); protected abstract void func_70037_a(net.minecraft.nbt.NBTTagCompound t); "
                                    "protected abstract void func_70014_b(net.minecraft.nbt.NBTTagCompound t); public void func_70107_b(double x, double y, double z) {} "
                                    "protected void func_70105_a(float w, float h) {} public boolean func_70067_L() { return false; } "
@@ -257,6 +260,18 @@ public class EntityLcCraft extends EntityLivingBase implements IEntityMultiPart 
     protected void func_70088_a() {
         super.func_70088_a();
         field_70180_af.func_75682_a(11, Float.valueOf(1.0F));
+    }
+
+    // a position from the server, taken as a craft with its own walking does it: only the targets are stored, and the base
+    // class's living update walks to them
+    public void func_70056_a(double x, double y, double z, float yaw, float pitch, int steps) {
+        field_70129_M = 0.0F;
+        field_70709_bj = x;
+        field_70710_bk = y;
+        field_110152_bk = z;
+        field_70712_bm = yaw;
+        field_70705_bn = pitch;
+        field_70716_bi = steps;
     }
 
     public void func_70636_d() {

@@ -1,0 +1,35 @@
+# The Lord of the Rings Mod (1.7.10): its structure spawner items on flat land (#941). The Gondor fortress (damage 411) stood without most of its
+# lower walls (its loops go down "while y >= 0", and the ground of a flat world is y -61), and the Gondor village (434) placed nothing (it wants
+# ground above the flat world type's spawn height, which was answered as 4). Both are used with a real right click on the ground.
+#   Control: the build before the repairs (FORTRESS lower counts near 0, VILLAGE 0).
+mods: 1.7.10 LOTRMod
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+js spawner=function(meta){var o='not run';server.executeBlocking(function(){try{var J=Java.type,R=J('net.minecraft.core.registries.BuiltInRegistries').ITEM,p=server.getPlayerList().getPlayers().get(0),m=new (J('net.minecraft.world.item.ItemStack'))(R.get(J('net.minecraft.resources.ResourceLocation').parse('lotr:item.structurespawner')));J('legacyconnector.v1_7_10.net.minecraft.item.ItemStack').mcc$wrap(m).setItemDamage(meta);p.setItemInHand(J('net.minecraft.world.InteractionHand').MAIN_HAND,m);o='HELD '+m.getItem()+' '+m.getDamageValue();}catch(e){o='error '+e;}});return o;}; 'ready'
+js count=function(cx,cz,r,top){var o='not run';server.executeBlocking(function(){try{var J=Java.type,l=server.overworld(),R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,P=new (J('net.minecraft.core.BlockPos$MutableBlockPos'))(),n=[],g=-61,all=0;for(var d=1;d<=top;d++){var c=0;for(var x=cx-r;x<=cx+r;x++)for(var z=cz-r;z<=cz+r;z++){var s=l.getBlockState(P.set(x,g+d,z));if(String(R.getKey(s.getBlock()).getNamespace())!='minecraft'||String(R.getKey(s.getBlock()).getPath()).indexOf('brick')>=0)c++;}n.push(c);all+=c;}o='all '+all+' layers '+n.join(' ');}catch(e){o='error '+e;}});return o;}; 'ready'
+cmd /tp @s 0.5 -60 0.5
+wait 60
+expect ^HELD lotr:\S+ \d+$ :: spawner(411)
+wait 20
+look 0 60
+wait 20
+use
+wait 200
+expect ^FORTRESS all \d+ layers ([2-9]\d|\d{3,}) ([2-9]\d|\d{3,}) ([2-9]\d|\d{3,}) :: 'FORTRESS '+count(0,14,24,10)
+cmd /tp @s 0.5 -35 -22 0 25
+wait 100
+shot lotr-spawner-fortress
+cmd /tp @s 200.5 -60 0.5
+wait 100
+expect ^HELD lotr:\S+ \d+$ :: spawner(434)
+wait 20
+look 0 60
+wait 20
+use
+wait 600
+expect ^VILLAGE all ([3-9]\d\d|\d{4,}) :: 'VILLAGE '+count(200,0,64,8)
+cmd /tp @s 200.5 -10 -50 0 40
+wait 200
+shot lotr-spawner-village
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|VerifyError

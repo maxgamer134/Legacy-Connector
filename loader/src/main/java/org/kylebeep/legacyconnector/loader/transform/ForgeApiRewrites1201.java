@@ -198,6 +198,15 @@ public final class ForgeApiRewrites1201 {
                         && !(hierarchy != null && !call.owner.startsWith("net/neoforged/")
                                 && hierarchy.declaredIn(call.owner, call.name, call.desc) == Mc1201Hierarchy.Origin.MOD)) {
                     // NeoForge's events are only cancellable when they say so (ICancellableEvent): Forge's Event had the methods itself
+                    // super.setCanceled/isCanceled in a cancelable event's override: the helper calls the method virtually, which is that override again
+                    // (a StackOverflowError); the default of ICancellableEvent is what Forge's Event did
+                    if (superCall && CANCEL_METHODS.contains(call.name) && hierarchy != null && hierarchy.cancelableEvent(node)) {
+                        if (!node.interfaces.contains(CANCELLABLE_EVENT)) node.interfaces.add(CANCELLABLE_EVENT);
+                        call.owner = CANCELLABLE_EVENT;
+                        call.itf = true;
+                        n++;
+                        continue;
+                    }
                     helper = eventRule;
                     anyReceiver = true;
                     if (superCall) call.setOpcode(Opcodes.INVOKEVIRTUAL);

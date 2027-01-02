@@ -43,3 +43,5 @@ net/neoforged/neoforge/common/NeoForgeMod	BLOCK_REACH	Lnet/minecraft/core/Holder
 net/neoforged/neoforge/common/NeoForgeMod	ENTITY_REACH	Lnet/minecraft/core/Holder;	-	none	RemovedAfter1204.entityReach
 net/neoforged/neoforge/common/NeoForgeMod	ENTITY_GRAVITY	Lnet/minecraft/core/Holder;	-	none	RemovedAfter1204.entityGravity
 net/neoforged/neoforge/common/NeoForgeMod	STEP_HEIGHT	Lnet/minecraft/core/Holder;	-	none	RemovedAfter1204.stepHeightAddition
+# 1.21 renamed the pair: CODEC is the holder codec now
+net/minecraft/world/level/storage/loot/predicates/LootItemConditions	DIRECT_CODEC	Lcom/mojang/serialization/Codec;	-	none	RemovedAfter1204.directLootCondition

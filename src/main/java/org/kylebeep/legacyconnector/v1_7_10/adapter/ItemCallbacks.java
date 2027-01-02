@@ -418,6 +418,8 @@ public final class ItemCallbacks {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     static void tooltip(Item legacy, net.minecraft.world.item.ItemStack stack, List<Component> out, TooltipFlag flag) {
+        // the old game asked on a client only, and a mod's tooltip calls what a dedicated server does not have
+        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.DEDICATED_SERVER) return;
         ItemStack view = ItemStack.mcc$wrap(stack);
         if (view == null) return;
         // 1.7's getTooltip put the name line first, and mods insert at index 1 (below the name): the list starts with it here too

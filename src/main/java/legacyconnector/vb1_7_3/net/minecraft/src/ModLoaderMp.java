@@ -167,7 +167,10 @@ public final class ModLoaderMp {
         packet230Received = true;
         if (packet.modId != OWN_ID) {
             BaseModMp mod = mod(packet.modId);
-            if (mod != null) mod.HandlePacket(packet);
+            if (mod != null) {
+                org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.PACKET, mod.getClass(), org.kylebeep.legacyconnector.core.degraded.Gaps.label(mod.getClass()));
+                mod.HandlePacket(packet);
+            }
             return;
         }
         if (packet.packetType == MOD_CHECK) {
@@ -192,7 +195,10 @@ public final class ModLoaderMp {
     public static void HandleAllPackets(Packet230ModLoader packet, ServerPlayerEntity player) {
         if (packet.modId != OWN_ID) {
             BaseModMp mod = mod(packet.modId);
-            if (mod != null) mod.HandlePacket(packet, player);
+            if (mod != null) {
+                org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.PACKET, mod.getClass(), org.kylebeep.legacyconnector.core.degraded.Gaps.label(mod.getClass()));
+                mod.HandlePacket(packet, player);
+            }
         } else if (packet.packetType == MOD_CHECK) {
             // logged only: the original also turned away a player whose mods differed, which the native mod list check has done already
             var names = new java.util.StringJoiner(", ").setEmptyValue("no mods");
@@ -228,7 +234,10 @@ public final class ModLoaderMp {
     public static boolean handleCommand(String command, String username, CommandOutput output, ServerCommandHandler console) {
         boolean handled = false;
         for (BaseMod mod : ModLoader.getLoadedMods())
-            if (mod instanceof BaseModMp mp && mp.HandleCommand(command, username, output, console)) handled = true;
+            if (mod instanceof BaseModMp mp) {
+                org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.COMMAND, mp.getClass(), org.kylebeep.legacyconnector.core.degraded.Gaps.label(mp.getClass()));
+                if (mp.HandleCommand(command, username, output, console)) handled = true;
+            }
         return handled;
     }
 }

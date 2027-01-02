@@ -17,3 +17,5 @@ net/fabricmc/fabric/api/event/server/ServerTickCallback	org/kylebeep/legacyconne
 net/fabricmc/fabric/api/event/world/WorldTickCallback	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyWorldTickCallback	hand
 # the interface Fabric API 1.16's registry sync put on every registry (a 1.16 mod casts to it to set the sync attributes)
 net/fabricmc/fabric/impl/registry/sync/FabricRegistry	net/minecraft/core/Registry	hand
+# 1.18.1 and 1.18 jars: a tag was an object (class_3494$class_5123, Tag.Named), not a key; stage 1.18.1's stand-in, and the tag constants in mc-fields.tsv
+net/minecraft/class_3494$class_5123	org/kylebeep/legacyconnector/v1_17_1/migrate/Tag1171$Named	hand

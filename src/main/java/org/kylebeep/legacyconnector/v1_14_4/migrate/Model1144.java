@@ -385,6 +385,12 @@ public final class Model1144 {
         DisplayLists1165.tesselatorEnd(tesselator);
     }
 
+    /** {@code zombie.setupAnim(...)}: the receiver is typed as the call's owner, so a class that holds the call links on a dedicated server. */
+    public static void callZombieSetupAnim(net.minecraft.client.model.AbstractZombieModel<?> model, net.minecraft.world.entity.LivingEntity entity, float limbSwing, float amount,
+            float age, float yaw, float pitch, float scale) {
+        callHumanoidSetupAnim(model, entity, limbSwing, amount, age, yaw, pitch, scale);
+    }
+
     /** {@link #callSetupAnim} for a call on the humanoid model class. */
     public static void callHumanoidSetupAnim(net.minecraft.client.model.HumanoidModel<?> model, net.minecraft.world.entity.LivingEntity entity, float limbSwing, float amount,
             float age, float headYaw, float headPitch, float scale) {

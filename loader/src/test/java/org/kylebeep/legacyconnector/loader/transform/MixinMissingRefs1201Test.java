@@ -218,4 +218,23 @@ class MixinMissingRefs1201Test implements Opcodes {
         MixinMissingRefs1201.apply(List.of(kept), GONE::equals, st2);
         assertFalse(st2.droppedClasses.contains(kept.name), "one target is still there");
     }
+
+    /** Mixin looks up the classes of a field's type, a signature and the supertypes: one no jar holds fails the target class there too (#942). */
+    @Test
+    void anAbsentClassInTheMixinsShapeCounts() {
+        ClassNode n = mixin();
+        method(n, "signature", "(L" + GONE + ";)V");
+        method(n, "ok", "()V");
+        n.fields.add(new FieldNode(ACC_PRIVATE, "held", "L" + GONE + ";", null, null));
+        assertEquals(2, MixinMissingRefs1201.apply(List.of(n), x -> false, GONE::equals, new Mixin1201.Stats()));
+        assertTrue(has(n, "ok"));
+        assertFalse(has(n, "signature"));
+        assertTrue(n.fields.isEmpty());
+
+        ClassNode child = mixin();
+        child.interfaces = new java.util.ArrayList<>(List.of(GONE));
+        Mixin1201.Stats st = new Mixin1201.Stats();
+        MixinMissingRefs1201.apply(List.of(child), x -> false, GONE::equals, st);
+        assertTrue(st.droppedClasses.contains(child.name));
+    }
 }

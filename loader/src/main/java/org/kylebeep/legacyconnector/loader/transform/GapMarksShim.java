@@ -28,7 +28,8 @@ final class GapMarksShim {
             "updateAITasks", "attackEntityFrom", "damage", "onDeath", "onKilledBy", "interact", "processInteract", "processInitialInteract",
             "interactFirst", "update", "updateEntity", "canInteractWith", "detectAndSendChanges", "canUse", "sendContentUpdates", "init", "render",
             "initGui", "drawScreen", "drawGuiContainerBackgroundLayer", "drawGuiContainerForegroundLayer", "drawBackground", "drawForeground",
-            "processCommand", "execute", "onMessage", "onPacketData", "tickStart", "tickEnd", "keyDown", "keyUp");
+            "processCommand", "execute", "onMessage", "onPacketData", "tickStart", "tickEnd", "keyDown", "keyUp",
+            "HandleCommand", "HandlePacket", "OnTickInGame");
     private static final String REACH = "org/kylebeep/legacyconnector/core/degraded/Reach";
     private static final int NOT_OVERRIDABLE = Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL;
 
@@ -58,11 +59,13 @@ final class GapMarksShim {
     /** {@code node} as translated, every name final. */
     void apply(ClassNode node) {
         if ((node.access & Opcodes.ACC_INTERFACE) != 0 || isMixin(node)) return;
+        // FML calls the lifecycle and IMC handlers of a @Mod class alone
+        boolean mod = has(node.visibleAnnotations, "/common/Mod;");
         for (MethodNode m : node.methods) {
             if ((m.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE | Opcodes.ACC_STATIC)) != 0 || m.name.startsWith("<")) continue;
             String kind = null, detail = null;
             Type[] args = Type.getArgumentTypes(m.desc);
-            if (args.length == 1 && args[0].getSort() == Type.OBJECT && (annotated(m, "/SubscribeEvent;") || annotated(m, "/ForgeSubscribe;") || handler(m))) {
+            if (args.length == 1 && args[0].getSort() == Type.OBJECT && (annotated(m, "/SubscribeEvent;") || annotated(m, "/ForgeSubscribe;") || mod && handler(m))) {
                 kind = "listener";
                 detail = args[0].getInternalName();
             } else if (NAMES.contains(m.name) && (m.access & Opcodes.ACC_PRIVATE) == 0 && !otherVersions.contains(m.name + m.desc)) {
@@ -108,8 +111,12 @@ final class GapMarksShim {
         return has(m.visibleAnnotations, ending) || has(m.invisibleAnnotations, ending);
     }
 
-    /** {@code @Mod.EventHandler}, {@code @Mod.IMCCallback} and 1.4.7's {@code @Mod.PreInit} and its like. */
+    /**
+     * {@code @Mod.EventHandler}, {@code @Mod.IMCCallback} and 1.4.7's {@code @Mod.PreInit} and its like. One of one side only is left out: it may
+     * rightly never run on the side that writes the report.
+     */
     private static boolean handler(MethodNode m) {
+        if (has(m.visibleAnnotations, "/SideOnly;") || has(m.invisibleAnnotations, "/SideOnly;")) return false;
         if (m.visibleAnnotations != null) for (AnnotationNode a : m.visibleAnnotations) if (a.desc.contains("/common/Mod$")) return true;
         return false;
     }

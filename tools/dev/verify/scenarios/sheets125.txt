@@ -1,0 +1,20 @@
+# KyleBeep/Legacy-Connector#937: a 1.2.5 jar mod that numbers its sprite sheets with edited copies of Item, Block and a renderer. The sheet names are put together
+# in code ("/gui/items" + n + ".png"), so no literal names them. The test mod (gen_sheets125_mod.py) has an item on items1, a block on terrain1 and a block drawn
+# into a place of terrain.png the game left empty. The SPRITES line names what each of the three is drawn with.
+#   SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh sheets125        (needs the 1.2.5 join table: -Pmappings125)
+mods: 1.2.5 lctestsheet-1.0
+world: minecraft:flat
+failures: all
+wait 100
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /clear @s
+expect ^SPRITES gui_items1_png/27 terrain1_png/3 terrain_png/26 missing=0 :: (function(){var r='not run';mc.executeBlocking(function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,IS=Java.type('net.minecraft.world.item.ItemStack'),RS=Java.type('net.minecraft.util.RandomSource'),D=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())),found={},missing=[],all=[];Java.from(R.stream().toList().toArray()).forEach(function(it){var k=String(R.getKey(it));if(k.toLowerCase().indexOf('lctestsheet')<0&&k.toLowerCase().indexOf('lcsheet')<0)return;var m=mc.getItemRenderer().getModel(new IS(it),mc.level,mc.player,0),set={};D.forEach(function(d){Java.from(m.getQuads(null,d,RS.create(1)).toArray()).forEach(function(q){set[String(q.getSprite().contents().name())]=1;});});var s=Object.keys(set);if(!s.length)s=[String(m.getParticleIcon().contents().name())];all.push(k+'='+s.join(','));if(s.join().indexOf('missingno')>=0)missing.push(k);s.forEach(function(x){var t=/(gui_items1_png\/27|terrain1_png\/3|terrain_png\/26)$/.exec(x);if(t)found[t[1]]=1;});});log.info('LCSHEETS '+all.join(' ')+' missing: '+missing.join(' '));r=['gui_items1_png/27','terrain1_png/3','terrain_png/26'].filter(function(t){return found[t];}).join(' ')+' missing='+missing.length+' '+all.join(' ');}catch(e){r='error '+e;}});return 'SPRITES '+r;})()
+# in the hand and on the hotbar, for the picture
+expect ^GIVEN 3$ :: (function(){var n=0;server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,IS=Java.type('net.minecraft.world.item.ItemStack'),p=server.getPlayerList().getPlayers().get(0);Java.from(R.stream().toList().toArray()).forEach(function(it){var k=String(R.getKey(it)).toLowerCase();if(k.indexOf('lctestsheet')<0&&k.indexOf('lcsheet')<0)return;p.getInventory().add(new IS(it));n++;});});return 'GIVEN '+n;})()
+wait 20
+shot sheets125-hotbar
+inv
+wait 20
+shot sheets125-inventory
+logabsent (Rendering screen|Rendering item|Reported exception thrown|lctestsheet.*(Exception|Error))

@@ -701,6 +701,11 @@ class Mc1201TablesAuditTest {
         return earlier.dir().equals("1.17.1") && later.dir().equals("1.18.1");
     }
 
+    /** A Forge jar passes the earlier stage and never the later one, Fabric's: its copy of a row makes the earlier one no copy (the 1.17.1 tag fields). */
+    private static boolean fabricOnly(ForwardStage earlier, ForwardStage later) {
+        return later.dir().startsWith("fabric-") && !earlier.dir().startsWith("fabric-");
+    }
+
     /**
      * The in-place chain merges its stages (calls and fields: the earliest stage wins a key; bridges: every stage's are added), and every chain that
      * holds a stage holds every later one. A row the next stage with the same key repeats, or a bridge a later stage repeats, is a copy to keep in step
@@ -726,7 +731,7 @@ class Mc1201TablesAuditTest {
                 for (int j = i + 1; j < stages.size(); j++) {
                     if (generatedCopy(stages.get(i), stages.get(j))) continue;
                     Object later = loaded.get(j).calls.get(e.getKey());
-                    if (later == null || side[j]) continue;
+                    if (later == null || side[j] || later.equals(e.getValue()) && fabricOnly(stages.get(i), stages.get(j))) continue;
                     if (later.equals(e.getValue())) copies.add(stages.get(i).dir() + " mc-calls " + e.getKey() + " (also " + stages.get(j).dir() + ")");
                     break;
                 }
@@ -735,14 +740,14 @@ class Mc1201TablesAuditTest {
                 for (int j = i + 1; j < stages.size(); j++) {
                     if (generatedCopy(stages.get(i), stages.get(j))) continue;
                     Object later = loaded.get(j).fields.get(e.getKey());
-                    if (later == null || side[j]) continue;
+                    if (later == null || side[j] || later.equals(e.getValue()) && fabricOnly(stages.get(i), stages.get(j))) continue;
                     if (later.equals(e.getValue())) copies.add(stages.get(i).dir() + " mc-fields " + e.getKey() + " (also " + stages.get(j).dir() + ")");
                     break;
                 }
             }
             for (Mc1201Tables.Bridge b : here.bridges) {
                 for (int j = i + 1; j < stages.size(); j++) {
-                    if (!side[j] && !generatedCopy(stages.get(i), stages.get(j)) && loaded.get(j).bridges.contains(b)) {
+                    if (!side[j] && !generatedCopy(stages.get(i), stages.get(j)) && !fabricOnly(stages.get(i), stages.get(j)) && loaded.get(j).bridges.contains(b)) {
                         copies.add(stages.get(i).dir() + " mc-bridges " + b.owner() + "." + b.oldName() + b.oldDesc() + " (also " + stages.get(j).dir() + ")");
                         break;
                     }

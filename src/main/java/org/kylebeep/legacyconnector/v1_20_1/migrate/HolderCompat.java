@@ -710,9 +710,9 @@ public final class HolderCompat {
     /** {@code Registry.get(key)}: the root registry answers the enchantment key with the layer's view ({@link #registryKeySet} names it). */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Object registryGet(net.minecraft.core.Registry registry, ResourceKey key) {
-        if (registry == BuiltInRegistries.REGISTRY && Registries.ENCHANTMENT.equals(key)) {
+        if (registry == BuiltInRegistries.REGISTRY && key != null && dataRegistryView(key.location()) != null) {
             Object own = registry.get(key);
-            return own != null ? own : enchantmentRegistry();
+            return own != null ? own : dataRegistryView(key.location());
         }
         Object particle = key == null ? null : EffectParticles1201.inRegistry(registry, key.location());
         return particle != null ? particle : registry.get(key);
@@ -753,13 +753,14 @@ public final class HolderCompat {
 
     /** {@code Registry.containsKey(name)}: as {@link #registryGet}; a name the game renamed since ({@code minecraft:grass}) is there too, as get finds it. */
     public static boolean registryContainsKey(net.minecraft.core.Registry<?> registry, net.minecraft.resources.ResourceLocation name) {
-        return registry.containsKey(name) || name != null && registry.containsKey(registry.resolve(name)) || EffectParticles1201.inRegistry(registry, name) != null || registry == BuiltInRegistries.REGISTRY && Registries.ENCHANTMENT.location().equals(name);
+        return registry.containsKey(name) || name != null && registry.containsKey(registry.resolve(name)) || EffectParticles1201.inRegistry(registry, name) != null
+                || registry == BuiltInRegistries.REGISTRY && name != null && dataRegistryView(name) != null;
     }
 
     /** {@code Registry.getOptional(key)}: as {@link #registryGet}. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static java.util.Optional registryGetOptional(net.minecraft.core.Registry registry, ResourceKey key) {
-        if (registry == BuiltInRegistries.REGISTRY && Registries.ENCHANTMENT.equals(key)) return java.util.Optional.ofNullable(registryGet(registry, key));
+        if (registry == BuiltInRegistries.REGISTRY && key != null && dataRegistryView(key.location()) != null) return java.util.Optional.ofNullable(registryGet(registry, key));
         Object particle = key == null ? null : EffectParticles1201.inRegistry(registry, key.location());
         return particle != null ? java.util.Optional.of(particle) : registry.getOptional(key);
     }

@@ -856,11 +856,15 @@ public final class LegacyJarInspector {
         // 1.14.4 (Forge 26 to 28, MCP names; forward stage Z0 in front of A0) before all of them: Mc1165Jars takes every MCP-named jar of an open range
         // 1.20.2 to 1.20.6 first of all: its range or loader bound leaves out every release the detectors below ask about
         String later = Mc120xJars.release(path, dependencyRange(text, "minecraft"), forgeMajor(text), dependencyRange(text, "neoforge"));
-        if (later != null) {
+        if (later == null) later = Mc120xJars.byNeoForge(path, dependencyRange(text, "minecraft"), dependencyRange(text, "forge"), dependencyRange(text, "neoforge"));
+        String bySrg = later != null ? null : Mc120xJars.bySrgIds(zip, path, dependencyRange(text, "minecraft"),
+                () -> org.kylebeep.legacyconnector.loader.mapping.SrgMojangTable.onlyIn("1.20.4"));
+        if (later != null || bySrg != null) {
             LegacyJar jar = forge1201Jar(zip, path, mods);
-            later = Mc120xJars.byClasses(zip, path, dependencyRange(text, "minecraft"), later);
-            jar.release = later;
-            jar.versionEvidence = "Minecraft " + later + ", " + tomlEntry.substring(tomlEntry.indexOf('/') + 1) + " names that release (hosted through the 1.20.1 chain after its own forward stage)";
+            if (later != null) later = Mc120xJars.byClasses(zip, path, dependencyRange(text, "minecraft"), later);
+            jar.release = later != null ? later : bySrg;
+            jar.versionEvidence = "Minecraft " + jar.release + ", " + tomlEntry.substring(tomlEntry.indexOf('/') + 1)
+                    + (later != null ? " names that release" : " names no release and the classes have SRG ids 1.20.1 lacks") + " (hosted through the 1.20.1 chain after its own forward stage)";
             return jar;
         }
         String evidence1132 = Mc1132Jars.evidence(zip, path, dependencyRange(text, "minecraft"), forgeMajor(text));

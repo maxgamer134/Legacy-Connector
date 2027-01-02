@@ -5536,6 +5536,19 @@ class Mc1201MigrationTest implements Opcodes {
         assertNotNull(find(m, MIGRATE + "MissingMembers1201", "effectsAnd"));
     }
 
+    /** A generator that fills its own biomes under 1.20.1's signature (an executor first) was never asked by 1.21.1: its biomes were the biome source's. */
+    @Test
+    void aGeneratorsOwnCreateBiomesIsAsked() {
+        String terrain = "Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/StructureManager;"
+                + "Lnet/minecraft/world/level/chunk/ChunkAccess;)Ljava/util/concurrent/CompletableFuture;";
+        ClassNode c = cls("test/Generator", "net/minecraft/world/level/chunk/ChunkGenerator");
+        method(c, ACC_PUBLIC, "createBiomes", "(Ljava/util/concurrent/Executor;" + terrain).instructions.add(new InsnNode(ARETURN));
+        apply(c);
+        MethodNode bridge = c.methods.stream().filter(x -> x.name.equals("createBiomes") && x.desc.equals("(" + terrain)).findFirst().orElse(null);
+        assertNotNull(bridge);
+        assertNotNull(find(bridge, "test/Generator", "createBiomes"));
+    }
+
     /** Calls of game and library methods that lost or changed an argument, as the mods of a large 1.20.1 pack make them. */
     @Test
     void openReferencesOfALargePackLink() {
@@ -5548,6 +5561,8 @@ class Mc1201MigrationTest implements Opcodes {
         MethodNode m = method(c, ACC_PUBLIC | ACC_STATIC, "all", "()V");
         call(m, INVOKESTATIC, "net/minecraft/core/BlockMath", "getUVLockTransform", "(" + math + dir + "Ljava/util/function/Supplier;)" + math);
         call(m, INVOKEVIRTUAL, generator, "fillFromNoise", "(Ljava/util/concurrent/Executor;" + terrain);
+        String biomes = lg + "RandomState;" + lg + "blending/Blender;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkAccess;)Ljava/util/concurrent/CompletableFuture;";
+        call(m, INVOKEVIRTUAL, generator, "createBiomes", "(Ljava/util/concurrent/Executor;" + biomes);
         call(m, INVOKESTATIC, "net/minecraft/world/level/block/Block", "dropResources", drop);
         call(m, INVOKEINTERFACE, slot, "addFluidStack", "(" + fluid + "J" + tag + ")L" + acceptor + ";");
         call(m, INVOKESTATIC, jade, "of", "(" + fluid + "J" + tag + ")L" + jade + ";");
@@ -5555,6 +5570,7 @@ class Mc1201MigrationTest implements Opcodes {
         apply(c);
         assertEquals("(" + math + dir + ")" + math, find(m, "net/minecraft/core/BlockMath", "getUVLockTransform").desc);
         assertEquals("(" + terrain, find(m, generator, "fillFromNoise").desc);
+        assertEquals("(" + biomes, find(m, generator, "createBiomes").desc);
         assertEquals(drop, find(m, MIGRATE + "BlockDrops1201", "dropResources").desc);
         assertNotNull(find(m, MIGRATE + "JeiCompat", "acceptFluidStack"));
         assertNotNull(find(m, MIGRATE + "JadeCompat", "fluidWithTag"));

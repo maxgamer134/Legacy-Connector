@@ -53,3 +53,4 @@ org/kylebeep/legacyconnector/v1_14_4/migrate/FluidTank1143	net/neoforged/neoforg
 org/kylebeep/legacyconnector/v1_14_4/migrate/TankProperties1143	java/lang/Object
 org/kylebeep/legacyconnector/v1_14_4/client/Realms1143	java/lang/Object
 org/kylebeep/legacyconnector/v1_14_4/client/model/ObjModel1144	net/minecraft/client/renderer/block/model/BlockModel
+org/kylebeep/legacyconnector/v1_14_4/migrate/GlColor1144	java/lang/Object

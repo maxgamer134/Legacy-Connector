@@ -15,6 +15,12 @@ public final class Later120Compat {
         entity.igniteForSeconds((float) seconds);
     }
 
+    /** The same for a holder that may be no player. */
+    public static void hurtAndBreak(ItemStack stack, int amount, RandomSource random, net.minecraft.world.entity.LivingEntity holder, Runnable broken) {
+        var level = holder != null && holder.level() instanceof net.minecraft.server.level.ServerLevel own ? own : ServerLifecycleHooks.getCurrentServer().overworld();
+        stack.hurtAndBreak(amount, level, holder, item -> broken.run());
+    }
+
     /** 1.20.5 damaged a stack with a random source and no level; 1.21 takes the level and draws from it. The player may be null, as then. */
     public static void hurtAndBreak(ItemStack stack, int amount, RandomSource random, ServerPlayer player, Runnable broken) {
         var level = player != null ? player.serverLevel() : ServerLifecycleHooks.getCurrentServer().overworld();

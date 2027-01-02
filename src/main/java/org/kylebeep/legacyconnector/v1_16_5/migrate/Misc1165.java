@@ -717,7 +717,7 @@ public final class Misc1165 {
 
     /** {@code entity.maxUpStep} (1.20.5: the step height attribute). */
     public static float maxUpStep(Entity entity) {
-        return entity.maxUpStep();
+        return org.kylebeep.legacyconnector.core.LegacyStepHeight.field(entity);
     }
 
     /** {@code entity.maxUpStep = height}: the base step height of a living entity; other entities keep it in the layer. */

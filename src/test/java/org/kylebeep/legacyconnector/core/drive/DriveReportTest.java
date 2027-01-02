@@ -92,4 +92,19 @@ class DriveReportTest {
                 + "class net.minecraft.world.entity.player.Player (net.minecraft)")));
         assertEquals(1, report.setAside());
     }
+
+    @Test
+    void aTickThatWritesToAGoneBlockIsSetAsideWithItsText() {
+        DriveReport report = new DriveReport();
+        Throwable gone = new IllegalArgumentException("Cannot set property BooleanProperty{name=powered} as it does not exist in Block{minecraft:air}");
+        gone.setStackTrace(thrown("net.minecraft.Holder", "com.example.Scheduler").getStackTrace());
+        String line = report.ticked("-", "level", "tick event", gone);
+        assertTrue(line.startsWith("DRIVE set aside - level tick event: java.lang.IllegalArgumentException (Cannot set property"), line);
+        assertTrue(line.endsWith(", mod com.example.Scheduler.m:7"), line);
+        assertNull(report.ticked("-", "level", "tick event", gone));
+        assertEquals(List.of(line), report.setAsideLines());
+        assertEquals(0, report.failureCount());
+        assertNotNull(report.ticked("-", "level", "tick event", new IllegalStateException("other")));
+        assertEquals(1, report.failureCount());
+    }
 }

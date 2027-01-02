@@ -3,3 +3,4 @@ net/minecraft/world/level/Level$ExplosionInteraction	BLOW	:*	TRIGGER
 net/neoforged/neoforge/common/util/BlockSnapshot	getCurrentBlock	*	getCurrentState
 net/neoforged/neoforge/event/level/BlockEvent$BlockToolModificationEvent	getToolAction	*	getItemAbility
 com/mojang/blaze3d/vertex/VertexConsumer	normal	(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;FFF)Lcom/mojang/blaze3d/vertex/VertexConsumer;	setNormal
+net/neoforged/neoforge/event/EventHooks	getMobGriefingEvent	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;)Z	canEntityGrief

@@ -34,8 +34,10 @@ public final class Gaps {
         BLOCK_USE_ITEM("block used with an item in hand", "useItemOn!", "use!", "onBlockActivated", "onUse"),
         BLOCK_USE_EMPTY("block used with an empty hand", "useWithoutItem!", "use!", "onBlockActivated!", "onUse!"),
         BLOCK_ATTACK("block hit", "attack!", "onBlockClicked!", "onBlockBreakStart!"),
-        BLOCK_BREAK("block broken by a player", "playerWillDestroy!", "onDestroyedByPlayer!", "onRemove!", "playerDestroy", "breakBlock!",
-                "removedByPlayer!", "onBlockDestroyedByPlayer", "onBlockHarvested", "onPlayerDestroy", "harvestBlock", "onBreak!"),
+        BLOCK_BREAK("block broken by a player", "playerWillDestroy!", "onDestroyedByPlayer!", "onRemove!", "breakBlock!",
+                "removedByPlayer!", "onBlockDestroyedByPlayer", "onBlockHarvested", "onPlayerDestroy", "onBreak!"),
+        /** Only a break that gets the drops: the game runs no harvest code for a creative player, nor with a tool the block refuses. */
+        BLOCK_HARVEST("block harvested by a player whose tool gets its drops", "playerDestroy", "harvestBlock"),
         BLOCK_PLACE("block placed by a player", "getStateForPlacement", "setPlacedBy", "onPlace", "onBlockPlaced", "onBlockPlacedBy", "onBlockAdded",
                 "onPlaced"),
         ITEM_USE("item used in the air", "use!", "onItemRightClick!"),
@@ -53,10 +55,10 @@ public final class Gaps {
         MENU_OPEN("menu opened", "stillValid!", "broadcastChanges!", "canInteractWith!", "detectAndSendChanges!", "canUse!", "sendContentUpdates!"),
         SCREEN_OPEN("screen opened", "init!", "render!", "renderBg", "renderLabels", "initGui!", "drawScreen!", "drawGuiContainerBackgroundLayer!",
                 "drawGuiContainerForegroundLayer", "drawBackground", "drawForeground"),
-        COMMAND("command typed", "processCommand!", "execute!"),
-        PACKET("packet received", "onMessage!", "onPacketData!"),
+        COMMAND("command typed", "processCommand!", "execute!", "HandleCommand!"),
+        PACKET("packet received", "onMessage!", "onPacketData!", "HandlePacket!"),
         /** The tick handlers of 1.2.5 to 1.6.4 that a running server has. */
-        TICK_HANDLER("tick handler registered", "tickStart", "tickEnd"),
+        TICK_HANDLER("tick handler registered", "tickStart", "tickEnd", "OnTickInGame"),
         /** Nothing notes a key press: these only count as tried or not. */
         KEY("key pressed", "keyDown", "keyUp");
 
@@ -126,28 +128,63 @@ public final class Gaps {
         return !BY_CLASS.isEmpty();
     }
 
-    /** Something was done to content whose class is {@code subject}; {@code label} names it for the report (a registry id). */
+    /**
+     * Something was done to content whose class is {@code subject}; {@code label} names it for the report (a registry id). Called from inside the
+     * game's events and the layer's calls of a mod, so like every other way in from there it never throws: the recorder must not change the game.
+     */
     public static void trigger(Trigger trigger, Class<?> subject, String label) {
         if (subject == null || BY_CLASS.isEmpty()) return;
-        List<String> chain = new ArrayList<>(2);
-        for (Class<?> c = subject; c != null && c != Object.class; c = c.getSuperclass()) {
-            String name = c.getName().replace('.', '/');
-            if (!BY_CLASS.containsKey(name)) continue;
-            chain.add(name);
-            // a tool that breaks the block itself (Forge's onBlockStartBreak answering true) is never told it mined one
-            if (trigger == Trigger.ITEM_MINE && declares(c, "onBlockStartBreak")) return;
+        try {
+            List<String> chain = new ArrayList<>(2);
+            for (Class<?> c = subject; c != null && c != Object.class; c = c.getSuperclass()) {
+                String name = c.getName().replace('.', '/');
+                if (!BY_CLASS.containsKey(name)) continue;
+                chain.add(name);
+                // a tool that breaks the block itself (Forge's onBlockStartBreak answering true) is never told it mined one
+                if (trigger == Trigger.ITEM_MINE && DECLARED.get(c).contains("onBlockStartBreak")) return;
+            }
+            if (!chain.isEmpty()) trigger(trigger, chain, label, 1);
+        } catch (Throwable e) {
+            failed(e);
         }
-        if (!chain.isEmpty()) trigger(trigger, chain, label, 1);
     }
 
-    private static boolean declares(Class<?> type, String method) {
-        try {
-            for (var m : type.getDeclaredMethods()) if (m.getName().equals(method)) return true;
-        } catch (LinkageError e) {
-            // a class whose signatures name a type of the other side: then as if it had none
-        }
-        return false;
+    /** A class's name for the report. Not {@code getSimpleName}, which looks for the classes around a nested one. */
+    public static String label(Class<?> type) {
+        String name = type.getName();
+        return name.substring(name.lastIndexOf('.') + 1);
     }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean FAILED = new java.util.concurrent.atomic.AtomicBoolean();
+
+    static void failed(Throwable e) {
+        if (FAILED.compareAndSet(false, true)) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Gaps").warn("The gameplay recorder failed (said once)", e);
+    }
+
+    /**
+     * The names of the methods a class declares, read from its bytes. Reflection would load every type in their signatures, which on a dedicated server
+     * fails for a client class, and loudly.
+     */
+    private static final ClassValue<java.util.Set<String>> DECLARED = new ClassValue<>() {
+        @Override
+        protected java.util.Set<String> computeValue(Class<?> type) {
+            java.util.Set<String> out = new java.util.HashSet<>();
+            ClassLoader loader = type.getClassLoader();
+            if (loader == null) return out;
+            try (var in = loader.getResourceAsStream(type.getName().replace('.', '/') + ".class")) {
+                if (in != null) new org.objectweb.asm.ClassReader(in).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                    @Override
+                    public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+                        out.add(name);
+                        return null;
+                    }
+                }, org.objectweb.asm.ClassReader.SKIP_CODE | org.objectweb.asm.ClassReader.SKIP_DEBUG);
+            } catch (Throwable e) {
+                // unknown: then as if it declared none
+            }
+            return out;
+        }
+    };
 
     static void trigger(Trigger trigger, List<String> chain, String label, long n) {
         TRIGGERS.computeIfAbsent(trigger, t -> new ConcurrentHashMap<>()).computeIfAbsent(chain, k -> new Subject(chain, label, new AtomicLong())).count().addAndGet(n);
@@ -161,7 +198,13 @@ public final class Gaps {
     }
 
     static void runSamplers() {
-        SAMPLERS.forEach(Runnable::run);
+        for (Runnable sampler : SAMPLERS) {
+            try {
+                sampler.run();
+            } catch (Throwable e) {
+                failed(e);
+            }
+        }
     }
 
     /** FML gives these to every mod of a game that runs a server. */
@@ -203,9 +246,13 @@ public final class Gaps {
     /** An event was posted on one of the shim's buses. Costs one read while nothing is awaited. */
     public static void postedObject(Object event) {
         if (awaitedLegacy.isEmpty()) return;
-        for (String name : AWAITED.get(event.getClass())) {
-            ON_SHIM_BUSES.add(name);
-            posted(name);
+        try {
+            for (String name : AWAITED.get(event.getClass())) {
+                ON_SHIM_BUSES.add(name);
+                posted(name);
+            }
+        } catch (Throwable e) {
+            failed(e);
         }
     }
 

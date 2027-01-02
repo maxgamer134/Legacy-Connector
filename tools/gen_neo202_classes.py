@@ -5,7 +5,7 @@ has is read as its Forge 1.20.1 twin is (the stand-in of legacyconnector/v1_20_1
 usage: gen_neo202_classes.py <jar directory>   (prints the classes that have no twin)
 
 The directory holds, under these names, the jars of the three NeoForge lines a hosted mod can be built against and of the host:
-20.2/ 20.4/ 20.6/ host/, each with the line's NeoForge universal jar and its FancyModLoader (loader, core, language-java) and event bus jars.
+20.2/ 20.4/ 20.5/ 20.6/ host/ (20.5/: the universal jars of its first and last build, TickEvent went in between), each with the line's NeoForge universal jar and its FancyModLoader (loader, core, language-java) and event bus jars.
 Written besides the 1.20.2 table: rows at the end of changed-1.20.5 and changed-1.21 for the later removed classes with a
 stand-in or a renamed successor (fml and the event bus are not soft linked: a class of theirs without a row is a NoClassDefFoundError in game), and the list of removed names the unit test StandInRows120xTest reads."""
 import pathlib
@@ -30,6 +30,8 @@ EARLY = ("registries/ForgeRegistries", "network/PacketDistributor") + tuple("reg
     "ForgeRegistry", "IForgeRegistry", "IForgeRegistryInternal", "IForgeRegistryModifiable", "IdMappingEvent", "MissingMappingsEvent", "ObjectHolderRegistry",
     "tags/ITag", "tags/ITagManager"))
 HEADER = "# NeoForge 20.2 classes 1.21.1 does not have, read as their Forge 1.20.1 twins (generated: tools/gen_neo202_classes.py; for 1.20.2 jars only)\n"
+
+HEADER_1205 = "# NeoForge classes 20.5 still had and 1.21.1 does not: the rows of changed-1.20.5 for them (generated: tools/gen_neo202_classes.py)\n"
 
 
 def classes(jar):
@@ -148,6 +150,16 @@ def main():
                for line in (FORWARD / name / "mc-classes.tsv").read_text(encoding="utf-8").split(MARK)[0].splitlines()}
     for name, found in zip(tables, (older, newest)):
         append(name, [row for row in found if row[0] not in by_hand])
+    write_1205(line_classes(base / "20.5") - new)  # a class 21.1 has under the same name is the host's own shape since 20.5
+
+
+def write_1205(had):
+    """NeoForge 20.5 still had most of what 1.20.6 dropped: its stage reads those rows of changed-1.20.5 and not the rest of that folder (20.5 changed the game)."""
+    rows = [line for line in (FORWARD / "changed-1.20.5" / "mc-classes.tsv").read_text(encoding="utf-8").splitlines()
+            if line.startswith("net/neoforged/") and line.split("\t")[0] in had]
+    path = FORWARD / "1.20.5" / "mc-classes.tsv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(HEADER_1205 + "".join(f"{row}\n" for row in sorted(set(rows))), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

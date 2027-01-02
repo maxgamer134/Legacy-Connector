@@ -1,0 +1,88 @@
+# Two crashes of the client beside 1.16.5 mods, in one game: a sign of a wood type the mod never registered (Tinkers' Construct), and a shield a mod draws with
+# an item renderer of its own (Mekanism Tools). Each ended the game on sight. The notice of a new recipe draws the shield too, and is asked what it shows.
+# Two things no mod at hand does by itself: a hanging sign of an unregistered wood (oak is taken out of the game's own lists, which leaves an oak hanging sign as such a sign),
+# and another player with the shields in both hands (added to the client's world, drawn by the game as any other player).
+mods: 1.16.5 TConstruct-1.16.5-3.3
+mods: 1.16.5 Mantle-1.16.5
+mods: 1.16.5 Mekanism-1.16.5
+mods: 1.16.5 MekanismTools-1.16.5
+world: minecraft:flat
+failures: all
+expect ^loaded true true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('tconstruct')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('mekanismtools')
+js R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;L=Java.type('net.minecraft.resources.ResourceLocation');S=Java.type('net.minecraft.world.item.ItemStack');X=Java.type('net.neoforged.neoforge.client.extensions.common.IClientItemExtensions');B=Java.type('net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer');SHIELD=function(n){var r=X.of(new S(R.get(L.parse('mekanismtools:'+n+'_shield')))).getCustomRenderer(),f=B.class.getDeclaredField('shieldModel');f.setAccessible(true);return f.get(r);};RENDERER=function(n){return X.of(new S(R.get(L.parse('mekanismtools:'+n+'_shield')))).getCustomRenderer().getClass().getSimpleName();};ALL=['bronze','lapis_lazuli','osmium','refined_glowstone','refined_obsidian','steel'];HAVE=function(){return 'models '+ALL.map(function(n){return SHIELD(n)==null?'none':'there';}).join(' ');}; 1
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /tp @s 2.5 -60 4.5 0 10
+wait 20
+cmd /setblock 0 -60 8 tconstruct:greenheart_sign[rotation=8]{front_text:{messages:['"greenheart"','""','""','""']}}
+cmd /setblock 0 -59 10 minecraft:stone
+cmd /setblock 0 -59 9 tconstruct:greenheart_wall_sign[facing=north]
+cmd /setblock 2 -60 8 tconstruct:skyroot_sign[rotation=8]{front_text:{messages:['"skyroot"','""','""','""']}}
+cmd /setblock 2 -59 10 minecraft:stone
+cmd /setblock 2 -59 9 tconstruct:skyroot_wall_sign[facing=north]
+cmd /setblock 4 -60 8 tconstruct:bloodshroom_sign[rotation=8]{front_text:{messages:['"bloodshroom"','""','""','""']}}
+cmd /setblock 4 -59 10 minecraft:stone
+cmd /setblock 4 -59 9 tconstruct:bloodshroom_wall_sign[facing=north]
+wait 40
+expect ^signs 6$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),n=0;[0,2,4].forEach(function(x){[[-60,8],[-59,9]].forEach(function(q){var e=mc.level.getBlockEntity(new P(x,q[0],q[1]));if(e!=null&&mc.getBlockEntityRenderDispatcher().getRenderer(e)!=null)n++;});});return 'signs '+n.toFixed(0);})()
+slot 0
+cmd /item replace entity @s hotbar.0 with mekanismtools:bronze_shield
+cmd /item replace entity @s hotbar.1 with mekanismtools:refined_obsidian_shield
+cmd /item replace entity @s weapon.offhand with mekanismtools:steel_shield
+wait 40
+expect ^bronze_shield steel_shield$ :: R.getKey(mc.player.getMainHandItem().getItem()).getPath()+' '+R.getKey(mc.player.getOffhandItem().getItem()).getPath()
+shot signs-and-shields
+js mc.executeBlocking(function(){var W=Java.type('net.minecraft.world.level.block.state.properties.WoodType').OAK,H=Java.type('net.minecraft.client.renderer.blockentity.HangingSignRenderer'),E=Java.type('net.minecraft.world.level.block.entity.BlockEntityType').HANGING_SIGN,P=Java.type('net.minecraft.core.BlockPos'),O=Java.type('net.minecraft.world.level.block.Blocks').OAK_HANGING_SIGN.defaultBlockState();var r=mc.getBlockEntityRenderDispatcher().getRenderer(E.create(P.ZERO,O)),f=H.class.getDeclaredField('hangingSignModels');f.setAccessible(true);var m=new java.util.HashMap(f.get(r));m.remove(W);f.set(r,m);Java.type('net.minecraft.client.renderer.Sheets').HANGING_SIGN_MATERIALS.remove(W);}); 'oak taken out'
+cmd /setblock -6 -57 8 minecraft:stone
+cmd /setblock -6 -58 8 minecraft:oak_hanging_sign[rotation=8]{front_text:{messages:['"hanging"','""','""','""']}}
+cmd /setblock -9 -58 8 minecraft:stone
+cmd /setblock -8 -58 8 minecraft:oak_wall_hanging_sign[facing=north]
+cmd /tp @s -5.5 -60 4 0 -5
+js mc.executeBlocking(function(){var Q=Java.type('net.minecraft.client.player.RemotePlayer'),G=Java.type('com.mojang.authlib.GameProfile'),Z=Java.type('net.minecraft.world.entity.EquipmentSlot');var o=new Q(mc.level,new G(java.util.UUID.randomUUID(),'Other'));o.setId(-7001);o.moveTo(-3.5,-60,7.5,180,0);o.setYBodyRot(180);o.setYHeadRot(180);o.setItemSlot(Z.MAINHAND,new S(R.get(L.parse('mekanismtools:bronze_shield'))));o.setItemSlot(Z.OFFHAND,new S(R.get(L.parse('mekanismtools:steel_shield'))));mc.level.addEntity(o);}); 'another player'
+wait 40
+expect ^hanging signs 2, oak listed false$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.client.renderer.blockentity.HangingSignRenderer'),n=0,listed='?';[-6,-8].forEach(function(x){var e=mc.level.getBlockEntity(new P(x,-58,8));if(e==null)return;var r=mc.getBlockEntityRenderDispatcher().getRenderer(e),f=H.class.getDeclaredField('hangingSignModels');f.setAccessible(true);listed=f.get(r).containsKey(Java.type('net.minecraft.world.level.block.state.properties.WoodType').OAK);n++;});return 'hanging signs '+n.toFixed(0)+', oak listed '+listed;})()
+expect ^other holds bronze_shield steel_shield$ :: (function(){var o=mc.level.getEntity(-7001);return o==null?'no other player':'other holds '+R.getKey(o.getMainHandItem().getItem()).getPath()+' '+R.getKey(o.getOffhandItem().getItem()).getPath();})()
+shot hanging-signs-and-another-player
+cmd /tp @s 2.5 -60 4.5 0 10
+wait 20
+cmd /recipe take @s *
+wait 20
+cmd /recipe give @s mekanismtools:bronze/shield
+expect within 5 ^notice mekanismtools:bronze_shield$ :: (function(){var C=Java.type('net.minecraft.client.gui.components.toasts.RecipeToast').class,t=mc.getToasts().getToast(C,Java.type('net.minecraft.client.gui.components.toasts.Toast').NO_TOKEN);if(t==null)return 'no notice';var f=C.getDeclaredField('recipes');f.setAccessible(true);var o=[];f.get(t).forEach(function(r){o.push(String(R.getKey(r.value().getResultItem(mc.level.registryAccess()).getItem())));});return 'notice '+o.join(' ');})()
+wait 20
+shot shield-in-the-notice
+wait 120
+cmd /gamemode survival @s
+wait 10
+inv
+wait 20
+shot shields-inventory
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+reload
+wait 60
+expect ^signs 6$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),n=0;[0,2,4].forEach(function(x){[[-60,8],[-59,9]].forEach(function(q){var e=mc.level.getBlockEntity(new P(x,q[0],q[1]));if(e!=null&&mc.getBlockEntityRenderDispatcher().getRenderer(e)!=null)n++;});});return 'signs '+n.toFixed(0);})()
+expect ^bronze_shield steel_shield$ :: R.getKey(mc.player.getMainHandItem().getItem()).getPath()+' '+R.getKey(mc.player.getOffhandItem().getItem()).getPath()
+shot signs-and-shields-reopened
+cmd /tp @s -5.5 -60 4 0 -5
+js mc.executeBlocking(function(){var Q=Java.type('net.minecraft.client.player.RemotePlayer'),G=Java.type('com.mojang.authlib.GameProfile'),Z=Java.type('net.minecraft.world.entity.EquipmentSlot');var o=new Q(mc.level,new G(java.util.UUID.randomUUID(),'Other'));o.setId(-7001);o.moveTo(-3.5,-60,7.5,180,0);o.setYBodyRot(180);o.setYHeadRot(180);o.setItemSlot(Z.MAINHAND,new S(R.get(L.parse('mekanismtools:bronze_shield'))));o.setItemSlot(Z.OFFHAND,new S(R.get(L.parse('mekanismtools:steel_shield'))));mc.level.addEntity(o);}); 'another player'
+wait 40
+expect ^hanging signs 2, oak listed false$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.client.renderer.blockentity.HangingSignRenderer'),n=0,listed='?';[-6,-8].forEach(function(x){var e=mc.level.getBlockEntity(new P(x,-58,8));if(e==null)return;var r=mc.getBlockEntityRenderDispatcher().getRenderer(e),f=H.class.getDeclaredField('hangingSignModels');f.setAccessible(true);listed=f.get(r).containsKey(Java.type('net.minecraft.world.level.block.state.properties.WoodType').OAK);n++;});return 'hanging signs '+n.toFixed(0)+', oak listed '+listed;})()
+expect ^other holds bronze_shield steel_shield$ :: (function(){var o=mc.level.getEntity(-7001);return o==null?'no other player':'other holds '+R.getKey(o.getMainHandItem().getItem()).getPath()+' '+R.getKey(o.getOffhandItem().getItem()).getPath();})()
+shot hanging-signs-and-another-player-reopened
+cmd /tp @s 2.5 -60 4.5 0 10
+wait 20
+cmd /recipe take @s mekanismtools:bronze/shield
+wait 20
+cmd /recipe give @s mekanismtools:bronze/shield
+expect within 5 ^notice mekanismtools:bronze_shield$ :: (function(){var C=Java.type('net.minecraft.client.gui.components.toasts.RecipeToast').class,t=mc.getToasts().getToast(C,Java.type('net.minecraft.client.gui.components.toasts.Toast').NO_TOKEN);if(t==null)return 'no notice';var f=C.getDeclaredField('recipes');f.setAccessible(true);var o=[];f.get(t).forEach(function(r){o.push(String(R.getKey(r.value().getResultItem(mc.level.registryAccess()).getItem())));});return 'notice '+o.join(' ');})()
+wait 20
+shot shield-in-the-notice-reopened
+inv
+wait 20
+shot shields-inventory-reopened
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+logabsent signrenderer
+logabsent RenderMekanismShieldItem
+logabsent Rendering item

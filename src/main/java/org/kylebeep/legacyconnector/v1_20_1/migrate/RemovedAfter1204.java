@@ -30,6 +30,75 @@ public final class RemovedAfter1204 {
                 net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings.APPLY_WATERLOGGING);
     }
 
+    /** {@code entity.getMyRidingOffset(vehicle)} of 20.2 to 20.4: a mod's own answer, or what the game's entities answered then. */
+    public static float ridingOffset(net.minecraft.world.entity.Entity entity, net.minecraft.world.entity.Entity vehicle) {
+        return entity instanceof LegacyRidingOffset204 own ? own.getMyRidingOffset(vehicle) : superRidingOffset(entity, vehicle);
+    }
+
+    /** {@code super.getMyRidingOffset(vehicle)} in a mod's override. */
+    public static float superRidingOffset(net.minecraft.world.entity.Entity entity, net.minecraft.world.entity.Entity vehicle) {
+        return (float) OldBody1201.rider(entity, "1.20.4");
+    }
+
+    /** {@code stack.areAttachmentsCompatible(other)}: 1.21.1's stacks carry no attachments. */
+    public static boolean attachmentsCompatible(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.ItemStack other) {
+        return true;
+    }
+
+    /** {@code INBTSerializable.serializeNBT()} of 20.x. */
+    public static net.minecraft.nbt.Tag serializeNbt(net.neoforged.neoforge.common.util.INBTSerializable<?> value) {
+        return value.serializeNBT(MigrateContext.provider());
+    }
+
+    /** {@code INBTSerializable.deserializeNBT(tag)} of 20.x. */
+    @SuppressWarnings("unchecked")
+    public static void deserializeNbt(net.neoforged.neoforge.common.util.INBTSerializable<?> value, net.minecraft.nbt.Tag tag) {
+        ((net.neoforged.neoforge.common.util.INBTSerializable<net.minecraft.nbt.Tag>) value).deserializeNBT(MigrateContext.provider(), tag);
+    }
+
+    /** {@code RecipeManager.fromJson(id, json)} of 20.2 to 20.4. */
+    public static net.minecraft.world.item.crafting.RecipeHolder<?> recipeHolderFromJson(net.minecraft.resources.ResourceLocation id, com.google.gson.JsonObject json) {
+        return new net.minecraft.world.item.crafting.RecipeHolder<>(id, Round6Compat.recipeFromJson(id, json));
+    }
+
+    public static net.minecraft.world.item.crafting.RecipeHolder<?> recipeHolderFromJson(net.minecraft.resources.ResourceLocation id, com.google.gson.JsonObject json,
+            net.neoforged.neoforge.common.conditions.ICondition.IContext context) {
+        return recipeHolderFromJson(id, json);
+    }
+
+    /** {@code ArmorTrim.getTrim(registries, stack)}: the trim is a component of the stack now. */
+    public static java.util.Optional<net.minecraft.world.item.armortrim.ArmorTrim> armorTrim(net.minecraft.core.RegistryAccess registries,
+            net.minecraft.world.item.ItemStack stack, boolean warn) {
+        return java.util.Optional.ofNullable(stack.get(net.minecraft.core.component.DataComponents.TRIM));
+    }
+
+    /** {@code RandomizableContainer.setBlockEntityLootTable} with the table's id. */
+    public static void blockEntityLootTable(net.minecraft.world.level.BlockGetter level, net.minecraft.util.RandomSource random,
+            net.minecraft.core.BlockPos pos, net.minecraft.resources.ResourceLocation table) {
+        net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, random, pos,
+                net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, table));
+    }
+
+    /** {@code Player.getPickRange(creative)} of 20.4: the block reach. */
+    public static float pickRange(net.minecraft.world.entity.player.Player player, boolean creative) {
+        return (float) player.blockInteractionRange();
+    }
+
+    /** {@code SkullBlockEntity.resolveGameProfile(tag)} of 20.4: a head's profile is a component the game resolves itself. */
+    public static void resolveSkullProfile(net.minecraft.nbt.CompoundTag tag) {
+    }
+
+    /** {@code new IngredientType<>(codec)} of 20.4. */
+    public static <T extends net.neoforged.neoforge.common.crafting.ICustomIngredient> net.neoforged.neoforge.common.crafting.IngredientType<T> ingredientType(
+            com.mojang.serialization.Codec<T> codec) {
+        return new net.neoforged.neoforge.common.crafting.IngredientType<>(com.mojang.serialization.MapCodec.assumeMapUnsafe(codec));
+    }
+
+    /** {@code LootItemConditions.DIRECT_CODEC}. */
+    public static com.mojang.serialization.Codec<?> directLootCondition() {
+        return net.minecraft.world.level.storage.loot.predicates.LootItemCondition.DIRECT_CODEC;
+    }
+
     /* The attributes NeoForge 20.5 and 20.6 typed Holder. */
     public static net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> blockReach() {
         return EntityCompat.blockReach();

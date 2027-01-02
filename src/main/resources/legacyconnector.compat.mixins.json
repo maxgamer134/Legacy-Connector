@@ -45,6 +45,7 @@
     "FabricTagsLoadedOnceMixin",
     "PlayerAddedReachFabricMixin",
     "LivingEntityAddedStepHeightFabricMixin",
+    "LivingEntityCapturedDropsFabricMixin",
     "ReiFabricPluginsMixin",
     "C2meOpenClBiomesMixin",
     "C2meLateWritesMixin",

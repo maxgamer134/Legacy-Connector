@@ -105,4 +105,16 @@ class UnreadSavedData1201Test {
         assertEquals(5, mine.value);
         assertEquals(1, files());
     }
+
+    /** One task that throws would stop every later one of the chain the game saves with. */
+    @Test
+    void aTaskThatFailsStopsNoLaterOne() {
+        var ran = new java.util.concurrent.atomic.AtomicInteger();
+        Runnable[] tasks = {() -> {
+            throw new java.io.UncheckedIOException(new java.nio.file.NoSuchFileException("gone"));
+        }, ran::incrementAndGet};
+        for (Runnable task : tasks) net.neoforged.neoforge.common.IOUtilities.withIOWorker(org.kylebeep.legacyconnector.core.SavedDataFiles.contained(task));
+        net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
+        assertEquals(1, ran.get());
+    }
 }

@@ -58,4 +58,21 @@ cmd /item replace entity @s armor.legs with minecraft:netherite_leggings[trim={p
 cmd /item replace entity @s armor.feet with create:netherite_diving_boots[trim={pattern:"minecraft:sentry",material:"minecraft:redstone"}]
 wait 30
 shot fabric1192-armor-with-create-trimmed
+# Create's turning parts, drawn through Flywheel's buffers (the renderers that a failed one would be left out of): motors under shafts and cogwheels, a
+# water wheel, a press and a mixer. They must stand there with all their parts.
+js (function(){mc.executeBlocking(function(){var C=Java.type('net.minecraft.client.CameraType');mc.options.setCameraType(C.FIRST_PERSON);});return 'first person';})()
+cmd /fill -6 148 -8 6 148 -2 minecraft:smooth_stone
+cmd /setblock -4 149 -5 create:creative_motor[facing=up]
+cmd /setblock -4 150 -5 create:shaft[axis=y]
+cmd /setblock -4 151 -5 create:cogwheel[axis=y]
+cmd /setblock -2 149 -5 create:creative_motor[facing=south]
+cmd /setblock -2 149 -4 create:large_cogwheel[axis=z]
+cmd /setblock 0 150 -6 create:water_wheel
+cmd /setblock 2 150 -5 create:mechanical_press
+cmd /setblock 4 150 -5 create:mechanical_mixer
+cmd /setblock 4 151 -5 create:cogwheel[axis=y]
+cmd /tp @s 0.5 150 0.5 180 10
+wait 60
+shot fabric1192-armor-create-blocks
 logabsent Failed to load texture.*models/armor
+logabsent is left out from now on

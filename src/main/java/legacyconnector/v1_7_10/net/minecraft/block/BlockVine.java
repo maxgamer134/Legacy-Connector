@@ -125,7 +125,7 @@ public class BlockVine extends Block implements legacyconnector.v1_7_10.net.mine
         if (side == 0) return false;
         int ox = side == 4 ? 1 : side == 5 ? -1 : 0, oy = side == 1 ? 1 : 0, oz = side == 2 ? 1 : side == 3 ? -1 : 0;
         Block against = world.getBlock(x + ox, y + oy, z + oz);
-        return against != null && against.renderAsNormalBlock() && against.getMaterial().blocksMovement();
+        return against != null && func_150093_a(against);
     }
 
     @Override
@@ -143,8 +143,8 @@ public class BlockVine extends Block implements legacyconnector.v1_7_10.net.mine
         return world.mcc$blockTint(x, y, z, 1);
     }
 
-    /** Whether a vine can hang on this block. */
-    private static boolean mcc$holds(Block block) {
+    /** {@code func_150093_a}: whether a vine can hang on this block. A mod's vine answers for itself. */
+    public boolean func_150093_a(Block block) {
         return block.renderAsNormalBlock() && block.getMaterial().blocksMovement();
     }
 
@@ -153,12 +153,12 @@ public class BlockVine extends Block implements legacyconnector.v1_7_10.net.mine
         int meta = world.getBlockMetadata(x, y, z), left = meta;
         for (int i = 0; i <= 3; i++) {
             int side = 1 << i;
-            if ((meta & side) != 0 && !mcc$holds(world.getBlock(x + Direction.offsetX[i], y, z + Direction.offsetZ[i]))
+            if ((meta & side) != 0 && !func_150093_a(world.getBlock(x + Direction.offsetX[i], y, z + Direction.offsetZ[i]))
                     && (world.getBlock(x, y + 1, z) != this || (world.getBlockMetadata(x, y + 1, z) & side) == 0)) {
                 left &= ~side;
             }
         }
-        if (left == 0 && !mcc$holds(world.getBlock(x, y + 1, z))) return false;
+        if (left == 0 && !func_150093_a(world.getBlock(x, y + 1, z))) return false;
         if (left != meta) world.setBlockMetadataWithNotify(x, y, z, left, 2);
         return true;
     }
@@ -199,7 +199,7 @@ public class BlockVine extends Block implements legacyconnector.v1_7_10.net.mine
             int up = world.rand.nextInt(16) & meta;
             if (up > 0) {
                 for (int i = 0; i <= 3; i++) {
-                    if (!mcc$holds(world.getBlock(x + Direction.offsetX[i], y + 1, z + Direction.offsetZ[i]))) up &= ~(1 << i);
+                    if (!func_150093_a(world.getBlock(x + Direction.offsetX[i], y + 1, z + Direction.offsetZ[i]))) up &= ~(1 << i);
                 }
                 if (up > 0) world.setBlock(x, y + 1, z, this, up, 2);
             }
@@ -210,15 +210,15 @@ public class BlockVine extends Block implements legacyconnector.v1_7_10.net.mine
             if (next.getMaterial() == Material.air) {
                 int a = dir + 1 & 3, b = dir + 3 & 3;
                 int ax = Direction.offsetX[a], az = Direction.offsetZ[a], bx = Direction.offsetX[b], bz = Direction.offsetZ[b];
-                if ((meta & 1 << a) != 0 && mcc$holds(world.getBlock(nx + ax, y, nz + az))) {
+                if ((meta & 1 << a) != 0 && func_150093_a(world.getBlock(nx + ax, y, nz + az))) {
                     world.setBlock(nx, y, nz, this, 1 << a, 2);
-                } else if ((meta & 1 << b) != 0 && mcc$holds(world.getBlock(nx + bx, y, nz + bz))) {
+                } else if ((meta & 1 << b) != 0 && func_150093_a(world.getBlock(nx + bx, y, nz + bz))) {
                     world.setBlock(nx, y, nz, this, 1 << b, 2);
-                } else if ((meta & 1 << a) != 0 && world.isAirBlock(nx + ax, y, nz + az) && mcc$holds(world.getBlock(x + ax, y, z + az))) {
+                } else if ((meta & 1 << a) != 0 && world.isAirBlock(nx + ax, y, nz + az) && func_150093_a(world.getBlock(x + ax, y, z + az))) {
                     world.setBlock(nx + ax, y, nz + az, this, 1 << (dir + 2 & 3), 2);
-                } else if ((meta & 1 << b) != 0 && world.isAirBlock(nx + bx, y, nz + bz) && mcc$holds(world.getBlock(x + bx, y, z + bz))) {
+                } else if ((meta & 1 << b) != 0 && world.isAirBlock(nx + bx, y, nz + bz) && func_150093_a(world.getBlock(x + bx, y, z + bz))) {
                     world.setBlock(nx + bx, y, nz + bz, this, 1 << (dir + 2 & 3), 2);
-                } else if (mcc$holds(world.getBlock(nx, y + 1, nz))) {
+                } else if (func_150093_a(world.getBlock(nx, y + 1, nz))) {
                     world.setBlock(nx, y, nz, this, 0, 2);
                 }
             } else if (next.getMaterial().isOpaque() && next.renderAsNormalBlock()) {

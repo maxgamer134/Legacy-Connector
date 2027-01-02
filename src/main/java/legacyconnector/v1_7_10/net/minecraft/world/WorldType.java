@@ -147,7 +147,8 @@ public class WorldType {
     }
 
     public int getMinimumSpawnHeight(World world) {
-        return this == FLAT ? 4 : 64;
+        if (this != FLAT) return 64;
+        return world == null ? 4 : world.mcc$flatSpawnHeight();
     }
 
     public double getHorizon(World world) {

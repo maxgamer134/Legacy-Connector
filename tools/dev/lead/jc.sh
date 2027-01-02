@@ -40,6 +40,7 @@ for f,ns in lines.items():
     t=open(f,encoding='utf8',newline='').read().split('\n')
     for n in ns:
         l=t[n-1]
+        if re.match(r'\s*(?:@\S+\s+)*public\b',l): continue  # already public: the clash is with an inherited method, not this line
         t[n-1]=l.replace('protected ','public ',1) if 'protected ' in l else re.sub(r'^(\s*(?:@\S+\s+)*)',r'\1public ',l,count=1)
     w='build/jc-wide/'+f; os.makedirs(os.path.dirname(w),exist_ok=True); open(w,'w',encoding='utf8',newline='').write('\n'.join(t))
     args=[w if a.strip().replace('\\','/')==f else a for a in args]

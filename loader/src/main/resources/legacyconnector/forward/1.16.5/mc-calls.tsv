@@ -162,7 +162,7 @@ net/minecraft/client/renderer/entity/ItemRenderer	getModel	(Lnet/minecraft/world
 # item renderers given with the properties (Forge 36 setISTER; NeoForge takes them in RegisterClientExtensionsEvent), and their 1.17 constructor
 net/minecraft/world/item/Item$Properties	setISTER	(Ljava/util/function/Supplier;)Lnet/minecraft/world/item/Item$Properties;	org/kylebeep/legacyconnector/v1_16_5/migrate/Isters1165	setISTER
 net/minecraft/world/item/Item	getItemStackTileEntityRenderer	()Lnet/minecraft/client/renderer/BlockEntityWithoutLevelRenderer;	org/kylebeep/legacyconnector/v1_16_5/migrate/Client1165	getItemStackTileEntityRenderer
-net/minecraft/client/renderer/BlockEntityWithoutLevelRenderer	<init>	()V	=args	org/kylebeep/legacyconnector/v1_16_5/migrate/Render1165.itemRendererDispatcher@,org/kylebeep/legacyconnector/v1_16_5/migrate/Render1165.itemRendererModels@	(Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;Lnet/minecraft/client/model/geom/EntityModelSet;)V
+net/minecraft/client/renderer/BlockEntityWithoutLevelRenderer	<init>	()V	=args	org/kylebeep/legacyconnector/v1_16_5/migrate/Render1165.itemRendererDispatcher@,org/kylebeep/legacyconnector/v1_16_5/migrate/ItemRenderers1165.models@	(Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;Lnet/minecraft/client/model/geom/EntityModelSet;)V
 
 # WorldSavedData: built with its name and filled by its own load(CompoundTag); 1.17 builds it without a name from a loader function (Saved1165)
 net/minecraft/world/level/saveddata/SavedData	<init>	(Ljava/lang/String;)V	=args	;org/kylebeep/legacyconnector/v1_16_5/migrate/Saved1165.named@0	()V

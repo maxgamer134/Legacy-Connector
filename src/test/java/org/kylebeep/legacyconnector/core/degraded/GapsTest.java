@@ -93,4 +93,42 @@ class GapsTest {
         assertEquals(2, Gaps.compare(k -> false).findings().size());
         assertEquals(0, Gaps.compare(Set.of("m/Tile#lambda$static$0()V")::contains).findings().size());
     }
+
+    /** A class named {@code m.Tool} whose methods name a type nobody has, as a client class is on a dedicated server. */
+    private static Class<?> missingTypes(boolean readable) {
+        var writer = new org.objectweb.asm.ClassWriter(0);
+        writer.visit(org.objectweb.asm.Opcodes.V17, org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_ABSTRACT, "m/Tool", null,
+                "java/lang/Object", null);
+        int access = org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_ABSTRACT;
+        writer.visitMethod(access, "draw", "(Lmissing/PoseStack;)V", null, null);
+        writer.visitMethod(access, "onBlockStartBreak", "()Lmissing/Answer;", null, null);
+        byte[] bytes = writer.toByteArray();
+        return new ClassLoader(GapsTest.class.getClassLoader()) {
+            Class<?> define() {
+                return defineClass("m.Tool", bytes, 0, bytes.length);
+            }
+
+            @Override
+            public java.io.InputStream getResourceAsStream(String name) {
+                if (!readable) throw new IllegalStateException("Attempted to load class " + name + " for invalid dist");
+                return name.equals("m/Tool.class") ? new java.io.ByteArrayInputStream(bytes) : super.getResourceAsStream(name);
+            }
+        }.define();
+    }
+
+    @Test
+    void aClassThatNamesAMissingTypeIsReadFromItsBytes() {
+        Class<?> tool = missingTypes(true);
+        org.junit.jupiter.api.Assertions.assertThrows(NoClassDefFoundError.class, tool::getDeclaredMethods);
+        hook("m/Tool", "mineBlock", "()V", "override", "x");
+        Gaps.trigger(Trigger.ITEM_MINE, tool, "m:tool");
+        assertTrue(Gaps.compare(Set.<String>of()::contains).findings().isEmpty(), "it breaks blocks itself: no occasion");
+    }
+
+    @Test
+    void aClassThatCannotBeReadNeverThrows() {
+        hook("m/Tool", "mineBlock", "()V", "override", "x");
+        Gaps.trigger(Trigger.ITEM_MINE, missingTypes(false), "m:tool");
+        assertEquals(1, Gaps.compare(Set.<String>of()::contains).findings().size());
+    }
 }

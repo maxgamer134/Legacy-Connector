@@ -64,48 +64,62 @@ public final class GapEvents {
     public static void register(Dist dist) {
         if (!LedgerSwitches.enabled(Degraded.Ledger.GAPS)) return;
         var bus = NeoForge.EVENT_BUS;
-        bus.addListener(EventPriority.HIGHEST, ServerAboutToStartEvent.class, e -> load());
+        on(bus, EventPriority.HIGHEST, ServerAboutToStartEvent.class, e -> load());
         // LOWEST and not for cancelled events: only what really goes on to the block, item or entity
-        bus.addListener(EventPriority.LOWEST, PlayerInteractEvent.RightClickBlock.class, GapEvents::useBlock);
-        bus.addListener(EventPriority.LOWEST, PlayerInteractEvent.LeftClickBlock.class, e -> {
+        on(bus, EventPriority.LOWEST, PlayerInteractEvent.RightClickBlock.class, GapEvents::useBlock);
+        on(bus, EventPriority.LOWEST, PlayerInteractEvent.LeftClickBlock.class, e -> {
             if (server(e.getEntity()) && e.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START) block(Trigger.BLOCK_ATTACK, e.getLevel().getBlockState(e.getPos()));
         });
-        bus.addListener(EventPriority.LOWEST, PlayerInteractEvent.RightClickItem.class, e -> {
+        on(bus, EventPriority.LOWEST, PlayerInteractEvent.RightClickItem.class, e -> {
             if (server(e.getEntity())) item(Trigger.ITEM_USE, e.getItemStack());
         });
-        bus.addListener(EventPriority.LOWEST, BlockEvent.BreakEvent.class, e -> {
+        on(bus, EventPriority.LOWEST, BlockEvent.BreakEvent.class, e -> {
             block(Trigger.BLOCK_BREAK, e.getState());
+            if (Gaps.hasHooks() && harvests(e)) block(Trigger.BLOCK_HARVEST, e.getState());
             if (!e.getPlayer().isCreative()) item(Trigger.ITEM_MINE, e.getPlayer().getMainHandItem());
         });
-        bus.addListener(EventPriority.LOWEST, BlockEvent.EntityPlaceEvent.class, e -> {
+        on(bus, EventPriority.LOWEST, BlockEvent.EntityPlaceEvent.class, e -> {
             if (e.getEntity() instanceof Player) block(Trigger.BLOCK_PLACE, e.getPlacedBlock());
         });
-        bus.addListener(EventPriority.LOWEST, AttackEntityEvent.class, e -> {
+        on(bus, EventPriority.LOWEST, AttackEntityEvent.class, e -> {
             if (server(e.getEntity())) item(Trigger.ITEM_HIT, e.getEntity().getMainHandItem());
         });
-        bus.addListener(EventPriority.LOWEST, LivingIncomingDamageEvent.class, e -> {
+        on(bus, EventPriority.LOWEST, LivingIncomingDamageEvent.class, e -> {
             if (!e.getEntity().level().isClientSide) entity(Trigger.ENTITY_HURT, e.getEntity());
         });
-        bus.addListener(EventPriority.LOWEST, LivingDeathEvent.class, e -> {
+        on(bus, EventPriority.LOWEST, LivingDeathEvent.class, e -> {
             if (!e.getEntity().level().isClientSide) entity(Trigger.ENTITY_DIED, e.getEntity());
         });
-        bus.addListener(EventPriority.LOWEST, PlayerInteractEvent.EntityInteract.class, e -> {
+        on(bus, EventPriority.LOWEST, PlayerInteractEvent.EntityInteract.class, e -> {
             if (server(e.getEntity())) entity(Trigger.ENTITY_INTERACT, e.getTarget());
         });
-        bus.addListener(EventPriority.LOWEST, PlayerContainerEvent.Open.class, e -> {
+        on(bus, EventPriority.LOWEST, PlayerContainerEvent.Open.class, e -> {
             Class<?> menu = GapSubject.classOf(e.getContainer());
-            Gaps.trigger(Trigger.MENU_OPEN, menu, menu.getSimpleName());
+            Gaps.trigger(Trigger.MENU_OPEN, menu, Gaps.label(menu));
         });
-        bus.addListener(ServerTickEvent.Post.class, e -> {
+        on(bus, EventPriority.NORMAL, ServerTickEvent.Post.class, e -> {
             if (Gaps.hasHooks() && e.getServer().getTickCount() % SAMPLE_TICKS == 0) sample(e.getServer());
         });
-        bus.addListener(EventPriority.HIGHEST, ServerStoppingEvent.class, e -> stopping(e.getServer()));
-        bus.addListener(RegisterCommandsEvent.class, e -> e.getDispatcher().register(Commands.literal("legacyconnector")
+        on(bus, EventPriority.HIGHEST, ServerStoppingEvent.class, e -> stopping(e.getServer()));
+        on(bus, EventPriority.NORMAL, RegisterCommandsEvent.class, e -> e.getDispatcher().register(Commands.literal("legacyconnector")
                 .then(Commands.literal("gaps").requires(s -> s.hasPermission(2) || !s.getServer().isDedicatedServer())
-                        .executes(c -> show(c.getSource(), null))
-                        .then(Commands.argument("mod", StringArgumentType.word()).executes(c -> show(c.getSource(), StringArgumentType.getString(c, "mod")))))));
-        Degraded.addFlushHook(GapEvents::write);
+                        .executes(c -> showSafely(c.getSource(), null))
+                        .then(Commands.argument("mod", StringArgumentType.word()).executes(c -> showSafely(c.getSource(), StringArgumentType.getString(c, "mod")))))));
+        Degraded.addFlushHook(() -> guarded(GapEvents::write));
         if (dist.isClient()) ClientHook.register();
+    }
+
+    /** A listener of the recorder: nothing of it reaches the event's poster. */
+    private static <E extends Event> void on(net.neoforged.bus.api.IEventBus bus, EventPriority priority, Class<E> type, java.util.function.Consumer<E> listener) {
+        bus.addListener(priority, type, (E e) -> guarded(() -> listener.accept(e)));
+    }
+
+    private static void guarded(Runnable run) {
+        try {
+            run.run();
+        } catch (Throwable e) {
+            Gaps.failed(e);
+        }
     }
 
     private static boolean server(Player player) {
@@ -125,6 +139,15 @@ public final class GapEvents {
             else if (!held.isEmpty()) block(Trigger.BLOCK_USE_ITEM, state);
         }
         if (e.getUseItem() != TriState.FALSE) item(Trigger.ITEM_USE_ON, held);
+    }
+
+    /** Whether the game will run the block's harvest after this break (ServerPlayerGameMode.destroyBlock's own question). */
+    private static boolean harvests(BlockEvent.BreakEvent e) {
+        try {
+            return !e.getPlayer().isCreative() && e.getState().canHarvestBlock(e.getLevel(), e.getPos(), e.getPlayer());
+        } catch (RuntimeException | LinkageError error) {
+            return false; // a mod's rule that throws: the break itself will say so
+        }
     }
 
     private static void block(Trigger trigger, BlockState state) {
@@ -167,7 +190,7 @@ public final class GapEvents {
                     }
                 }
             }
-        } catch (RuntimeException | LinkageError e) {
+        } catch (Throwable e) {
             LOG.debug("gap sample failed: {}", e.toString());
         }
     }
@@ -199,8 +222,8 @@ public final class GapEvents {
         try {
             Class<?> type = Class.forName(name.replace('/', '.'), false, GapEvents.class.getClassLoader());
             if (!Event.class.isAssignableFrom(type) || net.neoforged.fml.event.IModBusEvent.class.isAssignableFrom(type)) return;
-            NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, (Class<Event>) type, (Event e) -> Gaps.posted(name));
-        } catch (ClassNotFoundException | RuntimeException | LinkageError e) {
+            NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, (Class<Event>) type, (Event e) -> guarded(() -> Gaps.posted(name)));
+        } catch (Throwable e) {
             // a mod's own, an abstract or a generic event: its listeners stay "not tried"
         }
     }
@@ -230,7 +253,7 @@ public final class GapEvents {
             Path file = FMLPaths.GAMEDIR.get().resolve("logs").resolve(FILE);
             Files.createDirectories(file.getParent());
             Files.write(file, Gaps.report(r, null), StandardCharsets.UTF_8);
-        } catch (java.io.IOException | RuntimeException | LinkageError e) {
+        } catch (Throwable e) {
             LOG.debug("could not write {}: {}", FILE, e.toString());
         }
     }
@@ -244,6 +267,11 @@ public final class GapEvents {
         lines.stream().filter(l -> l.startsWith("  GAP ")).limit(10).forEach(l -> LOG.info("{}", l));
     }
 
+    private static int showSafely(CommandSourceStack source, String mod) {
+        guarded(() -> show(source, mod));
+        return 1;
+    }
+
     private static int show(CommandSourceStack source, String mod) {
         write();
         List<String> lines = Gaps.report(result(), mod);
@@ -255,12 +283,12 @@ public final class GapEvents {
     /** Client-only event classes stay out of this class's linkage on a server. */
     private static final class ClientHook {
         static void register() {
-            NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ScreenEvent.Init.Post.class,
+            on(NeoForge.EVENT_BUS, EventPriority.NORMAL, net.neoforged.neoforge.client.event.ScreenEvent.Init.Post.class,
                     e -> {
                         Class<?> screen = GapSubject.classOf(e.getScreen());
-                        Gaps.trigger(Trigger.SCREEN_OPEN, screen, screen.getSimpleName());
+                        Gaps.trigger(Trigger.SCREEN_OPEN, screen, Gaps.label(screen));
                     });
-            NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent.class, e -> item(Trigger.ITEM_TOOLTIP, e.getItemStack()));
+            on(NeoForge.EVENT_BUS, EventPriority.NORMAL, net.neoforged.neoforge.event.entity.player.ItemTooltipEvent.class, e -> item(Trigger.ITEM_TOOLTIP, e.getItemStack()));
         }
     }
 }

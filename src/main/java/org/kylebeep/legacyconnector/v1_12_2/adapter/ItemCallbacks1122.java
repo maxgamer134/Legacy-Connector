@@ -839,6 +839,8 @@ public final class ItemCallbacks1122 {
     /** The legacy tooltip lines (addInformation; a block item asks its block), added as text (section-sign formatting kept). */
     void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.Item.TooltipContext context,
             java.util.List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+        // the old game asked on a client only, and a mod's tooltip calls what a dedicated server does not have
+        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.DEDICATED_SERVER) return;
         try {
             // 1.12's getTooltip put the name line first, and mods insert at index 1 (below the name): the list starts with it here too
             java.util.List<String> out = new java.util.ArrayList<>();

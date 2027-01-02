@@ -37,14 +37,15 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.MiddleCompat;
  * after every tree. Saplings that answer such a tree are {@link Trees1144}.
  */
 public abstract class TreeFeature1144<T extends FeatureConfiguration> extends Feature<T> {
-    private final boolean notifyBlocks;
+    /** 1.14's {@code doUpdate} (notify the neighbours), which a mod's own block writing reads. */
+    protected final boolean doUpdate;
     /** Forge 28's sapling of the tree: what the soil has to carry. */
     protected IPlantable sapling = Blocks.OAK_SAPLING instanceof IPlantable p ? p : null;
 
     @SuppressWarnings("unchecked")
     public TreeFeature1144(Function<?, ?> deserializer, boolean notifyBlocks) {
         super((Codec<T>) Worldgen1152.codec(deserializer));
-        this.notifyBlocks = notifyBlocks;
+        this.doUpdate = notifyBlocks;
     }
 
     protected abstract boolean doPlace(Set<BlockPos> logs, LevelSimulatedRW level, Random random, BlockPos pos, BoundingBox box);
@@ -178,7 +179,7 @@ public abstract class TreeFeature1144<T extends FeatureConfiguration> extends Fe
     }
 
     private void setBlockKnownShape(LevelWriter level, BlockPos pos, BlockState state) {
-        level.setBlock(pos, state, notifyBlocks ? Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE : Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        level.setBlock(pos, state, doUpdate ? Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE : Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
     /** Forge 28's {@code reader.getMaxHeight()} of a world a feature writes to. */
