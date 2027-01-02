@@ -380,10 +380,11 @@ public final class TileViews1122 {
             return modern;
         }
 
-        /** 1.12.2's limit was 64 (the modern default is 99). */
+        /** 1.12.2's limit was 64 (the modern default is 99); more only where a coremod raised it. */
         @Override
         public int getInventoryStackLimit() {
-            return Math.min(64, modern.getMaxStackSize());
+            int limit = modern.getMaxStackSize();
+            return limit > net.minecraft.world.item.Item.ABSOLUTE_MAX_STACK_SIZE ? limit : Math.min(64, limit);
         }
 
         /** The block entity's progress values (brewing time, fuel...): 1.12.2's getField/setField/getFieldCount. */

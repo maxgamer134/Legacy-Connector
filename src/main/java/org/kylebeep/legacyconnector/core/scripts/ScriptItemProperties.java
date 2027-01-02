@@ -69,7 +69,7 @@ public final class ScriptItemProperties {
         Object v = p.value();
         switch (p.property()) {
             case "maxStackSize" -> {
-                int size = Math.max(1, Math.min(99, toInt(v)));
+                int size = org.kylebeep.legacyconnector.core.inventory.BigStacks.ofScript(toInt(v));
                 // a damageable item stacks to 1 (the components of a stack must agree)
                 if (item.components().has(DataComponents.MAX_DAMAGE) && size > 1) {
                     LOG.warn("Legacy script: {} has durability, so it keeps a stack size of 1 (maxStackSize {} not applied)", p.item(), size);

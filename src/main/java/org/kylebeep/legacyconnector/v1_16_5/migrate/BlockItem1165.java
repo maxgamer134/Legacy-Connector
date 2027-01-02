@@ -616,10 +616,10 @@ public final class BlockItem1165 {
         return item.components().getOrDefault(DataComponents.MAX_STACK_SIZE, 64);
     }
 
-    /** {@code item.maxStackSize = n}: 1.21.1 takes 1 to 99 (a damageable item stays at one per stack, as 1.21.1 requires). */
+    /** {@code item.maxStackSize = n}: any size from 1 ({@link org.kylebeep.legacyconnector.core.inventory.BigStacks}; a damageable item stays at one per stack, as 1.21.1 requires). */
     public static void setItemMaxStackSize(Item item, int size) {
         if (item.components().has(DataComponents.MAX_DAMAGE) && size != 1) return;
-        setItemComponent(item, DataComponents.MAX_STACK_SIZE, Math.max(1, Math.min(99, size)), "stack size");
+        setItemComponent(item, DataComponents.MAX_STACK_SIZE, org.kylebeep.legacyconnector.core.inventory.BigStacks.ofItem(size), "stack size");
     }
 
     public static Rarity itemRarity(Item item) {

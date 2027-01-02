@@ -459,9 +459,9 @@ public final class ItemStackNbt {
      */
     private static int savedCount(CompoundTag tag) {
         boolean old = tag.contains("Count", Tag.TAG_ANY_NUMERIC);
-        if (!tag.contains("count", Tag.TAG_ANY_NUMERIC)) return old ? tag.getByte("Count") : 1;
+        if (!tag.contains("count", Tag.TAG_ANY_NUMERIC)) return old ? org.kylebeep.legacyconnector.core.SavedCounts.read(tag) : 1;
         int count = tag.getInt("count");
-        if (old) return tag.getByte("Count") == (byte) Math.min(count, 127) ? count : tag.getByte("Count");
+        if (old) return tag.getByte("Count") == (byte) Math.min(count, 127) && !org.kylebeep.legacyconnector.core.SavedCounts.whole(tag.getTagType("Count")) ? count : org.kylebeep.legacyconnector.core.SavedCounts.read(tag);
         return tag.contains(WRITTEN, Tag.TAG_COMPOUND) ? 0 : count;
     }
 

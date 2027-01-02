@@ -55,6 +55,10 @@ public class Item {
 
     public Item setMaxCount(int maxCount) {
         this.maxCount = maxCount;
+        if (mcc$owner == null && ITEMS[id] == this && org.kylebeep.legacyconnector.vb1_7_3.VanillaB173.isVanillaId(id)) {
+            org.kylebeep.legacyconnector.core.inventory.BigStacks.follow(
+                    damage -> org.kylebeep.legacyconnector.vb1_7_3.VanillaB173.modernItem(id, damage), true, maxCount);
+        }
         return this;
     }
 

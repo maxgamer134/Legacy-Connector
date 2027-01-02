@@ -103,7 +103,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                     new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(tag.getString("id"))));
             if (found != null) {
                 this.item = found;
-                this.stackSize = tag.getByte("Count");
+                this.stackSize = mcc$savedCount(tag);
                 this.itemDamage = Math.max(0, tag.getShort("Damage"));
                 if (tag.hasKey("tag", 10)) this.stackTagCompound = tag.getCompoundTag("tag");
                 if (tag.hasKey("ForgeCaps", 10)) this.mcc$capNbt = tag.getCompoundTag("ForgeCaps");
@@ -1335,11 +1335,18 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         return n != null ? n : getUnlocalizedName();
     }
 
+    /** {@code Count} of a saved stack: one byte, or the whole number a mod that raises the stack size (and {@link #writeToNBT}) saves. */
+    private static int mcc$savedCount(NBTTagCompound tag) {
+        return org.kylebeep.legacyconnector.core.SavedCounts.whole(tag.getTagId("Count")) ? tag.getInteger("Count") : tag.getByte("Count");
+    }
+
     public NBTTagCompound writeToNBT(NBTTagCompound tag) {
         var name = item == null ? null : item.getRegistryName();
         tag.setString("id", name == null ? "minecraft:air" : name.toString());
         org.kylebeep.legacyconnector.v1_12_2.bridge.SavedItems1122.write(tag, item);
-        tag.setByte("Count", (byte) (this == EMPTY ? 1 : stackSize)); // the original's was made with 1
+        int count = this == EMPTY ? 1 : stackSize; // the original's was made with 1
+        if (org.kylebeep.legacyconnector.core.SavedCounts.fits(count)) tag.setByte("Count", (byte) count);
+        else tag.setInteger("Count", count);
         tag.setShort("Damage", (short) mcc$rawDamage());
         if (stackTagCompound != null) tag.setTag("tag", stackTagCompound);
         NBTTagCompound caps = mcc$capsToNbt();
@@ -1392,7 +1399,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     public void mcc$readFromNBT(NBTTagCompound nbt, Item byName) {
         Item found = org.kylebeep.legacyconnector.v1_12_2.bridge.SavedItems1122.read(nbt, byName);
         setItem(found);
-        setCount(nbt.getByte("Count"));
+        setCount(mcc$savedCount(nbt));
         int damage = Math.max(0, nbt.getShort("Damage"));
         // an item that keeps its damage in the tag: not into the tag that is replaced below
         if (found != null && found.mcc$stackView != null) this.itemDamage = damage;

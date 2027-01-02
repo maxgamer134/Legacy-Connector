@@ -1291,9 +1291,15 @@ the one a mod was seen reading):
 
 ## Stack sizes, windows and players of 1.7.10 and 1.12.2 mods
 
-- **Stacks over 64:** a mod's item may ask for more than 64 per stack, up to 99. 1.12.2 took any number in `setMaxStackSize`; the modern game
-  stores the number in the `max_stack_size` component, whose own range ends at 99, and it neither saves nor sends a larger stack. A larger number
-  is therefore cut to 99.
+- **Stacks over 64:** an item of an old mod or script stacks to the number it asks for (`setMaxStackSize`, `maxStackSize`), as up to 1.20.4, and so does one of the game's own
+  items they change (`Items.SNOWBALL.setMaxStackSize`, CraftTweaker's `<minecraft:cobblestone>.maxStackSize`; what wears stays at one); 1.21.1 itself
+  stops at 99 only where it saves, and that check is off where old mods or `legacy-scripts` run. How many of them a slot takes is the inventory's matter: 99,
+  or what a 1.12.2 coremod answers in place of the old inventories' 64 (`StackLimits1122`: each of the game's inventories by its own class, all others and
+  NeoForge's item handlers when it raised them all). Without such a coremod inventories stay as they are. A hopper that takes up a dropped stack larger than
+  its slot leaves the rest on the ground.
+- **Saved counts:** old mods' own inventories keep a stack as `id`, `Count`, `tag`. `Count` is one byte, and a whole number where the count does not fit one
+  (`SavedCounts`), as coremods that raise the stack size write it. Builds up to 0.6.4 read the byte alone: 8192 came back as nothing. Going back to
+  such a build loses stacks of more than 127 in old mods' inventories; the game's own inventories keep theirs.
 - **Windows a mod's own player opens:** a mod can make a player object of its own (a machine that acts as a player) and override
   `displayGui`, `displayGUIChest`, `openEditSign` and their kin. The game's blocks and entities ask that object, not only the modern player behind it.
 - **Clicks in 1.7.10 windows:** a click in a hosted container runs 1.7.10's `Container.slotClick`, so a mod's slots are asked (`canTakeStack`,

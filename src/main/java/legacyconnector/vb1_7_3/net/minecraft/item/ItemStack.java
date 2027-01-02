@@ -55,9 +55,13 @@ public class ItemStack {
         readNbt(nbt);
     }
 
+    /** Beside the byte, when it cannot hold the count: Beta's tags cannot be asked for a byte where a whole number stands. */
+    private static final String WHOLE_COUNT = "legacyconnector:count";
+
     public legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound writeNbt(legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound nbt) {
         nbt.putShort("id", (short) itemId);
         nbt.putByte("Count", (byte) count);
+        if (!org.kylebeep.legacyconnector.core.SavedCounts.fits(count) || nbt.contains(WHOLE_COUNT)) nbt.putInt(WHOLE_COUNT, count);
         nbt.putShort("Damage", (short) damage);
         org.kylebeep.legacyconnector.vb1_7_3.StacksB173.writeNative(this, nbt);
         return nbt;
@@ -69,6 +73,8 @@ public class ItemStack {
     public void readNbt(legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound nbt) {
         itemId = nbt.getShort("id");
         count = nbt.getByte("Count");
+        // a mod that changed the byte since means its own number
+        if (nbt.contains(WHOLE_COUNT) && (byte) nbt.getInt(WHOLE_COUNT) == count) count = nbt.getInt(WHOLE_COUNT);
         damage = nbt.getShort("Damage");
         mcc$nativeSnapshot = null;
         org.kylebeep.legacyconnector.vb1_7_3.StacksB173.readNative(this, nbt);

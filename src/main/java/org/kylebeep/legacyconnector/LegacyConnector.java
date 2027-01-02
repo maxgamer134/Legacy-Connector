@@ -536,6 +536,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.vb1_7_3.BlockHeightmapsB173.register(game);
         // issue 113: nothing of the previous world's component encodings (failed ones included) is carried into the next world of the same session
         game.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.StackHolders.clearEncoderCache());
+        game.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.v1_12_2.bridge.StackLimits1122.refresh());
         // legacy commands and 1.12.2 permission nodes as NeoForge permission nodes (core/permission)
         org.kylebeep.legacyconnector.core.permission.NativePermissions.listen();
         // a second version of a mod came to the world (core/UnitWorlds), or a modern mod took the name of an old one's saved data: before any level reads its files

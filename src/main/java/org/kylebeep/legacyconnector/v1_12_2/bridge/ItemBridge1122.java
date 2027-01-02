@@ -753,7 +753,7 @@ public final class ItemBridge1122 {
             if (item.mcc$vanillaModern != null || stackDurability(item)) continue;
             int max = maxDamage(item);
             boolean wear = damageable(item) && max > 0;
-            int stack = Math.max(1, Math.min(99, stackLimit(item)));
+            int stack = org.kylebeep.legacyconnector.core.inventory.BigStacks.ofItem(stackLimit(item));
             for (var modern : e.getValue().values()) {
                 if (modern == null || !seen.add(modern) || !(modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Item
                         || modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockItem)) continue;
@@ -778,7 +778,7 @@ public final class ItemBridge1122 {
         var p = org.kylebeep.legacyconnector.core.host.HostProperties.item();
         int maxDamage = maxDamage(item);
         if (damageable(item) && maxDamage > 0) p.durability(maxDamage + 1); // 1.12 broke at damage > max (max + 1 uses), the modern game at damage >= max
-        else p.stacksTo(Math.max(1, Math.min(99, stackLimit(item))));
+        else p.stacksTo(org.kylebeep.legacyconnector.core.inventory.BigStacks.ofItem(stackLimit(item)));
         var songKey = Records1122.songKey(item);
         if (songKey != null) p.jukeboxPlayable(songKey);
         if (item instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemFood food) {

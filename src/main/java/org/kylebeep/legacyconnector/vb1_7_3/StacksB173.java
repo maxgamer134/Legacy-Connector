@@ -18,7 +18,7 @@ public final class StacksB173 {
             ItemStack plain = toModern(legacy.itemId, legacy.count, legacy.getDamage());
             // The snapshot is authoritative unless an original callback re-pointed the stack at another modern item.
             if (carried == null || plain.isEmpty() || carried.getItem() != plain.getItem()) return plain;
-            return carried.copyWithCount(Math.min(legacy.count, 99));
+            return carried.copyWithCount(legacy.count);
         }
         ItemStack result = toModern(legacy.itemId, legacy.count, legacy.getDamage());
         ItemStack snapshot = legacy.mcc$nativeSnapshot();
@@ -99,11 +99,11 @@ public final class StacksB173 {
     public static ItemStack toModern(int id, int count, int damage) {
         if (NativeStackItemB173.is(id)) {
             var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.byId(damage);
-            return count <= 0 || item == net.minecraft.world.item.Items.AIR ? ItemStack.EMPTY : new ItemStack(item, Math.min(count, 99));
+            return count <= 0 || item == net.minecraft.world.item.Items.AIR ? ItemStack.EMPTY : new ItemStack(item, count);
         }
         net.minecraft.world.item.Item item = modernItem(id, damage);
         if (item == null || count <= 0) return ItemStack.EMPTY;
-        ItemStack stack = new ItemStack(item, Math.min(count, 99));
+        ItemStack stack = new ItemStack(item, count);
         if (damage > 0) {
             Item legacy = id >= 0 && id < Item.ITEMS.length ? Item.ITEMS[id] : null;
             if (legacy != null && legacy.mcc$owner != null) {

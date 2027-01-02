@@ -67,7 +67,7 @@ class ComponentFields1201Test {
 
     @Test
     void stackSizeIsClampedAndKeptAtOneOnDamageableItems() {
-        assertEquals(Map.of(ComponentFields1201.MAX_STACK_SIZE, 99), ComponentFields1201.resolve(null, 64, false, null, 128));
+        assertEquals(Map.of(ComponentFields1201.MAX_STACK_SIZE, 8192), ComponentFields1201.resolve(null, 64, false, null, 8192));
         assertEquals(Map.of(ComponentFields1201.MAX_STACK_SIZE, 16), ComponentFields1201.resolve(null, 64, false, null, 16));
         assertEquals(Map.of(), ComponentFields1201.resolve(100, 1, true, null, 64));
         assertEquals(Map.of(), ComponentFields1201.resolve(null, 64, false, null, 64));

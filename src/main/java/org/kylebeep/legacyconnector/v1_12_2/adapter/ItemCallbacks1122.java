@@ -748,7 +748,7 @@ public final class ItemCallbacks1122 {
         if (stack.isEmpty() || ASKING_LIMIT.get() != null) return fallback;
         ASKING_LIMIT.set(Boolean.TRUE);
         try {
-            return Math.max(1, Math.min(net.minecraft.world.item.Item.ABSOLUTE_MAX_STACK_SIZE, legacy.getItemStackLimit(Stacks1122.fromModern(stack))));
+            return org.kylebeep.legacyconnector.core.inventory.BigStacks.ofItem(legacy.getItemStackLimit(Stacks1122.fromModern(stack)));
         } catch (RuntimeException | LinkageError e) {
             failure("getItemStackLimit", e);
             return fallback;

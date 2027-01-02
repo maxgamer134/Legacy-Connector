@@ -27,6 +27,12 @@ public class InventoryHelper {
         }
     }
 
+    private static int mcc$piece(ItemStack stack) {
+        int usual = RANDOM.nextInt(21) + 10;
+        if (stack.getCount() <= net.minecraft.world.item.Item.ABSOLUTE_MAX_STACK_SIZE) return usual;
+        return org.kylebeep.legacyconnector.core.inventory.BigStacks.piece(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack), usual, net.minecraft.util.RandomSource.create(RANDOM.nextLong()));
+    }
+
     /** Splits the stack into random handfuls (10-30) thrown from a random point of the block; the stack ends up empty. */
     public static void spawnItemStack(World world, double x, double y, double z, ItemStack stack) {
         if (world == null || stack == null) return;
@@ -36,7 +42,7 @@ public class InventoryHelper {
         float f1 = RANDOM.nextFloat() * 0.8F + 0.1F;
         float f2 = RANDOM.nextFloat() * 0.8F + 0.1F;
         while (!stack.isEmpty()) {
-            var part = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack.splitStack(RANDOM.nextInt(21) + 10));
+            var part = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack.splitStack(mcc$piece(stack)));
             if (part.isEmpty()) continue;
             var entity = org.kylebeep.legacyconnector.core.worldgen.GenerationSafe.itemEntity(level, x + f, y + f1, z + f2, part);
             entity.setDeltaMovement(RANDOM.nextGaussian() * 0.05D, RANDOM.nextGaussian() * 0.05D + 0.2D, RANDOM.nextGaussian() * 0.05D);

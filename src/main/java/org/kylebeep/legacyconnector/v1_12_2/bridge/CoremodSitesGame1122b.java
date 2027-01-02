@@ -241,10 +241,14 @@ public final class CoremodSitesGame1122b {
     public static final Site LIMIT_HOPPER = stackLimit("tileentity/TileEntityHopper");
     public static final Site LIMIT_SHULKER_BOX = stackLimit("tileentity/TileEntityShulkerBox");
 
-    /** The stack limit after the hooks of a site, kept to 1-99 (a 1.21 stack cannot hold more, saving it would fail). */
+    /** Forge's ItemStackHandler.getSlotLimit: what a slot of a mod's item handler takes. */
+    public static final Site LIMIT_HANDLER = CoremodSites.site("stack limit of ItemStackHandler", new Class<?>[0],
+            CoremodSites.withSwapped("net/minecraftforge/items/ItemStackHandler.getSlotLimit(I)I#const:64")).returns(int.class).plain();
+
+    /** The stack limit after the hooks of a site, at least 1. */
     public static int stackLimit(Site site, int value) {
         if (!site.listed() || !site.active()) return value;
-        return site.replace(null) instanceof Number n ? Mth.clamp(n.intValue(), 1, net.minecraft.world.item.Item.ABSOLUTE_MAX_STACK_SIZE) : value;
+        return site.replace(null) instanceof Number n ? org.kylebeep.legacyconnector.core.inventory.BigStacks.ofItem(n.intValue()) : value;
     }
 
     // ---- villager trade

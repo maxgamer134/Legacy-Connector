@@ -156,6 +156,9 @@ public class Item {
             // 1.7.10 ItemPotion uses damage bit 0x4000 for splash. Both forms shared this limit.
             org.kylebeep.legacyconnector.core.inventory.BigStacks.followPair(
                     net.minecraft.world.item.Items.POTION, net.minecraft.world.item.Items.SPLASH_POTION, size);
+        } else if (mcc$vanilla != null) {
+            org.kylebeep.legacyconnector.core.inventory.BigStacks.follow(
+                    meta -> org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.toModern(this, 1, meta).getItem(), hasSubtypes, size);
         }
         return this;
     }

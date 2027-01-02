@@ -1,0 +1,97 @@
+# Stacks up to 8192 with StackUp and a CraftTweaker script (1.12.2): in a new world crafted, shift clicked, taken up by a hopper, thrown down and picked up, lost in a
+# death and found again, kept in the game's and in a mod's own inventory (Mekanism's personal chest) through saving and reopening, and thrown out of a broken
+# chest; then a world the original 1.12.2 server made with the same mods and script (spec forge1122stacks): every count as the original saved it.
+#   SEARCH_EXTRA=<test jars> JAVA8_HOME=<Java 8> MINECRAFT_EULA=true tools/dev/verify-client.sh big-stacks1122
+mods: 1.12.2 StackUp-0.2.5
+mods: 1.12.2 CraftTweaker2-1.12-4.1.20.574
+mods: 1.12.2 Mekanism-1.12.2
+world: minecraft:flat
+original: forge1122stacks
+player: mortal
+failures: all
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/big-stacks1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^cobblestone 8192, oak_planks 8192, birch_planks 8192, oak_log 8192, ender_pearl 4096, gravel 64, diamond_sword 1 stackup true$ :: BS.sizes()
+cmd /gamerule doMobSpawning false
+cmd /gamemode survival
+cmd /clear @s
+cmd /tp @s 0.5 -60 0.5 0 20
+cmd /setblock 2 -60 6 minecraft:chest
+cmd /setblock 4 -60 6 mekanism:machineblock[meta=13]
+cmd /setblock 6 -60 6 minecraft:hopper[facing=down]
+wait 20
+expect ^chest 8192 player 8192$ :: BS.limits(2, -60, 6)
+# crafted with a shift click: 300 logs, 1200 planks in one stack
+js BS.craft()
+expect ^oak_planks 1200$ :: BS.inv()
+cmd /clear @s
+# shift clicked into the game's chest and into the mod's own inventory
+js BS.give("minecraft:cobblestone", 8192, 9)
+js BS.give("minecraft:ender_pearl", 300, 10)
+js BS.shift(2, -60, 6, "cobblestone")
+js BS.shift(2, -60, 6, "ender_pearl")
+expect ^$ :: BS.inv()
+cmd /item replace entity @s enderchest.0 with minecraft:cobblestone 64
+js (function(){var p=server.getPlayerList().getPlayers().get(0);server.executeBlocking(function(){p.getEnderChestInventory().getItem(0).setCount(5000);});return "set";})()
+js (function(){var out="none";server.executeBlocking(function(){try{var be=server.overworld().getBlockEntity(new (Java.type("net.minecraft.core.BlockPos"))(4,-60,6));var t=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld()).getTileEntity(new (Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"))(4,-60,6));var S=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"),M=Java.type("net.minecraft.world.item.ItemStack"),I=Java.type("net.minecraft.world.item.Items");t.setInventorySlotContents(0,S.fromModern(new M(I.OAK_PLANKS,200)));t.setInventorySlotContents(1,S.fromModern(new M(I.ENDER_PEARL,4096)));t.setInventorySlotContents(2,S.fromModern(new M(I.GRAVEL,64)));t.setInventorySlotContents(3,S.fromModern(new M(I.COBBLESTONE,2048)));t.markDirty();out="filled "+t.getInventoryStackLimit();}catch(e){out="err "+e;}});return out;})()
+# a hopper takes up the whole stack that lies on it
+js BS.lay(6.5, -59.2, 6.5, "minecraft:cobblestone", 2000)
+wait 20
+expect ^cobblestone 8192, ender_pearl 300$ :: BS.box(2, -60, 6)
+expect ^200 4096 64 2048$ :: BS.saved(4, -60, 6)
+expect ^cobblestone 2000$ :: BS.box(6, -60, 6)
+expect ^cobblestone 5000$ :: BS.ender()
+# thrown down and picked up
+js BS.give("minecraft:cobblestone", 5000, 0)
+js BS.throwAll()
+wait 20
+expect ^items 5000$ :: BS.lying(0, -60, 0, 8)
+js BS.toItems(0, -60, 0, 8)
+wait 60
+expect ^cobblestone 5000$ :: BS.inv()
+# lost in a death, all of it on the ground, and found again
+cmd /kill @s
+wait 20
+expect ^items 5000$ :: BS.lying(0, -60, 0, 8)
+js mc.player.respawn(); "respawned"
+wait 40
+js BS.toItems(0, -60, 0, 8)
+wait 60
+expect ^cobblestone 5000$ :: BS.inv()
+shot big-stacks1122-new
+# saved and opened again
+reload
+wait 60
+expect ^cobblestone 5000$ :: BS.inv()
+expect ^cobblestone 8192, ender_pearl 300$ :: BS.box(2, -60, 6)
+expect ^200 4096 64 2048$ :: BS.saved(4, -60, 6)
+expect ^cobblestone 2000$ :: BS.box(6, -60, 6)
+expect ^cobblestone 5000$ :: BS.ender()
+cmd /kill @e[type=minecraft:item]
+wait 20
+cmd /tp @s 30.5 -60 0.5
+wait 20
+# a broken chest throws out all of it, in a handful of pieces and not in hundreds
+js BS.smash(2, -60, 6)
+wait 5
+expect ^minecraft:chest 1, minecraft:cobblestone 8192, minecraft:ender_pearl 300 in ([1-9]|1\d)$ :: BS.pieces(2, -60, 6, 6)
+# the original's world
+expect ^ORIGINAL PLAYER 8192 4096 3000 5000$ :: BS.alone()
+open original-forge1122stacks
+wait 300
+expect ^8192 4096 64 2000 200 \| 8192 300 64 2048 200 \| 2000$ :: [BS.original("1,150,1"), BS.original("3,150,1"), BS.original("6,150,1")].join(" | ")
+expect ^cobblestone 8192, ender_pearl 4096, gravel 64, osmium_ingot 2000, birch_planks 200$ :: BS.box(1, 150, 1)
+expect ^8192 300 64 2048 200$ :: BS.saved(3, 150, 1)
+expect ^cobblestone 2000$ :: BS.box(6, 150, 1)
+expect ^items 5000$ :: BS.lying(10, 150, 1, 2)
+expect ^cobblestone 8192, ender_pearl 4096, osmium_ingot 3000$ :: BS.inv()
+expect ^cobblestone 5000$ :: BS.ender()
+reload
+wait 100
+expect ^cobblestone 8192, ender_pearl 4096, gravel 64, osmium_ingot 2000, birch_planks 200$ :: BS.box(1, 150, 1)
+expect ^8192 300 64 2048 200$ :: BS.saved(3, 150, 1)
+expect ^cobblestone 2000$ :: BS.box(6, 150, 1)
+expect ^items 5000$ :: BS.lying(10, 150, 1, 2)
+expect ^cobblestone 8192, ender_pearl 4096, osmium_ingot 3000$ :: BS.inv()
+expect ^cobblestone 5000$ :: BS.ender()
+shot big-stacks1122-original

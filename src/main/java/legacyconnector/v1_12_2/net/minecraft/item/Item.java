@@ -117,6 +117,10 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
 
     public Item setMaxStackSize(int size) {
         this.maxStackSize = size;
+        if (mcc$vanillaModern != null) {
+            org.kylebeep.legacyconnector.core.inventory.BigStacks.follow(
+                    meta -> org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.modernVariant(this, meta), hasSubtypes, size);
+        }
         return this;
     }
 

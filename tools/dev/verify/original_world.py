@@ -555,7 +555,7 @@ def watch(server, world, plan, ids, base):
 
 def fresh(folder, jars, level_type, seed):
     """An installed server without a world, with these mods."""
-    for name in ("mods", "config", "world", "logs"):
+    for name in ("mods", "config", "scripts", "world", "logs"):
         shutil.rmtree(os.path.join(folder, name), ignore_errors=True)
     os.makedirs(os.path.join(folder, "mods"))
     for mod in jars:
@@ -572,14 +572,16 @@ def fresh(folder, jars, level_type, seed):
 
 
 def write_config(spec, folder):
-    """The spec's settings of the mods (`config`: file name to its lines), in the original server's game folder and in the client's."""
+    """The spec's settings of the mods (`config`: file name to its lines) and CraftTweaker's scripts (`scripts`, the same), in the original server's game
+    folder and in the client's."""
     with open(os.path.join(SPECS, spec + ".json"), encoding="utf-8") as f:
-        files = json.load(f).get("config", {})
-    for name, lines in files.items():
-        path = os.path.join(folder, "config", name)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8", newline="\n") as f:
-            f.write("\n".join(lines) + "\n")
+        plan = json.load(f)
+    for kind in ("config", "scripts"):
+        for name, lines in plan.get(kind, {}).items():
+            path = os.path.join(folder, kind, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write("\n".join(lines) + "\n")
 
 
 def build(spec, destination, jars):

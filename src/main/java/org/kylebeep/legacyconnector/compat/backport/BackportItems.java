@@ -187,10 +187,10 @@ public final class BackportItems {
         CompoundTag tag = old.mcc$modern();
         String egg = egg(tag.getString("mcc:item")); // its number is the mob's of that time
         if (egg != null) {
-            var made = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(egg)), Math.max(1, tag.getByte("Count")));
+            var made = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(egg)), Math.max(1, org.kylebeep.legacyconnector.core.SavedCounts.read(tag)));
             ItemStack out = ItemStack.mcc$wrap(made);
             if (tag.contains("tag", Tag.TAG_COMPOUND)) out.setTagCompound(new NBTTagCompound(tag.getCompound("tag").copy()));
-            ItemStack.mcc$set$stackSize(out, tag.getByte("Count"));
+            ItemStack.mcc$set$stackSize(out, org.kylebeep.legacyconnector.core.SavedCounts.read(tag));
             return out;
         }
         String name = tag.contains("mcc:legacy") ? tag.getString("mcc:legacy") : tag.contains("id", Tag.TAG_STRING) ? tag.getString("id") : "";
@@ -216,7 +216,7 @@ public final class BackportItems {
             CompoundTag all = out.hasTagCompound() ? out.getTagCompound().mcc$modern().copy() : new CompoundTag();
             out.setTagCompound(new NBTTagCompound(all.merge(rest)));
         }
-        ItemStack.mcc$set$stackSize(out, tag.getByte("Count"));
+        ItemStack.mcc$set$stackSize(out, org.kylebeep.legacyconnector.core.SavedCounts.read(tag));
         return out;
     }
 

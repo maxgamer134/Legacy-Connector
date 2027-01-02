@@ -240,6 +240,7 @@
     "EntityAttributeCreationSideBySideMixin",
     "BedBlockGame1122Mixin",
     "ChestStackLimitGame1122Mixin",
+    "ContainerStackLimit1122Mixin", "ItemHandlerStackLimit1122Mixin", "HopperBigStackMixin", "ItemEntityBigStackMixin", "ContainersBigStackMixin",
     "EnchantmentGame1122Mixin",
     "EnchantmentNames1710Mixin",
     "EnchantmentHelperGame1122Mixin",

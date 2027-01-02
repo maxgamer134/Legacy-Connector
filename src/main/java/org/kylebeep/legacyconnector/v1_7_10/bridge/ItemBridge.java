@@ -1464,7 +1464,7 @@ public final class ItemBridge {
         try {
             worn = wornByDamage(item);
             max = org.kylebeep.legacyconnector.core.LegacyDurability.modern(item.getMaxDamage());
-            limit = Math.max(1, Math.min(99, item.getItemStackLimit()));
+            limit = org.kylebeep.legacyconnector.core.inventory.BigStacks.ofItem(item.getItemStackLimit());
         } catch (RuntimeException | LinkageError e) {
             return;
         }
@@ -1515,7 +1515,7 @@ public final class ItemBridge {
     private static net.minecraft.world.item.Item.Properties properties(Item item) {
         var p = org.kylebeep.legacyconnector.core.host.HostProperties.item();
         if (wornByDamage(item)) p.durability(org.kylebeep.legacyconnector.core.LegacyDurability.modern(item.getMaxDamage()));
-        else p.stacksTo(Math.max(1, Math.min(99, item.getItemStackLimit())));
+        else p.stacksTo(org.kylebeep.legacyconnector.core.inventory.BigStacks.ofItem(item.getItemStackLimit()));
         float damage;
         try {
             damage = item.mcc$attackDamage();
@@ -2253,7 +2253,9 @@ public final class ItemBridge {
             if (own > 0) numeric = own;
         }
         nbt.setShort("id", (short) numeric);
-        nbt.setByte("Count", (byte) stack.mcc$count());
+        int count = stack.mcc$count();
+        if (org.kylebeep.legacyconnector.core.SavedCounts.fits(count)) nbt.setByte("Count", (byte) count);
+        else nbt.setInteger("Count", count);
         nbt.setShort("Damage", (short) stack.mcc$legacyDamage()); // the field, as 1.7.10's writeToNBT
         // a stack of size 0 keeps its item (its modern stack is empty and names air: read back, the stack was air)
         nbt.setString("mcc:item", BuiltInRegistries.ITEM.getKey(stack.mcc$displayStack().getItem()).toString());
@@ -2261,6 +2263,11 @@ public final class ItemBridge {
         if (legacyName != null) nbt.setString("mcc:legacy", legacyName);
         if (stack.hasTagCompound()) nbt.setTag("tag", stack.getTagCompound().copy());
         writeNewer(stack, nbt);
+    }
+
+    /** {@code Count}: one byte, or the whole number a mod that raises the stack size (and {@link #writeLegacyNBT}) saves. */
+    private static int savedCount(NBTTagCompound nbt) {
+        return org.kylebeep.legacyconnector.core.SavedCounts.whole(nbt.getTagId("Count")) ? nbt.getInteger("Count") : nbt.getByte("Count");
     }
 
     /** Beside the entry: what a newer mod keeps in the stack, for which 1.7.10 has no word. */
@@ -2324,9 +2331,9 @@ public final class ItemBridge {
             item = legacyconnector.v1_6_4.net.minecraft.util.Ids.modVersionOnStack() != null ? legacyconnector.v1_6_4.net.minecraft.util.Ids.item(id) : byId(id);
         }
         if (item == null) return null;
-        ItemStack stack = new ItemStack(item, nbt.getByte("Count"), Math.max(0, nbt.getShort("Damage")));
+        ItemStack stack = new ItemStack(item, savedCount(nbt), Math.max(0, nbt.getShort("Damage")));
         var was = sameLook(item, stack, nbt);
-        if (was != null) stack = ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(was, nbt.getByte("Count")));
+        if (was != null) stack = ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(was, savedCount(nbt)));
         if (nbt.hasKey("tag", 10)) stack.setTagCompound((NBTTagCompound) nbt.getCompoundTag("tag").copy());
         readNewer(nbt, stack);
         return stack;
@@ -2337,7 +2344,7 @@ public final class ItemBridge {
      * were the cobblestone ones. By name and damage alone it came back as that other. Null when it is the same, or a mod changed what the tag says.
      */
     private static net.minecraft.world.item.Item sameLook(Item item, ItemStack stack, NBTTagCompound nbt) {
-        if (nbt.getByte("Count") <= 0 || !nbt.hasKey("mcc:item")) return null;
+        if (savedCount(nbt) <= 0 || !nbt.hasKey("mcc:item")) return null;
         ResourceLocation id = ResourceLocation.tryParse(nbt.getString("mcc:item"));
         if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) return null;
         var was = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, id);

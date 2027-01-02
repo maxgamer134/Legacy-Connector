@@ -196,7 +196,8 @@ public final class WorldMembers1152 {
         if (item != null) {
             ItemStack stack = item.getItemStack();
             tag.putString("id", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
-            tag.putByte("Count", (byte) stack.getCount());
+            if (org.kylebeep.legacyconnector.core.SavedCounts.fits(stack.getCount())) tag.putByte("Count", (byte) stack.getCount());
+            else tag.putInt("Count", stack.getCount());
             CompoundTag own = org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.getTagCopy(stack, org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.provider());
             if (own != null) tag.put("tag", own);
             return Component.literal(tag.toString());

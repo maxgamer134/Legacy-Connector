@@ -61,9 +61,9 @@ public final class ComponentFields1201 {
         return field != null && field.getDeclaringClass() == ComponentFields1201.class;
     }
 
-    /** Smallest and largest stack size 1.21.1's {@code max_stack_size} component accepts. */
+    /** Smallest and largest stack size of an item: 1.21.1's 99 holds for a size written on one stack, not for an item's own ({@code BigStacks}). */
     static final int MIN_STACK = 1;
-    static final int MAX_STACK = 99;
+    static final int MAX_STACK = 1_000_000_000;
 
     /**
      * The component changes that the legacy field writes {@code newDamage} / {@code newStack} (null: not written) make on an item whose default
@@ -74,7 +74,7 @@ public final class ComponentFields1201 {
      *   <li>max damage above 0 makes the item damageable as {@code Item.Properties.durability} does in 1.21.1: {@code max_damage}, a {@code damage} of 0
      *   when it had none, and a stack size of 1 (1.21.1 rejects an item that is both damageable and stackable: such a stack fails validation);</li>
      *   <li>max damage 0 or less (1.20.1: not damageable) removes {@code max_damage} and {@code damage};</li>
-     *   <li>the stack size is clamped to 1..99 (the component's range) and is kept at 1 on a damageable item.</li>
+     *   <li>the stack size is at least 1 and is kept at 1 on a damageable item.</li>
      * </ul>
      */
     public static Map<String, Integer> resolve(Integer curDamage, int curStack, boolean hasDamage, Integer newDamage, Integer newStack) {

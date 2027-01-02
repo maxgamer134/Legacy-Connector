@@ -111,7 +111,7 @@ public class ItemStackHandler implements IItemHandler, IItemHandlerModifiable, I
 
     @Override
     public int getSlotLimit(int slot) {
-        return 64;
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.StackLimits1122.ofHandler(64); // coremod hook site (64 unless listed)
     }
 
     protected int getStackLimit(int slot, ItemStack stack) {
