@@ -1482,6 +1482,7 @@ public final class LegacyJarTransformer {
             int entityLookups = EntityInstanceRegistry1122.apply(node, version);
             if (entityLookups > 0) result.notes.add(entityLookups + " instance-aware entity registry lookup(s)");
             result.compatRedirects += StackCopies.apply(node) + StackCopies.drops(node, owner -> hierarchy.isSubclassOf(owner, StackCopies.BLOCK));
+            result.compatRedirects += AskedDrops.apply(node, hierarchy);
             result.virtualFieldRedirects += ShimLinker.apply(node, hierarchy, result.links, shim.size() == 0 ? null : result.demand);
             result.compatRedirects += Wildcard147.apply(node, version);
             result.compatRedirects += SheetIndices147.apply(node, version);

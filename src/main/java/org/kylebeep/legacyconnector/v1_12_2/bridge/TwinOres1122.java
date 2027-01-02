@@ -120,6 +120,55 @@ public final class TwinOres1122 {
                 && mined instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.TwinOreBlock1122 b && a.legacy() == b.legacy();
     }
 
+    /**
+     * {@code block.getDrops(...)} as a mod's code asks it, to put the drops into an inventory itself (#328): the block only knows the ore's own item, so where
+     * its deepslate variant stands, or was taken away in this tick, that item is the variant's. The loader puts this in place of such calls ({@code AskedDrops}).
+     */
+    public static List<ItemStack> drops(Block block, legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, IBlockState state, int fortune) {
+        List<ItemStack> drops = block.getDrops(world, pos, state, fortune);
+        var variant = drops == null || drops.isEmpty() ? null : variantAt(block, world, pos);
+        if (variant == null) return drops;
+        List<ItemStack> out = new ArrayList<>(drops); // the mod's list and stacks may be its own
+        inForm(out, 0, variant);
+        return out;
+    }
+
+    /** The form that adds to a list; what was in it before is not looked at. */
+    public static void drops(Block block, legacyconnector.v1_12_2.net.minecraft.util.NonNullList<ItemStack> drops,
+            legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, IBlockState state, int fortune) {
+        int before = drops == null ? 0 : drops.size();
+        block.getDrops(drops, world, pos, state, fortune);
+        var variant = drops == null || drops.size() <= before ? null : variantAt(block, world, pos);
+        if (variant != null) inForm(drops, before, variant);
+    }
+
+    /** The variant of that block which stands there or was taken away in this tick, or null. */
+    private static net.minecraft.world.level.block.Block variantAt(Block block, legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess access,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos at) {
+        if (TWINS.isEmpty() || at == null || !(access instanceof legacyconnector.v1_12_2.net.minecraft.world.World world)
+                || !(world.mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel level)) return null;
+        var pos = at.mcc$modern();
+        var there = level.getBlockState(pos).getBlock();
+        if (there instanceof TwinOreBlock1122 twin && twin.legacy() == block) return there;
+        if (world.getBlockState(at).getBlock() == block) return null; // the stone ore stands there, whatever was taken away before it in this tick
+        var removed = REMOVED.get(new Removed(level, pos.asLong()));
+        return removed != null && removed.getKey() == level.getGameTime() && removed.getValue() instanceof TwinOreBlock1122 twin && twin.legacy() == block ? removed.getValue() : null;
+    }
+
+    static void inForm(List<ItemStack> drops, int from, net.minecraft.world.level.block.Block variant) {
+        for (int i = from; i < drops.size(); i++) {
+            ItemStack drop = drops.get(i);
+            if (drop == null || drop.isEmpty() || drop.mcc$deepslate) continue;
+            var ore = ItemBridge1122.modern(drop.getItem(), drop.mcc$rawDamage());
+            if (ore == null || !(ITEMS.get(ore) instanceof net.minecraft.world.item.BlockItem item)
+                    || !sameOreBlock(item.getBlock(), variant)) continue;
+            ItemStack own = drop.copy();
+            own.mcc$deepslate = true;
+            drops.set(i, own);
+        }
+    }
+
     /** An item entity of the stone ore's item appearing where the variant was just mined is the variant's. */
     private static void onJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
         if (REMOVED.isEmpty() || event.loadedFromDisk() || !(event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity entity)) return;
