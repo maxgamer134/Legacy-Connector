@@ -141,4 +141,74 @@ class Blend1201Test {
             Blend1201.resetForTest();
         }
     }
+
+    /** An effect as the game applies it: {@code skipped} when its mode equals the last effect's and nobody made the game forget that one. */
+    private static String effect(Blend1201.Mode m, boolean skipped) {
+        boolean[] forgotten = {false};
+        StringBuilder did = new StringBuilder();
+        Blend1201.effect(m, () -> forgotten[0] = true, () -> {
+            if (skipped && !forgotten[0]) return;
+            did.append(m.opaque() ? "off" : "on");
+            Blend1201.asked(!m.opaque());
+        });
+        return did.toString();
+    }
+
+    private static final String ADDING = "{\"srcrgb\":\"one\",\"dstrgb\":\"one\"}";
+
+    /** 1.20.1 had one last mode for effects and core shaders: an adding shader after an effect without blending switches it on again. */
+    @Test
+    void anAddingShaderAfterAnEffectWithoutBlending() {
+        java.util.List<String> sent = record();
+        try {
+            Blend1201.asked(true);
+            assertEquals("off", effect(parse("{}"), false));
+            Blend1201.bind(parse(ADDING));
+            assertTrue(sent.contains("on"), sent.toString());
+            sent.clear();
+            assertEquals("off", effect(parse("{}"), true), "the same effect again: the shader in between switched blending on");
+            Blend1201.bind(null); // a native shader, whose render type sets no blending
+            assertEquals(java.util.List.of(), sent, "left to its render type");
+            Blend1201.bind(parse(ADDING));
+            assertTrue(sent.contains("on"), sent.toString());
+        } finally {
+            Blend1201.resetForTest();
+        }
+    }
+
+    /** The other way round: an effect that blends counts as the last mode, so the solid shader bound before it switches blending off again. */
+    @Test
+    void aSolidShaderAfterAnEffectThatBlends() {
+        java.util.List<String> sent = record();
+        try {
+            Blend1201.bind(parse("{}"));
+            assertEquals(java.util.List.of("off"), sent);
+            sent.clear();
+            assertEquals("on", effect(parse(ADDING), false));
+            Blend1201.bind(parse("{}"));
+            assertEquals(java.util.List.of("off"), sent);
+        } finally {
+            Blend1201.resetForTest();
+        }
+    }
+
+    /** Without a mod's shader in between, the game's own effects skip and apply as they always do, and blending somebody set since stays. */
+    @Test
+    void effectsAmongThemselvesAreTheGamesOwn() {
+        java.util.List<String> sent = record();
+        try {
+            assertEquals("off", effect(parse("{}"), false));
+            assertEquals("", effect(parse("{}"), true));
+            Blend1201.bind(null);
+            assertEquals("", effect(parse("{}"), true));
+            assertEquals(java.util.List.of(), sent);
+            effect(parse("{}"), false);
+            Blend1201.bind(null);
+            Blend1201.asked(false); // a solid render type
+            Blend1201.bind(Blend1201.VANILLA);
+            assertEquals(java.util.List.of(), sent, "the caller's own choice stays");
+        } finally {
+            Blend1201.resetForTest();
+        }
+    }
 }

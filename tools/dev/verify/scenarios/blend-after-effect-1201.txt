@@ -1,0 +1,33 @@
+# 1.20.1's screen effects and core shaders shared one last blend mode (EffectInstance.apply and ShaderInstance.apply both call BlendMode.apply): a mod's shader
+# that adds to the picture switches blending on after the glowing outline's effect, which has none, and that effect switches it off again afterwards.
+# The scene applies the game's own outline effect and one of Goetic Legacy's adding shaders in turn and asks GL whether blending is on.
+# Control: without the joined mode the first "adding" answers false.
+failures: all
+mods: 1.20.1 goety-2.5.61.1.jar
+mods: 1.20.1 goeticlegacy-0.6.2fix1-all.jar
+mods: 1.20.1 lionfishapi-3.0
+mods: . curios-neoforge-9.5.1+1.21.1.jar
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+world: minecraft:flat
+wait 60
+cmd /gamemode creative
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 10
+cmd /summon minecraft:cow 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Glowing:1b,Rotation:[90f,0f]}
+js blFind=function(){var it=mc.getResourceManager().listResources('shaders/core',function(l){return String(l.getNamespace())=='goeticlegacy'&&/\.json$/.test(String(l.getPath()));}).keySet().iterator(),a=[];while(it.hasNext())a.push(String(it.next()).replace('shaders/core/','').replace('.json',''));a.sort();for(var i=0;i<a.length;i++){var s=mc.gameRenderer.getShader(a[i]);if(s==null)continue;var m=s.legacyconnector$blend1201();if(m!=null&&!m.opaque()&&m.srcColor()==1&&m.dstColor()==1)return s;}return null;}; 'find'
+js blAsk=function(){var r='';mc.executeBlocking(function(){var RS=Java.type('com.mojang.blaze3d.systems.RenderSystem'),GL=Java.type('org.lwjgl.opengl.GL11'),s=blFind(),e=new (Java.type('net.minecraft.client.renderer.EffectInstance'))(mc.getResourceManager(),'entity_outline'),on=function(){return GL.glIsEnabled(3042);};try{RS.enableBlend();e.apply();r='effect '+on();s.apply();r+=' adding '+on();e.apply();r+=' effect '+on();s.apply();r+=' adding '+on();log.info('BLEND '+s.getName()+': '+r);}finally{s.clear();e.clear();e.close();RS.defaultBlendFunc();RS.disableBlend();}});return r;}; 'ask'
+wait 40
+expect ^effect false adding true effect false adding true$ :: blAsk()
+shot outline
+reload
+wait 80
+cmd /tp @s 0.5 149 0.5 0 10
+js blFind=function(){var it=mc.getResourceManager().listResources('shaders/core',function(l){return String(l.getNamespace())=='goeticlegacy'&&/\.json$/.test(String(l.getPath()));}).keySet().iterator(),a=[];while(it.hasNext())a.push(String(it.next()).replace('shaders/core/','').replace('.json',''));a.sort();for(var i=0;i<a.length;i++){var s=mc.gameRenderer.getShader(a[i]);if(s==null)continue;var m=s.legacyconnector$blend1201();if(m!=null&&!m.opaque()&&m.srcColor()==1&&m.dstColor()==1)return s;}return null;}; 'find'
+js blAsk=function(){var r='';mc.executeBlocking(function(){var RS=Java.type('com.mojang.blaze3d.systems.RenderSystem'),GL=Java.type('org.lwjgl.opengl.GL11'),s=blFind(),e=new (Java.type('net.minecraft.client.renderer.EffectInstance'))(mc.getResourceManager(),'entity_outline'),on=function(){return GL.glIsEnabled(3042);};try{RS.enableBlend();e.apply();r='effect '+on();s.apply();r+=' adding '+on();e.apply();r+=' effect '+on();s.apply();r+=' adding '+on();log.info('BLEND '+s.getName()+': '+r);}finally{s.clear();e.clear();e.close();RS.defaultBlendFunc();RS.disableBlend();}});return r;}; 'ask'
+wait 40
+expect ^effect false adding true effect false adding true$ :: blAsk()
+shot outline-reopened

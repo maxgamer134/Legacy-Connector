@@ -25,6 +25,9 @@ import net.minecraft.util.GsonHelper;
  * <p>One deliberate difference from 1.20.1: there a vanilla shader's bind after a mod shader with another mode applied the vanilla mode (or
  * switched blending on after an opaque one). Here a native shader leaves blending to its render type and only updates the cache; blending a mod
  * shader switched off on bind is switched on again for it when it was on before and nobody has set it since ({@link #asked}).</p>
+ *
+ * <p>1.20.1's screen effects ({@code EffectInstance}: outlines, post effects) applied their blend through the same {@code BlendMode.apply} and so shared that
+ * last mode with the core shaders. 1.21.1's effects keep one of their own; {@link #effect} joins the two.</p>
  */
 public final class Blend1201 {
     /** The definition key the loader copies a 1.20.1 core shader's blend object to (same as {@code Shaders1201.BLEND_KEY}). */
@@ -48,9 +51,12 @@ public final class Blend1201 {
      */
     public static void bind(Mode mode) {
         Mode m = mode != null ? mode : VANILLA;
+        // a native shader in between counted as one that had switched blending on again in 1.20.1; here it left that to its render type
+        if (offByEffect && mode != null && !m.opaque() && lastApplied != null && !lastApplied.opaque()) setBlend(true);
         if (m.equals(lastApplied)) return;
         boolean opacityChanged = lastApplied == null || m.opaque() != lastApplied.opaque();
         if (opacityChanged) lastApplied = m;
+        if (mode != null) moved = true;
         if (mode == null) {
             if (switchedOff) setBlend(true);
             return;
@@ -77,6 +83,32 @@ public final class Blend1201 {
         else bind(m);
     }
 
+    /** Whether a mod shader's bind changed the blending since the last effect, and whether an effect without blending switched it off and nobody set it since. */
+    private static boolean moved, offByEffect, inEffect;
+
+    /** A screen effect applies its blend mode ({@code EffectInstanceBlend1201Mixin}). Render thread. */
+    public static void effect(BlendMode mode, Runnable apply) {
+        effect(of(mode), () -> {
+            if ((Object) mode instanceof Values v) v.legacyconnector$forgetLast1201();
+        }, apply);
+    }
+
+    /**
+     * {@code apply} is the game's own ({@code BlendMode.apply}), which skips a mode equal to the last effect's: after a mod shader changed the blending, {@code forget} makes it apply
+     * the mode whole. The next mod shader then finds the effect's mode as the last one, as in 1.20.1.
+     */
+    static void effect(Mode m, Runnable forget, Runnable apply) {
+        if (moved) forget.run();
+        moved = false;
+        inEffect = true;
+        try {
+            apply.run();
+        } finally {
+            inEffect = false;
+        }
+        if (m != null && (lastApplied == null || m.opaque() != lastApplied.opaque())) lastApplied = m;
+    }
+
     /** Whether blending was last switched on by a caller (not by a bind here), and whether a bind here switched it off since. Render thread. */
     private static boolean asked, switchedOff;
     private static boolean own;
@@ -86,10 +118,11 @@ public final class Blend1201 {
         if (own) return;
         asked = on;
         switchedOff = false;
+        offByEffect = inEffect && !on;
     }
 
     private static void setBlend(boolean on) {
-        switchedOff = false;
+        switchedOff = offByEffect = false;
         own = true;
         try {
             gl.blend(on);
@@ -179,13 +212,15 @@ public final class Blend1201 {
 
     static void resetForTest() {
         lastApplied = VANILLA;
-        asked = switchedOff = false;
+        asked = switchedOff = moved = offByEffect = false;
         gl = GAME;
     }
 
-    /** Implemented by {@code BlendMode} (mixin): its values. */
+    /** Implemented by {@code BlendMode} (mixin): its values, and the last mode of the effects forgotten, so that the next one is applied whole. */
     public interface Values {
         Mode legacyconnector$mode1201();
+
+        void legacyconnector$forgetLast1201();
     }
 
     /** Implemented by ShaderInstance (mixin): the 1.20.1 blend state of the shader, or null for one without. */
