@@ -1,0 +1,72 @@
+name: Old saves
+
+# A dungeon the nightly took over and a player dug into, opened by this commit's jar (tools/dev/verify/old_dungeon.py).
+on:
+  push:
+    branches: ["claude/old-saves**"]
+
+permissions:
+  contents: read
+
+jobs:
+  dungeon:
+    name: nightly then ${{ matrix.new }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # the second and the third are the controls
+        new: [this, 4819ed95f65a1936d969cd023524a7bf15fb45ab, nightly]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        if: matrix.new != 'nightly'
+        with:
+          persist-credentials: false
+          ref: ${{ matrix.new != 'this' && matrix.new || github.sha }}
+          path: build-this
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        if: matrix.new != 'nightly'
+        with:
+          cache-read-only: true
+
+      - name: Build the jar
+        if: matrix.new != 'nightly'
+        working-directory: build-this
+        run: |
+          chmod +x gradlew
+          python3 tools/dev/verify/ci_build.py bundleJar -Pmod_version=9.9.9-old-saves
+
+      - name: Fetch the nightly
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download nightly -R KyleBeep/Legacy-Connector -p '*.jar' -D jars
+          ls jars
+          [ "${{ matrix.new }}" != nightly ] || { mkdir -p build-this/build/dist; cp jars/*.jar build-this/build/dist/legacyconnector-9.9.9-old-saves.jar; }
+
+      - name: Dig and open again
+        env:
+          MINECRAFT_EULA: 'true'
+        run: python3 tools/dev/verify/old_dungeon.py --old jars/*.jar --new build-this/build/dist/legacyconnector-9.9.9-old-saves.jar --work build/old-dungeon
+
+      - name: Report
+        if: ${{ !cancelled() }}
+        run: cat build/old-dungeon/report/report.txt >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: report-${{ matrix.new }}
+          path: build/old-dungeon/report
+          retention-days: 14

@@ -26,14 +26,14 @@ import org.slf4j.LoggerFactory;
 /**
  * A saved world a mod brings along for one of its dimensions (a dungeon zipped in its jar) and puts into that dimension's folder of the old game,
  * {@code <world>/DIM7}, while the game runs. The dimension stays where it is; a chunk it does not have, or has without a single block, is read from
- * there. Nothing there is written, moved or kept open, so the mod may put it there at any time and replace it. A chunk that was taken over carries a
- * mark and is read from the dimension's own folder from then on, so each is taken over once, whatever is dug away in it later.
+ * there. Nothing there is written, moved or kept open, so the mod may put it there at any time and replace it. Each chunk is looked at once: from then on
+ * it carries a mark and is read from the dimension's own folder, whatever is dug away in it later.
  *
- * <p>A chunk without the mark was made by the dimension's own generator before its save could be read, and the mod may have put something into the empty
- * land since (a chest it fills, at the place where its save has that chest). Such a chunk is taken over once if the save has the same block wherever the
- * chunk has one; its own blocks and what is in them stay as they are, an emptied chest stays empty. With anything else in it, it is somebody's building
- * and is left alone. Two things leave no trace and come back that one time: a chest that was broken in the empty land, and what was dug away in a chunk
- * taken over by a build that did not mark it yet, where nothing but such blocks is left.</p>
+ * <p>A chunk without the mark was made by the dimension's own generator before its save could be read, and the mod may have put chests and the like into
+ * the empty land since, at the places where its save has them. A chunk that holds nothing but such blocks with data of their own, the same ones as in the
+ * save, gets the rest; they and what is in them stay as they are, an emptied chest stays empty. A chunk with any other block stands as it is: it is
+ * somebody's building, or land taken over by a build that did not mark it yet, with a tunnel in it. Two things leave no trace and come back one time: a
+ * chest that was broken in the empty land, and a chunk of such an earlier build of which nothing, or nothing but chests and the like, is left.</p>
  */
 public final class ShippedSave {
     private static final java.util.Set<String> AIR = java.util.Set.of("minecraft:air", "minecraft:cave_air", "minecraft:void_air");
@@ -41,15 +41,13 @@ public final class ShippedSave {
 
     private record Numbers(long modified, OriginalIds ids) {}
 
-    /** The mark on a chunk that was taken over, and its place in the saved chunk. */
+    /** The mark on a chunk that was looked at, and its place in the saved chunk. */
     private static final String MARK = "shipped_taken", ATTACHMENTS = "neoforge:attachments", MARK_KEY = "legacyconnector:" + MARK;
 
     private final ResourceKey<Level> dimension;
     private final Path root;
     /** Null until asked for, empty when the dimension has no folder of the old game. */
     private volatile Optional<Path> folder;
-    /** Chunks with something in them that the mod's save does not have: not asked again while the level is open. */
-    private final java.util.Set<Long> built = ConcurrentHashMap.newKeySet();
 
     public static void register(DeferredRegister<AttachmentType<?>> types) {
         types.register(MARK, () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(com.mojang.serialization.Codec.BOOL).build());
@@ -81,11 +79,11 @@ public final class ShippedSave {
     }
 
     /**
-     * The chunk to convert and then to give to {@link #taken}, for {@code own}, what the dimension itself has saved; null when {@code own} stands.
+     * The mod's chunk for {@code own}, what the dimension itself has saved; null when it has none or {@code own} was looked at before. Else one of
+     * {@link #stands} and {@link #taken} says what the dimension has from now on, and that is to be saved.
      */
     public CompoundTag instead(ChunkPos pos, Optional<CompoundTag> own) {
         if (own.isPresent() && (own.get().contains("Level", Tag.TAG_COMPOUND) || own.get().getCompound(ATTACHMENTS).contains(MARK_KEY))) return null;
-        if (built.contains(pos.toLong())) return null;
         Optional<Path> old = folder;
         if (old == null) folder = old = Optional.ofNullable(folder(dimension, root));
         if (old.isEmpty()) return null;
@@ -100,19 +98,33 @@ public final class ShippedSave {
         }
     }
 
-    /**
-     * The converted chunk of the mod's save as it takes the place of {@code own}: with the mark, and with every block and block entity {@code own} has. Null
-     * when {@code own} has a block that is not in the save: it stands.
-     */
-    public CompoundTag taken(ChunkPos pos, Optional<CompoundTag> own, CompoundTag converted) {
-        if (own.isPresent() && !join(own.get(), converted)) {
-            built.add(pos.toLong());
-            return null;
+    /** {@code own} with the mark when it has a block without data of its own, which no mod leaves in empty land by filling its chests; else null. */
+    public static CompoundTag stands(Optional<CompoundTag> own) {
+        if (own.isEmpty()) return null;
+        ListTag sections = own.get().getList("sections", Tag.TAG_COMPOUND);
+        for (int i = 0; i < sections.size(); i++) {
+            if (onlyAir(sections.getCompound(i))) continue;
+            var states = states(sections.getCompound(i));
+            boolean[] other = {states == null};
+            if (states != null) states.count((state, count) -> other[0] |= count > 0 && !state.isAir() && !state.hasBlockEntity());
+            if (other[0]) return marked(own.get().copy());
         }
-        CompoundTag attachments = converted.getCompound(ATTACHMENTS);
+        return null;
+    }
+
+    /**
+     * The converted chunk of the mod's save as it takes the place of {@code own}, which does not stand by itself: with the mark, and with every block and
+     * block entity {@code own} has. {@code own} with the mark when one of its blocks is not in the save.
+     */
+    public static CompoundTag taken(Optional<CompoundTag> own, CompoundTag converted) {
+        return marked(own.isPresent() && !join(own.get(), converted) ? own.get().copy() : converted);
+    }
+
+    private static CompoundTag marked(CompoundTag chunk) {
+        CompoundTag attachments = chunk.getCompound(ATTACHMENTS);
         attachments.putBoolean(MARK_KEY, true);
-        converted.put(ATTACHMENTS, attachments);
-        return converted;
+        chunk.put(ATTACHMENTS, attachments);
+        return chunk;
     }
 
     /** Puts what stands in {@code own} into {@code save}; false when it cannot be told that all of it is in the save too. */

@@ -189,7 +189,8 @@ class ShippedSaveTest {
         var turned = CHEST.setValue(net.minecraft.world.level.block.ChestBlock.FACING, net.minecraft.core.Direction.EAST);
         var own = Optional.of(with(today(java.util.Map.of(5, turned)), chest("the player's")));
         assertNotNull(save.instead(pos, own));
-        CompoundTag taken = save.taken(pos, own, with(today(java.util.Map.of(5, CHEST, 6, STONE, 4000, STONE)), chest("the save's")));
+        assertNull(ShippedSave.stands(own));
+        CompoundTag taken = ShippedSave.taken(own, with(today(java.util.Map.of(5, CHEST, 6, STONE, 4000, STONE)), chest("the save's")));
         assertEquals(turned, OriginalChunks.stateAt(taken, new BlockPos(5, 64, 0)));
         assertEquals(STONE, OriginalChunks.stateAt(taken, new BlockPos(6, 64, 0)));
         assertEquals(STONE, OriginalChunks.stateAt(taken, new BlockPos(0, 79, 10)));
@@ -199,31 +200,48 @@ class ShippedSaveTest {
 
     @Test
     void anEmptiedChestStaysEmptyAndOnlyABrokenOneComesBack() {
-        var save = new ShippedSave(DUNGEON, world);
-        ChunkPos pos = new ChunkPos(-32, 0);
         CompoundTag ships = with(today(java.util.Map.of(5, CHEST, 6, STONE)), chest("the save's"));
         var emptied = chest("");
         emptied.remove("held");
-        var taken = save.taken(pos, Optional.of(with(today(java.util.Map.of(5, CHEST)), emptied)), ships.copy());
+        var taken = ShippedSave.taken(Optional.of(with(today(java.util.Map.of(5, CHEST)), emptied)), ships.copy());
         assertEquals(List.of(emptied), List.copyOf(taken.getList("block_entities", 10)));
         // a chest that stands there without data of its own is not filled either
-        taken = save.taken(pos, Optional.of(today(java.util.Map.of(5, CHEST))), ships.copy());
+        taken = ShippedSave.taken(Optional.of(today(java.util.Map.of(5, CHEST))), ships.copy());
         assertEquals(0, taken.getList("block_entities", 10).size());
         // broken in the empty land: nothing says that there was one
-        taken = save.taken(pos, Optional.of(today(java.util.Map.of())), ships.copy());
+        taken = ShippedSave.taken(Optional.of(today(java.util.Map.of())), ships.copy());
         assertEquals("the save's", taken.getList("block_entities", 10).getCompound(0).getString("held"));
     }
 
+    /** Land taken over by a build that did not mark it, with a tunnel in it: all that is left of it is in the save, and it must not fill up again. */
     @Test
-    void somebodysBuildingIsLeftAlone() throws IOException {
+    void landWithATunnelInItStaysAsItIsAndIsNotAskedAgain() throws IOException {
         var save = new ShippedSave(DUNGEON, world);
         ChunkPos pos = new ChunkPos(-32, 0);
         put(oldChunk(true));
-        var own = Optional.of(today(java.util.Map.of(5, CHEST, 9, Blocks.DIRT.defaultBlockState())));
+        var own = Optional.of(with(today(java.util.Map.of(5, CHEST, 6, STONE)), chest("the player's")));
         assertNotNull(save.instead(pos, own));
-        assertNull(save.taken(pos, own, today(java.util.Map.of(5, CHEST, 9, STONE))), "another block than in the save");
-        assertNull(save.instead(pos, own), "and it is not converted at every visit");
-        assertNull(new ShippedSave(DUNGEON, world).taken(pos, own, today(java.util.Map.of(5, CHEST))), "a block where the save has none");
+        CompoundTag stands = ShippedSave.stands(own), same = stands.copy();
+        assertNull(save.instead(pos, Optional.of(stands)));
+        same.remove("neoforge:attachments");
+        assertEquals(own.get(), same);
+        // dug out to the last block later on
+        CompoundTag dug = today(java.util.Map.of());
+        dug.put("neoforge:attachments", stands.getCompound("neoforge:attachments"));
+        assertNull(save.instead(pos, Optional.of(dug)));
+    }
+
+    @Test
+    void chestsWhereTheSaveHasNoneStandToo() throws IOException {
+        ChunkPos pos = new ChunkPos(-32, 0);
+        put(oldChunk(true));
+        var own = Optional.of(with(today(java.util.Map.of(5, CHEST)), chest("the player's")));
+        for (var ships : List.of(java.util.Map.of(5, STONE, 6, STONE), java.util.Map.of(6, STONE))) {
+            CompoundTag taken = ShippedSave.taken(own, today(ships));
+            assertEquals(own.get().get("sections"), taken.get("sections"));
+            assertEquals(own.get().get("block_entities"), taken.get("block_entities"));
+            assertNull(new ShippedSave(DUNGEON, world).instead(pos, Optional.of(taken)));
+        }
     }
 
     @Test
@@ -231,7 +249,8 @@ class ShippedSaveTest {
         var save = new ShippedSave(DUNGEON, world);
         ChunkPos pos = new ChunkPos(-32, 0);
         put(oldChunk(true));
-        CompoundTag mark = save.taken(pos, Optional.empty(), today(java.util.Map.of(5, CHEST, 6, STONE))).getCompound("neoforge:attachments");
+        assertNull(ShippedSave.stands(Optional.empty()));
+        CompoundTag mark = ShippedSave.taken(Optional.empty(), today(java.util.Map.of(5, CHEST, 6, STONE))).getCompound("neoforge:attachments");
         for (var left : List.of(java.util.Map.of(5, CHEST), java.util.Map.<Integer, BlockState>of())) {
             CompoundTag own = today(left);
             assertNotNull(save.instead(pos, Optional.of(own)));
