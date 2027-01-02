@@ -159,6 +159,20 @@ class ScopedRetarget1201Test {
         assertEquals(List.of("lc$signBook(Lnet/minecraft/server/network/FilteredText;Ljava/util/List;I)V"), value(one, "method"));
     }
 
+    @Test
+    void anInjectorAtTheOnGroundWriteOfMoveFollowsItIntoTheSetterCall() {
+        String entity = "net/minecraft/world/entity/Entity";
+        String desc = "(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V";
+        AnnotationNode a = inject("move", "Lnet/minecraft/world/entity/Entity;onGround:Z");
+        AnnotationNode at = (AnnotationNode) value(a, "at");
+        at.values.set(1, "FIELD");
+        at.values.addAll(List.of("opcode", 181, "ordinal", 0));
+        assertTrue(InjectionRepair.scopedInject(a, List.of(entity), desc, "test", new InjectionRepair.Counts()));
+        assertEquals("INVOKE", value(at, "value"));
+        assertEquals("Lnet/minecraft/world/entity/Entity;setOnGroundWithMovement(ZLnet/minecraft/world/phys/Vec3;)V", value(at, "target"));
+        assertEquals(List.of("move"), value(a, "method"));
+    }
+
     private static AnnotationNode inject(String method, String target) {
         AnnotationNode at = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/At;");
         at.values = new ArrayList<>(List.of("value", "INVOKE", "target", target));

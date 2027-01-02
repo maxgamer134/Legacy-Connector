@@ -14,7 +14,12 @@ import org.kylebeep.legacyconnector.v1_7_10.gui.LegacyMenu;
  * Hosts a legacy {@link GuiContainer}. Modern code draws slots and items and handles clicking/dragging; the
  * legacy screen draws its background (usually one textured rect), foreground text and buttons.
  */
-public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
+public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> implements org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return legacy;
+    }
+
     private final GuiContainer legacy;
     private final boolean customKeys;
     /** The legacy {@code drawScreen} draws the window where it calls its super method (see {@link GuiContainer#drawScreen}). */
@@ -454,7 +459,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         if (legacy != null) syncSlotPositions();
         if (legacy != null && !failed) {
             boolean[] onButton = {false};
-            failed = !ScreenGuard.run(this, () -> {
+            failed = !ScreenGuard.input(this, () -> {
                 // a plain hit test, never mousePressed: the legacy mouseClicked below calls that itself, and buttons may act in it
                 // (asked twice per click, a toggle that sends a packet there toggled back at once)
                 for (Object o : legacy.mcc$buttons()) {
@@ -494,7 +499,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         boolean hooked = legacy != null && legacyconnector.v1_7_10.codechicken.nei.guihook.GuiContainerManager.mcc$hasSlotClickHandlers();
         if ((customSlotClick || hooked) && !failed && type.ordinal() <= net.minecraft.world.inventory.ClickType.THROW.ordinal()) {
             var legacySlot = slot instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot ls ? ls.legacy() : null;
-            failed = !ScreenGuard.run(this, () -> {
+            failed = !ScreenGuard.input(this, () -> {
                 if (hooked) legacyconnector.v1_7_10.codechicken.nei.guihook.GuiContainerManager.getManager(legacy).handleMouseClick(legacySlot, slotId, button, type.ordinal());
                 else legacy.mcc$handleMouseClick(legacySlot, slotId, button, type.ordinal());
             });
@@ -507,7 +512,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     public boolean mouseReleased(double x, double y, int button) {
         if (legacy != null && !failed) {
             legacy.mcc$clicks.begin();
-            failed = !ScreenGuard.run(this, () -> HostSlotClicks.during(menu.containerId,
+            failed = !ScreenGuard.input(this, () -> HostSlotClicks.during(menu.containerId,
                     legacy.mcc$clicks.kept() ? HostSlotClicks.none() : clickedSlot(x, y, button), () -> legacy.mcc$mouseReleased((int) x, (int) y, button)));
             if (!legacy.mcc$clicks.released() && !failed) {
                 org.kylebeep.legacyconnector.core.client.WindowClicks.releaseOthers(this, x, y, button);
@@ -520,7 +525,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     /** Every movement, with a button held or without: the game calls this once for each, and {@link #mouseDragged} after it for the same one. */
     @Override
     public void mouseMoved(double x, double y) {
-        if (legacy != null && !failed) failed = !ScreenGuard.run(this, () -> legacy.mcc$mouseMoved((int) x, (int) y));
+        if (legacy != null && !failed) failed = !ScreenGuard.input(this, () -> legacy.mcc$mouseMoved((int) x, (int) y));
         super.mouseMoved(x, y);
     }
 
@@ -531,7 +536,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        if (legacy != null && !failed) failed = !ScreenGuard.run(this, () -> legacy.mcc$mouseScrolled((int) x, (int) y, scrollY));
+        if (legacy != null && !failed) failed = !ScreenGuard.input(this, () -> legacy.mcc$mouseScrolled((int) x, (int) y, scrollY));
         return super.mouseScrolled(x, y, scrollX, scrollY);
     }
 
@@ -539,7 +544,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     private final LegacyKeyPairing keyPairing = new LegacyKeyPairing();
 
     private void sendKey(char c, int legacyKey) {
-        if (!failed) failed = !ScreenGuard.run(this, () -> legacy.mcc$keyTyped(c, legacyKey));
+        if (!failed) failed = !ScreenGuard.input(this, () -> legacy.mcc$keyTyped(c, legacyKey));
     }
 
     @Override
@@ -550,7 +555,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
             if (keyPairing.press(key, legacyKey, modifiers, this::sendKey)) return true;
             if (legacyKey != 0 && legacyKey != 1) {
                 boolean[] textInput = {false};
-                failed = !ScreenGuard.run(this, () -> textInput[0] = legacy.mcc$keyPressed(org.kylebeep.legacyconnector.core.input.KeyCharacters.control(key), legacyKey));
+                failed = !ScreenGuard.input(this, () -> textInput[0] = legacy.mcc$keyPressed(org.kylebeep.legacyconnector.core.input.KeyCharacters.control(key), legacyKey));
                 if (textInput[0]) return true;
                 // the legacy GuiContainer.keyTyped decides whether the inventory key closes (a text field of the GUI's own keeps it)
                 if (!failed && this.minecraft != null && this.minecraft.options.keyInventory.matches(key, scanCode)) return true;
@@ -570,7 +575,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         if (customKeys && !failed) {
             keyPairing.flush(this::sendKey); // a press that waits for its character comes before the release
             int legacyKey = LegacyKeys.toLegacy(key);
-            if (legacyKey != 0) failed = !ScreenGuard.run(this, () -> legacy.mcc$keyReleased(legacyKey));
+            if (legacyKey != 0) failed = !ScreenGuard.input(this, () -> legacy.mcc$keyReleased(legacyKey));
         }
         return super.keyReleased(key, scanCode, modifiers);
     }
@@ -593,7 +598,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
 
     @Override
     public void removed() {
-        if (legacy != null && !failed) failed = !ScreenGuard.runQuiet(this, legacy::onGuiClosed);
+        if (legacy != null && !failed) failed = !ScreenGuard.runQuiet(this, () -> org.kylebeep.legacyconnector.v1_6_4.bridge.SingleWorldUse.input(legacy, legacy::onGuiClosed));
         oldPlaces(false);
         super.removed();
     }

@@ -29,6 +29,6 @@ public final class ISaveHandler {
     /** 1.6.4 {@code saveWorldInfoWithPlayer(info, playerTag)}: saves the level data; the single-player's data lives in the world's player data here. */
     public static void saveWorldInfoWithPlayer(legacyconnector.v1_7_10.net.minecraft.world.storage.ISaveHandler self, legacyconnector.v1_7_10.net.minecraft.world.storage.WorldInfo info,
             legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound player) {
-        self.saveWorldInfo(info);
+        self.saveWorldInfoWithPlayer(info, player);
     }
 }

@@ -38,3 +38,8 @@ net/minecraft/world/item/enchantment/Enchantments	QUICK_CHARGE	Lorg/kylebeep/leg
 net/minecraft/world/item/enchantment/Enchantments	PIERCING	Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment;	-	Lnet/minecraft/resources/ResourceKey;	HolderCompat.enchantment
 net/minecraft/world/item/enchantment/Enchantments	MENDING	Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment;	-	Lnet/minecraft/resources/ResourceKey;	HolderCompat.enchantment
 net/minecraft/world/item/enchantment/Enchantments	VANISHING_CURSE	Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment;	-	Lnet/minecraft/resources/ResourceKey;	HolderCompat.enchantment
+# NeoForge 20.5 and 20.6 typed these Holder (the DeferredHolder rows are in forward/1.20.1); 1.21 moved the attributes into vanilla
+net/neoforged/neoforge/common/NeoForgeMod	BLOCK_REACH	Lnet/minecraft/core/Holder;	-	none	RemovedAfter1204.blockReach
+net/neoforged/neoforge/common/NeoForgeMod	ENTITY_REACH	Lnet/minecraft/core/Holder;	-	none	RemovedAfter1204.entityReach
+net/neoforged/neoforge/common/NeoForgeMod	ENTITY_GRAVITY	Lnet/minecraft/core/Holder;	-	none	RemovedAfter1204.entityGravity
+net/neoforged/neoforge/common/NeoForgeMod	STEP_HEIGHT	Lnet/minecraft/core/Holder;	-	none	RemovedAfter1204.stepHeightAddition

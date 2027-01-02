@@ -15,3 +15,5 @@ net/fabricmc/fabric/api/event/server/ServerStartCallback	org/kylebeep/legacyconn
 net/fabricmc/fabric/api/event/server/ServerStopCallback	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyServerStopCallback	hand
 net/fabricmc/fabric/api/event/server/ServerTickCallback	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyServerTickCallback	hand
 net/fabricmc/fabric/api/event/world/WorldTickCallback	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyWorldTickCallback	hand
+# the interface Fabric API 1.16's registry sync put on every registry (a 1.16 mod casts to it to set the sync attributes)
+net/fabricmc/fabric/impl/registry/sync/FabricRegistry	net/minecraft/core/Registry	hand

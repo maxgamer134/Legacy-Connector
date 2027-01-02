@@ -147,6 +147,11 @@ public final class EntitySelfTest {
     private static final java.util.concurrent.atomic.AtomicInteger KEPT_OUT = new java.util.concurrent.atomic.AtomicInteger();
 
     private static final java.util.Set<Long> FORCED = new java.util.HashSet<>();
+
+    private static void hold(ServerLevel level, int x, int z) {
+        var at = new net.minecraft.world.level.ChunkPos(x, z);
+        if (org.kylebeep.legacyconnector.core.TestChunks.hold(level, at)) FORCED.add(at.toLong());
+    }
     private static int TYPES;
 
     /** The legacy object a host runs (1.7.10 or 1.12.2), or null. */
@@ -199,7 +204,7 @@ public final class EntitySelfTest {
                 int z = spawn.getZ() + (i / 16) * 3 - 24;
                 i++;
                 // forced for the test: an unticketed chunk unloads whenever the server lags, and its entities counted as removed
-                if (FORCED.add(net.minecraft.world.level.ChunkPos.asLong(x >> 4, z >> 4))) level.setChunkForced(x >> 4, z >> 4, true);
+                hold(level, x >> 4, z >> 4);
                 level.getChunk(x >> 4, z >> 4);
                 int y = voidLevel ? spawn.getY() : level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
                 Entity e = type.create(level);
@@ -253,7 +258,7 @@ public final class EntitySelfTest {
     private static void floor(ServerLevel level, int x0, int z0, int x1, int z1, int y) {
         for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) {
             for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
-                if (FORCED.add(net.minecraft.world.level.ChunkPos.asLong(cx, cz))) level.setChunkForced(cx, cz, true);
+                hold(level, cx, cz);
                 level.getChunk(cx, cz);
             }
         }
@@ -326,7 +331,7 @@ public final class EntitySelfTest {
         if (!SPAWNED.isEmpty()) {
             var level = SPAWNED.get(0).level();
             if (level instanceof ServerLevel server) {
-                for (long c : FORCED) server.setChunkForced(net.minecraft.world.level.ChunkPos.getX(c), net.minecraft.world.level.ChunkPos.getZ(c), false);
+                for (long c : FORCED) org.kylebeep.legacyconnector.core.TestChunks.release(server, new net.minecraft.world.level.ChunkPos(c));
             }
         }
         FORCED.clear();

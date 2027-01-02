@@ -5,6 +5,9 @@ network handler of its own after Forge's ``fml:packet_handler`` when the client 
 client: a DrawBlockHighlightEvent handler draws its own outline (here red, so a picture can count it) with lines and cancels the game's, and an
 overlay handler takes Minecraft.ingameGUI for a GuiIngameForge.
 
+A second entity is built like that mod's vehicle: an EntityLivingBase that is no EntityLiving, with a part, which counts up a value of its own in data
+watcher slot 11 on the server (scenario seatpart1710-craft).
+
 The class files are compiled against stand-ins of the game's, Forge's and netty's classes written here (names and descriptors only; they stay out
 of the jar).
 
@@ -63,7 +66,17 @@ STUBS = {
                              "public static void glDepthMask(boolean b) {} }",
     "net/minecraft/network/Packet": "package net.minecraft.network; public abstract class Packet {}",
     "net/minecraft/network/NetworkManager": "package net.minecraft.network; public class NetworkManager { public io.netty.channel.Channel channel() { return null; } }",
-    "net/minecraft/nbt/NBTTagCompound": "package net.minecraft.nbt; public class NBTTagCompound {}",
+    "net/minecraft/nbt/NBTTagCompound": "package net.minecraft.nbt; public class NBTTagCompound { public void func_74776_a(String k, float v) {} "
+                                        "public float func_74760_g(String k) { return 0; } }",
+    "net/minecraft/item/ItemStack": "package net.minecraft.item; public class ItemStack {}",
+    "net/minecraft/entity/DataWatcher": "package net.minecraft.entity; public class DataWatcher { public void func_75682_a(int id, Object v) {} "
+                                        "public void func_75692_b(int id, Object v) {} public float func_111145_d(int id) { return 0; } }",
+    "net/minecraft/entity/EntityLivingBase": "package net.minecraft.entity; import net.minecraft.item.ItemStack; import net.minecraft.nbt.NBTTagCompound; "
+                                             "public abstract class EntityLivingBase extends Entity { public EntityLivingBase(net.minecraft.world.World w) { super(w); } "
+                                             "protected void func_70088_a() {} public void func_70037_a(NBTTagCompound t) {} "
+                                             "public void func_70014_b(NBTTagCompound t) {} public void func_70636_d() {} public abstract ItemStack func_70694_bm(); "
+                                             "public abstract ItemStack func_71124_b(int s); public abstract void func_70062_b(int s, ItemStack i); "
+                                             "public abstract ItemStack[] func_70035_c(); }",
     "net/minecraft/util/DamageSource": "package net.minecraft.util; public class DamageSource {}",
     "net/minecraft/entity/boss/EntityDragonPart": "package net.minecraft.entity.boss; public class EntityDragonPart {}",
     "net/minecraft/entity/IEntityMultiPart": "package net.minecraft.entity; public interface IEntityMultiPart { net.minecraft.world.World func_82194_d(); "
@@ -76,7 +89,8 @@ STUBS = {
                                                 "protected void func_70037_a(net.minecraft.nbt.NBTTagCompound t) {} "
                                                 "protected void func_70014_b(net.minecraft.nbt.NBTTagCompound t) {} }",
     "net/minecraft/entity/Entity": "package net.minecraft.entity; public abstract class Entity { public net.minecraft.world.World field_70170_p; "
-                                   "public double field_70165_t, field_70163_u, field_70161_v, field_70142_S, field_70137_T, field_70136_U; public Entity(net.minecraft.world.World w) {} "
+                                   "public double field_70165_t, field_70163_u, field_70161_v, field_70142_S, field_70137_T, field_70136_U; "
+                                   "protected DataWatcher field_70180_af; public int field_70173_aa; public Entity(net.minecraft.world.World w) {} "
                                    "protected abstract void func_70088_a(); protected abstract void func_70037_a(net.minecraft.nbt.NBTTagCompound t); "
                                    "protected abstract void func_70014_b(net.minecraft.nbt.NBTTagCompound t); public void func_70107_b(double x, double y, double z) {} "
                                    "protected void func_70105_a(float w, float h) {} public boolean func_70067_L() { return false; } "
@@ -100,6 +114,7 @@ public class SeatMod {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         EntityRegistry.registerModEntity(EntityLcSeat.class, "seat", 1, this, 80, 3, false);
+        EntityRegistry.registerModEntity(EntityLcCraft.class, "craft", 2, this, 64, 1, true);
         FMLCommonHandler.instance().bus().register(this);
     }
 
@@ -219,6 +234,56 @@ public class EntityLcSeat extends Entity implements IEntityMultiPart {
     protected void func_70088_a() {}
     protected void func_70037_a(NBTTagCompound tag) {}
     protected void func_70014_b(NBTTagCompound tag) {}
+}""",
+    "lctest/seat/EntityLcCraft": """package lctest.seat;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.IEntityMultiPart;
+import net.minecraft.entity.boss.EntityDragonPart;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.DamageSource;
+import net.minecraft.world.World;
+
+public class EntityLcCraft extends EntityLivingBase implements IEntityMultiPart {
+    private final EntityLcSeatPart[] parts;
+
+    public EntityLcCraft(World world) {
+        super(world);
+        func_70105_a(4.0F, 1.0F);
+        parts = new EntityLcSeatPart[] {new EntityLcSeatPart(world)};
+    }
+
+    protected void func_70088_a() {
+        super.func_70088_a();
+        field_70180_af.func_75682_a(11, Float.valueOf(1.0F));
+    }
+
+    public void func_70636_d() {
+        super.func_70636_d();
+        parts[0].func_70107_b(field_70165_t, field_70163_u + 1.0, field_70161_v);
+        if (!field_70170_p.field_72995_K && field_70173_aa % 10 == 0) {
+            field_70180_af.func_75692_b(11, Float.valueOf(field_70180_af.func_111145_d(11) + 1.0F));
+        }
+    }
+
+    public void func_70037_a(NBTTagCompound tag) {
+        super.func_70037_a(tag);
+        field_70180_af.func_75692_b(11, Float.valueOf(tag.func_74760_g("lcEnergy")));
+    }
+
+    public void func_70014_b(NBTTagCompound tag) {
+        super.func_70014_b(tag);
+        tag.func_74776_a("lcEnergy", field_70180_af.func_111145_d(11));
+    }
+
+    public Entity[] func_70021_al() { return parts; }
+    public World func_82194_d() { return field_70170_p; }
+    public boolean func_70965_a(EntityDragonPart part, DamageSource source, float amount) { return false; }
+    public ItemStack func_70694_bm() { return null; }
+    public ItemStack func_71124_b(int slot) { return null; }
+    public void func_70062_b(int slot, ItemStack stack) {}
+    public ItemStack[] func_70035_c() { return new ItemStack[0]; }
 }""",
     "lctest/seat/EntityLcSeatPart": """package lctest.seat;
 import net.minecraft.entity.Entity;

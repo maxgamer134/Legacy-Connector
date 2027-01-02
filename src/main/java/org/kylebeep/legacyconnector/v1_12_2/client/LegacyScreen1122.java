@@ -9,7 +9,12 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 import org.kylebeep.legacyconnector.v1_7_10.client.ScreenGuard;
 
 /** Hosts a 1.12.2 {@link GuiScreen} that has no container (config screens, manuals, client-only GUIs). */
-public class LegacyScreen1122 extends Screen implements ScreenGuard.Host {
+public class LegacyScreen1122 extends Screen implements ScreenGuard.Host, org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return legacy;
+    }
+
     private final GuiScreen legacy;
     private final KeyRouter1122 keys = new KeyRouter1122(true);
     private boolean failed;

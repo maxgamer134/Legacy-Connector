@@ -1,0 +1,15 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over the jars of suite mc120: it uses everything they register, then the gameplay gap
+# report follows (log lines "DRIVE ..."; logs/legacyconnector-drive.txt). Same jar lines as mc120.txt: change both together.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.20.1 florcraft-2.9.jar
+1.20.1 redstone-chunk-loader-1.0.0.jar
+1.20.1 TerraBlender-forge-1.20-3.0.0.163.jar
+1.20.1 BiomesOPlenty-1.20-18.0.0.559.jar
+1.20.1 advancednetherite-forge-2.0.2-1.20.jar
+1.20.1 mcw-mcwwindows-2.4.2-mc1.20forge.jar
+1.20.1 mcw-mcwfences-1.2.1-mc1.20forge.jar
+1.20.1 immersive_aircraft-0.5.2+1.20-forge.jar
+1.20.1 ExplorersCompass-1.20-1.3.2-forge.jar
+1.20 gravestone-1.20-1.0.3.jar

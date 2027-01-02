@@ -1,6 +1,6 @@
 # 1.12.2: stub ranking (synthesized members by number of jars)
 
-Generated 2026-11-23 by `tools/dev/agent-tasks/make_stub_ranking.py` from the offline probe of 721 jar(s) (654 links, 29 missing-dependency, 26 unresolved, 12 obsolete); 791 distinct synthesized members. Regenerate after implementing; implemented members drop out. Format: `n  member  # jars`.
+Generated 2026-11-23 by `tools/dev/agent-tasks/make_stub_ranking.py` from the offline probe of 719 jar(s) (652 links, 29 missing-dependency, 26 unresolved, 12 obsolete); 757 distinct synthesized members. Regenerate after implementing; implemented members drop out. Format: `n  member  # jars`.
 
 
 Triage 2026-12-12 (offline, against the current shim index; not regenerated): implemented `baubles.common.Config.renderBaubles` (true, Baubles'
@@ -8,7 +8,7 @@ default: synthesized it was false and add-ons skipped drawing their worn items),
 before, which add-ons pass to `String.format`), Waila `cbcore.LangUtil.translateG`. Probe artifacts, not shim gaps: `EntityTameable.NO_ANIMATION`
 and `getAnimation` (llibrary's `IAnimatedEntity` constant/method reached through the mod's own class: the JVM resolves superinterfaces before the
 superclass), `ICapabilityProvider.node/onConnect/...` (OpenComputers' `Environment` methods of a mod class), the `...Gas` members (an add-on's
-interface methods), SRP `IStringSerializable.ADA_BIG...` (the mod's enum). `Minecraft.getTutorial()` answers a blank synthesized client object (the
+interface methods), `Minecraft.getTutorial()` answers a blank synthesized client object (the
 tutorial does not exist on the host), adequate. Left: `RenderGlobal`/`RenderChunk`/`ForgeHooksClient` render hooks and `GuiContainer.updateDragSplitting`
 (client; needs a client to judge), JEI 4 internals (`IModRegistry.addGlobalGuiHandlers`, `IRecipeRegistry.getRecipeCategory`: the JEI 1.12.2 bridge's area).
 
@@ -22,16 +22,6 @@ tutorial does not exist on the host), adequate. Left: `RenderGlobal`/`RenderChun
   2  net.minecraft.item.Item.getItemStackDisplayNameGas(Lnet.minecraft.item.ItemStack;)Ljava.lang.String;  # AEAdditions-1.12.2-1.3.8.jar, ExtraCells-1.12.2-2.6.7.jar
   2  net.minecraft.item.Item.getSubItemsGas(Lnet.minecraft.util.NonNullList;)V  # AEAdditions-1.12.2-1.3.8.jar, ExtraCells-1.12.2-2.6.7.jar
   2  net.minecraft.pathfinding.WalkNodeProcessor.currentEntity:Lnet.minecraft.entity.EntityLiving;  # Chocolate_Quest_Repoured-1.12.2-2.6.15B.jar, lepidodendron-1.12.2-63.02.jar
-  2  net.minecraft.util.IStringSerializable.ADA_BIG:Lcom.dhanantry.scapeandrunparasites.block.BlockGore$EnumType;  # SRPExtra-1.9.8.jar, srpcotesia-1.12.2-1.3.4h1.jar
-  2  net.minecraft.util.IStringSerializable.ADA_FLAT:Lcom.dhanantry.scapeandrunparasites.block.BlockGore$EnumType;  # SRPExtra-1.9.8.jar, srpcotesia-1.12.2-1.3.4h1.jar
-  2  net.minecraft.util.IStringSerializable.PRI_BIG:Lcom.dhanantry.scapeandrunparasites.block.BlockGore$EnumType;  # SRPExtra-1.9.8.jar, srpcotesia-1.12.2-1.3.4h1.jar
-  2  net.minecraft.util.IStringSerializable.PRI_FLAT:Lcom.dhanantry.scapeandrunparasites.block.BlockGore$EnumType;  # SRPExtra-1.9.8.jar, srpcotesia-1.12.2-1.3.4h1.jar
-  2  net.minecraft.util.IStringSerializable.PURE_BIG:Lcom.dhanantry.scapeandrunparasites.block.BlockGore$EnumType;  # SRPExtra-1.9.8.jar, srpcotesia-1.12.2-1.3.4h1.jar
-  2  net.minecraft.util.IStringSerializable.PURE_FLAT:Lcom.dhanantry.scapeandrunparasites.block.BlockGore$EnumType;  # SRPExtra-1.9.8.jar, srpcotesia-1.12.2-1.3.4h1.jar
-  2  net.minecraft.util.IStringSerializable.SIM_BIG:Lcom.dhanantry.scapeandrunparasites.block.BlockGore$EnumType;  # SRPExtra-1.9.8.jar, srpcotesia-1.12.2-1.3.4h1.jar
-  2  net.minecraft.util.IStringSerializable.SIM_FLAT:Lcom.dhanantry.scapeandrunparasites.block.BlockGore$EnumType;  # SRPExtra-1.9.8.jar, srpcotesia-1.12.2-1.3.4h1.jar
-  2  net.minecraft.world.storage.WorldSavedData.get(Lnet.minecraft.world.World;)Lcom.dhanantry.scapeandrunparasites.world.SRPSaveData;  # SRPExtra-1.9.8.jar, srpcotesia-1.12.2-1.3.4h1.jar
-  2  net.minecraft.world.storage.WorldSavedData.setTotalKills(IIZLnet.minecraft.world.World;Z)Z  # SRPExtra-1.9.8.jar, srpcotesia-1.12.2-1.3.4h1.jar
   2  net.minecraftforge.common.capabilities.ICapabilityProvider.canConnect(Lnet.minecraft.util.EnumFacing;)Z  # EnderIO-1.12.2-5.3.70.jar, EnderIO-1.12.2-5.3.72.jar
   2  net.minecraftforge.common.capabilities.ICapabilityProvider.node()Lli.cil.oc.api.network.Node;  # EnderIO-1.12.2-5.3.70.jar, EnderIO-1.12.2-5.3.72.jar
   2  net.minecraftforge.common.capabilities.ICapabilityProvider.node(Lcom.enderio.core.common.util.DyeColor;)Lli.cil.oc.api.network.Node;  # EnderIO-1.12.2-5.3.70.jar, EnderIO-1.12.2-5.3.72.jar
@@ -48,13 +38,7 @@ tutorial does not exist on the host), adequate. Left: `RenderGlobal`/`RenderChun
   1  net.minecraft.advancements.AdvancementTreeNode.layout(Lnet.minecraft.advancements.Advancement;)V  # Placebo-1.12.2-1.6.0.jar
   1  net.minecraft.block.BlockContainer.getBlockLiquidHeight(Lnet.minecraft.world.World;Lnet.minecraft.util.math.BlockPos;Lnet.minecraft.block.state.IBlockState;Lnet.minecraft.block.material.Material;)F  # ExtraCells-1.12.2-2.6.7.jar
   1  net.minecraft.block.BlockContainer.getStateAtViewpoint(Lnet.minecraft.block.state.IBlockState;Lnet.minecraft.world.IBlockAccess;Lnet.minecraft.util.math.BlockPos;Lnet.minecraft.util.math.Vec3d;)Lnet.minecraft.block.state.IBlockState;  # ExtraCells-1.12.2-2.6.7.jar
-  1  net.minecraft.entity.Entity.getOwner()Lnet.minecraft.entity.EntityLivingBase;  # srpcotesia-1.12.2-1.3.4h1.jar
-  1  net.minecraft.entity.Entity.setOwner(Lnet.minecraft.entity.EntityLivingBase;)V  # srpcotesia-1.12.2-1.3.4h1.jar
   1  net.minecraft.entity.ai.attributes.AttributeModifier.initShrinkingModifier()V  # Artifacts-1.12.2-1.2.3.jar
-  1  net.minecraft.entity.monster.EntityMob.attackEntityAsMobMinimum(Lnet.minecraft.entity.EntityLivingBase;)Z  # srpcotesia-1.12.2-1.3.4h1.jar
-  1  net.minecraft.entity.monster.EntityMob.getFeral()Lcom.dhanantry.scapeandrunparasites.entity.ai.misc.EntityPFeral;  # SRPExtra-1.9.8.jar
-  1  net.minecraft.entity.monster.EntityMob.isBeingPossessed()Z  # srpcotesia-1.12.2-1.3.4h1.jar
-  1  net.minecraft.entity.monster.EntityMob.setBurrowed(Z)V  # srpcotesia-1.12.2-1.3.4h1.jar
   1  net.minecraft.entity.passive.EntityTameable.getAnimation()Lnet.ilexiconn.llibrary.server.animation.Animation;  # lepidodendron-1.12.2-63.02.jar
   1  net.minecraft.entity.passive.EntityVillager$ListEnchantedBookForEmeralds.<init>()V  # moreplanets-mc1.12.2-v2.4.1.jar
   1  net.minecraft.entity.player.EntityPlayer.updateCape()V  # MenuMobs-1.12.2-1.21.jar
@@ -84,7 +68,6 @@ tutorial does not exist on the host), adequate. Left: `RenderGlobal`/`RenderChun
   1  net.minecraft.tileentity.TileEntity.addToIc2EnergyNetwork()V  # omlib-1.12.2-3.1.4-249.jar
   1  net.minecraft.tileentity.TileEntity.getEUCapability(Lnet.minecraftforge.common.capabilities.Capability;Lnet.minecraft.util.EnumFacing;)Ljava.lang.Object;  # omlib-1.12.2-3.1.4-249.jar
   1  net.minecraft.tileentity.TileEntity.getRFCapability(Lnet.minecraftforge.common.capabilities.Capability;Lnet.minecraft.util.EnumFacing;)Ljava.lang.Object;  # omlib-1.12.2-3.1.4-249.jar
-  1  net.minecraft.tileentity.TileEntity.getRSChance(B)D  # srpcotesia-1.12.2-1.3.4h1.jar
   1  net.minecraft.tileentity.TileEntity.getTeslaCapability(Lnet.minecraftforge.common.capabilities.Capability;Lnet.minecraft.util.EnumFacing;)Ljava.lang.Object;  # omlib-1.12.2-3.1.4-249.jar
   1  net.minecraft.tileentity.TileEntity.hasEUCapability(Lnet.minecraftforge.common.capabilities.Capability;Lnet.minecraft.util.EnumFacing;)Z  # omlib-1.12.2-3.1.4-249.jar
   1  net.minecraft.tileentity.TileEntity.hasRFCapability(Lnet.minecraftforge.common.capabilities.Capability;Lnet.minecraft.util.EnumFacing;)Z  # omlib-1.12.2-3.1.4-249.jar
@@ -94,10 +77,6 @@ tutorial does not exist on the host), adequate. Left: `RenderGlobal`/`RenderChun
   1  net.minecraft.tileentity.TileEntity.removeTileFromENet()V  # nuclearcraft-1.12.2-2.19.jar
   1  net.minecraft.tileentity.TileEntity.transferToRFMachine(Lnet.minecraft.tileentity.TileEntity;ILnet.minecraft.util.EnumFacing;)I  # _NTM-Extended-1.12.2-3.0.3.jar
   1  net.minecraft.util.EnumTypeAdapterFactory.<init>()V  # minecolonies-1.12.2-0.11.841-BETA-universal.jar
-  1  net.minecraft.util.IStringSerializable.ADA_SMALL:Lcom.dhanantry.scapeandrunparasites.block.BlockGore$EnumType;  # SRPExtra-1.9.8.jar
-  1  net.minecraft.util.IStringSerializable.PRI_SMALL:Lcom.dhanantry.scapeandrunparasites.block.BlockGore$EnumType;  # SRPExtra-1.9.8.jar
-  1  net.minecraft.util.IStringSerializable.PURE_SMALL:Lcom.dhanantry.scapeandrunparasites.block.BlockGore$EnumType;  # SRPExtra-1.9.8.jar
-  1  net.minecraft.util.IStringSerializable.SIM_SMALL:Lcom.dhanantry.scapeandrunparasites.block.BlockGore$EnumType;  # SRPExtra-1.9.8.jar
   1  net.minecraft.util.ITickable.sendLoad()V  # gendustry-1.6.5.8-mc1.12.2.jar
   1  net.minecraft.util.ITickable.sendUnload()V  # gendustry-1.6.5.8-mc1.12.2.jar
   1  net.minecraft.util.math.AxisAlignedBB.getCornerX(Lnet.minecraft.util.math.AxisAlignedBB;Lcom.creativemd.creativecore.common.utils.math.box.BoxUtils$BoxCorner;)D  # CreativeCore_v1.10.70_mc1.12.2.jar
@@ -113,8 +92,6 @@ tutorial does not exist on the host), adequate. Left: `RenderGlobal`/`RenderChun
   1  net.minecraft.world.gen.structure.template.Template.addEntitiesToWorld(Lnet.minecraft.world.World;Lnet.minecraft.util.math.BlockPos;Lnet.minecraft.util.Mirror;Lnet.minecraft.util.Rotation;Lnet.minecraft.world.gen.structure.StructureBoundingBox;)V  # ThaumicAugmentation-1.12.2-2.1.8.jar
   1  net.minecraft.world.storage.MapStorage.saveData(Lnet.minecraft.world.storage.WorldSavedData;)V  # ChickenChunks-1.12.2-2.4.2.74-universal.jar
   1  net.minecraft.world.storage.SaveDataMemoryStorage.<init>()V  # blockdrops-1.12.2-1.4.0.jar
-  1  net.minecraft.world.storage.WorldSavedData.setCooldown(ILnet.minecraft.world.World;I)V  # srpcotesia-1.12.2-1.3.4h1.jar
-  1  net.minecraft.world.storage.WorldSavedData.setEvolutionPhase(IBZLnet.minecraft.world.World;Z)Z  # srpcotesia-1.12.2-1.3.4h1.jar
   1  net.minecraft.world.storage.loot.conditions.EntityHasProperty.properties:[Lnet.minecraft.world.storage.loot.properties.EntityProperty;  # JustEnoughResources-1.12.2-0.9.2.60.jar
   1  net.minecraftforge.common.DungeonHooks$DungeonMob.itemWeight:I  # defiledlands-1.12.2-1.4.3.jar
   1  net.minecraftforge.common.ForgeModContainer.forgeCloudsEnabled:Z  # AsmodeusCore-1.12.2-1.0.5.jar
@@ -125,17 +102,9 @@ tutorial does not exist on the host), adequate. Left: `RenderGlobal`/`RenderChun
   1  net.minecraftforge.common.capabilities.ICapabilityProvider.getMonitorableAccessor_Internal(Lcom.kotori316.fluidtank.tiles.Connection;Lnet.minecraftforge.common.capabilities.Capability;)Ljava.lang.Object;  # LargeFluidTank-12.5.3.jar
   1  net.minecraftforge.common.capabilities.ICapabilityProvider.isMonitorableAccessor_Internal(Lnet.minecraftforge.common.capabilities.Capability;)Z  # LargeFluidTank-12.5.3.jar
   1  net.minecraftforge.common.config.Configuration$UnicodeInputStreamReader.<init>(Ljava.io.InputStream;Ljava.lang.String;)V  # bettercaves-1.12.2-2.0.4.jar
-  1  net.minecraftforge.common.config.IFieldWrapper.getCategory()Ljava.lang.String;  # srpcotesia-1.12.2-1.3.4h1.jar
-  1  net.minecraftforge.common.config.IFieldWrapper.getKeys()[Ljava.lang.String;  # srpcotesia-1.12.2-1.3.4h1.jar
-  1  net.minecraftforge.common.config.IFieldWrapper.getValue(Ljava.lang.String;)Ljava.lang.Object;  # srpcotesia-1.12.2-1.3.4h1.jar
-  1  net.minecraftforge.common.config.IFieldWrapper.handlesKey(Ljava.lang.String;)Z  # srpcotesia-1.12.2-1.3.4h1.jar
-  1  net.minecraftforge.common.config.IFieldWrapper.hasKey(Ljava.lang.String;)Z  # srpcotesia-1.12.2-1.3.4h1.jar
-  1  net.minecraftforge.common.config.IFieldWrapper.setValue(Ljava.lang.String;Ljava.lang.Object;)V  # srpcotesia-1.12.2-1.3.4h1.jar
-  1  net.minecraftforge.common.config.IFieldWrapper.setupConfiguration(Lnet.minecraftforge.common.config.Configuration;Ljava.lang.String;Ljava.lang.String;ZZZ)V  # srpcotesia-1.12.2-1.3.4h1.jar
   1  net.minecraftforge.common.util.CompoundDataFixer.<init>(Lnet.minecraft.util.datafix.DataFixer;)V -> ()V  # Treasure2-mc1.12.2-f14.23.5.2859-v2.1.1.jar
   1  net.minecraftforge.common.util.EnumHelper.addStatus(Ljava.lang.String;)Lnet.minecraft.entity.player.EntityPlayer$SleepResult;  # SCP Lockdown-1.12.2-2.4.3-release.jar
   1  net.minecraftforge.event.ForgeEventFactory.onEnchantmentLevelSet(Lnet.minecraft.world.World;Lnet.minecraft.util.math.BlockPos;IILnet.minecraft.item.ItemStack;I)I  # ImprovableSkills-1.12.2-12.4.68.jar
-  1  net.minecraftforge.event.ForgeEventFactory.onPlayerDrops(Lnet.minecraft.entity.player.EntityPlayer;Lnet.minecraft.util.DamageSource;Ljava.util.List;Z)V  # srpcotesia-1.12.2-1.3.4h1.jar
   1  net.minecraftforge.event.RegistryEvent$Register.setModContainer(Lnet.minecraftforge.fml.common.ModContainer;)V  # HammerLib-1.12.2-12.2.66.jar
   1  net.minecraftforge.event.world.BlockEvent$PlaceEvent.getItemInHand()Lnet.minecraft.item.ItemStack;  # fxcontrol-1.12-0.1.15.jar
   1  net.minecraftforge.fluids.Fluid.<init>(Ljava.lang.String;Lnet.minecraft.util.ResourceLocation;Lnet.minecraft.util.ResourceLocation;Lnet.minecraft.util.ResourceLocation;Ljava.awt.Color;)V -> (Ljava.lang.String;Lnet.minecraft.util.ResourceLocation;Lnet.minecraft.util.ResourceLocation;Ljava.awt.Color;)V  # hbm-1.8.4a-G.jar
@@ -168,7 +137,6 @@ tutorial does not exist on the host), adequate. Left: `RenderGlobal`/`RenderChun
   1  net.minecraftforge.fml.common.network.FMLEventChannel.sendToAllTracking(Lnet.minecraftforge.fml.common.network.internal.FMLProxyPacket;Lnet.minecraftforge.fml.common.network.NetworkRegistry$TargetPoint;)V  # HammerLib-1.12.2-12.2.66.jar
   1  net.minecraftforge.fml.common.network.FMLNetworkEvent$CustomPacketRegistrationEvent.getOperation()Ljava.lang.String;  # modularwarfare-shining-2024.2.4.6f-fix1.jar
   1  net.minecraftforge.fml.common.network.FMLNetworkEvent$CustomPacketRegistrationEvent.getRegistrations()Lcom.google.common.collect.ImmutableSet;  # modularwarfare-shining-2024.2.4.6f-fix1.jar
-  1  net.minecraftforge.fml.common.network.NetworkRegistry.channels:Ljava.util.EnumMap;  # srpcotesia-1.12.2-1.3.4h1.jar
   1  net.minecraftforge.fml.common.network.PacketLoggingHandler.<init>()V  # [1.12.2]-Epic-Knights-Armor-and-Weapons-6.2v(uncomplete).jar
   1  net.minecraftforge.fml.common.network.handshake.NetworkDispatcher.get(Lnet.minecraft.network.NetworkManager;)Lnet.minecraftforge.fml.common.network.handshake.NetworkDispatcher;  # LibVulpes-1.12.2-0.4.2-75-universal.jar
   1  net.minecraftforge.fml.common.network.internal.FMLProxyPacket.<init>(Lnet.minecraft.network.play.server.SPacketCustomPayload;)V -> (Lnet.minecraft.network.PacketBuffer;Ljava.lang.String;)V  # industrialcraft-2-2.8.222-ex112.jar
@@ -229,7 +197,7 @@ tutorial does not exist on the host), adequate. Left: `RenderGlobal`/`RenderChun
   2  net.minecraft.client.gui.GuiScreenOptionsSounds.<init>(Lnet.minecraft.client.gui.GuiScreen;Lnet.minecraft.client.settings.GameSettings;)V  # CustomMainMenu-MC1.12.2-2.0.9.1.jar, IC2Classic-1.12.2-1.5.15.jar
   2  net.minecraft.client.gui.inventory.GuiContainer.drawJEIHighlights()V  # OpenComputers-MC1.12.2-1.7.5.192.jar, OpenComputers-MC1.12.2-1.8.10+258943363.jar
   2  net.minecraft.client.gui.inventory.GuiContainer.resetJEIHighlights()V  # OpenComputers-MC1.12.2-1.7.5.192.jar, OpenComputers-MC1.12.2-1.8.10+258943363.jar
-  2  net.minecraft.client.model.ModelShulkerBullet.<init>()V  # champions-1.12.2-1.0.11.10.jar, srpcotesia-1.12.2-1.3.4h1.jar
+  1  net.minecraft.client.model.ModelShulkerBullet.<init>()V  # champions-1.12.2-1.0.11.10.jar
   2  net.minecraft.client.network.NetHandlerPlayClient.handleCustomSound(Lnet.minecraft.network.play.server.SPacketCustomSound;)V  # HammerLib-1.12.2-12.2.66.jar, HammerLib-1.12.2-2.0.6.32.jar
   2  net.minecraft.client.renderer.ActiveRenderInfo.updateRenderInfo(Lnet.minecraft.entity.Entity;Z)V  # JurassicReborn-1.12.2-1.3.4.jar, 永爱之刃-v11削弱.jar
   2  net.minecraft.client.renderer.BufferBuilder.putColorRGBA(IIII)V  # Call to Battle 3.jar, SilentLib-1.12.2-3.0.14+168.jar
@@ -358,7 +326,6 @@ tutorial does not exist on the host), adequate. Left: `RenderGlobal`/`RenderChun
   1  net.minecraft.client.network.NetHandlerPlayClient.access$100(Lnet.minecraft.client.network.NetHandlerPlayClient;)Lnet.minecraft.network.NetworkManager;  # 永爱之刃-v11削弱.jar
   1  net.minecraft.client.network.NetHandlerPlayClient.access$200(Lnet.minecraft.client.network.NetHandlerPlayClient;)Lcom.google.common.util.concurrent.FutureCallback;  # 永爱之刃-v11削弱.jar
   1  net.minecraft.client.network.NetHandlerPlayClient.handleRespawn(Lnet.minecraft.network.play.server.SPacketRespawn;)V  # Galacticraft-1.12.2-4.0.6.jar
-  1  net.minecraft.client.particle.ParticleFallingDust.<init>(Lnet.minecraft.world.World;DDDFFF)V  # srpcotesia-1.12.2-1.3.4h1.jar
   1  net.minecraft.client.particle.ParticleFootStep.<init>(Lnet.minecraft.client.renderer.texture.TextureManager;Lnet.minecraft.world.World;DDD)V  # Modern-Warfare-Cubed-0.1.9.jar
   1  net.minecraft.client.renderer.BufferBuilder.quadSprite:Lnet.minecraft.client.renderer.texture.TextureAtlasSprite;  # NTM-CE-1.12.2-2.6.1.0.jar
   1  net.minecraft.client.renderer.BufferBuilder.quadSprites:[Lnet.minecraft.client.renderer.texture.TextureAtlasSprite;  # NTM-CE-1.12.2-2.6.1.0.jar
@@ -488,7 +455,6 @@ tutorial does not exist on the host), adequate. Left: `RenderGlobal`/`RenderChun
   1  net.minecraft.client.renderer.entity.RenderBat.<init>(Lnet.minecraft.client.renderer.entity.RenderManager;)V  # NarutoMod-1.12.2-0.3.1.beta.jar
   1  net.minecraft.client.renderer.entity.RenderDragon.renderCrystalBeams(DDDFDDDIDDD)V  # Chocolate_Quest_Repoured-1.12.2-2.6.15B.jar
   1  net.minecraft.client.renderer.entity.RenderFireball.doRender(Lnet.minecraft.entity.projectile.EntityFireball;DDDFF)V  # Instrumental-Mobs-1.2.1.jar
-  1  net.minecraft.client.renderer.entity.RenderLiving.TEXTURE3:Lnet.minecraft.util.ResourceLocation;  # SRPExtra-1.9.8.jar
   1  net.minecraft.client.resources.DefaultPlayerSkin.TEXTURE_ALEX:Lnet.minecraft.util.ResourceLocation;  # _supermartijn642corelib-1.1.26b-forge-mc1.12.jar
   1  net.minecraft.client.resources.DefaultPlayerSkin.TEXTURE_STEVE:Lnet.minecraft.util.ResourceLocation;  # _supermartijn642corelib-1.1.26b-forge-mc1.12.jar
   1  net.minecraft.client.resources.DefaultPlayerSkin.isSlimSkin(Ljava.util.UUID;)Z  # _supermartijn642corelib-1.1.26b-forge-mc1.12.jar

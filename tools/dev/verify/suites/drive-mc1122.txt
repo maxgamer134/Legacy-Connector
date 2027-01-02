@@ -1,0 +1,15 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.12.2, first half: machines and storage of the 1.12.2 shim.
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned from other suites and scenes (jars/drive-mc1122.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.12.2 Mekanism-1.12.2-9.8.3.390.jar
+1.12.2 MekanismGenerators-1.12.2
+1.12.2 MekanismTools-1.12.2
+1.12.2 ImmersiveEngineering-0.12
+1.12.2 EnderIO-1.12.2-5.3.72
+1.12.2 EnderCore-1.12.2-0.5.78.jar
+1.12.2 EnderStorage-1.12.2-2.4.6.137-universal
+1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal.jar
+1.12.2 Baubles-1.12

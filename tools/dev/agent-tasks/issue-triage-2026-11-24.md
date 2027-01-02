@@ -14,7 +14,7 @@ Class codes: CC = CLOSE-CONFIRMED, CAND = CLOSE-CANDIDATE, AWAIT = AWAITING-REPO
 | 105 | 1.7.10 | Traincraft CE | AWAIT | us 11-22 | fluid fix on master, retest asked 2 days ago | none |
 | 106 | 1.7.10 | Starminer | FNA (partly) | us 10-31 | squid model a66483e7c + coremod hook replay 6c13b3225 (names #106) on master, not announced; rest open | comment; jar missing |
 | 107 | 1.7.10 | Witchery | UNANS | nmills3 11-22 | mirror fixed; vampire ritual still does not trigger (nobody replied) | FIX vampire ritual |
-| 110 | 1.12.2 | SRParasites | CAND | reporter 10-31 | fixes in 0.3.8 (c916aa9b2, 0c7f21bc5), reporter said he would test next morning, silent 24 d | ask before closing |
+| 110 | 1.12.2 | a mob mod | CAND | reporter 10-31 | fixes in 0.3.8 (c916aa9b2, 0c7f21bc5), reporter said he would test next morning, silent 24 d | ask before closing |
 | 112 | 1.7.10 | ProjectE | AWAIT | us 11-22 | EMC + bag name fixed (2a6681c7c); gem boots step assist status unknown | none |
 | 113 | 1.12.2 | Kindred Legacy | PB | sm644me 11-24 | spawns/textures fixed; enchantment crash root cause unknown (worker); new log 11-24 | reply with log analysis |
 | 114 | 1.12.2 | HBM NTM-CE + CTM | UNANS | JayTheCoderX 11-01 | loads since 0.3.12; "radiation, models, bombs don't work", never answered; label lowpriority | ask for latest.log |
@@ -85,7 +85,7 @@ Evidence: `gh issue view`, `git log origin/master`, `origin/master..batch2`, `--
 
 | # | ver | mod | class | last speaker + date | state | action |
 |---|---|---|---|---|---|---|
-| 158 | 1.12.2 | Scape and Run Parasites | AWAITING-REPORTER | us 2026-11-08 | red cubes, scanner paper, forge:obj fixed (cd8818c7, 6293236c2); black relay only in reporter's pack, bisect asked 16 d ago | ask once more / close as not reproducible |
+| 158 | 1.12.2 | a mob mod | AWAITING-REPORTER | us 2026-11-08 | red cubes, scanner paper, forge:obj fixed (cd8818c7, 6293236c2); black block only in reporter's pack, bisect asked 16 d ago | ask once more / close as not reproducible |
 | 166 | 1.12.2 | Astral Sorcery | CLOSE-CANDIDATE | us 2026-11-06 | v0.3.23 retest asked, silent 18 d | ask to close |
 | 167 | 1.7.10 | Aether II 1.6 | BLOCKED | us 2026-11-15 | reporter confirmed all fixed except overworld mobs spawning in the Aether | needs comparison with original; jar not local |
 | 168 | 1.7.10 / 1.12.2 | EnderIO | FIXABLE-NOW | us 2026-11-16 | 1.12.2 painted blocks fixed; 1.7.10 unpainted wall/fence gate item textures untouched | see group C |

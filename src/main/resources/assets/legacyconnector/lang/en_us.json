@@ -1,4 +1,5 @@
 {
+  "commands.locate.legacyconnector.not_built": "No %s has been built in this world yet. A mod's own code places it, so it can only be found once it has been built.",
   "attribute.name.legacyconnector.hitbox_width": "Hitbox Width",
   "attribute.name.legacyconnector.hitbox_height": "Hitbox Height",
   "attribute.name.legacyconnector.eye_height": "Eye Height",

@@ -143,6 +143,18 @@ class InPlaceStructureGuardTest {
         return InPlaceStructureGuard.allowWrite(region, pos, state) && region.setBlock(pos, state, 2);
     }
 
+    /** A write that left its generation region and waited for the chunk is asked when it is placed: it had passed by the rule, and it cleared buildings. */
+    @Test
+    void aWriteThatWaitedForTheChunkDoesNotClearTheHouse() {
+        InPlaceStructureGuard.run(region, this, () -> { });
+        BlockPos wall = new BlockPos(3, 12, 3);
+        region.blocks.put(wall, Blocks.OAK_PLANKS.defaultBlockState());
+        var air = Blocks.AIR.defaultBlockState();
+        assertTrue(InPlaceStructureGuard.refusesHeld(region.getLevel(), region, wall, air));
+        assertEquals(false, InPlaceStructureGuard.refusesHeld(region.getLevel(), region, new BlockPos(12, 12, 3), air), "beside the house");
+        assertEquals(false, InPlaceStructureGuard.refusesHeld(region.getLevel(), region, new BlockPos(5, 30, 5), Blocks.STONE.defaultBlockState()), "open ground");
+    }
+
     @Test
     void openGroundAroundTheHousesIsBuiltOn() {
         int[] placed = {0};

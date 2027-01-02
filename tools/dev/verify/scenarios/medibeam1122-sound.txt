@@ -1,0 +1,39 @@
+# #178, a weapon mod's healing sound, by the way it travels (our own mod, gen_medibeam_mod.py; no downloaded jar): the server changes a value in an
+# EntityDataManager a capability holds, writes it into a message, the client reads it with setEntryValues, and on a change starts a repeating MovingSound
+# at the player. Each expect is one step, in order: the first that fails is where the sound is lost. Controls: a vanilla plain and tickable sound, and a plain
+# 1.12.2 sound the mod plays beside the tickable one. In the same tick the mod plays a looping weapon sound and ends it at once, as a weapon mod
+# replaces a player's sound. The healing sound plays once and is at 0,0,0 when it is played, 150 blocks from the player: 1.12.2 heard it all the same.
+failures: all
+mods: 1.12.2 lctestmedibeam-1.0
+cmd /gamerule doMobSpawning false
+cmd /gamemode creative @s
+cmd /give @s minecraft:stick
+slot 0
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/medibeam1122-sound.js").normalize().toAbsolutePath())); "loaded"
+# the test games' options have master volume 0, at which the game plays no sound at all, vanilla's neither
+js LCM.engine()
+js LCM.volume(1.0)
+expect ^ENGINE loaded true master 1(\.0)? neutral 1(\.0)?$ :: LCM.engine()
+js LCM.controls()
+wait 10
+expect ^control-plain offered true active true$ :: LCM.played("control-plain")
+expect ^control-tickable offered true active true$ :: LCM.played("control-tickable")
+js java.lang.System.clearProperty("lcmedi"); java.lang.System.setProperty("lcmedi.heal", String(mc.player.getId())); "ordered " + mc.player.getId()
+wait 60
+js "TRACE " + java.lang.System.getProperty("lcmedi", "nothing")
+expect ^server-set$ :: /S:set -1 to [1-9]\d* dirty true;/.test(java.lang.System.getProperty("lcmedi",""))?"server-set":java.lang.System.getProperty("lcmedi","nothing")
+expect ^server-sent$ :: /S:send 1 entries;/.test(java.lang.System.getProperty("lcmedi",""))?"server-sent":java.lang.System.getProperty("lcmedi","nothing")
+expect ^client-received$ :: /C:received key 0 value [1-9]\d*;/.test(java.lang.System.getProperty("lcmedi",""))?"client-received":java.lang.System.getProperty("lcmedi","nothing")
+expect ^client-changed$ :: /C:before -1 after [1-9]\d*;/.test(java.lang.System.getProperty("lcmedi",""))?"client-changed":java.lang.System.getProperty("lcmedi","nothing")
+expect ^played$ :: /C:play;/.test(java.lang.System.getProperty("lcmedi",""))?"played":java.lang.System.getProperty("lcmedi","nothing")
+expect ^legacy-plain offered true active true$ :: LCM.played("legacy-plain")
+expect ^legacy-tickable offered true active true$ :: LCM.played("legacy-tickable")
+expect ^ticked$ :: /C:update;/.test(java.lang.System.getProperty("lcmedi",""))?"ticked":java.lang.System.getProperty("lcmedi","nothing")
+expect ^playing$ :: /C:playing after 10 ticks true weapon updates \d+;/.test(java.lang.System.getProperty("lcmedi",""))?"playing":java.lang.System.getProperty("lcmedi","nothing")
+expect ^weapon offered true active true$ :: LCM.played("weapon")
+expect ^weapon playing false$ :: LCM.now("weapon")
+js LCM.volume(0.0)
+logabsent A legacy moving sound failed
+logabsent The 1\.12\.2 sound .* could not be played
+logabsent Unable to play unknown soundEvent: lctestmedibeam

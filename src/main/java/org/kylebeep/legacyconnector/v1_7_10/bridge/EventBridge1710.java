@@ -1508,8 +1508,9 @@ public final class EventBridge1710 {
             replacedHatPlayer = null;
             legacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient.mcc$connectionClosed();
             if (!wants(fml(), legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent.class)) return;
-            fml().post(new legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent(
-                    legacyconnector.v1_7_10.net.minecraft.network.NetworkManager.mcc$of(e.getConnection())));
+            org.kylebeep.legacyconnector.core.client.LeavingServer.during(e.getConnection() != null && e.getConnection().isMemoryConnection(), () ->
+                    fml().post(new legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent(
+                            legacyconnector.v1_7_10.net.minecraft.network.NetworkManager.mcc$of(e.getConnection()))));
         });
         org.kylebeep.legacyconnector.v1_7_10.client.DimensionSounds1710.register(gameBus);
         org.kylebeep.legacyconnector.v1_7_10.client.CoremodClientSites.register(gameBus); // client places of legacy coremod hooks

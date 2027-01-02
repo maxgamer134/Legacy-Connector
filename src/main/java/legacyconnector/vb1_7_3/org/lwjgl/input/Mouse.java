@@ -163,13 +163,20 @@ public class Mouse {
     public static boolean isGrabbed() {
         if (!window()) return false;
         try {
-            return net.minecraft.client.Minecraft.getInstance().mouseHandler.isMouseGrabbed();
+            return org.kylebeep.legacyconnector.core.client.ModCursorClient.CURSOR.hidden()
+                    || net.minecraft.client.Minecraft.getInstance().mouseHandler.isMouseGrabbed();
         } catch (RuntimeException | LinkageError e) {
             return false;
         }
     }
 
+    /** Frees or takes the pointer ({@link org.kylebeep.legacyconnector.core.input.ModCursor}). */
     public static void setGrabbed(boolean grab) {
+        try {
+            org.kylebeep.legacyconnector.core.client.ModCursorClient.set(grab);
+        } catch (RuntimeException | LinkageError e) {
+            // no client
+        }
     }
 
     public static boolean isInsideWindow() {

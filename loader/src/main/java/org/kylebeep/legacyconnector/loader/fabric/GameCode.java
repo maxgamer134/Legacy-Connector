@@ -34,7 +34,7 @@ public final class GameCode implements AutoCloseable {
     }
 
     /** The jars of a production launch, where NeoForge's installer put them, or of a development launch; {@link #NONE} when they are not there. */
-    static GameCode installed() {
+    public static GameCode installed() {
         try {
             String libraries = System.getProperty("libraryDirectory");
             if (libraries == null) {
@@ -86,7 +86,7 @@ public final class GameCode implements AutoCloseable {
     }
 
     /** The class the game runs: NeoForge's patched one, else Mojang's. */
-    synchronized ClassNode host(String name) {
+    public synchronized ClassNode host(String name) {
         ClassNode known = hostClasses.computeIfAbsent(name, n -> {
             ClassNode patchedClass = read(patchedZip(), n);
             // NeoForge's own classes (its hooks) are in another jar of the installation than the patched game

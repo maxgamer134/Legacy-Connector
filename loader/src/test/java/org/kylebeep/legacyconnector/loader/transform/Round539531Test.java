@@ -123,4 +123,19 @@ class Round539531Test implements Opcodes {
         for (var in : bridge.instructions) if (in instanceof MethodInsnNode c && c.name.equals("locationOf")) helper = true;
         assertEquals(true, helper);
     }
+
+    /** A 1.14 One Probe block provider names itself with a String; 1.21.1's is asked for an id. */
+    @Test
+    void oneProbeBlockProviderIdGetsABridge() {
+        ClassNode n = cls("mod/Probe", "java/lang/Object");
+        n.interfaces.add("mcjty/theoneprobe/api/IProbeInfoProvider");
+        MethodNode own = new MethodNode(ACC_PUBLIC, "getID", "()Ljava/lang/String;", null, null);
+        own.instructions.add(new org.objectweb.asm.tree.LdcInsnNode("mod:probe"));
+        own.instructions.add(new org.objectweb.asm.tree.InsnNode(ARETURN));
+        own.maxStack = 1;
+        own.maxLocals = 1;
+        n.methods.add(own);
+        apply(n);
+        assertNotNull(find(n, "getID", "()Lnet/minecraft/resources/ResourceLocation;"));
+    }
 }

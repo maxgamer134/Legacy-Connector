@@ -65,6 +65,20 @@ class CarriedView1710Test {
         assertEquals(0.875D, Blocks.stone_button.getBlockBoundsMinZ(), 1.0E-6);
     }
 
+    /** 1.8's floor (5) and ceiling (0) buttons, which 1.7.10 did not have: the box is the modern block's, not what the block had before. */
+    @Test
+    void aFloorOrCeilingButtonKeepsItsSmallBox() {
+        Blocks.stone_button.setBlockBounds(0, 0, 0, 1, 1, 1);
+        Blocks.stone_button.setBlockBoundsBasedOnState(new View(Blocks.stone_button, 5), 4, 70, 4);
+        assertEquals(0.0D, Blocks.stone_button.getBlockBoundsMinY(), 1.0E-6);
+        assertEquals(0.125D, Blocks.stone_button.getBlockBoundsMaxY(), 1.0E-6);
+        Blocks.stone_button.setBlockBounds(0, 0, 0, 1, 1, 1);
+        Blocks.stone_button.setBlockBoundsBasedOnState(new View(Blocks.stone_button, 0), 4, 70, 4);
+        assertEquals(0.875D, Blocks.stone_button.getBlockBoundsMinY(), 1.0E-6);
+        Blocks.wooden_button.setBlockBoundsBasedOnState(new View(Blocks.wooden_button, 13), 4, 70, 4);
+        assertEquals(0.0625D, Blocks.wooden_button.getBlockBoundsMaxY(), 1.0E-6);
+    }
+
     @Test
     void theBlockIsAskedForATileEntityByItsMetadata() {
         var block = new ByMeta();

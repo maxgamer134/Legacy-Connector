@@ -47,11 +47,14 @@ public class BlockFalling extends Block {
         if (!world.isRemote) mcc$tryToFall(this, world, x, y, z);
     }
 
-    /** {@code func_149830_m}: starts falling (or, in generation, drops straight to the ground) when the block below is free. */
+    /**
+     * {@code func_149830_m}: starts falling when the block below is free, or drops straight to the ground: in generation, and where an entity would not
+     * run. 1.7.10 asked for the land 32 blocks around, without which its entities stood still; today a loaded chunk may not tick its entities at all.
+     */
     static void mcc$tryToFall(Block self, World world, int x, int y, int z) {
         if (!canFallBelow(world, x, y - 1, z) || y < world.mcc$buildBottom()) return;
         var level = VanillaOps.server(world);
-        if (!fallInstantly && level != null) {
+        if (!fallInstantly && level != null && level.isPositionEntityTicking(VanillaOps.pos(x, y, z))) {
             var pos = VanillaOps.pos(x, y, z);
             var state = level.getBlockState(pos);
             if (org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.sameFamily(state.getBlock(), org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.modernBlock(self))) {

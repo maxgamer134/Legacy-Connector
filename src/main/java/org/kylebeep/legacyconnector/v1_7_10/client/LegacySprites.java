@@ -461,7 +461,8 @@ public final class LegacySprites {
 
     static byte[] modTexture(String domain, String path) {
         try (InputStream in = new ModResources().getResource(new ResourceLocation(domain, path)).getInputStream()) {
-            return in.readAllBytes();
+            byte[] data = in.readAllBytes();
+            return path.endsWith(".mcmeta") ? org.kylebeep.legacyconnector.core.pack.StrictMcmeta.of(data) : data; // read to be copied into the generated pack
         } catch (IOException | RuntimeException | LinkageError e) {
             return null;
         }

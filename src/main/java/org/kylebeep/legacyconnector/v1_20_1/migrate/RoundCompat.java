@@ -195,9 +195,18 @@ public final class RoundCompat {
 
     /** {@code new ClientboundAddEntityPacket(Entity)}: 1.21.1 builds it from the entity's tracker entry; a detached one is enough for the packet data. */
     public static net.minecraft.network.protocol.game.ClientboundAddEntityPacket addEntityPacket(net.minecraft.world.entity.Entity entity) {
-        net.minecraft.server.level.ServerEntity tracker = new net.minecraft.server.level.ServerEntity((net.minecraft.server.level.ServerLevel) entity.level(), entity,
+        return new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(entity, tracker(entity));
+    }
+
+    /** The detached tracker entry the spawn packet reads; also the added argument of a mod packet's super call. */
+    public static net.minecraft.server.level.ServerEntity tracker(net.minecraft.world.entity.Entity entity) {
+        return new net.minecraft.server.level.ServerEntity((net.minecraft.server.level.ServerLevel) entity.level(), entity,
                 entity.getType().updateInterval(), entity.getType().trackDeltas(), p -> { });
-        return new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(entity, tracker);
+    }
+
+    /** The same for the constructors up to 1.19.2 that took a living entity (a row's helper is called with the old argument's type). */
+    public static net.minecraft.server.level.ServerEntity tracker(net.minecraft.world.entity.LivingEntity entity) {
+        return tracker((net.minecraft.world.entity.Entity) entity);
     }
 
     /** {@code NbtUtils.writeGameProfile}: name, id and the properties (value and signature) in the 1.20.1 layout. */
@@ -1498,6 +1507,13 @@ public final class RoundCompat {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("MobBucketItem has no entity type field", e);
         }
+    }
+
+    /** A One Probe provider's old name as an id: 1.21.1 takes an id, and a name that is none ("My Mod") is made one. */
+    public static net.minecraft.resources.ResourceLocation providerId(String name) {
+        net.minecraft.resources.ResourceLocation id = name.indexOf(':') < 0 ? null : net.minecraft.resources.ResourceLocation.tryParse(name);
+        return id != null ? id : net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector",
+                name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_"));
     }
 
     /** A legacy {@code String} resource id ({@code mod:folder/}) as the {@code ResourceLocation} 1.21.1 libraries ask for (Citadel's book text folder). */

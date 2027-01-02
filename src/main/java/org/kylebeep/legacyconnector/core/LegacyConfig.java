@@ -172,10 +172,14 @@ public final class LegacyConfig {
             dimensions.ownWeather = true
 
             # true (default): worn 1.7.10 armor pieces reduce damage by their own rule, as Forge 1.7.10 did (a flat 4% per armor point, up to all of
-            # it, limited by the pieces' durability), and only the other armor goes through the current formula (capped at 30 points, weaker
+            # it, limited by the pieces' durability; 1.8.9 armor by the same 4% rule), and only the other armor goes through the current formula (capped at 30 points, weaker
             # against big hits). Mods balanced for 1.7.10 armor (a boss hitting for 350 against 42 armor points) need it. false: all armor
             # uses the current formula.
             combat.legacyArmor = true
+
+            # true (default): a vanilla brewing stand brews without blaze powder what a mod from before 1.9 put into it by its machine, pipe or
+            # code, as it did then. Filling by hand, by hoppers and by newer mods needs fuel.
+            brewing.legacyMachines = true
 
             # How legacy swords and tools (1.7.10 and older mods) fight. true (default): they follow the current game's combat, fitted the
             # way 1.9 fitted vanilla's: an attack cooldown with the recharge bar (sword 1.6 attacks per second and 1 less damage, pickaxe 1.2,
@@ -242,7 +246,7 @@ public final class LegacyConfig {
 
             # Runtime diagnostics ledgers (counters and first-occurrence records written to logs/legacyconnector-degraded.txt and the bug
             # report bundle; near-zero cost; see docs/wiki/Diagnostics.md). diag.ledgers = false turns all off; a single ledger
-            # (diag.swallowed, diag.census, diag.worldgen, diag.render) set to true or false overrides it.
+            # (diag.swallowed, diag.census, diag.worldgen, diag.render, diag.gaps) set to true or false overrides it.
             diag.ledgers = true
 
             # Performance. perf.* switches of Legacy Connector's own work are on by default (they change nothing but its speed);
@@ -900,9 +904,14 @@ public final class LegacyConfig {
         return bool("registry.overrideStatics", true);
     }
 
-    /** {@code combat.legacyArmor} (on): worn 1.7.10 armor pieces reduce damage by Forge 1.7.10's rule (see LegacyArmor1710). */
+    /** {@code combat.legacyArmor} (on): worn 1.7.10 and 1.8 armor pieces reduce damage by their version's rule (LegacyArmor1710, ArmorBridge1122). */
     public static boolean legacyArmor() {
         return bool("combat.legacyArmor", true);
+    }
+
+    /** {@code brewing.legacyMachines} (on): what a mod from before 1.9 put into a brewing stand brews without fuel ({@link FreeBrew}). */
+    public static boolean freeBrewing() {
+        return bool("brewing.legacyMachines", true);
     }
 
     /**

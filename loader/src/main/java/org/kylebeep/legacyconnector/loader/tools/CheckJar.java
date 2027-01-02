@@ -172,9 +172,6 @@ public final class CheckJar {
                 records.add(r);
             } else jars.add(jar);
         }
-        // a 1.20.1 library jar in the set is the fallback its callers link against (as the locator decides in the game)
-        org.kylebeep.legacyconnector.loader.transform.Mc1201Tables.setFallbackRoots(
-                org.kylebeep.legacyconnector.loader.NativeLibraries1201.fallbackRoots(jars, java.util.Set.of()));
         // b1.7.3 client + server builds of one mod: offline the client build is checked (as on a client)
         Map<LegacyJar, String> otherBuilds = BetaJars.selectBuilds(jars, "CLIENT");
         for (var e : otherBuilds.entrySet()) {
@@ -217,6 +214,10 @@ public final class CheckJar {
             }
             LegacyVersion.setHostedRoots(LibraryBridges.hostedRoots(jars, bridges));
         }
+        // a 1.20.1 library jar in the set is the fallback its callers link against (as the locator decides in the game); one a bridge has replaced is
+        // not loaded, so the rows for the native library apply to its callers (a pack's old JEI with today's JEI assumed installed)
+        org.kylebeep.legacyconnector.loader.transform.Mc1201Tables.setFallbackRoots(
+                org.kylebeep.legacyconnector.loader.NativeLibraries1201.fallbackRoots(jars, java.util.Set.of()));
         // required dependencies that are not in the set (a jar that FML would not have started)
         Map<LegacyJar, List<String>> missingDeps = new java.util.LinkedHashMap<>();
         {
@@ -387,6 +388,7 @@ public final class CheckJar {
                 rec.add("missingDependencies", deps);
                 rec.addProperty("reason", missingDeps.get(jar).get(0));
             }
+            leftOut(rec, result);
             records.add(rec);
             recordsByOutJar.put(outJar, rec);
             // -Dlegacyconnector.check.keep=<dir>: keep the translated jars (for ./gradlew textureReport)
@@ -404,6 +406,15 @@ public final class CheckJar {
             System.out.println(jar.fileName() + " [" + jar.version.id() + ", " + jar.versionEvidence + "]: " + result.classes + " classes, "
                     + result.links.errorCount() + " unresolved, " + result.links.synthesizedClasses.size() + " synthesized classes, "
                     + result.links.stubbedMembers.size() + " synthesized members");
+            if (Files.isRegularFile(outJar)) {
+                var absent = MissingStandInMembers.of(outJar, index);
+                if (!absent.isEmpty()) {
+                    JsonArray list = new JsonArray();
+                    absent.forEach(list::add);
+                    rec.add("missingStandInMembers", list);
+                    absent.forEach(member -> System.out.println("  missing on a stand-in: " + member));
+                }
+            }
             if (jar.coreModClass != null) System.out.println("  coremod: " + jar.coreModClass + " (not executed)");
             for (String note : result.notes) System.out.println("  note: " + note);
             for (String handler : result.mixinsInPlace) System.out.println("  mixin handler: " + handler); // tab-separated: handler, kind, classes, methods, verdict
@@ -586,6 +597,22 @@ public final class CheckJar {
         } catch (IOException | RuntimeException e) {
             System.out.println(jar.fileName() + ": access check failed: " + e);
         }
+    }
+
+    /**
+     * What "result" does not count on the in-place lanes: the references replaced by stand-ins ("links" with them is not "everything exists"; mixin
+     * handler bodies included) and, as their own kind, the mixin targets and members the translation dropped. Neither changes the result.
+     */
+    static void leftOut(JsonObject rec, org.kylebeep.legacyconnector.loader.transform.LegacyJarTransformer.Result result) {
+        add(rec, "softSymbols", result.softSymbols);
+        add(rec, "mixinDropped", result.mixinDropped());
+    }
+
+    private static void add(JsonObject rec, String key, List<String> values) {
+        if (values.isEmpty()) return;
+        JsonArray a = new JsonArray();
+        values.forEach(v -> a.add(v.replace('/', '.')));
+        rec.add(key, a);
     }
 
     /** The stubbed methods the jar only reaches as {@code super.x()} from its own override of x ({@code tools/compat/copy_survey.py}). */

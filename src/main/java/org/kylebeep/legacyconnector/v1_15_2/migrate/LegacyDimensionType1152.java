@@ -52,6 +52,23 @@ public class LegacyDimensionType1152 {
         this.fileSuffix = fileSuffix;
     }
 
+    /**
+     * 1.15's own constructor, for a type a mod makes for a world of its own making (a level that is only drawn, as an elevator's cabin): no registry knows
+     * it, {@link #of} never answers it.
+     */
+    @SuppressWarnings("rawtypes")
+    protected LegacyDimensionType1152(int id, String fileSuffix, String folder, java.util.function.BiFunction factory, boolean hasSkyLight,
+            org.kylebeep.legacyconnector.v1_17_1.world.BiomeZoomer1171 zoomer, org.kylebeep.legacyconnector.v1_15_2.world.LegacyModDimension1152 modType,
+            net.minecraft.network.FriendlyByteBuf data) {
+        this.key = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("legacyconnector", "detached/" + id));
+        this.id = id;
+        this.fileSuffix = fileSuffix;
+        this.factory = factory;
+        this.modSkyLight = hasSkyLight;
+        this.modType = modType;
+        this.data = data;
+    }
+
     private static ResourceKey<Level> vanilla(String name) {
         return ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace(name));
     }

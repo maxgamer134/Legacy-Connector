@@ -58,6 +58,10 @@ public class FMLControlledNamespacedRegistry<I extends IForgeRegistryEntry<I>> i
     public void serializeDummied(Set<ResourceLocation> set) {
     }
 
+    public boolean isDummied(ResourceLocation name) {
+        return false;
+    }
+
     private final java.util.Map<ResourceLocation, Object> mcc$substitutions = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**

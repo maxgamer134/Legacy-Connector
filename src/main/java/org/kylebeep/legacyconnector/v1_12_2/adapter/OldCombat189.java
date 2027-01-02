@@ -14,7 +14,12 @@ public final class OldCombat189 {
 
     /** Whether the item is a 1.8 mod's and the player wants the old combat: a class of the mod's, or one of the game's that the mod registered. */
     public static boolean fights(Item item) {
-        if (LegacyConfig.modernWeaponCombat() || item == null) return false;
+        return !LegacyConfig.modernWeaponCombat() && of189(item);
+    }
+
+    /** Whether the item is a 1.8 mod's. */
+    public static boolean of189(Item item) {
+        if (item == null) return false;
         if (LegacyCallers.sourceVersion(item.getClass()).startsWith("1.8")) return true;
         var name = item.getRegistryName();
         return name != null && Assets1122.source189(name.getNamespace());

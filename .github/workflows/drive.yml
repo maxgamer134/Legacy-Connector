@@ -1,0 +1,77 @@
+name: Weekly driver
+
+# Every drive-* suite (the automatic driver, docs/wiki/Diagnostics.md) once a week and by hand, and one ranked list over all of them in the run's
+# summary: failures the last report did not have first. The list and what it remembers are an artifact; nothing is committed or pushed.
+on:
+  schedule:
+    - cron: "17 2 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read   # the last run's report
+
+concurrency:
+  group: weekly-drive
+  cancel-in-progress: false
+
+jobs:
+  names:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      suites: ${{ steps.names.outputs.suites }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: The drive suites
+        id: names
+        run: echo "suites=$(cd tools/dev/verify/suites && ls drive-*.txt | sed 's/\.txt$//' | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: names
+    uses: ./.github/workflows/suites.yml
+    with:
+      suites: ${{ needs.names.outputs.suites }}
+      group: weekly-drive
+
+  report:
+    needs: [names, run]
+    if: ${{ !cancelled() }}   # a suite that failed is part of the report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: suite-drive-*
+          path: build/drive
+
+      # the newest earlier run of this branch that left a report; without one nothing is called new
+      - name: The last report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in $(gh run list --workflow drive.yml --branch "$GITHUB_REF_NAME" --status completed --limit 10 --json databaseId --jq '.[].databaseId'); do
+            gh run download "$id" --name drive-report --dir build/previous && break
+          done || true
+
+      - name: One list over all runs
+        env:
+          SUITES: ${{ needs.names.outputs.suites }}
+        run: |
+          mkdir -p build/report
+          python3 tools/dev/drive_report.py build/drive/suite-drive-* --expect "$SUITES" \
+              --state-in build/previous/state.json --state-out build/report/state.json > build/report/drive-report.txt
+          { echo '## The automatic driver'; echo; echo '~~~~'; head -c 900000 build/report/drive-report.txt; echo '~~~~'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drive-report
+          path: build/report
+          retention-days: 90

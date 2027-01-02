@@ -19,7 +19,12 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.GuiBridge;
  * Modern menu hosting a 1.7.10 {@link Container}. Slot syncing is done by modern code through {@link LegacySlot}s; clicks, validity, closing and progress
  * bars call the legacy container.
  */
-public class LegacyMenu extends AbstractContainerMenu {
+public class LegacyMenu extends AbstractContainerMenu implements org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return legacy;
+    }
+
     private final Container legacy;
     /** Client only: the legacy GuiContainer this menu was created for. */
     private final Object clientGui;

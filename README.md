@@ -61,7 +61,7 @@ Old **Fabric** mods of 1.20.1, 1.19.2, 1.18.2 and 1.16.5 are an experimental add
 | 1.15.x | `mods/1.15.2/` (also for 1.15 and 1.15.1) | Alpha (started) | Forge 1.15.2 mods take one more stage in front of 1.16.5. Five small mods load on a test server (Fantasy Weapons, xptome, Void Totem and two more) ([status](docs/wiki/Legacy-1.15.2.md)) |
 | 1.14.x | `mods/1.14.4/` (also for 1.14.2 and 1.14.3) | Alpha (started) | Forge 1.14.4 mods take one stage in front of 1.15.2. Six mods load on a test server with 196 blocks and 200 items ([status](docs/wiki/Legacy-1.14.4.md)) |
 | 1.13.2 | `mods/1.13.2/` | Alpha | Forge 1.13.2 mods take one stage in front of 1.14.4 ([status](docs/wiki/Legacy-1.13.2.md)) |
-| 1.12.x | `mods/1.12.2/` (also for 1.12 and 1.12.1) | **Beta** | Atum 2, The Midnight, The Betweenlands, Scape and Run: Parasites, Abyssalcraft; mod fluids are real fluids with buckets |
+| 1.12.x | `mods/1.12.2/` (also for 1.12 and 1.12.1) | **Beta** | Atum 2, The Midnight, The Betweenlands, Abyssalcraft; mod fluids are real fluids with buckets |
 | 1.11.x | `mods/1.11.2/` (also for 1.11 and 1.11.1) | Alpha (started) | Translated as 1.12.2 with the 1.11.2 names, signatures and registration calls on top; link-checked and server-tested ([status and limits](docs/wiki/Legacy-1.11.2.md)) |
 | 1.10.x | `mods/1.10.2/` (also for 1.10 and 1.10.1) | Alpha (started) | Translated as 1.12.2 with the 1.11.2 tables and the 1.10.2 ones (held-stack hooks, null-as-empty item stacks) on top; link-checked and server-tested ([status and limits](docs/wiki/Legacy-1.10.2.md)) |
 | 1.9.x | `mods/1.9.4/` (also for 1.9 to 1.9.3) | Alpha (started) | Translated as 1.12.2 through the 1.9.4, 1.10.2 and 1.11.2 tables (registration, string-named entities, old fluid API, null-as-empty item stacks); link-checked and server-tested ([status and limits](docs/wiki/Legacy-1.9.4.md)) |
@@ -86,7 +86,7 @@ More detail:
 - Per-mod results: the [compatibility site](https://kylebeep.github.io/Legacy-Connector/).
 - Probe figures and known problems: [Compatibility and status](docs/wiki/Compatibility-and-Status.md).
 - Order and reasons: [Version roadmap](docs/wiki/Version-Roadmap.md).
-- What changed recently: the [releases page](https://github.com/KyleBeep/Legacy-Connector/releases) (latest release: **v0.6.4**).
+- What changed recently: the [releases page](https://github.com/KyleBeep/Legacy-Connector/releases) (latest release: **v0.6.5**).
 
 ## Fabric mods
 
@@ -324,14 +324,11 @@ All taken in a real NeoForge 1.21.1 client, with unmodified legacy mods that hav
 </tr>
 <tr>
 <td><img src="docs/images/legacy-village-components.png" alt="Legacy village components in a modern village"><br><sub><b>Villages in All the Mods 10</b>: Witchery's town walls and Thaumcraft's wizard tower in a vanilla village</sub></td>
+<td><img src="docs/screenshots/old-versions/1.6.4/tinkers-smeltery-molten-metal-survival-shaders.jpg" alt="Tinkers' Construct smeltery on 1.6.4"><br><sub><b>Tinkers' Construct (1.6.4)</b>: the smeltery melting ore, in survival</sub></td>
 </tr>
 <tr>
 <td><img src="docs/images/atum-creatures.png" alt="Atum's creatures"><br><sub><b>Atum 2 (1.12.2)</b>: the desert dimension and its creatures, from Atum's own chunk generator</sub></td>
 <td><img src="docs/images/midnight-bog.png" alt="The Midnight's Deceitful Bog"><br><sub><b>The Midnight (1.12.2)</b>: the Deceitful Bog under the mod's night sky</sub></td>
-</tr>
-<tr>
-<td><img src="docs/images/srparasites-lineup.png" alt="Scape and Run: Parasites on 1.21.1"><br><sub><b>Scape and Run: Parasites (1.12.2)</b>: parasites drawn by the mod's own renderers, Complementary shaders</sub></td>
-<td><img src="docs/screenshots/old-versions/1.6.4/tinkers-smeltery-molten-metal-survival-shaders.jpg" alt="Tinkers' Construct smeltery on 1.6.4"><br><sub><b>Tinkers' Construct (1.6.4)</b>: the smeltery melting ore, in survival</sub></td>
 </tr>
 <tr>
 <td><img src="docs/screenshots/old-versions/1.4.7/redpower-logic-not-gate-lever-lamp-lit-survival-shaders.jpg" alt="RedPower 2 on 1.4.7"><br><sub><b>RedPower 2 (1.4.7)</b>: lever, red alloy wire, NOT gate and lamp</sub></td>

@@ -36,6 +36,12 @@ public class LegacyAtlasSprite1192 extends TextureAtlasSprite {
         if (mipLevel > 0 && image != null) contents().increaseMipLevel(mipLevel);
     }
 
+    /** A plain {@code new TextureAtlasSprite(atlas, info, ...)} of 1.19.2's constructor (Entity Texture Features builds its variants so). */
+    public static TextureAtlasSprite create(TextureAtlas atlas, LegacySpriteInfo1192 info, int mipLevel, int atlasWidth, int atlasHeight, int x, int y,
+            NativeImage image) {
+        return new LegacyAtlasSprite1192(atlas, info, mipLevel, atlasWidth, atlasHeight, x, y, image);
+    }
+
     /**
      * The contents of such a sprite: 1.18.2 and 1.19.2 asked the sprite for its frames and transparent pixels (the shape of a flat item model), which a
      * class overrides; 1.21.1 asks the contents.

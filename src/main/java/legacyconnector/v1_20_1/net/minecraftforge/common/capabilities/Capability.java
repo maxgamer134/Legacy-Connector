@@ -75,6 +75,29 @@ public final class Capability<T> {
         if (run != null) for (var l : run) l.accept(this);
     }
 
+    /** The interface the handlers implement, where the layer knows it (Forge's own, and one a mod registered by its class). */
+    private volatile Class<?> type;
+
+    void mcc$type(Class<?> type) {
+        this.type = type;
+    }
+
+    /**
+     * Whether a handler is one of this capability's. A provider that answers whatever it is asked for gave the caller the wrong class whenever it was
+     * asked before the right one; it is passed over.
+     */
+    public boolean mcc$fits(Object handler) {
+        return type == null || mcc$view != null || handler == null || type.isInstance(handler);
+    }
+
+    /** Whether {@code answer} is a provider's answer to {@code cap}; only a type the layer knows is looked at, which resolves the handle. */
+    public static boolean mcc$answers(Capability<?> cap, LazyOptional<?> answer) {
+        if (answer == null || !answer.isPresent()) return false;
+        if (cap == null || cap.type == null) return true;
+        Object handler = answer.resolve().orElse(null);
+        return cap.mcc$fits(handler);
+    }
+
     public String getName() {
         return name;
     }

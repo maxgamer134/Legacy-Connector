@@ -853,7 +853,16 @@ public final class Vanilla1122 {
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment enchantment(String field) {
-        var e = new VanillaEnchantment1122(field);
+        // the ones with a class of their own here are made as that class: mods ask whether an enchantment is one
+        legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment e = switch (field) {
+            case "SILK_TOUCH" -> legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentUntouching.mcc$vanilla();
+            case "EFFICIENCY" -> legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentDigging.mcc$vanilla();
+            case "MENDING" -> legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentMending.mcc$vanilla();
+            case "FLAME" -> legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentArrowFire.mcc$vanilla();
+            case "BINDING_CURSE" -> legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentBindingCurse.mcc$vanilla();
+            case "VANISHING_CURSE" -> legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentVanishingCurse.mcc$vanilla();
+            default -> new VanillaEnchantment1122(field);
+        };
         e.setRegistryName("minecraft", field.toLowerCase(java.util.Locale.ROOT));
         Registries1122.ENCHANTMENTS.registerVanilla(e);
         return e;

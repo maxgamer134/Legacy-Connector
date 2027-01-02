@@ -1,0 +1,21 @@
+# The mod JEI names under a tooltip for what 1.12.2 mods add: their items and spawn eggs name the mod, and every recipe category is filed under a mod
+# that is there (the tooltip of its tab names it).
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2
+mods: 1.12.2 BiomesOPlenty-1.12.2
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge
+world: minecraft:flat
+cmd /gamemode creative
+wait 20
+js T=function(n){return Java.type(n);};mod=function(st){var im=T("mezz.jei.common.Internal").getJeiRuntime().getIngredientManager();return ""+im.getIngredientHelper(st).getDisplayModId(st);};R=T("net.minecraft.core.registries.BuiltInRegistries");IS=T("net.minecraft.world.item.ItemStack");first=function(reg,re){var it=reg.keySet().iterator();while(it.hasNext()){var k=it.next();if(re.test(""+k))return k;}return null;};"defs"
+expect ^ITEM tconstruct$ :: "ITEM "+mod(new IS(R.ITEM.get(first(R.ITEM,/^tconstruct:(?!.*spawn_egg)/))))
+expect ^EGG biomesoplenty$ :: "EGG "+mod(new IS(R.ITEM.get(first(R.ITEM,/^biomesoplenty:.*spawn_egg$/))))
+expect ^CATEGORIES [1-9]\d* unknown=$ :: (function(){var rm=T("mezz.jei.common.Internal").getJeiRuntime().getRecipeManager(),l=rm.createRecipeCategoryLookup().get().toList(),ML=T("net.neoforged.fml.ModList").get(),n=0,bad=[];for(var i=0;i<l.size();i++){var u=l.get(i).getRecipeType().getUid(),ns=""+u.getNamespace();if(ns=="tconstruct")n++;if(ns!="minecraft"&&ns!="jei"&&!ML.isLoaded(ns))bad.push(""+u);}return "CATEGORIES "+n+" unknown="+bad.join(",");})()
+# hovered, for the eye: the same stacks in the inventory
+js server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.getInventory().setItem(0,new IS(R.ITEM.get(first(R.ITEM,/^tconstruct:(?!.*spawn_egg)/))));p.getInventory().setItem(1,new IS(R.ITEM.get(first(R.ITEM,/^biomesoplenty:.*spawn_egg$/))));});"given"
+wait 20
+inv
+wait 20
+shot tooltips-modname
+close

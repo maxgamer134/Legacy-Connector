@@ -125,6 +125,23 @@ public final class LegacyDimensionEffects extends DimensionSpecialEffects {
         }
     }
 
+    /** The cloud colour of a mod dimension's provider that overrides {@code drawClouds}; the game's colour otherwise. */
+    public static Vec3 cloudColor(ClientLevel level, Vec3 current, float partialTick) {
+        if (IN_HOOK.get() || level != Minecraft.getInstance().level) return current;
+        WorldProvider p = provider();
+        if (p == null || FAILED.contains(p.getClass().getName() + ":cloudColor") || !overridesCached(p, "drawClouds", float.class)) return current;
+        IN_HOOK.set(Boolean.TRUE);
+        try {
+            var legacy = p.drawClouds(partialTick);
+            return legacy == null ? current : new Vec3(legacy.xCoord, legacy.yCoord, legacy.zCoord);
+        } catch (RuntimeException | LinkageError e) {
+            fail(p, "cloudColor", e);
+            return current;
+        } finally {
+            IN_HOOK.set(Boolean.FALSE);
+        }
+    }
+
     /** After the game's own sky: the plane below the horizon in the sky's colour, for a provider whose {@code isSkyColored} is false ({@code LowerSky}). */
     public static void lowerSky(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
         WorldProvider p = provider();
@@ -240,14 +257,20 @@ public final class LegacyDimensionEffects extends DimensionSpecialEffects {
         }
     }
 
+    private static final org.kylebeep.legacyconnector.core.FrameAnswer<legacyconnector.v1_7_10.net.minecraft.util.Vec3> FOG =
+            new org.kylebeep.legacyconnector.core.FrameAnswer<>();
+
     @Override
     public Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
         WorldProvider p = provider();
         // asked every frame: the reflective override check is cached and a provider whose fog colour failed is not asked again (an exception per frame)
         if (p == null || FAILED.contains(p.getClass().getName() + ":getFogColor") || !overridesCached(p, "getFogColor", float.class, float.class)) return fogColor.multiply(brightness * 0.94F + 0.06F, brightness * 0.94F + 0.06F, brightness * 0.91F + 0.09F);
         try {
-            float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-            var legacy = p.getFogColor(Minecraft.getInstance().level.getTimeOfDay(partial), partial);
+            var mc = Minecraft.getInstance();
+            float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
+            var at = mc.gameRenderer.getMainCamera().getPosition();
+            // once a frame: the game asks once per biome sample around the camera
+            var legacy = FOG.get(p, partial, mc.level.getGameTime(), at.x, at.y, at.z, () -> p.getFogColor(mc.level.getTimeOfDay(partial), partial));
             if (legacy != null) return new Vec3(legacy.xCoord, legacy.yCoord, legacy.zCoord);
         } catch (RuntimeException | LinkageError e) {
             fail(p, "getFogColor", e);

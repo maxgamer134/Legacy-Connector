@@ -224,7 +224,7 @@ public class ChunkProviderServer implements IChunkProvider {
     private Chunk mcc$fromGame(int x, int z) {
         Chunk chunk = mcc$world.mcc$chunkOrNull(x, z);
         // 1.7.10's provideChunk never answered null: an unavailable chunk was the empty chunk (Mystcraft's generator dereferences it)
-        return chunk != null ? chunk : new legacyconnector.v1_7_10.net.minecraft.world.chunk.EmptyChunk(mcc$world, x, z);
+        return chunk != null ? chunk : new legacyconnector.v1_7_10.net.minecraft.world.chunk.EmptyChunk(mcc$world, x, z).mcc$standInForUnloaded();
     }
 
     /**

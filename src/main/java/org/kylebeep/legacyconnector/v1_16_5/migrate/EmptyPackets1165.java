@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext;
@@ -16,6 +17,11 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext;
  */
 public final class EmptyPackets1165 {
     private EmptyPackets1165() {}
+
+    /** A line of the player list before it is set (1.16 left it null until then). */
+    public static Component noText() {
+        return Component.empty();
+    }
 
     public static BlockPos noPos() {
         return null;

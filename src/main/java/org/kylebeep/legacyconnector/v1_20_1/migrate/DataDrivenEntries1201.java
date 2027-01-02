@@ -41,6 +41,12 @@ public final class DataDrivenEntries1201 {
         RECORDED.putIfAbsent(registry.location() + "|" + id, new Recorded(registry, id, value));
     }
 
+    /** The value a mod registered under {@code id} into the view of a registry that is data now, or null. */
+    static Object recorded(Registry<?> view, ResourceLocation id) {
+        Recorded recorded = view == null || id == null || RECORDED.isEmpty() ? null : RECORDED.get(view.key().location() + "|" + id);
+        return recorded == null || view.containsKey(id) ? null : recorded.value().get();
+    }
+
     /** The names recorded for {@code registry}. */
     static java.util.Set<ResourceLocation> names(ResourceKey<?> registry) {
         java.util.Set<ResourceLocation> out = new java.util.TreeSet<>();

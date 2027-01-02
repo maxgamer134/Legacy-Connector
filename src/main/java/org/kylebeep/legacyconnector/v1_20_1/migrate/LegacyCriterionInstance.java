@@ -12,11 +12,13 @@ import net.minecraft.resources.ResourceLocation;
  */
 public abstract class LegacyCriterionInstance implements SimpleCriterionTrigger.SimpleInstance {
     private final ResourceLocation criterion;
-    // 1.20.1's name of the field: mods' accessor mixins and reflection ask for it (Pufferfish's Skills)
+    // mods' accessor mixins and reflection ask for the field by either name: the game's own of 1.20.1, and the one builds on other names carry
+    private final ContextAwarePredicate player;
     private final ContextAwarePredicate playerPredicate;
 
     protected LegacyCriterionInstance(ResourceLocation criterion, ContextAwarePredicate player) {
         this.criterion = criterion;
+        this.player = player;
         this.playerPredicate = player;
     }
 

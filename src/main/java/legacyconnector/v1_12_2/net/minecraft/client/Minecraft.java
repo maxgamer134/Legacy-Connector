@@ -225,11 +225,11 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
 
     /** True unless connected to a remote server. */
     public boolean isSingleplayer() {
-        return !net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || mc().hasSingleplayerServer();
+        return !net.neoforged.fml.loading.FMLEnvironment.dist.isClient() || mc().hasSingleplayerServer() || org.kylebeep.legacyconnector.core.client.LeavingServer.integrated();
     }
 
     public boolean isIntegratedServerRunning() {
-        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && mc().hasSingleplayerServer();
+        return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() && (mc().hasSingleplayerServer() || org.kylebeep.legacyconnector.core.client.LeavingServer.integrated());
     }
 
     public static long getSystemTime() {
@@ -422,7 +422,9 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
 
     public static boolean mcc$get$inGameHasFocus(Minecraft m) {
         // a hidden test client never grabs the mouse (TestWindow): with no screen open it stands for the focused game a player has
-        return mc().screen == null && (mc().mouseHandler.isMouseGrabbed() || org.kylebeep.legacyconnector.v1_7_10.client.TestWindow.hidden());
+        return mc().screen == null && (mc().mouseHandler.isMouseGrabbed()
+                // a mod that freed the pointer itself (Mouse.setGrabbed) left the game focused
+                || org.kylebeep.legacyconnector.core.client.ModCursorClient.CURSOR.freed() || org.kylebeep.legacyconnector.v1_7_10.client.TestWindow.hidden());
     }
 
     /** The modern game's focus is its mouse grab (no screen open): a write grabs or releases it. */

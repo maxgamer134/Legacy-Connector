@@ -123,8 +123,8 @@ net/minecraft/client/gui/screens/Screen	func_189646_b	(Lnet/minecraft/client/gui
 net/neoforged/neoforge/client/event/ScreenEvent$Init$Post	addButton	(Lnet/minecraft/client/gui/components/Button;)V	org/kylebeep/legacyconnector/client/InPlaceOptionRows	addUpTo1192	(Lnet/neoforged/neoforge/client/event/ScreenEvent$Init;Lnet/minecraft/client/gui/components/events/GuiEventListener;)V
 # list entries, mouse wheel, keys
 net/minecraft/client/gui/components/ObjectSelectionList	func_195085_a	(Lnet/minecraft/client/gui/components/ObjectSelectionList$Entry;)V	=ret	addEntry	(Lnet/minecraft/client/gui/components/AbstractSelectionList$Entry;)I
-net/minecraft/client/gui/components/ObjectSelectionList$Entry	func_195001_c	()I	org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132	entryY	(Ljava/lang/Object;)I
-net/minecraft/client/gui/components/ObjectSelectionList$Entry	func_195002_d	()I	org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132	entryX	(Ljava/lang/Object;)I
+net/minecraft/client/gui/components/AbstractSelectionList$Entry	func_195001_c	()I	org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132	entryY	(Ljava/lang/Object;)I
+net/minecraft/client/gui/components/AbstractSelectionList$Entry	func_195002_d	()I	org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132	entryX	(Ljava/lang/Object;)I
 net/minecraft/client/gui/components/events/GuiEventListener	mouseScrolled	(D)Z	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132.mouseX@,org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132.mouseY@,org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132.noScroll@,0	(DDDD)Z
 net/minecraft/client/gui/screens/Screen	mouseScrolled	(D)Z	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132.mouseX@,org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132.mouseY@,org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132.noScroll@,0	(DDDD)Z
 com/mojang/blaze3d/platform/InputConstants	func_197956_a	(I)Z	=args:isKeyDown	org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132.window@,0	(JI)Z
@@ -278,7 +278,7 @@ net/minecraft/world/entity/ai/navigation/PathNavigation	moveTo	(Lnet/minecraft/w
 # members several mods use that 1.14 dropped (Members1132)
 net/minecraft/world/entity/Entity	func_70011_f	(DDD)D	org/kylebeep/legacyconnector/v1_13_2/migrate/Members1132	distance	-
 net/minecraft/client/Camera	func_178806_a	(Lnet/minecraft/world/entity/Entity;D)Lnet/minecraft/world/phys/Vec3;	org/kylebeep/legacyconnector/v1_13_2/migrate/Members1132	position	-
-net/minecraft/world/level/Level	func_175668_a	(Lnet/minecraft/core/BlockPos;Z)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/Members1132	isLoaded	-
+net/minecraft/world/level/LevelReader	func_175668_a	(Lnet/minecraft/core/BlockPos;Z)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/Members1132	isLoaded	-
 net/minecraft/world/level/Level	func_175661_b	(Ljava/lang/Class;Ljava/util/function/Predicate;)Ljava/util/List;	org/kylebeep/legacyconnector/v1_13_2/migrate/Members1132	players	-
 net/minecraft/world/level/Level	func_175644_a	(Ljava/lang/Class;Ljava/util/function/Predicate;)Ljava/util/List;	org/kylebeep/legacyconnector/v1_13_2/migrate/Members1132	entities	-
 net/minecraft/world/level/Level	func_175704_b	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)V	org/kylebeep/legacyconnector/v1_13_2/migrate/Members1132	renderUpdate	-
@@ -520,7 +520,7 @@ legacyconnector/v1_20_1/net/minecraftforge/event/entity/player/SleepingTimeCheck
 net/minecraft/world/level/block/Block	func_199769_a	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;I)Lnet/minecraft/world/level/ItemLike;	org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132	dropItem	(Ljava/lang/Object;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;I)Lnet/minecraft/world/level/ItemLike;
 net/minecraft/world/level/block/state/BlockState	func_196949_c	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;I)V	org/kylebeep/legacyconnector/v1_13_2/migrate/Blocks1132	dropAsItem	-
 net/minecraft/core/Vec3i	func_196233_m	(Lnet/minecraft/core/Vec3i;)D	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	distance	-
-net/minecraft/world/level/Level	func_175663_a	(IIIIIIZ)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	areaLoaded	-
+net/minecraft/world/level/LevelReader	func_175663_a	(IIIIIIZ)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	areaLoaded	-
 net/minecraft/world/level/storage/loot/LootTable	func_186462_a	(Ljava/util/Random;Lnet/minecraft/world/level/storage/loot/LootContext;)Ljava/util/List;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	loot	-
 # who opened or was looted (parameters with a name since 1.14)
 org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyLootContextBuilder1192	func_186470_a	(Lnet/minecraft/world/entity/player/Player;)Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyLootContextBuilder1192;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	lootPlayer	-
@@ -644,3 +644,84 @@ net/minecraft/world/level/levelgen/carver/WorldCarver	func_212246_a	(Lnet/minecr
 net/minecraft/world/level/levelgen/carver/WorldCarver	func_202522_a	(Lnet/minecraft/world/level/LevelAccessor;Ljava/util/Random;IIIILjava/util/BitSet;Lnet/minecraft/world/level/levelgen/feature/configurations/FeatureConfiguration;)Z@virtual	org/kylebeep/legacyconnector/v1_13_2/world/Carvers1132	func_202522_a	(Lnet/minecraft/world/level/levelgen/carver/WorldCarver;Lnet/minecraft/world/level/LevelAccessor;Ljava/util/Random;IIIILjava/util/BitSet;Lnet/minecraft/world/level/levelgen/feature/configurations/FeatureConfiguration;)Z
 org/kylebeep/legacyconnector/v1_13_2/world/WorldCarver1132	canReplaceBlock	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;)Z	=	canReplaceBlock	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;)Z
 net/minecraft/world/level/levelgen/carver/WorldCarver	canReplaceBlock	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;)Z@special	=	canReplaceBlock	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;)Z
+# 1.13's BiomeProvider in block coordinates: one biome (with a fallback) and an area, row by row along x
+net/minecraft/world/level/biome/BiomeSource	func_180300_a	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/biome/Biome;)Lnet/minecraft/world/level/biome/Biome;	org/kylebeep/legacyconnector/v1_13_2/migrate/Biomes1132	biomeAt	-
+net/minecraft/world/level/biome/BiomeSource	func_201535_a	(IIII)[Lnet/minecraft/world/level/biome/Biome;	org/kylebeep/legacyconnector/v1_13_2/migrate/Biomes1132	biomes	-
+# moveRelative(strafe, up, forward, friction)
+net/minecraft/world/entity/Entity	func_191958_b	(FFFF)V	org/kylebeep/legacyconnector/v1_13_2/migrate/Entity1132	moveRelative	-
+# saveAllWorlds(isSilent): a backup mod saves before it copies
+net/minecraft/server/MinecraftServer	func_71267_a	(Z)V	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	saveAllWorlds	-
+# 1.13's collision check before placing, movement input update and scrolling list entries
+net/minecraft/world/level/CollisionGetter	func_195584_a	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	unobstructed	-
+net/minecraft/client/player/Input	func_78898_a	()V	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	updateMoveState	-
+net/minecraft/client/gui/components/AbstractSelectionList	$get$field_195087_v	()Ljava/util/List;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	listEntries	(Lnet/minecraft/client/gui/components/AbstractSelectionList;)Ljava/util/List;
+# 1.13's ContainerEnchantment.xpSeed, an int a subclass reads and writes
+net/minecraft/world/inventory/EnchantmentMenu	$get$enchantmentSeed	()I	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	enchantmentSeed	(Lnet/minecraft/world/inventory/EnchantmentMenu;)I
+net/minecraft/world/inventory/EnchantmentMenu	$set$enchantmentSeed	(I)V	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	setEnchantmentSeed	(Lnet/minecraft/world/inventory/EnchantmentMenu;I)V
+# 1.13's chunk questions and the sky colour
+net/minecraft/server/level/ServerChunkCache	func_186025_d	(IIZZ)Lnet/minecraft/world/level/chunk/LevelChunk;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	chunk	-
+net/minecraft/world/level/LevelReader	func_175706_a	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Z)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	areaLoaded	-
+net/minecraft/world/level/LevelReader	func_175680_a	(IIZ)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	chunkLoaded	-
+net/minecraft/world/level/LevelReader	func_201678_a	(II)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	chunkExists	-
+net/minecraft/client/multiplayer/ClientLevel	func_72833_a	(Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/world/phys/Vec3;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	skyColor	-
+# 1.13's drawTexturedModalRect at a fractional place
+net/minecraft/client/gui/Gui	func_175174_a	(FFIIII)V	org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132	blitAt	(Ljava/lang/Object;FFIIII)V
+net/minecraft/client/gui/screens/Screen	func_175174_a	(FFIIII)V	org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132	blitAt	(Ljava/lang/Object;FFIIII)V
+net/minecraft/client/gui/components/AbstractWidget	func_175174_a	(FFIIII)V	org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132	blitAt	(Ljava/lang/Object;FFIIII)V
+org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyGuiComponent	func_175174_a	(FFIIII)V	org/kylebeep/legacyconnector/v1_13_2/migrate/Gui1132	blitAt	(Ljava/lang/Object;FFIIII)V
+# 1.13's other area questions, light and nearest player
+net/minecraft/world/level/LevelReader	func_175648_a	(Lnet/minecraft/core/BlockPos;IZ)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	areaAround	-
+net/minecraft/world/level/LevelReader	func_175639_b	(Lnet/minecraft/world/level/levelgen/structure/BoundingBox;Z)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	boxLoaded	-
+net/minecraft/world/level/LevelReader	func_175711_a	(Lnet/minecraft/world/level/levelgen/structure/BoundingBox;)Z	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	boxLoaded	-
+net/minecraft/world/level/BlockAndTintGetter	func_175705_a	(Lnet/minecraft/world/level/LightLayer;Lnet/minecraft/core/BlockPos;)I	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	lightFor	-
+net/minecraft/world/level/EntityGetter	func_72890_a	(Lnet/minecraft/world/entity/Entity;D)Lnet/minecraft/world/entity/player/Player;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	closestPlayer	-
+net/minecraft/world/level/EntityGetter	func_184136_b	(Lnet/minecraft/world/entity/Entity;D)Lnet/minecraft/world/entity/player/Player;	org/kylebeep/legacyconnector/v1_13_2/migrate/World1132	closestSurvivalPlayer	-
+net/minecraft/world/entity/animal/Chicken	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.chicken@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/Pig	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.pig@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/Sheep	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.sheep@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/Wolf	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.wolf@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/Squid	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.squid@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/Rabbit	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.rabbit@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/Ocelot	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.ocelot@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/Parrot	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.parrot@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/PolarBear	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.polarBear@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/SnowGolem	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.snowGolem@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/IronGolem	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.ironGolem@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/MushroomCow	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.mooshroom@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/Dolphin	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.dolphin@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/Turtle	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.turtle@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/Cod	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.cod@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/Salmon	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.salmon@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/Pufferfish	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.pufferfish@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/TropicalFish	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.tropicalFish@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/horse/Horse	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.horse@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/horse/Donkey	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.donkey@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/horse/Llama	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.llama@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/horse/SkeletonHorse	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.skeletonHorse@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/animal/horse/ZombieHorse	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.zombieHorse@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/ambient/Bat	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.bat@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Spider	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.spider@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/CaveSpider	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.caveSpider@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/ZombieVillager	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.zombieVillager@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Husk	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.husk@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Drowned	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.drowned@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/ZombifiedPiglin	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.zombifiedPiglin@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Skeleton	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.skeleton@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Stray	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.stray@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/WitherSkeleton	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.witherSkeleton@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Creeper	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.creeper@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/EnderMan	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.enderman@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Blaze	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.blaze@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Witch	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.witch@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Silverfish	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.silverfish@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Endermite	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.endermite@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Ghast	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.ghast@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/MagmaCube	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.magmaCube@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Guardian	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.guardian@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/ElderGuardian	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.elderGuardian@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Vex	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.vex@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Vindicator	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.vindicator@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Evoker	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.evoker@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Shulker	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.shulker@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Giant	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.giant@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+net/minecraft/world/entity/monster/Illusioner	<init>	(Lnet/minecraft/world/level/Level;)V	=args	org/kylebeep/legacyconnector/v1_13_2/migrate/MobTypes1132.illusioner@,0	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V

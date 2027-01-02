@@ -1260,6 +1260,12 @@ public final class ItemStack {
         if (mcc$item != null && mcc$item.onBlockDestroyed(this, world, block, x, y, z, player)) mcc$countUse(player, used);
     }
 
+    /** Up to 1.6.4 the block is given by its number. A mod's machine that breaks blocks with a tool calls this for the tool's wear. */
+    public void onBlockDestroyed(legacyconnector.v1_7_10.net.minecraft.world.World world, int blockId, int x, int y, int z,
+            legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
+        onBlockDestroyed(world, legacyconnector.v1_7_10.net.minecraft.block.Block.getBlockById(blockId), x, y, z, player);
+    }
+
     /** {@code field_82843_f}: the frame this stack is shown in (legacy frames that have no modern entity). */
     private legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItemFrame itemFrame;
 

@@ -12,13 +12,14 @@ probe-wanted.json (docs/data) is the note of what to download next time, per Min
 """
 import io, json, pathlib, re, zipfile
 
-import fabric_probe, resolve_probe_deps as deps
+import fabric_probe, leave_out, resolve_probe_deps as deps
 
 # what is ours to provide whatever the jar folder says (probe.cause uses the same list)
 SHIM_PREFIXES = ("legacyconnector.", "org.kylebeep.legacyconnector.", "net.minecraft.", "net.minecraftforge.", "net.neoforged.", "cpw.mods.",
                  "codechicken.nei.", "codechicken.lib.", "baubles.", "mcp.mobius.waila.")
 LIB_PREFIXES = ("java.", "javax.", "sun.", "jdk.", "com.sun.", "com.google.", "org.apache.", "org.objectweb.", "org.lwjgl.", "io.netty.",
                 "joptsimple.", "org.spongepowered.", "com.mojang.", "org.slf4j.", "gnu.", "paulscode.", "org.w3c.", "org.xml.")
+LAYER_PREFIX = re.compile(r"^legacyconnector(_synth)?\.v[0-9b_]+\.")
 INTERMEDIARY = re.compile(r"net\.minecraft\.(.*\.)?class_\d+")
 WEAK_SEGMENTS = {"api", "common", "core", "lib", "util", "mod", "mods"}
 # dependency ids the game, the layer or the native mods a pack installs beside it answer (Forge1201Holdbacks' builtins and aliases; Fabric API for
@@ -265,6 +266,8 @@ def classify(index, jar, symbol, mc, defects=()):
             return found
         origins = {_external(index, jar, f.replace("/", "."), mc) for f in found}
         return next(o for o in ("shim", "absent", "mismatch", "lib", "defect") if o in origins)
+    if symbol.startswith(LIB_PREFIXES + SHIM_PREFIXES):   # the game takes its own library: a copy some jar of the set bundles says nothing
+        return _external(index, jar, symbol, mc)
     if holders:
         return "mismatch"
     return _external(index, jar, symbol, mc)
@@ -299,10 +302,29 @@ def verdict(index, jar, symbols, mc, defects=()):
     return {k: v[:MAX_SYMBOLS] for k, v in sorted(out.items())}
 
 
+def absent_stubs(index, rec):
+    """The placeholders of a record that stand for classes of a mod no jar of the set holds, when they are most of them: such a jar links only
+    because a class of the absent mod is made up for it, so it is that mod which is missing and not features of the game."""
+    stubs = rec.get("stubbed") or []
+    foreign = []
+    for s in stubs:
+        plain = LAYER_PREFIX.sub("", s)
+        cls = index.class_of(plain)[0]
+        if plain.startswith(SHIM_PREFIXES + LIB_PREFIXES + ("scala.", "kotlin.")) or cls in index.owners or "." not in deps.package_of(plain):
+            continue
+        foreign.append(plain)
+    return foreign[:MAX_SYMBOLS] if len(foreign) * 2 >= len(stubs) and len(foreign) >= MAX_MEMBERS else []
+
+
 def annotate(records, index, defects=None, symbols=None):
     """Sets rec["gapOrigin"] on the unresolved records that have none. symbols: {jar: all its symbols} where rec["missing"] is cut short.
     defects: probe.mod_defects()."""
     for rec in records:
+        if not rec.get("gapOrigin") and rec.get("result") == "links":
+            foreign = absent_stubs(index, rec)
+            if foreign:
+                rec["gapOrigin"] = {"absent": foreign}
+            continue
         syms = (symbols or {}).get(rec.get("jar")) or rec.get("missing") or []
         if rec.get("gapOrigin") or not syms or rec.get("result") not in ("unresolved", "missing-dependency"):
             continue
@@ -379,5 +401,6 @@ def update_wanted(path, mc, records, date, index=None, tried=True):
         versions.pop(mc, None)
     data = {"_comment": "Mods and libraries the automated check found missing: the next probe downloads them first (tools/compat/gap_origin.py).",
             "versions": dict(sorted(versions.items()))}
+    data = leave_out.clean(data)
     pathlib.Path(path).write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     return entries

@@ -1419,8 +1419,8 @@ public final class BlockBridge {
         if (AbsentNames.closed()) {
             Block known = BY_NAME.published(full);
             if (known != null) return known;
-            if (ABSENT.has(full)) return null;
         }
+        if (ABSENT.has(full)) return null;
         synchronized (BlockBridge.class) {
             Object asked = ABSENT.asking();
             Block found = search(full);

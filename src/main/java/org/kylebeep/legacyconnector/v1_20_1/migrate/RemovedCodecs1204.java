@@ -125,4 +125,12 @@ public final class RemovedCodecs1204 {
         }));
         return out;
     }
+
+    /** {@code ItemStack.RESULT_CODEC}: the fields of a recipe's result as 1.20.4 wrote them, {@code result} (the item) and {@code count}. */
+    public static com.mojang.serialization.MapCodec<net.minecraft.world.item.ItemStack> resultFields() {
+        return com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.holderByNameCodec().fieldOf("result").forGetter(net.minecraft.world.item.ItemStack::getItemHolder),
+                com.mojang.serialization.Codec.INT.optionalFieldOf("count", 1).forGetter(net.minecraft.world.item.ItemStack::getCount))
+                .apply(i, net.minecraft.world.item.ItemStack::new));
+    }
 }

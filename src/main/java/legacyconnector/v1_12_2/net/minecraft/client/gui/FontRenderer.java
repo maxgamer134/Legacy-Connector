@@ -697,4 +697,9 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
     public static legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureManager mcc$get$renderEngine(FontRenderer f) {
         return legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getTextureManager();
     }
+
+    protected legacyconnector.v1_12_2.net.minecraft.client.resources.IResource getResource(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation location)
+            throws java.io.IOException {
+        return legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager().getResource(location);
+    }
 }

@@ -729,10 +729,18 @@ public final class MiddleCompat {
         return PlantSoil1201.superCall(block, soil, level, pos, facing, plantable);
     }
 
-    /** {@code block.canSustainPlant(state, level, pos, facing, plantable)}. */
+    /**
+     * {@code block.canSustainPlant(state, level, pos, facing, plantable)}. The block asked need not be the state's: a mod's soil answers "as that block
+     * would" with its own state ({@code Blocks.GRASS_BLOCK.canSustainPlant(state, ...)}). Then the named block is asked, as Forge did; asking the state's
+     * block came back to the override that made the call, without end.
+     */
     public static boolean blockCanSustainPlant(net.minecraft.world.level.block.Block block, BlockState soil, net.minecraft.world.level.BlockGetter level, BlockPos pos,
             net.minecraft.core.Direction facing, legacyconnector.v1_20_1.net.minecraftforge.common.IPlantable plantable) {
-        return stateCanSustainPlant(soil, level, pos, facing, plantable);
+        if (soil.is(block)) return stateCanSustainPlant(soil, level, pos, facing, plantable);
+        BlockState plant = plantableOf(plantable).getPlant(level, pos.relative(facing));
+        net.neoforged.neoforge.common.util.TriState answer = block.canSustainPlant(soil, level, pos, facing, plant);
+        if (!answer.isDefault()) return answer.isTrue();
+        return PlantSoil1201.superCall(block, soil, level, pos, facing, plantable);
     }
 
     /** {@code state.canSustainPlant(level, pos, facing, plantable)}. */
@@ -743,6 +751,17 @@ public final class MiddleCompat {
         if (answer == net.neoforged.neoforge.common.util.TriState.TRUE) return true;
         if (answer == net.neoforged.neoforge.common.util.TriState.FALSE) return false;
         return defaultCanSustainPlant(soil, level, pos, facing, plantable);
+    }
+
+    // ------------------------------------------------------------------ loot
+
+    /**
+     * {@code table.getRandomItems(context, consumer)}: up to Forge 1.20.1 the rolled stacks, split, without the global loot modifiers; 1.21.1 runs them.
+     * A modifier that adds another table's loot with it went through every modifier again, itself included, until the stack ran out.
+     */
+    public static void randomItems(net.minecraft.world.level.storage.loot.LootTable table, net.minecraft.world.level.storage.loot.LootContext context,
+            java.util.function.Consumer<ItemStack> out) {
+        table.getRandomItemsRaw(context, net.minecraft.world.level.storage.loot.LootTable.createStackSplitter(context.getLevel(), out));
     }
 
     /** The "apply taming side effects" flag a 1.20.1 {@code setTame(boolean)} always had. */

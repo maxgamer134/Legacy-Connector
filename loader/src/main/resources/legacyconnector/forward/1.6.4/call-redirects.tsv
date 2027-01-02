@@ -8,3 +8,4 @@ static	net/minecraft/util/AxisAlignedBB	getAABBPool	()L{O}net/minecraft/util/AAB
 static	net/minecraft/block/BlockFence	isIdAFence	(I)Z	org/kylebeep/legacyconnector/v1_6_4/bridge/Redirects164	isIdAFence
 virtual	=net/minecraft/world/WorldType	addNewBiome	(L{S}net/minecraft/world/biome/BiomeGenBase;)V	org/kylebeep/legacyconnector/v1_6_4/bridge/TypeBiomes	addNewBiome
 virtual	=net/minecraft/world/WorldType	removeBiome	(L{S}net/minecraft/world/biome/BiomeGenBase;)V	org/kylebeep/legacyconnector/v1_6_4/bridge/TypeBiomes	removeBiome
+virtual	=net/minecraftforge/common/config/Property	getInt	()I	org/kylebeep/legacyconnector/v1_6_4/bridge/Redirects164	propertyInt

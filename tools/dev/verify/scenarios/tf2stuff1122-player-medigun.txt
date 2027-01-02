@@ -1,0 +1,50 @@
+# #178, TF2 Stuff Reloaded 1.12.2: the player's own shots and medi gun.
+# Part 1, colour: the mod draws the ring particles of the Righteous Bison in the colour of the shooter's scoreboard team (TF2Util.getTeamColor: gray AAAAAA
+# without a team, red FF5555 on RED, read in the mod). Part 2, sound: a player's medi gun plays rafradek_tf2_weapons:weapon.heal.medigun when the client
+# hears of its new heal target (TF2CapabilityHandler). The expects of part 2 go step by step, so the first that fails says where the sound is lost.
+# judge: bison-gray shows gray rings, bison-red red ones; medigun shows the beam to the heavy.
+failures: all
+mods: 1.12.2 TF2-Stuff-Reloaded-1.12.2-1.7.3a
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/tf2stuff1122-player-medigun.js").normalize().toAbsolutePath())); "loaded"
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamemode creative @s
+cmd /difficulty normal
+cmd /fill -6 148 -6 6 148 14 minecraft:stone
+cmd /fill -6 149 -6 6 156 14 minecraft:air
+cmd /fill -6 149 12 6 156 12 minecraft:black_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+slot 0
+expect ^gave righterousbison$ :: TFM.give("righterousbison")
+wait 40
+expect ^TEAMCOLOUR 11184810$ :: TFM.colour()
+expect ^held \S+ true$ :: R.hold("key.attack", true)
+expect within 60 ^gray$ :: (function(){var a=TFM.pixels(170,170,170),b=TFM.pixels(255,85,85);return a>40&&b==0?"gray":"gray "+a+" red "+b;})()
+shot bison-gray
+expect ^held \S+ false$ :: R.hold("key.attack", false)
+cmd /team join RED @s
+wait 40
+expect ^TEAMCOLOUR 16733525$ :: TFM.colour()
+expect ^held \S+ true$ :: R.hold("key.attack", true)
+expect within 60 ^red$ :: (function(){var a=TFM.pixels(255,85,85);return a>40?"red":"red "+a;})()
+shot bison-red
+expect ^held \S+ false$ :: R.hold("key.attack", false)
+cmd /summon rafradek_tf2_weapons:heavy 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b}
+expect ^gave medigun$ :: TFM.give("medigun")
+wait 40
+expect ^forgot$ :: TFM.forget()
+expect ^held \S+ true$ :: R.hold("key.attack", true)
+wait 20
+expect ^TARGETS server true :: TFM.targets()
+expect ^TARGETS server true client true same true :: TFM.targets()
+expect ^SOUNDS heal true :: TFM.sounds()
+shot medigun
+js TFM.sounds()
+expect ^held \S+ false$ :: R.hold("key.attack", false)
+logabsent Legacy renderer .* failed
+logabsent A legacy moving sound failed
+logabsent The 1\.12\.2 sound .* could not be played

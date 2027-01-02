@@ -14,7 +14,7 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
  * 1.12.2's block renderer. Meshing into a legacy buffer goes through {@link BlockModelRenderer}; drawing one block with a brightness
  * (TESRs drawing a block) draws the modern block into the render context, model and all.
  */
-public class BlockRendererDispatcher {
+public class BlockRendererDispatcher implements legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManagerReloadListener {
     private static BlockRendererDispatcher instance;
     private final BlockModelShapes blockModelShapes;
     private final BlockModelRenderer blockModelRenderer;
@@ -24,6 +24,12 @@ public class BlockRendererDispatcher {
         blockModelShapes = shapes;
         blockModelRenderer = new legacyconnector.v1_12_2.net.minecraftforge.client.model.pipeline.ForgeBlockModelRenderer(colors); // as Forge's did
         fluidRenderer = new BlockFluidRenderer(colors);
+    }
+
+    /** The fluids' sprites are taken from the new atlas; the models are the game's to reload. */
+    @Override
+    public void onResourceManagerReload(legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManager resourceManager) {
+        fluidRenderer.initAtlasSprites();
     }
 
     /** The game's block renderer (Minecraft.getBlockRendererDispatcher()). */

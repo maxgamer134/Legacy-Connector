@@ -185,6 +185,34 @@ class Notch125To147Test {
         assertTrue(m.contains("TestItem.c(Lx1;)V"), "call through the mod class resolves up to the game declaration: " + m);
     }
 
+    /**
+     * A mod's field hides a game field of the same letters only when the type is the same too: a mod's {@code int z} kept the game's {@code z} from being
+     * renamed, and the 1.4.7 stage then read the letter as another field.
+     */
+    @Test
+    void aModFieldOfAnotherTypeDoesNotHideTheGameField() throws IOException {
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cw.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "Hider", null, "aaa", null);
+        cw.visitField(Opcodes.ACC_PUBLIC, "z", "I", null, null).visitEnd();
+        MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "go", "()V", null, null);
+        mv.visitCode();
+        mv.visitVarInsn(Opcodes.ALOAD, 0);
+        mv.visitFieldInsn(Opcodes.GETFIELD, "Hider", "z", "Laaa;");
+        mv.visitInsn(Opcodes.POP);
+        mv.visitVarInsn(Opcodes.ALOAD, 0);
+        mv.visitFieldInsn(Opcodes.GETFIELD, "Hider", "z", "I");
+        mv.visitInsn(Opcodes.POP);
+        mv.visitInsn(Opcodes.RETURN);
+        mv.visitMaxs(0, 0);
+        mv.visitEnd();
+        Map<String, byte[]> classes = new LinkedHashMap<>();
+        classes.put("Hider", cw.toByteArray());
+        Notch125To147.apply(client(), NotchNames.get("1.4.7"), classes);
+        List<String> m = members(classes.get("Hider"));
+        assertTrue(m.contains("Hider.y:Lx1;"), "the game's field: " + m);
+        assertTrue(m.contains("Hider.z:I"), "the mod's own field keeps its name: " + m);
+    }
+
     @Test
     void copiesOfGameClassesAreDroppedAndReported() throws IOException {
         Map<String, byte[]> classes = jar();

@@ -123,6 +123,8 @@ public enum LoaderFlags {
     CHECK_BRIDGES("legacyconnector.check.bridges", Type.STRING, "unset", Category.TOOL, "false: the offline check treats the jars as plain mods (no library bridges)."),
     /** Mods folder whose 1.12.2/api jars the offline check uses as API libraries of native mods. */
     CHECK_API_LIBRARIES("legacyconnector.check.apiLibraries", Type.PATH, "unset", Category.TOOL, "A mods folder: the jars of its 1.12.2/api folder are API libraries in the offline check, as with their native mods installed."),
+    /** A jar of the installed game's classes, for the offline tools: mixin repairs that read a method's locals use it instead of the installation. */
+    GAME_JAR("legacyconnector.gameJar", Type.PATH, "unset", Category.TOOL, "A jar of the game's classes for the offline tools, instead of the installed one."),
     /** true: the offline check runs the set's coremod class transformers over the jars' classes. */
     CHECK_COREMODS("legacyconnector.check.coremods", Type.STRING, "unset", Category.TOOL, "true: the offline check runs the set's coremod class transformers over the jars' classes."),
     /** File the offline check writes its result to as JSON. */

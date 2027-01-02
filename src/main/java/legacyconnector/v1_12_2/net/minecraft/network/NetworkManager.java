@@ -3,7 +3,7 @@ package legacyconnector.v1_12_2.net.minecraft.network;
 import legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent;
 
 /** A connection: a view over the modern one (a fake player's is a modern connection that is never opened). */
-public class NetworkManager {
+public class NetworkManager extends io.netty.channel.SimpleChannelInboundHandler<Object> {
     private static final org.apache.logging.log4j.Logger LOGGER = org.apache.logging.log4j.LogManager.getLogger();
     private final net.minecraft.network.Connection connection;
 
@@ -209,7 +209,12 @@ public class NetworkManager {
         if (ch != null) ch.attr(PROTOCOL_ATTRIBUTE_KEY).set(state);
     }
 
-    // ---- netty handler surface (1.12's manager is a SimpleChannelInboundHandler; the modern connection owns the pipeline)
+    // ---- netty handler surface (1.12's manager is a SimpleChannelInboundHandler; the modern connection owns the pipeline, this one is in none)
+
+    /** Nothing arrives here: what netty hands a manager a mod put into a pipeline of its own ends here, as in one without a handler. */
+    @Override
+    protected void channelRead0(io.netty.channel.ChannelHandlerContext context, Object packet) {
+    }
 
     public void channelActive(io.netty.channel.ChannelHandlerContext context) {
     }

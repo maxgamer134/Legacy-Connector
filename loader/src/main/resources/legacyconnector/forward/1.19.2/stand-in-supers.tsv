@@ -26,6 +26,8 @@ org/kylebeep/legacyconnector/v1_19_2/migrate/LegacySimpleRecipeSerializer1192	ja
 org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyMultiItemValue1192	java/lang/Object
 org/kylebeep/legacyconnector/v1_19_2/migrate/ArchTextureStitchEvent1192	java/lang/Object
 org/kylebeep/legacyconnector/v1_19_2/client/Game1192	java/lang/Object
+org/kylebeep/legacyconnector/v1_19_2/client/SessionEventListener1192	java/lang/Object
+org/kylebeep/legacyconnector/v1_19_2/client/GameSession1192	java/lang/Object
 org/kylebeep/legacyconnector/v1_19_2/migrate/GameEventMessage1192	java/lang/Record
 org/kylebeep/legacyconnector/v1_19_2/migrate/PackMetadataSectionSerializer1192	java/lang/Object
 org/kylebeep/legacyconnector/v1_19_2/migrate/LegacySpriteInfo1192	java/lang/Object
@@ -67,3 +69,5 @@ org/kylebeep/legacyconnector/v1_19_2/migrate/LegacySetWalkTargetFromLookTarget11
 org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyDoNothing1192	net/minecraft/world/entity/ai/behavior/Behavior
 org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyAcquirePoi1192	net/minecraft/world/entity/ai/behavior/Behavior
 org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyValidateNearbyPoi1192	net/minecraft/world/entity/ai/behavior/Behavior
+org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyAnimatedTexture1192	net/minecraft/client/renderer/texture/SpriteContents$AnimatedTexture
+org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyOptionsList1192	net/minecraft/client/gui/components/OptionsList

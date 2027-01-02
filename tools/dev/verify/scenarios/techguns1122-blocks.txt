@@ -1,0 +1,243 @@
+# Techguns 1.12.2 blocks as a player uses them: the bunker door (2 high) and the 3x3 hangar door block the way until clicked; the ladder is climbed; a lamp lights;
+# camo net and sandbags are placed; a military crate mined by hand drops its loot; copper ore mined with an iron pickaxe drops itself; an explosive charge armed
+# from its screen blows a hole downwards after its fuse; enriched uranium in the inventory gives radiation poisoning and RadAway cures it; the repair bench mends
+# a damaged steam chestplate from its materials and the camo bench changes the AK47's paint.
+# judge: blocks-built-models: two stair steps, a half slab and two joined fence posts with metal textures;
+# judge: blocks-door-open: the door stands open; blocks-hangar: one 3x3 door, then open; blocks-deco: lamp, sandbags and camo net with their own models and
+# textures; blocks-charge: the charge's screen; blocks-camo: the bench screen with the rifle in another paint.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+player: safe
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function/function$ :: typeof R.client+'/'+typeof T.give
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -12 148 -12 12 148 14 minecraft:stone
+cmd /fill -12 149 -12 12 162 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 4
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+cmd /fill -12 149 1 12 158 12 minecraft:air
+cmd /fill -12 145 -12 12 148 14 minecraft:stone
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 28
+wait 20
+# bunker door in a gap of a wall
+cmd /fill -4 149 3 -1 151 3 minecraft:stone
+cmd /fill 1 149 3 4 151 3 minecraft:stone
+expect ^gave  :: R.onServer(function(p){return T.give(p,new T.S(T.item('BUNKER_DOOR'),1));})
+slot 0
+wait 10
+use
+wait 20
+expect ^DOOR 2$ :: R.onServer(function(p){var n=0,l=p.serverLevel();for(var x=0;x<=0;x++)for(var y=149;y<=150;y++)for(var z=3;z<=3;z++)if(String(l.getBlockState(new R.BP(x,y,z))).indexOf('techguns:bunkerdoor')>=0)n++;return 'DOOR '+n;})
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 0
+wait 10
+walk forward 30
+wait 10
+expect ^Z [0-2]\. :: R.onServer(function(p){return 'Z '+p.getZ().toFixed(1);})
+useat 0 149 3
+wait 30
+shot blocks-door-open
+walk forward 30
+wait 10
+expect ^Z ([4-9]|1\d)\. :: R.onServer(function(p){return 'Z '+p.getZ().toFixed(1);})
+cmd /fill -12 149 1 12 158 12 minecraft:air
+cmd /fill -12 145 -12 12 148 14 minecraft:stone
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 28
+wait 20
+# hangar door
+cmd /fill -6 149 3 -2 152 3 minecraft:stone
+cmd /fill 2 149 3 6 152 3 minecraft:stone
+cmd /fill -1 152 3 1 152 3 minecraft:stone
+expect ^gave  :: R.onServer(function(p){return T.give(p,new T.S(T.item('DOOR3x3'),1));})
+slot 0
+wait 10
+use
+wait 20
+expect ^DOOR 9$ :: R.onServer(function(p){var n=0,l=p.serverLevel();for(var x=-1;x<=1;x++)for(var y=149;y<=151;y++)for(var z=3;z<=3;z++)if(String(l.getBlockState(new R.BP(x,y,z))).indexOf('techguns:door3x3')>=0)n++;return 'DOOR '+n;})
+cmd /clear @s
+cmd /tp @s 0.5 149 -1.5 0 0
+wait 10
+shot blocks-hangar
+cmd /tp @s 0.5 149 0.5 0 0
+useat 0 149 3
+wait 60
+shot blocks-hangar-open
+walk forward 30
+wait 10
+expect ^Z ([4-9]|1\d)\. :: R.onServer(function(p){return 'Z '+p.getZ().toFixed(1);})
+cmd /fill -12 149 1 12 158 12 minecraft:air
+cmd /fill -12 145 -12 12 148 14 minecraft:stone
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 28
+wait 20
+# ladder on a wall
+cmd /fill -1 149 4 1 154 4 minecraft:stone
+cmd /fill 0 149 3 0 154 3 techguns:ladder0[meta=8]
+cmd /tp @s 0.5 149 2.5 0 0
+wait 20
+walk forward 30
+expect ^Y (15[1-9])\. :: R.onServer(function(p){return 'Y '+p.getY().toFixed(1);})
+cmd /fill -12 149 1 12 158 12 minecraft:air
+cmd /fill -12 145 -12 12 148 14 minecraft:stone
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 28
+wait 20
+# lamp, sandbags, camo net
+cmd /give @s techguns:lamp0
+slot 0
+wait 10
+use
+wait 20
+expect within 10 ^LIGHT (1[1-5])$ :: R.onServer(function(p){var LL=Java.type('net.minecraft.world.level.LightLayer');return 'LIGHT '+p.serverLevel().getBrightness(LL.BLOCK,new R.BP(1,149,3));})
+cmd /clear @s
+cmd /give @s techguns:sandbags
+slot 0
+cmd /tp @s -1.5 149 0.5 0 28
+wait 10
+use
+wait 10
+cmd /clear @s
+cmd /give @s techguns:camonet
+slot 0
+cmd /tp @s 2.5 149 0.5 0 28
+wait 10
+use
+wait 10
+expect ^PLACED 1 1 1$ :: R.onServer(function(p){var l=p.serverLevel(),out=[];[['lamp0',0],['sandbags',-2],['camonet',2]].forEach(function(b){var n=0;for(var y=149;y<=150;y++)for(var z=2;z<=4;z++)if(String(l.getBlockState(new R.BP(b[1],y,z))).indexOf('techguns:'+b[0])>=0)n++;out.push(n);});return 'PLACED '+out.join(' ');})
+cmd /clear @s
+cmd /tp @s 0.5 151 -0.5 0 30
+cmd /time set 18000
+wait 20
+shot blocks-deco
+cmd /time set 6000
+# stairs, slab and fence have no blockstate file: the mod builds their models in ModelBakeEvent
+cmd /fill -12 149 1 12 158 12 minecraft:air
+cmd /setblock -2 149 3 techguns:stairs_metal[meta=0]
+cmd /setblock -1 149 3 techguns:stairs_metal[meta=1]
+cmd /setblock 0 149 3 techguns:slab_metal[meta=0]
+cmd /setblock 2 149 3 techguns:fence_metal[meta=0]
+cmd /setblock 3 149 3 techguns:fence_metal[meta=0]
+wait 20
+expect ^ICONS techguns:\S+ techguns:\S+ techguns:\S+ :: R.client(function(){return 'ICONS '+[-2,0,2].map(function(x){var s=mc.level.getBlockState(new R.BP(x,149,3));return String(mc.getBlockRenderer().getBlockModel(s).getParticleIcon().contents().name());}).join(' ');})
+shot blocks-built-models
+cmd /fill -12 149 1 12 158 12 minecraft:air
+cmd /fill -12 145 -12 12 148 14 minecraft:stone
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 28
+wait 20
+# military crate and ore, mined by the player
+cmd /setblock 0 149 2 techguns:military_crate[meta=1]
+cmd /tp @s 0.5 149 0.5 0 45
+wait 20
+button 0 180
+wait 20
+expect ^CRATE [1-9] :: R.onServer(function(p){var n=0,inv=p.getInventory();for(var i=0;i<inv.getContainerSize();i++)n+=inv.getItem(i).getCount();T.mobs(p,function(e){return T.kind(e)==='minecraft:item';}).forEach(function(e){n+=e.getItem().getCount();});return 'CRATE '+n+' '+String(p.serverLevel().getBlockState(new R.BP(0,149,2)));})
+cmd /fill -12 149 1 12 158 12 minecraft:air
+cmd /fill -12 145 -12 12 148 14 minecraft:stone
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 28
+wait 20
+cmd /setblock 0 149 2 techguns:basicore[meta=0]
+cmd /give @s minecraft:iron_pickaxe
+slot 0
+cmd /tp @s 0.5 149 0.5 0 45
+wait 20
+button 0 60
+wait 40
+expect ^ORE [1-9] :: R.onServer(function(p){var n=0,inv=p.getInventory();for(var i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(R.id(s).indexOf('techguns:basicore')===0)n+=s.getCount();}T.mobs(p,function(e){return T.kind(e)==='minecraft:item';}).forEach(function(e){if(R.id(e.getItem()).indexOf('techguns:basicore')===0)n+=e.getItem().getCount();});return 'ORE '+n;})
+cmd /fill -12 149 1 12 158 12 minecraft:air
+cmd /fill -12 145 -12 12 148 14 minecraft:stone
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 28
+wait 20
+# explosive charge on a stone floor
+cmd /give @s techguns:explosive_charge
+slot 0
+wait 10
+use
+wait 20
+expect ^CHARGE 1$ :: R.onServer(function(p){var n=0,l=p.serverLevel();for(var x=-1;x<=1;x++)for(var y=149;y<=149;y++)for(var z=2;z<=4;z++)if(String(l.getBlockState(new R.BP(x,y,z))).indexOf('techguns:explosive_charge')>=0)n++;return 'CHARGE '+n;})
+cmd /clear @s
+useat 0 149 3
+wait 20
+expect ExplosiveCharge :: R.client(R.open)
+shot blocks-charge
+expect ^pressed  :: R.client(function(){return T.button(0);})
+wait 10
+close
+cmd /tp @s 0.5 149 -8.5 0 20
+expect within 20 ^HOLE (9|[1-9]\d) charge 0$ :: R.onServer(function(p){var n=0,l=p.serverLevel();for(var x=-1;x<=1;x++)for(var y=146;y<=148;y++)for(var z=2;z<=4;z++)if(String(l.getBlockState(new R.BP(x,y,z))).indexOf('minecraft:air')>=0)n++;var h=n;var n=0,l=p.serverLevel();for(var x=-1;x<=1;x++)for(var y=149;y<=149;y++)for(var z=2;z<=4;z++)if(String(l.getBlockState(new R.BP(x,y,z))).indexOf('techguns:explosive_charge')>=0)n++;return 'HOLE '+h+' charge '+n;})
+cmd /fill -12 149 1 12 158 12 minecraft:air
+cmd /fill -12 145 -12 12 148 14 minecraft:stone
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 28
+wait 20
+# radiation
+expect ^gave  :: R.onServer(function(p){return T.give(p,T.stack('ENRICHED_URANIUM',1));})
+slot 0
+wait 10
+expect within 20 ^RAD .*techguns:radiation :: R.onServer(function(p){var it=p.getActiveEffects().iterator(),out=[];while(it.hasNext())out.push(String(it.next().getEffect().unwrapKey().get().location()));return 'RAD '+out.sort().join(' ');})
+cmd /clear @s
+expect ^gave  :: R.onServer(function(p){return T.give(p,new T.S(T.item('RAD_AWAY'),1));})
+slot 0
+wait 10
+holduse 45
+wait 10
+expect ^CURE .*techguns:radregen :: R.onServer(function(p){var it=p.getActiveEffects().iterator(),out=[];while(it.hasNext())out.push(String(it.next().getEffect().unwrapKey().get().location()));return 'CURE '+out.sort().join(' ');})
+cmd /effect clear @s
+cmd /fill -12 149 1 12 158 12 minecraft:air
+cmd /fill -12 145 -12 12 148 14 minecraft:stone
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 28
+wait 20
+# repair bench: the chestplate the player wears
+cmd /setblock 0 149 3 techguns:simplemachine[meta=9]
+expect ^DAMAGED 100$ :: R.onServer(function(p){var ES=Java.type('net.minecraft.world.entity.EquipmentSlot');var m=T.modern(new T.S(T.armor('steam_Chestplate'),1));m.setDamageValue(100);p.setItemSlot(ES.CHEST,m);return 'DAMAGED '+p.getItemBySlot(ES.CHEST).getDamageValue();})
+expect ^MATS [1-9]\d* left 0$ :: R.onServer(function(p){var mats=T.armor('steam_Chestplate').getRepairMats(T.wrap(p).getItemStackFromSlot(R.type('legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot').CHEST)),left=0;for(var i=0;i<mats.size();i++){var s=mats.get(i).copy();var m=T.modern(s);T.insert(p,0,149,3,m);}return 'MATS '+mats.size()+' left '+left;})
+wait 10
+useat 0 149 3
+wait 20
+expect RepairBenchGui :: R.client(R.open)
+expect ^pressed  :: R.client(function(){return T.button(3);})
+wait 20
+shot blocks-repair
+close
+expect ^REPAIRED 0  :: R.onServer(function(p){var ES=Java.type('net.minecraft.world.entity.EquipmentSlot');return 'REPAIRED '+p.getItemBySlot(ES.CHEST).getDamageValue()+' '+T.slots(p,0,149,3);})
+cmd /fill -12 149 1 12 158 12 minecraft:air
+cmd /fill -12 145 -12 12 148 14 minecraft:stone
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 28
+wait 20
+# camo bench: another paint for the AK47
+cmd /setblock 0 149 3 techguns:simplemachine[meta=8]
+expect ^left 0$ :: R.onServer(function(p){return T.insert(p,0,149,3,T.modern(new T.S(T.guns('ak47'),1)));})
+js R.onServer(function(p){var h=T.cap('items',p.serverLevel(),0,149,3);T.paint=String(h.getStackInSlot(0).getComponentsPatch());return T.paint;})
+useat 0 149 3
+wait 20
+expect CamoBenchGui :: R.client(R.open)
+expect ^pressed  :: R.client(function(){return T.button(2);})
+wait 20
+shot blocks-camo
+close
+expect ^PAINT true  :: R.onServer(function(p){var h=T.cap('items',p.serverLevel(),0,149,3),now=String(h.getStackInSlot(0).getComponentsPatch());return 'PAINT '+(now!==T.paint)+' '+now;})
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

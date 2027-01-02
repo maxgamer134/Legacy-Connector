@@ -431,3 +431,5 @@ com/google/common/collect/ImmutableMap$Builder.buildOrThrow()Lcom/google/common/
 com/google/common/collect/ImmutableBiMap$Builder.build()Lcom/google/common/collect/ImmutableBiMap;	org/kylebeep/legacyconnector/v1_20_1/migrate/KnownMaps1201.build
 com/google/common/collect/ImmutableBiMap$Builder.buildOrThrow()Lcom/google/common/collect/ImmutableBiMap;	org/kylebeep/legacyconnector/v1_20_1/migrate/KnownMaps1201.build
 net/minecraft/world/entity/EntityType.customClientSpawn(Llegacyconnector/v1_20_1/net/minecraftforge/network/PlayMessages$SpawnEntity;Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/Entity;	Tail.customClientSpawn
+# Java 21 has no Thread.stop(Throwable) (CodeChickenLib's watchdog over a long operation)
+java/lang/Thread.stop(Ljava/lang/Throwable;)V	org/kylebeep/legacyconnector/compat/jdk/ThreadCompat.stop

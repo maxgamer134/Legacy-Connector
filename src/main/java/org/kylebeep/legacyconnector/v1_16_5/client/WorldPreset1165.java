@@ -58,6 +58,11 @@ public class WorldPreset1165 {
         this(WorldPresets.NORMAL, "generator." + name);
     }
 
+    /** Forge 40's {@code ForgeHooksClient.hasPresetEditor(preset)}: the game's own editors are those of the flat and the single biome world. */
+    public static boolean hasPresetEditor(java.util.Optional<WorldPreset1165> preset) {
+        return preset.isPresent() && (preset.get().key.equals(WorldPresets.FLAT) || preset.get().key.equals(WorldPresets.SINGLE_BIOME_SURFACE));
+    }
+
     /** The data world preset this type stands for. */
     public ResourceKey<WorldPreset> key() {
         return key;

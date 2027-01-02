@@ -1,0 +1,14 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over Beta 1.7.3: machines, pipes, tools and mobs of ModLoader mods.
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned from Modrinth (jars/drive-b173.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+b1.7.3 buildcraft-client-A-core-2.1.1.zip
+b1.7.3 buildcraft-client-B-factory-2.1.1.zip
+b1.7.3 buildcraft-client-B-transport-2.1.1.zip
+b1.7.3 buildcraft-client-B-builders-2.1.1.zip
+b1.7.3 ModEqEx3.55forge.zip
+b1.7.3 mine-mine-no-mi-b1.7.3-2.0.0.jar
+b1.7.3 NetherStorage-1.0.2.zip
+b1.7.3 ChunkLoader v0.3.zip

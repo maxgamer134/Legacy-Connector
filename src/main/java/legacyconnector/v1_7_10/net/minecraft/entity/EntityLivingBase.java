@@ -923,7 +923,11 @@ public abstract class EntityLivingBase extends Entity {
     protected void applyEntityAttributes() {
         getAttributeMap().registerAttribute(SharedMonsterAttributes.maxHealth);
         getAttributeMap().registerAttribute(SharedMonsterAttributes.knockbackResistance);
-        getAttributeMap().registerAttribute(SharedMonsterAttributes.movementSpeed);
+        var speed = getAttributeMap().registerAttribute(SharedMonsterAttributes.movementSpeed);
+        // 1.6 and 1.7: a mob on the old AI walked on 0.1 of it unless its class gave another number (1.5 and older had no attribute, and pushed at 0.7)
+        if (!isAIEnabled() && (mcc$entity == null || mcc$hosted()) && !legacyconnector.v1_6_4.net.minecraft.util.Ids.before16(getClass())) {
+            speed.setBaseValue(org.kylebeep.legacyconnector.core.LegacyMobRules.OLD_AI_SPEED);
+        }
     }
 
     public legacyconnector.v1_7_10.net.minecraft.entity.ai.attributes.BaseAttributeMap getAttributeMap() {

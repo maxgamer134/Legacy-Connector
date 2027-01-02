@@ -27,3 +27,5 @@ net/minecraftforge/fml/StartupMessageManager	org/kylebeep/legacyconnector/v1_16_
 net/minecraftforge/common/extensions/IForgeDimension	org/kylebeep/legacyconnector/v1_15_2/migrate/ForgeDimension1152	hand
 # Forge up to 1.16.1 wrote exceptions in its texts in another form ({0,exc,msg}, {0,exc,cls})
 net/minecraftforge/fml/ForgeI18n	org/kylebeep/legacyconnector/v1_15_2/migrate/ForgeI18n1152	hand
+# Forge 31's model data of a composite model's parts: NeoForge's is built, not filled (Submodels1152)
+net/minecraftforge/client/model/CompositeModel$SubmodelModelData	net/minecraftforge/client/model/CompositeModel$Data	hand

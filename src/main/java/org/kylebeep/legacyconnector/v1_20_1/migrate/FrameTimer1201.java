@@ -15,6 +15,11 @@ public final class FrameTimer1201 {
     private int logLength;
     private int logEnd;
 
+    /** A mod's own timer ({@code new FrameTimer()}): it logs and reads its samples itself and draws as the client's does. */
+    public FrameTimer1201() {
+        this(false);
+    }
+
     private FrameTimer1201(boolean server) {
         this.server = server;
     }

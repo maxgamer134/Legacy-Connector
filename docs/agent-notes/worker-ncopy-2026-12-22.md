@@ -237,7 +237,7 @@ the chunk in all of them. "Scope" is `LegacySearches.action`: a read loads the c
 | Villages, sieges, village golems | near players or on the modern level: loaded | same | none |
 | Mob spawners | the modern spawner | same | same |
 | Map items | the modern map's scan | same | same |
-| World, player, entity and tile entity ticks, events | left alone on purpose: a load per tick froze servers (SRParasites, LOTR) | same | same |
+| World, player, entity and tile entity ticks, events | left alone on purpose: a load per tick froze servers (a mob mod, LOTR) | same | same |
 
 1.13.2 to 1.20.1 mods hold the real level, whose reads load; not affected. While the server thread waits for a chunk the scope is lifted, so chunk events do not
 load in turn. A kind of action that runs out of chunks is logged once ("read more unloaded chunks than it may load").

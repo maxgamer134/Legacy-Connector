@@ -36,6 +36,20 @@ public final class PlayPayloadContext {
         return context.protocol();
     }
 
+    public IReplyHandler replyHandler() {
+        return new IReplyHandler() {
+            @Override
+            public void send(CustomPacketPayload payload) {
+                context.reply(payload);
+            }
+
+            @Override
+            public void disconnect(Component reason) {
+                context.disconnect(reason);
+            }
+        };
+    }
+
     public IPacketHandler packetHandler() {
         return new IPacketHandler() {
             @Override

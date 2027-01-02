@@ -77,6 +77,11 @@ public final class Redirects164 {
 
 
     /** {@code BlockFence.isIdAFence(id)}: whether the block with that id is a fence. */
+    /** {@code Property.getInt()} up to Forge for 1.6.4: -1 for a setting that is no whole number (1.7.10 asks the default and stops with an error). */
+    public static int propertyInt(Object property) {
+        return ((legacyconnector.v1_7_10.net.minecraftforge.common.config.Property) property).getInt(-1);
+    }
+
     public static boolean isIdAFence(int id) {
         return legacyconnector.v1_7_10.net.minecraft.block.BlockFence.isFence(legacyconnector.v1_6_4.net.minecraft.util.Ids.block(id));
     }

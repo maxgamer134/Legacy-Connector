@@ -21,7 +21,7 @@ public class EntityMooshroom extends EntityCow implements legacyconnector.v1_7_1
     }
 
     @Override
-    public EntityAgeable createChild(EntityAgeable mate) {
+    public EntityMooshroom createChild(EntityAgeable mate) {
         return new EntityMooshroom(mcc$world());
     }
 

@@ -12,3 +12,5 @@ net/minecraft/client/renderer/texture/atlas/SpriteResourceLoader	net/minecraft/c
 net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer$Factory	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyCraftingFactory
 net/minecraft/world/entity/ai/goal/MeleeAttackGoal	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMeleeAttackGoal
 net/minecraft/world/entity/monster/Spider$SpiderAttackGoal	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacySpiderAttackGoal
+# 20.2 split the supplier in two methods, which Later120Packs and the mc-bridges rows of changed-1.20.5 carry to 1.21.1
+net/minecraft/server/packs/repository/Pack$ResourcesSupplier	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyResourcesSupplier

@@ -632,6 +632,7 @@ public final class ReflectiveEventBus {
         Class<?> eventClass = event.getClass();
         if (!POSTED.contains(eventClass)) POSTED.add(eventClass);
         List<Listener> targets = targets(eventClass);
+        if (org.kylebeep.legacyconnector.core.degraded.Gaps.watching()) offer(eventClass, targets);
         HudHook hud = hudHook;
         boolean hudEvent = hud != null && hud.covers(eventClass);
         SomeListeners some = event instanceof SomeListeners s ? s : null;
@@ -659,6 +660,21 @@ public final class ReflectiveEventBus {
             }
         }
         return adapter.isCanceled(event);
+    }
+
+    /** The listener lists already told to the gameplay gaps, by event class: a registration makes a new list. */
+    private final Map<Class<?>, List<Listener>> offered = new ConcurrentHashMap<>();
+
+    private void offer(Class<?> eventClass, List<Listener> targets) {
+        if (offered.get(eventClass) == targets) return;
+        offered.put(eventClass, targets);
+        for (Listener l : targets) {
+            Method m = l.method;
+            // a generic handler takes only events of its type: standing in the list does not say that one came
+            if (m == null || l.generic != null) continue;
+            org.kylebeep.legacyconnector.core.degraded.Gaps.offered(m.getDeclaringClass().getName().replace('.', '/') + "#" + m.getName()
+                    + java.lang.invoke.MethodType.methodType(m.getReturnType(), m.getParameterTypes()).toMethodDescriptorString());
+        }
     }
 
     private static Class<?> ownerClass(Listener l) {

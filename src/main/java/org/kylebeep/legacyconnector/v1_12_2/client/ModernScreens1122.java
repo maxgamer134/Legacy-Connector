@@ -125,25 +125,6 @@ public final class ModernScreens1122 {
             return button != null && button == moreOptions;
         }
 
-        /**
-         * Buttons mods added were placed on the first tab, the counterpart of 1.12.2's first page (where such mods hid them on the second): they are
-         * shown there only.
-         */
-        void mcc$showOnGameTab() {
-            if (!(modern instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create)) return;
-            var tabs = Fields1122.get(net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.class, create, "tabManager");
-            if (!(tabs instanceof net.minecraft.client.gui.components.tabs.TabManager manager) || manager.getCurrentTab() == null) return;
-            boolean game = onGameTab(manager.getCurrentTab().getTabTitle());
-            for (var child : create.children()) {
-                if (child instanceof org.kylebeep.legacyconnector.client.LegacyWidgets.Added added && added.mcc$view() == this
-                        && child instanceof net.minecraft.client.gui.components.AbstractWidget widget) widget.visible = game;
-            }
-        }
-
-        static boolean onGameTab(net.minecraft.network.chat.Component title) {
-            return "createWorld.tab.game.title".equals(ScreenEvents1122.textKey(title));
-        }
-
         /** The world type index the modern screen shows; a handler that sets {@link #selectedIndex} to another one picks that type. */
         private int shownIndex;
 
@@ -659,7 +640,8 @@ public final class ModernScreens1122 {
             UnknownCreativeTab.INSTANCE.getTabIndex();
             this.link = new Link(modern);
             this.link.keepContainer = true;
-            ((GuiContainerCreative.ContainerCreative) inventorySlots).mcc$attachModern(modern.getMenu(), new CreativeItems(modern.getMenu().items));
+            // the view player.openContainer gives for this window: one object for both
+            this.inventorySlots = ModernContainer1122.of(modern.getMenu());
             this.search = new CreativeSearch(modern);
             mcc$setSearchField(search);
             init(this, modern);
@@ -700,30 +682,6 @@ public final class ModernScreens1122 {
     /** A modern-only creative tab is distinct from every actual 1.12 tab. */
     private static final class UnknownCreativeTab {
         static final CreativeTabs INSTANCE = new CreativeTabs("legacyconnector_unknown_modern_tab");
-    }
-
-    /** Legacy list operations act directly on the native creative menu's results. */
-    private static final class CreativeItems extends legacyconnector.v1_12_2.net.minecraft.util.NonNullList<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> {
-        private final java.util.List<net.minecraft.world.item.ItemStack> items;
-
-        CreativeItems(java.util.List<net.minecraft.world.item.ItemStack> items) {
-            this.items = items;
-        }
-
-        @Override public int size() { return items.size(); }
-        @Override public legacyconnector.v1_12_2.net.minecraft.item.ItemStack get(int index) {
-            return org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(items.get(index));
-        }
-        @Override public legacyconnector.v1_12_2.net.minecraft.item.ItemStack set(int index, legacyconnector.v1_12_2.net.minecraft.item.ItemStack value) {
-            return org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(items.set(index, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(java.util.Objects.requireNonNull(value))));
-        }
-        @Override public void add(int index, legacyconnector.v1_12_2.net.minecraft.item.ItemStack value) {
-            items.add(index, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(java.util.Objects.requireNonNull(value)));
-        }
-        @Override public legacyconnector.v1_12_2.net.minecraft.item.ItemStack remove(int index) {
-            return org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(items.remove(index));
-        }
-        @Override public void clear() { items.clear(); }
     }
 
     /** A 1.12 GuiTextField view of the actual modern creative search widget. */

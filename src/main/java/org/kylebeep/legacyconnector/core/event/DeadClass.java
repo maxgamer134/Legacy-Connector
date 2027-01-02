@@ -20,10 +20,15 @@ public final class DeadClass {
      * event the handler caused: the broken class is then one of that event's handler, and this one may work the next time.
      */
     public static String of(Throwable t) {
+        return of(t, DeadClass::caller);
+    }
+
+    /** As {@link #of(Throwable)} for a handler nothing posted to: {@code end} tells the handler's own frame, below which an event is not one it caused. */
+    public static String of(Throwable t, java.util.function.Predicate<StackTraceElement> end) {
         Throwable c = t;
         for (int i = 0; c != null && i < 16; i++, c = c.getCause() == c ? null : c.getCause()) {
             String name = name(c);
-            if (name != null) return fromInnerEvent(c) ? null : name;
+            if (name != null) return fromInnerEvent(c, end) ? null : name;
         }
         return null;
     }
@@ -70,9 +75,9 @@ public final class DeadClass {
         return "of the mod";
     }
 
-    private static boolean fromInnerEvent(Throwable c) {
+    private static boolean fromInnerEvent(Throwable c, java.util.function.Predicate<StackTraceElement> end) {
         for (StackTraceElement f : c.getStackTrace()) {
-            if (caller(f)) return false;
+            if (end.test(f)) return false;
             if (f.getClassName().equals("net.neoforged.bus.EventBus") && f.getMethodName().equals("post")) return true;
         }
         return false;

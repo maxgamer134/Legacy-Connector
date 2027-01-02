@@ -774,9 +774,31 @@ public final class BlockItem1165 {
 
     // ---- menus ---------------------------------------------------------------------------------------------------------------------------------
 
-    /** 1.16's {@code craftingInventory.menu}: the menu the crafting grid tells about changes (null for a grid without one). */
+    /**
+     * 1.16's {@code craftingInventory.menu}: the menu the crafting grid tells about changes. Never null there (a machine gave a menu of its own), and recipes
+     * read it to find the player's slots. The layer's grid made from a 1.21.1 recipe input answers the window that looks the recipe up, else a menu without
+     * slots.
+     */
     public static AbstractContainerMenu craftingMenu(CraftingContainer container) {
-        return container instanceof TransientCraftingContainer t ? t.menu : null;
+        if (container instanceof TransientCraftingContainer t) return t.menu;
+        AbstractContainerMenu window = org.kylebeep.legacyconnector.core.CraftingWindow.current();
+        return window != null ? window : new NoWindow();
+    }
+
+    private static final class NoWindow extends AbstractContainerMenu {
+        NoWindow() {
+            super(null, -1);
+        }
+
+        @Override
+        public net.minecraft.world.item.ItemStack quickMoveStack(net.minecraft.world.entity.player.Player player, int slot) {
+            return net.minecraft.world.item.ItemStack.EMPTY;
+        }
+
+        @Override
+        public boolean stillValid(net.minecraft.world.entity.player.Player player) {
+            return false;
+        }
     }
 
     /** Per listener class: its own {@code refreshContainer(menu, items)} when a mod written for 1.13.2 to 1.16.5 brought the class, else empty. */

@@ -248,4 +248,21 @@ class CalledMembers1710Test {
         name.setAccessible(true);
         assertEquals("New one", name.invoke(gui, 0));
     }
+
+    /** A librarian picks from this list; a mod's enchantment is on it only when the mod adds it. */
+    @Test
+    void anEnchantmentAddedToTheBookListIsListed() {
+        var enchantment = legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment.protection;
+        var listed = legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment.enchantmentsBookList;
+        var before = java.util.Arrays.stream(listed).filter(e -> e != enchantment).toArray(legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment[]::new);
+        try {
+            legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment.enchantmentsBookList = before;
+            legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment.addToBookList(enchantment);
+            var after = legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment.enchantmentsBookList;
+            assertEquals(before.length + 1, after.length);
+            assertSame(enchantment, after[before.length]);
+        } finally {
+            legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment.enchantmentsBookList = listed;
+        }
+    }
 }

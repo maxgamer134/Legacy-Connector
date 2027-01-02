@@ -52,6 +52,10 @@ public class ContainerCreative extends Container {
         scrollTo(0.0F);
     }
 
+    /** For a view of the game's creative menu ({@code CreativeContainer1710}): the list and the slots are that menu's. */
+    protected ContainerCreative() {
+    }
+
     @Override
     public boolean canInteractWith(EntityPlayer player) {
         return true;

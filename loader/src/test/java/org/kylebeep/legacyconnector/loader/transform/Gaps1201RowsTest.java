@@ -70,6 +70,27 @@ class Gaps1201RowsTest implements Opcodes {
     }
 
     @Test
+    void aModPacketsSuperCallGetsTheEntitysTracker() {
+        String packet = "net/minecraft/network/protocol/game/ClientboundAddEntityPacket";
+        String entity = "Lnet/minecraft/world/entity/Entity;";
+        ClassNode n = cls("test/Packet", packet);
+        MethodNode m = new MethodNode(ACC_PUBLIC, "<init>", "(" + entity + ")V", null, null);
+        m.instructions.add(new VarInsnNode(ALOAD, 0));
+        m.instructions.add(new VarInsnNode(ALOAD, 1));
+        m.instructions.add(new MethodInsnNode(INVOKESPECIAL, packet, "<init>", "(" + entity + ")V", false));
+        m.instructions.add(new InsnNode(RETURN));
+        m.maxStack = 2;
+        m.maxLocals = 2;
+        n.methods.add(m);
+        apply(n);
+        List<MethodInsnNode> calls = new ArrayList<>();
+        for (AbstractInsnNode in : m.instructions) if (in instanceof MethodInsnNode c) calls.add(c);
+        assertTrue(calls.stream().anyMatch(c -> c.owner.equals(MIGRATE + "RoundCompat") && c.name.equals("tracker")));
+        assertTrue(calls.stream().anyMatch(c -> c.name.equals("<init>")
+                && c.desc.equals("(" + entity + "Lnet/minecraft/server/level/ServerEntity;)V")), "super(entity, tracker)");
+    }
+
+    @Test
     void aListenersRegistryAccessOverrideKeepsRunning() {
         String owner = "net/minecraft/client/multiplayer/ClientPacketListener";
         ClassNode n = overriding(owner, "registryAccess", "()Lnet/minecraft/core/RegistryAccess;", ARETURN);

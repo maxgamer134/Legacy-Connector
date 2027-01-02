@@ -64,7 +64,7 @@ public class EntityChicken extends EntityAnimal {
     }
 
     @Override
-    public EntityAgeable createChild(EntityAgeable mate) {
+    public EntityChicken createChild(EntityAgeable mate) {
         return new EntityChicken(mcc$world());
     }
 

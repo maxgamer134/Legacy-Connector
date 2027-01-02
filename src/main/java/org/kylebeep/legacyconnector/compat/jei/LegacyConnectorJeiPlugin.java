@@ -299,6 +299,41 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
         return value instanceof net.minecraft.world.item.ItemStack s ? s : null;
     }
 
+    /** NEI's drag and drop onto a legacy GUI: each of its slots is a place to let an item from JEI's list go, where a mod's NEI handler takes drops. */
+    private static final class NeiDrops implements mezz.jei.api.gui.handlers.IGhostIngredientHandler<org.kylebeep.legacyconnector.v1_7_10.client.LegacyContainerScreen> {
+        @Override
+        public <I> List<Target<I>> getTargetsTyped(org.kylebeep.legacyconnector.v1_7_10.client.LegacyContainerScreen screen,
+                mezz.jei.api.ingredients.ITypedIngredient<I> ingredient, boolean doStart) {
+            List<Target<I>> out = new ArrayList<>();
+            var legacy = screen.legacy();
+            if (legacy == null || ingredient.getItemStack().isEmpty() || !NeiBridge.takesDrops()) return out;
+            for (Object o : legacy.inventorySlots.inventorySlots) {
+                var slot = (legacyconnector.v1_7_10.net.minecraft.inventory.Slot) o;
+                int x = screen.getGuiLeft() + slot.xDisplayPosition - 1, y = screen.getGuiTop() + slot.yDisplayPosition - 1;
+                var area = new net.minecraft.client.renderer.Rect2i(x, y, 18, 18);
+                out.add(new Target<I>() {
+                    @Override
+                    public net.minecraft.client.renderer.Rect2i getArea() {
+                        return area;
+                    }
+
+                    @Override
+                    public void accept(I value) {
+                        if (value instanceof net.minecraft.world.item.ItemStack stack) {
+                            NeiBridge.dropped(legacy, area.getX() + 9, area.getY() + 9,
+                                    legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack.copy()));
+                        }
+                    }
+                });
+            }
+            return out;
+        }
+
+        @Override
+        public void onComplete() {
+        }
+    }
+
     /** JEI keeps its item list out of the side tabs that open over it: what a mod's NEI handler hides, and what the GUI drew beside itself. */
     @Override
     public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
@@ -337,6 +372,7 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
                     }
                 });
         // 1.12.2 machine GUIs: the fluid gauges answer R and U like a JEI tab's fluid does
+        registration.addGhostIngredientHandler(org.kylebeep.legacyconnector.v1_7_10.client.LegacyContainerScreen.class, new NeiDrops());
         registration.addGuiContainerHandler(org.kylebeep.legacyconnector.v1_12_2.client.LegacyContainerScreen1122.class,
                 new mezz.jei.api.gui.handlers.IGuiContainerHandler<org.kylebeep.legacyconnector.v1_12_2.client.LegacyContainerScreen1122>() {
                     @Override

@@ -1,0 +1,7 @@
+{"suite": "fabric1192-armor",
+ "jars": [
+  {"line": ["fabric-1.19.2", "create-fabric-0.5.1-i-build.1630+mc1.19.2.jar"], "file": "create-fabric-0.5.1-i-build.1630+mc1.19.2.jar", "project": "Xbc0uyRg", "version": "XMiAOQvM", "size": 22186096, "sha1": "fe63f9afa5fc7c058156bfe8c3e9c883af803ad8", "sha512": "a56d9a9f0028baaab81f4139f9c56cf82c7951deee94e3945ec7aec397ecf7fb679826ae6749d5d59dc2080cf301cd6ee07cfd8012af73f6da45f28186f032c0", "url": "https://cdn.modrinth.com/data/Xbc0uyRg/versions/XMiAOQvM/create-fabric-0.5.1-i-build.1630%2Bmc1.19.2.jar"},
+  {"line": [".", "connector-2.0.0-beta.17+1.21.1-full.jar"], "file": "connector-2.0.0-beta.17+1.21.1-full.jar", "project": "u58R1TMW", "version": "IITF0PRC", "size": 4573244, "sha1": "15e652d3628b1bcb644b93576fcab154496f770a", "sha512": "cb92b662047208792e61191d372d1e255766200406c35769007101f8c578c1018938610c3b90352afd93ec42d7963acf3607e35c50e669df50ac85d7c5529560", "url": "https://cdn.modrinth.com/data/u58R1TMW/versions/IITF0PRC/connector-2.0.0-beta.17%2B1.21.1-full.jar"},
+  {"line": [".", "forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar"], "file": "forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar", "project": "Aqlf1Shp", "version": "C4eskNuR", "size": 5612888, "sha1": "1fe1ca9f440cd30c86186e42505694b70ececc11", "sha512": "470ae4e8569484e6942a2f7e09a37ae58a58e0ad44f49f0d483db88024db19d41bfac3c68221c38623829871ade9d89bc5aa31cf0e682e798b2f9029b808011d", "url": "https://cdn.modrinth.com/data/Aqlf1Shp/versions/C4eskNuR/forgified-fabric-api-0.116.15%2B2.3.6%2B1.21.1.jar"}
+ ],
+ "missing": []}

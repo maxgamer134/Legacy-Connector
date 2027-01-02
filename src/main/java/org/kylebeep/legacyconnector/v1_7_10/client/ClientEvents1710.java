@@ -92,6 +92,9 @@ public final class ClientEvents1710 {
             org.kylebeep.legacyconnector.compat.nei.NeiBridge.followHandlers();
         });
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> tickRenderer());
+        bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
+            if (!net.minecraft.client.Minecraft.getInstance().isPaused()) legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureManager.INSTANCE.tick();
+        });
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> CameraCheck.tick());
         bus.addListener(ClientEvents1710::onItemInFrame);
         org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {

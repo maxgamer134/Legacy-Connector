@@ -191,6 +191,7 @@ public class EventBus implements IEventExceptionHandler {
     public boolean post(Event event) {
         if (shutdown) return false;
         if (event instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.CrossEvent1122 carried) return carried.postHome(); // another version's event: its listeners are on its own bus
+        org.kylebeep.legacyconnector.core.degraded.Gaps.postedObject(event);
         return delegate.post(event);
     }
 

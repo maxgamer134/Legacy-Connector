@@ -1,0 +1,101 @@
+# Techguns 1.12.2 mobs and the turret: every mob of the mod summoned plainly (so it equips itself: the gunmen hold one of the mod's guns), drawn with its own
+# skin and armour, killed by the player for its drops; an army soldier shoots the player; a turret placed by hand, given an AK47, magazines and power, shoots a husk.
+# judge: mobs-front / mobs-back: every mob with its own skin, its armour models and its gun held, none invisible, white or untextured;
+# judge: mobs-shooting: the soldier aiming at the player; mobs-turret: the turret with its gun on top of its base.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+player: safe
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function/function$ :: typeof R.client+'/'+typeof T.give
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 18000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -12 148 -12 12 148 14 minecraft:stone
+cmd /fill -12 149 -12 12 162 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 4
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /difficulty hard
+cmd /summon techguns:zombiesoldier -8.5 149 7.5
+cmd /summon techguns:zombiefarmer -6.5 149 7.5
+cmd /summon techguns:zombieminer -4.5 149 7.5
+cmd /summon techguns:armysoldier -2.5 149 7.5
+cmd /summon techguns:bandit -0.5 149 7.5
+cmd /summon techguns:commando 1.5 149 7.5
+cmd /summon techguns:dictatordave 3.5 149 7.5
+cmd /summon techguns:cyberdemon 5.5 149 7.5
+cmd /summon techguns:skeletonsoldier 7.5 149 7.5
+cmd /summon techguns:psychosteve 9.5 149 7.5
+cmd /summon techguns:stormtrooper -8.5 149 12.5
+cmd /summon techguns:outcast -6.5 149 12.5
+cmd /summon techguns:zombiepigmansoldier -4.5 149 12.5
+cmd /summon techguns:zombiepoliceman -2.5 149 12.5
+cmd /summon techguns:supermutantbasic -0.5 149 12.5
+cmd /summon techguns:supermutantelite 1.5 149 12.5
+cmd /summon techguns:supermutantheavy 3.5 149 12.5
+cmd /summon techguns:alienbug 5.5 149 12.5
+cmd /summon techguns:ghastling 7.5 149 12.5
+wait 20
+js java.lang.System.setProperty('lc.mobs', String(R.onServer(function(p){return T.freeze(p,'row');}))); java.lang.System.getProperty('lc.mobs')
+cmd /tp @s 0.5 152 -2.5 0 15
+wait 20
+shot mobs-front
+cmd /tp @s -6.5 151 2.5 -45 15
+wait 10
+shot mobs-back
+expect ^MOBS 19$ :: R.onServer(function(p){return 'MOBS '+T.tagged(p,'row').length;})
+expect \barmysoldier\stechguns: :: java.lang.System.getProperty('lc.mobs')
+expect \bbandit\stechguns: :: java.lang.System.getProperty('lc.mobs')
+expect \bcommando\stechguns: :: java.lang.System.getProperty('lc.mobs')
+expect \bdictatordave\stechguns: :: java.lang.System.getProperty('lc.mobs')
+expect \bcyberdemon\stechguns: :: java.lang.System.getProperty('lc.mobs')
+expect \bstormtrooper\stechguns: :: java.lang.System.getProperty('lc.mobs')
+expect \boutcast\stechguns: :: java.lang.System.getProperty('lc.mobs')
+expect \bzombiepigmansoldier\stechguns: :: java.lang.System.getProperty('lc.mobs')
+expect \bzombiepoliceman\stechguns: :: java.lang.System.getProperty('lc.mobs')
+expect \bsupermutantbasic\stechguns: :: java.lang.System.getProperty('lc.mobs')
+expect \bsupermutantelite\stechguns: :: java.lang.System.getProperty('lc.mobs')
+expect \bsupermutantheavy\stechguns: :: java.lang.System.getProperty('lc.mobs')
+expect ^SLAIN 19$ :: R.onServer(function(p){return 'SLAIN '+T.slay(p,'row');})
+wait 60
+expect ^ALIVE 0 DROPS \S+ :: R.onServer(function(p){return 'ALIVE '+T.tagged(p,'row').length+' DROPS '+T.mobs(p,function(e){return T.kind(e)==='minecraft:item';}).map(function(e){return R.id(e.getItem());}).join(',');})
+cmd /kill @e[type=!minecraft:player]
+player mortal
+cmd /attribute @s minecraft:generic.max_health base set 200
+cmd /effect give @s minecraft:instant_health 1 6 true
+cmd /tp @s 0.5 149 -6.5 0 0
+cmd /clear @s
+wait 20
+expect ^watching$ :: T.watchHurt()
+expect ^FRESH true 200\.0$ :: R.onServer(function(p){return 'FRESH '+p.isAlive()+' '+p.getHealth().toFixed(1);})
+expect ^listening$ :: T.listen()
+cmd /summon techguns:armysoldier 0.5 149 6.5
+# one shot of the soldier's M4 takes far less than a tenth of 200 health
+expect within 30 ^BLOWS [1-9]\d* most (\d|1\d)\.\d \| (?!.*death) :: 'BLOWS '+T.blows()
+shot mobs-shooting
+expect ^yes techguns: :: R.client(function(){return T.sound('guns.');})
+cmd /kill @e[type=!minecraft:player]
+player safe
+cmd /effect give @s minecraft:instant_health 1 6 true
+cmd /tp @s 0.5 149 0.5 0 45
+cmd /give @s techguns:basicmachine_3
+slot 0
+wait 10
+use
+wait 20
+expect TurretTileEnt :: R.block(0,149,2)
+expect ^TURRET techguns:turret=1$ :: R.onServer(function(p){return 'TURRET '+T.entities(p,'turret');})
+expect ^ALIVE true mounted true dead false :: R.onServer(function(p){var t=R.tile(p.serverLevel(),0,149,2);return 'ALIVE '+p.isAlive()+' mounted '+(R.field(t,'mountedTurret')!=null)+' dead '+R.field(t,'turretDeath')+' redstone '+t.isRedstoneEnabled();})
+expect ^gun 0 mags 0 took [1-9] :: R.onServer(function(p){var ak=new T.S(T.guns('ak47'));var t=R.tile(p.serverLevel(),0,149,2);var h=T.cap('items',p.serverLevel(),0,149,2);var mags=T.stack('ASSAULTRIFLE_MAGAZINE',2);return 'gun '+h.insertItem(18,T.modern(ak),false).getCount()+' mags '+h.insertItem(0,T.modern(mags),false).getCount()+' '+T.power(p,0,149,2,5000);})
+cmd /summon minecraft:husk 0.5 149 10.5 {NoAI:1b,PersistenceRequired:1b,Tags:["turret"],Health:200f,attributes:[{id:"minecraft:generic.max_health",base:200.0d}]}
+expect within 30 ^SHOT  :: R.onServer(function(p){var h=T.health(p,'turret');return (h==='dead'||Number(h)<200?'SHOT ':'UNHURT ')+h+' energy '+T.energy(p,0,149,2);})
+cmd /tp @s -4.5 151 -1.5 -50 25
+wait 10
+shot mobs-turret
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

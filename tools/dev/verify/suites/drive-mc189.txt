@@ -1,0 +1,16 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.8.9: machines, storage, tools and biomes of the forward layer over the 1.12.2 shim.
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned from Modrinth (jars/drive-mc189.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.8.9 Chameleon-1.8.9
+1.8.9 Bookshelf-1.8.9
+1.8.9 BiomesOPlenty-1.8.9
+1.8.9 StorageDrawers-1.8.9
+1.8.9 Reliquary-1.8.9
+1.8.9 mcjtylib-1.8.9
+1.8.9 rftools-1.8.9
+1.8.9 RebornCore-1.8.9
+1.8.9 TechReborn-1.8.9
+1.8.9 buildcraft-7.2.8.jar

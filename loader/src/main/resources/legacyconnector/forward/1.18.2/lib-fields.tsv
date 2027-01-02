@@ -1,0 +1,4 @@
+# Library bridges for 1.18.2 and older mods (stage B): static fields (format of mc-fields.tsv).
+# VanillaTypes.ITEM and FLUID of JEI up to 9 (JEI 19: ITEM_STACK; fluids are NeoForgeTypes.FLUID_STACK)
+mezz/jei/api/constants/VanillaTypes	ITEM	Lmezz/jei/api/ingredients/IIngredientType;	-	none	org/kylebeep/legacyconnector/v1_18_2/jei7/Jei7.itemType
+mezz/jei/api/constants/VanillaTypes	FLUID	Lmezz/jei/api/ingredients/IIngredientType;	-	none	org/kylebeep/legacyconnector/v1_18_2/jei7/Jei7.fluidType

@@ -19,7 +19,7 @@ import org.kylebeep.legacyconnector.GameForTests;
 
 /**
  * 1.12.2's EntityPlayerSP.respawnPlayer sends PERFORM_RESPAWN. Mods that skip or replace the death screen (Corail Tombstone's skipRespawnScreen,
- * Scape and Run: Parasites' own screen) call it as their only way back to life.
+ * a mod's own screen) call it as their only way back to life.
  */
 class RespawnPlayer1122Test {
     static final List<Packet<?>> SENT = new ArrayList<>();

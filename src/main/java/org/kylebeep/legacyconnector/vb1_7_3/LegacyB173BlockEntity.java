@@ -26,7 +26,12 @@ import org.slf4j.LoggerFactory;
  * NBT (block entity data packet), so GUIs and renderers find the state there.
  */
 public class LegacyB173BlockEntity extends net.minecraft.world.level.block.entity.BlockEntity
-        implements org.kylebeep.legacyconnector.core.UnchangedChunkSaves.Tile {
+        implements org.kylebeep.legacyconnector.core.UnchangedChunkSaves.Tile, org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return legacy;
+    }
+
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/b1.7.3");
     private static final Map<Class<?>, Boolean> TICKS = new ConcurrentHashMap<>();
     private static final Map<Level, java.util.Set<LegacyB173BlockEntity>> LOADED = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());

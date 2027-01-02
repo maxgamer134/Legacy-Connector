@@ -32,6 +32,9 @@ import org.objectweb.asm.tree.TypeInsnNode;
  *       signature and returns the default value. In a run-time class only what 1.21.1 has no counterpart for counts ({@link DatagenCounterparts1201}), and
  *       only the statements that use it go where the rest of the method can do without them ({@link DatagenStatements1201}).</li>
  * </ul>
+ * A method the jar's run-time code calls keeps its code when all of it works in 1.21.1, whatever its signature names ({@link DatagenReached1201#calledAtRunTime}):
+ * a library builds its sound list with {@code map(...).toArray(SoundDefinition.Sound[]::new)}, and the emptied array generator answered null to the kept caller.
+ * An emptied method that answers an array answers an empty one, not null ({@link #emptyArray}).
  * Nothing in a running game calls these; the jar's own resources (data pack JSON) are untouched.
  *
  * <p>Except a provider that run-time code builds: GTCEu's KubeJS plugin constructs a {@code RuntimeBlockStateProvider} in its static initializer and
@@ -437,6 +440,8 @@ final class Datagen1201 {
         try {
         // methods the running game calls although their signature names a data generation type
         spared.addAll(DatagenReached1201.withoutGenerator(nodes, byName, datagen));
+        // and those it calls whose code all works here: the run-time caller was kept, so what it calls runs too
+        spared.addAll(DatagenReached1201.calledAtRunTime(nodes, byName, datagen, m -> runsHere(m, byName.keySet(), datagen)));
         if (!keep.isEmpty()) spared.addAll(DatagenReached1201.ofKeptProviders(nodes, keptProviderTypes(keep, byName), datagen));
         for (ClassNode n : nodes) {
             if (datagen.contains(n.name)) {
@@ -458,7 +463,7 @@ final class Datagen1201 {
                     stats.lose(n.name, m.name + " [" + cause + "]");
                 }
             }
-            if (!datagen.contains(n.name)) stats.methods += retargetShellReferences(n, datagen, stats);
+            if (!datagen.contains(n.name)) stats.methods += retargetShellReferences(n, byName.keySet(), datagen, stats);
             if (!datagen.contains(n.name) && !keptOrNested(n.name, keep)) {
                 // abstract methods that only datagen implementations override
                 int before = n.methods.size();
@@ -1118,7 +1123,7 @@ final class Datagen1201 {
      * the captured values and the interface's parameters and returning the default value. So does a constructor reference to a shell constructor that was
      * dropped.
      */
-    private static int retargetShellReferences(ClassNode n, Set<String> datagen, Stats stats) {
+    private static int retargetShellReferences(ClassNode n, Set<String> jar, Set<String> datagen, Stats stats) {
         int count = 0;
         List<MethodNode> added = new ArrayList<>();
         for (MethodNode m : n.methods) {
@@ -1139,7 +1144,8 @@ final class Datagen1201 {
                 // method a vanilla data generation class declares (1.19.2's BlockLoot, gone in 1.19.3): only data generation calls either
                 Type[] params = instantiated.getArgumentTypes();
                 boolean unboundShell = captured.length == 0 && params.length > 0 && params[0].getSort() == Type.OBJECT && datagen.contains(params[0].getInternalName());
-                boolean vanillaDatagen = datagenPrefix(impl.getOwner());
+                // (one 1.21.1 still has is a method like any other: SoundDefinition::with handed on by run-time code)
+                boolean vanillaDatagen = datagenPrefix(impl.getOwner()) && !COUNTERPART.get().test(referenced(impl));
                 if (!datagen.contains(impl.getOwner()) && !shellReceiver && !unboundShell && !vanillaDatagen) continue;
                 StringBuilder desc = new StringBuilder("(");
                 for (Type t : Type.getArgumentTypes(d.desc)) desc.append(t.getDescriptor());
@@ -1148,7 +1154,7 @@ final class Datagen1201 {
                 desc.append(')').append(ret.getDescriptor());
                 // a constructor reference's implementation is named <init>, which no other method may be called (ClassFormatError)
                 String implName = tag == Opcodes.H_NEWINVOKESPECIAL ? "new" : impl.getName();
-                MethodNode stub = defaultStub("mcc$datagen$" + (added.size()) + "$" + implName, desc.toString());
+                MethodNode stub = defaultStub("mcc$datagen$" + (added.size()) + "$" + implName, desc.toString(), jar);
                 added.add(stub);
                 d.bsmArgs[1] = new org.objectweb.asm.Handle(Opcodes.H_INVOKESTATIC, n.name, stub.name, stub.desc, (n.access & Opcodes.ACC_INTERFACE) != 0);
                 stats.lose(n.name, m.name + " (reference to " + impl.getOwner().substring(impl.getOwner().lastIndexOf('/') + 1) + "::" + implName + ")");
@@ -1186,7 +1192,7 @@ final class Datagen1201 {
                     for (Type t : instantiated.getArgumentTypes()) desc.append(t.getDescriptor());
                     desc.append(')').append(instantiated.getReturnType().getDescriptor());
                     String name = "mcc$datagen$abstract$" + added.size() + "$" + impl.getName();
-                    MethodNode stub = defaultStub(name, desc.toString());
+                    MethodNode stub = defaultStub(name, desc.toString(), byName.keySet());
                     added.add(stub);
                     d.bsmArgs[1] = new org.objectweb.asm.Handle(Opcodes.H_INVOKESTATIC, n.name, name, stub.desc, (n.access & Opcodes.ACC_INTERFACE) != 0);
                     stats.lose(n.name, m.name + " (reference to removed " + impl.getOwner().substring(impl.getOwner().lastIndexOf('/') + 1) + "::" + impl.getName() + ")");
@@ -1240,14 +1246,17 @@ final class Datagen1201 {
     }
 
     /** A private static synthetic method that returns the default value of its descriptor's return type. */
-    private static MethodNode defaultStub(String name, String desc) {
+    private static MethodNode defaultStub(String name, String desc, Set<String> jar) {
         MethodNode stub = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC, name, desc, null, null);
         switch (Type.getReturnType(desc).getSort()) {
             case Type.VOID -> stub.instructions.add(new InsnNode(Opcodes.RETURN));
             case Type.LONG -> { stub.instructions.add(new InsnNode(Opcodes.LCONST_0)); stub.instructions.add(new InsnNode(Opcodes.LRETURN)); }
             case Type.FLOAT -> { stub.instructions.add(new InsnNode(Opcodes.FCONST_0)); stub.instructions.add(new InsnNode(Opcodes.FRETURN)); }
             case Type.DOUBLE -> { stub.instructions.add(new InsnNode(Opcodes.DCONST_0)); stub.instructions.add(new InsnNode(Opcodes.DRETURN)); }
-            case Type.OBJECT, Type.ARRAY -> { stub.instructions.add(new InsnNode(Opcodes.ACONST_NULL)); stub.instructions.add(new InsnNode(Opcodes.ARETURN)); }
+            case Type.OBJECT, Type.ARRAY -> {
+                if (!emptyArray(stub, jar)) stub.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
+                stub.instructions.add(new InsnNode(Opcodes.ARETURN));
+            }
             default -> { stub.instructions.add(new InsnNode(Opcodes.ICONST_0)); stub.instructions.add(new InsnNode(Opcodes.IRETURN)); }
         }
         stub.maxStack = 2;
@@ -1345,7 +1354,8 @@ final class Datagen1201 {
             case Type.OBJECT, Type.ARRAY -> {
                 boolean self = (m.access & Opcodes.ACC_STATIC) == 0 && ret.getSort() == Type.OBJECT
                         && (isSelfOrSuper(owner, ret.getInternalName(), byName) || selfTypes(owner, byName).contains(ret.getInternalName()));
-                m.instructions.add(self ? new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 0) : new InsnNode(Opcodes.ACONST_NULL));
+                if (self) m.instructions.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 0));
+                else if (!emptyArray(m, jar)) m.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
                 m.instructions.add(new InsnNode(Opcodes.ARETURN));
             }
             default -> {
@@ -1358,6 +1368,78 @@ final class Datagen1201 {
     }
 
     /**
+     * For an emptied method that answers an array: pushes a new array and answers true. Its length is the method's only argument when that is an int (an array
+     * generator, {@code Sound[]::new} in a {@code toArray}), else none: a caller that reads or streams the array goes on with nothing in it, where null ended
+     * it. False when it answers no array, or one of a class the game does not have.
+     */
+    private static boolean emptyArray(MethodNode m, Set<String> jar) {
+        Type ret = Type.getReturnType(m.desc);
+        if (ret.getSort() != Type.ARRAY) return false;
+        Type element = ret.getElementType();
+        if (element.getSort() == Type.OBJECT && !jar.contains(element.getInternalName()) && ofTheGame(element.getInternalName())
+                && !hostHas(element.getInternalName())) return false;
+        Type component = Type.getType(ret.getDescriptor().substring(1));
+        Type[] args = Type.getArgumentTypes(m.desc);
+        if (args.length == 1 && args[0].getSort() == Type.INT) {
+            m.instructions.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ILOAD, (m.access & Opcodes.ACC_STATIC) != 0 ? 0 : 1));
+        } else {
+            m.instructions.add(new InsnNode(Opcodes.ICONST_0));
+        }
+        int primitive = switch (component.getSort()) {
+            case Type.BOOLEAN -> Opcodes.T_BOOLEAN;
+            case Type.CHAR -> Opcodes.T_CHAR;
+            case Type.BYTE -> Opcodes.T_BYTE;
+            case Type.SHORT -> Opcodes.T_SHORT;
+            case Type.INT -> Opcodes.T_INT;
+            case Type.FLOAT -> Opcodes.T_FLOAT;
+            case Type.LONG -> Opcodes.T_LONG;
+            case Type.DOUBLE -> Opcodes.T_DOUBLE;
+            default -> 0;
+        };
+        m.instructions.add(primitive != 0 ? new org.objectweb.asm.tree.IntInsnNode(Opcodes.NEWARRAY, primitive)
+                : new TypeInsnNode(Opcodes.ANEWARRAY, component.getInternalName()));
+        return true;
+    }
+
+    private static boolean ofTheGame(String owner) {
+        return owner.startsWith("net/minecraft/") || owner.startsWith("net/neoforged/");
+    }
+
+    /** Whether 1.21.1 has this class of the game, as far as the current {@code apply} knows. */
+    private static boolean hostHas(String owner) {
+        return COUNTERPART.get().test(new TypeInsnNode(Opcodes.CHECKCAST, owner));
+    }
+
+    /**
+     * Whether all of a method works in the running game: every data generation type of its signature is a class of the game 1.21.1 still has (never one of
+     * the jar's or a library's, and not the generator's event), and so is every use of one in its body.
+     */
+    private static boolean runsHere(MethodNode m, Set<String> jar, Set<String> datagenClasses) {
+        Type[] args = Type.getArgumentTypes(m.desc);
+        for (int i = 0; i <= args.length; i++) {
+            Type t = i < args.length ? args[i] : Type.getReturnType(m.desc);
+            if (t.getSort() == Type.ARRAY) t = t.getElementType();
+            if (t.getSort() != Type.OBJECT) continue;
+            if (t.getInternalName().equals("net/neoforged/neoforge/data/event/GatherDataEvent")) return false;
+            if (datagenType(t) && (jar.contains(t.getInternalName()) || !hostHas(t.getInternalName()))) return false;
+        }
+        java.util.function.Predicate<AbstractInsnNode> plain = in -> datagenRef(in, jar, datagenClasses) != null && !COUNTERPART.get().test(in);
+        for (AbstractInsnNode in : m.instructions) if (plain.test(in) || lackingReference(in, jar, plain)) return false;
+        return true;
+    }
+
+    /** The member a method reference names, as the call of it. */
+    private static MethodInsnNode referenced(org.objectweb.asm.Handle h) {
+        int op = switch (h.getTag()) {
+            case Opcodes.H_INVOKESTATIC -> Opcodes.INVOKESTATIC;
+            case Opcodes.H_INVOKEINTERFACE -> Opcodes.INVOKEINTERFACE;
+            case Opcodes.H_INVOKEVIRTUAL -> Opcodes.INVOKEVIRTUAL;
+            default -> Opcodes.INVOKESPECIAL;
+        };
+        return new MethodInsnNode(op, h.getOwner(), h.getName(), h.getDesc(), h.isInterface());
+    }
+
+    /**
      * A method reference to a member that is gone. {@link SoftLink1201} still creates it and calling it throws, which in a method that is cut anyway may be the next
      * step ({@code stream.map(Gone::make)}) and would end the rest: its statement goes too. A static method or a constructor of the jar's own data generation class
      * is still there (the shell keeps it).
@@ -1366,14 +1448,8 @@ final class Datagen1201 {
         if (!(in instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode d)) return false;
         for (Object arg : d.bsmArgs) {
             if (!(arg instanceof org.objectweb.asm.Handle h) || h.getTag() < Opcodes.H_INVOKEVIRTUAL) continue;
-            int op = switch (h.getTag()) {
-                case Opcodes.H_INVOKESTATIC -> Opcodes.INVOKESTATIC;
-                case Opcodes.H_INVOKEINTERFACE -> Opcodes.INVOKEINTERFACE;
-                case Opcodes.H_INVOKEVIRTUAL -> Opcodes.INVOKEVIRTUAL;
-                default -> Opcodes.INVOKESPECIAL;
-            };
-            if (jar.contains(h.getOwner()) && (op == Opcodes.INVOKESTATIC || h.getTag() == Opcodes.H_NEWINVOKESPECIAL)) continue;
-            if (plain.test(new MethodInsnNode(op, h.getOwner(), h.getName(), h.getDesc(), h.isInterface()))) return true;
+            if (jar.contains(h.getOwner()) && (h.getTag() == Opcodes.H_INVOKESTATIC || h.getTag() == Opcodes.H_NEWINVOKESPECIAL)) continue;
+            if (plain.test(referenced(h))) return true;
         }
         return false;
     }
@@ -1533,5 +1609,57 @@ final class Datagen1201 {
             m.instructions.remove(call);
         }
         return true;
+    }
+
+    /**
+     * What constructs the jar's classes (a subclass's super call included), as {@code class.method(desc)} per constructed class. Taken before any data
+     * generator is made a shell: a shell drops the constructions its own code made, and what it built would look reached by nothing.
+     */
+    static Map<String, Set<String>> constructions(List<ClassNode> nodes) {
+        Set<String> own = new HashSet<>();
+        for (ClassNode node : nodes) own.add(node.name);
+        Map<String, Set<String>> out = new java.util.HashMap<>();
+        for (ClassNode node : nodes) {
+            for (MethodNode m : node.methods) {
+                for (AbstractInsnNode in : m.instructions) {
+                    if (in instanceof MethodInsnNode call && call.name.equals("<init>") && !call.owner.equals(node.name) && own.contains(call.owner)) {
+                        out.computeIfAbsent(call.owner, k -> new java.util.TreeSet<>()).add(node.name + "." + m.name + m.desc);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Where the jar reaches a method a shell or an emptied body lost, as {@code class.method(desc)}: the offline report counts the loss as data
+     * generation when every such place is. A constructor is reached by what calls it; an instance method by what calls it and by what constructs its
+     * class (a call through a supertype needs an instance); a static method by its calls. Empty when the jar does not show how it is reached (an object
+     * made by reflection, a method only the game calls): the loss stays counted. Not read by the translation.
+     */
+    static Set<String> reachSites(Iterable<ClassNode> nodes, String owner, String name, String desc, boolean isStatic) {
+        Set<String> made = new java.util.TreeSet<>(), called = new java.util.TreeSet<>();
+        for (ClassNode node : nodes) {
+            for (MethodNode m : node.methods) {
+                for (AbstractInsnNode in : m.instructions) {
+                    List<org.objectweb.asm.Handle> handles = new ArrayList<>();
+                    if (in instanceof MethodInsnNode call) handles.add(new org.objectweb.asm.Handle(0, call.owner, call.name, call.desc, false));
+                    else if (in instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode indy) {
+                        for (Object arg : indy.bsmArgs) if (arg instanceof org.objectweb.asm.Handle h) handles.add(h);
+                    }
+                    for (org.objectweb.asm.Handle h : handles) {
+                        if (!h.getOwner().equals(owner) || node.name.equals(owner) && h.getName().equals(m.name) && h.getDesc().equals(m.desc)) continue;
+                        String site = node.name + "." + m.name + m.desc;
+                        if (h.getName().equals("<init>")) made.add(site);
+                        if (h.getName().equals(name) && (desc == null || h.getDesc().equals(desc))) called.add(site);
+                    }
+                }
+            }
+        }
+        if (name.equals("<init>")) return made;
+        if (isStatic) return called;
+        if (made.isEmpty()) return Set.of();
+        called.addAll(made);
+        return called;
     }
 }

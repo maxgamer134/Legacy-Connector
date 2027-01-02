@@ -321,6 +321,7 @@ public final class ModernViews1710 {
         if (c instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ContainerMerchant) return new Trading(s);
         if (c instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ContainerHopper) return new Hopper(s);
         if (c instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ContainerBeacon) return new Beacon(s);
+        if (ModernContainers1710.horseOf(c) != null && inventory() != null) return new Horse(s);
         return new Slots(s);
     }
 
@@ -524,6 +525,26 @@ public final class ModernViews1710 {
         }
     }
 
+    public static final class Horse extends legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiScreenHorseInventory implements Window {
+        private final AbstractContainerScreen<?> modern;
+
+        Horse(AbstractContainerScreen<?> modern) {
+            super(inventory(), container(modern).getSlot(0).inventory, ModernContainers1710.horseOf(container(modern)));
+            this.modern = modern;
+        }
+
+        @Override
+        public void mcc$initView(Minecraft mc, int width, int height) {
+            super.mcc$initView(mc, width, height);
+            follow(this, modern);
+        }
+
+        @Override
+        public AbstractContainerScreen<?> modern() {
+            return modern;
+        }
+    }
+
     /** Any other window with slots: one 1.7.10 did not have, a modern mod's. */
     public static final class Slots extends legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer implements Window {
         private final AbstractContainerScreen<?> modern;
@@ -676,7 +697,8 @@ public final class ModernViews1710 {
      * game's ({@link #drawDressed}). One that never calls it drew nothing of the game's in 1.7.10 either and is a screen of its own.
      */
     static boolean dresses(GuiScreen screen, GuiScreen original, Screen modern) {
-        if (original instanceof View || original instanceof GuiMainMenu || original instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.GuiChat
+        // FML's list of mods draws itself: a mod's subclass of it is a screen of its own
+        if (original instanceof View || original instanceof GuiMainMenu || original instanceof legacyconnector.v1_7_10.cpw.mods.fml.client.GuiModList || original instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.GuiChat
                 || original instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiEditSign || !original.getClass().isInstance(screen)) return false;
         boolean container = original instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer;
         if (container ? ClientGui.overrides(screen, "drawGuiContainerBackgroundLayer", float.class, int.class, int.class)
@@ -940,7 +962,23 @@ public final class ModernViews1710 {
             if (screen instanceof AbstractContainerScreen<?> window) widget.stayWith(window);
             return widget;
         });
+        if (view instanceof CreateWorld) org.kylebeep.legacyconnector.client.CreateWorldButtons.keep(screen.children(), view, RECTS, screen.width, screen.height);
     }
+
+    /** Where a button of a 1.7.10 mod is. */
+    private static final org.kylebeep.legacyconnector.client.CreateWorldButtons.Rect RECTS = new org.kylebeep.legacyconnector.client.CreateWorldButtons.Rect() {
+        @Override
+        public int[] of(Object button) {
+            return button instanceof GuiButton b && b.visible ? new int[] {b.xPosition, b.yPosition, b.width, b.height} : null;
+        }
+
+        @Override
+        public void move(Object button, int x, int y) {
+            GuiButton b = (GuiButton) button;
+            b.xPosition = x;
+            b.yPosition = y;
+        }
+    };
 
     private record Placed(GuiScreen view, List<GuiButton> added) {}
 
@@ -987,13 +1025,17 @@ public final class ModernViews1710 {
             m.syncBack(buttons.contains(m));
             if (buttons.contains(m) && m.visible) taken.add(new int[] {m.xPosition, m.yPosition, m.width, m.height});
         }
+        boolean createWorld = view instanceof CreateWorld;
+        if (createWorld) taken = org.kylebeep.legacyconnector.client.CreateWorldButtons.obstacles(screen.children()); // the text box too
         List<GuiButton> added = new ArrayList<>();
         for (Object o : new ArrayList<>(buttons)) {
             if (!(o instanceof GuiButton b) || b instanceof Mirror) continue;
             b.xPosition += dx; // placed in the legacy frame
             if (b.visible) {
                 // mods placed their buttons for the old layout: one on top of a vanilla button moves to the nearest free spot
-                int[] spot = org.kylebeep.legacyconnector.client.ButtonPlacement.freeSpot(new int[] {b.xPosition, b.yPosition, b.width, b.height}, taken, screen.width, screen.height);
+                int[] wanted = {b.xPosition, b.yPosition, b.width, b.height};
+                int[] spot = createWorld ? org.kylebeep.legacyconnector.client.CreateWorldButtons.settle(b, wanted, taken, screen.width, screen.height)
+                        : org.kylebeep.legacyconnector.client.ButtonPlacement.freeSpot(wanted, taken, screen.width, screen.height);
                 b.xPosition = spot[0];
                 b.yPosition = spot[1];
                 taken.add(spot);

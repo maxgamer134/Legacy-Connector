@@ -1,0 +1,28 @@
+# #939 Clay Soldiers 1.7.10: a mob on the old AI that names no speed walks on 0.1 (EntityLivingBase.applyEntityAttributes of the 1.7.10 server), so a
+# soldier covers about 0.11 blocks a tick; with the attribute's own 0.7 it covered 0.75 and could hardly hit anything. Red and blue soldiers on a
+# walled floor: their speed attribute, the farthest any of them gets in a game tick, and a fight that leaves at most half of the twelve after a minute.
+mods: 1.7.10 ClaySoldiersMod-1.7.10
+mods: 1.7.10 SAPManPack-1.7.10
+wait 20
+cmd /gamemode creative
+cmd /gamerule doMobSpawning false
+cmd /fill -9 148 -9 9 148 9 minecraft:stone
+cmd /fill -9 149 -9 9 150 9 minecraft:glass
+cmd /fill -8 149 -8 8 150 8 minecraft:air
+cmd /tp @s 0.5 154 -6.5 0 50
+wait 10
+expect ^queued$ :: (function(){var S=Java.type("java.lang.System");server.execute(function(){try{var W=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World");var C=Java.type("de.sanandrew.mods.claysoldiers.entity.EntityClayMan");var w=W.mcc$wrap(server.overworld());for(var i=0;i<6;i++){var s=new C(w,"red");s.setPosition(-6.5,149,0.5+(i-6/2)*0.6);w.spawnEntityInWorld(s);}for(var i=0;i<6;i++){var s=new C(w,"blue");s.setPosition(6.5,149,0.5+(i-6/2)*0.6);w.spawnEntityInWorld(s);}var r="spawned";S.getProperties().put("cs939a",String(r));}catch(x){S.getProperties().put("cs939a","error "+x);}});return "queued";})()
+expect ^SPAWN spawned$ :: "SPAWN "+Java.type("java.lang.System").getProperties().get("cs939a")
+wait 10
+expect ^queued$ :: (function(){var S=Java.type("java.lang.System");server.execute(function(){try{var NB=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge");var L=[];var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.isAlive()&&String(NB.wrap(e).getClass().getSimpleName())=="EntityClayMan")L.push(e);}var S2=Java.type("java.lang.System");var at={};var b=0;for(var i=0;i<L.length;i++){at[L[i].getId()]=[L[i].getX(),L[i].getZ()];b=Math.max(b,L[i].getAttributeBaseValue(Java.type("net.minecraft.world.entity.ai.attributes.Attributes").MOVEMENT_SPEED));}S2.getProperties().put("cs939at",JSON.stringify(at));S2.getProperties().put("cs939tick",String(server.getTickCount()));var r="n="+L.length+" speed="+b.toFixed(2);S.getProperties().put("cs939b",String(r));}catch(x){S.getProperties().put("cs939b","error "+x);}});return "queued";})()
+wait 20
+expect ^ATTR n=12 speed=0\.10$ :: "ATTR "+Java.type("java.lang.System").getProperties().get("cs939b")
+expect ^queued$ :: (function(){var S=Java.type("java.lang.System");server.execute(function(){try{var NB=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge");var L=[];var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.isAlive()&&String(NB.wrap(e).getClass().getSimpleName())=="EntityClayMan")L.push(e);}var at=JSON.parse(Java.type("java.lang.System").getProperties().get("cs939at"));var far=0;for(var i=0;i<L.length;i++){var a=at[L[i].getId()];if(a){var dx=L[i].getX()-a[0],dz=L[i].getZ()-a[1];far=Math.max(far,Math.sqrt(dx*dx+dz*dz));}}var t=server.getTickCount()-Number(Java.type("java.lang.System").getProperties().get("cs939tick"));var r="pace="+(far/t).toFixed(3)+" far="+far.toFixed(2)+" ticks="+t;S.getProperties().put("cs939c",String(r));}catch(x){S.getProperties().put("cs939c","error "+x);}});return "queued";})()
+wait 2
+expect ^SECOND pace=0\.(0[2-9]|1[0-6])\d .*$ :: "SECOND "+Java.type("java.lang.System").getProperties().get("cs939c")
+shot approach
+wait 1200
+expect ^queued$ :: (function(){var S=Java.type("java.lang.System");server.execute(function(){try{var NB=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge");var L=[];var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.isAlive()&&String(NB.wrap(e).getClass().getSimpleName())=="EntityClayMan")L.push(e);}var red=0,all=L.length;for(var i=0;i<L.length;i++){if(String(NB.wrap(L[i]).getClayTeam())=="red")red++;}var r="left="+all+" red="+red+" blue="+(all-red);S.getProperties().put("cs939d",String(r));}catch(x){S.getProperties().put("cs939d","error "+x);}});return "queued";})()
+wait 2
+expect ^FIGHT left=[0-6]  :: "FIGHT "+Java.type("java.lang.System").getProperties().get("cs939d")
+shot after

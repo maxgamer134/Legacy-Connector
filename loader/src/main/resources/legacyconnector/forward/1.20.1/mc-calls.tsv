@@ -385,6 +385,20 @@ net/minecraft/advancements/critereon/LocationPredicate	fromJson	(Lcom/google/gso
 net/minecraft/advancements/critereon/LocationPredicate	serializeToJson	()Lcom/google/gson/JsonElement;	CritCompat	locationToJson	-
 net/minecraft/advancements/critereon/DistancePredicate	fromJson	(Lcom/google/gson/JsonElement;)Lnet/minecraft/advancements/critereon/DistancePredicate;	CritCompat	distanceFromJson	-
 net/minecraft/advancements/critereon/DistancePredicate	serializeToJson	()Lcom/google/gson/JsonElement;	CritCompat	distanceToJson	-
+# the predicates that read and wrote their own JSON (codecs in 1.21.1)
+net/minecraft/advancements/critereon/EnchantmentPredicate	fromJson	(Lcom/google/gson/JsonElement;)Lnet/minecraft/advancements/critereon/EnchantmentPredicate;	CritCompat	enchantmentFromJson	-
+net/minecraft/advancements/critereon/EnchantmentPredicate	serializeToJson	()Lcom/google/gson/JsonElement;	CritCompat	enchantmentToJson	-
+net/minecraft/advancements/critereon/EntityTypePredicate	fromJson	(Lcom/google/gson/JsonElement;)Lnet/minecraft/advancements/critereon/EntityTypePredicate;	CritCompat	entityTypeFromJson	-
+net/minecraft/advancements/critereon/EntityTypePredicate	serializeToJson	()Lcom/google/gson/JsonElement;	CritCompat	entityTypeToJson	-
+net/minecraft/advancements/critereon/FluidPredicate	fromJson	(Lcom/google/gson/JsonElement;)Lnet/minecraft/advancements/critereon/FluidPredicate;	CritCompat	fluidFromJson	-
+net/minecraft/advancements/critereon/FluidPredicate	serializeToJson	()Lcom/google/gson/JsonElement;	CritCompat	fluidToJson	-
+net/minecraft/advancements/critereon/LightPredicate	fromJson	(Lcom/google/gson/JsonElement;)Lnet/minecraft/advancements/critereon/LightPredicate;	CritCompat	lightFromJson	-
+net/minecraft/advancements/critereon/LightPredicate	serializeToJson	()Lcom/google/gson/JsonElement;	CritCompat	lightToJson	-
+net/minecraft/advancements/critereon/EntityEquipmentPredicate	serializeToJson	()Lcom/google/gson/JsonElement;	CritCompat	equipmentToJson	-
+net/minecraft/advancements/critereon/PlayerPredicate	serializeToJson	()Lcom/google/gson/JsonElement;	CritCompat	playerToJson	-
+net/minecraft/advancements/critereon/EnchantmentPredicate	containedIn	(Ljava/util/Map;)Z	CritCompat	enchantmentContainedIn	-
+net/minecraft/advancements/critereon/ContextAwarePredicate	fromJsonArray	(Lcom/google/gson/JsonObject;Ljava/lang/String;Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyDeserializationContext;)[Lnet/minecraft/advancements/critereon/ContextAwarePredicate;	CritCompat	contextsFromJsonArray	-
+net/minecraft/advancements/critereon/ContextAwarePredicate	toJson	([Lnet/minecraft/advancements/critereon/ContextAwarePredicate;Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacySerializationContext;)Lcom/google/gson/JsonElement;	CritCompat	contextsToJson	-
 # --- round 2
 net/minecraft/world/level/block/Block	getCloneItemStack	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/phys/HitResult;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;	=	-	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/phys/HitResult;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;
 net/minecraft/world/level/block/Block	getCloneItemStack	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/phys/HitResult;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;@special	=	-	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/phys/HitResult;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;
@@ -1314,6 +1328,9 @@ net/minecraft/client/gui/screens/inventory/BookViewScreen	setBookAccess	(Lorg/ky
 net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen	setToolTip	(Ljava/util/List;)V	Round10ClientCompat	setToolTip
 net/minecraft/server/packs/repository/Pack	create	(Ljava/lang/String;Lnet/minecraft/network/chat/Component;ZLorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyResourcesSupplier;Lnet/minecraft/server/packs/repository/Pack$Metadata;Lnet/minecraft/server/packs/PackType;Lnet/minecraft/server/packs/repository/Pack$Position;ZLnet/minecraft/server/packs/repository/PackSource;)Lnet/minecraft/server/packs/repository/Pack;	RoundCompat	createPack
 net/minecraft/server/packs/repository/Pack	readPackInfo	(Ljava/lang/String;Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyResourcesSupplier;)Lnet/minecraft/server/packs/repository/Pack$Metadata;	RoundCompat	readPackInfo
+# 1.21.1's Pack constructor as an earlier stage's row emits it (1.19.2 Ctors1192), its supplier renamed by this stage like a mod's own
+net/minecraft/server/packs/repository/Pack	<init>	(Lnet/minecraft/server/packs/PackLocationInfo;Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyResourcesSupplier;Lnet/minecraft/server/packs/repository/Pack$Metadata;Lnet/minecraft/server/packs/PackSelectionConfig;)V	=args	0,RoundCompat.packSupplier@1,2,3	(Lnet/minecraft/server/packs/PackLocationInfo;Lnet/minecraft/server/packs/repository/Pack$ResourcesSupplier;Lnet/minecraft/server/packs/repository/Pack$Metadata;Lnet/minecraft/server/packs/PackSelectionConfig;)V
+net/minecraft/server/packs/repository/Pack	<init>	(Lnet/minecraft/server/packs/PackLocationInfo;Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyResourcesSupplier;Lnet/minecraft/server/packs/repository/Pack$Metadata;Lnet/minecraft/server/packs/PackSelectionConfig;)V@special	=args	0,RoundCompat.packSupplier@1,2,3	(Lnet/minecraft/server/packs/PackLocationInfo;Lnet/minecraft/server/packs/repository/Pack$ResourcesSupplier;Lnet/minecraft/server/packs/repository/Pack$Metadata;Lnet/minecraft/server/packs/PackSelectionConfig;)V
 net/minecraft/client/resources/model/ModelBakery$ModelBakerImpl	<init>	(Lnet/minecraft/client/resources/model/ModelBakery;Ljava/util/function/BiFunction;Lnet/minecraft/resources/ResourceLocation;)V	Round10ClientCompat	newModelBaker
 net/minecraft/client/gui/screens/recipebook/GhostRecipe	setRecipe	(Lnet/minecraft/world/item/crafting/Recipe;)V	Round10ClientCompat	ghostSetRecipe
 net/minecraft/client/gui/MapRenderer	render	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/level/saveddata/maps/MapItemSavedData;ZI)V	Round10ClientCompat	mapRender
@@ -2310,6 +2327,7 @@ net/minecraft/world/item/CrossbowItem	onCrossbowShot	(Lnet/minecraft/world/level
 net/minecraft/world/inventory/AbstractFurnaceMenu	getBurnProgress	()I	RemovedCalls1201	getBurnProgress
 net/minecraft/world/inventory/AbstractFurnaceMenu	getLitProgress	()I	RemovedCalls1201	getLitProgress
 net/minecraft/server/level/WorldGenRegion	$get$firstPos	()Lnet/minecraft/world/level/ChunkPos;	RemovedCalls1201	worldGenFirstPos
+net/minecraft/server/level/WorldGenRegion	$get$lastPos	()Lnet/minecraft/world/level/ChunkPos;	RemovedCalls1201	worldGenLastPos
 net/minecraft/server/level/WorldGenRegion	$get$size	()I	RemovedCalls1201	worldGenSize
 net/minecraft/world/entity/animal/MushroomCow	$get$effect	()Lnet/minecraft/world/effect/MobEffect;	RemovedCalls1201	mushroomEffect
 net/minecraft/world/entity/animal/MushroomCow	$get$effectDuration	()I	RemovedCalls1201	mushroomEffectDuration
@@ -3696,3 +3714,41 @@ net/minecraft/advancements/critereon/FishingHookPredicate	fromJson	(Lcom/google/
 net/minecraft/advancements/critereon/PlayerPredicate	fromJson	(Lcom/google/gson/JsonElement;)Lnet/minecraft/advancements/critereon/PlayerPredicate;	CritCompat	playerFromJson	-
 net/minecraft/advancements/critereon/FishingHookPredicate	matches	(Lnet/minecraft/world/entity/Entity;)Z	CritCompat	fishingHookMatches	-
 net/minecraft/advancements/critereon/PlayerPredicate	matches	(Lnet/minecraft/world/entity/Entity;)Z	CritCompat	playerMatches	-
+# Forge's field of view hook and event took no "was the fov setting used" (NeoForge 21.1 asks): yes, as for the world's view
+net/neoforged/neoforge/client/ClientHooks	getFieldOfView	(Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/Camera;DD)D	=args	0,1,2,3,true	(Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/Camera;DDZ)D
+net/neoforged/neoforge/client/event/ViewportEvent$ComputeFov	<init>	(Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/Camera;DD)V	=args	0,1,2,3,true	(Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/Camera;DDZ)V
+# Forge's updateBurns() (a mod changed what burns, e.g. its config): the furnaces' fuel table is built again on the next ask
+net/neoforged/neoforge/common/CommonHooks	updateBurns	()V	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	invalidateCache	-
+# Screen/ContainerEventHandler.magicalSpecialHackyFocus(child) (oωo's UI adapter): setFocused
+net/minecraft/client/gui/screens/Screen	magicalSpecialHackyFocus	(Lnet/minecraft/client/gui/components/events/GuiEventListener;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/GuiGaps1192	focus	(Lnet/minecraft/client/gui/screens/Screen;Lnet/minecraft/client/gui/components/events/GuiEventListener;)V
+net/minecraft/client/gui/components/events/ContainerEventHandler	magicalSpecialHackyFocus	(Lnet/minecraft/client/gui/components/events/GuiEventListener;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/GuiGaps1192	focus	(Lnet/minecraft/client/gui/components/events/ContainerEventHandler;Lnet/minecraft/client/gui/components/events/GuiEventListener;)V
+# 1.20.1's ClientPacketListener constructor (a fake player to draw: oωo's entity component): 1.21.1 takes a CommonListenerCookie
+net/minecraft/client/multiplayer/ClientPacketListener	<init>	(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/screens/Screen;Lnet/minecraft/network/Connection;Lnet/minecraft/client/multiplayer/ServerData;Lcom/mojang/authlib/GameProfile;Lnet/minecraft/client/telemetry/WorldSessionTelemetryManager;)V	ClientCompat	packetListener	-
+# accessors and invokers of members 1.21.1 keeps the value of elsewhere (a llama's carpet, a player's skin model)
+net/minecraft/world/entity/animal/horse/Llama	setSwag	(Lnet/minecraft/world/item/DyeColor;)V	AccessorValues1201	setSwag	-
+net/minecraft/client/multiplayer/PlayerInfo	$set$skinModel	(Ljava/lang/String;)V	AccessorValues1201	setSkinModel	(Lnet/minecraft/client/multiplayer/PlayerInfo;Ljava/lang/String;)V
+# accessors and invokers of members 1.21.1 lacks or renamed, which answered null or false (#751)
+net/minecraft/client/resources/SkinManager	$get$textureManager	()Lnet/minecraft/client/renderer/texture/TextureManager;	AccessorValues1201	skinTextureManager	(Lnet/minecraft/client/resources/SkinManager;)Lnet/minecraft/client/renderer/texture/TextureManager;
+# a packet constructor that lost its entity type (Supplementaries, Labels), and a dispenser's super call (SecurityCraft)
+net/minecraft/network/protocol/game/ClientboundAddEntityPacket	<init>	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/EntityType;ILnet/minecraft/core/BlockPos;)V	=args	0,2,3	(Lnet/minecraft/world/entity/Entity;ILnet/minecraft/core/BlockPos;)V
+net/minecraft/world/level/block/DispenserBlock	dispenseFrom	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)V@special	=args	0,SuperCalls1201.stateAt@0+1,1	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V
+# Screen.hideWidgets went with 1.20.5; TabNavigationBar keeps a LinearLayout around the grid layout it had (a library's own tab bar reads it)
+net/minecraft/client/gui/screens/Screen	hideWidgets	([Lnet/minecraft/client/gui/components/AbstractWidget;)V	RemovedAfter1204	hideWidgets	-
+net/minecraft/client/gui/components/tabs/TabNavigationBar	$get$layout	()Lnet/minecraft/client/gui/layouts/GridLayout;	RemovedAfter1204	tabBarGrid	(Ljava/lang/Object;)Lnet/minecraft/client/gui/layouts/GridLayout;
+# the builder's list of matchers, which mods add ranged matchers of their own to (L2 Library)
+net/minecraft/advancements/critereon/StatePropertiesPredicate$Builder	$get$matchers	()Ljava/util/List;	LegacyPropertyMatcher1201	builderMatchers	-
+# Forge 1.19.2's faces with their own glow and ambient occlusion, and the model context's texture list (Fusion)
+net/minecraft/client/renderer/block/model/BlockElementFace	<init>	(Lnet/minecraft/core/Direction;ILjava/lang/String;Lnet/minecraft/client/renderer/block/model/BlockFaceUV;IZ)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Faces1192	create	-
+net/minecraft/client/renderer/block/model/BlockElementFace	$get$emissivity	()I	org/kylebeep/legacyconnector/v1_19_2/migrate/Faces1192	emissivity	-
+net/minecraft/client/renderer/block/model/BlockElementFace	$get$hasAmbientOcclusion	()Z	org/kylebeep/legacyconnector/v1_19_2/migrate/Faces1192	hasAmbientOcclusion	-
+net/neoforged/neoforge/client/model/geometry/BlockGeometryBakingContext	getTextureDependencies	(Ljava/util/function/Function;Ljava/util/Set;)Ljava/util/Collection;	org/kylebeep/legacyconnector/v1_19_2/migrate/Faces1192	textureDependencies	-
+# a mod's own packet calls super(entity): 1.21.1 also asks for the entity's tracker
+net/minecraft/network/protocol/game/ClientboundAddEntityPacket	<init>	(Lnet/minecraft/world/entity/Entity;)V@special	=args	0,RoundCompat.tracker@0	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/server/level/ServerEntity;)V
+net/minecraft/network/protocol/game/ClientboundAddEntityPacket	<init>	(Lnet/minecraft/world/entity/Entity;I)V@special	=args	0,RoundCompat.tracker@0,1	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/server/level/ServerEntity;I)V
+# the firework shapes took int[] colours until 1.20.5; CompoundTag.builder() was Forge's
+net/minecraft/client/particle/FireworkParticles$Starter	createParticleShape	(D[[D[I[IZZZ)V	=args	0,1,RemovedAfter1204.intList@2,RemovedAfter1204.intList@3,4,5,6	(D[[DLit/unimi/dsi/fastutil/ints/IntList;Lit/unimi/dsi/fastutil/ints/IntList;ZZZ)V
+net/minecraft/client/particle/FireworkParticles$Starter	createParticleBall	(DI[I[IZZ)V	=args	0,1,RemovedAfter1204.intList@2,RemovedAfter1204.intList@3,4,5	(DILit/unimi/dsi/fastutil/ints/IntList;Lit/unimi/dsi/fastutil/ints/IntList;ZZ)V
+net/minecraft/client/particle/FireworkParticles$Starter	createParticleBurst	([I[IZZ)V	=args	RemovedAfter1204.intList@0,RemovedAfter1204.intList@1,2,3	(Lit/unimi/dsi/fastutil/ints/IntList;Lit/unimi/dsi/fastutil/ints/IntList;ZZ)V
+net/minecraft/nbt/CompoundTag	builder	()Llegacyconnector/v1_20_1/net/minecraftforge/common/util/INBTBuilder$Builder;	RemovedAfter1204	nbtBuilder	-
+# LootTable.getRandomItems(context, consumer) ran no global loot modifiers up to 1.20.1; 1.21.1's does (a modifier rolling a table recursed)
+net/minecraft/world/level/storage/loot/LootTable	getRandomItems	(Lnet/minecraft/world/level/storage/loot/LootContext;Ljava/util/function/Consumer;)V	MiddleCompat	randomItems	(Lnet/minecraft/world/level/storage/loot/LootTable;Lnet/minecraft/world/level/storage/loot/LootContext;Ljava/util/function/Consumer;)V

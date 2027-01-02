@@ -19,6 +19,7 @@ final class ItemCallbacksB173 {
         return legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$context(world,actor);
     }
     private final legacyconnector.vb1_7_3.net.minecraft.item.Item legacy;
+    legacyconnector.vb1_7_3.net.minecraft.item.Item item(){return legacy;}
     private final boolean usesAir;
     private final boolean usesEntity;
     private int failures;

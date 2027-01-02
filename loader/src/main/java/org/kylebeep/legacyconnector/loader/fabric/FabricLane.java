@@ -59,6 +59,10 @@ public final class FabricLane {
     public final List<String> notLoaded = new ArrayList<>(), loaded = new ArrayList<>();
     /** The lines of {@link #notLoaded} the player can do something about, for the game's own list of loading problems. */
     public final List<String> notices = new ArrayList<>();
+    /** Lines for the game's loading errors: jars left in {@code mods/} that stop the start, each saying where it belongs. */
+    public final List<String> errors = new ArrayList<>();
+    /** The jars of older versions that could not be moved out of {@code mods/}. */
+    private final List<String> stuck = new ArrayList<>();
     /** {@code id=version} of the translated mods older than 1.20.1, for the runtime. */
     public final List<String> olderSources = new ArrayList<>();
     private final List<Path> jars = new ArrayList<>();
@@ -159,8 +163,14 @@ public final class FabricLane {
                 }
             }
             refuse(jar, "a Fabric mod for Minecraft " + source.mc + " is translated from mods/" + source.folder + "/ only; move it there yourself (" + why + ")");
+            stays(jar, source, why);
         }
         placeholders(modsDir, sort);
+        // Connector reads every jar of mods/ itself and stops at the Minecraft version, in words that name no folder: said as an error beside it
+        for (String line : stuck) {
+            LOG.error("Legacy Connector: {}", line);
+            (connector ? errors : notices).add(line);
+        }
         Map<String, Path> byId = new HashMap<>();
         for (FabricSource source : FabricSource.values()) if (source.enabled()) collect(modsDir, source, loader, byId);
         for (Path jar : List.copyOf(jars)) libraries(jar);
@@ -379,10 +389,19 @@ public final class FabricLane {
                 nativeFacts.write(nativeFactsFile);
             }
 
+            // a library the set brings itself changes how every jar of the set is translated (FabricTranslator.useOwnLibraries)
+            Set<String> ownLibraries = new java.util.TreeSet<>();
+            Set<String> shipped = new java.util.TreeSet<>(); // and so do some classes it ships, nested ones too (FabricTranslator.setWide)
+            for (Path jar : jars) shipped.addAll(FabricTranslator.setWide(jar));
+            for (Path jar : jars) {
+                FabricMetadata meta = FabricMetadata.of(jar);
+                if (meta != null && org.kylebeep.legacyconnector.loader.NativeLibraries1201.table().containsKey(meta.id())) ownLibraries.add(meta.id());
+            }
+
             List<Entry> entries = new ArrayList<>();
             for (Path jar : jars) {
                 String digest = digest(jar);
-                Path dir = root.resolve(hash(buildId + "|" + switches() + "|" + side() + "|" + game.id() + "|" + sources.get(jar) + "|" + jar.getFileName() + "|" + digest + "|" + leftOut.get(jar)));
+                Path dir = root.resolve(hash(buildId + "|" + switches() + "|" + side() + "|" + game.id() + "|" + sources.get(jar) + "|" + jar.getFileName() + "|" + digest + "|" + leftOut.get(jar) + "|" + ownLibraries + shipped));
                 used.add(dir);
                 entries.add(new Entry(jar, digest, dir));
             }
@@ -703,6 +722,11 @@ public final class FabricLane {
     /** Fabric's {@code my-mod} is {@code my_mod} on NeoForge. */
     private static String key(String id) {
         return id.replace('-', '_');
+    }
+
+    private void stays(Path jar, FabricSource source, String why) {
+        stuck.add("mods/" + jar.getFileName() + " is a Fabric mod for Minecraft " + source.mc + " and cannot start from mods/: move it into mods/" + source.folder
+                + "/, or delete it (Legacy Connector did not move it: " + why + ")");
     }
 
     private void refuse(Path jar, String why) {

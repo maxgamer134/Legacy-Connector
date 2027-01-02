@@ -9,7 +9,12 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 /** Native ordinary-item host; callbacks are shared with native armor without allocating delegate Items. */
-public final class LegacyB173Item extends net.minecraft.world.item.Item {
+public final class LegacyB173Item extends net.minecraft.world.item.Item implements org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return callbacks.item();
+    }
+
     private final ItemCallbacksB173 callbacks;
     static final java.util.concurrent.atomic.AtomicInteger CALLBACK_FAILURES=new java.util.concurrent.atomic.AtomicInteger();
     public LegacyB173Item(legacyconnector.vb1_7_3.net.minecraft.item.Item legacy,Properties properties){super(properties);callbacks=new ItemCallbacksB173(legacy);}

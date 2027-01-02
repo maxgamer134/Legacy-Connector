@@ -197,6 +197,82 @@ public final class CritCompat {
         return entity != null && predicate.matches(entity, entity.level() instanceof net.minecraft.server.level.ServerLevel level ? level : null, null);
     }
 
+    // ---- the other predicates that read and wrote their JSON themselves, up to 1.20.1 -------------------------------------------------------------
+
+    /** {@code EnchantmentPredicate.fromJson(json)}; nothing is the predicate without a condition. */
+    public static net.minecraft.advancements.critereon.EnchantmentPredicate enchantmentFromJson(JsonElement json) {
+        var p = decodeOld("enchantment", net.minecraft.advancements.critereon.EnchantmentPredicate.CODEC, json);
+        return p != null ? p : new net.minecraft.advancements.critereon.EnchantmentPredicate(java.util.Optional.empty(),
+                net.minecraft.advancements.critereon.MinMaxBounds.Ints.ANY);
+    }
+
+    public static JsonElement enchantmentToJson(net.minecraft.advancements.critereon.EnchantmentPredicate predicate) {
+        return encode(net.minecraft.advancements.critereon.EnchantmentPredicate.CODEC, predicate);
+    }
+
+    /** {@code EntityTypePredicate.fromJson(json)}; null, which matches any entity type, without one. */
+    public static net.minecraft.advancements.critereon.EntityTypePredicate entityTypeFromJson(JsonElement json) {
+        return decodeOld("entity_type", net.minecraft.advancements.critereon.EntityTypePredicate.CODEC, json);
+    }
+
+    public static JsonElement entityTypeToJson(net.minecraft.advancements.critereon.EntityTypePredicate predicate) {
+        return predicate == null ? com.google.gson.JsonNull.INSTANCE : encode(net.minecraft.advancements.critereon.EntityTypePredicate.CODEC, predicate);
+    }
+
+    public static net.minecraft.advancements.critereon.FluidPredicate fluidFromJson(JsonElement json) {
+        var p = decodeOld("fluid", net.minecraft.advancements.critereon.FluidPredicate.CODEC, json);
+        return p != null ? p : net.minecraft.advancements.critereon.FluidPredicate.Builder.fluid().build();
+    }
+
+    public static JsonElement fluidToJson(net.minecraft.advancements.critereon.FluidPredicate predicate) {
+        return encode(net.minecraft.advancements.critereon.FluidPredicate.CODEC, predicate);
+    }
+
+    public static net.minecraft.advancements.critereon.LightPredicate lightFromJson(JsonElement json) {
+        var p = decodeOld("light", net.minecraft.advancements.critereon.LightPredicate.CODEC, json);
+        return p != null ? p : new net.minecraft.advancements.critereon.LightPredicate(net.minecraft.advancements.critereon.MinMaxBounds.Ints.ANY);
+    }
+
+    public static JsonElement lightToJson(net.minecraft.advancements.critereon.LightPredicate predicate) {
+        return encode(net.minecraft.advancements.critereon.LightPredicate.CODEC, predicate);
+    }
+
+    public static JsonElement equipmentToJson(net.minecraft.advancements.critereon.EntityEquipmentPredicate predicate) {
+        return encode(net.minecraft.advancements.critereon.EntityEquipmentPredicate.CODEC, predicate);
+    }
+
+    public static JsonElement playerToJson(net.minecraft.advancements.critereon.PlayerPredicate predicate) {
+        return encode(net.minecraft.advancements.critereon.PlayerPredicate.CODEC.codec(), predicate);
+    }
+
+    /** {@code EnchantmentPredicate.containedIn(enchantments and levels)}: 1.21.1 asks the component of the stack. */
+    public static boolean enchantmentContainedIn(net.minecraft.advancements.critereon.EnchantmentPredicate predicate,
+            java.util.Map<net.minecraft.world.item.enchantment.Enchantment, Integer> levels) {
+        var registry = MigrateContext.registries().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var enchantments = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        levels.forEach((enchantment, level) -> enchantments.set(registry.wrapAsHolder(enchantment), level));
+        return predicate.containedIn(enchantments.toImmutable());
+    }
+
+    /** {@code ContextAwarePredicate.fromJsonArray(json, name, context)}, 1.18.2's {@code EntityPredicate.Composite.fromJsonArray}. */
+    public static ContextAwarePredicate[] contextsFromJsonArray(JsonObject json, String name, LegacyDeserializationContext context) {
+        JsonElement element = json.get(name);
+        if (element == null || element.isJsonNull()) return new ContextAwarePredicate[0];
+        JsonArray array = net.minecraft.util.GsonHelper.convertToJsonArray(element, name);
+        ContextAwarePredicate[] out = new ContextAwarePredicate[array.size()];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = fromElement(name + "[" + i + "]", context, array.get(i), net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ADVANCEMENT_ENTITY);
+        }
+        return out;
+    }
+
+    public static JsonElement contextsToJson(ContextAwarePredicate[] predicates, LegacySerializationContext context) {
+        if (predicates.length == 0) return com.google.gson.JsonNull.INSTANCE;
+        JsonArray array = new JsonArray();
+        for (ContextAwarePredicate predicate : predicates) array.add(contextToJson(predicate, context));
+        return array;
+    }
+
     public static LocationPredicate anyLocation() {
         return Any.LOCATION;
     }

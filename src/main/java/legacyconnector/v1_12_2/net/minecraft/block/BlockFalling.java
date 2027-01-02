@@ -51,7 +51,8 @@ public class BlockFalling extends Block {
         var belowState = level.getBlockState(below);
         if (!(belowState.isAir() || net.minecraft.world.level.block.FallingBlock.isFree(belowState))) return;
         var state = level.getBlockState(mp);
-        if (fallInstantly || !level.isAreaLoaded(mp, 32)) {
+        // also where a loaded chunk ticks no entities (1.12.2 had none such near loaded land): a falling block would hang there
+        if (fallInstantly || !level.isAreaLoaded(mp, 32) || !server.isPositionEntityTicking(mp)) {
             level.removeBlock(mp, false);
             var p = below;
             while ((level.getBlockState(p).isAir() || net.minecraft.world.level.block.FallingBlock.isFree(level.getBlockState(p))) && p.getY() > level.getMinBuildHeight()) {

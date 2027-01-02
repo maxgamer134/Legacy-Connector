@@ -356,8 +356,15 @@ public class ForgeChunkManager {
                 : getConfig().get("defaults", "maximumChunksPerTicket", 25).getInt();
     }
 
+    /** How many more tickets may be made for the player: the maximum minus the player's tickets that hold chunks. */
     public static int ticketCountAvailableFor(String player) {
-        return getConfig().get("defaults", "playerTicketCount", 500).getInt();
+        Set<Ticket> held = new java.util.HashSet<>();
+        for (var forced : FORCED.values()) {
+            synchronized (forced) {
+                for (Ticket t : forced.values()) if (t.isPlayerTicket() && t.getPlayerName().equals(player)) held.add(t);
+            }
+        }
+        return getConfig().get("defaults", "playerTicketCount", 500).getInt() - held.size();
     }
 
     /** How many more tickets the mod may request in this world: its maximum minus the tickets that currently hold chunks there. */

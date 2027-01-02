@@ -6,7 +6,8 @@
 
 A scenario file: header lines `mods: <version-folder> <jar fragment>` (folder `.`: the mods folder itself), `world: <preset>` and
 `script: <version> <file>` (a legacy script beside the scenario, copied to legacy-scripts/<version>/; version `.`: to
-scripts/, the original CraftTweaker's own folder) and `data: <zip fragment>` (a zip found
+scripts/, the original CraftTweaker's own folder) and `config: <name> <file beside the scenario>` (a mod's settings, copied to config/<name> before the
+start) and `data: <zip fragment>` (a zip found
 like the jars, extracted into the game directory: the part of a mod's archive its readme puts in the minecraft folder) and `server: [port]` (a
 dedicated server with the same jars, started before the client in its own folder beside the game directory; default port VERIFY_SERVER_PORT or
 25760; a bare `connect` step joins it) and `steps: <scenario>` (the steps of another scenario file run at that point, with this file's jars
@@ -122,6 +123,7 @@ class Step:
 
 class Scenario:
     def __init__(self, name, mods, world, steps, scripts=(), data=(), server=None, steps_from=(), props=(), all_failures=False, heap=()):
+        self.configs = []  # (name under config/, file beside the scenario) of `config:` headers
         self.name, self.mods, self.world, self.steps, self.scripts, self.data = name, mods, world, steps, list(scripts), list(data)
         self.server = server  # port of the dedicated server the scenario joins, or None
         self.kubejs = None  # folder under scenarios/kubejs that is the game's kubejs folder, as a player copies a pack's
@@ -189,7 +191,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
     steps_from, all_failures, heap = [], False, []
     original = kubejs = player = None
     crashes_allowed = False
-    server_only, later = [], []
+    server_only, later, configs = [], [], []
     for no, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -259,6 +261,11 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
             if len(parts) != 2 or os.path.basename(parts[1]) != parts[1]:
                 raise ScenarioError("%s:%d: script needs '<version> <file beside the scenario>'" % (name, no))
             scripts.append((parts[0], parts[1].strip()))
+        elif low.startswith("config:"):
+            parts = line[7:].strip().split()
+            if len(parts) != 2 or any(os.path.basename(x) != x for x in parts):
+                raise ScenarioError("%s:%d: config needs '<name in config/> <file beside the scenario>'" % (name, no))
+            configs.append((parts[0], parts[1]))
         elif low.startswith("data:"):
             frag = line[5:].strip()
             if not frag:
@@ -315,6 +322,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
     scenario.later = later
     scenario.player = player
     scenario.crashes_allowed = crashes_allowed
+    scenario.configs = configs
     return scenario
 
 
@@ -378,6 +386,9 @@ def step_timeout(step):
     """Seconds a step may take to answer: a minute plus the ticks it holds keys or waits."""
     if step.line.startswith(("reload", "connect", "newworld", "open ")):
         return 240
+    if step.line.startswith("drive "):  # "drive <modid> [minutes]": the driver's ticks, and room for a slow machine
+        words = step.line.split()
+        return 900 + 180 * (int(words[2]) if len(words) > 2 and words[2].isdigit() else 2)
     if step.line.startswith("survey "):
         return 2700  # one step per type of the installed mods
     m = re.match(r"(wait|holduse|walk|attack|sneak|jump|button)\s+(?:\w+\s+)?(\d+)", step.line)
@@ -599,6 +610,19 @@ def crash_report(game_dir, since=0.0):
 # FML's words once mod loading has failed for good: the game stays open on its error screen, often without a crash report
 BROKEN_STATE = re.compile(r"Cowardly refusing to send event \S+ to a broken mod state|Failed to wait for future .+, [1-9]\d* errors? found")
 BROKEN_GRACE = 8.0  # seconds a crash report, which says more, may still take
+# the test closes a mod's screen that greets the player; one that opens again each time would be closed until the world wait runs out
+GREETING = re.compile(r"Screenshot test: (\S+) \(.*\) was open on joining the world; closing it")
+GREETING_LIMIT = 10
+
+
+def greeting_loop(text):
+    """The screen that came back GREETING_LIMIT times after the test closed it, or None."""
+    seen = {}
+    for name in GREETING.findall(text):
+        seen[name] = seen.get(name, 0) + 1
+        if seen[name] >= GREETING_LIMIT:
+            return name
+    return None
 
 
 def broken_start(text):
@@ -775,7 +799,7 @@ def perf_jars(perf, mods_dir):
     return kept
 
 
-def prepare(jars, game_dir, scripts=(), data=(), kubejs=None):
+def prepare(jars, game_dir, scripts=(), data=(), kubejs=None, configs=()):
     # VERIFY_KEEP_SAVES=1: keep the saves of an earlier run (a scenario that reopens a world an earlier build or setting saved)
     keep = ("saves",) if os.environ.get("VERIFY_KEEP_SAVES") else ()
     # VERIFY_KEEP_CACHE=1: keep the translations of an earlier run, as a player's second start has them (every scenario translates anew otherwise)
@@ -797,6 +821,9 @@ def prepare(jars, game_dir, scripts=(), data=(), kubejs=None):
         d = os.path.join(game_dir, "scripts") if ver == "." else os.path.join(game_dir, "legacy-scripts", ver)
         os.makedirs(d, exist_ok=True)
         shutil.copy2(os.path.join(HERE, "scenarios", name), d)
+    for target, name in configs:
+        os.makedirs(os.path.join(game_dir, "config"), exist_ok=True)
+        shutil.copy2(os.path.join(HERE, "scenarios", name), os.path.join(game_dir, "config", target))
     if kubejs:  # before the game starts: startup scripts run while the mods load
         shutil.copytree(os.path.join(HERE, "scenarios", "kubejs", kubejs), os.path.join(game_dir, "kubejs"))
     for archive in data:
@@ -1027,7 +1054,7 @@ def solo_reason(sc):
     """Why the scenario cannot share a client with others (see SOLO_STEPS), or None."""
     if sc.server is not None:
         return "server"
-    if sc.scripts or sc.data or sc.kubejs:
+    if sc.scripts or sc.data or sc.kubejs or sc.configs:
         return "scripts or data"
     if sc.props:
         return "prop"
@@ -1125,6 +1152,11 @@ def wait_for_world(cl, shots):
             cl.check_broken()  # the error screen may still answer the question below
             if cl.send("js mc.player != null && mc.level != null && mc.screen == null", left) == "true":
                 break
+            log = os.path.join(cl.dir, "logs", "latest.log")
+            if os.path.isfile(log) and os.path.getmtime(log) >= cl.started - MTIME_SLACK:  # not the log of an earlier start
+                again = greeting_loop(cl.log())
+                if again:
+                    return "the screen %s came back %d times after being closed: the mod keeps opening it (set it off in its config)" % (again, GREETING_LIMIT)
         except TimeoutError:
             return late
         except RuntimeError as e:
@@ -1184,7 +1216,7 @@ def run_scenarios(scs, out_root, without=()):
     jars = [j for j in jars if os.path.basename(j[1]) not in without]
     if missing:
         return [("SKIP", "missing: " + ", ".join(missing))] + [run_group([s], out_root)[0] for s in scs[1:]]
-    for _, name in first.scripts:
+    for _, name in first.scripts + first.configs:
         if not os.path.isfile(os.path.join(HERE, "scenarios", name)):
             return [("FAIL", "missing script " + name)]
     game_dir = os.path.join(CLIENT_DIR, first.name)
@@ -1194,7 +1226,7 @@ def run_scenarios(scs, out_root, without=()):
         os.makedirs(d, exist_ok=True)
     shots = shots_of[first.name]
     late = {jar for (_, frag), (_, jar) in zip(first.mods, jars) if frag in first.later} if first.later else set()
-    prepare([j for j in jars if j[1] not in late and not any(os.path.basename(j[1]).startswith(f) for f in first.server_only)], game_dir, first.scripts, data, first.kubejs)
+    prepare([j for j in jars if j[1] not in late and not any(os.path.basename(j[1]).startswith(f) for f in first.server_only)], game_dir, first.scripts, data, first.kubejs, first.configs)
     if first.original:
         try:
             original_world.write_config(first.original, game_dir)

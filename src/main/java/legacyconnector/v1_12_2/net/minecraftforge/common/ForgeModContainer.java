@@ -4,7 +4,8 @@ import java.io.File;
 import legacyconnector.v1_12_2.net.minecraftforge.common.config.Configuration;
 
 /** Forge's own mod container: its configuration and the public settings mods read. */
-public class ForgeModContainer extends legacyconnector.v1_12_2.net.minecraftforge.fml.common.DummyModContainer {
+public class ForgeModContainer extends legacyconnector.v1_12_2.net.minecraftforge.fml.common.DummyModContainer
+        implements legacyconnector.v1_12_2.net.minecraftforge.fml.common.WorldAccessContainer {
     public static boolean fullBoundingBoxLadders = false;
     public static double zombieSummonBaseChance = 0.1D;
     /** The chance a spawned zombie is a baby (the game spawns its zombies by its own rule; this is the value mods read). */
@@ -89,5 +90,17 @@ public class ForgeModContainer extends legacyconnector.v1_12_2.net.minecraftforg
     public static synchronized Configuration getConfig() {
         if (config == null) config = new Configuration(new File(net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().toFile(), "forge.cfg"));
         return config;
+    }
+
+    /** Forge's own entry of level.dat: the game keeps what Forge kept there (dimensions, fluids, tickets), so it has nothing to add. */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound getDataForWriting(legacyconnector.v1_12_2.net.minecraft.world.storage.SaveHandler handler,
+            legacyconnector.v1_12_2.net.minecraft.world.storage.WorldInfo info) {
+        return new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound();
+    }
+
+    @Override
+    public void readData(legacyconnector.v1_12_2.net.minecraft.world.storage.SaveHandler handler, legacyconnector.v1_12_2.net.minecraft.world.storage.WorldInfo info,
+            java.util.Map<String, legacyconnector.v1_12_2.net.minecraft.nbt.NBTBase> propertyMap, legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag) {
     }
 }

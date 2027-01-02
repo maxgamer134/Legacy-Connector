@@ -417,6 +417,7 @@ final class Mixin1201 {
     private static boolean libraryTargets(ClassNode node, List<String> targets, Mc1201Hierarchy h, Stats st) {
         LibraryMixinFit1201.pickOverloads(node, targets);
         for (String moved : LibraryMixinFit1201.followCalls(node, targets)) st.repair.notes.add("Mixin " + node.name + ": " + moved);
+        for (String saved : LibraryMixinFit1201.salvageOverwrites(node, targets)) st.repair.notes.add("Mixin " + node.name + ": " + saved);
         String misfit = LibraryMixinFit1201.misfit(node, targets);
         if (misfit != null) {
             st.dropped.add(node.name + " (" + misfit + ")");
@@ -460,6 +461,9 @@ final class Mixin1201 {
         int changed = resolveShadowAliases(node, targetsOf(node), h, st.repair.notes);
         changed += applyOne(node, srg, h, t, st, forge) + guardDataFix(node, st) + guardLootHooks(node, st);
         changed += inheritedOverrides(node, h, st);
+        changed += org.kylebeep.legacyconnector.loader.transform.mixin1201.ConstructorPreSuper.apply(node, targetsOf(node), st.repair.notes);
+        changed += org.kylebeep.legacyconnector.loader.transform.mixin1201.StaticClash.apply(node, targetsOf(node), McMembers1201::isStatic, st.repair.notes);
+        changed += org.kylebeep.legacyconnector.loader.transform.mixin1201.StaticClash.shadows(node, targetsOf(node), McMembers1201::isStatic, st.repair.notes);
         // last: a mixin that was given up must not leave an added one behind
         if (!st.droppedClasses.contains(node.name)) changed += InheritedAccessors1201.apply(node, targetsOf(node), h, st);
         if (moved == null) return changed;
@@ -469,6 +473,9 @@ final class Mixin1201 {
         guardDataFix(moved, st);
         guardLootHooks(moved, st);
         inheritedOverrides(moved, h, st);
+        org.kylebeep.legacyconnector.loader.transform.mixin1201.ConstructorPreSuper.apply(moved, targetsOf(moved), st.repair.notes);
+        org.kylebeep.legacyconnector.loader.transform.mixin1201.StaticClash.apply(moved, targetsOf(moved), McMembers1201::isStatic, st.repair.notes);
+        org.kylebeep.legacyconnector.loader.transform.mixin1201.StaticClash.shadows(moved, targetsOf(moved), McMembers1201::isStatic, st.repair.notes);
         String refused = st.droppedClasses.remove(moved.name) || targetsOf(moved).equals(List.of(from)) ? "they could not be moved"
                 : movedSelectors(moved).isEmpty() ? "the translation dropped them (see its notes)"
                 : org.kylebeep.legacyconnector.loader.transform.mixin1201.ShadowsToSuper.rewrite(moved, from, targetsOf(moved), h::supers);
@@ -572,8 +579,9 @@ final class Mixin1201 {
                     if (!org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectorCopy.isInjector(a)) continue;
                     List<String> selectors = org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectorCopy.selectors(a), names = new ArrayList<>();
                     for (String s : selectors) {
-                        int paren = s.indexOf('(');
-                        String[] row = movedRow(rowsAt(rows, a), srgName(paren < 0 ? s : s.substring(0, paren), srg), paren < 0 ? null : s.substring(paren), m.desc);
+                        String bare = unowned(s, targets);
+                        int paren = bare.indexOf('(');
+                        String[] row = movedRow(rowsAt(rows, a), srgName(paren < 0 ? bare : bare.substring(0, paren), srg), paren < 0 ? null : bare.substring(paren), m.desc);
                         boolean safe = row != null && row.length > 3 && ("=".equals(row[2]) || "locals".equals(row[2]) || localReach(a, m, row[2]) == null);
                         String name = safe ? row[3] : s;
                         if (!names.contains(name)) names.add(name);
@@ -602,8 +610,9 @@ final class Mixin1201 {
                 for (AnnotationNode a : list) {
                     if (!org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectorCopy.isInjector(a)) continue;
                     for (String n : org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectorCopy.selectors(a)) {
-                        int paren = n.indexOf('(');
-                        String[] row = movedRow(rowsAt(rows, a), srgName(paren < 0 ? n : n.substring(0, paren), srg), paren < 0 ? null : n.substring(paren), m.desc);
+                        String bare = unowned(n, targets);
+                        int paren = bare.indexOf('(');
+                        String[] row = movedRow(rowsAt(rows, a), srgName(paren < 0 ? bare : bare.substring(0, paren), srg), paren < 0 ? null : bare.substring(paren), m.desc);
                         if (row != null) standIn = row[1];
                     }
                 }
@@ -750,6 +759,7 @@ final class Mixin1201 {
             m.instructions.insert(before);
             m.instructions.add(end);
             m.instructions.add(handler);
+            throughLocal(m);
             m.instructions.add(new org.objectweb.asm.tree.LdcInsnNode(node.name.replace('/', '.') + "." + m.name));
             if (map) m.instructions.add(new org.objectweb.asm.tree.VarInsnNode(org.objectweb.asm.Opcodes.ALOAD, first));
             else m.instructions.add(new org.objectweb.asm.tree.InsnNode(org.objectweb.asm.Opcodes.ACONST_NULL));
@@ -798,6 +808,7 @@ final class Mixin1201 {
             m.instructions.insert(start);
             m.instructions.add(end);
             m.instructions.add(handler);
+            throughLocal(m);
             m.instructions.add(new org.objectweb.asm.tree.LdcInsnNode(node.name.replace('/', '.') + "." + m.name));
             m.instructions.add(new org.objectweb.asm.tree.MethodInsnNode(org.objectweb.asm.Opcodes.INVOKESTATIC, "org/kylebeep/legacyconnector/v1_20_1/migrate/DataFixGuard1201", "failed",
                     "(Ljava/lang/Throwable;Ljava/lang/String;)V", false));
@@ -840,7 +851,7 @@ final class Mixin1201 {
                     if (!org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectorCopy.isInjector(a)) continue;
                     // an injector of several methods of which only some moved (ExpandAbility's swimming redirect of attack, checkMovementStatistics and
                     // tryToStartFallFlying): the copy takes the moved selectors, the original keeps the others
-                    List<String> movedHere = movingSelectors(rows, m, a, srg);
+                    List<String> movedHere = movingSelectors(rows, m, a, srg, targets);
                     if (!movedHere.isEmpty()) moving = true;
                     if (movedHere.size() < org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectorCopy.selectors(a).size()) staying = true;
                 }
@@ -855,7 +866,7 @@ final class Mixin1201 {
         if (!staying && !members && !adds) return null;
         var r = org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectorCopy.copy(node, node.name + "$Moved",
                 (m, a) -> {
-                    List<String> movedHere = movingSelectors(rows, m, a, srg);
+                    List<String> movedHere = movingSelectors(rows, m, a, srg, targets);
                     return movedHere.isEmpty() ? null : movedHere;
                 }, targets, rows.stream().allMatch(row -> extendsClass(row[1], targets.get(0), supers)));
         if (r.refused() != null) {
@@ -872,7 +883,7 @@ final class Mixin1201 {
                 for (AnnotationNode a : list) {
                     if (!org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectorCopy.isInjector(a)) continue;
                     List<String> all = org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectorCopy.selectors(a);
-                    List<String> movedHere = movingSelectors(rows, m, a, srg);
+                    List<String> movedHere = movingSelectors(rows, m, a, srg, targets);
                     if (!movedHere.isEmpty()) had = true;
                     if (movedHere.size() < all.size()) left = true;
                     if (movedHere.isEmpty()) continue;
@@ -1032,11 +1043,12 @@ final class Mixin1201 {
 
     /** Whether every selector of the injector names a moved method (true), none does (false), or some do (null: not split). */
     /** The selectors of an injector that name methods 1.21.1 moved to another class. */
-    private static List<String> movingSelectors(List<String[]> rows, MethodNode m, AnnotationNode a, Map<String, String> srg) {
+    private static List<String> movingSelectors(List<String[]> rows, MethodNode m, AnnotationNode a, Map<String, String> srg, List<String> targets) {
         List<String> out = new ArrayList<>();
         for (String n : org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectorCopy.selectors(a)) {
-            int paren = n.indexOf('(');
-            if (movedRow(rowsAt(rows, a), srgName(paren < 0 ? n : n.substring(0, paren), srg), paren < 0 ? null : n.substring(paren), m.desc) != null) out.add(n);
+            String bare = unowned(n, targets);
+            int paren = bare.indexOf('(');
+            if (movedRow(rowsAt(rows, a), srgName(paren < 0 ? bare : bare.substring(0, paren), srg), paren < 0 ? null : bare.substring(paren), m.desc) != null) out.add(n);
         }
         return out;
     }
@@ -1667,6 +1679,7 @@ final class Mixin1201 {
             "net/minecraft/client/gui/screens/worldselection/CreateWorldScreen.LIGHT_DIRT_BACKGROUND", "org/kylebeep/legacyconnector/v1_20_1/migrate/MenuBackgrounds1201#lightDirtBackground",
             "net/minecraft/client/gui/screens/worldselection/CreateWorldScreen.HEADER_SEPERATOR", "org/kylebeep/legacyconnector/v1_20_1/migrate/MenuBackgrounds1201#headerSeparator",
             "net/minecraft/client/gui/screens/worldselection/CreateWorldScreen.FOOTER_SEPERATOR", "org/kylebeep/legacyconnector/v1_20_1/migrate/MenuBackgrounds1201#footerSeparator");
+
 
     /** Instance fields of Minecraft 1.20.1 that 1.21.1 removed, read by a mixin accessor interface: "owner.field" to the {@code Round6Compat} helper (takes the instance). */
     private static final Map<String, String> REMOVED_INSTANCE_FIELDS = Map.ofEntries(
@@ -2885,15 +2898,17 @@ final class Mixin1201 {
      * one of its super classes declares the method (a class method wins over defaults) or the mixin declares it itself. Returns the methods added.
      */
     static int resolveDefaultConflicts(ClassNode node, String target, Mc1201Hierarchy h) {
-        if ((node.access & org.objectweb.asm.Opcodes.ACC_INTERFACE) != 0 || node.interfaces == null || node.interfaces.isEmpty()) return 0;
-        if (!h.isMinecraft(target)) return 0;
+        if (node.interfaces == null || node.interfaces.isEmpty() || !h.isMinecraft(target)) return 0;
+        // an interface mixin puts its interfaces on a game interface (Porting Lib's LevelReaderExtensions on LevelReader): the method it gets is then a
+        // default of that interface, which is more specific than both
+        if ((node.access & org.objectweb.asm.Opcodes.ACC_INTERFACE) != 0 && !Boolean.TRUE.equals(h.isInterface(target))) return 0;
         java.util.Set<String> own = new java.util.HashSet<>();
         for (MethodNode m : node.methods) own.add(m.name + m.desc);
         int added = 0;
         for (String iface : node.interfaces) {
             for (MethodNode d : h.interfaceDefaults(iface)) {
                 if (d.name.startsWith("<") || !own.add(d.name + d.desc)) continue;
-                if (!inheritsInterfaceMethod(target, d.name + d.desc, h)) continue;
+                if (!inheritsInterfaceMethod(target, d.name + d.desc, h) && !LayerDefaults1201.gives(target, d.name + d.desc, h)) continue;
                 MethodNode bridge = new MethodNode(org.objectweb.asm.Opcodes.ACC_PUBLIC, d.name, d.desc, d.signature, null);
                 bridge.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
                 int slot = 1;
@@ -4152,7 +4167,7 @@ final class Mixin1201 {
         if (targets.size() != 1) return 0;
         String target = targets.get(0);
         if (!ofTheGame(target) || McMembers1201.get(target) == null) return 0;
-        List<MethodNode> gone = new ArrayList<>();
+        List<MethodNode> gone = new ArrayList<>(), bridges = new ArrayList<>();
         for (MethodNode s : node.methods) {
             if (!plainShadow(s.invisibleAnnotations, s.visibleAnnotations)) continue;
             // a method only the layer puts back (E row) is merged by a mixin of its own, which a shadow cannot attach to (Mixin looks for it in the
@@ -4172,7 +4187,7 @@ final class Mixin1201 {
                 if (call != null) break;
             }
             if (call != null && call.helper().startsWith("=")) {
-                if (rewriteShadowedCalls(node, s, target, call, h)) gone.add(s);
+                if (shadowHandles(node, s).isEmpty() && rewriteShadowedCalls(node, s, target, call, h)) gone.add(s);
                 continue;
             }
             if (call == null) continue;
@@ -4185,14 +4200,18 @@ final class Mixin1201 {
                 for (org.objectweb.asm.tree.AbstractInsnNode in : m.instructions.toArray()) {
                     if (in instanceof org.objectweb.asm.tree.MethodInsnNode mi && mi.owner.equals(node.name) && mi.name.equals(s.name) && mi.desc.equals(s.desc)
                             && (isStatic ? mi.getOpcode() == org.objectweb.asm.Opcodes.INVOKESTATIC
-                                    : mi.getOpcode() == org.objectweb.asm.Opcodes.INVOKEVIRTUAL || mi.getOpcode() == org.objectweb.asm.Opcodes.INVOKESPECIAL)) {
+                                    : mi.getOpcode() == org.objectweb.asm.Opcodes.INVOKEVIRTUAL || mi.getOpcode() == org.objectweb.asm.Opcodes.INVOKESPECIAL
+                                    // a mixin into a game interface is an interface itself
+                                    || mi.getOpcode() == org.objectweb.asm.Opcodes.INVOKEINTERFACE)) {
                         m.instructions.set(mi, new org.objectweb.asm.tree.MethodInsnNode(org.objectweb.asm.Opcodes.INVOKESTATIC, call.helper(), call.helperName(), hdesc, false));
                     }
                 }
             }
+            retargetShadowHandles(node, s, call, hdesc, bridges);
             gone.add(s);
         }
         node.methods.removeAll(gone);
+        node.methods.addAll(bridges);
         return gone.size();
     }
 
@@ -4233,6 +4252,56 @@ final class Mixin1201 {
     private static boolean declares(ClassNode node, org.objectweb.asm.tree.MethodInsnNode call) {
         for (MethodNode m : node.methods) if (m.name.equals(call.name) && m.desc.equals(call.desc)) return true;
         return false;
+    }
+
+    /** The method references ({@code this::shadowed}) of the mixin that name its shadow method. */
+    private static List<org.objectweb.asm.tree.InvokeDynamicInsnNode> shadowHandles(ClassNode node, MethodNode s) {
+        List<org.objectweb.asm.tree.InvokeDynamicInsnNode> out = new ArrayList<>();
+        for (MethodNode m : node.methods) for (org.objectweb.asm.tree.AbstractInsnNode in : m.instructions) {
+            if (!(in instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode id)) continue;
+            for (Object arg : id.bsmArgs) {
+                if (arg instanceof org.objectweb.asm.Handle x && x.getOwner().equals(node.name) && x.getName().equals(s.name) && x.getDesc().equals(s.desc)) {
+                    out.add(id);
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * A method reference on a rerouted shadow ({@code this::findDimensionEntryPoint}) is no call instruction. A static one names the helper itself; an
+     * instance one captures the mixin's own type, which the helper's {@code Object} parameter would not match, so it names a private method of the mixin
+     * (added to {@code bridges}) that hands on to the helper.
+     */
+    private static void retargetShadowHandles(ClassNode node, MethodNode s, Mc1201Tables.Call call, String helperDesc, List<MethodNode> bridges) {
+        List<org.objectweb.asm.tree.InvokeDynamicInsnNode> uses = shadowHandles(node, s);
+        if (uses.isEmpty()) return;
+        org.objectweb.asm.Handle to;
+        if ((s.access & org.objectweb.asm.Opcodes.ACC_STATIC) != 0) {
+            to = new org.objectweb.asm.Handle(org.objectweb.asm.Opcodes.H_INVOKESTATIC, call.helper(), call.helperName(), helperDesc, false);
+        } else {
+            MethodNode b = new MethodNode(org.objectweb.asm.Opcodes.ACC_PRIVATE | org.objectweb.asm.Opcodes.ACC_SYNTHETIC, "lcShadow$" + s.name, s.desc, null, null);
+            b.instructions.add(new org.objectweb.asm.tree.VarInsnNode(org.objectweb.asm.Opcodes.ALOAD, 0));
+            int slot = 1;
+            for (Type a : Type.getArgumentTypes(s.desc)) {
+                b.instructions.add(new org.objectweb.asm.tree.VarInsnNode(a.getOpcode(org.objectweb.asm.Opcodes.ILOAD), slot));
+                slot += a.getSize();
+            }
+            b.instructions.add(new org.objectweb.asm.tree.MethodInsnNode(org.objectweb.asm.Opcodes.INVOKESTATIC, call.helper(), call.helperName(), helperDesc, false));
+            b.instructions.add(new org.objectweb.asm.tree.InsnNode(Type.getReturnType(s.desc).getOpcode(org.objectweb.asm.Opcodes.IRETURN)));
+            b.maxLocals = slot;
+            b.maxStack = Math.max(slot, Type.getReturnType(s.desc).getSize());
+            bridges.add(b);
+            // (before Java 11 a class calls its own private method with invokespecial only)
+            int tag = (node.version & 0xFFFF) < org.objectweb.asm.Opcodes.V11 ? org.objectweb.asm.Opcodes.H_INVOKESPECIAL : org.objectweb.asm.Opcodes.H_INVOKEVIRTUAL;
+            to = new org.objectweb.asm.Handle(tag, node.name, b.name, b.desc, false);
+        }
+        for (org.objectweb.asm.tree.InvokeDynamicInsnNode id : uses) {
+            for (int i = 0; i < id.bsmArgs.length; i++) {
+                if (id.bsmArgs[i] instanceof org.objectweb.asm.Handle x && x.getOwner().equals(node.name) && x.getName().equals(s.name) && x.getDesc().equals(s.desc)) id.bsmArgs[i] = to;
+            }
+        }
     }
 
     /**
@@ -4841,7 +4910,8 @@ final class Mixin1201 {
 
     /** True/false when the class chain is known, null when it leaves into classes the index does not know (then nothing is claimed). */
     /** Fields 1.21.1 dropped that a mixin of the layer adds to the class again under their old name. */
-    private static final java.util.Set<String> PUT_BACK_FIELDS = java.util.Set.of("net/minecraft/world/effect/MobEffectInstance.factorData:Ljava/util/Optional;");
+    static final java.util.Set<String> PUT_BACK_FIELDS = java.util.Set.of("net/minecraft/world/effect/MobEffectInstance.factorData:Ljava/util/Optional;",
+            "net/minecraft/client/gui/Gui.chatListeners:Ljava/util/Map;");
 
     private static Boolean hasMember(String owner, String key, boolean method, Mc1201Hierarchy h, java.util.Set<String> seen) {
         // Record declares nothing else: without it every member a record lacks (MapDecoration.getType) was "unknown" and the shadow stayed
@@ -5411,6 +5481,10 @@ final class Mixin1201 {
                         String[] row = movedRow(rowsAt(rows, a), selected, paren < 0 ? null : n.substring(paren), m.desc);
                         if (row == null || newOwner != null && !newOwner.equals(row[1])) return null;
                         newOwner = row[1];
+                        // a stand-in has the overloads the table names; a hook of another shape would be an invalid handler, which ends the game
+                        if (row[1].startsWith("org/kylebeep/") && noOverloadFor(rowsAt(rows, a), selected, newOwner, a, m.desc)) {
+                            return target + "." + selected + " moved to " + newOwner + "; the handler takes arguments no overload there has, so the mixin is left out";
+                        }
                         String[] helper = org.kylebeep.legacyconnector.loader.transform.mixin1201.TargetRemap.receiverHelper(row);
                         if (helper != null) {
                             if (receiver != null && !java.util.Arrays.equals(receiver, helper)) return null;
@@ -5606,6 +5680,12 @@ final class Mixin1201 {
      * methods of one name in different shapes (1.16 and 1.18.2 {@code DimensionType.registerBuiltin}), each with its own stand-in. A row of one overload
      * wins over a row of the name alone.
      */
+    /** The selector without the {@code Lowner;} a Fabric refmap writes in front of it, when that owner is the mixin's target. */
+    static String unowned(String selector, List<String> targets) {
+        for (String target : targets) if (selector.startsWith("L" + target + ";")) return selector.substring(target.length() + 2);
+        return selector;
+    }
+
     /** The Mojang name of an SRG method name ({@code m_123_}, 1.16's {@code func_123_a}), else the name. */
     static String srgName(String name, Map<String, String> srg) {
         if (srg == null || name.length() <= 3 || !(name.charAt(1) == '_' || name.startsWith("func_"))) return name;
@@ -5671,11 +5751,39 @@ final class Mixin1201 {
         return args.length == 1 && args[0].getInternalName().startsWith("org/spongepowered/asm/mixin/injection/callback/CallbackInfo");
     }
 
+    /** The number of parameters before the handler's callback, or -1 when it takes none. */
+    private static int beforeCallback(Type[] handler) {
+        for (int i = 0; i < handler.length; i++) {
+            if (handler[i].getSort() == Type.OBJECT && handler[i].getInternalName().startsWith("org/spongepowered/asm/mixin/injection/callback/CallbackInfo")) return i;
+        }
+        return -1;
+    }
+
+    /**
+     * An @Inject handler takes arguments, and the new owner's overloads of the method, known to be all of them (the rows' flag {@code overloads}),
+     * have none with that many: Mixin refuses such a handler. Any other stand-in may have methods no row names, and its mixin moves as before.
+     */
+    private static boolean noOverloadFor(List<String[]> rows, String name, String newOwner, AnnotationNode injector, String handlerDesc) {
+        if (!injector.desc.endsWith("/Inject;")) return false;
+        int before = beforeCallback(Type.getArgumentTypes(handlerDesc));
+        if (before <= 0) return false;
+        boolean all = false;
+        for (String[] r : rows) {
+            int paren = r[0].indexOf('(');
+            if (paren < 0 || !r[1].equals(newOwner) || !r[0].substring(0, paren).equals(name)) continue;
+            if (Type.getArgumentTypes(r[0].substring(paren)).length == before) return false;
+            all |= r.length > 4 && List.of(r[4].split(",")).contains("overloads");
+        }
+        return all;
+    }
+
     /** True when the handler's parameters begin with the target method's (an injector handler's own parameters follow them). */
     private static boolean handlerTakes(String handlerDesc, String targetDesc) {
         Type[] handler = Type.getArgumentTypes(handlerDesc);
         Type[] target = Type.getArgumentTypes(targetDesc);
-        if (handler.length < target.length) return false;
+        // an @Inject handler takes all of the target's arguments before its callback: the first two of three are another overload's
+        int before = beforeCallback(handler);
+        if (handler.length < target.length || before >= 0 && before != target.length) return false;
         for (int i = 0; i < target.length; i++) if (!handler[i].equals(target[i])) return false;
         return true;
     }
@@ -6176,5 +6284,13 @@ final class Mixin1201 {
         } catch (RuntimeException e) {
             return json;
         }
+    }
+
+    /** A caught error goes through a local of its own, as javac does: Sinytra Connector's adapter needs an instruction behind every argument of a call. */
+    static void throughLocal(MethodNode m) {
+        int local = Math.max(m.maxLocals, Type.getArgumentsAndReturnSizes(m.desc) >> 2);
+        m.instructions.add(new org.objectweb.asm.tree.VarInsnNode(org.objectweb.asm.Opcodes.ASTORE, local));
+        m.instructions.add(new org.objectweb.asm.tree.VarInsnNode(org.objectweb.asm.Opcodes.ALOAD, local));
+        m.maxLocals = local + 1;
     }
 }

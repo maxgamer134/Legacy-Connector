@@ -1,0 +1,1078 @@
+# group	mod jars	status	class	member	note  (tools/compat/real_forge_delta.py 1.7.10; names only)
+used	17	signature	net/minecraftforge/oredict/OreDictionary	getOres(Ljava/lang/String;Z)Ljava/util/List;	
+used	7	class	net/minecraft/network/rcon/RConConsoleSource		
+used	4	supertype	net/minecraftforge/classloading/FMLForgePlugin		cpw/mods/fml/relauncher/IFMLLoadingPlugin
+used	2	signature	net/minecraft/client/renderer/tileentity/RenderItemFrame	getEntityTexture(Lnet/minecraft/entity/item/EntityItemFrame;)Lnet/minecraft/util/ResourceLocation;	
+used	2	signature	net/minecraft/client/resources/SimpleReloadableResourceManager	<init>(Lnet/minecraft/client/resources/data/IMetadataSerializer;)V	
+used	2	class	net/minecraft/client/resources/data/FontMetadataSection		
+used	2	class	net/minecraft/client/resources/data/FontMetadataSectionSerializer		
+used	2	member	net/minecraft/entity/EntityLivingBase	shouldRiderFaceForward(Lnet/minecraft/entity/player/EntityPlayer;)Z	
+used	2	signature	net/minecraft/entity/ai/attributes/ServersideAttributeMap	getAttributeInstance(Lnet/minecraft/entity/ai/attributes/IAttribute;)Lnet/minecraft/entity/ai/attributes/ModifiableAttributeInstance;	
+used	2	class	net/minecraft/item/crafting/RecipesMapExtending		
+used	2	class	net/minecraft/server/network/NetHandlerLoginServer		
+used	1	signature	cpw/mods/fml/client/config/DummyConfigElement	setRequiresMcRestart(Z)Lcpw/mods/fml/client/config/IConfigElement;	
+used	1	signature	cpw/mods/fml/client/config/DummyConfigElement	setRequiresWorldRestart(Z)Lcpw/mods/fml/client/config/IConfigElement;	
+used	1	member	cpw/mods/fml/common/FMLCommonHandler	expectServerStopped()V	
+used	1	member	cpw/mods/fml/common/FMLCommonHandler	shouldAllowPlayerLogins()Z	
+used	1	class	cpw/mods/fml/common/FMLContainer		
+used	1	member	cpw/mods/fml/common/IFMLSidedHandler	getSide()Lcpw/mods/fml/relauncher/Side;	
+used	1	static	cpw/mods/fml/common/ModContainerFactory	modTypes:Ljava/util/Map;	
+used	1	unposted	cpw/mods/fml/common/network/FMLNetworkEvent$CustomPacketRegistrationEvent		1 jars subscribe
+used	1	member	cpw/mods/fml/common/registry/LanguageRegistry	loadLanguagesFor(Lcpw/mods/fml/common/ModContainer;Lcpw/mods/fml/relauncher/Side;)V	
+used	1	member	net/minecraft/client/Minecraft	addGraphicsAndWorldToCrashReport(Lnet/minecraft/crash/CrashReport;)Lnet/minecraft/crash/CrashReport;	
+used	1	member	net/minecraft/client/Minecraft	displayCrashReport(Lnet/minecraft/crash/CrashReport;)V	
+used	1	member	net/minecraft/client/Minecraft	loadScreen()V	
+used	1	class	net/minecraft/client/gui/GuiCommandBlock		
+used	1	class	net/minecraft/client/gui/GuiMemoryErrorScreen		
+used	1	class	net/minecraft/client/gui/ServerSelectionList		
+used	1	class	net/minecraft/client/multiplayer/ThreadLanServerPing		
+used	1	member	net/minecraft/client/network/NetHandlerPlayClient	handleJoinGame(Lnet/minecraft/network/play/server/S01PacketJoinGame;)V	
+used	1	member	net/minecraft/client/network/NetHandlerPlayClient	handlePlayerPosLook(Lnet/minecraft/network/play/server/S08PacketPlayerPosLook;)V	
+used	1	class	net/minecraft/client/particle/EntityCrit2FX		
+used	1	class	net/minecraft/client/renderer/RenderList		
+used	1	member	net/minecraft/client/renderer/Tessellator	textureID:I	
+used	1	class	net/minecraft/client/renderer/texture/TextureClock		
+used	1	signature	net/minecraft/client/resources/ResourcePackRepository	<init>(Ljava/io/File;Ljava/io/File;Lnet/minecraft/client/resources/IResourcePack;Lnet/minecraft/client/resources/data/IMetadataSerializer;Lnet/minecraft/client/settings/GameSettings;)V	
+used	1	class	net/minecraft/enchantment/EnchantmentOxygen		
+used	1	class	net/minecraft/enchantment/EnchantmentWaterWorker		
+used	1	class	net/minecraft/item/crafting/RecipeBookCloning		
+used	1	class	net/minecraft/item/crafting/RecipesMapCloning		
+used	1	member	net/minecraft/network/NetworkManager	attrKeyConnectionState:Lio/netty/util/AttributeKey;	
+used	1	member	net/minecraft/network/NetworkManager	attrKeyReceivable:Lio/netty/util/AttributeKey;	
+used	1	member	net/minecraft/network/NetworkManager	attrKeySendable:Lio/netty/util/AttributeKey;	
+used	1	class	net/minecraft/network/login/server/S00PacketDisconnect		
+used	1	member	net/minecraft/network/play/INetHandlerPlayClient	handleUpdateTileEntity(Lnet/minecraft/network/play/server/S35PacketUpdateTileEntity;)V	
+used	1	class	net/minecraft/network/play/server/S05PacketSpawnPosition		
+used	1	class	net/minecraft/network/play/server/S11PacketSpawnExperienceOrb		
+used	1	supertype	net/minecraft/realms/RealmsBridge		net/minecraft/realms/RealmsScreen
+used	1	class	net/minecraft/realms/RealmsSharedConstants		
+used	1	member	net/minecraft/server/MinecraftServer	shareToLAN(Lnet/minecraft/world/WorldSettings$GameType;Z)Ljava/lang/String;	
+used	1	member	net/minecraft/server/management/ServerConfigurationManager	func_152604_a(Lnet/minecraft/world/WorldSettings$GameType;)V	
+used	1	member	net/minecraft/stats/StatFileWriter	func_150870_b(Lnet/minecraft/stats/StatBase;)Lnet/minecraft/util/IJsonSerializable;	
+used	1	member	net/minecraft/stats/StatFileWriter	func_150872_a(Lnet/minecraft/stats/StatBase;Lnet/minecraft/util/IJsonSerializable;)Lnet/minecraft/util/IJsonSerializable;	
+used	1	class	net/minecraft/util/Session$Type		
+used	1	member	net/minecraft/world/WorldServer	saveLevel()V	
+used	1	class	net/minecraft/world/WorldServerMulti		
+used	1	member	net/minecraft/world/chunk/storage/AnvilChunkLoader	addChunkToPending(Lnet/minecraft/world/ChunkCoordIntPair;Lnet/minecraft/nbt/NBTTagCompound;)V	
+used	1	member	net/minecraft/world/chunk/storage/AnvilChunkLoader	checkedReadChunkFromNBT(Lnet/minecraft/world/World;IILnet/minecraft/nbt/NBTTagCompound;)Lnet/minecraft/world/chunk/Chunk;	
+used	1	member	net/minecraft/world/chunk/storage/AnvilChunkLoader	checkedReadChunkFromNBT__Async(Lnet/minecraft/world/World;IILnet/minecraft/nbt/NBTTagCompound;)[Ljava/lang/Object;	
+used	1	member	net/minecraft/world/chunk/storage/AnvilChunkLoader	loadEntities(Lnet/minecraft/world/World;Lnet/minecraft/nbt/NBTTagCompound;Lnet/minecraft/world/chunk/Chunk;)V	
+used	1	member	net/minecraft/world/gen/ChunkProviderEnd	func_147421_b(II[Lnet/minecraft/block/Block;[Lnet/minecraft/world/biome/BiomeGenBase;)V	
+used	1	member	net/minecraft/world/storage/ISaveFormat	convertMapFormat(Ljava/lang/String;Lnet/minecraft/util/IProgressUpdate;)Z	
+used	1	class	net/minecraftforge/client/gui/ForgeGuiFactory		
+used	1	member	net/minecraftforge/common/ForgeChunkManager	putDormantChunk(JLnet/minecraft/world/chunk/Chunk;)V	
+used	1	member	net/minecraftforge/common/ForgeModContainer	defaultHasSpawnFuzz:Z	
+used	1	class	net/minecraftforge/common/util/ChunkCoordComparator		
+reachable	0	class	cpw/mods/fml/client/ExtendedServerListData		
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	addSpecialModEntries(Ljava/util/ArrayList;)V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	allowLogins()V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	beginMinecraftLoading(Lnet/minecraft/client/Minecraft;Ljava/util/List;Lnet/minecraft/client/resources/IReloadableResourceManager;)V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	beginServerLoading(Lnet/minecraft/server/MinecraftServer;)V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	bindServerListData(Lnet/minecraft/client/multiplayer/ServerData;Lnet/minecraft/network/ServerStatusResponse;)V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	captureAdditionalData(Lnet/minecraft/network/ServerStatusResponse;Lcom/google/gson/JsonObject;)V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	connectToRealmsServer(Ljava/lang/String;I)V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	displayMissingMods(Ljava/lang/Object;)V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	enhanceServerListEntry(Lnet/minecraft/client/gui/ServerListEntryNormal;Lnet/minecraft/client/multiplayer/ServerData;IIIII)Ljava/lang/String;	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	extendModList()V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	finishMinecraftLoading()V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	finishServerLoading()V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	fireNetRegistrationEvent(Lcpw/mods/fml/common/eventhandler/EventBus;Lnet/minecraft/network/NetworkManager;Ljava/util/Set;Ljava/lang/String;Lcpw/mods/fml/relauncher/Side;)V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	fixDescription(Ljava/lang/String;)Ljava/lang/String;	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	getSide()Lcpw/mods/fml/relauncher/Side;	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	handleClientWorldClosing(Lnet/minecraft/client/multiplayer/WorldClient;)V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	logMissingTextureErrors()V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	onInitializationComplete()V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	processWindowMessages()V	
+reachable	0	signature	cpw/mods/fml/client/FMLClientHandler	queryUser(Lcpw/mods/fml/common/StartupQuery;)V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	serverStopped()V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	setPlayClient(Lnet/minecraft/client/network/NetHandlerPlayClient;)V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	shouldAllowPlayerLogins()Z	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	shouldServerShouldBeKilledQuietly()Z	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	showInGameModOptions(Lnet/minecraft/client/gui/GuiIngameMenu;)V	
+reachable	0	member	cpw/mods/fml/client/FMLClientHandler	waitForPlayClient()V	
+reachable	0	class	cpw/mods/fml/client/FMLConfigGuiFactory		
+reachable	0	class	cpw/mods/fml/client/FMLConfigGuiFactory$FMLConfigGuiScreen		
+reachable	0	class	cpw/mods/fml/client/GuiAccessDenied		
+reachable	0	class	cpw/mods/fml/client/GuiBackupFailed		
+reachable	0	class	cpw/mods/fml/client/GuiDupesFound		
+reachable	0	member	cpw/mods/fml/client/GuiIngameModOptions	title:Ljava/lang/String;	
+reachable	0	class	cpw/mods/fml/client/GuiModOptionList		
+reachable	0	class	cpw/mods/fml/client/GuiModsMissing		
+reachable	0	class	cpw/mods/fml/client/GuiModsMissingForServer		
+reachable	0	class	cpw/mods/fml/client/GuiSortingProblem		
+reachable	0	class	cpw/mods/fml/client/GuiWrongMinecraft		
+reachable	0	signature	cpw/mods/fml/client/SplashProgress	<init>()V	
+reachable	0	member	cpw/mods/fml/client/SplashProgress	checkGLError(Ljava/lang/String;)V	
+reachable	0	member	cpw/mods/fml/client/SplashProgress	clearVanillaResources(Lnet/minecraft/client/renderer/texture/TextureManager;Lnet/minecraft/util/ResourceLocation;)V	
+reachable	0	member	cpw/mods/fml/client/SplashProgress	drawVanillaScreen()V	
+reachable	0	member	cpw/mods/fml/client/config/GuiConfigEntries	k:Lnet/minecraft/client/Minecraft;	
+reachable	0	signature	cpw/mods/fml/client/config/GuiEditArrayEntries	getListEntry(I)Lcpw/mods/fml/client/config/GuiEditArrayEntries$IArrayEntry;	
+reachable	0	member	cpw/mods/fml/client/config/GuiEditArrayEntries	k:Lnet/minecraft/client/Minecraft;	
+reachable	0	member	cpw/mods/fml/client/config/GuiSelectStringEntries	k:Lnet/minecraft/client/Minecraft;	
+reachable	0	member	cpw/mods/fml/client/registry/RenderingRegistry	loadEntityRenderers(Ljava/util/Map;)V	
+reachable	0	class	cpw/mods/fml/common/BukkitPluginRef		
+reachable	0	class	cpw/mods/fml/common/BukkitProxy		
+reachable	0	class	cpw/mods/fml/common/ClassNameUtils		
+reachable	0	class	cpw/mods/fml/common/DuplicateModsFoundException		
+reachable	0	member	cpw/mods/fml/common/EnhancedRuntimeException	getMessage()Ljava/lang/String;	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	beginLoading(Lcpw/mods/fml/common/IFMLSidedHandler;)V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	bootstrap()V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	confirmBackupLevelDatUse(Lnet/minecraft/world/storage/SaveHandler;)V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	fireNetRegistrationEvent(Lnet/minecraft/network/NetworkManager;Ljava/util/Set;Ljava/lang/String;Lcpw/mods/fml/relauncher/Side;)V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	firePlayerLoggedIn(Lnet/minecraft/entity/player/EntityPlayer;)V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	firePlayerLoggedOut(Lnet/minecraft/entity/player/EntityPlayer;)V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	getClientPlayHandler()Lnet/minecraft/network/INetHandler;	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	handleServerAboutToStart(Lnet/minecraft/server/MinecraftServer;)Z	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	handleServerStarted()V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	handleServerStarting(Lnet/minecraft/server/MinecraftServer;)Z	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	handleServerStopped()V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	handleServerStopping()V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	handleWorldDataLoad(Lnet/minecraft/world/storage/SaveHandler;Lnet/minecraft/world/storage/WorldInfo;Lnet/minecraft/nbt/NBTTagCompound;)V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	onPlayerPostTick(Lnet/minecraft/entity/player/EntityPlayer;)V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	onPlayerPreTick(Lnet/minecraft/entity/player/EntityPlayer;)V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	onPostServerTick()V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	onPostWorldTick(Lnet/minecraft/world/World;)V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	onPreServerTick()V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	onPreWorldTick(Lnet/minecraft/world/World;)V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	onRenderTickEnd(F)V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	onRenderTickStart(F)V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	onServerStart(Lnet/minecraft/server/MinecraftServer;)V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	onServerStarted()V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	queryUser(Lcpw/mods/fml/common/StartupQuery;)V	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	shouldServerBeKilledQuietly()Z	
+reachable	0	member	cpw/mods/fml/common/FMLCommonHandler	waitForPlayClient()V	
+reachable	0	signature	cpw/mods/fml/common/FMLLog	<init>()V	
+reachable	0	member	cpw/mods/fml/common/FMLModContainer	constructMod(Lcpw/mods/fml/common/event/FMLConstructionEvent;)V	
+reachable	0	member	cpw/mods/fml/common/FMLModContainer	searchForVersionProperties()Ljava/util/Properties;	
+reachable	0	class	cpw/mods/fml/common/IASMHook		
+reachable	0	member	cpw/mods/fml/common/IFMLSidedHandler	addModAsResource(Lcpw/mods/fml/common/ModContainer;)V	
+reachable	0	member	cpw/mods/fml/common/IFMLSidedHandler	allowLogins()V	
+reachable	0	member	cpw/mods/fml/common/IFMLSidedHandler	beginServerLoading(Lnet/minecraft/server/MinecraftServer;)V	
+reachable	0	member	cpw/mods/fml/common/IFMLSidedHandler	finishServerLoading()V	
+reachable	0	member	cpw/mods/fml/common/IFMLSidedHandler	fireNetRegistrationEvent(Lcpw/mods/fml/common/eventhandler/EventBus;Lnet/minecraft/network/NetworkManager;Ljava/util/Set;Ljava/lang/String;Lcpw/mods/fml/relauncher/Side;)V	
+reachable	0	member	cpw/mods/fml/common/IFMLSidedHandler	getClientPlayHandler()Lnet/minecraft/network/INetHandler;	
+reachable	0	member	cpw/mods/fml/common/IFMLSidedHandler	getClientToServerNetworkManager()Lnet/minecraft/network/NetworkManager;	
+reachable	0	member	cpw/mods/fml/common/IFMLSidedHandler	getCurrentLanguage()Ljava/lang/String;	
+reachable	0	member	cpw/mods/fml/common/IFMLSidedHandler	getSavesDirectory()Ljava/io/File;	
+reachable	0	member	cpw/mods/fml/common/IFMLSidedHandler	processWindowMessages()V	
+reachable	0	signature	cpw/mods/fml/common/IFMLSidedHandler	queryUser(Lcpw/mods/fml/common/StartupQuery;)V	
+reachable	0	member	cpw/mods/fml/common/IFMLSidedHandler	serverStopped()V	
+reachable	0	member	cpw/mods/fml/common/IFMLSidedHandler	shouldAllowPlayerLogins()Z	
+reachable	0	member	cpw/mods/fml/common/IFMLSidedHandler	shouldServerShouldBeKilledQuietly()Z	
+reachable	0	member	cpw/mods/fml/common/IFMLSidedHandler	waitForPlayClient()V	
+reachable	0	member	cpw/mods/fml/common/LoadController	activeContainer()Lcpw/mods/fml/common/ModContainer;	
+reachable	0	member	cpw/mods/fml/common/LoadController	buildModList(Lcpw/mods/fml/common/event/FMLLoadEvent;)V	
+reachable	0	member	cpw/mods/fml/common/LoadController	buildModObjectList()Lcom/google/common/collect/ImmutableBiMap;	
+reachable	0	member	cpw/mods/fml/common/LoadController	distributeStateMessage(Lcpw/mods/fml/common/LoaderState;[Ljava/lang/Object;)V	
+reachable	0	member	cpw/mods/fml/common/LoadController	distributeStateMessage(Ljava/lang/Class;)V	
+reachable	0	member	cpw/mods/fml/common/LoadController	getModObjectList()Lcom/google/common/collect/BiMap;	
+reachable	0	member	cpw/mods/fml/common/LoadController	isInState(Lcpw/mods/fml/common/LoaderState;)Z	
+reachable	0	member	cpw/mods/fml/common/LoadController	printModStates(Ljava/lang/StringBuilder;)V	
+reachable	0	member	cpw/mods/fml/common/LoadController	propogateStateMessage(Lcpw/mods/fml/common/event/FMLEvent;)V	
+reachable	0	member	cpw/mods/fml/common/LoadController	transition(Lcpw/mods/fml/common/LoaderState;Z)V	
+reachable	0	member	cpw/mods/fml/common/Loader	fireMissingMappingEvent(Ljava/util/LinkedHashMap;ZLcpw/mods/fml/common/registry/GameData;Ljava/util/Map;)Ljava/util/List;	
+reachable	0	member	cpw/mods/fml/common/Loader	fireRemapEvent(Ljava/util/Map;)V	
+reachable	0	member	cpw/mods/fml/common/Loader	getCallableCrashInformation()Lcpw/mods/fml/common/ICrashCallable;	
+reachable	0	member	cpw/mods/fml/common/Loader	getCustomModProperties(Ljava/lang/String;)Ljava/util/Map;	
+reachable	0	member	cpw/mods/fml/common/Loader	getFMLBrandingProperties()Ljava/util/Map;	
+reachable	0	member	cpw/mods/fml/common/Loader	initializeMods()V	
+reachable	0	member	cpw/mods/fml/common/Loader	injectData([Ljava/lang/Object;)V	
+reachable	0	member	cpw/mods/fml/common/Loader	loadMods()V	
+reachable	0	member	cpw/mods/fml/common/Loader	loadingComplete()V	
+reachable	0	member	cpw/mods/fml/common/Loader	preinitializeMods()V	
+reachable	0	member	cpw/mods/fml/common/Loader	runtimeDisableMod(Ljava/lang/String;)V	
+reachable	0	member	cpw/mods/fml/common/Loader	serverAboutToStart(Ljava/lang/Object;)Z	
+reachable	0	member	cpw/mods/fml/common/Loader	serverStarted()V	
+reachable	0	member	cpw/mods/fml/common/Loader	serverStarting(Ljava/lang/Object;)Z	
+reachable	0	member	cpw/mods/fml/common/Loader	serverStopped()V	
+reachable	0	member	cpw/mods/fml/common/Loader	serverStopping()V	
+reachable	0	class	cpw/mods/fml/common/MCPDummyContainer		
+reachable	0	class	cpw/mods/fml/common/MetadataCollection$ArtifactVersionAdapter		
+reachable	0	member	cpw/mods/fml/common/Mod	asmHookClass()Ljava/lang/String;	
+reachable	0	member	cpw/mods/fml/common/Mod	bukkitPlugin()Ljava/lang/String;	
+reachable	0	member	cpw/mods/fml/common/Mod	canBeDeactivated()Z	
+reachable	0	member	cpw/mods/fml/common/ModAPIManager	manageAPI(Lcpw/mods/fml/common/ModClassLoader;Lcpw/mods/fml/common/discovery/ModDiscoverer;)V	
+reachable	0	signature	cpw/mods/fml/common/ModContainerFactory	build(Lcpw/mods/fml/common/discovery/asm/ASMModParser;Ljava/io/File;Lcpw/mods/fml/common/discovery/ModCandidate;)Lcpw/mods/fml/common/ModContainer;	
+reachable	0	signature	cpw/mods/fml/common/ProgressManager	<init>()V	
+reachable	0	member	cpw/mods/fml/common/ProgressManager$ProgressBar	timeEachStep()V	
+reachable	0	class	cpw/mods/fml/common/ProxyInjector		
+reachable	0	class	cpw/mods/fml/common/SaveInspectionHandler		
+reachable	0	class	cpw/mods/fml/common/TracingPrintStream		
+reachable	0	class	cpw/mods/fml/common/WrongMinecraftVersionException		
+reachable	0	class	cpw/mods/fml/common/ZipperUtil		
+reachable	0	signature	cpw/mods/fml/common/event/FMLConstructionEvent	<init>([Ljava/lang/Object;)V	
+reachable	0	member	cpw/mods/fml/common/event/FMLConstructionEvent	getModClassLoader()Lcpw/mods/fml/common/ModClassLoader;	
+reachable	0	member	cpw/mods/fml/common/event/FMLConstructionEvent	getReverseDependencies()Lcom/google/common/collect/ListMultimap;	
+reachable	0	member	cpw/mods/fml/common/event/FMLEvent	applyModContainer(Lcpw/mods/fml/common/ModContainer;)V	
+reachable	0	signature	cpw/mods/fml/common/event/FMLInitializationEvent	<init>([Ljava/lang/Object;)V	
+reachable	0	member	cpw/mods/fml/common/event/FMLInterModComms$IMCEvent	applyModContainer(Lcpw/mods/fml/common/ModContainer;)V	
+reachable	0	signature	cpw/mods/fml/common/event/FMLLoadCompleteEvent	<init>([Ljava/lang/Object;)V	
+reachable	0	class	cpw/mods/fml/common/event/FMLLoadEvent		
+reachable	0	signature	cpw/mods/fml/common/event/FMLMissingMappingsEvent$MissingMapping	setAction(Lcpw/mods/fml/common/event/FMLMissingMappingsEvent$Action;)V	
+reachable	0	class	cpw/mods/fml/common/event/FMLModDisabledEvent		
+reachable	0	signature	cpw/mods/fml/common/event/FMLPostInitializationEvent	<init>([Ljava/lang/Object;)V	
+reachable	0	signature	cpw/mods/fml/common/event/FMLPreInitializationEvent	<init>([Ljava/lang/Object;)V	
+reachable	0	member	cpw/mods/fml/common/event/FMLPreInitializationEvent	applyModContainer(Lcpw/mods/fml/common/ModContainer;)V	
+reachable	0	member	cpw/mods/fml/common/event/FMLPreInitializationEvent	getFMLSigningCertificates()[Ljava/security/cert/Certificate;	
+reachable	0	signature	cpw/mods/fml/common/event/FMLServerAboutToStartEvent	<init>([Ljava/lang/Object;)V	
+reachable	0	signature	cpw/mods/fml/common/event/FMLServerStartedEvent	<init>([Ljava/lang/Object;)V	
+reachable	0	signature	cpw/mods/fml/common/event/FMLServerStartingEvent	<init>([Ljava/lang/Object;)V	
+reachable	0	signature	cpw/mods/fml/common/event/FMLServerStoppedEvent	<init>([Ljava/lang/Object;)V	
+reachable	0	signature	cpw/mods/fml/common/event/FMLServerStoppingEvent	<init>([Ljava/lang/Object;)V	
+reachable	0	signature	cpw/mods/fml/common/event/FMLStateEvent	<init>([Ljava/lang/Object;)V	
+reachable	0	signature	cpw/mods/fml/common/eventhandler/ASMEventHandler	<init>(Ljava/lang/Object;Ljava/lang/reflect/Method;Lcpw/mods/fml/common/ModContainer;)V	
+reachable	0	member	cpw/mods/fml/common/eventhandler/ASMEventHandler	createWrapper(Ljava/lang/reflect/Method;)Ljava/lang/Class;	
+reachable	0	member	cpw/mods/fml/common/eventhandler/ListenerList	clearBusID(I)V	
+reachable	0	member	cpw/mods/fml/common/eventhandler/ListenerList	getInstance(I)Lcpw/mods/fml/common/eventhandler/ListenerList$ListenerListInst;	
+reachable	0	member	cpw/mods/fml/common/eventhandler/ListenerList	resize(I)V	
+reachable	0	member	cpw/mods/fml/common/eventhandler/ListenerList	resizeLists(I)V	
+reachable	0	class	cpw/mods/fml/common/functions/ArtifactVersionNameFunction		
+reachable	0	class	cpw/mods/fml/common/functions/CollectionWrapperFactory		
+reachable	0	class	cpw/mods/fml/common/functions/GenericIterableFactory		
+reachable	0	class	cpw/mods/fml/common/functions/ModIdFunction		
+reachable	0	class	cpw/mods/fml/common/functions/ModNameFunction		
+reachable	0	class	cpw/mods/fml/common/functions/TypeCastFunction		
+reachable	0	class	cpw/mods/fml/common/launcher/FMLDeobfTweaker		
+reachable	0	class	cpw/mods/fml/common/launcher/FMLInjectionAndSortingTweaker		
+reachable	0	class	cpw/mods/fml/common/launcher/FMLServerTweaker		
+reachable	0	class	cpw/mods/fml/common/launcher/FMLTweaker		
+reachable	0	class	cpw/mods/fml/common/launcher/TerminalTweaker		
+reachable	0	class	cpw/mods/fml/common/launcher/Yggdrasil		
+reachable	0	member	cpw/mods/fml/common/network/ByteBufUtils	getContentDump(Lio/netty/buffer/ByteBuf;)Ljava/lang/String;	
+reachable	0	signature	cpw/mods/fml/common/network/FMLEmbeddedChannel	<init>(Lcpw/mods/fml/common/ModContainer;Ljava/lang/String;Lcpw/mods/fml/relauncher/Side;[Lio/netty/channel/ChannelHandler;)V	
+reachable	0	member	cpw/mods/fml/common/network/FMLEventChannel	fireUserEvent(Ljava/lang/Object;Lio/netty/channel/ChannelHandlerContext;)V	
+reachable	0	signature	cpw/mods/fml/common/network/FMLNetworkEvent$ClientCustomPacketEvent	<init>(Lnet/minecraft/network/NetworkManager;Lcpw/mods/fml/common/network/internal/FMLProxyPacket;)V	
+reachable	0	unposted	cpw/mods/fml/common/network/FMLNetworkEvent$CustomNetworkEvent		0 jars subscribe
+reachable	0	signature	cpw/mods/fml/common/network/FMLNetworkEvent$ServerConnectionFromClientEvent	<init>(Lnet/minecraft/network/NetworkManager;)V	
+reachable	0	signature	cpw/mods/fml/common/network/FMLNetworkEvent$ServerCustomPacketEvent	<init>(Lnet/minecraft/network/NetworkManager;Lcpw/mods/fml/common/network/internal/FMLProxyPacket;)V	
+reachable	0	signature	cpw/mods/fml/common/network/FMLNetworkEvent$ServerDisconnectionFromClientEvent	<init>(Lnet/minecraft/network/NetworkManager;)V	
+reachable	0	member	cpw/mods/fml/common/network/FMLOutboundHandler$OutboundTarget	allowed:Lcom/google/common/collect/ImmutableSet;	
+reachable	0	class	cpw/mods/fml/common/network/NetworkCheckHandler		
+reachable	0	class	cpw/mods/fml/common/network/NetworkEventFiringHandler		
+reachable	0	member	cpw/mods/fml/common/network/NetworkRegistry	FML_PROTOCOL:B	
+reachable	0	member	cpw/mods/fml/common/network/NetworkRegistry	MOD_CONTAINER:Lio/netty/util/AttributeKey;	
+reachable	0	signature	cpw/mods/fml/common/registry/EntityRegistry$EntityRegistration	<init>(Lcpw/mods/fml/common/registry/EntityRegistry;Lcpw/mods/fml/common/ModContainer;Ljava/lang/Class;Ljava/lang/String;IIIZ)V	
+reachable	0	member	cpw/mods/fml/common/registry/FMLControlledNamespacedRegistry	DEBUG:Z	
+reachable	0	member	cpw/mods/fml/common/registry/GameData	fixBrokenIds(Ljava/util/Map;Ljava/util/Set;)V	
+reachable	0	member	cpw/mods/fml/common/registry/GameData	getBlockedIds()[I	
+reachable	0	member	cpw/mods/fml/common/registry/GameData	injectWorldIDMap(Ljava/util/Map;Ljava/util/Set;Ljava/util/Map;Ljava/util/Map;Ljava/util/Set;Ljava/util/Set;ZZ)Ljava/util/List;	
+reachable	0	member	cpw/mods/fml/common/registry/GameData	injectWorldIDMap(Ljava/util/Map;Ljava/util/Set;Ljava/util/Set;ZZ)Ljava/util/List;	
+reachable	0	member	cpw/mods/fml/common/registry/GameData	isFrozen(Lcpw/mods/fml/common/registry/FMLControlledNamespacedRegistry;)Z	
+reachable	0	member	cpw/mods/fml/common/registry/GameData	processIdRematches(Ljava/lang/Iterable;ZLcpw/mods/fml/common/registry/GameData;Ljava/util/Map;)Ljava/util/List;	
+reachable	0	class	cpw/mods/fml/common/registry/ItemStackHolderInjector		
+reachable	0	member	cpw/mods/fml/common/registry/LanguageRegistry	mergeLanguageTable(Ljava/util/Map;Ljava/lang/String;)V	
+reachable	0	class	cpw/mods/fml/common/registry/ObjectHolderRegistry		
+reachable	0	signature	cpw/mods/fml/common/registry/RegistryDelegate$Delegate	<init>(Ljava/lang/Object;Ljava/lang/Class;)V	
+reachable	0	signature	cpw/mods/fml/common/registry/VillagerRegistry	<init>()V	
+reachable	0	member	cpw/mods/fml/common/registry/VillagerRegistry	getVillageComponent(Lnet/minecraft/world/gen/structure/StructureVillagePieces$PieceWeight;Lnet/minecraft/world/gen/structure/StructureVillagePieces$Start;Ljava/util/List;Ljava/util/Random;IIIII)Ljava/lang/Object;	
+reachable	0	class	cpw/mods/fml/common/toposort/ModSorter		
+reachable	0	class	cpw/mods/fml/common/toposort/ModSortingException		
+reachable	0	class	cpw/mods/fml/common/toposort/ModSortingException$SortingExceptionData		
+reachable	0	class	cpw/mods/fml/common/toposort/TopologicalSort		
+reachable	0	class	cpw/mods/fml/common/toposort/TopologicalSort$DirectedGraph		
+reachable	0	member	cpw/mods/fml/common/versioning/VersionRange	cloneOf()Lcpw/mods/fml/common/versioning/VersionRange;	
+reachable	0	signature	cpw/mods/fml/common/versioning/VersionRange	createFromVersion(Ljava/lang/String;Lcpw/mods/fml/common/versioning/ArtifactVersion;)Lcpw/mods/fml/common/versioning/VersionRange;	
+reachable	0	member	cpw/mods/fml/common/versioning/VersionRange	matchVersion(Ljava/util/List;)Lcpw/mods/fml/common/versioning/ArtifactVersion;	
+reachable	0	class	cpw/mods/fml/relauncher/ReflectionHelper$UnableToFindClassException		
+reachable	0	member	cpw/mods/fml/server/FMLServerHandler	addModAsResource(Lcpw/mods/fml/common/ModContainer;)V	
+reachable	0	member	cpw/mods/fml/server/FMLServerHandler	allowLogins()V	
+reachable	0	member	cpw/mods/fml/server/FMLServerHandler	beginServerLoading(Lnet/minecraft/server/MinecraftServer;)V	
+reachable	0	member	cpw/mods/fml/server/FMLServerHandler	finishServerLoading()V	
+reachable	0	member	cpw/mods/fml/server/FMLServerHandler	fireNetRegistrationEvent(Lcpw/mods/fml/common/eventhandler/EventBus;Lnet/minecraft/network/NetworkManager;Ljava/util/Set;Ljava/lang/String;Lcpw/mods/fml/relauncher/Side;)V	
+reachable	0	member	cpw/mods/fml/server/FMLServerHandler	getClientPlayHandler()Lnet/minecraft/network/INetHandler;	
+reachable	0	member	cpw/mods/fml/server/FMLServerHandler	getClientToServerNetworkManager()Lnet/minecraft/network/NetworkManager;	
+reachable	0	member	cpw/mods/fml/server/FMLServerHandler	getSide()Lcpw/mods/fml/relauncher/Side;	
+reachable	0	member	cpw/mods/fml/server/FMLServerHandler	processWindowMessages()V	
+reachable	0	signature	cpw/mods/fml/server/FMLServerHandler	queryUser(Lcpw/mods/fml/common/StartupQuery;)V	
+reachable	0	member	cpw/mods/fml/server/FMLServerHandler	serverStopped()V	
+reachable	0	member	cpw/mods/fml/server/FMLServerHandler	shouldAllowPlayerLogins()Z	
+reachable	0	member	cpw/mods/fml/server/FMLServerHandler	shouldServerShouldBeKilledQuietly()Z	
+reachable	0	member	cpw/mods/fml/server/FMLServerHandler	waitForPlayClient()V	
+reachable	0	member	net/minecraft/block/BlockPistonExtension	func_150087_e()V	
+reachable	0	signature	net/minecraft/client/Minecraft	<init>(Lnet/minecraft/util/Session;IIZZLjava/io/File;Ljava/io/File;Ljava/io/File;Ljava/net/Proxy;Ljava/lang/String;Lcom/google/common/collect/Multimap;Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/client/Minecraft	addServerStatsToSnooper(Lnet/minecraft/profiler/PlayerUsageSnooper;)V	
+reachable	0	member	net/minecraft/client/Minecraft	addServerTypeToSnooper(Lnet/minecraft/profiler/PlayerUsageSnooper;)V	
+reachable	0	member	net/minecraft/client/Minecraft	freeMemory()V	
+reachable	0	member	net/minecraft/client/Minecraft	getLimitFramerate()I	
+reachable	0	member	net/minecraft/client/Minecraft	getTwitchDetails()Lcom/google/common/collect/Multimap;	
+reachable	0	member	net/minecraft/client/Minecraft	run()V	
+reachable	0	member	net/minecraft/client/Minecraft	runTick()V	
+reachable	0	member	net/minecraft/client/Minecraft	setDimensionAndSpawnPlayer(I)V	
+reachable	0	member	net/minecraft/client/audio/SoundHandler	getRandomSoundFromCategories([Lnet/minecraft/client/audio/SoundCategory;)Lnet/minecraft/client/audio/SoundEventAccessorComposite;	
+reachable	0	member	net/minecraft/client/audio/SoundHandler	unloadSounds()V	
+reachable	0	signature	net/minecraft/client/audio/SoundManager	<init>(Lnet/minecraft/client/audio/SoundHandler;Lnet/minecraft/client/settings/GameSettings;)V	
+reachable	0	member	net/minecraft/client/entity/EntityClientPlayerMP	getClientBrand()Ljava/lang/String;	
+reachable	0	member	net/minecraft/client/entity/EntityClientPlayerMP	sendHorseJump()V	
+reachable	0	member	net/minecraft/client/entity/EntityClientPlayerMP	sendMotionUpdates()V	
+reachable	0	member	net/minecraft/client/entity/EntityClientPlayerMP	setClientBrand(Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/client/entity/EntityPlayerSP	getHorseJumpPower()F	
+reachable	0	member	net/minecraft/client/entity/EntityPlayerSP	sendHorseJump()V	
+reachable	0	member	net/minecraft/client/entity/EntityPlayerSP	setXPStats(FII)V	
+reachable	0	class	net/minecraft/client/gui/GuiButtonRealmsProxy		
+reachable	0	member	net/minecraft/client/gui/GuiChat	autocompletePlayerNames()V	
+reachable	0	member	net/minecraft/client/gui/GuiChat	onAutocompleteResponse([Ljava/lang/String;)V	
+reachable	0	class	net/minecraft/client/gui/GuiCreateFlatWorld		
+reachable	0	member	net/minecraft/client/gui/GuiCreateWorld	func_146317_a(Lnet/minecraft/world/storage/ISaveFormat;Ljava/lang/String;)Ljava/lang/String;	
+reachable	0	member	net/minecraft/client/gui/GuiCreateWorld	func_146318_a(Lnet/minecraft/world/storage/WorldInfo;)V	
+reachable	0	signature	net/minecraft/client/gui/GuiFlatPresets	<init>(Lnet/minecraft/client/gui/GuiCreateFlatWorld;)V	
+reachable	0	member	net/minecraft/client/gui/GuiFlatPresets	func_146426_g()V	
+reachable	0	member	net/minecraft/client/gui/GuiIngame	renderIcons(II)V	
+reachable	0	member	net/minecraft/client/gui/GuiMultiplayer	connectToSelected()V	
+reachable	0	member	net/minecraft/client/gui/GuiMultiplayer	createButtons()V	
+reachable	0	member	net/minecraft/client/gui/GuiMultiplayer	func_146793_a(Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/client/gui/GuiMultiplayer	getOldServerPinger()Lnet/minecraft/client/network/OldServerPinger;	
+reachable	0	member	net/minecraft/client/gui/GuiMultiplayer	getServerList()Lnet/minecraft/client/multiplayer/ServerList;	
+reachable	0	member	net/minecraft/client/gui/GuiMultiplayer	selectServer(I)V	
+reachable	0	class	net/minecraft/client/gui/GuiRenameWorld		
+reachable	0	class	net/minecraft/client/gui/GuiScreenDemo		
+reachable	0	member	net/minecraft/client/gui/GuiScreenOptionsSounds	getSoundVolume(Lnet/minecraft/client/audio/SoundCategory;)Ljava/lang/String;	
+reachable	0	class	net/minecraft/client/gui/GuiScreenServerList		
+reachable	0	member	net/minecraft/client/gui/GuiSelectWorld	func_146615_e(I)V	
+reachable	0	member	net/minecraft/client/gui/GuiSelectWorld	func_146618_g()V	
+reachable	0	class	net/minecraft/client/gui/GuiSlotRealmsProxy		
+reachable	0	class	net/minecraft/client/gui/GuiWinGame		
+reachable	0	class	net/minecraft/client/gui/ServerListEntryLanDetected		
+reachable	0	class	net/minecraft/client/gui/ServerListEntryLanScan		
+reachable	0	member	net/minecraft/client/gui/inventory/GuiContainerCreative	func_147049_a(Lnet/minecraft/creativetab/CreativeTabs;II)Z	
+reachable	0	member	net/minecraft/client/gui/inventory/GuiContainerCreative	func_147051_a(Lnet/minecraft/creativetab/CreativeTabs;)V	
+reachable	0	member	net/minecraft/client/gui/inventory/GuiContainerCreative	renderCreativeInventoryHoveringText(Lnet/minecraft/creativetab/CreativeTabs;II)Z	
+reachable	0	class	net/minecraft/client/gui/stream/GuiIngestServers		
+reachable	0	signature	net/minecraft/client/gui/stream/GuiStreamUnavailable	<init>(Lnet/minecraft/client/gui/GuiScreen;Lnet/minecraft/client/gui/stream/GuiStreamUnavailable$Reason;)V	
+reachable	0	signature	net/minecraft/client/gui/stream/GuiStreamUnavailable	<init>(Lnet/minecraft/client/gui/GuiScreen;Lnet/minecraft/client/gui/stream/GuiStreamUnavailable$Reason;Ljava/util/List;)V	
+reachable	0	class	net/minecraft/client/gui/stream/GuiStreamUnavailable$Reason		
+reachable	0	class	net/minecraft/client/gui/stream/GuiTwitchUserMode		
+reachable	0	class	net/minecraft/client/main/Main		
+reachable	0	member	net/minecraft/client/multiplayer/ChunkProviderClient	unloadChunk(II)V	
+reachable	0	member	net/minecraft/client/multiplayer/PlayerControllerMP	createPlayer(Lnet/minecraft/world/World;Lnet/minecraft/stats/StatFileWriter;)Lnet/minecraft/client/entity/EntityClientPlayerMP;	
+reachable	0	member	net/minecraft/client/multiplayer/PlayerControllerMP	flipPlayer(Lnet/minecraft/entity/player/EntityPlayer;)V	
+reachable	0	member	net/minecraft/client/multiplayer/PlayerControllerMP	setPlayerCapabilities(Lnet/minecraft/entity/player/EntityPlayer;)V	
+reachable	0	member	net/minecraft/client/multiplayer/ServerList	func_147414_b(Lnet/minecraft/client/multiplayer/ServerData;)V	
+reachable	0	member	net/minecraft/client/multiplayer/WorldClient	invalidateBlockReceiveRegion(IIIIII)V	
+reachable	0	member	net/minecraft/client/multiplayer/WorldClient	setWorldScoreboard(Lnet/minecraft/scoreboard/Scoreboard;)V	
+reachable	0	class	net/minecraft/client/network/LanServerDetector		
+reachable	0	class	net/minecraft/client/network/LanServerDetector$LanServer		
+reachable	0	class	net/minecraft/client/network/LanServerDetector$LanServerList		
+reachable	0	class	net/minecraft/client/network/LanServerDetector$ThreadLanServerFind		
+reachable	0	class	net/minecraft/client/network/NetHandlerHandshakeMemory		
+reachable	0	class	net/minecraft/client/network/NetHandlerLoginClient		
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	cleanup()V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleAnimation(Lnet/minecraft/network/play/server/S0BPacketAnimation;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleBlockAction(Lnet/minecraft/network/play/server/S24PacketBlockAction;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleBlockBreakAnim(Lnet/minecraft/network/play/server/S25PacketBlockBreakAnim;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleBlockChange(Lnet/minecraft/network/play/server/S23PacketBlockChange;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleChangeGameState(Lnet/minecraft/network/play/server/S2BPacketChangeGameState;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleChat(Lnet/minecraft/network/play/server/S02PacketChat;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleChunkData(Lnet/minecraft/network/play/server/S21PacketChunkData;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleCloseWindow(Lnet/minecraft/network/play/server/S2EPacketCloseWindow;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleCollectItem(Lnet/minecraft/network/play/server/S0DPacketCollectItem;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleConfirmTransaction(Lnet/minecraft/network/play/server/S32PacketConfirmTransaction;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleCustomPayload(Lnet/minecraft/network/play/server/S3FPacketCustomPayload;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleDestroyEntities(Lnet/minecraft/network/play/server/S13PacketDestroyEntities;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleDisplayScoreboard(Lnet/minecraft/network/play/server/S3DPacketDisplayScoreboard;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleEffect(Lnet/minecraft/network/play/server/S28PacketEffect;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleEntityAttach(Lnet/minecraft/network/play/server/S1BPacketEntityAttach;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleEntityEffect(Lnet/minecraft/network/play/server/S1DPacketEntityEffect;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleEntityEquipment(Lnet/minecraft/network/play/server/S04PacketEntityEquipment;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleEntityHeadLook(Lnet/minecraft/network/play/server/S19PacketEntityHeadLook;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleEntityMetadata(Lnet/minecraft/network/play/server/S1CPacketEntityMetadata;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleEntityMovement(Lnet/minecraft/network/play/server/S14PacketEntity;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleEntityProperties(Lnet/minecraft/network/play/server/S20PacketEntityProperties;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleEntityStatus(Lnet/minecraft/network/play/server/S19PacketEntityStatus;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleEntityTeleport(Lnet/minecraft/network/play/server/S18PacketEntityTeleport;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleEntityVelocity(Lnet/minecraft/network/play/server/S12PacketEntityVelocity;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleExplosion(Lnet/minecraft/network/play/server/S27PacketExplosion;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleHeldItemChange(Lnet/minecraft/network/play/server/S09PacketHeldItemChange;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleKeepAlive(Lnet/minecraft/network/play/server/S00PacketKeepAlive;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleMapChunkBulk(Lnet/minecraft/network/play/server/S26PacketMapChunkBulk;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleMaps(Lnet/minecraft/network/play/server/S34PacketMaps;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleMultiBlockChange(Lnet/minecraft/network/play/server/S22PacketMultiBlockChange;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleOpenWindow(Lnet/minecraft/network/play/server/S2DPacketOpenWindow;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleParticles(Lnet/minecraft/network/play/server/S2APacketParticles;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handlePlayerAbilities(Lnet/minecraft/network/play/server/S39PacketPlayerAbilities;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handlePlayerListItem(Lnet/minecraft/network/play/server/S38PacketPlayerListItem;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleRemoveEntityEffect(Lnet/minecraft/network/play/server/S1EPacketRemoveEntityEffect;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleScoreboardObjective(Lnet/minecraft/network/play/server/S3BPacketScoreboardObjective;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleSetExperience(Lnet/minecraft/network/play/server/S1FPacketSetExperience;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleSetSlot(Lnet/minecraft/network/play/server/S2FPacketSetSlot;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleSignEditorOpen(Lnet/minecraft/network/play/server/S36PacketSignEditorOpen;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleSoundEffect(Lnet/minecraft/network/play/server/S29PacketSoundEffect;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleSpawnExperienceOrb(Lnet/minecraft/network/play/server/S11PacketSpawnExperienceOrb;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleSpawnGlobalEntity(Lnet/minecraft/network/play/server/S2CPacketSpawnGlobalEntity;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleSpawnMob(Lnet/minecraft/network/play/server/S0FPacketSpawnMob;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleSpawnObject(Lnet/minecraft/network/play/server/S0EPacketSpawnObject;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleSpawnPainting(Lnet/minecraft/network/play/server/S10PacketSpawnPainting;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleSpawnPlayer(Lnet/minecraft/network/play/server/S0CPacketSpawnPlayer;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleSpawnPosition(Lnet/minecraft/network/play/server/S05PacketSpawnPosition;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleStatistics(Lnet/minecraft/network/play/server/S37PacketStatistics;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleTabComplete(Lnet/minecraft/network/play/server/S3APacketTabComplete;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleTeams(Lnet/minecraft/network/play/server/S3EPacketTeams;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleTimeUpdate(Lnet/minecraft/network/play/server/S03PacketTimeUpdate;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleUpdateHealth(Lnet/minecraft/network/play/server/S06PacketUpdateHealth;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleUpdateScore(Lnet/minecraft/network/play/server/S3CPacketUpdateScore;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleUpdateSign(Lnet/minecraft/network/play/server/S33PacketUpdateSign;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleUseBed(Lnet/minecraft/network/play/server/S0APacketUseBed;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleWindowItems(Lnet/minecraft/network/play/server/S30PacketWindowItems;)V	
+reachable	0	member	net/minecraft/client/network/NetHandlerPlayClient	handleWindowProperty(Lnet/minecraft/network/play/server/S31PacketWindowProperty;)V	
+reachable	0	member	net/minecraft/client/renderer/GLAllocation	deleteTexturesAndDisplayLists()V	
+reachable	0	class	net/minecraft/client/renderer/OpenGlCapsChecker		
+reachable	0	member	net/minecraft/client/renderer/OpenGlHelper	func_153172_c()Ljava/lang/String;	
+reachable	0	member	net/minecraft/client/renderer/OpenGlHelper	initializeTextures()V	
+reachable	0	signature	net/minecraft/client/renderer/RenderGlobal	drawBlockDamageTexture(Lnet/minecraft/client/renderer/Tessellator;Lnet/minecraft/entity/player/EntityPlayer;F)V	
+reachable	0	member	net/minecraft/client/renderer/RenderGlobal	getDebugInfoRenders()Ljava/lang/String;	
+reachable	0	member	net/minecraft/client/renderer/RenderGlobal	rebuildDisplayListEntities()V	
+reachable	0	member	net/minecraft/client/renderer/RenderGlobal	renderCloudsFancy(F)V	
+reachable	0	class	net/minecraft/client/renderer/RenderSorter		
+reachable	0	member	net/minecraft/client/renderer/WorldRenderer	callOcclusionQueryList()V	
+reachable	0	member	net/minecraft/client/renderer/WorldRenderer	setDontDraw()V	
+reachable	0	member	net/minecraft/client/renderer/WorldRenderer	updateRendererSort(Lnet/minecraft/entity/EntityLivingBase;)V	
+reachable	0	signature	net/minecraft/client/renderer/entity/RenderItem	getEntityTexture(Lnet/minecraft/entity/item/EntityItem;)Lnet/minecraft/util/ResourceLocation;	
+reachable	0	class	net/minecraft/client/renderer/entity/RenderMinecartMobSpawner		
+reachable	0	class	net/minecraft/client/renderer/entity/RenderTntMinecart		
+reachable	0	member	net/minecraft/client/renderer/texture/TextureMap	loadTextureAtlas(Lnet/minecraft/client/resources/IResourceManager;)V	
+reachable	0	member	net/minecraft/client/renderer/texture/TextureUtil	updateAnaglyph([I)[I	
+reachable	0	member	net/minecraft/client/renderer/tileentity/RenderItemFrame	func_147914_a(Lnet/minecraft/entity/item/EntityItemFrame;DDD)V	
+reachable	0	signature	net/minecraft/client/resources/DefaultResourcePack	<init>(Ljava/util/Map;)V	
+reachable	0	member	net/minecraft/client/resources/DefaultResourcePack	defaultResourceDomains:Ljava/util/Set;	
+reachable	0	member	net/minecraft/client/resources/DefaultResourcePack	func_152780_c(Lnet/minecraft/util/ResourceLocation;)Ljava/io/InputStream;	
+reachable	0	class	net/minecraft/client/resources/FoliageColorReloadListener		
+reachable	0	class	net/minecraft/client/resources/GrassColorReloadListener		
+reachable	0	signature	net/minecraft/client/resources/LanguageManager	<init>(Lnet/minecraft/client/resources/data/IMetadataSerializer;Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/client/resources/LanguageManager	parseLanguageMetadata(Ljava/util/List;)V	
+reachable	0	class	net/minecraft/client/resources/ResourceIndex		
+reachable	0	signature	net/minecraft/client/resources/data/AnimationMetadataSectionSerializer	deserialize(Lcom/google/gson/JsonElement;Ljava/lang/reflect/Type;Lcom/google/gson/JsonDeserializationContext;)Lnet/minecraft/client/resources/data/AnimationMetadataSection;	
+reachable	0	member	net/minecraft/client/resources/data/AnimationMetadataSectionSerializer	serialize(Lnet/minecraft/client/resources/data/AnimationMetadataSection;Ljava/lang/reflect/Type;Lcom/google/gson/JsonSerializationContext;)Lcom/google/gson/JsonElement;	
+reachable	0	signature	net/minecraft/client/resources/data/LanguageMetadataSectionSerializer	deserialize(Lcom/google/gson/JsonElement;Ljava/lang/reflect/Type;Lcom/google/gson/JsonDeserializationContext;)Lnet/minecraft/client/resources/data/LanguageMetadataSection;	
+reachable	0	signature	net/minecraft/client/resources/data/PackMetadataSectionSerializer	deserialize(Lcom/google/gson/JsonElement;Ljava/lang/reflect/Type;Lcom/google/gson/JsonDeserializationContext;)Lnet/minecraft/client/resources/data/PackMetadataSection;	
+reachable	0	member	net/minecraft/client/resources/data/PackMetadataSectionSerializer	serialize(Lnet/minecraft/client/resources/data/PackMetadataSection;Ljava/lang/reflect/Type;Lcom/google/gson/JsonSerializationContext;)Lcom/google/gson/JsonElement;	
+reachable	0	signature	net/minecraft/client/resources/data/TextureMetadataSectionSerializer	deserialize(Lcom/google/gson/JsonElement;Ljava/lang/reflect/Type;Lcom/google/gson/JsonDeserializationContext;)Lnet/minecraft/client/resources/data/TextureMetadataSection;	
+reachable	0	member	net/minecraft/client/shader/Shader	setProjectionMatrix(Ljavax/vecmath/Matrix4f;)V	
+reachable	0	member	net/minecraft/client/shader/ShaderGroup	addFramebuffer(Ljava/lang/String;II)V	
+reachable	0	member	net/minecraft/client/shader/ShaderGroup	parseGroup(Lnet/minecraft/client/renderer/texture/TextureManager;Lnet/minecraft/util/ResourceLocation;)V	
+reachable	0	class	net/minecraft/client/shader/ShaderLoader		
+reachable	0	class	net/minecraft/client/shader/ShaderLoader$ShaderType		
+reachable	0	member	net/minecraft/client/shader/ShaderManager	getFragmentShaderLoader()Lnet/minecraft/client/shader/ShaderLoader;	
+reachable	0	member	net/minecraft/client/shader/ShaderManager	getVertexShaderLoader()Lnet/minecraft/client/shader/ShaderLoader;	
+reachable	0	member	net/minecraft/client/shader/ShaderManager	markDirty()V	
+reachable	0	member	net/minecraft/client/shader/ShaderUniform	parseType(Ljava/lang/String;)I	
+reachable	0	member	net/minecraft/client/shader/ShaderUniform	setUniformLocation(I)V	
+reachable	0	member	net/minecraft/client/shader/ShaderUniform	upload()V	
+reachable	0	class	net/minecraft/client/stream/BroadcastController		
+reachable	0	class	net/minecraft/client/stream/BroadcastController$BroadcastListener		
+reachable	0	class	net/minecraft/client/stream/BroadcastController$BroadcastState		
+reachable	0	class	net/minecraft/client/stream/ChatController		
+reachable	0	class	net/minecraft/client/stream/ChatController$ChatListener		
+reachable	0	class	net/minecraft/client/stream/ChatController$ChatState		
+reachable	0	member	net/minecraft/client/stream/IStream	func_152911_a(Lnet/minecraft/client/stream/Metadata;J)V	
+reachable	0	member	net/minecraft/client/stream/IStream	func_152912_E()Ltv/twitch/ErrorCode;	
+reachable	0	member	net/minecraft/client/stream/IStream	func_152918_H()Lnet/minecraft/client/stream/IStream$AuthFailureReason;	
+reachable	0	member	net/minecraft/client/stream/IStream	func_152925_v()[Ltv/twitch/broadcast/IngestServer;	
+reachable	0	member	net/minecraft/client/stream/IStream	func_152926_a(Ljava/lang/String;)Ltv/twitch/chat/ChatUserInfo;	
+reachable	0	member	net/minecraft/client/stream/IStream	func_152932_y()Lnet/minecraft/client/stream/IngestServerTester;	
+reachable	0	class	net/minecraft/client/stream/IStream$AuthFailureReason		
+reachable	0	class	net/minecraft/client/stream/IngestServerTester		
+reachable	0	class	net/minecraft/client/stream/IngestServerTester$IngestTestListener		
+reachable	0	class	net/minecraft/client/stream/IngestServerTester$IngestTestState		
+reachable	0	class	net/minecraft/client/stream/Metadata		
+reachable	0	class	net/minecraft/client/stream/MetadataAchievement		
+reachable	0	member	net/minecraft/client/stream/NullStream	func_152911_a(Lnet/minecraft/client/stream/Metadata;J)V	
+reachable	0	member	net/minecraft/client/stream/NullStream	func_152912_E()Ltv/twitch/ErrorCode;	
+reachable	0	member	net/minecraft/client/stream/NullStream	func_152918_H()Lnet/minecraft/client/stream/IStream$AuthFailureReason;	
+reachable	0	member	net/minecraft/client/stream/NullStream	func_152925_v()[Ltv/twitch/broadcast/IngestServer;	
+reachable	0	member	net/minecraft/client/stream/NullStream	func_152926_a(Ljava/lang/String;)Ltv/twitch/chat/ChatUserInfo;	
+reachable	0	member	net/minecraft/client/stream/NullStream	func_152932_y()Lnet/minecraft/client/stream/IngestServerTester;	
+reachable	0	class	net/minecraft/client/stream/TwitchStream		
+reachable	0	class	net/minecraft/client/util/JsonBlendingMode		
+reachable	0	class	net/minecraft/client/util/JsonException$Entry		
+reachable	0	class	net/minecraft/client/util/QuadComparator		
+reachable	0	class	net/minecraft/client/util/RenderDistanceSorter		
+reachable	0	member	net/minecraft/command/server/CommandBanIp	field_147211_a:Ljava/util/regex/Pattern;	
+reachable	0	member	net/minecraft/command/server/CommandBanIp	func_147210_a(Lnet/minecraft/command/ICommandSender;Ljava/lang/String;Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	addObjective(Lnet/minecraft/command/ICommandSender;[Ljava/lang/String;I)V	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	addTeam(Lnet/minecraft/command/ICommandSender;[Ljava/lang/String;I)V	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	emptyTeam(Lnet/minecraft/command/ICommandSender;[Ljava/lang/String;I)V	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	func_147183_a(Ljava/lang/String;)Lnet/minecraft/scoreboard/ScorePlayerTeam;	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	func_147184_a(Z)Ljava/util/List;	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	func_147189_a(Ljava/lang/String;Z)Lnet/minecraft/scoreboard/ScoreObjective;	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	getScoreboard()Lnet/minecraft/scoreboard/Scoreboard;	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	joinTeam(Lnet/minecraft/command/ICommandSender;[Ljava/lang/String;I)V	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	leaveTeam(Lnet/minecraft/command/ICommandSender;[Ljava/lang/String;I)V	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	listObjectives(Lnet/minecraft/command/ICommandSender;)V	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	listPlayers(Lnet/minecraft/command/ICommandSender;[Ljava/lang/String;I)V	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	listTeams(Lnet/minecraft/command/ICommandSender;[Ljava/lang/String;I)V	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	removeObjective(Lnet/minecraft/command/ICommandSender;Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	removeTeam(Lnet/minecraft/command/ICommandSender;[Ljava/lang/String;I)V	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	resetPlayers(Lnet/minecraft/command/ICommandSender;[Ljava/lang/String;I)V	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	setObjectiveDisplay(Lnet/minecraft/command/ICommandSender;[Ljava/lang/String;I)V	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	setPlayer(Lnet/minecraft/command/ICommandSender;[Ljava/lang/String;I)V	
+reachable	0	member	net/minecraft/command/server/CommandScoreboard	setTeamOption(Lnet/minecraft/command/ICommandSender;[Ljava/lang/String;I)V	
+reachable	0	member	net/minecraft/crash/CrashReport	getCauseStackTraceOrString()Ljava/lang/String;	
+reachable	0	member	net/minecraft/crash/CrashReport	getSectionsInStringBuilder(Ljava/lang/StringBuilder;)V	
+reachable	0	member	net/minecraft/crash/CrashReportCategory	firstTwoElementsOfStackTraceMatch(Ljava/lang/StackTraceElement;Ljava/lang/StackTraceElement;)Z	
+reachable	0	member	net/minecraft/crash/CrashReportCategory	func_147152_a()[Ljava/lang/StackTraceElement;	
+reachable	0	member	net/minecraft/crash/CrashReportCategory	getPrunedStackTrace(I)I	
+reachable	0	member	net/minecraft/crash/CrashReportCategory	trimStackTraceEntriesFromBottom(I)V	
+reachable	0	class	net/minecraft/enchantment/EnchantmentArrowDamage		
+reachable	0	class	net/minecraft/enchantment/EnchantmentArrowFire		
+reachable	0	class	net/minecraft/enchantment/EnchantmentArrowInfinite		
+reachable	0	class	net/minecraft/enchantment/EnchantmentArrowKnockback		
+reachable	0	class	net/minecraft/enchantment/EnchantmentDigging		
+reachable	0	class	net/minecraft/enchantment/EnchantmentFishingSpeed		
+reachable	0	class	net/minecraft/enchantment/EnchantmentKnockback		
+reachable	0	class	net/minecraft/enchantment/EnchantmentUntouching		
+reachable	0	member	net/minecraft/entity/Entity	extendedProperties:Ljava/util/HashMap;	
+reachable	0	member	net/minecraft/entity/EntityList	func_151514_a()V	
+reachable	0	member	net/minecraft/entity/EntityLivingBase	func_152111_bt()V	
+reachable	0	member	net/minecraft/entity/EntityLivingBase	func_152112_bu()V	
+reachable	0	class	net/minecraft/entity/NpcMerchant		
+reachable	0	signature	net/minecraft/entity/ai/attributes/ServersideAttributeMap	getAttributeInstanceByName(Ljava/lang/String;)Lnet/minecraft/entity/ai/attributes/ModifiableAttributeInstance;	
+reachable	0	member	net/minecraft/entity/passive/EntityHorse	prepareChunkForSpawn()Z	
+reachable	0	member	net/minecraft/entity/player/EntityPlayer	PERSISTED_NBT_TAG:Ljava/lang/String;	
+reachable	0	signature	net/minecraft/entity/player/EntityPlayer	isSpawnForced()Z	
+reachable	0	member	net/minecraft/entity/player/EntityPlayer	setHideCape(IZ)V	
+reachable	0	member	net/minecraft/entity/player/EntityPlayerMP	func_147098_j()V	
+reachable	0	member	net/minecraft/entity/player/EntityPlayerMP	requestTexturePackLoad(Ljava/lang/String;)V	
+reachable	0	class	net/minecraft/init/Bootstrap		
+reachable	0	class	net/minecraft/item/ItemCoal		
+reachable	0	signature	net/minecraft/item/ItemDoublePlant	<init>(Lnet/minecraft/block/Block;Lnet/minecraft/block/BlockDoublePlant;[Ljava/lang/String;)V	
+reachable	0	class	net/minecraft/item/ItemEnderEye		
+reachable	0	class	net/minecraft/item/ItemExpBottle		
+reachable	0	class	net/minecraft/item/crafting/RecipesArmor		
+reachable	0	class	net/minecraft/item/crafting/RecipesCrafting		
+reachable	0	class	net/minecraft/item/crafting/RecipesDyes		
+reachable	0	class	net/minecraft/item/crafting/RecipesFood		
+reachable	0	class	net/minecraft/item/crafting/RecipesIngots		
+reachable	0	class	net/minecraft/item/crafting/RecipesTools		
+reachable	0	class	net/minecraft/item/crafting/RecipesWeapons		
+reachable	0	class	net/minecraft/network/NettyEncryptingDecoder		
+reachable	0	class	net/minecraft/network/NettyEncryptingEncoder		
+reachable	0	class	net/minecraft/network/NettyEncryptionTranslator		
+reachable	0	member	net/minecraft/network/NetworkManager	channelRead0(Lio/netty/channel/ChannelHandlerContext;Ljava/lang/Object;)V	
+reachable	0	member	net/minecraft/network/NetworkManager	channelRead0(Lio/netty/channel/ChannelHandlerContext;Lnet/minecraft/network/Packet;)V	
+reachable	0	member	net/minecraft/network/NetworkManager	eventLoops:Lio/netty/channel/nio/NioEventLoopGroup;	
+reachable	0	member	net/minecraft/network/NetworkManager	provideLocalClient(Ljava/net/SocketAddress;)Lnet/minecraft/network/NetworkManager;	
+reachable	0	signature	net/minecraft/network/NetworkSystem	<init>(Lnet/minecraft/server/MinecraftServer;)V	
+reachable	0	member	net/minecraft/network/NetworkSystem	getServer()Lnet/minecraft/server/MinecraftServer;	
+reachable	0	class	net/minecraft/network/PingResponseHandler		
+reachable	0	class	net/minecraft/network/ServerStatusResponse$MinecraftProtocolVersionIdentifier$Serializer		
+reachable	0	class	net/minecraft/network/ServerStatusResponse$PlayerCountData$Serializer		
+reachable	0	class	net/minecraft/network/ServerStatusResponse$Serializer		
+reachable	0	class	net/minecraft/network/handshake/INetHandlerHandshakeServer		
+reachable	0	signature	net/minecraft/network/handshake/client/C00Handshake	processPacket(Lnet/minecraft/network/handshake/INetHandlerHandshakeServer;)V	
+reachable	0	class	net/minecraft/network/login/INetHandlerLoginClient		
+reachable	0	class	net/minecraft/network/login/INetHandlerLoginServer		
+reachable	0	signature	net/minecraft/network/login/client/C00PacketLoginStart	processPacket(Lnet/minecraft/network/login/INetHandlerLoginServer;)V	
+reachable	0	class	net/minecraft/network/login/client/C01PacketEncryptionResponse		
+reachable	0	class	net/minecraft/network/login/server/S01PacketEncryptionRequest		
+reachable	0	class	net/minecraft/network/login/server/S02PacketLoginSuccess		
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleAnimation(Lnet/minecraft/network/play/server/S0BPacketAnimation;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleBlockAction(Lnet/minecraft/network/play/server/S24PacketBlockAction;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleBlockBreakAnim(Lnet/minecraft/network/play/server/S25PacketBlockBreakAnim;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleBlockChange(Lnet/minecraft/network/play/server/S23PacketBlockChange;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleChangeGameState(Lnet/minecraft/network/play/server/S2BPacketChangeGameState;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleChat(Lnet/minecraft/network/play/server/S02PacketChat;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleChunkData(Lnet/minecraft/network/play/server/S21PacketChunkData;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleCloseWindow(Lnet/minecraft/network/play/server/S2EPacketCloseWindow;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleCollectItem(Lnet/minecraft/network/play/server/S0DPacketCollectItem;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleConfirmTransaction(Lnet/minecraft/network/play/server/S32PacketConfirmTransaction;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleCustomPayload(Lnet/minecraft/network/play/server/S3FPacketCustomPayload;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleDestroyEntities(Lnet/minecraft/network/play/server/S13PacketDestroyEntities;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleDisplayScoreboard(Lnet/minecraft/network/play/server/S3DPacketDisplayScoreboard;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleEffect(Lnet/minecraft/network/play/server/S28PacketEffect;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleEntityAttach(Lnet/minecraft/network/play/server/S1BPacketEntityAttach;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleEntityEffect(Lnet/minecraft/network/play/server/S1DPacketEntityEffect;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleEntityEquipment(Lnet/minecraft/network/play/server/S04PacketEntityEquipment;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleEntityHeadLook(Lnet/minecraft/network/play/server/S19PacketEntityHeadLook;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleEntityMetadata(Lnet/minecraft/network/play/server/S1CPacketEntityMetadata;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleEntityMovement(Lnet/minecraft/network/play/server/S14PacketEntity;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleEntityProperties(Lnet/minecraft/network/play/server/S20PacketEntityProperties;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleEntityStatus(Lnet/minecraft/network/play/server/S19PacketEntityStatus;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleEntityTeleport(Lnet/minecraft/network/play/server/S18PacketEntityTeleport;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleEntityVelocity(Lnet/minecraft/network/play/server/S12PacketEntityVelocity;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleExplosion(Lnet/minecraft/network/play/server/S27PacketExplosion;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleHeldItemChange(Lnet/minecraft/network/play/server/S09PacketHeldItemChange;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleJoinGame(Lnet/minecraft/network/play/server/S01PacketJoinGame;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleKeepAlive(Lnet/minecraft/network/play/server/S00PacketKeepAlive;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleMapChunkBulk(Lnet/minecraft/network/play/server/S26PacketMapChunkBulk;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleMaps(Lnet/minecraft/network/play/server/S34PacketMaps;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleMultiBlockChange(Lnet/minecraft/network/play/server/S22PacketMultiBlockChange;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleOpenWindow(Lnet/minecraft/network/play/server/S2DPacketOpenWindow;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleParticles(Lnet/minecraft/network/play/server/S2APacketParticles;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handlePlayerAbilities(Lnet/minecraft/network/play/server/S39PacketPlayerAbilities;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handlePlayerListItem(Lnet/minecraft/network/play/server/S38PacketPlayerListItem;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handlePlayerPosLook(Lnet/minecraft/network/play/server/S08PacketPlayerPosLook;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleRemoveEntityEffect(Lnet/minecraft/network/play/server/S1EPacketRemoveEntityEffect;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleRespawn(Lnet/minecraft/network/play/server/S07PacketRespawn;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleScoreboardObjective(Lnet/minecraft/network/play/server/S3BPacketScoreboardObjective;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleSetExperience(Lnet/minecraft/network/play/server/S1FPacketSetExperience;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleSetSlot(Lnet/minecraft/network/play/server/S2FPacketSetSlot;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleSignEditorOpen(Lnet/minecraft/network/play/server/S36PacketSignEditorOpen;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleSoundEffect(Lnet/minecraft/network/play/server/S29PacketSoundEffect;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleSpawnExperienceOrb(Lnet/minecraft/network/play/server/S11PacketSpawnExperienceOrb;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleSpawnGlobalEntity(Lnet/minecraft/network/play/server/S2CPacketSpawnGlobalEntity;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleSpawnMob(Lnet/minecraft/network/play/server/S0FPacketSpawnMob;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleSpawnObject(Lnet/minecraft/network/play/server/S0EPacketSpawnObject;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleSpawnPainting(Lnet/minecraft/network/play/server/S10PacketSpawnPainting;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleSpawnPlayer(Lnet/minecraft/network/play/server/S0CPacketSpawnPlayer;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleSpawnPosition(Lnet/minecraft/network/play/server/S05PacketSpawnPosition;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleStatistics(Lnet/minecraft/network/play/server/S37PacketStatistics;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleTabComplete(Lnet/minecraft/network/play/server/S3APacketTabComplete;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleTeams(Lnet/minecraft/network/play/server/S3EPacketTeams;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleTimeUpdate(Lnet/minecraft/network/play/server/S03PacketTimeUpdate;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleUpdateHealth(Lnet/minecraft/network/play/server/S06PacketUpdateHealth;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleUpdateScore(Lnet/minecraft/network/play/server/S3CPacketUpdateScore;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleUpdateSign(Lnet/minecraft/network/play/server/S33PacketUpdateSign;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleUseBed(Lnet/minecraft/network/play/server/S0APacketUseBed;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleWindowItems(Lnet/minecraft/network/play/server/S30PacketWindowItems;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayClient	handleWindowProperty(Lnet/minecraft/network/play/server/S31PacketWindowProperty;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processAnimation(Lnet/minecraft/network/play/client/C0APacketAnimation;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processChatMessage(Lnet/minecraft/network/play/client/C01PacketChatMessage;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processClickWindow(Lnet/minecraft/network/play/client/C0EPacketClickWindow;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processClientSettings(Lnet/minecraft/network/play/client/C15PacketClientSettings;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processClientStatus(Lnet/minecraft/network/play/client/C16PacketClientStatus;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processCloseWindow(Lnet/minecraft/network/play/client/C0DPacketCloseWindow;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processConfirmTransaction(Lnet/minecraft/network/play/client/C0FPacketConfirmTransaction;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processCreativeInventoryAction(Lnet/minecraft/network/play/client/C10PacketCreativeInventoryAction;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processEnchantItem(Lnet/minecraft/network/play/client/C11PacketEnchantItem;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processEntityAction(Lnet/minecraft/network/play/client/C0BPacketEntityAction;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processHeldItemChange(Lnet/minecraft/network/play/client/C09PacketHeldItemChange;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processInput(Lnet/minecraft/network/play/client/C0CPacketInput;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processKeepAlive(Lnet/minecraft/network/play/client/C00PacketKeepAlive;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processPlayer(Lnet/minecraft/network/play/client/C03PacketPlayer;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processPlayerAbilities(Lnet/minecraft/network/play/client/C13PacketPlayerAbilities;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processPlayerBlockPlacement(Lnet/minecraft/network/play/client/C08PacketPlayerBlockPlacement;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processPlayerDigging(Lnet/minecraft/network/play/client/C07PacketPlayerDigging;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processTabComplete(Lnet/minecraft/network/play/client/C14PacketTabComplete;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processUpdateSign(Lnet/minecraft/network/play/client/C12PacketUpdateSign;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processUseEntity(Lnet/minecraft/network/play/client/C02PacketUseEntity;)V	
+reachable	0	member	net/minecraft/network/play/INetHandlerPlayServer	processVanilla250Packet(Lnet/minecraft/network/play/client/C17PacketCustomPayload;)V	
+reachable	0	class	net/minecraft/network/play/client/C00PacketKeepAlive		
+reachable	0	signature	net/minecraft/network/play/client/C01PacketChatMessage	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	signature	net/minecraft/network/play/client/C02PacketUseEntity	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	signature	net/minecraft/network/play/client/C03PacketPlayer	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	signature	net/minecraft/network/play/client/C07PacketPlayerDigging	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	signature	net/minecraft/network/play/client/C08PacketPlayerBlockPlacement	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	signature	net/minecraft/network/play/client/C09PacketHeldItemChange	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	class	net/minecraft/network/play/client/C0APacketAnimation		
+reachable	0	signature	net/minecraft/network/play/client/C0BPacketEntityAction	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	signature	net/minecraft/network/play/client/C0CPacketInput	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	signature	net/minecraft/network/play/client/C0DPacketCloseWindow	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	signature	net/minecraft/network/play/client/C0EPacketClickWindow	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	class	net/minecraft/network/play/client/C0FPacketConfirmTransaction		
+reachable	0	class	net/minecraft/network/play/client/C10PacketCreativeInventoryAction		
+reachable	0	class	net/minecraft/network/play/client/C11PacketEnchantItem		
+reachable	0	signature	net/minecraft/network/play/client/C12PacketUpdateSign	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	class	net/minecraft/network/play/client/C13PacketPlayerAbilities		
+reachable	0	signature	net/minecraft/network/play/client/C14PacketTabComplete	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	signature	net/minecraft/network/play/client/C15PacketClientSettings	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	signature	net/minecraft/network/play/client/C16PacketClientStatus	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	signature	net/minecraft/network/play/client/C17PacketCustomPayload	processPacket(Lnet/minecraft/network/play/INetHandlerPlayServer;)V	
+reachable	0	class	net/minecraft/network/play/server/S00PacketKeepAlive		
+reachable	0	signature	net/minecraft/network/play/server/S01PacketJoinGame	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S02PacketChat	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S03PacketTimeUpdate	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S04PacketEntityEquipment	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S06PacketUpdateHealth	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S07PacketRespawn	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S08PacketPlayerPosLook	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S09PacketHeldItemChange	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S0APacketUseBed	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S0BPacketAnimation	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S0CPacketSpawnPlayer	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S0DPacketCollectItem	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S0EPacketSpawnObject	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S0FPacketSpawnMob	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S10PacketSpawnPainting	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S12PacketEntityVelocity	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S13PacketDestroyEntities	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S14PacketEntity	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S18PacketEntityTeleport	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	member	net/minecraft/network/play/server/S19PacketEntityHeadLook	func_149380_c()B	
+reachable	0	member	net/minecraft/network/play/server/S19PacketEntityHeadLook	func_149381_a(Lnet/minecraft/world/World;)Lnet/minecraft/entity/Entity;	
+reachable	0	signature	net/minecraft/network/play/server/S19PacketEntityHeadLook	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	class	net/minecraft/network/play/server/S19PacketEntityStatus		
+reachable	0	signature	net/minecraft/network/play/server/S1BPacketEntityAttach	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S1CPacketEntityMetadata	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	member	net/minecraft/network/play/server/S1DPacketEntityEffect	func_149425_g()S	
+reachable	0	member	net/minecraft/network/play/server/S1DPacketEntityEffect	func_149426_d()I	
+reachable	0	member	net/minecraft/network/play/server/S1DPacketEntityEffect	func_149427_e()B	
+reachable	0	member	net/minecraft/network/play/server/S1DPacketEntityEffect	func_149428_f()B	
+reachable	0	member	net/minecraft/network/play/server/S1DPacketEntityEffect	func_149429_c()Z	
+reachable	0	signature	net/minecraft/network/play/server/S1DPacketEntityEffect	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S1EPacketRemoveEntityEffect	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	member	net/minecraft/network/play/server/S1FPacketSetExperience	func_149395_e()I	
+reachable	0	member	net/minecraft/network/play/server/S1FPacketSetExperience	func_149396_d()I	
+reachable	0	member	net/minecraft/network/play/server/S1FPacketSetExperience	func_149397_c()F	
+reachable	0	signature	net/minecraft/network/play/server/S1FPacketSetExperience	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	member	net/minecraft/network/play/server/S20PacketEntityProperties	func_149441_d()Ljava/util/List;	
+reachable	0	member	net/minecraft/network/play/server/S20PacketEntityProperties	func_149442_c()I	
+reachable	0	signature	net/minecraft/network/play/server/S20PacketEntityProperties	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	class	net/minecraft/network/play/server/S20PacketEntityProperties$Snapshot		
+reachable	0	signature	net/minecraft/network/play/server/S21PacketChunkData	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S22PacketMultiBlockChange	func_148921_d()[B	
+reachable	0	member	net/minecraft/network/play/server/S22PacketMultiBlockChange	func_148922_e()I	
+reachable	0	signature	net/minecraft/network/play/server/S22PacketMultiBlockChange	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S23PacketBlockChange	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	class	net/minecraft/network/play/server/S24PacketBlockAction		
+reachable	0	signature	net/minecraft/network/play/server/S25PacketBlockBreakAnim	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S26PacketMapChunkBulk	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S27PacketExplosion	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S28PacketEffect	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S29PacketSoundEffect	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S2APacketParticles	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S2BPacketChangeGameState	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	class	net/minecraft/network/play/server/S2CPacketSpawnGlobalEntity		
+reachable	0	signature	net/minecraft/network/play/server/S2DPacketOpenWindow	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S2EPacketCloseWindow	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S2FPacketSetSlot	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	class	net/minecraft/network/play/server/S30PacketWindowItems		
+reachable	0	class	net/minecraft/network/play/server/S31PacketWindowProperty		
+reachable	0	signature	net/minecraft/network/play/server/S32PacketConfirmTransaction	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S33PacketUpdateSign	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S34PacketMaps	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S35PacketUpdateTileEntity	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	class	net/minecraft/network/play/server/S36PacketSignEditorOpen		
+reachable	0	signature	net/minecraft/network/play/server/S37PacketStatistics	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S38PacketPlayerListItem	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S39PacketPlayerAbilities	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	class	net/minecraft/network/play/server/S3APacketTabComplete		
+reachable	0	class	net/minecraft/network/play/server/S3BPacketScoreboardObjective		
+reachable	0	class	net/minecraft/network/play/server/S3CPacketUpdateScore		
+reachable	0	class	net/minecraft/network/play/server/S3DPacketDisplayScoreboard		
+reachable	0	signature	net/minecraft/network/play/server/S3EPacketTeams	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S3FPacketCustomPayload	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	signature	net/minecraft/network/play/server/S40PacketDisconnect	processPacket(Lnet/minecraft/network/play/INetHandlerPlayClient;)V	
+reachable	0	class	net/minecraft/network/status/INetHandlerStatusServer		
+reachable	0	signature	net/minecraft/network/status/client/C00PacketServerQuery	processPacket(Lnet/minecraft/network/status/INetHandlerStatusServer;)V	
+reachable	0	signature	net/minecraft/network/status/client/C01PacketPing	processPacket(Lnet/minecraft/network/status/INetHandlerStatusServer;)V	
+reachable	0	signature	net/minecraft/network/status/server/S00PacketServerInfo	processPacket(Lnet/minecraft/network/status/INetHandlerStatusClient;)V	
+reachable	0	signature	net/minecraft/network/status/server/S01PacketPong	processPacket(Lnet/minecraft/network/status/INetHandlerStatusClient;)V	
+reachable	0	class	net/minecraft/potion/PotionAbsoption		
+reachable	0	class	net/minecraft/potion/PotionAttackDamage		
+reachable	0	class	net/minecraft/potion/PotionHealth		
+reachable	0	class	net/minecraft/potion/PotionHealthBoost		
+reachable	0	signature	net/minecraft/profiler/PlayerUsageSnooper	<init>(Ljava/lang/String;Lnet/minecraft/profiler/IPlayerUsage;J)V	
+reachable	0	member	net/minecraft/profiler/PlayerUsageSnooper	addClientStat(Ljava/lang/String;Ljava/lang/Object;)V	
+reachable	0	member	net/minecraft/profiler/PlayerUsageSnooper	addStatToSnooper(Ljava/lang/String;Ljava/lang/Object;)V	
+reachable	0	member	net/minecraft/profiler/PlayerUsageSnooper	getUniqueID()Ljava/lang/String;	
+reachable	0	class	net/minecraft/realms/DisconnectedOnlineScreen		
+reachable	0	class	net/minecraft/realms/Realms		
+reachable	0	class	net/minecraft/realms/RealmsAnvilLevelStorageSource		
+reachable	0	class	net/minecraft/realms/RealmsButton		
+reachable	0	class	net/minecraft/realms/RealmsConnect		
+reachable	0	class	net/minecraft/realms/RealmsEditBox		
+reachable	0	class	net/minecraft/realms/RealmsLevelSummary		
+reachable	0	class	net/minecraft/realms/RealmsMth		
+reachable	0	class	net/minecraft/realms/RealmsScrolledSelectionList		
+reachable	0	class	net/minecraft/realms/RealmsServerAddress		
+reachable	0	class	net/minecraft/realms/RealmsServerStatusPinger		
+reachable	0	class	net/minecraft/realms/RealmsSliderButton		
+reachable	0	class	net/minecraft/realms/RendererUtility		
+reachable	0	class	net/minecraft/realms/ServerPing		
+reachable	0	class	net/minecraft/realms/Tezzelator		
+reachable	0	signature	net/minecraft/scoreboard/ScorePlayerTeam	<init>(Lnet/minecraft/scoreboard/Scoreboard;Ljava/lang/String;)V	
+reachable	0	class	net/minecraft/scoreboard/ScoreboardSaveData		
+reachable	0	class	net/minecraft/scoreboard/ServerScoreboard		
+reachable	0	member	net/minecraft/server/MinecraftServer	A()Ljava/lang/String;	
+reachable	0	member	net/minecraft/server/MinecraftServer	G()Ljava/lang/String;	
+reachable	0	member	net/minecraft/server/MinecraftServer	H()Z	
+reachable	0	member	net/minecraft/server/MinecraftServer	L()I	
+reachable	0	member	net/minecraft/server/MinecraftServer	a(Lnet/minecraft/server/gui/IUpdatePlayerListBox;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	addServerInfoToCrashReport(Lnet/minecraft/crash/CrashReport;)Lnet/minecraft/crash/CrashReport;	
+reachable	0	member	net/minecraft/server/MinecraftServer	addServerStatsToSnooper(Lnet/minecraft/profiler/PlayerUsageSnooper;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	addServerTypeToSnooper(Lnet/minecraft/profiler/PlayerUsageSnooper;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	ag()Z	
+reachable	0	member	net/minecraft/server/MinecraftServer	allowSpawnMonsters()Z	
+reachable	0	member	net/minecraft/server/MinecraftServer	b(I)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	c(Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	canCreateBonusChest(Z)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	canStructuresSpawn()Z	
+reachable	0	member	net/minecraft/server/MinecraftServer	clearCurrentTask()V	
+reachable	0	member	net/minecraft/server/MinecraftServer	convertMapIfNeeded(Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	e(Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	enableProfiling()V	
+reachable	0	member	net/minecraft/server/MinecraftServer	finalTick(Lnet/minecraft/crash/CrashReport;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	func_152363_m()Z	
+reachable	0	member	net/minecraft/server/MinecraftServer	g(Ljava/lang/String;)Ljava/lang/String;	
+reachable	0	member	net/minecraft/server/MinecraftServer	getGuiEnabled()Z	
+reachable	0	member	net/minecraft/server/MinecraftServer	getKeyPair()Ljava/security/KeyPair;	
+reachable	0	member	net/minecraft/server/MinecraftServer	getMaxPlayerIdleMinutes()I	
+reachable	0	member	net/minecraft/server/MinecraftServer	getPlayerUsageSnooper()Lnet/minecraft/profiler/PlayerUsageSnooper;	
+reachable	0	member	net/minecraft/server/MinecraftServer	getTexturePack()Ljava/lang/String;	
+reachable	0	member	net/minecraft/server/MinecraftServer	getUserMessage()Ljava/lang/String;	
+reachable	0	member	net/minecraft/server/MinecraftServer	h(Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	i(Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	i(Z)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	initialWorldChunkLoad()V	
+reachable	0	member	net/minecraft/server/MinecraftServer	loadAllWorlds(Ljava/lang/String;Ljava/lang/String;JLnet/minecraft/world/WorldType;Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	m(Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	main([Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	outputPercentRemaining(Ljava/lang/String;I)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	p()Ljava/lang/String;	
+reachable	0	member	net/minecraft/server/MinecraftServer	refreshStatusNextTick()V	
+reachable	0	member	net/minecraft/server/MinecraftServer	saveAllWorlds(Z)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	setConfigManager(Lnet/minecraft/server/management/ServerConfigurationManager;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	setDemo(Z)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	setFolderName(Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	setKeyPair(Ljava/security/KeyPair;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	setPlayerIdleTimeout(I)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	setServerOwner(Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	setUserMessage(Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	setWorldName(Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/server/MinecraftServer	startServer()Z	
+reachable	0	member	net/minecraft/server/MinecraftServer	stopServer()V	
+reachable	0	member	net/minecraft/server/MinecraftServer	systemExitNow()V	
+reachable	0	member	net/minecraft/server/MinecraftServer	updateTimeLightAndEntities()V	
+reachable	0	member	net/minecraft/server/MinecraftServer	y()Ljava/lang/String;	
+reachable	0	member	net/minecraft/server/MinecraftServer	z()I	
+reachable	0	signature	net/minecraft/server/dedicated/DedicatedServer	<init>(Ljava/io/File;)V	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	a()V	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	a(Ljava/lang/String;I)I	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	a(Ljava/lang/String;Ljava/lang/Object;)V	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	a(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	a(Ljava/lang/String;Lnet/minecraft/command/ICommandSender;)V	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	a(Ljava/lang/String;Z)Z	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	aB()V	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	aC()Lls;	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	aD()V	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	aE()Z	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	addServerStatsToSnooper(Lnet/minecraft/profiler/PlayerUsageSnooper;)V	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	allowPlayerLogins:Z	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	b()Ljava/lang/String;	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	canStructuresSpawn()Z	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	finalTick(Lnet/minecraft/crash/CrashReport;)V	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	func_152363_m()Z	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	getGuiEnabled()Z	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	j:Ljava/util/List;	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	setPlayerIdleTimeout(I)V	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	shareToLAN(Lnet/minecraft/world/WorldSettings$GameType;Z)Ljava/lang/String;	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	startServer()Z	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	systemExitNow()V	
+reachable	0	member	net/minecraft/server/dedicated/DedicatedServer	updateTimeLightAndEntities()V	
+reachable	0	class	net/minecraft/server/gui/MinecraftServerGui		
+reachable	0	class	net/minecraft/server/integrated/IntegratedPlayerList		
+reachable	0	signature	net/minecraft/server/integrated/IntegratedServer	<init>(Lnet/minecraft/client/Minecraft;Ljava/lang/String;Ljava/lang/String;Lnet/minecraft/world/WorldSettings;)V	
+reachable	0	member	net/minecraft/server/integrated/IntegratedServer	addServerInfoToCrashReport(Lnet/minecraft/crash/CrashReport;)Lnet/minecraft/crash/CrashReport;	
+reachable	0	member	net/minecraft/server/integrated/IntegratedServer	addServerStatsToSnooper(Lnet/minecraft/profiler/PlayerUsageSnooper;)V	
+reachable	0	member	net/minecraft/server/integrated/IntegratedServer	canStructuresSpawn()Z	
+reachable	0	member	net/minecraft/server/integrated/IntegratedServer	finalTick(Lnet/minecraft/crash/CrashReport;)V	
+reachable	0	member	net/minecraft/server/integrated/IntegratedServer	func_152363_m()Z	
+reachable	0	member	net/minecraft/server/integrated/IntegratedServer	loadAllWorlds(Ljava/lang/String;Ljava/lang/String;JLnet/minecraft/world/WorldType;Ljava/lang/String;)V	
+reachable	0	member	net/minecraft/server/integrated/IntegratedServer	startServer()Z	
+reachable	0	member	net/minecraft/server/integrated/IntegratedServer	stopServer()V	
+reachable	0	class	net/minecraft/server/management/BanList		
+reachable	0	class	net/minecraft/server/management/PlayerPositionComparator		
+reachable	0	member	net/minecraft/server/management/PlayerProfileCache	func_152657_b()V	
+reachable	0	member	net/minecraft/server/management/PlayerProfileCache	func_152658_c()V	
+reachable	0	member	net/minecraft/server/management/ServerConfigurationManager	allowUserToConnect(Ljava/net/SocketAddress;Lcom/mojang/authlib/GameProfile;)Ljava/lang/String;	
+reachable	0	member	net/minecraft/server/management/ServerConfigurationManager	func_96456_a(Lnet/minecraft/scoreboard/ServerScoreboard;Lnet/minecraft/entity/player/EntityPlayerMP;)V	
+reachable	0	member	net/minecraft/server/management/ServerConfigurationManager	getBannedIPs()Lnet/minecraft/server/management/BanList;	
+reachable	0	member	net/minecraft/server/management/ServerConfigurationManager	getHostPlayerData()Lnet/minecraft/nbt/NBTTagCompound;	
+reachable	0	member	net/minecraft/server/management/ServerConfigurationManager	getPlayerNBT(Lnet/minecraft/entity/player/EntityPlayerMP;)Lnet/minecraft/nbt/NBTTagCompound;	
+reachable	0	member	net/minecraft/server/management/ServerConfigurationManager	getPlayerNamesString(Z)Ljava/lang/String;	
+reachable	0	member	net/minecraft/server/management/ServerConfigurationManager	initializeConnectionToPlayer(Lnet/minecraft/network/NetworkManager;Lnet/minecraft/entity/player/EntityPlayerMP;Lnet/minecraft/network/NetHandlerPlayServer;)V	
+reachable	0	member	net/minecraft/server/management/ServerConfigurationManager	playerLoggedIn(Lnet/minecraft/entity/player/EntityPlayerMP;)V	
+reachable	0	member	net/minecraft/server/management/ServerConfigurationManager	playerLoggedOut(Lnet/minecraft/entity/player/EntityPlayerMP;)V	
+reachable	0	member	net/minecraft/server/management/ServerConfigurationManager	r()Z	
+reachable	0	member	net/minecraft/server/management/ServerConfigurationManager	sendPlayerInfoToAllPlayers()V	
+reachable	0	member	net/minecraft/server/management/ServerConfigurationManager	setPlayerManager([Lnet/minecraft/world/WorldServer;)V	
+reachable	0	member	net/minecraft/server/management/ServerConfigurationManager	writePlayerData(Lnet/minecraft/entity/player/EntityPlayerMP;)V	
+reachable	0	class	net/minecraft/server/network/NetHandlerHandshakeTCP		
+reachable	0	class	net/minecraft/server/network/NetHandlerStatusServer		
+reachable	0	class	net/minecraft/stats/ObjectiveStat		
+reachable	0	member	net/minecraft/stats/StatFileWriter	field_150875_a:Ljava/util/Map;	
+reachable	0	member	net/minecraft/stats/StatList	func_151176_b(Lnet/minecraft/entity/EntityList$EntityEggInfo;)Lnet/minecraft/stats/StatBase;	
+reachable	0	member	net/minecraft/stats/StatList	func_151182_a(Lnet/minecraft/entity/EntityList$EntityEggInfo;)Lnet/minecraft/stats/StatBase;	
+reachable	0	signature	net/minecraft/stats/StatisticsFile	<init>(Lnet/minecraft/server/MinecraftServer;Ljava/io/File;)V	
+reachable	0	member	net/minecraft/stats/StatisticsFile	func_150880_a(Ljava/util/Map;)Ljava/lang/String;	
+reachable	0	member	net/minecraft/stats/StatisticsFile	func_150881_a(Ljava/lang/String;)Ljava/util/Map;	
+reachable	0	member	net/minecraft/util/ChatComponentTranslation	stringVariablePattern:Ljava/util/regex/Pattern;	
+reachable	0	class	net/minecraft/util/ChatComponentTranslationFormatException		
+reachable	0	class	net/minecraft/util/CombatEntry		
+reachable	0	class	net/minecraft/util/HttpUtil		
+reachable	0	class	net/minecraft/util/HttpUtil$DownloadListener		
+reachable	0	member	net/minecraft/util/JsonUtils	getJsonElementTypeDescription(Lcom/google/gson/JsonElement;)Ljava/lang/String;	
+reachable	0	class	net/minecraft/util/MessageDeserializer		
+reachable	0	class	net/minecraft/util/MessageDeserializer2		
+reachable	0	class	net/minecraft/util/MessageSerializer		
+reachable	0	class	net/minecraft/util/MessageSerializer2		
+reachable	0	class	net/minecraft/util/RegistryNamespacedDefaultedByKey		
+reachable	0	member	net/minecraft/util/ReportedException	getCause()Ljava/lang/Throwable;	
+reachable	0	member	net/minecraft/util/ReportedException	getMessage()Ljava/lang/String;	
+reachable	0	member	net/minecraft/util/Session	getSessionType()Lnet/minecraft/util/Session$Type;	
+reachable	0	member	net/minecraft/util/StringTranslate	replaceWith(Ljava/util/Map;)V	
+reachable	0	class	net/minecraft/util/ThreadSafeBoundList		
+reachable	0	class	net/minecraft/util/TupleIntJsonSerializable		
+reachable	0	member	net/minecraft/world/SpawnerAnimals	func_151350_a(Lnet/minecraft/world/World;II)Lnet/minecraft/world/ChunkPosition;	
+reachable	0	member	net/minecraft/world/World	unloadedEntityList:Ljava/util/List;	
+reachable	0	class	net/minecraft/world/WorldManager		
+reachable	0	member	net/minecraft/world/WorldServer	createBonusChest()V	
+reachable	0	member	net/minecraft/world/WorldServer	createSpawnPosition(Lnet/minecraft/world/WorldSettings;)V	
+reachable	0	member	net/minecraft/world/WorldServer	doneChunks:Ljava/util/Set;	
+reachable	0	signature	net/minecraft/world/biome/BiomeCache	getBiomeCacheBlock(II)Lnet/minecraft/world/biome/BiomeCache$Block;	
+reachable	0	class	net/minecraft/world/biome/BiomeCache$Block		
+reachable	0	member	net/minecraft/world/chunk/Chunk	fillChunk([BIIZ)V	
+reachable	0	member	net/minecraft/world/chunk/storage/AnvilSaveConverter	convertMapFormat(Ljava/lang/String;Lnet/minecraft/util/IProgressUpdate;)Z	
+reachable	0	class	net/minecraft/world/chunk/storage/ChunkLoader		
+reachable	0	class	net/minecraft/world/chunk/storage/ChunkLoader$AnvilConverterData		
+reachable	0	member	net/minecraft/world/chunk/storage/ExtendedBlockStorage	clearMSBArray()V	
+reachable	0	class	net/minecraft/world/chunk/storage/NibbleArrayReader		
+reachable	0	class	net/minecraft/world/demo/DemoWorldManager		
+reachable	0	signature	net/minecraft/world/demo/DemoWorldServer	<init>(Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/world/storage/ISaveHandler;Ljava/lang/String;ILnet/minecraft/profiler/Profiler;)V	
+reachable	0	member	net/minecraft/world/gen/ChunkProviderHell	replaceBiomeBlocks(II[Lnet/minecraft/block/Block;[B[Lnet/minecraft/world/biome/BiomeGenBase;)V	
+reachable	0	class	net/minecraft/world/gen/feature/WorldGeneratorBonusChest		
+reachable	0	member	net/minecraft/world/gen/structure/MapGenStronghold	field_151546_e:Ljava/util/List;	
+reachable	0	member	net/minecraft/world/storage/SaveFormatOld	convertMapFormat(Ljava/lang/String;Lnet/minecraft/util/IProgressUpdate;)Z	
+reachable	0	member	net/minecraft/world/storage/SaveFormatOld	deleteFiles([Ljava/io/File;)Z	
+reachable	0	member	net/minecraft/world/storage/SaveHandler	getPlayerNBT(Lnet/minecraft/entity/player/EntityPlayerMP;)Lnet/minecraft/nbt/NBTTagCompound;	
+reachable	0	member	net/minecraft/world/storage/WorldInfo	addToCrashReport(Lnet/minecraft/crash/CrashReportCategory;)V	
+reachable	0	member	net/minecraftforge/classloading/FMLForgePlugin	getASMTransformerClass()[Ljava/lang/String;	
+reachable	0	member	net/minecraftforge/classloading/FMLForgePlugin	getAccessTransformerClass()Ljava/lang/String;	
+reachable	0	member	net/minecraftforge/classloading/FMLForgePlugin	getModContainerClass()Ljava/lang/String;	
+reachable	0	member	net/minecraftforge/classloading/FMLForgePlugin	getSetupClass()Ljava/lang/String;	
+reachable	0	member	net/minecraftforge/classloading/FMLForgePlugin	injectData(Ljava/util/Map;)V	
+reachable	0	class	net/minecraftforge/classloading/FluidIdTransformer		
+reachable	0	member	net/minecraftforge/client/ForgeHooksClient	createDisplay()V	
+reachable	0	member	net/minecraftforge/client/ForgeHooksClient	fixDomain(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;	
+reachable	0	member	net/minecraftforge/client/ForgeHooksClient	getOffsetFOV(Lnet/minecraft/client/entity/EntityPlayerSP;F)F	
+reachable	0	member	net/minecraftforge/client/ForgeHooksClient	onPostRenderWorld(Lnet/minecraft/client/renderer/WorldRenderer;I)V	
+reachable	0	member	net/minecraftforge/client/ForgeHooksClient	onPreRenderWorld(Lnet/minecraft/client/renderer/WorldRenderer;I)V	
+reachable	0	member	net/minecraftforge/client/ForgeHooksClient	onTextureLoadPre(Ljava/lang/String;)V	
+reachable	0	member	net/minecraftforge/client/ForgeHooksClient	onTextureStitchedPost(Lnet/minecraft/client/renderer/texture/TextureMap;)V	
+reachable	0	member	net/minecraftforge/client/ForgeHooksClient	onTextureStitchedPre(Lnet/minecraft/client/renderer/texture/TextureMap;)V	
+reachable	0	member	net/minecraftforge/client/ForgeHooksClient	playSound(Lnet/minecraft/client/audio/SoundManager;Lnet/minecraft/client/audio/ISound;)Lnet/minecraft/client/audio/ISound;	
+reachable	0	member	net/minecraftforge/client/ForgeHooksClient	postMouseEvent()Z	
+reachable	0	member	net/minecraftforge/client/ForgeHooksClient	renderEffectOverlay(Lnet/minecraft/client/renderer/texture/TextureManager;Lnet/minecraft/client/renderer/entity/RenderItem;)V	
+reachable	0	member	net/minecraftforge/client/ForgeHooksClient	setWorldRendererRB(Lnet/minecraft/client/renderer/RenderBlocks;)V	
+reachable	0	class	net/minecraftforge/client/IRenderContextHandler		
+reachable	0	signature	net/minecraftforge/client/event/EntityViewRenderEvent	<init>(Lnet/minecraft/client/renderer/EntityRenderer;Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/block/Block;D)V	
+reachable	0	member	net/minecraftforge/client/event/EntityViewRenderEvent	renderer:Lnet/minecraft/client/renderer/EntityRenderer;	
+reachable	0	signature	net/minecraftforge/client/event/EntityViewRenderEvent$FogColors	<init>(Lnet/minecraft/client/renderer/EntityRenderer;Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/block/Block;DFFF)V	
+reachable	0	signature	net/minecraftforge/client/event/EntityViewRenderEvent$FogDensity	<init>(Lnet/minecraft/client/renderer/EntityRenderer;Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/block/Block;DF)V	
+reachable	0	signature	net/minecraftforge/client/event/EntityViewRenderEvent$RenderFogEvent	<init>(Lnet/minecraft/client/renderer/EntityRenderer;Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/block/Block;DIF)V	
+reachable	0	class	net/minecraftforge/client/event/sound/PlayBackgroundMusicEvent		
+reachable	0	class	net/minecraftforge/client/event/sound/PlaySoundEffectEvent		
+reachable	0	class	net/minecraftforge/client/event/sound/PlaySoundEffectSourceEvent		
+reachable	0	class	net/minecraftforge/client/event/sound/PlaySoundEvent		
+reachable	0	class	net/minecraftforge/client/event/sound/PlayStreamingEvent		
+reachable	0	signature	net/minecraftforge/client/event/sound/SoundEvent	getResult(Lnet/minecraftforge/client/event/sound/SoundResultEvent;)Lnet/minecraft/client/audio/SoundPoolEntry;	
+reachable	0	class	net/minecraftforge/client/event/sound/SoundResultEvent		
+reachable	0	class	net/minecraftforge/client/gui/ForgeGuiFactory$ForgeConfigGui		
+reachable	0	class	net/minecraftforge/client/gui/ForgeGuiFactory$ForgeConfigGui$AddModOverrideEntry		
+reachable	0	class	net/minecraftforge/client/gui/ForgeGuiFactory$ForgeConfigGui$ChunkLoaderEntry		
+reachable	0	class	net/minecraftforge/client/gui/ForgeGuiFactory$ForgeConfigGui$GeneralEntry		
+reachable	0	class	net/minecraftforge/client/gui/ForgeGuiFactory$ForgeConfigGui$ModIDEntry		
+reachable	0	class	net/minecraftforge/client/gui/ForgeGuiFactory$ForgeConfigGui$ModOverridesEntry		
+reachable	0	member	net/minecraftforge/client/model/techne/TechneModel	cubeTypes:Ljava/util/List;	
+reachable	0	signature	net/minecraftforge/common/DimensionManager	getIDs(Z)[Ljava/lang/Integer;	
+reachable	0	member	net/minecraftforge/common/DimensionManager	saveDimensionDataMap()Lnet/minecraft/nbt/NBTTagCompound;	
+reachable	0	member	net/minecraftforge/common/DimensionManager	unloadWorlds(Ljava/util/Hashtable;)V	
+reachable	0	member	net/minecraftforge/common/ForgeChunkManager	MOD_PROP_ORDER:Ljava/util/List;	
+reachable	0	member	net/minecraftforge/common/ForgeChunkManager	fetchDormantChunk(JLnet/minecraft/world/World;)Lnet/minecraft/world/chunk/Chunk;	
+reachable	0	member	net/minecraftforge/common/ForgeChunkManager	getModCategories()Ljava/util/List;	
+reachable	0	signature	net/minecraftforge/common/ForgeChunkManager	savedWorldHasForcedChunkTickets(Ljava/io/File;)Z	
+reachable	0	class	net/minecraftforge/common/ForgeInternalHandler		
+reachable	0	member	net/minecraftforge/common/ForgeModContainer	defaultSpawnFuzz:I	
+reachable	0	member	net/minecraftforge/common/ForgeModContainer	disableStitchedFileSaving:Z	
+reachable	0	member	net/minecraftforge/common/ForgeModContainer	disableVersionCheck:Z	
+reachable	0	member	net/minecraftforge/common/ForgeModContainer	mappingChanged(Lcpw/mods/fml/common/event/FMLModIdMappingEvent;)V	
+reachable	0	member	net/minecraftforge/common/ForgeModContainer	modConstruction(Lcpw/mods/fml/common/event/FMLConstructionEvent;)V	
+reachable	0	member	net/minecraftforge/common/ForgeModContainer	onAvailable(Lcpw/mods/fml/common/event/FMLLoadCompleteEvent;)V	
+reachable	0	member	net/minecraftforge/common/ForgeModContainer	onConfigChanged(Lcpw/mods/fml/client/event/ConfigChangedEvent$OnConfigChangedEvent;)V	
+reachable	0	member	net/minecraftforge/common/ForgeModContainer	playerLogin(Lcpw/mods/fml/common/gameevent/PlayerEvent$PlayerLoggedInEvent;)V	
+reachable	0	member	net/minecraftforge/common/ForgeModContainer	postInit(Lcpw/mods/fml/common/event/FMLPostInitializationEvent;)V	
+reachable	0	member	net/minecraftforge/common/ForgeModContainer	preInit(Lcpw/mods/fml/common/event/FMLPreInitializationEvent;)V	
+reachable	0	member	net/minecraftforge/common/ForgeModContainer	serverStarting(Lcpw/mods/fml/common/event/FMLServerStartingEvent;)V	
+reachable	0	member	net/minecraftforge/common/ForgeVersion	startVersionCheck()V	
+reachable	0	member	net/minecraftforge/common/UsernameCache	load()V	
+reachable	0	member	net/minecraftforge/common/UsernameCache	save()V	
+reachable	0	class	net/minecraftforge/common/WorldSpecificSaveHandler		
+reachable	0	class	net/minecraftforge/common/network/DimensionMessageHandler		
+reachable	0	class	net/minecraftforge/common/network/FluidIdRegistryMessageHandler		
+reachable	0	class	net/minecraftforge/common/network/ForgeMessage$FluidIdMapMessage		
+reachable	0	class	net/minecraftforge/common/network/ForgeNetworkHandler		
+reachable	0	class	net/minecraftforge/common/network/ForgeRuntimeCodec		
+reachable	0	class	net/minecraftforge/common/network/ServerToClientConnectionEstablishedHandler		
+reachable	0	class	net/minecraftforge/common/util/AsynchronousExecutor		
+reachable	0	class	net/minecraftforge/common/util/AsynchronousExecutor$CallBackProvider		
+reachable	0	member	net/minecraftforge/common/util/FakePlayer	func_147100_a(Lnet/minecraft/network/play/client/C15PacketClientSettings;)V	
+reachable	0	signature	net/minecraftforge/event/ForgeEventFactory	firePlayerLoadingEvent(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/world/storage/IPlayerFileData;Ljava/lang/String;)V	
+reachable	0	signature	net/minecraftforge/event/entity/living/LivingSpawnEvent	<init>(Lnet/minecraft/entity/EntityLiving;Lnet/minecraft/world/World;FFF)V	
+reachable	0	signature	net/minecraftforge/event/entity/living/LivingSpawnEvent$AllowDespawn	<init>(Lnet/minecraft/entity/EntityLiving;)V	
+reachable	0	signature	net/minecraftforge/event/entity/living/LivingSpawnEvent$SpecialSpawn	<init>(Lnet/minecraft/entity/EntityLiving;Lnet/minecraft/world/World;FFF)V	
+reachable	0	signature	net/minecraftforge/event/entity/player/PlayerEvent$BreakSpeed	<init>(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/block/Block;IF)V	
+reachable	0	class	net/minecraftforge/event/terraingen/DeferredBiomeDecorator		
+reachable	0	member	net/minecraftforge/fluids/FluidRegistry	initFluidIDs(Lcom/google/common/collect/BiMap;Ljava/util/Set;)V	
+reachable	0	member	net/minecraftforge/fluids/FluidRegistry	loadFluidDefaults(Lnet/minecraft/nbt/NBTTagCompound;)V	
+reachable	0	member	net/minecraftforge/fluids/FluidRegistry	validateFluidRegistry()V	
+reachable	0	member	net/minecraftforge/fluids/FluidRegistry	writeDefaultFluidList(Lnet/minecraft/nbt/NBTTagCompound;)V	
+reachable	0	signature	net/minecraftforge/oredict/OreDictionary	registerOre(ILnet/minecraft/block/Block;)V	
+reachable	0	signature	net/minecraftforge/oredict/OreDictionary	registerOre(ILnet/minecraft/item/Item;)V	
+reachable	0	class	net/minecraftforge/server/ForgeTimeTracker		
+reachable	0	class	net/minecraftforge/transformers/ForgeAccessTransformer		
+internal	1	1 rows	cpw/mods/fml/common/asm/FMLSanityChecker		FML's own class transformers: the loader translates instead
+internal	0	1 rows	cpw/mods/fml/common/asm/ReobfuscationMarker		FML's own class transformers: the loader translates instead
+internal	33	2 rows	cpw/mods/fml/common/asm/transformers/AccessTransformer		FML's own class transformers: the loader translates instead
+internal	0	1 rows	cpw/mods/fml/common/asm/transformers/EventSubscriptionTransformer		FML's own class transformers: the loader translates instead
+internal	0	1 rows	cpw/mods/fml/common/asm/transformers/ItemStackTransformer		FML's own class transformers: the loader translates instead
+internal	0	1 rows	cpw/mods/fml/common/asm/transformers/MarkerTransformer		FML's own class transformers: the loader translates instead
+internal	0	1 rows	cpw/mods/fml/common/asm/transformers/ModAPITransformer		FML's own class transformers: the loader translates instead
+internal	0	1 rows	cpw/mods/fml/common/asm/transformers/PatchingTransformer		FML's own class transformers: the loader translates instead
+internal	0	1 rows	cpw/mods/fml/common/asm/transformers/SideTransformer		FML's own class transformers: the loader translates instead
+internal	0	1 rows	cpw/mods/fml/common/asm/transformers/TerminalTransformer		FML's own class transformers: the loader translates instead
+internal	0	1 rows	cpw/mods/fml/common/asm/transformers/TerminalTransformer$ExitVisitor		FML's own class transformers: the loader translates instead
+internal	46	2 rows	cpw/mods/fml/common/asm/transformers/deobf/FMLDeobfuscatingRemapper		FML's own class transformers: the loader translates instead
+internal	1	1 rows	cpw/mods/fml/common/asm/transformers/deobf/FMLRemappingAdapter		FML's own class transformers: the loader translates instead
+internal	0	1 rows	cpw/mods/fml/common/asm/transformers/deobf/LZMAInputSupplier		FML's own class transformers: the loader translates instead
+internal	33	2 rows	cpw/mods/fml/common/discovery/ASMDataTable		finding mod jars: the loader's work
+internal	0	1 rows	cpw/mods/fml/common/discovery/DirectoryDiscoverer		finding mod jars: the loader's work
+internal	0	1 rows	cpw/mods/fml/common/discovery/ITypeDiscoverer		finding mod jars: the loader's work
+internal	0	1 rows	cpw/mods/fml/common/discovery/JarDiscoverer		finding mod jars: the loader's work
+internal	18	3 rows	cpw/mods/fml/common/discovery/ModCandidate		finding mod jars: the loader's work
+internal	1	1 rows	cpw/mods/fml/common/discovery/ModDiscoverer		finding mod jars: the loader's work
+internal	1	1 rows	cpw/mods/fml/common/discovery/asm/ASMModParser		finding mod jars: the loader's work
+internal	4	11 rows	cpw/mods/fml/common/discovery/asm/ModAnnotation		finding mod jars: the loader's work
+internal	4	1 rows	cpw/mods/fml/common/discovery/asm/ModAnnotation$EnumHolder		finding mod jars: the loader's work
+internal	0	1 rows	cpw/mods/fml/common/discovery/asm/ModAnnotationVisitor		finding mod jars: the loader's work
+internal	0	1 rows	cpw/mods/fml/common/discovery/asm/ModClassVisitor		finding mod jars: the loader's work
+internal	0	1 rows	cpw/mods/fml/common/discovery/asm/ModFieldVisitor		finding mod jars: the loader's work
+internal	0	1 rows	cpw/mods/fml/common/discovery/asm/ModMethodVisitor		finding mod jars: the loader's work
+internal	0	1 rows	cpw/mods/fml/common/network/handshake/ChannelRegistrationHandler		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/handshake/FMLHandshakeCodec		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/handshake/FMLHandshakeMessage		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/handshake/FMLHandshakeMessage$ClientHello		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/handshake/FMLHandshakeMessage$HandshakeAck		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/handshake/FMLHandshakeMessage$HandshakeReset		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/handshake/FMLHandshakeMessage$ModIdData		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/handshake/FMLHandshakeMessage$ModList		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/handshake/FMLHandshakeMessage$ServerHello		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/handshake/HandshakeInjector		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/handshake/HandshakeMessageHandler		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/handshake/IHandshakeState		FML's handshake and internal packets: the modern connection has its own
+internal	19	1 rows	cpw/mods/fml/common/network/handshake/NetworkDispatcher		FML's handshake and internal packets: the modern connection has its own
+internal	25	9 rows	cpw/mods/fml/common/network/internal/FMLNetworkHandler		FML's handshake and internal packets: the modern connection has its own
+internal	132	2 rows	cpw/mods/fml/common/network/internal/FMLProxyPacket		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/internal/HandshakeCompletionHandler		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/internal/NetworkModHolder		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/internal/NetworkModHolder$NetworkChecker		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/network/internal/OpenGuiHandler		FML's handshake and internal packets: the modern connection has its own
+internal	0	1 rows	cpw/mods/fml/common/patcher/ClassPatch		binary patching of the game: done before the layer exists
+internal	0	3 rows	cpw/mods/fml/common/patcher/ClassPatchManager		binary patching of the game: done before the layer exists
+internal	0	1 rows	cpw/mods/fml/common/patcher/GenDiffSet		binary patching of the game: done before the layer exists
+internal	16	5 rows	cpw/mods/fml/relauncher/CoreModManager		starting the game under FML: NeoForge starts it
+internal	0	1 rows	cpw/mods/fml/relauncher/FMLCorePlugin		starting the game under FML: NeoForge starts it
+internal	63	3 rows	cpw/mods/fml/relauncher/FMLLaunchHandler		starting the game under FML: NeoForge starts it
+internal	0	1 rows	cpw/mods/fml/relauncher/FMLSecurityManager		starting the game under FML: NeoForge starts it
+internal	0	1 rows	cpw/mods/fml/relauncher/FMLSecurityManager$ExitTrappedException		starting the game under FML: NeoForge starts it
+internal	0	1 rows	cpw/mods/fml/relauncher/ModListHelper$JsonModList		starting the game under FML: NeoForge starts it
+internal	0	1 rows	cpw/mods/fml/relauncher/ServerLaunchWrapper		starting the game under FML: NeoForge starts it
+internal	0	1 rows	cpw/mods/fml/repackage/com/nothome/delta/ByteBufferSeekableSource		libraries Forge carried a copy of
+internal	0	1 rows	cpw/mods/fml/repackage/com/nothome/delta/Checksum		libraries Forge carried a copy of
+internal	0	1 rows	cpw/mods/fml/repackage/com/nothome/delta/DebugDiffWriter		libraries Forge carried a copy of
+internal	0	1 rows	cpw/mods/fml/repackage/com/nothome/delta/Delta		libraries Forge carried a copy of
+internal	0	1 rows	cpw/mods/fml/repackage/com/nothome/delta/DiffWriter		libraries Forge carried a copy of
+internal	0	1 rows	cpw/mods/fml/repackage/com/nothome/delta/GDiffPatcher		libraries Forge carried a copy of
+internal	0	1 rows	cpw/mods/fml/repackage/com/nothome/delta/GDiffWriter		libraries Forge carried a copy of
+internal	0	1 rows	cpw/mods/fml/repackage/com/nothome/delta/PatchException		libraries Forge carried a copy of
+internal	0	1 rows	cpw/mods/fml/repackage/com/nothome/delta/RandomAccessFileSeekableSource		libraries Forge carried a copy of
+internal	0	1 rows	cpw/mods/fml/repackage/com/nothome/delta/SeekableSource		libraries Forge carried a copy of
+internal	0	1 rows	net/minecraftforge/server/command/ForgeCommand		Forge's own commands and inner helpers

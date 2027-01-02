@@ -119,3 +119,5 @@ net/minecraft/world/GameRules$ValueType	org/kylebeep/legacyconnector/v1_14_4/mig
 # the sign's two parts, which a mod's own sign renderer drew itself
 net/minecraft/client/model/SignModel	org/kylebeep/legacyconnector/v1_14_4/migrate/SignModel1144	hand
 net/minecraft/realms/Realms	org/kylebeep/legacyconnector/v1_14_4/client/Realms1143	hand
+# 1.14's portal frame (a nested class of the portal block until 1.16)
+net/minecraft/world/level/block/NetherPortalBlock$PortalShape	net/minecraft/world/level/portal/PortalShape	hand

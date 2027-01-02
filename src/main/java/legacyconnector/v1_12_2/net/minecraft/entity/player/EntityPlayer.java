@@ -795,11 +795,12 @@ public abstract class EntityPlayer extends EntityLivingBase {
     @Override
     @SuppressWarnings("unchecked")
     public <T> T getCapability(legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability<T> capability, EnumFacing facing) {
-        T fromMods = super.getCapability(capability, facing);
-        if (fromMods != null) return fromMods;
+        // Forge answered a player's items itself, before what mods attached
         if (capability != null && capability == legacyconnector.v1_12_2.net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
             return (T) mcc$get$inventory(this).mcc$itemHandler(facing);
         }
+        T fromMods = super.getCapability(capability, facing);
+        if (fromMods != null) return fromMods;
         if (capability != null && mcc$baubles(capability)) return (T) legacyconnector.v1_12_2.baubles.api.BaublesApi.getBaublesHandler(this);
         return null;
     }

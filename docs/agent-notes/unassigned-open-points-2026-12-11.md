@@ -15,7 +15,7 @@ Snapshot of 2026-12-11 (evening), requested by the user: known open points on op
 - #105 Traincraft: uneven track brightness.
 - #114 HBM's NTM: most models fail to load; radiation does not work; bombs other than the MIRV.
 - #132 / #151 Fisk's Superheroes: pale Iron Man blade (no original to compare), HeroPack textures (pack files missing). Off-hand items are a known limit, not a defect.
-- #158 Scape and Run Parasites: scanner report shows as blank paper.
+- #158: scanner report shows as blank paper.
 - #252 Betweenlands: caving rope light draws as a plain model.
 - #268 MineFactory Reloaded: conveyor item pose.
 - #327 Xycraft 1.4.7: tank retextures the blocks under it; Fabricator redstone setting.

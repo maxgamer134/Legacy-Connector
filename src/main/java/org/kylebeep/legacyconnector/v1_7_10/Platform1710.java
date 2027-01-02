@@ -597,10 +597,14 @@ public final class Platform1710 implements LegacyPlatform {
     @Override
     public void init(LegacyModRecord mod) throws Exception {
         legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$setState(legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState.INITIALIZATION);
+        // nor are they listed while init runs: a block registered here may get what its list reads only after registerBlock returns (Dense Ores keeps
+        // which ores are valid the first time anything asks), and 1.7.10 did not ask during registration
+        org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.setDeferDiscovery(true);
         try {
             dispatch(mod, new FMLInitializationEvent());
         } finally {
-            // Subtypes of the items registered in preInit are listed after the mod's init, not its preInit: getSubItems
+            org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.setDeferDiscovery(false);
+            // Subtypes of the items registered in preInit or init are listed after the mod's init, not its preInit: getSubItems
             // initializes the mod's classes, and in 1.7.10 nothing called it before init had set them up in their own order
             // (ChromatiCraft's ResearchLevel must initialize before ChromaResearchManager, which init guarantees). Stacks built
             // meanwhile keep their legacy item and meta and resolve to the variant once it exists.

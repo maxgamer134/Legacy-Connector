@@ -6,6 +6,7 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import org.kylebeep.legacyconnector.client.PoseLeftovers;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710;
@@ -16,11 +17,15 @@ import org.slf4j.LoggerFactory;
  * into that method (flying, aiming) moved both. Here the armor is a legacy model and the player a modern one: the legacy pose
  * is computed once with and once without the patched hooks, and the parts the hooks moved are given to the player's model
  * too. The parts they leave alone keep the game's pose.
+ * Only the angles and places the mod changed are copied, so a pose newer than the old game (swimming, gliding, a crossbow) stays where the mod does
+ * not pose. Changed means different from the old pose with and without the arms' idle breathing: a mod that writes the walking swing again itself
+ * changed nothing.
  */
 public final class LegacyPlayerPose {
     private static final float EPSILON = 1.0E-4F;
     private static ModelBiped hooked;
     private static ModelBiped plain;
+    private static ModelBiped still;
     private static ModelBiped fresh;
     private static int failures;
 
@@ -34,10 +39,12 @@ public final class LegacyPlayerPose {
             if (hooked == null) {
                 hooked = new ModelBiped(0.0F);
                 plain = new ModelBiped(0.0F);
+                still = new ModelBiped(0.0F);
                 fresh = new ModelBiped(0.0F);
             }
             var legacy = EntityBridge.wrap(player);
-            for (ModelBiped m : new ModelBiped[] {hooked, plain}) {
+            amount = swing(amount, player.getFallFlyingTicks(), (float) player.getDeltaMovement().lengthSqr());
+            for (ModelBiped m : new ModelBiped[] {hooked, plain, still}) {
                 m.isSneak = player.isCrouching();
                 m.isRiding = player.isPassenger() && (player.getVehicle() == null || player.getVehicle().shouldRiderSit());
                 m.isChild = false;
@@ -47,7 +54,7 @@ public final class LegacyPlayerPose {
             }
             raise(shown, hooked);
             // both start from the same state: a hook may move a part the vanilla pose never resets
-            reset(hooked, plain);
+            reset(hooked, plain, still);
             showAll(hooked);
             // ModelBiped.render's first hook (Legends' renderBipedPre hides the head, hat, body or limbs of a player wearing a suit that draws the whole body itself)
             if (CoremodSites.Client.RENDER_PRE.active()) CoremodSites.Client.RENDER_PRE.fire(hooked, legacy, swing, amount, age, yaw, pitch, 0.0625F);
@@ -55,12 +62,13 @@ public final class LegacyPlayerPose {
             // and what a coremod does in render() once the pose is set (Advanced Lightsabers' two-handed grip)
             if (CoremodSites.Client.RENDER_POSED.active()) CoremodSites.Client.RENDER_POSED.fire(hooked, legacy, swing, amount, age, yaw, pitch, 0.0625F);
             plain.mcc$poseWithoutHooks(swing, amount, age, yaw, pitch, 0.0625F, legacy);
-            boolean moved = copy(hooked.bipedHead, plain.bipedHead, body.head);
-            moved |= copy(hooked.bipedBody, plain.bipedBody, body.body);
-            moved |= copy(hooked.bipedRightArm, plain.bipedRightArm, body.rightArm);
-            moved |= copy(hooked.bipedLeftArm, plain.bipedLeftArm, body.leftArm);
-            moved |= copy(hooked.bipedRightLeg, plain.bipedRightLeg, body.rightLeg);
-            moved |= copy(hooked.bipedLeftLeg, plain.bipedLeftLeg, body.leftLeg);
+            still.mcc$poseWithoutSway(swing, amount, age, yaw, pitch, 0.0625F, legacy);
+            boolean moved = copy(hooked.bipedHead, plain.bipedHead, still.bipedHead, body.head);
+            moved |= copy(hooked.bipedBody, plain.bipedBody, still.bipedBody, body.body);
+            moved |= copy(hooked.bipedRightArm, plain.bipedRightArm, still.bipedRightArm, body.rightArm);
+            moved |= copy(hooked.bipedLeftArm, plain.bipedLeftArm, still.bipedLeftArm, body.leftArm);
+            moved |= copy(hooked.bipedRightLeg, plain.bipedRightLeg, still.bipedRightLeg, body.rightLeg);
+            moved |= copy(hooked.bipedLeftLeg, plain.bipedLeftLeg, still.bipedLeftLeg, body.leftLeg);
             hide(hooked.bipedHead, body.head);
             hide(hooked.bipedHeadwear, body.hat);
             hide(hooked.bipedBody, body.body);
@@ -164,8 +172,8 @@ public final class LegacyPlayerPose {
         if (legacy.isHidden || !legacy.showModel) out.visible = false;
     }
 
-    private static void reset(ModelBiped a, ModelBiped b) {
-        for (ModelBiped m : new ModelBiped[] {a, b}) {
+    private static void reset(ModelBiped... models) {
+        for (ModelBiped m : models) {
             set(m.bipedHead, fresh.bipedHead);
             set(m.bipedBody, fresh.bipedBody);
             set(m.bipedRightArm, fresh.bipedRightArm);
@@ -184,22 +192,49 @@ public final class LegacyPlayerPose {
         part.rotationPointZ = from.rotationPointZ;
     }
 
-    private static boolean copy(ModelRenderer hooked, ModelRenderer plain, ModelPart out) {
-        boolean turned = differs(hooked.rotateAngleX, plain.rotateAngleX) || differs(hooked.rotateAngleY, plain.rotateAngleY)
-                || differs(hooked.rotateAngleZ, plain.rotateAngleZ);
-        boolean shifted = differs(hooked.rotationPointX, plain.rotationPointX) || differs(hooked.rotationPointY, plain.rotationPointY)
-                || differs(hooked.rotationPointZ, plain.rotationPointZ);
-        if (turned) {
+    /**
+     * The walking swing the old pose is computed with. 1.21.1 damps the swing of a player gliding for more than a few ticks; the old game had no
+     * elytra, so its formula gets the damped amount.
+     */
+    public static float swing(float amount, int glidingTicks, float speedSquared) {
+        if (glidingTicks <= 4) return amount;
+        float f = speedSquared / 0.2F;
+        f = f * f * f;
+        return f < 1.0F ? amount : amount / f;
+    }
+
+    static boolean copy(ModelRenderer hooked, ModelRenderer plain, ModelRenderer still, ModelPart out) {
+        boolean moved = false;
+        if (changed(hooked.rotateAngleX, plain.rotateAngleX, still.rotateAngleX)) {
             out.xRot = hooked.rotateAngleX;
+            moved = true;
+        }
+        if (changed(hooked.rotateAngleY, plain.rotateAngleY, still.rotateAngleY)) {
             out.yRot = hooked.rotateAngleY;
+            moved = true;
+        }
+        if (changed(hooked.rotateAngleZ, plain.rotateAngleZ, still.rotateAngleZ)) {
             out.zRot = hooked.rotateAngleZ;
+            moved = true;
         }
-        if (shifted) {
+        if (changed(hooked.rotationPointX, plain.rotationPointX, still.rotationPointX)) {
             out.x = hooked.rotationPointX;
-            out.y = hooked.rotationPointY;
-            out.z = hooked.rotationPointZ;
+            moved = true;
         }
-        return turned || shifted;
+        if (changed(hooked.rotationPointY, plain.rotationPointY, still.rotationPointY)) {
+            out.y = hooked.rotationPointY;
+            moved = true;
+        }
+        if (changed(hooked.rotationPointZ, plain.rotationPointZ, still.rotationPointZ)) {
+            out.z = hooked.rotationPointZ;
+            moved = true;
+        }
+        if (moved) PoseLeftovers.wrote(out);
+        return moved;
+    }
+
+    private static boolean changed(float hooked, float plain, float still) {
+        return differs(hooked, plain) && differs(hooked, still);
     }
 
     private static boolean differs(float a, float b) {

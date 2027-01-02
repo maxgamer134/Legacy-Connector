@@ -1,0 +1,38 @@
+# #138, Redstone Control 2: the FPGA programmer (rs_ctr:editor). Its components are sprites of an atlas the mod stitches itself over textures/gates; they drew as
+# missing textures. The scene opens the programmer, asks that atlas for every component's sprite (missing=0, own=true: a texture of its own, not the block atlas),
+# then picks components from the palette's tabs and puts them on the board.
+# Pictures: rsctr-programmer-palette (open palette), rsctr-programmer-placed (three components on the board, another tab open).
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh rsctr1122-programmer
+mods: 1.12.2 RedstoneControl-1.12.2-0.3.1.3
+mods: 1.12.2 CD4017BE_lib-1.12.2-6.5.1
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /setblock 0 157 0 minecraft:stone
+js mc.player.getAbilities().flying=true; mc.player.onUpdateAbilities(); 'flying'
+cmd /tp @s 0.5 157 -2.0 0 0
+wait 40
+cmd /setblock 0 157 0 rs_ctr:editor
+wait 20
+js rsp={};rsp.J=Java.type;rsp.f=function(o,n){for(var c=o.getClass();c!=null;c=c.getSuperclass()){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){if(String(e).indexOf('NoSuchField')<0)throw e;}}throw n+' not found in '+o.getClass();}; 'ready'
+js rsp.ui=function(f){var o='not run';mc.executeBlocking(function(){try{o=String(f(mc.screen));}catch(e){o='error '+e;}log.info('RSP '+o);});return o;}; 'ready'
+js rsp.click=function(s,x,y){s.mouseClicked(x,y,0);s.mouseReleased(x,y,0);}; 'ready'
+js var H=rsp.J('net.minecraft.world.phys.BlockHitResult'),V=rsp.J('net.minecraft.world.phys.Vec3'),D=rsp.J('net.minecraft.core.Direction'),P=rsp.J('net.minecraft.core.BlockPos'); String(mc.gameMode.useItemOn(mc.player,rsp.J('net.minecraft.world.InteractionHand').MAIN_HAND,new H(new V(0.5,157.5,0.0),D.NORTH,new P(0,157,0),false)))
+wait 30
+expect ^screen CircuitEditor$ :: rsp.ui(function(s){return 'screen '+(s==null?'none':s.legacy().getClass().getSimpleName());})
+expect ^components (?:[5-9]\d|\d{3}) missing=0 own=true$ :: rsp.ui(function(s){var g=s.legacy(),h=g.getClass().getClassLoader().loadClass('cd4017be.rscpl.gui.GateTextureHandler'),map=h.getField('GATE_ICONS_TEX').get(null),sets=h.getField('ins_sets').get(null),none=map.getMissingSprite(),n=0,bad=[];for(var i=0;i<sets.size();i++){var c=sets.get(i),l=rsp.f(c,'instructions');for(var k=0;k<l.size();k++){var t=rsp.f(l.get(k),'owner'),icon=t.getIcon();n++;var sp=map.getAtlasSprite(icon);if(sp==none||sp.getMaxU()<=sp.getMinU())bad.push(icon);}}if(bad.length)log.info('RSP missing '+bad);var blocks=mc.getTextureManager().getTexture(rsp.J('net.minecraft.client.renderer.texture.TextureAtlas').LOCATION_BLOCKS).getId();return 'components '+n+' missing='+bad.length+' own='+(map.getGlTextureId()!=blocks&&map.getGlTextureId()>0);})
+shot rsctr-programmer-palette
+js rsp.pick=function(s,tab,k,cx,cy){var g=s.legacy(),p=rsp.f(g,'palette'),b=rsp.f(g,'board'),px=rsp.f(p,'x'),py=rsp.f(p,'y');rsp.click(s,px+1+16*tab+8,py+57+9);var box=rsp.f(p,'tabs')[tab],l=rsp.f(box,'instructions'),o=l.get(k);rsp.click(s,px+3+rsp.f(o,'x0')*4+2,py+1+rsp.f(o,'y0')*4+2);if(rsp.f(b,'placing')==null)return 'nothing picked';rsp.click(s,rsp.f(b,'x')+2+4*cx+1,rsp.f(b,'y')+4*cy+1);return 'put';}; 'ready'
+expect ^put$ :: rsp.ui(function(s){return rsp.pick(s,0,0,3,3);})
+wait 20
+expect ^put$ :: rsp.ui(function(s){return rsp.pick(s,1,0,14,12);})
+wait 20
+expect ^put$ :: rsp.ui(function(s){return rsp.pick(s,2,0,26,20);})
+wait 30
+expect ^on the board [3-9]$ :: rsp.ui(function(s){var sch=rsp.f(rsp.f(s.legacy(),'board'),'schematic'),ops=rsp.f(sch,'operators'),n=0;var it=ops.iterator();while(it.hasNext())if(it.next()!=null)n++;return 'on the board '+n;})
+shot rsctr-programmer-placed
+logabsent Unable to load sprite
+logabsent Missing textures in model rs_ctr
+logabsent rs_ctr:textures/gates

@@ -40,6 +40,11 @@ public final class Ids {
         World world;
         /** The same claims while mods load, numbered as builds did before worlds kept their numbers ({@link Ids#earlier}). Done with the first world. */
         IdRegistry earlier;
+        /**
+         * Numbers that only something of a later release has: the lists do not show it, as the mod's own game had nothing there (ImmibisCore 1.4.7
+         * stops at {@code Item.itemsList[404]}, 1.5's comparator). The registry keeps them, and a list shows one from the moment its number is asked for.
+         */
+        final java.util.BitSet hiddenBlocks = new java.util.BitSet(), hiddenItems = new java.util.BitSet();
     }
 
     /** An open world's finished tables. */
@@ -98,8 +103,60 @@ public final class Ids {
 
     /** Notes the version a mod's jar is for, for {@link #releaseOnStack}. */
     public static void markRelease(String release, ClassLoader modLoader, Class<?> mainClass) {
-        if (mainClass != null && mainClass.getModule().isNamed()) RELEASE.putIfAbsent(mainClass.getModule(), release);
-        else if (modLoader != null) RELEASE.putIfAbsent(modLoader, release);
+        String before = release;
+        if (mainClass != null && mainClass.getModule().isNamed()) before = RELEASE.putIfAbsent(mainClass.getModule(), release);
+        else if (modLoader != null) before = RELEASE.putIfAbsent(modLoader, release);
+        if (before == null) hideLater(); // 1.2.5 and 1.3.2 mods share 1.4.7's tables, which then show what their game had
+    }
+
+    private static synchronized void hideLater() {
+        SPACES.forEach((version, space) -> {
+            if (space.registry != null) hideLater(space, version);
+        });
+    }
+
+    /** Takes out of the lists what came after the oldest release of the mods that share them. */
+    private static void hideLater(Space s, String version) {
+        int blocksEnd = lastOwn(version, true), itemsEnd = lastOwn(version, false);
+        for (var mod : RELEASE.entrySet()) {
+            if (!version.equals(LOADER_VERSION.get(mod.getKey()))) continue;
+            blocksEnd = Math.min(blocksEnd, lastOwn(mod.getValue(), true));
+            itemsEnd = Math.min(itemsEnd, lastOwn(mod.getValue(), false));
+        }
+        for (int id = 1; id < 2256; id++) {
+            if (id <= (id < 256 ? blocksEnd : itemsEnd)) continue;
+            if (id < s.blocks.length && s.blocks[id] != null && isGames(s, IdRegistry.Kind.BLOCK, id, s.blocks[id])) {
+                s.blocks[id] = null;
+                s.hiddenBlocks.set(id);
+            }
+            if (s.items[id] != null && isGames(s, IdRegistry.Kind.ITEM, id, s.items[id])) {
+                s.items[id] = null;
+                s.hiddenItems.set(id);
+            }
+        }
+    }
+
+    private static boolean isGames(Space s, IdRegistry.Kind kind, int id, Object o) {
+        return s.registry.get(kind, id) == o && "minecraft".equals(s.registry.ownerOf(kind, id));
+    }
+
+    /** A number of a hidden block or item was asked for: the lists have it from here on. */
+    private static void show(int id) {
+        if (id < 0) return;
+        if (current.hiddenBlocks.get(id)) {
+            current.hiddenBlocks.clear(id);
+            if (blocks[id] == null) blocks[id] = (Block) registry.get(IdRegistry.Kind.BLOCK, id);
+        }
+        if (current.hiddenItems.get(id)) {
+            current.hiddenItems.clear(id);
+            if (items[id] == null) items[id] = (Item) registry.get(IdRegistry.Kind.ITEM, id);
+        }
+    }
+
+    /** What the id space has at the id for the layer itself: also what its lists do not show. */
+    private static Block at(Space s, int id) {
+        if (id <= 0 || id >= s.blocks.length) return null;
+        return s.blocks[id] == null && s.hiddenBlocks.get(id) ? (Block) s.registry.get(IdRegistry.Kind.BLOCK, id) : s.blocks[id];
     }
 
     /** The version the jar of the mod whose code is on the stack is for ("1.3.2" where {@link #sourceVersionOnStack} says "1.4.7"), or null when none is. */
@@ -237,8 +294,7 @@ public final class Ids {
 
     /** What an id space has at the id, null for nothing or an id out of range; gives no ids. */
     static synchronized Block blockIn(String version, int id) {
-        Block[] all = blocksOf(version);
-        return id > 0 && id < all.length ? all[id] : null;
+        return at(space(version), id);
     }
 
     /** What the id space of the caller now has at a number whenever it is asked, null for nothing; gives no ids. */
@@ -293,6 +349,7 @@ public final class Ids {
             space.items = it;
             space.registry = r;
             space.earlier = r.copy().logTo(message -> {});
+            hideLater(space, version);
             // chunk generators that work on block ids (MapGenBase.recursiveGenerate with a byte[]) read the same tables
             legacyconnector.v1_7_10.net.minecraft.world.gen.MapGenBase.mcc$blockById = Ids::block;
             legacyconnector.v1_7_10.net.minecraft.world.gen.MapGenBase.mcc$idOfBlock = Ids::claimedBlockId;
@@ -397,6 +454,8 @@ public final class Ids {
         s.items = old.items.clone();
         s.pendingItemBlocks.addAll(old.pendingItemBlocks);
         s.displaced.putAll(old.displaced);
+        s.hiddenBlocks.or(old.hiddenBlocks);
+        s.hiddenItems.or(old.hiddenItems);
         s.start = started(version);
         s.earlier = old.earlier;
         for (Object o : old.chosen) drop(s, o);
@@ -608,6 +667,16 @@ public final class Ids {
         pendingItemBlocks = sp.pendingItemBlocks;
     }
 
+    /** Test hook: the same for the mods of another version, whose lists hide what came later. */
+    static synchronized void useForTest(String version, IdRegistry r, Block[] b, Item[] i) {
+        useForTest(r, b, i);
+        Space sp = SPACES.remove("1.6.4");
+        SPACES.put(version, sp);
+        hideLater(sp, version);
+        current = null;
+        phaseVersion = version;
+    }
+
     // ------------------------------------------------------------------ blocks
 
     /** {@code Block.blocksList}, the live mirror. */
@@ -626,7 +695,7 @@ public final class Ids {
         synchronized (Ids.class) {
             reg();
             if (id <= 0 || id >= blocks.length) return null;
-            if (blocks[id] != null || registry.isTaken(IdRegistry.Kind.BLOCK, id)) return blocks[id];
+            if (blocks[id] != null || registry.isTaken(IdRegistry.Kind.BLOCK, id)) return at(current, id);
         }
         return (Block) ofWorld(id, true);
     }
@@ -651,7 +720,7 @@ public final class Ids {
             synchronized (Ids.class) {
                 Space s = SPACES.get(version);
                 if (s == null || s.blocks == null) return block(id);
-                return id > 0 && id < s.blocks.length ? s.blocks[id] : null;
+                return at(s, id);
             }
         };
     }
@@ -676,6 +745,7 @@ public final class Ids {
         synchronized (Ids.class) {
             int id = reg().blockId(block);
             if (id < 0) id = displacedId(block);
+            show(id);
             if (id >= 0) return id;
         }
         return choose(block, wanted(block));
@@ -684,7 +754,9 @@ public final class Ids {
     /** Id of a block that has one already, else -1 (never claims: for lookups on hot paths over every block). */
     public static synchronized int claimedBlockId(Block block) {
         if (block == null) return 0;
-        return reg().blockId(block);
+        int id = reg().blockId(block);
+        show(id);
+        return id;
     }
 
     /**
@@ -695,6 +767,7 @@ public final class Ids {
         if (item == null) return 0;
         IdRegistry r = reg();
         int id = r.itemId(item);
+        show(id);
         if (id >= 0) return id;
         if (item instanceof ItemBlock ib && ib.mcc$block() != null) {
             int blockId = r.blockId(ib.mcc$block());
@@ -754,7 +827,7 @@ public final class Ids {
         // a mod that cleared the entry (to replace a vanilla block or another mod's) frees its id; the block it then constructs there
         // takes the cleared block's place (BlockSwaps164)
         Object cleared = null;
-        if (requested > 0 && requested < blocks.length && blocks[requested] == null) {
+        if (requested > 0 && requested < blocks.length && blocks[requested] == null && !current.hiddenBlocks.get(requested)) {
             Object held = registry.get(IdRegistry.Kind.BLOCK, requested);
             if (registry.release(IdRegistry.Kind.BLOCK, requested)) {
                 items[requested] = null; // its ItemBlock leaves with it
@@ -792,6 +865,17 @@ public final class Ids {
             if (stored == null) continue;
             Object held = registry.get(IdRegistry.Kind.BLOCK, id);
             if (held == stored) continue;
+            if (held != null && current.hiddenBlocks.get(id)) { // the mod wrote into a place its game had empty: what the layer has there moves
+                current.hiddenBlocks.clear(id);
+                drop(current, held);
+                blocks[id] = stored;
+                registry.claimBlock(stored, id, ownerLabel(stored));
+                BlockTables.claimed(currentVersion, id, stored, true);
+                pendingItemBlocks.add(id);
+                choose((Block) held, -1);
+                moved++;
+                continue;
+            }
             int had = registry.blockId(stored);
             if (had >= 0 && had != id) continue; // the same block at two ids (a mod's alias): the table keeps its own id
             if (held != null) registry.release(IdRegistry.Kind.BLOCK, id);
@@ -865,6 +949,7 @@ public final class Ids {
     private static synchronized Item ownItem(int id) {
         reg();
         if (id < 0 || id >= items.length) return null;
+        if (items[id] == null && current.hiddenItems.get(id)) return (Item) registry.get(IdRegistry.Kind.ITEM, id);
         if (items[id] == null && id < blocks.length && id > 0) resolvePendingItemBlocks();
         return items[id];
     }
@@ -877,6 +962,7 @@ public final class Ids {
             if (id < 0) id = displacedId(item);
             // the item of a replaced block had the block's number
             if (id < 0 && item instanceof ItemBlock ib && ib.mcc$block() != null && registry.blockId(ib.mcc$block()) < 0) id = displacedId(ib.mcc$block());
+            show(id);
             if (id >= 0) return id;
         }
         Integer own = ofWorld(item);
@@ -914,7 +1000,7 @@ public final class Ids {
 
     private static int claimItemInternal(Item item, int requested) {
         Object cleared = null, before = null;
-        if (requested > 0 && requested < items.length && items[requested] == null) {
+        if (requested > 0 && requested < items.length && items[requested] == null && !current.hiddenItems.get(requested)) {
             // a mod that cleared a vanilla item's entry and takes its id replaces that item (recipes follow, see VanillaReplacements); another
             // mod's item it replaces runs it from then on (ItemSwaps164), an ItemBlock included (a mod's own in place of the one its block got)
             boolean vanilla = "minecraft".equals(registry.ownerOf(IdRegistry.Kind.ITEM, requested));
@@ -1049,7 +1135,7 @@ public final class Ids {
     public static synchronized boolean blockIdFree(int id) {
         IdRegistry r = reg();
         if (id <= 0 || id >= blocks.length) return false;
-        return r.isFreeId(IdRegistry.Kind.BLOCK, id) || chosenHas(id) || newerThanTheMod(id) || (blocks[id] == null && r.get(IdRegistry.Kind.BLOCK, id) != null && id != 0);
+        return r.isFreeId(IdRegistry.Kind.BLOCK, id) || chosenHas(id) || newerThanTheMod(id) || (blocks[id] == null && !current.hiddenBlocks.get(id) && r.get(IdRegistry.Kind.BLOCK, id) != null && id != 0);
     }
 
     public static synchronized boolean itemIdFree(int id) {

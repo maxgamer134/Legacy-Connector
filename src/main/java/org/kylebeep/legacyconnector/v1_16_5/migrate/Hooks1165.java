@@ -148,6 +148,15 @@ public final class Hooks1165 {
         }
     }
 
+    /**
+     * Whether such an item blocks while it is used ({@code isBlocking}): up to 1.16 the use animation alone decided, {@code isShield} was only asked about
+     * the damage. Asked here as 1.21.1 asks, an {@code isShield} that looks at {@code isBlocking} called itself until the stack ran out.
+     */
+    public static Boolean shieldBlocks(ItemStack stack, ItemAbility ability) {
+        if (ability != ItemAbilities.SHIELD_BLOCK || stack.isEmpty() || !(stack.getItem() instanceof Shield)) return null;
+        return stack.getUseAnimation() == net.minecraft.world.item.UseAnim.BLOCK;
+    }
+
     /** Forge 36's default {@code isShield}: the vanilla shield only (a {@code super.isShield(...)} of an override). */
     public static boolean isShieldDefault(net.minecraft.world.item.Item item, ItemStack stack, LivingEntity entity) {
         return stack.is(Items.SHIELD);

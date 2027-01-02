@@ -92,6 +92,12 @@ public enum Flags implements Switch {
     SERVER_SCRIPT_MOD("legacyconnector.serverScriptMod", Type.STRING, "unset", Category.TEST, "Mod id the server script is limited to."),
     /** Directory of developer script files for a running server. */
     SERVER_DEV_SCRIPT("legacyconnector.serverDevScript", Type.PATH, "unset", Category.TEST, "Directory of developer script files for a running server."),
+    /** Test runs only: the automatic driver uses everything the hosted mods register (core.drive, docs/wiki/Diagnostics.md). */
+    DRIVE("legacyconnector.drive", Type.FLAG, "false", Category.TEST, "Test runs only: the automatic driver uses everything the hosted mods register, as a player does, and writes logs/legacyconnector-drive.txt. Never set in a game."),
+    /** How long the automatic driver goes on starting new subjects, in its own ticks. */
+    DRIVE_TICKS("legacyconnector.driveTicks", Type.INT, "0", Category.TEST, "How long the automatic driver starts new subjects, in server ticks (the test server sprints through them); 0 is by what there is to drive, with 5 minutes at most; what is left is reported as not reached."),
+    /** Comma list of mod ids the automatic driver is limited to. */
+    DRIVE_MOD("legacyconnector.driveMod", Type.STRING, "unset", Category.TEST, "Comma list of mod ids the automatic driver is limited to; unset drives every hosted mod."),
     /** Script file evaluated on server ticks. */
     SERVER_TICK_SCRIPT("legacyconnector.serverTickScript", Type.PATH, "unset", Category.TEST, "Script file evaluated on server ticks."),
     /** First server tick the tick script runs on. */

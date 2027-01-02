@@ -1,0 +1,61 @@
+# Armour drawn with and without a mod that hooks the armour layer (Create for Fabric 1.19.2 bundles Porting Lib: a hook of the put-back
+# HumanoidArmorLayer.getArmorLocation for materials with a registered texture, and one of renderArmorPiece that draws its diving armour). First start
+# without Create: vanilla armour, plain and trimmed. Then with it: the same two again (they must look the same), its diving armour, plain and trimmed.
+# Look at the pictures: no purple, trims drawn on the vanilla armour.
+# Jars: tools/dev/verify/jars/client/fabric1192-armor.json.
+mods: fabric-1.19.2 create-fabric-0.5.1-i-build.1630+mc1.19.2.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+later: create-fabric-0.5.1-i-build.1630+mc1.19.2.jar
+prop: legacyconnector.fabric1192=true
+failures: all
+wait 40
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /tp @s 0.5 149 0.5 180 0
+js (function(){mc.executeBlocking(function(){var C=Java.type('net.minecraft.client.CameraType');mc.options.setCameraType(C.THIRD_PERSON_FRONT);mc.options.hideGui=true;});return 'camera';})()
+wait 20
+cmd /item replace entity @s armor.head with minecraft:iron_helmet
+cmd /item replace entity @s armor.chest with minecraft:leather_chestplate
+cmd /item replace entity @s armor.legs with minecraft:diamond_leggings
+cmd /item replace entity @s armor.feet with minecraft:golden_boots
+wait 30
+shot fabric1192-armor-without-vanilla
+cmd /item replace entity @s armor.head with minecraft:netherite_helmet[trim={pattern:"minecraft:sentry",material:"minecraft:redstone"}]
+cmd /item replace entity @s armor.chest with minecraft:iron_chestplate[trim={pattern:"minecraft:sentry",material:"minecraft:redstone"}]
+cmd /item replace entity @s armor.legs with minecraft:diamond_leggings[trim={pattern:"minecraft:sentry",material:"minecraft:redstone"}]
+cmd /item replace entity @s armor.feet with minecraft:netherite_boots[trim={pattern:"minecraft:sentry",material:"minecraft:redstone"}]
+wait 30
+shot fabric1192-armor-without-trimmed
+restart +create-fabric-0.5.1-i-build.1630+mc1.19.2.jar
+wait 60
+cmd /time set noon
+cmd /tp @s 0.5 149 0.5 180 0
+js (function(){mc.executeBlocking(function(){var C=Java.type('net.minecraft.client.CameraType');mc.options.setCameraType(C.THIRD_PERSON_FRONT);mc.options.hideGui=true;});return 'camera';})()
+wait 20
+cmd /item replace entity @s armor.head with minecraft:iron_helmet
+cmd /item replace entity @s armor.chest with minecraft:leather_chestplate
+cmd /item replace entity @s armor.legs with minecraft:diamond_leggings
+cmd /item replace entity @s armor.feet with minecraft:golden_boots
+wait 30
+shot fabric1192-armor-with-vanilla
+cmd /item replace entity @s armor.head with minecraft:netherite_helmet[trim={pattern:"minecraft:sentry",material:"minecraft:redstone"}]
+cmd /item replace entity @s armor.chest with minecraft:iron_chestplate[trim={pattern:"minecraft:sentry",material:"minecraft:redstone"}]
+cmd /item replace entity @s armor.legs with minecraft:diamond_leggings[trim={pattern:"minecraft:sentry",material:"minecraft:redstone"}]
+cmd /item replace entity @s armor.feet with minecraft:netherite_boots[trim={pattern:"minecraft:sentry",material:"minecraft:redstone"}]
+wait 30
+shot fabric1192-armor-with-trimmed
+cmd /item replace entity @s armor.head with create:copper_diving_helmet
+cmd /item replace entity @s armor.chest with create:copper_backtank
+cmd /item replace entity @s armor.legs with minecraft:air
+cmd /item replace entity @s armor.feet with create:copper_diving_boots
+wait 30
+expect ^worn (create:copper_diving_helmet|copper_diving_helmet) :: 'worn '+mc.player.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').HEAD).getItem()
+shot fabric1192-armor-with-create
+cmd /item replace entity @s armor.head with create:netherite_diving_helmet[trim={pattern:"minecraft:sentry",material:"minecraft:redstone"}]
+cmd /item replace entity @s armor.chest with create:netherite_backtank
+cmd /item replace entity @s armor.legs with minecraft:netherite_leggings[trim={pattern:"minecraft:sentry",material:"minecraft:redstone"}]
+cmd /item replace entity @s armor.feet with create:netherite_diving_boots[trim={pattern:"minecraft:sentry",material:"minecraft:redstone"}]
+wait 30
+shot fabric1192-armor-with-create-trimmed
+logabsent Failed to load texture.*models/armor

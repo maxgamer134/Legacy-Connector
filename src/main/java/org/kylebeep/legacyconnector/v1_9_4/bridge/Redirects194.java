@@ -73,6 +73,13 @@ public final class Redirects194 {
         if (player instanceof EntityPlayer p) p.sendStatusMessage(component, true);
     }
 
+    // ------------------------------------------------------------------ side
+
+    /** {@code FMLCommonHandler.getEffectiveSide} up to 1.10.2: by the thread's name, not inherited by started threads as from 1.11.2 on. */
+    public static legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side getEffectiveSide(Object handler) {
+        return ((legacyconnector.v1_12_2.net.minecraftforge.fml.common.FMLCommonHandler) handler).mcc$effectiveSideByName();
+    }
+
     // ------------------------------------------------------------------ registration
 
     private static ResourceLocation qualify(String name) {

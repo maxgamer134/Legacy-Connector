@@ -82,4 +82,21 @@ public final class Biomes1132 {
             default -> throw new IllegalArgumentException("not a 1.13 biome block: " + field);
         }).defaultBlockState();
     }
+
+    /** 1.13's {@code BiomeProvider.getBiome(pos, fallback)}: the biome of a block column. */
+    public static Biome biomeAt(net.minecraft.world.level.biome.BiomeSource source, net.minecraft.core.BlockPos pos, Biome fallback) {
+        Biome found = org.kylebeep.legacyconnector.v1_15_2.world.Generation1152.noiseBiome(source, pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
+        return found != null ? found : fallback;
+    }
+
+    /** 1.13's {@code BiomeProvider.getBiomes(x, z, width, depth)}: the biome of every block column of the area, row by row along x (at sea level). */
+    public static Biome[] biomes(net.minecraft.world.level.biome.BiomeSource source, int x, int z, int width, int depth) {
+        Biome[] out = new Biome[width * depth];
+        for (int dz = 0; dz < depth; dz++) {
+            for (int dx = 0; dx < width; dx++) {
+                out[dx + dz * width] = org.kylebeep.legacyconnector.v1_15_2.world.Generation1152.noiseBiome(source, (x + dx) >> 2, 63 >> 2, (z + dz) >> 2);
+            }
+        }
+        return out;
+    }
 }

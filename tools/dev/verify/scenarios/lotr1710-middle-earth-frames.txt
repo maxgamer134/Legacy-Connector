@@ -1,0 +1,33 @@
+# The Lord of the Rings Mod (1.7.10) in Middle-earth: a minute at render distance 12, frames per second and used memory every ten seconds (FRAMES lines).
+# The mod's fog colour averages the biomes of 53x53 columns around the player; the game asks for it once per biome sample (216 times a frame), and each
+# chunk's biome array was computed again whenever the world came back to the chunk: the client froze for 16 seconds a frame (#941).
+#   Control: the build before the repair (froze is not 0).
+mods: 1.7.10 LOTRMod
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+cmd /gamerule doMobSpawning false
+js mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(12));mc.options.broadcastOptions();'view'
+js fS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=null,it=server.getAllLevels().iterator();while(it.hasNext()){var k=it.next();if(String(k.dimension().location())=='lotr:middle_earth')l=k;}o=String(f(l,p));}catch(e){o='error '+e;}});return o;}; 'ready'
+js fFroze=function(){var F=Java.type('java.nio.file.Files'),P=Java.type('java.nio.file.Paths'),S=Java.type('java.lang.String');return String(new S(F.readAllBytes(P.get('logs/latest.log')),'UTF-8')).split('The client froze for').length-1;}; 'ready'
+js fNow=function(){var r=Java.type('java.lang.Runtime').getRuntime(),used=Math.round((r.totalMemory()-r.freeMemory())/1048576),m='FRAMES '+mc.getFps()+' fps, '+used+' MB used of '+Math.round(r.maxMemory()/1048576)+', froze '+(fFroze()-fBefore)+' times, in '+mc.level.dimension().location();log.info(m);fLeast=Math.min(fLeast,mc.getFps());return m;}; 'ready'
+expect ^WENT :: fS(function(l,p){var W=Java.type('lotr.common.world.map.LOTRWaypoint').HOBBITON;p.teleportTo(l,Math.floor(W.getXCoord()),110,Math.floor(W.getZCoord()),0,20);return 'WENT to Hobbiton';})
+expect within 300 ^in lotr:middle_earth :: mc.level==null?'none':'in '+mc.level.dimension().location()
+# the land comes in first
+wait 600
+js fBefore=fFroze();fLeast=1000;'measuring after '+fBefore+' earlier freezes'
+wait 200
+expect ^FRAMES :: fNow()
+wait 200
+expect ^FRAMES :: fNow()
+wait 200
+expect ^FRAMES :: fNow()
+wait 200
+expect ^FRAMES :: fNow()
+wait 200
+expect ^FRAMES :: fNow()
+wait 200
+expect ^FRAMES .* froze 0 times, in lotr:middle_earth$ :: fNow()
+expect ^LEAST ([3-9]|[1-9]\d+)(\.0)? :: 'LEAST '+fLeast+' fps'
+shot lotr-middle-earth
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError

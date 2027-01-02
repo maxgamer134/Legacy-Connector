@@ -127,6 +127,13 @@ class ObjectHolderFill1201Test {
         assertFalse(fill("failing", "minecraft:painting_variant", id("broken"), "1.19.2"));
     }
 
+    /** {@code @ObjectHolder("mod:name") static final DataSerializerEntry}: no registry named, the field's type picks it. */
+    @Test
+    void aDataSerializerEntryHolderHasItsRegistry() {
+        assertSame(net.neoforged.neoforge.registries.NeoForgeRegistries.ENTITY_DATA_SERIALIZERS,
+                ObjectHolders1201.registryForType(net.minecraft.network.syncher.EntityDataSerializer.class));
+    }
+
     @Test
     void surfaceBuildersAreTheGamesAndTheMods() throws Exception {
         assertTrue(fill("vanillaBuilder", "", vanilla("default"), "1.16.5"));

@@ -16,7 +16,7 @@ public class Enchantment {
     public static final Enchantment[] enchantmentsList = new Enchantment[org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.ENCHANTMENTS];
     /** How many were made: with it a table is known unchanged without a look at all its places. */
     public static volatile int mcc$made;
-    public static final Enchantment[] enchantmentsBookList;
+    public static Enchantment[] enchantmentsBookList;
     public static final Enchantment protection = new EnchantmentProtection(0, 10, 0);
     public static final Enchantment fireProtection = new EnchantmentProtection(1, 5, 1);
     public static final Enchantment featherFalling = new EnchantmentProtection(2, 5, 2);
@@ -197,8 +197,11 @@ public class Enchantment {
         return true;
     }
 
+    /** Forge 1.7.10: books of this enchantment are listed (a librarian's trades): the game's list holds only its own. */
     public static void addToBookList(Enchantment enchantment) {
-        // Binary compatibility only. The public book snapshot is built from enchantmentsList,
-        // not from these calls. Do not retain a second, write-only list of mod instances.
+        for (Enchantment listed : enchantmentsBookList) if (listed == enchantment) return; // registered again: one entry is enough
+        Enchantment[] more = java.util.Arrays.copyOf(enchantmentsBookList, enchantmentsBookList.length + 1);
+        more[more.length - 1] = enchantment;
+        enchantmentsBookList = more;
     }
 }

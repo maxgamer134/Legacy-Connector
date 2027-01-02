@@ -79,6 +79,14 @@ public final class Draw1144 {
         draw(quads(model, null), quad -> quadColor(quad, color, stack));
     }
 
+    /**
+     * Forge 28's {@code ForgeHooksClient.renderLitItem(renderer, model, color, stack)}: the model's quads with the light baked into their vertices kept,
+     * which NeoForge's {@code putBulkData} does itself.
+     */
+    public static void renderLitItem(ItemRenderer renderer, BakedModel model, int color, ItemStack stack) {
+        renderModelLists(renderer, model, color, stack);
+    }
+
     /** {@code renderQuadList(builder, quads, color, stack)}: the quads into the mod's own builder. */
     public static void renderQuadList(ItemRenderer renderer, CompatBufferBuilder builder, List<BakedQuad> quads, int color, ItemStack stack) {
         for (BakedQuad quad : quads) org.kylebeep.legacyconnector.v1_14_4.client.model.Quads1144.renderQuadColor(builder, quad, quadColor(quad, color, stack));

@@ -846,6 +846,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             fabric.run(cacheDir, index, CarriedMods.real(nativeModArchives, CarriedMods.store(modsDir)), loaderBuildId());
             fabricNotes = List.copyOf(fabric.loaded);
             notSupportedNotes.addAll(fabric.notLoaded);
+            for (String line : fabric.errors) pipeline.addIssue(ModLoadingIssue.error("{0}", line));
             for (String line : fabric.notices) pipeline.addIssue(ModLoadingIssue.warning("{0}", line));
             for (String line : LeftOutJars.unreadFolders(modsDir, modDirs)) {
                 LOG.warn("Legacy Connector: {}", line);

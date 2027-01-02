@@ -25,7 +25,12 @@ import org.slf4j.LoggerFactory;
  * so the legacy tile entity sees exactly the data it wrote, and forwards ticking and description packets.
  */
 public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legacyconnector.core.perf.StaticTickers.Host, org.kylebeep.legacyconnector.core.UnchangedChunkSaves.Tile,
-        org.kylebeep.legacyconnector.core.LeftHost, org.kylebeep.legacyconnector.core.GuestDispenser.Host {
+        org.kylebeep.legacyconnector.core.LeftHost, org.kylebeep.legacyconnector.core.GuestDispenser.Host, org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return mcc$legacyIfPresent();
+    }
+
     @Override
     public net.minecraft.world.level.block.entity.DispenserBlockEntity mcc$dispenser(
             net.minecraft.world.level.block.entity.BlockEntityType<? extends net.minecraft.world.level.block.entity.DispenserBlockEntity> type) {
@@ -515,7 +520,25 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         update(te);
     }
 
+    /** {@link org.kylebeep.legacyconnector.core.FirstTickHold}: the ticks waited before the first one. */
+    private int heldTicks;
+    /** {@link org.kylebeep.legacyconnector.core.VillageFirstTick}: the village's chunks still to come. */
+    private long[] villageAsked;
+
     private void update(TileEntity te) {
+        if (heldTicks != org.kylebeep.legacyconnector.core.FirstTickHold.STARTED) {
+            heldTicks = level instanceof net.minecraft.server.level.ServerLevel server ? org.kylebeep.legacyconnector.core.FirstTickHold.next(heldTicks,
+                    () -> {
+                        boolean generated = org.kylebeep.legacyconnector.core.FirstTickHold.take(server, worldPosition);
+                        if (generated) villageAsked = org.kylebeep.legacyconnector.core.VillageFirstTick.ask(server, worldPosition);
+                        return generated;
+                    },
+                    () -> org.kylebeep.legacyconnector.core.VillageFirstTick.missing(server, villageAsked)
+                            || org.kylebeep.legacyconnector.core.FirstTickHold.onTheWay(server, new net.minecraft.world.level.ChunkPos(worldPosition)))
+                    : org.kylebeep.legacyconnector.core.FirstTickHold.STARTED;
+            if (heldTicks != org.kylebeep.legacyconnector.core.FirstTickHold.STARTED) return;
+            villageAsked = null;
+        }
         var outer = org.kylebeep.legacyconnector.core.TileTickReads.enter(this);
         try {
             te.updateEntity();
@@ -537,6 +560,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         // and the ticket would be gone from the world's save.
         if (legacy != null && !chunkUnloading && arrivesWith == null) invalidateLegacy(legacy);
         HOSTS.remove(level, this);
+        if (level instanceof net.minecraft.server.level.ServerLevel) org.kylebeep.legacyconnector.core.FirstTickHold.take(level, worldPosition); // broken before its first tick
         super.setRemoved();
     }
 

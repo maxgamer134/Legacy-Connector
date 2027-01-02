@@ -13,6 +13,7 @@ technical documentation; the [README](../../README.md) has installation and the 
 | [Cache and Redistribution](Cache-and-Redistribution.md) | What the translation cache contains, the provenance watermark, why translated jars are not loaded from mods/ |
 | [Bridges](Bridges.md) | Outdated dependencies replaced by modern mods, and every engine bridge with its state |
 | [Library candidates](Library-Candidates.md) | Modern libraries that could replace hand-rolled code |
+| [Behaviour changes](Behaviour-Changes.md) | What changed in behaviour and data between the versions old mods were written for and 1.21.1, and what the layer does about each |
 | [World generation](World-Generation.md) | Biomes, world types, structures, fluids and input |
 | [Versions in between](In-Between-Versions.md) | Mods for releases such as 1.12.1, 1.16.4 or 1.19.4: what happens with them and how well they fit |
 | [Original worlds](Original-Worlds.md) | Converting a world saved by 1.7.10 to 1.12.2 Forge |

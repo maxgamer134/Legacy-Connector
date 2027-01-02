@@ -1,8 +1,8 @@
 # KyleBeep/Legacy-Connector#312, RedPower 2.0pr5b2 (1.2.5): while a motor moves frames, what they carry was not drawn (frames, panels, machine faces invisible, a button as a stone block).
-# Three frames on a motor carry a chest, a project table, an alloy furnace, a deployer (at the west end) and a button on the camera's side.
+# Three frames on a motor carry a chest, a project table, an alloy furnace, a deployer (at the west end), a button on the camera's side and a button on the ground of a fourth frame (1.8+ placement).
 # The project table and the alloy furnace are metadata 3 and 0 of RedPower's appliance block, which has no name of its own: mod_redpowercore:block137 (its configured id). The server's ticks are frozen while the blocks are in the moving state, so the
 # pictures show how the client draws them there; three ticks are then stepped for a picture in the middle of the slide.
-# judge: -moving and -sliding show the frames, the project table, the alloy furnace and the deployer with their faces and the small button, as in -before; only the chest is a crate (RedPower's own).
+# judge: -moving and -sliding show the frames, the project table, the alloy furnace and the deployer with their faces and both small buttons, as in -before; only the chest is a crate (RedPower's own; not drawn yet while the game's ticks stand still), and a chest again in -after.
 failures: all
 mods: 1.2.5 RedPowerCore-2.0pr5b2
 mods: 1.2.5 RedPowerWiring-2.0pr5b2
@@ -26,19 +26,23 @@ js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDecla
 js dMove=function(r,x){return dS(function(w,p){var t=dMotor(w.getBlockEntity(new dPos(x,149,6)));if(t==null)return 'NO MOTOR';var I=Java.type('java.lang.Integer'),B=Java.type('java.lang.Boolean');dField(t,'Rotation',I.valueOf(r));var m=t.getClass().getDeclaredMethod('pickFrame');m.setAccessible(true);m.invoke(t);dField(t,'Active',B.TRUE);t.updateBlock();return 'MOVE '+dField(t,'MovePos')+' side '+dField(t,'MoveDir');});}; 'ready'
 js dCarried=function(){var o=[];mc.executeBlocking(function(){for(var x=-3;x<=3;x++)for(var y=150;y<=151;y++)for(var z=5;z<=6;z++){var p=new dPos(x,y,z);if(!/redpowermachine:rpframe/.test(String(mc.level.getBlockState(p))))continue;var b=mc.level.getBlockEntity(p),t=b==null?null:dMotor(b);if(t==null){o.push(x+','+y+','+z+'=none');continue;}var m=t.getClass().getSimpleName()=='TileFrameMoving'?dField(t,'movingTileEntity'):null;o.push(x+','+y+','+z+'='+t.getClass().getSimpleName()+':'+(m==null?'-':m.getClass().getSimpleName()));}});var r='CARRIED '+o.join(' ');log.info(r);return r;}; 'ready'
 cmd /setblock 0 149 6 mod_redpowermachine:rpmachine[meta=7]
-cmd /fill -1 150 6 1 150 6 mod_redpowermachine:rpframe[meta=0]
+cmd /fill -1 150 6 2 150 6 mod_redpowermachine:rpframe[meta=0]
 cmd /setblock -1 151 6 minecraft:chest[facing=north]
 cmd /setblock 0 151 6 mod_redpowercore:block137[meta=3]
 cmd /setblock 1 151 6 mod_redpowercore:block137[meta=0]
 cmd /setblock -2 150 6 mod_redpowermachine:rpmachine[meta=0]
 cmd /setblock -1 150 5 minecraft:stone_button[face=wall,facing=north]
+cmd /setblock 2 151 6 minecraft:stone_button[face=floor,facing=north]
 wait 40
-expect ^ROW (?=.*block137\}\[meta=3)(?=.*block137\}\[meta=0).*stone_button :: (function(){var o='';server.executeBlocking(function(){[[-1,151,6],[0,151,6],[1,151,6],[-1,150,5]].forEach(function(a){o+=' '+server.overworld().getBlockState(new dPos(a[0],a[1],a[2]));});});var r='ROW'+o;log.info(r);return r;})()
+expect ^ROW (?=.*block137\}\[meta=3)(?=.*block137\}\[meta=0).*stone_button :: (function(){var o='';server.executeBlocking(function(){[[-1,151,6],[0,151,6],[1,151,6],[-1,150,5],[2,151,6]].forEach(function(a){o+=' '+server.overworld().getBlockState(new dPos(a[0],a[1],a[2]));});});var r='ROW'+o;log.info(r);return r;})()
 shot rp125c-before
 cmd /tick freeze
 expect ^MOVE :: dMove(0,0)
 wait 20
 expect ^CARRIED (?=.*TileFrameMoving:TileFrame)(?=.*TileFrameMoving:TileAdvBench)(?=.*TileFrameMoving:TileAlloyFurnace) :: dCarried()
+# the box the layer gives each carried button for the block and metadata the frame holds (what RedPower's renderer draws it with): 0.250 on a wall, 0.125 high on the ground
+js dButtons=function(){var o=[];mc.executeBlocking(function(){var V=Java.type('legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess'),b=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Blocks').stone_button;for(var x=-3;x<=3;x++)for(var y=150;y<=151;y++)for(var z=5;z<=6;z++){var e=mc.level.getBlockEntity(new dPos(x,y,z)),t=e==null?null:dMotor(e);if(t==null||t.getClass().getSimpleName()!='TileFrameMoving'||dField(t,'movingBlockID')!=77)continue;var m=dField(t,'movingBlockMeta'),W=Java.extend(V,{getBlock:function(a,c,d){return b;},getBlockMetadata:function(a,c,d){return m;}});b.setBlockBounds(0,0,0,1,1,1);b.setBlockBoundsBasedOnState(new W(),0,0,0);o.push('meta='+m+' h='+(b.getBlockBoundsMaxY()-b.getBlockBoundsMinY()).toFixed(3));}});var r='BUTTONS '+o.sort().join(' ');log.info(r);return r;}; 'ready'
+expect ^BUTTONS (?=.*meta=4 h=0\.250)(?=.*meta=5 h=0\.125) :: dButtons()
 shot rp125c-moving
 cmd /tick step 3
 wait 20
@@ -46,4 +50,4 @@ shot rp125c-sliding
 cmd /tick unfreeze
 wait 40
 shot rp125c-after
-expect ^ROW .*(?:block137\}\[meta=3|project_table\}).* :: (function(){var o='';server.executeBlocking(function(){[[-2,151,6],[-1,151,6],[0,151,6],[-2,150,5]].forEach(function(a){o+=' '+server.overworld().getBlockState(new dPos(a[0],a[1],a[2]));});});var r='ROW'+o;log.info(r);return r;})()
+expect ^ROW .*(?:block137\}\[meta=3|project_table\}).* :: (function(){var o='';server.executeBlocking(function(){[[-2,151,6],[-1,151,6],[0,151,6],[-2,150,5],[1,151,6]].forEach(function(a){o+=' '+server.overworld().getBlockState(new dPos(a[0],a[1],a[2]));});});var r='ROW'+o;log.info(r);return r;})()

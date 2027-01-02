@@ -1,0 +1,40 @@
+# Fabric 1.20.1, what only a client shows: a command listener of Architectury takes a command back, the reach-entity-attributes library (nested in Zenith
+# Attributes) changes how far the player reaches, and an item put into a Trinkets slot is still there after the world is left and joined again.
+# Jars: tools/dev/verify/jars/client/fabric1201-play.json.
+mods: fabric-1.20.1 architectury-9.2.14-fabric.jar
+mods: fabric-1.20.1 fakerlib-0.1.5.jar
+mods: fabric-1.20.1 zenith_attributes_renewed-1.1.0.jar
+mods: fabric-1.20.1 trinkets-3.7.2.jar
+mods: fabric-1.20.1 trinketlantern-1.0.1.jar
+mods: . cardinal-components-api-6.1.3.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+prop: legacyconnector.fabric1201=true
+failures: all
+wait 40
+expect ^loaded( true){3}$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'loaded '+['architectury','trinkets','trinketlantern'].map(function(i){return M.isLoaded(i);}).join(' ');})()
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 20
+wait 20
+# walking, with the mods' hooks of the step height and the attributes they give every living entity
+walk forward 20
+walk back 20
+# Architectury: a command listener that takes "time set midnight" back, and only that
+cmd /time set noon
+js (function(){var A=Java.type('dev.architectury.event.EventActor');var R=Java.type('dev.architectury.event.EventResult');Java.type('dev.architectury.event.events.common.CommandPerformEvent').EVENT.register(new A(function(e){var t=''+e.getResults().getReader().getString();return t.indexOf('time set midnight')>=0?R.interruptFalse():R.pass();}));return 'listening';})()
+cmd /time set midnight
+wait 20
+expect ^kept true$ :: 'kept '+((mc.level.getDayTime()%24000)<12000)
+# reach: 1.21.1's 4.5 blocks and a creative player's 0.5 more, and the library's 3
+expect ^reach 5(\.0)?$ :: 'reach '+mc.player.blockInteractionRange()
+cmd /attribute @s reach-entity-attributes:reach base set 3
+wait 20
+expect ^reach 8(\.0)?$ :: 'reach '+mc.player.blockInteractionRange()
+# Trinkets: the lantern worn, the world left and joined again
+expect ^worn trinketlantern: :: (function(){var r='';server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);var Id=Java.type('net.minecraft.resources.ResourceLocation');var I=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;var keys=I.keySet().toArray();var item=null;for(var i=0;i<keys.length;i++){if((''+keys[i]).indexOf('trinketlantern:')==0){item=I.get(keys[i]);break;}}var c=Java.type('dev.emi.trinkets.api.TrinketsApi').getTrinketComponent(p).get().getInventory();var g=c.values().iterator();while(g.hasNext()){var s=g.next().values().iterator();if(s.hasNext()){s.next().setItem(0,new (Java.type('net.minecraft.world.item.ItemStack'))(item));r='worn '+item;return;}}r='no trinket slot';});return r;})()
+wait 20
+restart
+wait 40
+expect ^worn true$ :: (function(){var r='worn false';var s=mc.getSingleplayerServer();s.executeBlocking(function(){var p=s.getPlayerList().getPlayers().get(0);var c=Java.type('dev.emi.trinkets.api.TrinketsApi').getTrinketComponent(p).get().getInventory();var g=c.values().iterator();while(g.hasNext()){var v=g.next().values().iterator();while(v.hasNext()){var inv=v.next();for(var i=0;i<inv.getContainerSize();i++){if((''+inv.getItem(i).getItem()).indexOf('trinketlantern:')>=0)r='worn true';}}}});return r;})()
+shot fabric1201-play-rejoined

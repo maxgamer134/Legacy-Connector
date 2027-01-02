@@ -1,125 +1,60 @@
 kind	member	mods	sites	example mods	example sites
-override-never-called	vb1_7_3:net/minecraft/block/Block.getTickRate()I	7	8	1.7.3 portalgun v5-root, ForceField 1-0 1-7-3 into mods folder, NetherCraftv1.9b - Server-Side	legacyconnector_b173/portalgun/Portal_BlockCube.getTickRate, legacyconnector_b173/aether/BlockFloating.getTickRate
-override-never-called	vb1_7_3:net/minecraft/world/gen/feature/Feature.generate(Lnet/minecraft/world/World;Ljava/util/Random;III)Z	6	24	Millenaire0.9-millenaire, NetherCraftv1.9b - Server-Side, aether 1.7.3 v1.01-root	legacyconnector_b173/aether/AetherGenBuildings.generate, legacyconnector_b173/battletowers/WorldGenTower.generate
-override-never-called	vb1_7_3:net/minecraft/block/Block.canGrow(Lnet/minecraft/world/World;III)Z	6	14	NetherCraftv1.9b - Server-Side, RedstoneLogicGates, flipflop 1-1 1-7-3 into mods folder	legacyconnector_b173/flipflop/BlockFlipFlop.canGrow, legacyconnector_b173/glowstoneseeds/BlockGlowstoneSeed.canGrow
-override-never-called	vb1_7_3:net/minecraft/client/render/entity/model/EntityModel.setAngles(FFFFFF)V	5	34	BabyAnimals, DrZharks MoCreatures Mod v2.12.2 1-MoCreatures, aether 1.7.3 v1.01-root	legacyconnector_b173/aether/ModelAechorPlant.setAngles, legacyconnector_b173/babyanimals/ModelCalf.setAngles
-override-never-called	vb1_7_3:net/minecraft/block/Block.onDestroyedByExplosion(Lnet/minecraft/world/World;III)V	4	5	NetherCraftv1.9b - Server-Side, ee-v3.53scok-ModEqEx3.53scok, industrialcraft v8.55 02-root	legacyconnector_b173/ee/BlockNova.onDestroyedByExplosion, legacyconnector_b173/industrialcraft/BlockItnt.onDestroyedByExplosion
-override-never-called	vb1_7_3:net/minecraft/block/Block.getHardness(Lnet/minecraft/entity/player/PlayerEntity;)F	2	4	IronFence 1-1, melaphyre 1-4 1-7-3 into minecraft jar	legacyconnector_b173/ironfence/BlockFenceIron.getHardness, legacyconnector_b173/melaphyre/BlockGem.getHardness
-override-never-called	vb1_7_3:net/minecraft/entity/Entity.read(Lnet/minecraft/nbt/NbtCompound;)V	2	3	ClayMan, mod Zeppelin-client	legacyconnector_b173/clayman/EntityClayMan.read, Zeppelin/MasterCraftEntity.read
-override-never-called	vb1_7_3:net/minecraft/entity/Entity.write(Lnet/minecraft/nbt/NbtCompound;)V	2	3	ClayMan, mod Zeppelin-client	legacyconnector_b173/clayman/EntityClayMan.write, Zeppelin/MasterCraftEntity.write
-override-never-called	vb1_7_3:net/minecraft/world/dimension/Dimension.isValidSpawnPoint(II)Z	2	2	aether 1.7.3 v1.01-root, labyrinths	legacyconnector_b173/aether/WorldProviderAether.isValidSpawnPoint, legacyconnector_b173/labyrinths/WorldProviderLabyrinth.isValidSpawnPoint
-override-never-called	vb1_7_3:net/minecraft/screen/slot/Slot.getBackgroundTextureId()I	1	2	Millenaire0.9-millenaire	legacyconnector_b173/millenaire/MLCraftingInventoryTrade$MerchantSlot.getBackgroundTextureId
-override-never-called	vb1_7_3:net/minecraft/block/PortalBlock.create(Lnet/minecraft/world/World;III)Z	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/BlockAetherPortal.create
-override-never-called	vb1_7_3:net/minecraft/client/gui/screen/Screen.onMouseEvent()V	1	1	1.7.3 ReiMinimap	reifnsk/minimap/GuiWaypointScreen.onMouseEvent
-override-never-called	vb1_7_3:net/minecraft/client/gui/screen/Screen.tickInput()V	1	1	1.7.3  Somnia	legacyconnector_b173/somnia/mod_Somnia_GuiBed.tickInput
-override-never-called	vb1_7_3:net/minecraft/client/input/KeyboardInput.reset()V	1	1	MC 1.7.3 Beta - Smart Moving 1.8-SmartMoving for ModLoader	legacyconnector_b173/smartmoving/net/minecraft/move/MovementInputFromOptions.reset
-override-never-called	vb1_7_3:net/minecraft/client/input/KeyboardInput.update(Lnet/minecraft/entity/player/PlayerEntity;)V	1	1	MC 1.7.3 Beta - Smart Moving 1.8-SmartMoving for ModLoader	legacyconnector_b173/smartmoving/net/minecraft/move/MovementInputFromOptions.update
-override-never-called	vb1_7_3:net/minecraft/client/input/KeyboardInput.updateKey(IZ)V	1	1	MC 1.7.3 Beta - Smart Moving 1.8-SmartMoving for ModLoader	legacyconnector_b173/smartmoving/net/minecraft/move/MovementInputFromOptions.updateKey
-override-never-called	vb1_7_3:net/minecraft/client/model/ModelPart.renderForceTransform(F)V	1	1	MC 1.7.3 Beta - Smart Moving 1.8-SmartMoving for ModLoader	legacyconnector_b173/smartmoving/net/minecraft/move/ModelRotationRenderer.renderForceTransform
-override-never-called	vb1_7_3:net/minecraft/client/option/GameOptions.load()V	1	1	MC 1.7.3 Beta - Smart Moving 1.8-SmartMoving for ModLoader	legacyconnector_b173/smartmoving/net/minecraft/move/GameSettings.load
-override-never-called	vb1_7_3:net/minecraft/entity/Entity.isInFluid(Lnet/minecraft/block/material/Material;)Z	1	1	SAPI	legacyconnector_b173/sapi/SAPIEntityPlayerSP.isInFluid
-override-never-called	vb1_7_3:net/minecraft/entity/player/ClientPlayerEntity.dropSelectedItem()V	1	1	SAPI	legacyconnector_b173/sapi/SAPIEntityPlayerSP.dropSelectedItem
-override-never-called	vb1_7_3:net/minecraft/entity/player/ClientPlayerEntity.updateKey(IZ)V	1	1	SAPI	legacyconnector_b173/sapi/SAPIEntityPlayerSP.updateKey
-override-never-called	vb1_7_3:net/minecraft/entity/player/PlayerEntity.closeHandledScreen()V	1	1	SAPI	legacyconnector_b173/sapi/SAPIEntityPlayerSP.closeHandledScreen
-override-never-called	vb1_7_3:net/minecraft/entity/player/PlayerEntity.trySleep(III)Lnet/minecraft/entity/player/SleepAttemptResult;	1	1	SAPI	legacyconnector_b173/sapi/SAPIEntityPlayerSP.trySleep
-override-never-called	vb1_7_3:net/minecraft/src/BaseModMp.HandlePacket(Lnet/minecraft/src/Packet230ModLoader;)V	1	1	industrialcraft v8.55 02-root	legacyconnector_b173/industrialcraft/mod_IndustrialCraft.HandlePacket
-override-never-called	vb1_7_3:net/minecraft/world/World.method_1781()Lnet/minecraft/world/biome/source/BiomeSource;	1	1	mod Zeppelin-client	Zeppelin/BlockGrid.method_1781
-override-never-called	vb1_7_3:net/minecraft/world/World.setBlocksDirty(IIIIII)V	1	1	mod Zeppelin-client	Zeppelin/BlockGrid.setBlocksDirty
-override-never-called	vb1_7_3:net/minecraft/world/biome/Biome.getRandomTreeFeature(Ljava/util/Random;)Lnet/minecraft/world/gen/feature/Feature;	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/BiomeGenAether.getRandomTreeFeature
-override-never-called	vb1_7_3:net/minecraft/world/biome/source/BiomeSource.getBiome(Lnet/minecraft/util/math/ChunkPos;)Lnet/minecraft/world/biome/Biome;	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/WorldChunkManagerAether.getBiome
-override-never-called	vb1_7_3:net/minecraft/world/biome/source/BiomeSource.getTemperature(II)D	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/WorldChunkManagerAether.getTemperature
-field-read-never-updated	vb1_7_3:net/minecraft/entity/LivingEntity.interpolateOnly:Z	5	9	BabyAnimals, DrZharks MoCreatures Mod v2.12.2 1-MoCreatures, SAPI	legacyconnector_b173/babyanimals/EntityTameWolf.tickMovement, legacyconnector_b173/mocreatures/EntityCustomWM.tickMovement
-field-read-never-updated	vb1_7_3:net/minecraft/entity/LivingEntity.scoreAmount:I	2	6	DrZharks MoCreatures Mod v2.12.2 1-MoCreatures, battletowers-root	legacyconnector_b173/battletowers/EntityGolem.mcc$actor$0$onKilledBy, legacyconnector_b173/mocreatures/EntityHorse.mcc$actor$4$onKilledBy
-field-read-never-updated	vb1_7_3:net/minecraft/entity/Entity.skinUrl:Ljava/lang/String;	2	5	DrZharks MoCreatures Mod v2.12.2 1-MoCreatures, mod Fossil	legacyconnector_b173/mocreatures/RenderOgre.mcc$actor$2$render, legacyconnector_b173/fossil/RenderRaptor.mcc$actor$0$func_177_a
-field-read-never-updated	vb1_7_3:net/minecraft/client/render/texture/DynamicTexture.anaglyph:Z	2	4	Millenaire0.9-millenaire, plasticcraft  v2.1.3 -root	legacyconnector_b173/millenaire/MLTextureDwarvesAmulet.tick, legacyconnector_b173/plasticcraft/TextureAnimStrip.tick
-field-read-never-updated	vb1_7_3:net/minecraft/entity/LivingEntity.swingAnimationProgress:F	2	2	MC 1.7.3 Beta - Smart Moving 1.8-SmartMoving for ModLoader, plasticcraft  v2.1.3 -root	legacyconnector_b173/smartmoving/net/minecraft/move/SmartMoving.correctOnUpdate, legacyconnector_b173/plasticcraft/BlockJello.mcc$actor$2$c
-field-read-never-updated	vb1_7_3:net/minecraft/world/World.ambientDarkness:I	2	2	1.7.3 ReiMinimap, mod Zeppelin-client	reifnsk/minimap/ReiMinimap.mapCalc, Zeppelin/BlockGrid.getLightValue
-field-read-never-updated	vb1_7_3:net/minecraft/entity/Entity.pushSpeedReduction:F	1	2	industrialcraft v8.55 02-root	legacyconnector_b173/industrialcraft/EntityIndustrialCart.mcc$actor$2$onCollision
-field-read-never-updated	vb1_7_3:net/minecraft/entity/player/PlayerEntity.prevCapeX:D	1	2	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/RenderPlayerAether.mcc$actor$5$renderCape
-field-read-never-updated	vb1_7_3:net/minecraft/entity/player/PlayerEntity.prevCapeY:D	1	2	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/RenderPlayerAether.mcc$actor$5$renderCape
-field-read-never-updated	vb1_7_3:net/minecraft/entity/player/PlayerEntity.prevCapeZ:D	1	2	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/RenderPlayerAether.mcc$actor$5$renderCape
-field-read-never-updated	vb1_7_3:net/minecraft/entity/player/PlayerEntity.prevStepBobbingAmount:F	1	2	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/RenderPlayerAether.mcc$actor$5$renderCape
-field-read-never-updated	vb1_7_3:net/minecraft/client/Minecraft.focused:Z	1	1	ee-v3.53scok-ModEqEx3.53scok	legacyconnector_b173/ee/mod_EE.KeyboardEvent
-field-read-never-updated	vb1_7_3:net/minecraft/client/model/ModelPart.hidden:Z	1	1	MC 1.7.3 Beta - Smart Moving 1.8-SmartMoving for ModLoader	legacyconnector_b173/smartmoving/net/minecraft/move/ModelRotationRenderer.preRender
-field-read-never-updated	vb1_7_3:net/minecraft/entity/Entity.chunkX:I	1	1	1.7.3 ReiMinimap	reifnsk/minimap/ReiMinimap.mapCalc
-field-read-never-updated	vb1_7_3:net/minecraft/entity/Entity.chunkZ:I	1	1	1.7.3 ReiMinimap	reifnsk/minimap/ReiMinimap.mapCalc
-field-read-never-updated	vb1_7_3:net/minecraft/entity/Entity.horizontalSpeed:F	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/RenderPlayerAether.mcc$actor$5$renderCape
-field-read-never-updated	vb1_7_3:net/minecraft/entity/Entity.isPersistent:Z	1	1	mod Zeppelin-client	Zeppelin/MasterCraftEntity.tick
-field-read-never-updated	vb1_7_3:net/minecraft/entity/Entity.minBrightness:F	1	1	mod Zeppelin-client	Zeppelin/BlockGridEntity.getBrightnessAtEyes
-field-read-never-updated	vb1_7_3:net/minecraft/entity/LivingEntity.lastHealth:I	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/mod_Aether.renderHearts
-field-read-never-updated	vb1_7_3:net/minecraft/entity/LivingEntity.lerpY:D	1	1	SAPI	legacyconnector_b173/sapi/SAPIEntityPlayerSP.tickMovement
-field-read-never-updated	vb1_7_3:net/minecraft/entity/player/PlayerEntity.capeX:D	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/RenderPlayerAether.mcc$actor$5$renderCape
-field-read-never-updated	vb1_7_3:net/minecraft/entity/player/PlayerEntity.capeY:D	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/RenderPlayerAether.mcc$actor$5$renderCape
-field-read-never-updated	vb1_7_3:net/minecraft/entity/player/PlayerEntity.capeZ:D	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/RenderPlayerAether.mcc$actor$5$renderCape
-field-read-never-updated	vb1_7_3:net/minecraft/entity/player/PlayerEntity.stepBobbingAmount:F	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/RenderPlayerAether.mcc$actor$5$renderCape
-field-read-never-updated	vb1_7_3:net/minecraft/item/ItemStack.bobbingAnimationTime:I	1	1	InvTweaks	legacyconnector_b173/invtweaks/InvTweaks.onItemPickup
-field-read-never-updated	vb1_7_3:net/minecraft/src/Packet230ModLoader.packetType:I	1	1	industrialcraft v8.55 02-root	legacyconnector_b173/industrialcraft/mod_IndustrialCraft.HandlePacket
-field-write-never-read	vb1_7_3:net/minecraft/entity/Entity.lastTickX:D	5	17	1.7.3 portalgun v5-root, BabyAnimals, NetherCraftv1.9b - Server-Side	legacyconnector_b173/portalgun/Portal_TileEntityPortal.mcc$actor$0$setPosition, legacyconnector_b173/aether/EntityLightningKnife.tick
-field-write-never-read	vb1_7_3:net/minecraft/entity/Entity.lastTickY:D	5	17	1.7.3 portalgun v5-root, BabyAnimals, NetherCraftv1.9b - Server-Side	legacyconnector_b173/portalgun/Portal_TileEntityPortal.mcc$actor$0$setPosition, legacyconnector_b173/aether/EntityLightningKnife.tick
-field-write-never-read	vb1_7_3:net/minecraft/entity/Entity.lastTickZ:D	5	17	1.7.3 portalgun v5-root, BabyAnimals, NetherCraftv1.9b - Server-Side	legacyconnector_b173/portalgun/Portal_TileEntityPortal.mcc$actor$0$setPosition, legacyconnector_b173/aether/EntityLightningKnife.tick
-field-write-never-read	vb1_7_3:net/minecraft/entity/LivingEntity.killedByOtherEntity:Z	2	13	DrZharks MoCreatures Mod v2.12.2 1-MoCreatures, Millenaire0.9-millenaire	legacyconnector_b173/mocreatures/EntityBigCat.setType, legacyconnector_b173/millenaire/MLEntityVillager.<init>
-field-write-never-read	vb1_7_3:net/minecraft/src/Packet230ModLoader.modId:I	2	8	1.7.3 portalgun v5-root, BlockHelper-1.0.0-b1.7.3-server	legacyconnector_b173/portalgun/Portal_BlockPortal.onBreak, legacyconnector_b173/blockhelper/mod_BlockHelper.mcc$actor$0$HandlePacket
-field-write-never-read	vb1_7_3:net/minecraft/entity/Entity.ignoreFrustumCull:Z	2	7	1.7.3 portalgun v5-root, aether 1.7.3 v1.01-root	legacyconnector_b173/portalgun/Portal_EntityAPG.<init>, legacyconnector_b173/aether/EntityAerwhale.<init>
-field-write-never-read	vb1_7_3:net/minecraft/client/gui/screen/Screen.passEvents:Z	2	3	aether 1.7.3 v1.01-root, ee-v3.53scok-ModEqEx3.53scok	legacyconnector_b173/aether/GuiInventoryMoreSlots.<init>, legacyconnector_b173/ee/GuiAlchest.<init>
-field-write-never-read	vb1_7_3:net/minecraft/entity/LivingEntity.prevHealth:I	2	2	aether 1.7.3 v1.01-root, ee-v3.53scok-ModEqEx3.53scok	legacyconnector_b173/aether/EntityProjectileBase.tick, legacyconnector_b173/ee/EntityProjectileBase1.tick
-field-write-never-read	vb1_7_3:net/minecraft/src/Packet230ModLoader.dataString:[Ljava/lang/String;	1	10	1.7.3 portalgun v5-root	legacyconnector_b173/portalgun/mod_PortalGun.getWorldPropsAsPacket
-field-write-never-read	vb1_7_3:net/minecraft/src/Packet230ModLoader.dataFloat:[F	1	8	1.7.3 portalgun v5-root	legacyconnector_b173/portalgun/Portal_BlockPortal.onBreak
-field-write-never-read	vb1_7_3:net/minecraft/network/packet/Packet.worldPacket:Z	1	6	1.7.3 portalgun v5-root	legacyconnector_b173/portalgun/Portal_BlockPortal.onBreak
-field-write-never-read	vb1_7_3:net/minecraft/entity/Entity.minBrightness:F	1	2	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/GuiInventoryMoreSlots.drawBackground
-field-write-never-read	vb1_7_3:net/minecraft/entity/Entity.fireImmunityTicks:I	1	1	labyrinths	legacyconnector_b173/labyrinths/ItemDivineArmor.mcc$actor$0$tick
-field-write-never-read	vb1_7_3:net/minecraft/entity/Entity.hasCollided:Z	1	1	mod Zeppelin-client	Zeppelin/MasterCraftEntity.move
-field-write-never-read	vb1_7_3:net/minecraft/entity/Entity.hearts:I	1	1	mod Fossil	legacyconnector_b173/fossil/EntityTRex.heal
-field-write-never-read	vb1_7_3:net/minecraft/entity/LivingEntity.lerpY:D	1	1	plasticcraft  v2.1.3 -root	legacyconnector_b173/plasticcraft/mod_PlasticCraft$Stun.tick
-field-write-never-read	vb1_7_3:net/minecraft/entity/player/ClientPlayerEntity.input:Lnet/minecraft/client/input/Input;	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/mod_Aether.OnTickInGame
-field-write-never-read	vb1_7_3:net/minecraft/entity/player/PlayerEntity.currentScreenHandler:Lnet/minecraft/screen/ScreenHandler;	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/EntityPlayerAether.<init>
-field-write-never-read	vb1_7_3:net/minecraft/entity/player/PlayerEntity.lastScreenDistortion:F	1	1	SAPI	legacyconnector_b173/sapi/SAPIEntityPlayerSP.tickMovement
-field-write-never-read	vb1_7_3:net/minecraft/entity/player/PlayerEntity.prevStepBobbingAmount:F	1	1	SAPI	legacyconnector_b173/sapi/SAPIEntityPlayerSP.tickMovement
-field-write-never-read	vb1_7_3:net/minecraft/entity/projectile/ArrowEntity.pickupAllowed:Z	1	1	labyrinths	legacyconnector_b173/labyrinths/ItemDivineArmor.mcc$actor$0$tick
-field-write-never-read	vb1_7_3:net/minecraft/entity/projectile/ArrowEntity.shake:I	1	1	1.7.3 portalgun v5-root	legacyconnector_b173/portalgun/Portal_TileEntityPortal.mcc$actor$4$portalEntity
-field-write-never-read	vb1_7_3:net/minecraft/screen/PlayerScreenHandler.isLocal:Z	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/ContainerPlayerMoreSlots.<init>
-call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glClear(I)V  [empty body]	3	7	1.7.3  Somnia, 1.7.3 ReiMinimap, aether 1.7.3 v1.01-root	legacyconnector_b173/somnia/mod_Somnia_SleepingScreenRenderer.func_597_c, reifnsk/minimap/ReiMinimap.renderRoundMap
-call-to-stub	vb1_7_3:net/minecraft/world/World.setBlocksDirty(IIIIII)V  [empty body]	2	8	1.7.3 portalgun v5-root, industrialcraft v8.55 02-root	legacyconnector_b173/portalgun/Portal_BlockCheckpoint.onBreak, legacyconnector_b173/industrialcraft/BlockEnergyomat.updateFurnaceBlockState
-call-to-stub	vb1_7_3:org/lwjgl/opengl/Display.update()V  [empty body]	2	2	1.7.3  Somnia, aether 1.7.3 v1.01-root	legacyconnector_b173/somnia/mod_Somnia_SleepingScreenRenderer.progressStagePercentage, legacyconnector_b173/aether/LoadingScreenRendererTrivia.progressStagePercentage
-call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glPopClientAttrib()V  [empty body]	1	6	1.7.3 ReiMinimap	reifnsk/minimap/ReiMinimap.onTickInGame
-call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glColorMask(ZZZZ)V  [empty body]	1	4	1.7.3 ReiMinimap	reifnsk/minimap/ReiMinimap.renderRoundMap
-call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glTexParameteri(III)V  [empty body]	1	4	1.7.3 ReiMinimap	reifnsk/minimap/GLTextureBufferedImage.register
-call-to-stub	vb1_7_3:net/minecraft/item/ItemStack.onRemoved(Lnet/minecraft/entity/player/PlayerEntity;)V  [empty body]	1	2	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/EntityValkyrie.mcc$actor$0$interact
-call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glAlphaFunc(IF)V  [empty body]	1	2	1.7.3 ReiMinimap	reifnsk/minimap/ReiMinimap.renderRoundMap
-call-to-stub	vb1_7_3:net/minecraft/block/Block.applyVelocity(Lnet/minecraft/world/World;IIILnet/minecraft/entity/Entity;Lnet/minecraft/util/math/Vec3d;)V  [empty body]	1	1	MC 1.7.3 Beta - Smart Moving 1.8-SmartMoving for ModLoader	legacyconnector_b173/smartmoving/net/minecraft/move/SmartMoving.reverseHandleMaterialAcceleration
-call-to-stub	vb1_7_3:net/minecraft/entity/player/PlayerInventory.inventoryTick()V  [empty body]	1	1	SAPI	legacyconnector_b173/sapi/SAPIEntityPlayerSP.tickMovement
-call-to-stub	vb1_7_3:net/minecraft/util/math/Box.resetCacheCount()V  [empty body]	1	1	1.7.3  Somnia	legacyconnector_b173/somnia/mod_Somnia_GuiBed.sleepUntil
-call-to-stub	vb1_7_3:net/minecraft/util/math/Vec3d.resetCacheCount()V  [empty body]	1	1	1.7.3  Somnia	legacyconnector_b173/somnia/mod_Somnia_GuiBed.sleepUntil
-call-to-stub	vb1_7_3:net/minecraft/world/gen/feature/Feature.prepare(DDD)V  [empty body]	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/ChunkProviderAether.decorate
-call-to-stub	vb1_7_3:org/lwjgl/input/Keyboard.create()V  [empty body]	1	1	InvTweaks	legacyconnector_b173/invtweaks/InvTweaks.unlockKeysIfNecessary
-call-to-stub	vb1_7_3:org/lwjgl/input/Keyboard.destroy()V  [empty body]	1	1	InvTweaks	legacyconnector_b173/invtweaks/InvTweaks.unlockKeysIfNecessary
-call-to-stub	vb1_7_3:org/lwjgl/input/Mouse.create()V  [empty body]	1	1	InvTweaks	net/invtweaks/logic/ShortcutsHandler.handleShortcut
-call-to-stub	vb1_7_3:org/lwjgl/input/Mouse.destroy()V  [empty body]	1	1	InvTweaks	net/invtweaks/logic/ShortcutsHandler.handleShortcut
-call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glLineWidth(F)V  [empty body]	1	1	mod Zeppelin-client	Zeppelin/RenderBlockGridEntity.mcc$actor$1$drawSelection
-call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glPushClientAttrib(I)V  [empty body]	1	1	1.7.3 ReiMinimap	reifnsk/minimap/ReiMinimap.onTickInGame
-call-to-constant-stub	vb1_7_3:net/minecraft/client/color/world/FoliageColors.getBirchColor()I  [returns constant 8431445]	2	2	1.7.3 ReiMinimap, palmLeaves	reifnsk/minimap/Environment.<clinit>, legacyconnector_b173/palmleaves/BlockPalmLeaves.getColorMultiplier
-call-to-constant-stub	vb1_7_3:net/minecraft/client/color/world/FoliageColors.getSpruceColor()I  [returns constant 6396257]	2	2	1.7.3 ReiMinimap, palmLeaves	reifnsk/minimap/Environment.<clinit>, legacyconnector_b173/palmleaves/BlockPalmLeaves.getColorMultiplier
-call-to-constant-stub	vb1_7_3:org/lwjgl/input/Mouse.isInsideWindow()Z  [returns constant 1]	2	2	1.7.3  Somnia, InvTweaks	legacyconnector_b173/somnia/mod_Somnia_SleepingScreenRenderer.progressStagePercentage, legacyconnector_b173/invtweaks/InvTweaks.unlockKeysIfNecessary
-call-to-constant-stub	vb1_7_3:net/minecraft/screen/slot/Slot.getBackgroundTextureId()I  [returns constant -1]	1	1	Millenaire0.9-millenaire	legacyconnector_b173/millenaire/MLGuiTrade.drawSlot
-call-to-constant-stub	vb1_7_3:org/lwjgl/input/Keyboard.isCreated()Z  [returns constant 1]	1	1	InvTweaks	legacyconnector_b173/invtweaks/InvTweaks.unlockKeysIfNecessary
-override-shim-only	vb1_7_3:net/minecraft/block/PlantBlock.canPlantOnTop(I)Z	5	8	NetherCraftv1.9b - Server-Side, aether 1.7.3 v1.01-root, mod Fossil	legacyconnector_b173/aether/BlockAetherSapling.canPlantOnTop, legacyconnector_b173/fossil/BlockFern.canPlantOnTop
-override-shim-only	vb1_7_3:net/minecraft/block/PlantBlock.canGrow(Lnet/minecraft/world/World;III)Z	2	5	NetherCraftv1.9b - Server-Side, mod Fossil	legacyconnector_b173/fossil/BlockFern.canGrow, legacyconnector_b173/nether/BlockNethershroom.canGrow
-override-shim-only	vb1_7_3:net/minecraft/entity/player/PlayerEntity.getBlockBreakingSpeed(Lnet/minecraft/block/Block;)F	2	2	SAPI, aether 1.7.3 v1.01-root	legacyconnector_b173/aether/EntityPlayerAether.getBlockBreakingSpeed, legacyconnector_b173/sapi/SAPIEntityPlayerSP.getBlockBreakingSpeed
-override-shim-only	vb1_7_3:net/minecraft/block/Block.setupRenderBoundingBox()V	1	1	plasticcraft  v2.1.3 -root	legacyconnector_b173/plasticcraft/BlockJello.setupRenderBoundingBox
-override-shim-only	vb1_7_3:net/minecraft/world/World.blockUpdateEvent(III)V	1	1	mod Zeppelin-client	Zeppelin/BlockGrid.blockUpdateEvent
-override-shim-only	vb1_7_3:net/minecraft/world/World.getTime()J	1	1	mod Zeppelin-client	Zeppelin/BlockGrid.getTime
-override-shim-only	vb1_7_3:net/minecraft/world/World.method_1782(III)F	1	1	mod Zeppelin-client	Zeppelin/BlockGrid.method_1782
-override-shim-only	vb1_7_3:net/minecraft/world/World.worldEvent(Lnet/minecraft/entity/player/PlayerEntity;IIIII)V	1	1	mod Zeppelin-client	Zeppelin/BlockGrid.worldEvent
-override-shim-only	vb1_7_3:net/minecraft/world/biome/source/BiomeSource.create([DIIII)[D	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/WorldChunkManagerAether.create
-field-write-self-read	vb1_7_3:net/minecraft/entity/player/ClientPlayerEntity.input:Lnet/minecraft/client/input/Input;	2	5	MC 1.7.3 Beta - Smart Moving 1.8-SmartMoving for ModLoader, SAPI	legacyconnector_b173/smartmoving/net/minecraft/move/SmartMovingMod.ReplaceEntityPlayer, legacyconnector_b173/sapi/DimensionBase.respawn
-field-write-self-read	vb1_7_3:net/minecraft/entity/Entity.id:I	2	4	MC 1.7.3 Beta - Smart Moving 1.8-SmartMoving for ModLoader, SAPI	legacyconnector_b173/smartmoving/net/minecraft/move/SmartMovingMod.ReplaceEntityPlayer, legacyconnector_b173/sapi/DimensionBase.respawn
-field-write-self-read	vb1_7_3:net/minecraft/src/Packet230ModLoader.packetType:I	1	20	1.7.3 portalgun v5-root	legacyconnector_b173/portalgun/mod_PortalGun.getWorldPropsAsPacket
-field-write-self-read	vb1_7_3:net/minecraft/src/Packet230ModLoader.dataInt:[I	1	12	1.7.3 portalgun v5-root	legacyconnector_b173/portalgun/mod_PortalGun.getWorldPropsAsPacket
-field-write-self-read	vb1_7_3:net/minecraft/entity/player/PlayerEntity.screenDistortion:F	1	4	SAPI	legacyconnector_b173/sapi/SAPIEntityPlayerSP.tickMovement
-field-write-self-read	vb1_7_3:net/minecraft/entity/player/PlayerEntity.portalCooldown:I	1	2	SAPI	legacyconnector_b173/sapi/SAPIEntityPlayerSP.tickMovement
-field-write-self-read	vb1_7_3:net/minecraft/world/World.saveInterval:I	1	2	1.7.3  Somnia	legacyconnector_b173/somnia/mod_Somnia_GuiBed.beforeSleep
-field-write-self-read	vb1_7_3:net/minecraft/client/option/GameOptions.allKeys:[Lnet/minecraft/client/option/KeyBinding;	1	1	MC 1.7.3 Beta - Smart Moving 1.8-SmartMoving for ModLoader	legacyconnector_b173/smartmoving/net/minecraft/move/SmartMoving.Initialize
-field-write-self-read	vb1_7_3:net/minecraft/client/render/entity/EntityRenderDispatcher.yaw:F	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/GuiInventoryMoreSlots.drawBackground
-field-write-self-read	vb1_7_3:net/minecraft/entity/Entity.hearts:I	1	1	aether 1.7.3 v1.01-root	legacyconnector_b173/aether/EntityPlayerAether.heal
-field-write-self-read	vb1_7_3:net/minecraft/entity/player/PlayerEntity.inTeleportationState:Z	1	1	SAPI	legacyconnector_b173/sapi/SAPIEntityPlayerSP.tickMovement
-field-write-self-read	vb1_7_3:net/minecraft/entity/player/PlayerEntity.stepBobbingAmount:F	1	1	SAPI	legacyconnector_b173/sapi/SAPIEntityPlayerSP.tickMovement
-field-write-self-read	vb1_7_3:net/minecraft/src/Packet230ModLoader.dataString:[Ljava/lang/String;	1	1	BlockHelper-1.0.0-b1.7.3-server	legacyconnector_b173/blockhelper/mod_BlockHelper.mcc$actor$0$HandlePacket
+override-never-called	vb1_7_3:net/minecraft/block/Block.getTickRate()I	3	18	FCBetterThanWolves, NetherStorage, betamoon	legacyconnector_b173/fcbetterthanwolves/FCBlockAxle.getTickRate, legacyconnector_b173/netherstorage/R2NetherStorageBlock.getTickRate
+override-never-called	vb1_7_3:net/minecraft/block/Block.isLadder()Z	2	2	FCBetterThanWolves, betamoon	legacyconnector_b173/fcbetterthanwolves/FCBlockRope.isLadder, betamoon/luaapi/block/LuaBlock.isLadder
+override-never-called	vb1_7_3:net/minecraft/client/gui/screen/Screen.onMouseEvent()V	1	5	betamoon	betamoon/gui/framework/GuiComponentScreen.onMouseEvent
+override-never-called	vb1_7_3:net/minecraft/client/render/entity/model/EntityModel.setAngles(FFFFFF)V	1	2	FCBetterThanWolves	legacyconnector_b173/fcbetterthanwolves/FCModelWaterWheel.setAngles
+override-never-called	vb1_7_3:net/minecraft/world/biome/source/BiomeSource.getTemperature(II)D	1	2	betamoon	betamoon/dimension/DimensionPreviewClimate.getTemperature
+override-never-called	vb1_7_3:net/minecraft/block/Block.applyVelocity(Lnet/minecraft/world/World;IIILnet/minecraft/entity/Entity;Lnet/minecraft/util/math/Vec3d;)V	1	1	betamoon	betamoon/fluid/block/FluidBlock.applyVelocity
+override-never-called	vb1_7_3:net/minecraft/client/gui/screen/Screen.renderBackground(I)V	1	1	betamoon	betamoon/gui/GuiTeleportProgress.renderBackground
+override-never-called	vb1_7_3:net/minecraft/client/gui/widget/TextFieldWidget.keyPressed(CI)V	1	1	betamoon	betamoon/gui/widget/GuiTextBox.keyPressed
+override-never-called	vb1_7_3:net/minecraft/client/gui/widget/TextFieldWidget.render()V	1	1	betamoon	betamoon/gui/widget/GuiTextBox.render
+override-never-called	vb1_7_3:net/minecraft/client/gui/widget/TextFieldWidget.setMaxLength(I)V	1	1	betamoon	betamoon/gui/widget/GuiTextBox.setMaxLength
+override-never-called	vb1_7_3:net/minecraft/client/gui/widget/TextFieldWidget.tick()V	1	1	betamoon	betamoon/gui/widget/GuiTextBox.tick
+override-never-called	vb1_7_3:net/minecraft/client/render/entity/EntityRenderer.postRender(Lnet/minecraft/entity/Entity;DDDFF)V	1	1	betamoon	betamoon/client/render/RenderLuaProp.postRender
+override-never-called	vb1_7_3:net/minecraft/network/packet/Packet.size()I	1	1	betamoon	betamoon/network/transport/PacketBetaMoon.size
+override-never-called	vb1_7_3:net/minecraft/src/forge/Configuration.load()V	1	1	betamoon	betamoon/config/GroupedForgeConfiguration.load
+field-read-never-updated	vb1_7_3:net/minecraft/client/gui/DrawContext.zOffset:F	2	12	BookAndQuill-2.4-RML, betamoon	farn/bookandquill/gui/screen/GuiDoubleBook.bindBookTexture, betamoon/tileentity/GuiLuaContainer.drawTextureRegion
+field-read-never-updated	vb1_7_3:net/minecraft/client/Minecraft.paused:Z	1	4	betamoon	betamoon/BetaMoonClient.onTickInGUI
+field-read-never-updated	vb1_7_3:net/minecraft/client/texture/TextureManager.MIPMAP:Z	1	2	betamoon	betamoon/client/assets/AtlasTextures$NativeBackend.uploadImage
+field-read-never-updated	vb1_7_3:net/minecraft/client/Minecraft.focused:Z	1	1	EE	legacyconnector_b173/ee/mod_EE.KeyboardEvent
+field-write-never-read	vb1_7_3:net/minecraft/client/gui/screen/Screen.passEvents:Z	1	1	EE	legacyconnector_b173/ee/GuiAlchest.<init>
+field-write-never-read	vb1_7_3:net/minecraft/entity/Entity.hearts:I	1	1	betamoon	betamoon/entity/LuaLivingEntity.heal
+field-write-never-read	vb1_7_3:net/minecraft/entity/Entity.trackedPosX:I	1	1	betamoon	betamoon/client/network/ClientEntityReplication.spawn
+field-write-never-read	vb1_7_3:net/minecraft/entity/Entity.trackedPosY:I	1	1	betamoon	betamoon/client/network/ClientEntityReplication.spawn
+field-write-never-read	vb1_7_3:net/minecraft/entity/Entity.trackedPosZ:I	1	1	betamoon	betamoon/client/network/ClientEntityReplication.spawn
+field-write-never-read	vb1_7_3:net/minecraft/entity/player/PlayerEntity.lastScreenDistortion:F	1	1	betamoon	betamoon/dimension/DimensionPlayerState.mcc$actor$1$clearPortalCharge
+field-write-never-read	vb1_7_3:net/minecraft/entity/player/PlayerEntity.portalCooldown:I	1	1	betamoon	betamoon/teleport/NativeTeleportClient.mcc$actor$0$switchWorld
+field-write-never-read	vb1_7_3:net/minecraft/entity/player/PlayerEntity.screenDistortion:F	1	1	betamoon	betamoon/dimension/DimensionPlayerState.mcc$actor$1$clearPortalCharge
+call-to-stub	vb1_7_3:net/minecraft/src/forge/MinecraftForgeClient.preloadTexture(Ljava/lang/String;)V  [empty body]	3	5	Better Coal Client+Patch+SRC, FCBetterThanWolves, NetherStorage	legacyconnector_b173/fcbetterthanwolves/mod_FCBetterThanWolves.PreloadTextures, legacyconnector_b173/bettercoal/mod_BetterCoal.<init>
+call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glTexParameteri(III)V  [empty body]	1	10	betamoon	betamoon/client/atmosphere/AtmosphereRuntime.configureTone
+call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glPopClientAttrib()V  [empty body]	1	8	betamoon	betamoon/client/particles/ParticleRenderer.mcc$actor$0$render
+call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glFogf(IF)V  [empty body]	1	4	betamoon	betamoon/client/atmosphere/AtmosphereRuntime.fog
+call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glFogi(II)V  [empty body]	1	3	betamoon	betamoon/client/atmosphere/AtmosphereRuntime.fog
+call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glScissor(IIII)V  [empty body]	1	3	betamoon	betamoon/gui/framework/GuiRenderer.applyClip
+call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glClearColor(FFFF)V  [empty body]	1	2	betamoon	betamoon/client/atmosphere/AtmosphereRuntime.fogColor
+call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glFog(ILjava/nio/FloatBuffer;)V  [empty body]	1	2	betamoon	betamoon/client/atmosphere/AtmosphereRuntime.fog
+call-to-stub	vb1_7_3:org/lwjgl/opengl/GL11.glPushClientAttrib(I)V  [empty body]	1	2	betamoon	betamoon/client/particles/ParticleRenderer.mcc$actor$0$render
+call-to-stub	vb1_7_3:net/minecraft/block/Block.applyVelocity(Lnet/minecraft/world/World;IIILnet/minecraft/entity/Entity;Lnet/minecraft/util/math/Vec3d;)V  [empty body]	1	1	betamoon	betamoon/fluid/contact/FluidContactRuntime.mcc$actor$3$addCurrent
+call-to-stub	vb1_7_3:net/minecraft/client/InteractionManager.preparePlayerRespawn(Lnet/minecraft/entity/player/PlayerEntity;)V  [empty body]	1	1	betamoon	betamoon/teleport/NativeTeleportClient.mcc$actor$2$switchRespawnPlayer
+call-to-stub	vb1_7_3:net/minecraft/client/gui/screen/Screen.renderBackground(I)V  [empty body]	1	1	NetherStorage	legacyconnector_b173/netherstorage/R2GuiNetherLabel.render
+call-to-stub	vb1_7_3:net/minecraft/client/gui/screen/Screen.renderBackgroundTexture(I)V  [empty body]	1	1	betamoon	betamoon/gui/GuiTeleportProgress.render
+call-to-stub	vb1_7_3:net/minecraft/client/option/GameOptions.load()V  [empty body]	1	1	betamoon	betamoon/client/control/input/ClientHotkeys$ModLoaderBackend.publishLateBinding
+call-to-stub	vb1_7_3:net/minecraft/client/texture/TextureManager.reload()V  [empty body]	1	1	betamoon	betamoon/client/assets/ClientAssets.poll
+call-to-stub	vb1_7_3:net/minecraft/src/forge/MinecraftForge.versionDetectStrict(Ljava/lang/String;III)V  [empty body]	1	1	FCBetterThanWolves	legacyconnector_b173/fcbetterthanwolves/mod_FCBetterThanWolves.<init>
+call-to-constant-stub	vb1_7_3:org/lwjgl/input/Keyboard.isCreated()Z  [returns constant 1]	1	2	betamoon	betamoon/BetaMoonEventHandler.publishKeyInputEvents
+call-to-constant-stub	vb1_7_3:org/lwjgl/input/Keyboard.getKeyCount()I  [returns constant 256]	1	1	betamoon	betamoon/BetaMoonEventHandler.publishKeyInputEvents
+call-to-constant-stub	vb1_7_3:org/lwjgl/input/Mouse.getButtonCount()I  [returns constant 8]	1	1	betamoon	betamoon/BetaMoonEventHandler.publishMouseInputEvents
+call-to-constant-stub	vb1_7_3:org/lwjgl/input/Mouse.isCreated()Z  [returns constant 1]	1	1	betamoon	betamoon/BetaMoonEventHandler.publishMouseInputEvents
+override-shim-only	vb1_7_3:net/minecraft/block/Block.getLuminance(Lnet/minecraft/world/BlockView;III)F	2	3	FCBetterThanWolves, betamoon	legacyconnector_b173/fcbetterthanwolves/FCBlockCement.getLuminance, betamoon/fluid/block/FluidBlock.getLuminance
+override-shim-only	vb1_7_3:net/minecraft/client/gui/screen/Screen.handleTab()V	1	2	betamoon	betamoon/gui/GuiBetaMoonActions.handleTab
+override-shim-only	vb1_7_3:net/minecraft/client/gui/DrawContext.fill(IIIII)V	1	1	betamoon	betamoon/tileentity/GuiLuaContainer.fill
+override-shim-only	vb1_7_3:net/minecraft/client/gui/widget/TextFieldWidget.setFocused(Z)V	1	1	betamoon	betamoon/gui/widget/GuiTextBox.setFocused
+field-write-self-read	vb1_7_3:net/minecraft/client/Minecraft.interactionManager:Lnet/minecraft/client/InteractionManager;	1	3	betamoon	betamoon/gui/GuiWorldCreation.buttonClicked
+field-write-self-read	vb1_7_3:net/minecraft/world/biome/Biome.foliageColor:I	1	2	betamoon	betamoon/luaapi/world/BiomeReference.lambda$request$3
+field-write-self-read	vb1_7_3:net/minecraft/world/biome/Biome.grassColor:I	1	2	betamoon	betamoon/luaapi/world/BiomeReference.lambda$request$1
+field-write-self-read	vb1_7_3:net/minecraft/client/input/Input.jumping:Z	1	1	betamoon	betamoon/client/control/input/PlayerControllerRuntime$Movement.apply
+field-write-self-read	vb1_7_3:net/minecraft/client/option/GameOptions.allKeys:[Lnet/minecraft/client/option/KeyBinding;	1	1	betamoon	betamoon/client/control/input/ClientHotkeys$ModLoaderBackend.publishLateBinding
+field-write-self-read	vb1_7_3:net/minecraft/client/render/texture/DynamicTexture.anaglyph:Z	1	1	betamoon	betamoon/client/assets/AtlasTextures.uploadChanged
+field-write-self-read	vb1_7_3:net/minecraft/world/chunk/Chunk.dirty:Z	1	1	betamoon	betamoon/dimension/storage/DimensionSaveFlush.flush
+field-write-self-read	vb1_7_3:net/minecraft/world/chunk/Chunk.terrainPopulated:Z	1	1	betamoon	betamoon/teleport/ChunkPreparation.step
+field-write-self-read	vb1_7_3:net/minecraft/world/dimension/Dimension.isNether:Z	1	1	betamoon	betamoon/dimension/DimensionWorldProvider.initBiomeSource

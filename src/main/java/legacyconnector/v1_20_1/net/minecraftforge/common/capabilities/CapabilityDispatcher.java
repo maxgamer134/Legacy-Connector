@@ -51,7 +51,7 @@ public final class CapabilityDispatcher implements ICapabilityProvider, ICapabil
     public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
         for (ICapabilityProvider c : caps) {
             LazyOptional<T> ret = c.getCapability(cap, side);
-            if (ret != null && ret.isPresent()) return ret;
+            if (Capability.mcc$answers(cap, ret)) return ret;
         }
         return LazyOptional.empty();
     }

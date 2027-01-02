@@ -136,7 +136,7 @@ final class TwinOreAssets1122 {
         if (recolored == null) return null;
         out.put("assets/" + id.getNamespace() + "/textures/" + id.getPath() + "_deepslate.png", () -> recolored);
         byte[] animation = bytes("assets/" + id.getNamespace() + "/textures/" + id.getPath() + ".png.mcmeta");
-        if (animation != null) out.put("assets/" + id.getNamespace() + "/textures/" + id.getPath() + "_deepslate.png.mcmeta", () -> animation);
+        if (animation != null) out.put("assets/" + id.getNamespace() + "/textures/" + id.getPath() + "_deepslate.png.mcmeta", () -> org.kylebeep.legacyconnector.core.pack.StrictMcmeta.of(animation));
         return id + "_deepslate";
     }
 

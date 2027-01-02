@@ -394,8 +394,11 @@ public class ForgeChunkManager {
         return Math.max(0, getMaxTicketLengthFor(modId) - used);
     }
 
-    public static int ticketCountAvailableFor(String username) {
-        return configInt("playerTicketCount", 500);
+    /** How many more tickets may be made for the player: the maximum minus the tickets made for that player. */
+    public static synchronized int ticketCountAvailableFor(String username) {
+        int used = 0;
+        for (Ticket t : TICKETS) if (t.isPlayerTicket() && t.getPlayerName().equals(username)) used++;
+        return configInt("playerTicketCount", 500) - used;
     }
 
     public static int getMaxTicketLengthFor(String modid) {

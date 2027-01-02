@@ -1440,3 +1440,36 @@ net/minecraft/world/item/Item	getCreativeTabs	()Ljava/util/Collection;	org/kyleb
 net/minecraft/world/item/Item	allowdedIn	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z	org/kylebeep/legacyconnector/v1_19_2/migrate/Tabs1192	allowedInAsked1152	(Lnet/minecraft/world/item/Item;Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z
 net/minecraft/world/item/Item	allowedIn	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z	org/kylebeep/legacyconnector/v1_19_2/migrate/Tabs1192	allowedInAsked1152	(Lnet/minecraft/world/item/Item;Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z
 net/minecraft/world/item/Item	fillItemCategory	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;Lnet/minecraft/core/NonNullList;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Tabs1192	fillAsked1152	(Lnet/minecraft/world/item/Item;Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;Lnet/minecraft/core/NonNullList;)V
+# Forge 31's SubmodelModelData, made empty and filled
+net/neoforged/neoforge/client/model/CompositeModel$Data	<init>	()V	org/kylebeep/legacyconnector/v1_15_2/client/Submodels1152	create	-
+net/neoforged/neoforge/client/model/CompositeModel$Data	putSubmodelData	(Ljava/lang/String;Lnet/neoforged/neoforge/client/model/data/ModelData;)V	org/kylebeep/legacyconnector/v1_15_2/client/Submodels1152	put	-
+# --- a saved tag an old mod asks for holds a pet's owner as 1.13-1.15 wrote it
+net/minecraft/world/entity/Entity	saveWithoutId	(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;	org/kylebeep/legacyconnector/v1_15_2/migrate/EntityMembers1152	saveWithoutId	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;
+net/minecraft/world/entity/Entity	save	(Lnet/minecraft/nbt/CompoundTag;)Z	org/kylebeep/legacyconnector/v1_15_2/migrate/EntityMembers1152	save	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/nbt/CompoundTag;)Z
+# --- members the compatibility probe found missing (Probed1152): explosion resistance of a fluid, packets to one dimension, the crossbow trigger that counted
+# the kinds itself, Forge's knock back hook without the attacker, biome predicates, chunk levels, horse armour
+net/minecraft/world/level/material/FluidState	getExplosionResistance	(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Explosion;)F	Probed1152	explosionResistance	-
+net/minecraft/server/players/PlayerList	broadcastAll	(Lnet/minecraft/network/protocol/Packet;Lorg/kylebeep/legacyconnector/v1_15_2/migrate/LegacyDimensionType1152;)V	=args	0,org/kylebeep/legacyconnector/v1_15_2/migrate/Dims1152.key@1	(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/resources/ResourceKey;)V
+net/minecraft/advancements/critereon/KilledByCrossbowTrigger	trigger	(Lnet/minecraft/server/level/ServerPlayer;Ljava/util/Collection;I)V	=args	0,1	(Lnet/minecraft/server/level/ServerPlayer;Ljava/util/Collection;)V
+net/neoforged/neoforge/common/CommonHooks	onLivingKnockBack	(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FDD)Lnet/neoforged/neoforge/event/entity/living/LivingKnockBackEvent;	=args	0,2,3,4	(Lnet/minecraft/world/entity/LivingEntity;FDD)Lnet/neoforged/neoforge/event/entity/living/LivingKnockBackEvent;
+net/minecraft/advancements/critereon/LocationPredicate$Builder	setBiome	(Lnet/minecraft/world/level/biome/Biome;)Lnet/minecraft/advancements/critereon/LocationPredicate$Builder;	Probed1152	setBiome	-
+net/minecraft/server/level/ChunkHolder	getStatus	(I)Lnet/minecraft/world/level/chunk/status/ChunkStatus;	Probed1152	statusOfLevel	(I)Lnet/minecraft/world/level/chunk/status/ChunkStatus;
+net/minecraft/world/entity/animal/horse/AbstractHorse	wearsArmor	()Z	Probed1152	wearsArmor	-
+net/minecraft/network/protocol/game/ClientboundAddEntityPacket	<init>	(Lnet/minecraft/world/entity/Entity;)V	=args	0,0>getId,0>blockPosition	(Lnet/minecraft/world/entity/Entity;ILnet/minecraft/core/BlockPos;)V
+# a configured feature or a feature's settings written and read by hand with the old Dynamic serialization
+net/minecraft/world/level/levelgen/feature/ConfiguredFeature	deserialize	(Lcom/mojang/serialization/Dynamic;)Lnet/minecraft/world/level/levelgen/feature/ConfiguredFeature;	Probed1152	configuredFeature	(Lcom/mojang/serialization/Dynamic;)Lnet/minecraft/world/level/levelgen/feature/ConfiguredFeature;
+net/minecraft/world/level/levelgen/feature/configurations/FeatureConfiguration	serialize	(Lcom/mojang/serialization/DynamicOps;)Lcom/mojang/serialization/Dynamic;	Probed1152	serialize	-
+# a mod's own player list (set in place of the server's): 1.16 added the registries and the player data storage to the constructors
+net/minecraft/server/dedicated/DedicatedPlayerList	<init>	(Lnet/minecraft/server/dedicated/DedicatedServer;)V	=args	0,0>registries,org/kylebeep/legacyconnector/v1_15_2/migrate/Probed1152.playerData@0	(Lnet/minecraft/server/dedicated/DedicatedServer;Lnet/minecraft/core/LayeredRegistryAccess;Lnet/minecraft/world/level/storage/PlayerDataStorage;)V
+net/minecraft/client/server/IntegratedPlayerList	<init>	(Lnet/minecraft/client/server/IntegratedServer;)V	=args	0,0>registries,org/kylebeep/legacyconnector/v1_15_2/migrate/Probed1152Client.playerData@0	(Lnet/minecraft/client/server/IntegratedServer;Lnet/minecraft/core/LayeredRegistryAccess;Lnet/minecraft/world/level/storage/PlayerDataStorage;)V
+# members mods need that 1.16 and later dropped or reshaped (probe)
+net/minecraft/server/packs/resources/ReloadableResourceManager	<init>	(Lnet/minecraft/server/packs/PackType;Ljava/lang/Thread;)V	=args	0	(Lnet/minecraft/server/packs/PackType;)V
+net/minecraft/client/multiplayer/PlayerInfo	registerTextures	()V	Probed1152	registerTextures	-
+net/minecraft/client/Minecraft	isProbablyModded	()Z	Probed1152	isProbablyModded	-
+net/minecraft/client/resources/language/LanguageInfo	compareTo	(Lnet/minecraft/client/resources/language/LanguageInfo;)I	Probed1152	compareLanguages	-
+net/minecraft/client/resources/language/LanguageManager	isBidirectional	()Z	Probed1152	isBidirectional	-
+net/minecraft/client/renderer/blockentity/TheEndPortalRenderer	getPasses	(D)I	Probed1152	endPortalPasses	-
+# 1.14 and 1.15: a pack added to the manager, the collision question with entities to leave out, a model without a render type
+net/minecraft/server/packs/resources/ResourceManager	add	(Lnet/minecraft/server/packs/PackResources;)V	Probed1152	addPack	-
+net/minecraft/world/level/LevelReader	noCollision	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/Set;)Z	=args	0,1	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Z
+net/minecraft/client/model/Model	<init>	()V	=args	org/kylebeep/legacyconnector/v1_15_2/migrate/Probed1152Client.modelRenderType@	(Ljava/util/function/Function;)V

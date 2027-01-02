@@ -702,3 +702,8 @@ net/minecraft/client/resources/model/UnbakedModel	process	(Lcom/google/common/co
 net/minecraft/server/packs/resources/FallbackResourceManager	<init>	(Lnet/minecraft/server/packs/PackType;)V	org/kylebeep/legacyconnector/v1_14_4/migrate/AllNamespaces1144	of	-
 # Forge 25 and 28 told the block outline's listeners a part number, always 0; Forge 31 dropped it
 net/neoforged/neoforge/client/event/RenderHighlightEvent	getSubID	()I	org/kylebeep/legacyconnector/v1_13_2/client/Screens1132	highlightPart	-
+# Forge 28's lit item draw and its setting (gone with 1.15)
+net/neoforged/neoforge/client/ClientHooks	renderLitItem	(Lnet/minecraft/client/renderer/entity/ItemRenderer;Lnet/minecraft/client/resources/model/BakedModel;ILnet/minecraft/world/item/ItemStack;)V	org/kylebeep/legacyconnector/v1_14_4/migrate/Draw1144	renderLitItem	-
+net/neoforged/neoforge/common/NeoForgeConfig$Client	$get$allowEmissiveItems	()Lnet/neoforged/neoforge/common/ModConfigSpec$BooleanValue;	org/kylebeep/legacyconnector/v1_14_4/migrate/Leftovers1144	allowEmissiveItems	(Lnet/neoforged/neoforge/common/NeoForgeConfig$Client;)Lnet/neoforged/neoforge/common/ModConfigSpec$BooleanValue;
+# 1.14's portal.isPortal(level, pos): the empty frame around the position, along either axis, or null
+net/minecraft/world/level/block/NetherPortalBlock	isPortal	(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/portal/PortalShape;	org/kylebeep/legacyconnector/v1_14_4/migrate/Leftovers1144	emptyPortal	-

@@ -20,5 +20,8 @@ public interface IChunkGenerator {
 
     void recreateStructures(Chunk chunkIn, int x, int z);
 
-    boolean isInsideStructure(World worldIn, String structureName, BlockPos pos);
+    /** Not abstract: a generator before Minecraft 1.11 has no such method. */
+    default boolean isInsideStructure(World worldIn, String structureName, BlockPos pos) {
+        return false;
+    }
 }

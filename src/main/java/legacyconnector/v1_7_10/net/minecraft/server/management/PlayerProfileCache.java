@@ -5,7 +5,9 @@ import java.util.UUID;
 
 /** The server's username -> profile cache, backed by the modern profile cache. */
 public class PlayerProfileCache {
+    /** The form of {@code expiresOn} in usercache.json. Mods that read the file themselves parse with it, and delete the file when that fails. */
     public static final java.text.SimpleDateFormat dateFormat = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z");
+
     private final net.minecraft.server.MinecraftServer mcc$server;
 
     /** Username (lower case) -> entry; mods reflect it (CodeChickenLib's ServerUtils), the lookups here use the modern cache. */

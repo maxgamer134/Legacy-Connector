@@ -77,6 +77,10 @@ def reason(text, at):
     words = causes[-1][len("Caused by: "):] if causes else re.sub(r"^(?:\[[^\]]*\] ?)+:? ?", "", lines[0]).strip()
     if "has failing mixins" in lines[0]:
         words = "failing mixins: " + "; ".join(l.strip(" -") for l in trace[:12] if "#" in l)
+    if lines[0].strip() == "Stacktrace:":
+        # a crash report's trace: the exception is named at its head, under the description
+        named = re.findall(r"^Description: .*(?:\r?\n)+(\S.*)$", text[:start], re.M)
+        words = named[-1].strip() if named else words
     shown = [l for l in trace if not re.match(r"\s+at (?:java\.base|MC-BOOTSTRAP/cpw|MC-BOOTSTRAP/fml_loader|jdk\.)", l)][:30]
     shown += [l for l in trace if l.startswith("Caused by: ") and l not in shown]
     return re.sub(r"\xa7.", "", (task + ": " if task else "") + words)[:300], [l[:1500 if "Exception" in l or "Error" in l else 300] for l in lines[:1] + shown]

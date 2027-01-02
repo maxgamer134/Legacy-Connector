@@ -6,6 +6,7 @@
 package	io/github/fabricators_of_create/porting_lib/	porting_lib	Porting Lib
 package	dev/architectury/registry/	architectury	Architectury API
 package	me/crimsondawn45/fabricshieldlib/lib/object/FabricShield	fabricshieldlib	Fabric Shield Lib
+package	com/github/crimsondawn45/fabricshieldlib/	fabricshieldlib	Fabric Shield Lib
 entry	com/illusivesoulworks/polymorph/api/common/base/IPolymorphCommon	polymorph	Polymorph
 entry	com/tom/storagemod/tile/	toms_storage	Tom's Simple Storage
 older	fabric-language-kotlin	1.13.x

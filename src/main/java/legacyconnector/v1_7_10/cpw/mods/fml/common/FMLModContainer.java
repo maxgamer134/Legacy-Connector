@@ -66,6 +66,18 @@ public class FMLModContainer implements ModContainer {
         return modMetadata;
     }
 
+    @Override
+    public legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.VersionRange acceptableMinecraftVersionRange() {
+        String accepted = mcc$string("acceptedMinecraftVersions", "");
+        return accepted.isEmpty() ? ModContainer.super.acceptableMinecraftVersionRange()
+                : legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.VersionParser.parseRange(accepted);
+    }
+
+    @Override
+    public java.security.cert.Certificate getSigningCertificate() {
+        return org.kylebeep.legacyconnector.core.JarCertificates.first(getSource());
+    }
+
     /** FML gave the container its mcmod.info entry. */
     public void bindMetadata(MetadataCollection mc) {
         if (mc == null) return;

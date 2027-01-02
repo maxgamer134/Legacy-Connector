@@ -578,3 +578,9 @@ S	net/minecraft/entity/ai/EntityAITasks	taskEntries	Ljava/util/List;	org/kylebee
 # blocks: a chest's type was a number, the depth of a liquid was asked with its position
 C	net/minecraft/block/BlockChest	(I)V	(Lnet/minecraft/block/BlockChest$Type;)V	args	0:org/kylebeep/legacyconnector/v1_8_9/bridge/Members189#chestType#(I)Lnet/minecraft/block/BlockChest$Type;
 R	net/minecraft/block/BlockLiquid	getLevel	(Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;)I	static	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	liquidLevel	(Lnet/minecraft/block/BlockLiquid;Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;)I
+# 1.8 had the numeric id of a potion as a field
+G	net/minecraft/potion/Potion	id	I	static	legacyconnector/v1_12_2/net/minecraft/potion/Potion	getIdFromPotion	(Lnet/minecraft/potion/Potion;)I
+# 1.8's item transforms were javax.vecmath vectors (1.9: LWJGL's); a read gets a copy
+G	net/minecraft/client/renderer/block/model/ItemTransformVec3f	rotation	Ljavax/vecmath/Vector3f;	static	org/kylebeep/legacyconnector/v1_8_9/bridge/Members189	rotation189	(Lnet/minecraft/client/renderer/block/model/ItemTransformVec3f;)Ljavax/vecmath/Vector3f;
+G	net/minecraft/client/renderer/block/model/ItemTransformVec3f	translation	Ljavax/vecmath/Vector3f;	static	org/kylebeep/legacyconnector/v1_8_9/bridge/Members189	translation189	(Lnet/minecraft/client/renderer/block/model/ItemTransformVec3f;)Ljavax/vecmath/Vector3f;
+G	net/minecraft/client/renderer/block/model/ItemTransformVec3f	scale	Ljavax/vecmath/Vector3f;	static	org/kylebeep/legacyconnector/v1_8_9/bridge/Members189	scale189	(Lnet/minecraft/client/renderer/block/model/ItemTransformVec3f;)Ljavax/vecmath/Vector3f;

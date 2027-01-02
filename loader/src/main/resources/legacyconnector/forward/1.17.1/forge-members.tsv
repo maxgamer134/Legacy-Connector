@@ -179,3 +179,6 @@ net/minecraftforge/client/event/DrawSelectionEvent$HighlightEntity	getInfo	getCa
 net/minecraftforge/client/event/DrawSelectionEvent$HighlightEntity	getMatrix	getPoseStack	hand
 net/minecraftforge/client/event/ClientPlayerChangeGameModeEvent	getCurrentGameMode	getCurrentGameType	hand
 net/minecraftforge/client/event/ClientPlayerChangeGameModeEvent	getNewGameMode	getNewGameType	hand
+# the hooks of a mod's own field of view: by name alone, the jar's descriptor is in its own Minecraft names (1.18.2 renamed the player one again)
+net/minecraftforge/client/ForgeHooksClient	getFOVModifier	getFieldOfView	hand
+net/minecraftforge/client/ForgeHooksClient	getOffsetFOV	getFieldOfViewModifier	hand

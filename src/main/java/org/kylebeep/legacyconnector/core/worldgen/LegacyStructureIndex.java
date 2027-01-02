@@ -5,6 +5,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -37,7 +38,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * {@code /locate structure} answering from it. The game's own locate asks each chunk (the structure set is a spacing-1 grid, so it walks up
  * to 100 rings of chunks, loading every one to the structure-start status); in a mod's own dimension no chunk has a start of them, so the index alone
  * answers and the walk is left out; with the index the nearest recorded structure is found at once,
- * at any distance, without loading chunks. A structure with nothing recorded yet, and every other structure or tag, goes to the game's own
+ * at any distance, without loading chunks. What only old code builds and has not built yet is answered at once, saying so: no chunk of the
+ * world can tell more. Every other structure or tag goes to the game's own
  * command (registered by merging a handler into the existing {@code locate structure <structure>} node, as an addon command would).
  */
 public final class LegacyStructureIndex extends SavedData {
@@ -45,6 +47,8 @@ public final class LegacyStructureIndex extends SavedData {
     private static final DynamicCommandExceptionType INVALID = new DynamicCommandExceptionType(o -> Component.translatable("commands.locate.structure.invalid", o));
     private static final DynamicCommandExceptionType NOT_FOUND = new DynamicCommandExceptionType(o -> Component.translatableEscape("commands.locate.structure.not_found", o));
     private static boolean registered;
+
+    static final String NOT_BUILT = "commands.locate.legacyconnector.not_built";
 
     /** Structure id to the block positions (x and z, y 0) of the middle of each recorded build. */
     private final Map<ResourceLocation, Set<Long>> origins = new HashMap<>();
@@ -196,13 +200,25 @@ public final class LegacyStructureIndex extends SavedData {
             source.sendSuccess(() -> Component.translatable("commands.locate.structure.success", name, coords, distance), false);
             return distance;
         }
-        if (modDimension && !asked.isEmpty()) {
-            // no chunk of this dimension has a start of these: the game would read forty thousand of them to say so
-            var structures = source.registryAccess().registryOrThrow(Registries.STRUCTURE);
-            boolean all = true;
-            for (ResourceLocation id : asked) all &= allRecorded(structures.get(id), true);
-            if (all) throw NOT_FOUND.create(arg.asPrintable());
-        }
+        var unbuilt = unbuilt(source.registryAccess().registryOrThrow(Registries.STRUCTURE), asked, arg.asPrintable(), modDimension);
+        if (unbuilt != null) throw unbuilt;
         return original.run(ctx);
+    }
+
+    /**
+     * The answer when the index knows all there are of what was asked and holds none: the game would read forty thousand chunks to say it
+     * could not find any. A structure only a mod's code builds says why, since the world may well have it later. Null when the game is to search.
+     */
+    static CommandSyntaxException unbuilt(net.minecraft.core.Registry<Structure> structures, Set<ResourceLocation> asked, String name, boolean modDimension) {
+        if (asked.isEmpty()) return null;
+        boolean generators = true;
+        for (ResourceLocation id : asked) {
+            Structure structure = structures.get(id);
+            if (!allRecorded(structure, modDimension)) return null;
+            generators &= structure instanceof LegacyGeneratorStructure;
+        }
+        if (!generators) return NOT_FOUND.create(name);
+        return new SimpleCommandExceptionType(Component.translatableWithFallback(NOT_BUILT,
+                "No %s has been built in this world yet. A mod's own code places it, so it can only be found once it has been built.", name)).create();
     }
 }

@@ -154,7 +154,9 @@ public final class VanillaEnchantment1122 extends Enchantment {
 
     @Override
     protected boolean canApplyTogether(Enchantment other) {
-        return this != other && !(other instanceof VanillaEnchantment1122 v && excludes(path, v.path));
+        if (this == other) return false;
+        var name = other.getRegistryName(); // the game's own may be of another class (silk touch, mending)
+        return name == null || !"minecraft".equals(name.getNamespace()) || !excludes(path, name.getPath());
     }
 
     /** 1.12.2's rules among its own enchantments. */

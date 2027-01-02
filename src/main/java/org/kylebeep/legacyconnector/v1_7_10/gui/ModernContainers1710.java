@@ -84,6 +84,11 @@ public final class ModernContainers1710 {
         return view instanceof Dispenser d ? d.shownTile() : null;
     }
 
+    /** The animal of a horse window's view, or null. */
+    public static EntityHorse horseOf(Container view) {
+        return view instanceof Horse h ? h.animal : null;
+    }
+
     /** The per-tick call of a server player's open menu: 1.7.10's {@code openContainer.detectAndSendChanges()}, when a mod listens on its view. */
     public static void tick(AbstractContainerMenu menu) {
         if (menu != null && MenuViews.get(menu, MenuViews.V1_7_10) instanceof ModernMenuView1710 view) view.mcc$tickCrafters();
@@ -101,6 +106,8 @@ public final class ModernContainers1710 {
         if (menu instanceof BeaconMenu m) return new Beacon(m);
         if (menu instanceof HopperMenu m) return new Hopper(m);
         if (menu instanceof DispenserMenu m) return new Dispenser(m);
+        // by name: the class is the client's, and no server menu is asked to load it
+        if (menu.getClass().getName().endsWith("CreativeModeInventoryScreen$ItemPickerMenu")) return new CreativeContainer1710(menu);
         if (menu instanceof HorseInventoryMenu m && ((Object) m) instanceof HorseInventoryMenuAccess1122 a
                 && EntityBridge.wrap(a.legacyconnector$horse()) instanceof EntityHorse horse) return new Horse(m, horse);
         return new Plain(menu);
@@ -718,6 +725,7 @@ public final class ModernContainers1710 {
     static final class Horse extends ContainerHorseInventory implements ModernMenuView1710 {
         private final HorseInventoryMenu modern;
         private final IInventory own;
+        private final EntityHorse animal;
 
         Horse(HorseInventoryMenu modern, EntityHorse horse) {
             this(modern, horse, ModernInventory1710.of(new MenuParts1710.Slots(modern, modern.slots.size() - 36)));
@@ -725,6 +733,7 @@ public final class ModernContainers1710 {
 
         private Horse(HorseInventoryMenu modern, EntityHorse horse, IInventory own) {
             super(own, horse, true);
+            this.animal = horse;
             this.modern = modern;
             this.windowId = modern.containerId;
             this.mcc$menu = modern;

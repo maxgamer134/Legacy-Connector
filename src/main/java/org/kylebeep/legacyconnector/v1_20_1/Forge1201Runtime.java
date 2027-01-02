@@ -80,6 +80,8 @@ public final class Forge1201Runtime {
         modBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, org.kylebeep.legacyconnector.v1_20_1.migrate.ContainerHandlers1201::register);
         // what hosted Fabric mods registered through Architectury before the containers existed goes on their buses now, before the registry events
         if (!FABRIC.isEmpty()) org.kylebeep.legacyconnector.compat.architectury.EarlyArchitectury.bind(modBus);
+        // attributes a mod put into entities' defaults before it registered them
+        org.kylebeep.legacyconnector.v1_20_1.migrate.UnregisteredAttributes1201.register(modBus);
         SelfTest1201.register();
         runStageQueues(modBus);
         org.kylebeep.legacyconnector.v1_20_1.migrate.MissingEggs1201.install(modBus);
@@ -210,11 +212,13 @@ public final class Forge1201Runtime {
         // the mods and channels of the other side, told before the login payloads as in Forge's handshake
         modBus.addListener(legacyconnector.v1_20_1.net.minecraftforge.network.ConnectionExchange::register);
         modBus.addListener(legacyconnector.v1_20_1.net.minecraftforge.network.ConnectionExchange::registerTask);
+        NeoForge.EVENT_BUS.addListener(legacyconnector.v1_20_1.net.minecraftforge.network.ConnectionExchange::onServerLogin);
         // the order of the tool tiers, which a data pack may give
         modBus.addListener(legacyconnector.v1_20_1.net.minecraftforge.common.TierOrderSync::register);
         NeoForge.EVENT_BUS.addListener(legacyconnector.v1_20_1.net.minecraftforge.common.TierOrderSync::onDatapackSync);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             NeoForge.EVENT_BUS.addListener(legacyconnector.v1_20_1.net.minecraftforge.common.TierOrderSync.Client::onLogin);
+            NeoForge.EVENT_BUS.addListener(legacyconnector.v1_20_1.net.minecraftforge.network.ConnectionExchange.Client::onLogin);
         }
         // raw custom payloads on channels no 1.20.1 channel object owns; the login payloads of legacy channels (configuration phase)
         modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyRawPayload::register);
@@ -563,7 +567,7 @@ public final class Forge1201Runtime {
             BlockCapability neo, Capability forge) {
         event.registerBlockEntity(neo, type, (be, side) -> {
             if (!(be instanceof ICapabilityProvider p)) return null;
-            return Caps1201.bridged(be, () -> p.getCapability(forge, (net.minecraft.core.Direction) side).resolve().orElse(null));
+            return Caps1201.bridged(be, () -> p.getCapability(forge, (net.minecraft.core.Direction) side).resolve().filter(forge::mcc$fits).orElse(null));
         });
     }
 
@@ -572,7 +576,7 @@ public final class Forge1201Runtime {
             net.neoforged.neoforge.capabilities.ItemCapability neo, Capability forge) {
         event.registerItem(neo, (stack, ctx) -> {
             ICapabilityProvider p = Caps1201.itemProvider((net.minecraft.world.item.ItemStack) stack);
-            return p == null ? null : Caps1201.bridged(stack, () -> p.getCapability(forge, null).resolve().orElse(null));
+            return p == null ? null : Caps1201.bridged(stack, () -> p.getCapability(forge, null).resolve().filter(forge::mcc$fits).orElse(null));
         }, item);
     }
 
@@ -581,7 +585,7 @@ public final class Forge1201Runtime {
             EntityCapability neo, Capability forge) {
         event.registerEntity(neo, type, (entity, ctx) -> {
             if (!(entity instanceof ICapabilityProvider p)) return null;
-            return Caps1201.bridged(entity, () -> p.getCapability(forge, ctx instanceof net.minecraft.core.Direction d ? d : null).resolve().orElse(null));
+            return Caps1201.bridged(entity, () -> p.getCapability(forge, ctx instanceof net.minecraft.core.Direction d ? d : null).resolve().filter(forge::mcc$fits).orElse(null));
         });
     }
 }

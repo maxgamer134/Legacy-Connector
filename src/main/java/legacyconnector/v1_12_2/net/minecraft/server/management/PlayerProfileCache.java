@@ -6,6 +6,9 @@ import java.util.UUID;
 
 /** The server's name/UUID cache (usercache.json): a view over the modern cache. */
 public class PlayerProfileCache {
+    /** The form of {@code expiresOn} in usercache.json. Mods that read the file themselves parse with it, and delete the file when that fails. */
+    public static final java.text.SimpleDateFormat DATE_FORMAT = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z");
+
     /** Phantom field: accesses are redirected to {@link #mcc$get$usernameToProfileEntryMap}. */
     @Deprecated
     public Map<String, ProfileEntry> usernameToProfileEntryMap;

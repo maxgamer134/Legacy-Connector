@@ -56,6 +56,8 @@ public class ModernContainer1122 extends Container implements ModernMenuView1122
         if (modern instanceof net.minecraft.world.inventory.HopperMenu m) return new ModernHopperContainer1122(m);
         if (modern instanceof net.minecraft.world.inventory.DispenserMenu m) return new ModernDispenserContainer1122(m);
         if (modern instanceof net.minecraft.world.inventory.ShulkerBoxMenu m) return new ModernShulkerBoxContainer1122(m);
+        // by name: the class is the client's, and no server menu is asked to load it
+        if (modern.getClass().getName().endsWith("CreativeModeInventoryScreen$ItemPickerMenu")) return new ModernCreativeContainer1122(modern);
         if (modern instanceof net.minecraft.world.inventory.HorseInventoryMenu m) {
             ModernMenuView1122 horse = ModernHorseContainer1122.of(m);
             if (horse != null) return horse;

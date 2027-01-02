@@ -217,10 +217,17 @@ public final class LegacyAttenuation implements TickableSoundInstance {
         return false;
     }
 
-    /** A loop out of range starts silent and fades in as the listener comes near (paulscode kept such sources playing). */
+    /**
+     * 1.7.10 and 1.12.2 left a sound out only when its own volume or its slider was 0, never for being out of range: paulscode started such a source at
+     * gain 0, and it was heard once it or the listener moved near. The engine asks for the volume (with {@link #gain}) before a moving sound's first
+     * update, where many a mod's sound still sits at 0,0,0: without this only loops of theirs were heard away from the world's origin (#178).
+     */
     @Override
     public boolean canStartSilent() {
-        return inner.isLooping() || inner.canStartSilent();
+        if (inner.isLooping() || inner.canStartSilent()) return true;
+        if (inner.getVolume() <= 0.0F) return false;
+        SoundSource source = inner.getSource();
+        return source == null || source == SoundSource.MASTER || Minecraft.getInstance().options.getSoundSourceVolume(source) > 0.0F;
     }
 
     @Override

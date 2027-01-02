@@ -296,6 +296,7 @@ public final class TileEntityBridge {
         var blocks = java.util.stream.Stream.concat(java.util.stream.Stream.concat(adapters.stream().filter(a -> a instanceof LegacyEntityHost),
                         VanillaSwap1710.tileBlocks().stream()), GuestTiles1710.blocks()).distinct()
                 .toArray(net.minecraft.world.level.block.Block[]::new);
+        org.kylebeep.legacyconnector.core.FirstTickHold.listen();
         BlockEntityType<LegacyBlockEntity> built = BlockEntityType.Builder.of(LegacyBlockEntity::new, blocks).build(null);
         LegacyRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_tile_1_7_10"),
                 (BlockEntityType<?>) built);

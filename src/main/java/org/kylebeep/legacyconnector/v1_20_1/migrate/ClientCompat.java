@@ -830,4 +830,20 @@ public final class ClientCompat {
     public static int guiHeight(net.minecraft.client.gui.GuiGraphics graphics) {
         return graphics.guiHeight();
     }
+
+    /**
+     * 1.20.1's {@code new ClientPacketListener(minecraft, screen, connection, server, profile, telemetry)}: mods make one for a player that is only drawn.
+     * What 1.21.1 got from the configuration phase (registries, feature flags) is taken from the running connection.
+     */
+    public static net.minecraft.client.multiplayer.ClientPacketListener packetListener(net.minecraft.client.Minecraft minecraft, net.minecraft.client.gui.screens.Screen screen,
+            net.minecraft.network.Connection connection, net.minecraft.client.multiplayer.ServerData server, com.mojang.authlib.GameProfile profile,
+            net.minecraft.client.telemetry.WorldSessionTelemetryManager telemetry) {
+        var current = minecraft.getConnection();
+        var registries = current != null ? current.registryAccess()
+                : net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
+        var features = current != null ? current.enabledFeatures() : net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS;
+        return new net.minecraft.client.multiplayer.ClientPacketListener(minecraft, connection, new net.minecraft.client.multiplayer.CommonListenerCookie(
+                profile, telemetry, registries, features, null, server, screen, java.util.Map.of(), null, false, java.util.Map.of(),
+                net.minecraft.server.ServerLinks.EMPTY));
+    }
 }

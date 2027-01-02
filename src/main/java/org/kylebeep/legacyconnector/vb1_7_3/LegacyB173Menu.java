@@ -28,7 +28,12 @@ import org.slf4j.LoggerFactory;
  * one the server built (it reads the tile entity directly, as b1.7.3 did). Remote clients use their own block callback's GUI or reconstruct
  * its public machine constructor from the canonical client tile. Both remote paths receive original container slot and progress updates.
  */
-public class LegacyB173Menu extends AbstractContainerMenu {
+public class LegacyB173Menu extends AbstractContainerMenu implements org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return legacy;
+    }
+
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/b1.7.3");
     static final int DATA = 32;
 

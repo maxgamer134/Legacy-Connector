@@ -45,6 +45,15 @@ public interface WritableAccess1182 extends RegistryAccess {
             return WritableAccess1182.of(org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.access());
         }
 
+        /**
+         * 1.18.2's {@code RegistryOps.createAndLoad(ops, access, files)} (call table): loaded every data entry into the access; 1.21.1's access
+         * already holds them.
+         */
+        public static <E> net.minecraft.resources.RegistryOps<E> createAndLoad(com.mojang.serialization.DynamicOps<E> ops, WritableAccess1182 access,
+                RegistryResourceAccess1182 files) {
+            return net.minecraft.resources.RegistryOps.create(ops, access);
+        }
+
         @Override
         @SuppressWarnings({"unchecked", "rawtypes"})
         public <E> Optional<Registry<E>> registry(ResourceKey<? extends Registry<? extends E>> key) {

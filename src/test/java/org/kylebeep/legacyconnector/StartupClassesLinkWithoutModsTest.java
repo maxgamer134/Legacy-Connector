@@ -56,6 +56,8 @@ class StartupClassesLinkWithoutModsTest {
             "compat/curios/BaublesClient -> compat/curios/CuriosBaubles",
             "v1_12_2/Data1122 -> compat/curios/CuriosBaubles1122",
             "v1_12_2/Platform1122 -> compat/curios/CuriosBaubles1122",
+            // Forge1201Runtime.onRegisterCapabilities, behind NativeMods.isLoaded("curios")
+            "v1_20_1/migrate/CuriosCompat -> v1_14_4/curios/CurioAdapter1144",
             // LibraryCompat.init asks for the modern Forestry first, and everything below it is part of that bridge
             "compat/LibraryCompat$Client -> compat/forestry/Backpacks",
             "compat/LibraryCompat$Forestry -> compat/forestry/Backpacks",

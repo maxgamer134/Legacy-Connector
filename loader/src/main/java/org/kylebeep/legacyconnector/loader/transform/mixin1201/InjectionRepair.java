@@ -179,7 +179,7 @@ public final class InjectionRepair {
             }
         }
         changed |= shared.settle(counts, firstNote);
-        changed |= CapturedLocals1201.apply(node, hosts, counts);
+        changed |= CapturedLocals1201.apply(node, hosts, idx, counts);
         for (MethodNode m : node.methods) if (TargetRemap.retired(m)) changed |= renameRetired(node, m, hosts, idx);
         return changed;
     }
@@ -716,6 +716,8 @@ public final class InjectionRepair {
             List<Outcome> outs = new ArrayList<>();
             for (int i = 0; i < methods.size(); i++) {
                 Outcome o = methods.get(i) instanceof String s ? selectorOutcome(a, handler, s, i < hs.size() ? hs.get(i) : null, hosts, idx, MOVED_INTO_HOST.containsKey(a)) : Outcome.KEEP;
+                if (o.kind != Kind.DEAD && methods.get(i) instanceof String text && hooksGoneCall(a, text, hosts, idx))
+                    o = Outcome.dead("the call the injector hooks is not made in 1.21.1's method");
                 outs.add(o);
                 if (o.kind == Kind.REPAIR && !o.inserts.isEmpty()) {
                     if (handlerInserts == null) handlerInserts = o.inserts;
@@ -2804,6 +2806,20 @@ public final class InjectionRepair {
 
     // ---- method selectors ---------------------------------------------------------------------------------------------------
 
+    /** Whether the row for the selected old method says the new one no longer makes the call the injector hooks ({@code gone=}). */
+    private static boolean hooksGoneCall(AnnotationNode a, String selector, List<String> hosts, HostIndex idx) {
+        AnnotationNode point = singleAt(a);
+        String target = point == null ? null : string(point, "target");
+        Matcher m = SELECTOR.matcher(selector);
+        if (target == null || !m.matches() || m.group(3) == null) return false;
+        List<String> owners = m.group(1) != null ? List.of(m.group(1).substring(1, m.group(1).length() - 1)) : hosts;
+        for (String owner : owners) {
+            TargetRemap.Entry re = TargetRemap.method(owner, m.group(2), m.group(3), idx.allSupers(owner));
+            if (re != null && re.lacksCall(target)) return true;
+        }
+        return false;
+    }
+
     private static Outcome selectorOutcome(AnnotationNode a, MethodNode handler, String text, String hint, List<String> hosts, HostIndex idx, boolean movedIntoHost) {
         Matcher m = SELECTOR.matcher(text);
         if (!m.matches()) return Outcome.KEEP;
@@ -4756,14 +4772,20 @@ public final class InjectionRepair {
         if (lk.gone()) return Outcome.dead("method " + name + " does not exist in " + owner.replace('/', '.') + " (1.21.1)");
         if (lk.chain().contains(rest)) return Outcome.EXACT;
         if (!lk.chainComplete()) return Outcome.KEEP;
-        // the call of a method an M row re-signs: an @Inject only stands beside it (one that captures the host's locals counts on the old body)
-        TargetRemap.Entry row = INJECT.equals(injector) && injectorAnnotations(handler).stream().noneMatch(InjectionRepair::hasLocalsCapture)
-                ? TargetRemap.method(owner, name, rest, idx.allSupers(owner)) : null;
+        // the call of a method an M row re-signs, on the class or one that inherits it (Cat.finalizeSpawn, CatSpawner hooks): an @Inject only stands
+        // beside it. Captured locals that differ in the 1.21.1 body skip the injection, as every local capture is made FAILSOFT
+        TargetRemap.Entry row = INJECT.equals(injector) ? TargetRemap.method(owner, name, rest, idx.allSupers(owner)) : null;
         if (row != null && lk.chain().contains(row.newDesc())) return Outcome.repair("L" + owner + ";" + name + row.newDesc(), List.of());
         // an injector that only stands at the call or takes its value: a registry value the call passes in a Holder now (gameEvent, hasEffect) moves nothing
         String held = AT_SELECTOR_ONLY.contains(injector) ? holderOverload(rest, lk.chain()) : null;
         // one that does not take the call's value stands at a call that answers a holder now as well (getEffect, getAttribute)
         if (held == null && (INJECT.equals(injector) || MODIFY_VARIABLE.equals(injector))) held = heldOverload(rest, lk.chain());
+        // the same arguments with another answer (ChunkStorage.write returns its future now): a hook that only stands at the call takes neither
+        if (held == null && kind.equals("INVOKE") && (INJECT.equals(injector) || MODIFY_VARIABLE.equals(injector))) {
+            String arguments = rest.substring(0, rest.indexOf(')') + 1);
+            List<String> same = lk.chain().stream().filter(d -> d.startsWith(arguments)).distinct().toList();
+            if (same.size() == 1) held = same.get(0);
+        }
         if (held != null) return Outcome.repair("L" + owner + ";" + name + held, List.of());
         List<String> c = additions(rest, lk.chain());
         if (c.size() != 1) return Outcome.dead("call " + name + rest + " has another signature in 1.21.1 and no overload is the old one with parameters added");

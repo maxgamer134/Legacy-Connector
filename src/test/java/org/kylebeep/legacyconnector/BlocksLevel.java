@@ -53,6 +53,14 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         return level;
     }
 
+    /** Whether the chunks here are loaded without ticking their entities. A level of the game answers from its entity manager, which this one has not. */
+    public boolean stillEntities;
+
+    @Override
+    public boolean isPositionEntityTicking(BlockPos pos) {
+        return !stillEntities;
+    }
+
     /** Puts a block into the level, without telling anything about it. */
     /** Where the world spawn was last put; the game's own method also tells the players and moves a chunk ticket. */
     public BlockPos spawn;

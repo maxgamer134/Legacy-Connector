@@ -127,7 +127,8 @@ net/minecraft/client/model/OcelotModel	backLegL	:Lnet/minecraft/client/model/geo
 net/minecraft/client/model/OcelotModel	backLegR	:Lnet/minecraft/client/model/geom/ModelPart;	rightHindLeg	hand
 net/minecraft/client/model/OcelotModel	frontLegL	:Lnet/minecraft/client/model/geom/ModelPart;	leftFrontLeg	hand
 net/minecraft/client/model/OcelotModel	frontLegR	:Lnet/minecraft/client/model/geom/ModelPart;	rightFrontLeg	hand
-net/minecraft/world/level/block/DoublePlantBlock	preventCreativeTileDrops	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;)V	preventCreativeDropFromBottomPart	hand
+net/minecraft/world/level/block/DoublePlantBlock	preventCreativeTileDrops	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;)V	preventDropFromBottomPart	hand
+net/minecraft/world/level/block/DoublePlantBlock	preventCreativeDropFromBottomPart	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;)V	preventDropFromBottomPart	hand
 net/minecraft/world/entity/animal/MushroomCow	setMushroomType	(Lnet/minecraft/world/entity/animal/MushroomCow$MushroomType;)V	setVariant	hand
 # rendering round 10 (session mc1165-render): 1.16 model parts and offsets 1.17 renamed (ArmorStandModel's sticks, AgeableModel's baby head offsets)
 net/minecraft/client/model/ArmorStandModel	bodyStick1	:Lnet/minecraft/client/model/geom/ModelPart;	rightBodyStick	hand

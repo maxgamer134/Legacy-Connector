@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.lighting.LightEngine;
+import org.kylebeep.legacyconnector.core.DoorHalves;
 import org.kylebeep.legacyconnector.core.LateWrites;
 
 /**
@@ -156,12 +157,23 @@ public final class RawStorageWrites {
         for (int i = 0; i < 4096; i++) {
             BlockState old = section.getBlockState(i & 15, i >> 8, i >> 4 & 15), state = states.apply(i);
             if (old == state) continue;
-            BlockPos pos = new BlockPos(x0 + (i & 15), bottom + (i >> 8), z0 + (i >> 4 & 15));
-            if (late(sl, chunk, pos, state)) continue;
-            put(sl, chunk, section, pos, old, state);
-            sl.onBlockStateChange(pos, old, state); // points of interest
-            if (old.hasBlockEntity() || state.hasBlockEntity())
-                BLOCK_ENTITIES.computeIfAbsent(chunk, k -> new it.unimi.dsi.fastutil.longs.LongOpenHashSet()).add(pos.asLong());
+            writeState(sl, chunk, new BlockPos(x0 + (i & 15), bottom + (i >> 8), z0 + (i >> 4 & 15)), old, state);
+        }
+    }
+
+    /**
+     * One block of a loaded chunk written as old code wrote it into a section ({@code ExtendedBlockStorage.set} of 1.12.2): no block is asked or told, block
+     * entities and fluids are no exception ({@link #writeSection}). {@code old} is what stands there. Server thread, inside the build height.
+     */
+    public static void writeState(ServerLevel sl, LevelChunk chunk, BlockPos pos, BlockState old, BlockState state) {
+        if (old == state || late(sl, chunk, pos, state)) return;
+        put(sl, chunk, chunk.getSection(chunk.getSectionIndex(pos.getY())), pos, old, state);
+        sl.onBlockStateChange(pos, old, state); // points of interest
+        if (old.hasBlockEntity() || state.hasBlockEntity()) {
+            var be = chunk.getBlockEntities().get(pos);
+            if (be != null && be.getType().isValid(state)) be.setBlockState(chunk.getBlockState(pos));
+            listen();
+            BLOCK_ENTITIES.computeIfAbsent(chunk, k -> new it.unimi.dsi.fastutil.longs.LongOpenHashSet()).add(pos.asLong());
         }
     }
 
@@ -175,14 +187,23 @@ public final class RawStorageWrites {
                 BlockPos pos = BlockPos.of(at);
                 BlockState state = e.getKey().getBlockState(pos);
                 var be = e.getKey().getBlockEntities().get(pos);
-                if (be != null && (!be.getType().isValid(state) || org.kylebeep.legacyconnector.core.LeftHost.left(be, state))) e.getKey().removeBlockEntity(pos);
+                if (be != null && (!be.getType().isValid(state) || org.kylebeep.legacyconnector.core.LeftHost.left(be, state)) || be == null && !state.hasBlockEntity() && e.getKey().getBlockEntityNbt(pos) != null) e.getKey().removeBlockEntity(pos);
                 if (state.hasBlockEntity()) e.getKey().getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE);
                 if (state.is(net.minecraft.world.level.block.Blocks.SPAWNER)) org.kylebeep.legacyconnector.core.PlacedSpawner.pig(e.getKey(), pos);
             }
         }
     }
 
+    /** Writes the block, and puts the two halves of a door or a double plant together ({@link DoorHalves#paired}). */
     private static void put(ServerLevel sl, LevelChunk chunk, LevelChunkSection section, BlockPos pos, BlockState old, BlockState state) {
+        store(sl, chunk, section, pos, old, state);
+        if (!DoorHalves.halved(state)) return;
+        BlockState made = DoorHalves.paired(pos, state, q -> sl.isOutsideBuildHeight(q) ? null : chunk.getBlockState(q),
+                (q, half) -> store(sl, chunk, chunk.getSection(chunk.getSectionIndex(q.getY())), q, chunk.getBlockState(q), half));
+        if (made != state) store(sl, chunk, section, pos, state, made);
+    }
+
+    private static void store(ServerLevel sl, LevelChunk chunk, LevelChunkSection section, BlockPos pos, BlockState old, BlockState state) {
         listen();
         boolean wasEmpty = section.hasOnlyAir();
         section.setBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15, state, false);

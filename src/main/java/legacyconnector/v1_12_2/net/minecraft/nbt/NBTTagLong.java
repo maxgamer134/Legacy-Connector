@@ -16,7 +16,7 @@ public class NBTTagLong extends NBTPrimitive {
     }
 
     @Override
-    public NBTBase copy() {
+    public NBTTagLong copy() {
         return new NBTTagLong(data);
     }
 

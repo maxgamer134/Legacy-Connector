@@ -16,7 +16,12 @@ import org.slf4j.LoggerFactory;
  * the modern screen the slots, items, carried stack and tooltips, and handles slot clicks. Without a legacy GUI (a ModLoaderMp container,
  * or a GUI that failed) a plain panel with the slots is drawn.
  */
-public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
+public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> implements org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return gui;
+    }
+
     private final HandledScreen gui;
     /** The original screen this one shows, or null when the server draws it. */
     public HandledScreen mcc$gui() { return gui; }

@@ -1869,4 +1869,18 @@ class DataConverter1201Test {
         String out = one("data/m/recipes/a.json", in, "data/m/recipe/a.json").toString();
         assertTrue(out.contains("\"modid\":\"neoforge\"") && out.contains("\"modid\":\"other\"") && !out.contains("\"modid\":\"forge\""), out);
     }
+
+    /** 1.20.6 data: a modifier of the component was a uuid and a name, an enchantment test named "enchantment" (1.21.1 ignores that and matches any). */
+    @Test
+    void theComponentShapesOf1206TakeTheNamesOf1211() {
+        String recipe = "{\"type\":\"minecraft:crafting_shapeless\",\"ingredients\":[{\"item\":\"minecraft:dirt\"}],\"result\":{\"id\":\"minecraft:stick\",\"components\":"
+                + "{\"minecraft:attribute_modifiers\":{\"modifiers\":[{\"type\":\"minecraft:generic.armor\",\"uuid\":[0,0,0,1],\"name\":\"a\",\"amount\":1,\"operation\":\"add_value\"}]}}}}";
+        String out = one("data/m/recipes/a.json", recipe, "data/m/recipe/a.json").toString();
+        assertTrue(out.contains("\"id\":\"legacy:00000000-0000-0000-0000-000000000001\""), out);
+        assertFalse(out.contains("uuid"), out);
+        String loot = "{\"type\":\"minecraft:block\",\"pools\":[{\"rolls\":1,\"conditions\":[{\"condition\":\"minecraft:match_tool\",\"predicate\":{\"predicates\":"
+                + "{\"minecraft:enchantments\":[{\"enchantment\":\"minecraft:silk_touch\",\"levels\":{\"min\":1}}]}}}],\"entries\":[]}]}";
+        String converted = one("data/m/loot_tables/blocks/a.json", loot, "data/m/loot_table/blocks/a.json").toString();
+        assertTrue(converted.contains("\"enchantments\":\"minecraft:silk_touch\""), converted);
+    }
 }

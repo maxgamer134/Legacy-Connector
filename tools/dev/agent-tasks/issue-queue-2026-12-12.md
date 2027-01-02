@@ -77,7 +77,7 @@ Mods needed for testing may be downloaded from any source (owner, 2026-12-12); j
 - #114 HBM NTM: most models fail to load, radiation, bombs other than the MIRV.
 - #89 Chisel: connected textures (CTM bridge).
 - #125 Thaumcraft 6: points still open in the issue.
-- #158 Scape and Run Parasites: scanner report shows as blank paper.
+- #158: scanner report shows as blank paper.
 - #252 / #316 Betweenlands: caving rope light, sky inside the rift, pebble pile in water.
 - #247 Prehistoric Nature: blue plane under water.
 - #397 PortalGun 7.1.0: second portal, travelling through a pair, firing by real click.

@@ -64,7 +64,16 @@ final class SuperStandIn1165Pass {
         return Map.copyOf(map);
     }
 
+    /** 1.14.4 to 1.20.1's {@code super(minecraft, width, height, top, bottom, itemHeight)} of a mod's own options list: the same in every one of them. */
+    private static final Rebase OPTIONS_LIST = new Rebase("net/minecraft/client/gui/components/OptionsList", "(Lnet/minecraft/client/Minecraft;IIIII)V",
+            "org/kylebeep/legacyconnector/v1_19_2/migrate/LegacyOptionsList1192");
+
     private SuperStandIn1165Pass() {}
+
+    /** The rebases whose constructor every version up to 1.20.1 has, for a class of any of them. */
+    static int applyAllVersions(ClassNode node) {
+        return OPTIONS_LIST.from().equals(node.superName) ? rebase(node, OPTIONS_LIST) : 0;
+    }
 
     static int apply(ClassNode node) {
         return apply(node, false);
@@ -72,7 +81,11 @@ final class SuperStandIn1165Pass {
 
     static int apply(ClassNode node, boolean from1144) {
         Rebase r = node.superName == null ? null : from1144 && node.superName.equals(BIOME_SOURCE_1144.from()) ? BIOME_SOURCE_1144 : REBASES.get(node.superName);
-        if (r == null || !callsRemovedConstructor(node, r)) return 0;
+        return r == null ? 0 : rebase(node, r);
+    }
+
+    private static int rebase(ClassNode node, Rebase r) {
+        if (!callsRemovedConstructor(node, r)) return 0;
         node.superName = r.to();
         if (node.signature != null) node.signature = node.signature.replace("L" + r.from() + ";", "L" + r.to() + ";");
         int n = 1;

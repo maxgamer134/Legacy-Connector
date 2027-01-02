@@ -41,7 +41,7 @@ GROUPS = ("default", "more", "new")
 LIVE_SERVER = "net.minecraft.client.Minecraft.instance.singleplayerServer"
 HEAP_TIMEOUT = 600
 STALL_DUMPS = (900, 1200)  # seconds after which a run still going has its threads written out (the upload takes heap-*.txt)
-PER_CLIENT, MAX_JOBS = 6, 200  # GitHub takes at most 256 jobs in one matrix
+PER_CLIENT, MAX_JOBS = 6, 250  # GitHub takes at most 256 jobs in one matrix
 PER_JOB = 3  # clients one job plays one after the other: a job's setup and build (about 2.7 minutes) took longer than a client (about 2)
 LOG_LIMIT = 200 << 20  # bytes of one game log: a game that only writes its log is ended there, before the disk is full
 RUN_TIMEOUT = 3600  # seconds for the scenarios of one client, its start included
@@ -481,7 +481,7 @@ def run(names, scs, limit=RUN_TIMEOUT):
     with open(os.path.join(OUT, "log.txt"), "a", encoding="utf-8") as f:
         f.write("client.py:\n" + "\n".join(l[:ci_suite.LINE_CHARS] for l in output.splitlines()[-600:]) + "\n")
         f.write("".join("\ngame (%s):\n%s" % (", ".join(of), ci_suite.trim(log)) for log, of in logs.items()))
-        f.write("".join(ci_suite.script_logs(g) for g in games + servers))
+        f.write("".join(ci_suite.script_logs(g) + ci_suite.gameplay(g) for g in games + servers))
         f.write("".join("\ncrash report:\n" + ci_suite.trim(read(c)) for c in crashes[:3]) + start)
     publish(summary)
     return general, rows_out

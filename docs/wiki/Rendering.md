@@ -560,6 +560,16 @@ layer cannot tell those positions from world ones, so it moves none (`RenderShif
 patch names: CustomOreGen (`compat/mods/customoregen/ConfiguredVeins`, #295), whose debug wireframes sat 64 blocks above their veins. Until 2026-12 every mod with a shifted
 generator was moved, which hid the world-last effects of ore-adding mods 64 blocks under the ground (Embers' glow particles).
 
+## Legacy poses on the modern player model
+
+A pose a mod gives the legacy model (1.7.10 and 1.12.2 hooks of `setRotationAngles`) is copied onto the modern player model, and legacy armor takes
+its wearer's modern pose. Vanilla does not set every field again each frame (never the head's roll or sideways place), and one model draws all players,
+so the parts a legacy pose wrote get their built-in pose back before the next `setupAnim` (`PoseLeftovers`, `HumanoidPoseLeftoversMixin`).
+
+Of a 1.7.10 pose only the angles and places the mod changed are copied (`LegacyPlayerPose.copy`). Writing the old walking swing again is no change,
+so poses the old game did not have (swimming, gliding with an elytra, riptide, crossbow, spyglass, goat horn, brush) keep their modern shape where the
+mod does not pose. While the player glides, the swing the mod's hook is given is damped as vanilla damps it.
+
 ## 1.12.2 world events and the renderer as a listener
 
 A 1.12.2 `World` plays its level events, global sounds and particles on the modern level itself, then tells the legacy

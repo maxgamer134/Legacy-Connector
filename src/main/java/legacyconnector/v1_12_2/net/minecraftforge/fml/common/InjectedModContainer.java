@@ -62,4 +62,74 @@ public class InjectedModContainer implements ModContainer {
     public java.util.List<String> getOwnedPackages() {
         return wrappedContainer.getOwnedPackages();
     }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraftforge.fml.common.versioning.VersionRange acceptableMinecraftVersionRange() {
+        return wrappedContainer.acceptableMinecraftVersionRange();
+    }
+
+    @Override
+    public java.security.cert.Certificate getSigningCertificate() {
+        return wrappedContainer.getSigningCertificate();
+    }
+
+    @Override
+    public int getClassVersion() {
+        return wrappedContainer.getClassVersion();
+    }
+
+    @Override
+    public void setClassVersion(int classVersion) {
+        wrappedContainer.setClassVersion(classVersion);
+    }
+
+    @Override
+    public java.util.Set<legacyconnector.v1_12_2.net.minecraftforge.fml.common.versioning.ArtifactVersion> getRequirements() {
+        return wrappedContainer.getRequirements();
+    }
+
+    @Override
+    public java.util.List<legacyconnector.v1_12_2.net.minecraftforge.fml.common.versioning.ArtifactVersion> getDependencies() {
+        return wrappedContainer.getDependencies();
+    }
+
+    @Override
+    public java.util.List<legacyconnector.v1_12_2.net.minecraftforge.fml.common.versioning.ArtifactVersion> getDependants() {
+        return wrappedContainer.getDependants();
+    }
+
+    @Override
+    public String getSortingRules() {
+        return wrappedContainer.getSortingRules();
+    }
+
+    @Override
+    public legacyconnector.v1_12_2.net.minecraftforge.fml.common.versioning.ArtifactVersion getProcessedVersion() {
+        return wrappedContainer.getProcessedVersion();
+    }
+
+    @Override
+    public Map<String, String> getSharedModDescriptor() {
+        return wrappedContainer.getSharedModDescriptor();
+    }
+
+    @Override
+    public Class<?> getCustomResourcePackClass() {
+        return wrappedContainer.getCustomResourcePackClass();
+    }
+
+    @Override
+    public Disableable canBeDisabled() {
+        return wrappedContainer.canBeDisabled();
+    }
+
+    @Override
+    public boolean shouldLoadInEnvironment() {
+        return wrappedContainer.shouldLoadInEnvironment();
+    }
+
+    @Override
+    public boolean matches(Object mod) {
+        return wrappedContainer.matches(mod);
+    }
 }

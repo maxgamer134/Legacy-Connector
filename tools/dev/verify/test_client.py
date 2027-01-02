@@ -1259,5 +1259,19 @@ class MemoryTest(unittest.TestCase):
         self.assertEqual(sleeps, [60, 60])
 
 
+class GreetingTest(unittest.TestCase):
+    def test_a_screen_that_keeps_coming_back_is_named(self):
+        line = "[x/WARN]: Screenshot test: forge.net.mca.client.gui.DestinyScreen (gui.title) was open on joining the world; closing it\n"
+        self.assertIsNone(client.greeting_loop(line * (client.GREETING_LIMIT - 1)))
+        self.assertEqual(client.greeting_loop(line * client.GREETING_LIMIT), "forge.net.mca.client.gui.DestinyScreen")
+
+    def test_a_config_header(self):
+        sc = client.parse_scenario("s", "config: mca.json s.mca.json\nwait 1")
+        self.assertEqual(sc.configs, [("mca.json", "s.mca.json")])
+        self.assertEqual(client.solo_reason(sc), "scripts or data")
+        with self.assertRaises(client.ScenarioError):
+            client.parse_scenario("s", "config: ../x s.json\nwait 1")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -70,8 +70,9 @@ public abstract class FluidRegistry {
         if (block != null && IDS.containsKey(fluid.getName())) BY_BLOCK.put(block, fluid);
     }
 
+    /** Whether this is the fluid its name stands for: one another mod registered the name of first is not. */
     public static boolean isFluidDefault(Fluid fluid) {
-        return true;
+        return fluid != null && getFluid(fluid.getName()) == fluid;
     }
 
     public static synchronized boolean isFluidRegistered(Fluid fluid) {
