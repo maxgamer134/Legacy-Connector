@@ -80,7 +80,7 @@ public final class RemoteControl implements java.util.function.Consumer<Minecraf
             // after "newworld": the create-world screen is driven, then the player is in the new world
             if (!newWorldCreated) {
                 newWorldCreated = newWorld.test(mc);
-            } else if (mc.level != null && mc.player != null && mc.screen == null && mc.getSingleplayerServer() != null && ++newWorldTicks > 40) {
+            } else if (mc.getSingleplayerServer() != null && newWorldEntered.test(mc)) {
                 newWorld = null;
                 finish("world ready");
                 return;
@@ -419,7 +419,7 @@ public final class RemoteControl implements java.util.function.Consumer<Minecraf
                 net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, new net.minecraft.client.gui.screens.TitleScreen());
                 newWorld = WorldScreenshotTest.createWorldDriver(type, a.length > 1 ? String.join(" ", java.util.Arrays.copyOfRange(a, 1, a.length)) : null);
                 newWorldCreated = false;
-                newWorldTicks = 0;
+                newWorldEntered = WorldScreenshotTest.enteredWorldDriver(); // closes the window of a mod that greets the player
                 newWorldWaited = 0;
             }
             case "reload" -> {
@@ -474,7 +474,7 @@ public final class RemoteControl implements java.util.function.Consumer<Minecraf
     private boolean reloading;
     private java.util.function.Predicate<Minecraft> newWorld;   // "newworld" in progress: drives the create-world screen
     private boolean newWorldCreated;
-    private int newWorldTicks;
+    private java.util.function.Predicate<Minecraft> newWorldEntered;
     private int newWorldWaited;
     private boolean connecting;
     private int connectTicks, connectWaited;
