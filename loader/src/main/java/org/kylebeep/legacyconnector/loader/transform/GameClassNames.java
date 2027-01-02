@@ -35,7 +35,7 @@ import org.objectweb.asm.tree.analysis.SourceValue;
  * comparison agree. Looking a class up by such a name works through {@code ReflectionCompat}; a constant given straight to a lookup stays relocated.
  *
  * <p>Left alone, because they need the class's real name: classes that write or read byte code (ASM, Javassist, coremods), methods that make a path or an
- * internal name of it ({@code replace('.', '/')}), slashed names and descriptors, and the libraries of {@link #CLASS_FILE_LIBRARIES}. A question about one of the mod's own classes that the code shows to be one
+ * internal name of it ({@code replace('.', '/')}), slashed names and descriptors. A question about one of the mod's own classes that the code shows to be one
  * ({@code Own.class.getName()}, {@code this.getClass().getName()}) is not touched and costs nothing.</p>
  */
 public final class GameClassNames {
@@ -44,15 +44,6 @@ public final class GameClassNames {
     private static final String STRING = "()Ljava/lang/String;";
     private static final Set<String> QUESTIONS = Set.of("getName", "getSimpleName", "getCanonicalName", "getTypeName", "toString");
     private static final String LOAD_CLASS = "(Ljava/lang/String;)Ljava/lang/Class;";
-
-    /**
-     * Libraries, in any package they were moved to, that compare {@code Class.getName} with names they read from class files, annotations or signatures, or
-     * write it into classes they make. Those names are the relocated ones ({@link KotlinMetadataRelocator}, {@link ScalaSigRelocator}), so all classes of such
-     * a library need the real ones, also the many that touch no byte code themselves. kotlin-reflect told {@code net.minecraft.util.ITickable} for the class its
-     * metadata calls {@code legacyconnector.v1_12_2.net.minecraft.util.ITickable} finds no such parent: "Incomplete hierarchy for class ...".
-     */
-    private static final String[] CLASS_FILE_LIBRARIES = {"kotlin/reflect/jvm/internal/", "scala/reflect/", "scala/tools/", "io/github/classgraph/", "net/bytebuddy/", "javassist/",
-            "org/codehaus/groovy/", "org/apache/groovy/", "groovy/lang/", "org/mozilla/javascript/"};
 
     private final LegacyVersion version;
     private final ShimIndex shim;
@@ -73,21 +64,8 @@ public final class GameClassNames {
 
     /** @return the questions and constants changed; run after every pass that reads the relocated names */
     public static int apply(ClassNode node, LegacyVersion version, ShimIndex shim) {
-        if (!handles(version)) return 0;
-        if (ofClassFileLibrary(node.name)) return 0;
-        if (!concerned(node) || JavaCompatRedirects.runsOutsideTheGame(node.name) || needsRealNames(node)) return 0;
+        if (!handles(version) || !concerned(node) || JavaCompatRedirects.runsOutsideTheGame(node.name) || needsRealNames(node)) return 0;
         return new GameClassNames(version, shim).apply(node);
-    }
-
-    private static boolean ofClassFileLibrary(String name) {
-        for (String library : CLASS_FILE_LIBRARIES) if (isIn(name, library)) return true;
-        return false;
-    }
-
-    /** Whether a class is in the package, or in a copy of it below another one ({@code example/shadow/kotlin/reflect/...}). */
-    private static boolean isIn(String name, String folder) {
-        for (int at = name.indexOf(folder); at >= 0; at = name.indexOf(folder, at + 1)) if (at == 0 || name.charAt(at - 1) == '/') return true;
-        return false;
     }
 
     /** The one walk that every class pays for: whether there is a question or a relocated constant in it at all. */
@@ -205,8 +183,7 @@ public final class GameClassNames {
     private static boolean isLookup(MethodInsnNode call) {
         if (!call.desc.contains("Ljava/lang/String;")) return false;
         return call.owner.startsWith("org/kylebeep/legacyconnector/") || call.name.equals("loadClass") || call.name.equals("findClass") || call.name.equals("getClassBytes")
-                || call.owner.equals("java/lang/Class") && call.name.equals("forName") || call.owner.equals("java/lang/Package") || call.owner.equals("com/google/common/reflect/ClassPath")
-                || isIn(call.owner, "io/github/classgraph/");
+                || call.owner.equals("java/lang/Class") && call.name.equals("forName") || call.owner.equals("java/lang/Package") || call.owner.equals("com/google/common/reflect/ClassPath");
     }
 
     /** The constants that go straight into a lookup; null when the method cannot be followed. */

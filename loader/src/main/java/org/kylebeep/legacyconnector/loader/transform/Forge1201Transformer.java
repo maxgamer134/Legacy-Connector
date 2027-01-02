@@ -1536,10 +1536,7 @@ public final class Forge1201Transformer {
             // java/lang/Object in the jar, its own super class, and every walk up the jar's hierarchy never ended
             if (PeerClasses.renamedOntoJdk(node.name)) continue;
             // a Scala class's pickled signature names the classes it used before the renames: the same renaming (ScalaPickles)
-            java.util.function.UnaryOperator<String> sameRenames = n -> mapper.map(mcp != null ? mcp.classes.getOrDefault(n, n) : n);
-            scalaPickles += ScalaPickles.apply(node, sameRenames);
-            // and a Kotlin class's metadata, from which kotlin-reflect reads its parents ("Incomplete hierarchy for class ...")
-            KotlinMetadataRelocator.apply(node, sameRenames);
+            scalaPickles += ScalaPickles.apply(node, n -> mapper.map(mcp != null ? mcp.classes.getOrDefault(n, n) : n));
             if (registryEntry && ForwardStage.chainFrom(source).contains(ForwardStage.B_1182)) rewrites += RegistryEntry1182Pass.apply(node, entryType);
             hierarchy.add(node);
             nodes.add(node);
