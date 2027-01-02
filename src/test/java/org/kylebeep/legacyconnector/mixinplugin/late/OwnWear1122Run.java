@@ -52,6 +52,7 @@ public final class OwnWear1122Run {
             }
             byLegacyCode();
             StackNumbers1122.print();
+            StoredWear1122.print();
         } finally {
             registry.restore();
         }

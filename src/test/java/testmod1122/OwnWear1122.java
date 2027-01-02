@@ -72,6 +72,14 @@ public final class OwnWear1122 {
         }
     }
 
+    /** The same, with the maximum in the stack's tag: none without it. */
+    public static class MaximumInTag extends PerStack {
+        @Override
+        public int getMaxDamage(ItemStack stack) {
+            return stack.getTagCompound() == null ? 0 : stack.getTagCompound().getInteger("Max");
+        }
+    }
+
     /** The same, and it stops at that maximum. */
     public static class PerStackStopping extends PerStack {
         @Override

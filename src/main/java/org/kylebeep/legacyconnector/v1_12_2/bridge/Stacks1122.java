@@ -116,12 +116,17 @@ public final class Stacks1122 {
         boolean any = false;
         for (var e : patch.entrySet()) {
             var type = e.getKey();
-            if (e.getValue().isEmpty() || CONVERTED.contains(type) || type == legacyMetaType()
+            if (e.getValue().isEmpty() || CONVERTED.contains(type) && !(type == DataComponents.DAMAGE && wornByItself(stack)) || type == legacyMetaType()
                     || type == org.kylebeep.legacyconnector.core.LegacyStackData.capsType()) continue;
             out.set((net.minecraft.core.component.DataComponentType<Object>) type, (Object) e.getValue().get());
             any = true;
         }
         return any ? out.build() : null;
+    }
+
+    /** A stack with a durability of its own on an item that has none: to old mods it is no tool, so its wear is carried as the rest of it is. */
+    public static boolean wornByItself(net.minecraft.world.item.ItemStack stack) {
+        return stack.has(DataComponents.MAX_DAMAGE) && !stack.getItem().components().has(DataComponents.MAX_DAMAGE);
     }
 
     /** Puts carried components on a converted stack, leaving what the conversion set itself. */
