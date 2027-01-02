@@ -11,8 +11,9 @@ world: minecraft:flat
 wait 60
 expect ^LOADED true true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sonicraft_frontiers')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('geckolib3')
 js lcSkills=function(side){var f=function(p){var V=Java.type('net.mcreator.sonicraftfrontiers.network.SonicraftFrontiersModVariables');var v=null;var o=V.class.getField('PLAYER_VARIABLES_CAPABILITY').get(null);var l=null,ms=p.getClass().getMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='getCapability'&&ms[i].getParameterCount()==2&&(''+ms[i].getReturnType().getName()).indexOf('LazyOptional')>=0)l=ms[i].invoke(p,o,null);if(l==null)return 'no old capability method';v=l.orElse(null);if(v==null)return 'absent';var s='';['Cyloop','PhantomRush','DropDash','SonicBoom','HomingShot','SpinSlash','RecoverySmash'].forEach(function(n){s+=' '+n+'='+v['hasUnlocked'+n];});return s.trim();};return 'SKILLS '+side+' '+(side=='server'?server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return f(server.getPlayerList().getPlayers().get(0));}catch(e){return 'ERR '+e;}}})).get():mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return f(mc.player);}catch(e){return 'ERR '+e;}}})).get());}; 'defined'
-js lcEff=function(w){return 'EFFECTS '+w+' '+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=[],i=p.getActiveEffects().iterator();while(i.hasNext()){var e=i.next();l.push(e.getEffect().getRegisteredName().replace('sonicraft_frontiers:','')+':'+e.getAmplifier()+':'+e.getDuration());}l.sort();var n={},k=server.overworld().getAllEntities().iterator();while(k.hasNext()){var t=''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(k.next().getType());if(t.indexOf('frontiers')>=0)n[t.split(':')[1]]=(n[t.split(':')[1]]||0)+1;}return '['+l.join(' ')+'] '+JSON.stringify(n)+' ground='+p.onGround()+' health='+p.getHealth()+' speed='+Math.hypot(p.getX()-(lcLast?lcLast.x:p.getX()),p.getZ()-(lcLast?lcLast.z:p.getZ())).toFixed(1)+' boots='+p.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').FEET);}catch(e){return 'ERR '+e;}}})).get();}; lcLast=null; 'defined'
+js lcEff=function(w){return 'EFFECTS '+w+' '+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=[],i=p.getActiveEffects().iterator();while(i.hasNext()){var e=i.next();l.push(e.getEffect().getRegisteredName().replace('sonicraft_frontiers:','')+':'+e.getAmplifier()+':'+e.getDuration());}l.sort();var n={},k=server.overworld().getAllEntities().iterator();while(k.hasNext()){var t=''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(k.next().getType());if(t.indexOf('frontiers')>=0)n[t.split(':')[1]]=(n[t.split(':')[1]]||0)+1;}return '['+l.join(' ')+'] '+JSON.stringify(n)+' ground='+p.onGround()+' health='+p.getHealth()+' speed='+(Math.abs(p.getX()-(lcLast?lcLast.x:p.getX()))+Math.abs(p.getZ()-(lcLast?lcLast.z:p.getZ()))).toFixed(1)+' boots='+p.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').FEET);}catch(e){return 'ERR '+e;}}})).get();}; lcLast=null; 'defined'
 js lcBuy=function(n){return mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.screen;if(s==null)return 'no screen';var b=null,it=s.children().iterator(),L=s.getGuiLeft(),T=s.getGuiTop();var at=[[35,24],[35,51],[35,78],[115,24],[115,51],[115,78],[35,105]][n-1];var h=s.getMenu();for(var k=1;k<h.slots.size()&&h.getSlot(0).getItem().getCount()<64;k++){if(!h.getSlot(k).getItem().isEmpty())mc.gameMode.handleInventoryMouseClick(h.containerId,k,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);}var had=h.getSlot(0).getItem().getCount();var hit=s.mouseClicked(L+at[0]+10,T+at[1]+10,0);s.mouseReleased(L+at[0]+10,T+at[1]+10,0);return 'BOUGHT '+n+' had '+had+' hit '+hit;}catch(e){return 'ERR '+e;}}})).get();}; 'defined'
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var K=Java.type('net.minecraft.client.KeyMapping'),n=[];for(var i=0;i<mc.options.keyMappings.length;i++){var k=mc.options.keyMappings[i];if(k.getName().indexOf('curios')>=0){k.setKey(Java.type('com.mojang.blaze3d.platform.InputConstants').UNKNOWN);n.push(k.getName());}}K.resetMapping();return 'UNBOUND '+n.join(' ');}catch(e){return 'ERR '+e;}}})).get()
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false
 cmd /kill @e[type=!player]
@@ -23,6 +24,7 @@ cmd /clear @s
 wait 20
 cmd /difficulty normal
 cmd /gamemode survival @s
+cmd /gamerule keepInventory true
 cmd /give @s sonicraft_frontiers:skill_point 256
 cmd /summon sonicraft_frontiers:tactician_koco 0.5 149 2.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
 wait 30
@@ -107,8 +109,9 @@ wait 10
 cmd /damage @s 1 minecraft:fall
 wait 5
 expect ^EFFECTS fall.* \[(?!.*strength) :: lcEff('fall')
-cmd /summon minecraft:husk 0.5 149 1.8 {Silent:1b,PersistenceRequired:1b}
-wait 50
+cmd /effect clear @s
+cmd /summon minecraft:husk 0.5 149 1.8 {Silent:1b,PersistenceRequired:1b,attributes:[{id:"minecraft:generic.attack_damage",base:1.0d}]}
+wait 10
 expect within 20 ^EFFECTS hit.* \[.*minecraft:strength:2 :: lcEff('hit')
 shot skill-recovery
 cmd /kill @e[type=minecraft:husk]
@@ -118,7 +121,8 @@ restart
 wait 40
 expect ^LOADED true true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sonicraft_frontiers')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('geckolib3')
 js lcSkills=function(side){var f=function(p){var V=Java.type('net.mcreator.sonicraftfrontiers.network.SonicraftFrontiersModVariables');var v=null;var o=V.class.getField('PLAYER_VARIABLES_CAPABILITY').get(null);var l=null,ms=p.getClass().getMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='getCapability'&&ms[i].getParameterCount()==2&&(''+ms[i].getReturnType().getName()).indexOf('LazyOptional')>=0)l=ms[i].invoke(p,o,null);if(l==null)return 'no old capability method';v=l.orElse(null);if(v==null)return 'absent';var s='';['Cyloop','PhantomRush','DropDash','SonicBoom','HomingShot','SpinSlash','RecoverySmash'].forEach(function(n){s+=' '+n+'='+v['hasUnlocked'+n];});return s.trim();};return 'SKILLS '+side+' '+(side=='server'?server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return f(server.getPlayerList().getPlayers().get(0));}catch(e){return 'ERR '+e;}}})).get():mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return f(mc.player);}catch(e){return 'ERR '+e;}}})).get());}; 'defined'
-js lcEff=function(w){return 'EFFECTS '+w+' '+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=[],i=p.getActiveEffects().iterator();while(i.hasNext()){var e=i.next();l.push(e.getEffect().getRegisteredName().replace('sonicraft_frontiers:','')+':'+e.getAmplifier()+':'+e.getDuration());}l.sort();var n={},k=server.overworld().getAllEntities().iterator();while(k.hasNext()){var t=''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(k.next().getType());if(t.indexOf('frontiers')>=0)n[t.split(':')[1]]=(n[t.split(':')[1]]||0)+1;}return '['+l.join(' ')+'] '+JSON.stringify(n)+' ground='+p.onGround()+' health='+p.getHealth()+' speed='+Math.hypot(p.getX()-(lcLast?lcLast.x:p.getX()),p.getZ()-(lcLast?lcLast.z:p.getZ())).toFixed(1)+' boots='+p.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').FEET);}catch(e){return 'ERR '+e;}}})).get();}; lcLast=null; 'defined'
+js lcEff=function(w){return 'EFFECTS '+w+' '+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=[],i=p.getActiveEffects().iterator();while(i.hasNext()){var e=i.next();l.push(e.getEffect().getRegisteredName().replace('sonicraft_frontiers:','')+':'+e.getAmplifier()+':'+e.getDuration());}l.sort();var n={},k=server.overworld().getAllEntities().iterator();while(k.hasNext()){var t=''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(k.next().getType());if(t.indexOf('frontiers')>=0)n[t.split(':')[1]]=(n[t.split(':')[1]]||0)+1;}return '['+l.join(' ')+'] '+JSON.stringify(n)+' ground='+p.onGround()+' health='+p.getHealth()+' speed='+(Math.abs(p.getX()-(lcLast?lcLast.x:p.getX()))+Math.abs(p.getZ()-(lcLast?lcLast.z:p.getZ()))).toFixed(1)+' boots='+p.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').FEET);}catch(e){return 'ERR '+e;}}})).get();}; lcLast=null; 'defined'
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var K=Java.type('net.minecraft.client.KeyMapping'),n=[];for(var i=0;i<mc.options.keyMappings.length;i++){var k=mc.options.keyMappings[i];if(k.getName().indexOf('curios')>=0){k.setKey(Java.type('com.mojang.blaze3d.platform.InputConstants').UNKNOWN);n.push(k.getName());}}K.resetMapping();return 'UNBOUND '+n.join(' ');}catch(e){return 'ERR '+e;}}})).get()
 expect ^SKILLS server Cyloop=true PhantomRush=true DropDash=true SonicBoom=true HomingShot=true SpinSlash=true RecoverySmash=true$ :: lcSkills('server')
 expect ^SKILLS client Cyloop=true PhantomRush=true DropDash=true SonicBoom=true HomingShot=true SpinSlash=true RecoverySmash=true$ :: lcSkills('client')
 cmd /tp @s 0.5 149 0.5 0 0
@@ -171,8 +175,9 @@ wait 10
 cmd /damage @s 1 minecraft:fall
 wait 5
 expect ^EFFECTS fall.* \[(?!.*strength) :: lcEff('fall-again')
-cmd /summon minecraft:husk 0.5 149 1.8 {Silent:1b,PersistenceRequired:1b}
-wait 50
+cmd /effect clear @s
+cmd /summon minecraft:husk 0.5 149 1.8 {Silent:1b,PersistenceRequired:1b,attributes:[{id:"minecraft:generic.attack_damage",base:1.0d}]}
+wait 10
 expect within 20 ^EFFECTS hit.* \[.*minecraft:strength:2 :: lcEff('hit-again')
 shot skill-recovery-again
 cmd /kill @e[type=minecraft:husk]
