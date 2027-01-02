@@ -2104,6 +2104,16 @@ public final class ItemBridge {
         stack.setDamageValue(number);
     }
 
+    /**
+     * The number is what 1.7.10 mods see and change. A stack with a durability of its own has its wear among the components that travel beside it too, and
+     * those do not know of a mod that repaired the saved tool. Wear too large for the saved number is the same wear when the number is what is left of it.
+     */
+    public static void numberCounts(net.minecraft.world.item.ItemStack stack, int number) {
+        if (number != Short.MAX_VALUE && !(stack.getItem() instanceof LegacyItemHolder) && stack.has(DataComponents.DAMAGE)
+                && org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.wornByItself(stack)
+                && (short) stack.getDamageValue() != (short) number) stack.setDamageValue(number);
+    }
+
     public static int legacyDamage(Item item, net.minecraft.world.item.ItemStack stack) {
         Integer explicit = stack.get(CompatComponents.legacyMeta());
         if (explicit != null) {
@@ -2313,8 +2323,7 @@ public final class ItemBridge {
             net.minecraft.core.component.DataComponentPatch.CODEC.parse(ops, saved).result()
                     .ifPresent(newer -> modern.applyComponents(newer.forget(type -> said.get(type) != null)));
             numberAsWear(modern);
-            // the number is what 1.7.10 mods see and change: one that repaired the saved tool means it
-            if (modern.has(DataComponents.DAMAGE) && org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.wornByItself(modern)) modern.setDamageValue(nbt.getShort("Damage"));
+            numberCounts(modern, nbt.getShort("Damage"));
         } catch (RuntimeException | LinkageError e) {
             // item, number and tag stay
         }

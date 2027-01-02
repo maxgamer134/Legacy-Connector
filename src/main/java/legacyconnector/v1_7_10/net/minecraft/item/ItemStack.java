@@ -712,6 +712,7 @@ public final class ItemStack {
         // the components the legacy tag carried go back where they came from (see ComponentCarrier)
         var carried = shown.get(ComponentCarrier.KEY);
         boolean applies = carried != null && (base.whole || !carried.equals(base.carried));
+        int number = applies && base.whole ? ItemBridge.legacyDamage(mcc$item, mcc$stack) : 0;
         var applied = applies ? ComponentCarrier.apply(mcc$stack, carried) : null;
 
         CompoundTag raw = parts.strip(mcc$stack, shown);
@@ -731,6 +732,7 @@ public final class ItemStack {
         if (special && raw.isEmpty()) mcc$stack.remove(DataComponents.CUSTOM_DATA);
         else mcc$stack.set(DataComponents.CUSTOM_DATA, CustomData.of(raw));
         ItemBridge.numberAsWear(mcc$stack); // a tool whose maximum its tag tells
+        if (applies && base.whole) ItemBridge.numberCounts(mcc$stack, number);
         mcc$enchantmentsWait = !EnchantmentTags.ready() && EnchantmentTags.waiting(mcc$stack);
 
         if (stale) mcc$bringUp(shown, raw, own);

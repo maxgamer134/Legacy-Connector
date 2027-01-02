@@ -62,7 +62,8 @@ final class StoredWear1122 {
         mended.setShort("Damage", (short) 0);
         say("own repaired", back(mended));
         var earlier = saved(own(7));
-        earlier.mcc$modern().getCompound("mcc:components").remove("minecraft:damage");
+        if (!earlier.mcc$modern().getCompound("tag").getCompound("mcc:components").contains("minecraft:damage")) throw new IllegalStateException("" + earlier);
+        earlier.mcc$modern().getCompound("tag").getCompound("mcc:components").remove("minecraft:damage");
         say("own saved by earlier versions", back(earlier));
         say("own in 1.12.2", Stacks1122.toModern(Stacks1122.fromModern(own(7))));
     }
