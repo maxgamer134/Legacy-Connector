@@ -269,8 +269,8 @@ public final class WorldScreenshotTest {
      * at start; true once the create button was pressed (or the screen never showed). For RemoteControl's {@code newworld}: client scenarios
      * that load the same mods run one after another in one client, each in a world of its own.
      */
-    static java.util.function.Predicate<Minecraft> createWorldDriver(String type) {
-        Action a = createWorld(type, String.valueOf(Long.parseLong(Flags.SHOT_SEED.get("20241022"))), "LegacyConnectorShots" + System.currentTimeMillis());
+    static java.util.function.Predicate<Minecraft> createWorldDriver(String type, String name) {
+        Action a = createWorld(type, String.valueOf(Long.parseLong(Flags.SHOT_SEED.get("20241022"))), name != null ? name : "LegacyConnectorShots" + System.currentTimeMillis());
         return a::tick;
     }
 

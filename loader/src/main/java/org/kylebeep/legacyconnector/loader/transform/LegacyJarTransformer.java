@@ -1435,6 +1435,8 @@ public final class LegacyJarTransformer {
         BetaCombatProvenance.apply(nodes,hierarchy,version,result.notes);
         // enum lookups by name that must also reach the shim's class-backed enums (EnumLookups)
         result.compatRedirects += EnumLookups.apply(nodes);
+        // saves/<world name> of a mod: the folder of the world that runs
+        result.compatRedirects += WorldFolderPaths.apply(nodes.values());
         int buildHeightChecks = 0;
         int dropsMeta = 0;
         int slotless = 0;
