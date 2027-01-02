@@ -53,6 +53,8 @@ expect ^cursor 0, bag 30, ground 0, network 0 \| client cursor 0, bag 30$ :: COU
 # the size button with the stack on the cursor
 useat 1 150 1
 wait 20
+# the first release in a new window belongs to the click that opened it, in 1.12.2 too
+js R.client(function(){mc.screen.mouseReleased(1,1,0);return 'let go';})
 js SLOTCLICK('PICKUP')
 wait 10
 expect ^cursor 30, bag 0, ground 0, network 0 \| client cursor 30, bag 0$ :: COUNT()
@@ -112,7 +114,10 @@ wait 40
 expect ^cursor 0, bag 0, ground 0, network 30 \| client cursor 0, bag 0$ :: COUNT()
 useat 1 150 1
 wait 40
-js R.client(function(){return R.press(mc.screen.getGuiLeft()+16,mc.screen.getGuiTop()+28,0);})
+# the mod looks for the place under the mouse while it draws
+mouse 223 75
+wait 5
+click 223 75
 wait 20
 expect ^cursor 30, bag 0, ground 0, network 0 \| client cursor 30, bag 0$ :: COUNT()
 close
