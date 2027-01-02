@@ -20,11 +20,15 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.PalettedContainer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -32,6 +36,11 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** A saved world a mod puts into its dimension's old folder. */
 class ShippedSaveTest {
+    static {
+        // before the blocks below are asked for
+        org.kylebeep.legacyconnector.GameForTests.boot();
+    }
+
     private static final ResourceKey<Level> DUNGEON = dimension("dungeon"), PLAIN = dimension("plain");
     private static Supplier<List<OriginalLane>> before;
 
@@ -44,7 +53,6 @@ class ShippedSaveTest {
 
     @BeforeAll
     static void boot() {
-        org.kylebeep.legacyconnector.GameForTests.boot();
         before = OriginalChunks.lanes;
         OriginalChunks.lanes = () -> List.of(new OriginalLane() {
             @Override
@@ -127,31 +135,7 @@ class ShippedSaveTest {
         assertNotNull(save.instead(pos, Optional.empty()));
         // a world of an older build: the chunk is saved under the dimension's own name, made empty
         assertNotNull(save.instead(pos, Optional.of(saved("minecraft:air"))));
-        // something is there, as after it was taken over: left alone
-        assertNull(save.instead(pos, Optional.of(saved("minecraft:stone"))));
         assertNull(save.instead(new ChunkPos(-31, 0), Optional.empty()));
-    }
-
-    @Test
-    void aChunkThatWasTakenOverStaysAsItIsWhenItIsDugOut() throws IOException {
-        var save = new ShippedSave(DUNGEON, world);
-        ChunkPos pos = new ChunkPos(-32, 0);
-        put(oldChunk(true));
-        CompoundTag mark = ShippedSave.marked(saved("minecraft:stone")).getCompound("neoforge:attachments");
-        CompoundTag dugOut = saved("minecraft:air");
-        assertNotNull(save.instead(pos, Optional.of(dugOut)), "without the mark: the dimension made it empty");
-        dugOut.put("neoforge:attachments", mark);
-        assertNull(save.instead(pos, Optional.of(dugOut)));
-    }
-
-    @Test
-    void theMarkStandsBesideWhatTheChunkHas() {
-        CompoundTag chunk = saved("minecraft:stone"), other = new CompoundTag();
-        other.putInt("somemod:level", 3);
-        chunk.put("neoforge:attachments", other);
-        CompoundTag after = ShippedSave.marked(chunk).getCompound("neoforge:attachments");
-        assertEquals(3, after.getInt("somemod:level"));
-        assertEquals(2, after.size());
     }
 
     @Test
@@ -162,5 +146,97 @@ class ShippedSaveTest {
         assertNull(new ShippedSave(PLAIN, world).instead(new ChunkPos(-32, 0), Optional.empty()));
         assertNull(new ShippedSave(dimension("none"), world).instead(new ChunkPos(-32, 0), Optional.empty()));
         assertEquals(false, ShippedSave.possible(Level.OVERWORLD));
+    }
+
+    /** A chunk of today with these blocks in one section, by their place in it. */
+    private static CompoundTag today(java.util.Map<Integer, BlockState> blocks) {
+        var states = new PalettedContainer<>(Block.BLOCK_STATE_REGISTRY, Blocks.AIR.defaultBlockState(), PalettedContainer.Strategy.SECTION_STATES);
+        blocks.forEach((at, state) -> states.getAndSetUnchecked(at & 15, at >> 8, at >> 4 & 15, state));
+        CompoundTag section = new CompoundTag();
+        section.putByte("Y", (byte) 4);
+        section.put("block_states", OriginalChunks.STATES.encodeStart(NbtOps.INSTANCE, states).getOrThrow());
+        ListTag sections = new ListTag();
+        sections.add(section);
+        CompoundTag chunk = new CompoundTag();
+        chunk.put("sections", sections);
+        return chunk;
+    }
+
+    private static CompoundTag chest(String held) {
+        CompoundTag chest = new CompoundTag();
+        chest.putString("id", "minecraft:chest");
+        chest.putInt("x", 5);
+        chest.putInt("y", 64);
+        chest.putInt("z", 0);
+        chest.putString("held", held);
+        return chest;
+    }
+
+    private static CompoundTag with(CompoundTag chunk, CompoundTag entity) {
+        ListTag all = chunk.getList("block_entities", 10);
+        all.add(entity);
+        chunk.put("block_entities", all);
+        return chunk;
+    }
+
+    private static final BlockState STONE = Blocks.STONE.defaultBlockState(), CHEST = Blocks.CHEST.defaultBlockState();
+
+    @Test
+    void whatTheModPutIntoTheEmptyLandStaysAndTheRestComesFromItsSave() throws IOException {
+        var save = new ShippedSave(DUNGEON, world);
+        ChunkPos pos = new ChunkPos(-32, 0);
+        put(oldChunk(true));
+        var turned = CHEST.setValue(net.minecraft.world.level.block.ChestBlock.FACING, net.minecraft.core.Direction.EAST);
+        var own = Optional.of(with(today(java.util.Map.of(5, turned)), chest("the player's")));
+        assertNotNull(save.instead(pos, own));
+        CompoundTag taken = save.taken(pos, own, with(today(java.util.Map.of(5, CHEST, 6, STONE, 4000, STONE)), chest("the save's")));
+        assertEquals(turned, OriginalChunks.stateAt(taken, new BlockPos(5, 64, 0)));
+        assertEquals(STONE, OriginalChunks.stateAt(taken, new BlockPos(6, 64, 0)));
+        assertEquals(STONE, OriginalChunks.stateAt(taken, new BlockPos(0, 79, 10)));
+        assertEquals(1, taken.getList("block_entities", 10).size());
+        assertEquals("the player's", taken.getList("block_entities", 10).getCompound(0).getString("held"));
+    }
+
+    @Test
+    void anEmptiedChestStaysEmptyAndOnlyABrokenOneComesBack() {
+        var save = new ShippedSave(DUNGEON, world);
+        ChunkPos pos = new ChunkPos(-32, 0);
+        CompoundTag ships = with(today(java.util.Map.of(5, CHEST, 6, STONE)), chest("the save's"));
+        var emptied = chest("");
+        emptied.remove("held");
+        var taken = save.taken(pos, Optional.of(with(today(java.util.Map.of(5, CHEST)), emptied)), ships.copy());
+        assertEquals(List.of(emptied), List.copyOf(taken.getList("block_entities", 10)));
+        // a chest that stands there without data of its own is not filled either
+        taken = save.taken(pos, Optional.of(today(java.util.Map.of(5, CHEST))), ships.copy());
+        assertEquals(0, taken.getList("block_entities", 10).size());
+        // broken in the empty land: nothing says that there was one
+        taken = save.taken(pos, Optional.of(today(java.util.Map.of())), ships.copy());
+        assertEquals("the save's", taken.getList("block_entities", 10).getCompound(0).getString("held"));
+    }
+
+    @Test
+    void somebodysBuildingIsLeftAlone() throws IOException {
+        var save = new ShippedSave(DUNGEON, world);
+        ChunkPos pos = new ChunkPos(-32, 0);
+        put(oldChunk(true));
+        var own = Optional.of(today(java.util.Map.of(5, CHEST, 9, Blocks.DIRT.defaultBlockState())));
+        assertNotNull(save.instead(pos, own));
+        assertNull(save.taken(pos, own, today(java.util.Map.of(5, CHEST, 9, STONE))), "another block than in the save");
+        assertNull(save.instead(pos, own), "and it is not converted at every visit");
+        assertNull(new ShippedSave(DUNGEON, world).taken(pos, own, today(java.util.Map.of(5, CHEST))), "a block where the save has none");
+    }
+
+    @Test
+    void aChunkIsTakenOverOnceWhateverIsDugAwayInIt() throws IOException {
+        var save = new ShippedSave(DUNGEON, world);
+        ChunkPos pos = new ChunkPos(-32, 0);
+        put(oldChunk(true));
+        CompoundTag mark = save.taken(pos, Optional.empty(), today(java.util.Map.of(5, CHEST, 6, STONE))).getCompound("neoforge:attachments");
+        for (var left : List.of(java.util.Map.of(5, CHEST), java.util.Map.<Integer, BlockState>of())) {
+            CompoundTag own = today(left);
+            assertNotNull(save.instead(pos, Optional.of(own)));
+            own.put("neoforge:attachments", mark);
+            assertNull(save.instead(pos, Optional.of(own)));
+        }
     }
 }

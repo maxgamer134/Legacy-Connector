@@ -46,7 +46,8 @@ public abstract class ChunkMapShippedSaveMixin {
             try {
                 CompoundTag old = saved.instead(pos, found);
                 if (old == null) return found;
-                CompoundTag converted = ShippedSave.marked(self.upgradeChunkTag(level.dimension(), overworldDataStorage, old, generator().getTypeNameForDataFixer()));
+                CompoundTag converted = saved.taken(pos, found, self.upgradeChunkTag(level.dimension(), overworldDataStorage, old, generator().getTypeNameForDataFixer()));
+                if (converted == null) return found;
                 // saved at once: from now on the dimension has the chunk itself
                 self.write(pos, converted.copy());
                 return Optional.of(converted);
