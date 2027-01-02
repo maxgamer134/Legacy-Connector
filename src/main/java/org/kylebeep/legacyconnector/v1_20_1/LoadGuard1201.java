@@ -138,7 +138,7 @@ public final class LoadGuard1201 {
 
     static <T extends Event> Consumer<T> gameListener(String modId, Consumer<T> listener, boolean contain, java.util.function.BooleanSupplier loaded) {
         java.util.concurrent.atomic.AtomicBoolean dropped = new java.util.concurrent.atomic.AtomicBoolean();
-        return whenTheCameraStands(event -> {
+        return whenTheCameraStands(Forge1201Runtime.sourceVersion(modId), event -> {
             if (dropped.get()) return;
             boolean cameraAngles = event.getClass().getName().equals("net.neoforged.neoforge.client.event.ViewportEvent$ComputeCameraAngles");
             if (cameraAngles) {
@@ -167,8 +167,9 @@ public final class LoadGuard1201 {
         });
     }
 
-    /** The camera's angles are asked for after the camera is set up, as Forge did ({@link org.kylebeep.legacyconnector.core.client.OldCameraAngles}). */
-    private static <T extends Event> Consumer<T> whenTheCameraStands(Consumer<T> listener) {
+    /** The camera's angles are asked for after the camera is set up, as Forge did from 1.14.4 on ({@link org.kylebeep.legacyconnector.core.client.OldCameraAngles}). */
+    static <T extends Event> Consumer<T> whenTheCameraStands(String sourceVersion, Consumer<T> listener) {
+        if ("1.13.2".equals(sourceVersion)) return listener; // its event came with the entity's own angles and turned the view round the player, as NeoForge's
         return event -> {
             if (client && event instanceof net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles angles
                     && org.kylebeep.legacyconnector.core.client.OldCameraAngles.later(angles, later -> listener.accept(cast(later)))) return;
@@ -349,7 +350,7 @@ public final class LoadGuard1201 {
         java.util.Set<Class<?>> ranOnce = ConcurrentHashMap.newKeySet();
         java.util.Set<Class<?>> failedLoading = ConcurrentHashMap.newKeySet();
         java.util.concurrent.atomic.AtomicBoolean dropped = new java.util.concurrent.atomic.AtomicBoolean();
-        return whenTheCameraStands(event -> {
+        return whenTheCameraStands(Forge1201Runtime.sourceVersion(modId), event -> {
             if (dropped.get()) return;
             if (oneShot(event.getClass()) && !ranOnce.add(event.getClass())) {
                 // a failed first resource reload is rolled back and the reload runs again: NeoForge then posts the setup events a second time, and
