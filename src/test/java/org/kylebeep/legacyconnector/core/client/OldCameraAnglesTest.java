@@ -37,6 +37,42 @@ class OldCameraAnglesTest {
         assertFalse(OldCameraAngles.later(during, first));
     }
 
+    /** 1.12.2's orientCamera for a sleeper, in the order of its calls: the bed, the entity's yaw and pitch taken back, roll, pitch and yaw of the event. */
+    private static org.joml.Matrix3f sleeper(float bed, float yaw, float pitch, float newYaw, float newPitch, float newRoll) {
+        double r = Math.PI / 180.0;
+        return new org.joml.Matrix3f().rotateY((float) ((bed + 180.0F) * r)).rotateY((float) (-(yaw + 180.0F) * r)).rotateX((float) (-pitch * r))
+                .rotateZ((float) (newRoll * r)).rotateX((float) (newPitch * r)).rotateY((float) ((newYaw + 180.0F) * r));
+    }
+
+    @Test
+    void aSleepersViewIsOffTheBedByTheChange() {
+        float[][] answers = {{30, 12, 0}, {37, 12, 0}, {30, 17, 0}, {30, 12, 8}, {41, 5, -9}, {-170, 60, 20}};
+        for (float[] a : answers) {
+            var angles = OldCameraAngles.inBed(OldCameraAngles.view(-90.0F, 0.0F, 0.0F), OldCameraAngles.view(30.0F, 12.0F, 0.0F), OldCameraAngles.view(a[0], a[1], a[2]));
+            assertTrue(sleeper(-90.0F, 30.0F, 12.0F, a[0], a[1], a[2]).equals(OldCameraAngles.view(angles.x, angles.y, angles.z), 1.0E-4F), java.util.Arrays.toString(a) + " " + angles);
+        }
+        var still = OldCameraAngles.inBed(OldCameraAngles.view(-90.0F, 0.0F, 0.0F), OldCameraAngles.view(30.0F, 12.0F, 0.0F), OldCameraAngles.view(30.0F, 12.0F, 0.0F));
+        assertEquals(-90.0F, still.x, 1.0E-3F);
+        assertEquals(0.0F, still.y, 1.0E-3F);
+        assertEquals(0.0F, still.z, 1.0E-3F);
+    }
+
+    /** One mod steers the camera by hand, another answers the event: the answer turns the level, the first one's rotation stays. */
+    @Test
+    void anAnswerKeepsARotationWrittenByHand() throws ReflectiveOperationException {
+        var camera = new net.minecraft.client.Camera();
+        int[] turns = {0};
+        OldCameraAngles.turn(camera, event(15.0F, 5.0F), () -> turns[0]++);
+        assertEquals(1, turns[0], "the game's own turn");
+        var written = new org.joml.Quaternionf().rotationYXZ(1.0F, 0.5F, 0.0F);
+        OldCameraFrame.setRotation(camera, written);
+        OldCameraAngles.turn(camera, event(15.0F, 5.0F), () -> turns[0]++);
+        assertEquals(1, turns[0]);
+        assertEquals(15.0F, OldCameraFrame.yRot(camera));
+        assertEquals(5.0F, OldCameraFrame.xRot(camera));
+        assertTrue(written.equals(OldCameraFrame.rotation(camera), 1.0E-6F));
+    }
+
     /** A mod's helper camera, set up inside its listener. */
     @Test
     void aCameraSetUpInsideAListenerDoesNotAskAgain() throws ReflectiveOperationException {

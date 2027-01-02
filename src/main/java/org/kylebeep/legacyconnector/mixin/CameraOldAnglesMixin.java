@@ -21,7 +21,7 @@ public abstract class CameraOldAnglesMixin {
         try {
             original.call(level, entity, detached, mirrored, partialTick);
             var angles = OldCameraAngles.ask((Camera) (Object) this, partialTick);
-            if (angles != null) setRotation(angles.getYaw(), angles.getPitch(), angles.getRoll());
+            if (angles != null) OldCameraAngles.turn((Camera) (Object) this, angles, () -> setRotation(angles.getYaw(), angles.getPitch(), angles.getRoll()));
         } finally {
             OldCameraAngles.close(outer);
         }

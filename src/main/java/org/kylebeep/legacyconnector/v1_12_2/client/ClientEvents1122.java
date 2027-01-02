@@ -153,7 +153,6 @@ public final class ClientEvents1122 {
         });
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> postPushOut());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderGlobal.mcc$countClouds());
-        bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> tickRenderer());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> MeshReplaced1122.look());
         bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog::keepFogColor);
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> ClientGui1122.tickManual());
@@ -1282,8 +1281,11 @@ public final class ClientEvents1122 {
         return yaw + 180.0F;
     }
 
-    /** {@code EntityRenderer.updateRenderer}, which ran each tick a world was there and the game not paused. */
-    private static void tickRenderer() {
+    /**
+     * {@code EntityRenderer.updateRenderer}, which ran each tick a world was there and the game not paused, before the entities' tick and the tick's end handlers: what those
+     * write into the renderer is there for the next frames. Called at the end of {@code GameRenderer.tick}, the same place today.
+     */
+    public static void tickRenderer() {
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (!Client1122.present() || mc.level == null || mc.isPaused() || mc.getCameraEntity() == null) return;
         var eyes = net.minecraft.core.BlockPos.containing(mc.getCameraEntity().getEyePosition());
@@ -1293,7 +1295,10 @@ public final class ClientEvents1122 {
     }
 
     private static void onCamera(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {
-        if (!wants(EntityViewRenderEvent.CameraSetup.class)) return;
+        if (wants(EntityViewRenderEvent.CameraSetup.class)) org.kylebeep.legacyconnector.core.client.OldCameraAngles.atOnce(e, () -> answerCamera(e));
+    }
+
+    private static void answerCamera(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {
         var entity = EntityBridge1122.wrap(e.getCamera().getEntity());
         if (entity == null) return;
         var legacy = new EntityViewRenderEvent.CameraSetup(entityRenderer(), entity, stateAt(e.getCamera()), e.getPartialTick(), oldYaw(e.getYaw()), e.getPitch(),
