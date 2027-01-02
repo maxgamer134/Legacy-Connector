@@ -1,0 +1,19 @@
+{
+ "suite": "view-shake-1122",
+ "jars": [
+  {
+   "line": [
+    "1.12.2",
+    "cameraoverhaul-v2.1.0-vintage"
+   ],
+   "file": "cameraoverhaul-v2.1.0-vintage.jar",
+   "project": "K2hCr1wS",
+   "version": "E0iruY5F",
+   "size": 787483,
+   "sha1": "c0ea1e01d45abb019e9e759110f2d9a54cd61736",
+   "sha512": "64a9658851db1c25c602f6db96506aa283d4f0aa90c5b9a6d086f291e120a2c733725fb5a8259d4ffb9089f2c9e31272a2f62e27f099bc2c140c48a2956036ce",
+   "url": "https://cdn.modrinth.com/data/K2hCr1wS/versions/E0iruY5F/cameraoverhaul-v2.1.0-vintage.jar"
+  }
+ ],
+ "missing": []
+}
