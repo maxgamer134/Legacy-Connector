@@ -1,0 +1,60 @@
+# 1.12.2: setupViewBobbing ended with a turn of the view by cameraPitch, between the last tick's and this one. Angel of Vengeance 0.11.7 holds a stunned player's view still: its KeyHandler.handleDelta
+# writes, every frame, the yaw, the pitch and the cameraPitch of the last frame before the stun into both the old and the new field. Stunned in a fall, the view stays tilted.
+# The lean is measured in the drawn matrices, without the camera's own pitch and the walking bob. A fall of the game's own stays level, as today.
+failures: all
+mods: 1.12.2 AoV-1.12-0.11.7
+mods: 1.12.2 TamModized-1.12.2-0.15.6
+world: minecraft:flat
+player: falls
+wait 80
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule fallDamage false
+cmd /time set 6000
+cmd /kill @e[type=!minecraft:player]
+cmd /gamemode survival
+cmd /tp @s 0.5 -60 0.5 0 0
+js mc.options.pauseOnLostFocus=false; mc.options.smoothCamera=false; mc.options.bobView().set(true); mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'set'
+js lcErr=null; lcType=function(c){for(var n of ['','legacyconnector_relocated.v1_12_2.'])try{return Java.type(n+c);}catch(e){}return null;}; EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'); EL=Java.type('legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase'); CL=lcType('tamaized.aov.common.capabilities.CapabilityList'); BUS=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; Con=Java.type('java.util.function.Consumer'); Mth=Java.type('net.minecraft.util.Mth'); 'helpers '+(CL!=null)
+js n=0; most=0; off=0; least=99; BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent').class,new Con({accept:function(e){try{if(String(e.getStage()).indexOf('sky')<0)return;var p=mc.player,t=mc.getTimer().getGameTimeDeltaPartialTick(true),m=new (Java.type('org.joml.Matrix4f'))(e.getProjectionMatrix()).mul(e.getModelViewMatrix()),c=mc.gameRenderer.getMainCamera();var w=EB.wrap(p),a=EL['mcc$get$prevCameraPitch'](w),b=EL['mcc$get$cameraPitch'](w),want=a+(b-a)*t;var f=-(p.walkDist+(p.walkDist-p.walkDistO)*t),g=Mth.lerp(t,p.oBob,p.bob),bob=Math.abs(Math.cos(f*Math.PI-0.2)*g)*5;var lean=Math.atan2(m.m21(),m.m11())*180/Math.PI;lcRaw=lean;n++;most=Math.max(most,Math.abs(want));least=Math.min(least,Math.abs(want));off=Math.max(off,Math.abs(SIGN*lean-c.getXRot()-bob-want));}catch(x){lcErr=String(x);}}})); SIGN=1; lcRaw=0; 'frames'
+js lcStart=function(){n=0;most=0;least=99;off=0;return 'start';}; lcSay=function(){return ' (frames '+n+', tilt '+least.toFixed(3)+' to '+most.toFixed(3)+', off by '+off.toFixed(4)+' degrees)';}; 'say'
+js mc.player.setXRot(10); mc.player.xRotO=10; 'look down a little'
+wait 20
+js SIGN=lcRaw>0?1:-1; 'the lean at 10 degrees measured '+lcRaw.toFixed(3)
+js lcStun=function(ticks){var r='';server.executeBlocking(function(){try{var P=EB.wrap(server.getPlayerList().getPlayers().get(0));P.getCapability(CL.STUN,null).setStunTicks(ticks);r='stunned';}catch(x){r=String(x);}});return r;}; 'stun'
+js mc.player.setXRot(0); mc.player.xRotO=0; 'level'
+cmd /tp @s 0.5 200 0.5 0 0
+wait 22
+js lcPlain='a fall of the game: field '+(EL['mcc$get$cameraPitch'](EB.wrap(mc.player))>1)+' view '+(SIGN*lcRaw).toFixed(2); lcPlain
+expect ^a fall of the game: field true view -?0\.0\d$ :: lcPlain
+wait 80
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities(); mc.player.setXRot(0); mc.player.xRotO=0; 'on foot'
+cmd /tp @s 0.5 200 0.5 0 0
+wait 22
+js lcStun(60)
+wait 12
+js lcStart()
+wait 25
+js lcA='held still '+Java.type('legacyconnector.v1_12_2.net.minecraft.entity.Entity')['mcc$get$updateBlocked'](EB.wrap(mc.player))+' tilted '+(least>1&&most-least<0.01)+' the view leans as written '+(n>10&&off<0.01)+lcSay(); log.info('VIEWTILT '+lcA); lcA
+expect ^held still true tilted true the view leans as written true :: lcA
+shot view-tilt-1122-held
+wait 80
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 30
+reload
+wait 80
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities(); mc.player.setXRot(0); mc.player.xRotO=0; 'on foot'
+cmd /tp @s 0.5 200 0.5 0 0
+wait 22
+js lcStun(60)
+wait 12
+js lcStart()
+wait 25
+js lcA='reopened: held still '+Java.type('legacyconnector.v1_12_2.net.minecraft.entity.Entity')['mcc$get$updateBlocked'](EB.wrap(mc.player))+' tilted '+(least>1&&most-least<0.01)+' the view leans as written '+(n>10&&off<0.01)+lcSay(); log.info('VIEWTILT '+lcA); lcA
+expect ^reopened: held still true tilted true the view leans as written true :: lcA
+shot view-tilt-1122-reopened
+wait 80
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 30
+expect ^null$ :: String(lcErr)
+logabsent (NoSuchMethodError|MixinApplyError|InvalidInjectionException)

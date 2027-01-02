@@ -34,5 +34,23 @@ expect ^TURN yaw -9\.00 pitch 12\.00$ :: lcSecond
 shot view-writes-1122-looking-glass
 js mc.setScreen(null);
 wait 10
+# the same in the world opened again
+reload
+wait 80
+cmd /tp @s 0.5 149 0.5 0 10
+wait 20
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities();
+slot 0
+wait 20
+useitem
+wait 20
+expect ^SCREEN \S*GuiHandTelescope$ :: "SCREEN "+(mc.screen==null?"none":String(mc.screen.getClass().getSimpleName()).indexOf("LegacyScreen1122")<0?mc.screen.getClass().getName():mc.screen.legacy().getClass().getName())
+js lcThird=lcTurn(100,40,0,10);
+expect ^TURN yaw 15\.00 pitch -6\.00$ :: lcThird
+js lcFourth=lcTurn(-60,-80,0,-20);
+expect ^TURN yaw -9\.00 pitch 12\.00$ :: lcFourth
+shot view-writes-1122-reopened
+js mc.setScreen(null);
+wait 10
 # not the thread that fetches the mod's list of patrons from the web
 logabsent Exception in thread "(?!AstralSorcery Patreon)

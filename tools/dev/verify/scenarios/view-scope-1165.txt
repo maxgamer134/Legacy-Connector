@@ -1,0 +1,63 @@
+# A 1.16.5 mod writes the field of view itself: the scopes of Immersive Vehicles go through its InterfaceClient.setFOV, a plain write into GameSettings.fov.
+# The old game took the number as it was, also outside what the slider offers (30 to 110). Today's option answers such a number with its default and forgets the player's setting.
+# The scene writes through the mod's own method and measures the angle in the drawn projection: 2 * atan(1 / m11). The player's setting is 70.
+# judge: scope, scope-reopened: the gold block far away is large in the middle; plain, end: it is small.
+# A flying player sees 1.1 times as wide, then as now, so the player stands: flying is asked for and ruled out first.
+player: falls
+# The mod puts a notice that it has no content pack over the middle every 100 ticks; the scene takes it away in each frame so that the gold block can be seen.
+# Its CreativeScreenMixin (side tabs in the creative inventory) is not applied, with and without this repair; the last line looks at the mixins of the view.
+failures: all
+mods: 1.16.5 Immersive-Vehicles-1.16.5-25.0.0
+world: minecraft:flat
+wait 60
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /kill @e[type=!minecraft:player]
+cmd /gamemode creative
+cmd /tp @s 0.5 -60 0.5 0 0
+cmd /fill -1 -60 30 1 -58 30 minecraft:gold_block
+js mc.options.pauseOnLostFocus=false; mc.options.bobView().set(false); mc.options.fov().set(70); mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'set'
+js lcErr=null; lcDeg=0; lcN=0; lcType=function(c){for(var p of ['','legacyconnector_relocated.v1_16_5.'])try{return Java.type(p+c);}catch(e){}return null;}; IM=lcType('minecrafttransportsimulator.mcinterface.InterfaceManager'); lcGui=lcType('minecrafttransportsimulator.guis.components.AGUIBase'); 'mod '+(IM!=null)
+js Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){try{lcGui.activeGUIs.clear();if(String(e.getStage()).indexOf('sky')<0)return;lcDeg=2*Math.atan(1/e.getProjectionMatrix().m11())*180/Math.PI;lcN++;}catch(x){lcErr=String(x);}}})); 'frames'
+js lcWrite=function(v){var r='';mc.executeBlocking(function(){try{IM.clientInterface.setFOV(v);r='written '+v;}catch(x){r=String(x);}});return r;}; lcSay=function(n){var o='';mc.executeBlocking(function(){o='the mod reads '+Number(IM.clientInterface.getFOV()).toFixed(1);});return n+lcDeg.toFixed(1)+' degrees, '+o+', the setting '+mc.options.fov().get();}; 'say'
+look 0 0
+expect ^notices 0$ :: 'notices '+lcGui.activeGUIs.size()
+js mc.executeBlocking(function(){var a=mc.player.getAbilities();a.flying=false;mc.player.onUpdateAbilities();}); 'down'
+wait 40
+expect ^flying false, on the ground true, factor 1\.00$ :: 'flying '+mc.player.getAbilities().flying+', on the ground '+mc.player.onGround()+', factor '+Number(mc.player.getFieldOfViewModifier()).toFixed(2)
+wait 30
+expect ^plain 70\.0 degrees, the mod reads 70\.0, the setting 70$ :: lcSay('plain ')
+shot plain
+expect ^written :: lcWrite(17.5)
+wait 30
+expect ^scope 17\.5 degrees, the mod reads 17\.5, the setting 70$ :: lcSay('scope ')
+shot scope
+expect ^written :: lcWrite(7)
+wait 30
+expect ^narrower 7\.0 degrees, the mod reads 7\.0, the setting 70$ :: lcSay('narrower ')
+expect ^written :: lcWrite(130)
+wait 30
+expect ^wider than the slider 130\.0 degrees, the mod reads 130\.0, the setting 70$ :: lcSay('wider than the slider ')
+expect ^written :: lcWrite(70)
+wait 30
+expect ^put back 70\.0 degrees, the mod reads 70\.0, the setting 70$ :: lcSay('put back ')
+# reopened: the number is a field of the running game, so the scope goes on
+expect ^written :: lcWrite(17.5)
+reload
+wait 80
+cmd /tp @s 0.5 -60 0.5 0 0
+look 0 0
+expect ^notices 0$ :: 'notices '+lcGui.activeGUIs.size()
+js mc.executeBlocking(function(){var a=mc.player.getAbilities();a.flying=false;mc.player.onUpdateAbilities();}); 'down'
+wait 40
+expect ^flying false, on the ground true, factor 1\.00$ :: 'flying '+mc.player.getAbilities().flying+', on the ground '+mc.player.onGround()+', factor '+Number(mc.player.getFieldOfViewModifier()).toFixed(2)
+wait 30
+expect ^reopened, scope 17\.5 degrees, the mod reads 17\.5, the setting 70$ :: lcSay('reopened, scope ')
+shot scope-reopened
+expect ^written :: lcWrite(70)
+wait 30
+expect ^reopened, put back 70\.0 degrees, the mod reads 70\.0, the setting 70$ :: lcSay('reopened, put back ')
+shot end
+expect ^true null$ :: (lcN>50)+' '+lcErr
+logabsent (NoSuchMethodError|MixinApplyError|Mixin apply for mod mts failed mts\.mixins\.json:client\.(GameRenderer|WorldRenderer|RenderInfo|EntityRenderer|Minecraft))
