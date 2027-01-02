@@ -152,6 +152,11 @@ public class Item {
     public Item setMaxStackSize(int size) {
         this.maxStackSize = size;
         mcc$defaultsChanged();
+        if (mcc$vanilla != null && "minecraft:potion".equals(mcc$vanilla.legacyName())) {
+            // 1.7.10 ItemPotion uses damage bit 0x4000 for splash. Both forms shared this limit.
+            org.kylebeep.legacyconnector.core.inventory.BigStacks.followPair(
+                    net.minecraft.world.item.Items.POTION, net.minecraft.world.item.Items.SPLASH_POTION, size);
+        }
         return this;
     }
 

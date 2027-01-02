@@ -1,0 +1,22 @@
+# A 1.7.10 potion used damage bit 0x4000 for the splash form. Both forms shared the item's stack limit.
+# Change it through the old API, fill a chest with both forms, then check the saved stacks after reopening.
+mods: 1.7.10 MrCrayfishFurnitureModv3.4.7
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /tp @s 0 100 0
+cmd /setblock 2 99 2 minecraft:stone
+cmd /setblock 2 100 2 minecraft:chest
+wait 20
+js pServer=function(f){var a=[''];server.executeBlocking(function(){try{a[0]=''+f(server.overworld().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(2,100,2)));}catch(e){a[0]='error '+e;}});return a[0];};'ready'
+js pItems=Java.type('net.minecraft.world.item.Items');pStack=Java.type('net.minecraft.world.item.ItemStack');pOld=Java.type('legacyconnector.v1_7_10.net.minecraft.item.Item').itemRegistry.getObject('minecraft:potion');'items'
+js pSizes=function(){return [new pStack(pItems.POTION).getMaxStackSize(),new pStack(pItems.SPLASH_POTION).getMaxStackSize(),new pStack(pItems.LINGERING_POTION).getMaxStackSize()].join(' ');};'sizes'
+expect ^1 1 1$ :: pSizes()
+expect ^16 16 1$ :: pServer(function(c){pOld.setMaxStackSize(16);return pSizes();})
+expect ^stored$ :: pServer(function(c){c.setItem(0,new pStack(pItems.POTION,16));c.setItem(1,new pStack(pItems.SPLASH_POTION,16));c.setChanged();return 'stored';})
+js pRead=function(){return pServer(function(c){return [c.getItem(0).is(pItems.POTION),c.getItem(0).getCount(),c.getItem(1).is(pItems.SPLASH_POTION),c.getItem(1).getCount()].join(' ');});};'reader'
+expect ^true 16 true 16$ :: pRead()
+reload
+wait 60
+expect ^true 16 true 16$ :: pRead()
+expect ^16 16 1$ :: pSizes()
+expect ^1 1 1$ :: pServer(function(c){c.clearContent();pOld.setMaxStackSize(1);return pSizes();})
