@@ -41,3 +41,5 @@ expect within 400 ^REOPENED [0-9]+ frames :: GM.told('REOPENED')
 expect ^REOPENED STEADY$ :: GM.steady('REOPENED')
 expect ^MAIN12 HDRFramebuffer same=true numbers=true$ :: GM.main12()
 shot gun-memory-again
+# a handler the layer had to turn off draws nothing: no number and no picture above would say anything
+logabsent Legacy event handler com\.paneedah\.\S+ (is disabled after|of mwc is not called any more)|legacy program \d+ does not compile
