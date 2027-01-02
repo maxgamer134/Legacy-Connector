@@ -122,7 +122,7 @@ public final class WorldBridge1122 {
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
         try {
             if (state == null || !state.getBlock().hasTileEntity(state)) return null;
-            var tile = state.getBlock().createTileEntity(world, state);
+            var tile = state.getBlock().mcc$ownTile(world, state);
             if (tile == null) return null;
             if (world != null) tile.setWorld(world);
             tile.setPos(pos.toImmutable());

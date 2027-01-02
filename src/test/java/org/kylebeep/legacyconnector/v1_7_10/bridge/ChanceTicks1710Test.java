@@ -23,6 +23,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.ReadChunk;
+import org.kylebeep.legacyconnector.core.LegacyTickTurns;
 
 /** A pressed button a 1.7.10 or older mod put down comes out with a random tick, as 1.4.7 to 1.7.10 let it (the constructors and updateTick read in their bytecode). */
 class ChanceTicks1710Test {
@@ -164,5 +166,56 @@ class ChanceTicks1710Test {
         assertEquals(places(new BlockPos(3, 76, 5)), ChanceTicks1710.of(level).chunks.get(0L));
         world.setBlockMetadataWithNotify(3, 75, 5, 4 | 8, 3);
         assertEquals(places(new BlockPos(3, 76, 5), new BlockPos(3, 75, 5)), ChanceTicks1710.of(level).chunks.get(0L));
+    }
+
+    /** A mod that writes the chunk's storage itself: 1.7.10's section counted the block for the random ticks there too. */
+    @Test
+    void aWriteIntoTheStorageIsRememberedToo(@TempDir Path dir) throws Exception {
+        var level = level(dir);
+        var all = new ArrayList<net.minecraft.core.Registry<?>>();
+        BuiltInRegistries.REGISTRY.forEach(all::add);
+        var biomes = new net.minecraft.core.MappedRegistry<net.minecraft.world.level.biome.Biome>(net.minecraft.core.registries.Registries.BIOME, com.mojang.serialization.Lifecycle.stable());
+        biomes.register(net.minecraft.world.level.biome.Biomes.PLAINS, Allocated.of(net.minecraft.world.level.biome.Biome.class), net.minecraft.core.RegistrationInfo.BUILT_IN);
+        all.add(biomes.freeze());
+        Allocated.set(level, BlocksLevel.class, "registries", new RegistryAccess.ImmutableRegistryAccess(all));
+        var chunk = new net.minecraft.world.level.chunk.LevelChunk(level, new ChunkPos(0, 0));
+        chunk.setLoaded(true);
+        var air = Blocks.AIR.defaultBlockState();
+        chunk.getSection(chunk.getSectionIndex(64)).setBlockState(0, 0, 0, Blocks.STONE.defaultBlockState(), false); // no change of an empty section, which the light would hear of
+        var button = Blocks.STONE_BUTTON.defaultBlockState();
+        assertTrue(RawStorageWrites.write(level, chunk, AT, air, button));
+        assertTrue(ChanceTicks1710.of(level).chunks.isEmpty(), "a button that is out");
+        assertTrue(RawStorageWrites.write(level, chunk, AT, button, in(Blocks.STONE_BUTTON)));
+        assertEquals(in(Blocks.STONE_BUTTON), chunk.getBlockState(AT));
+        assertEquals(places(AT), ChanceTicks1710.of(level).chunks.get(0L));
+    }
+
+    /** A mod's tick writes into a chunk that is read from the disk and not in the world yet: by number, by metadata, and into the storage. */
+    @Test
+    void aWriteIntoAChunkThatIsOnlyReadIsRememberedToo(@TempDir Path dir) throws Exception {
+        var level = BlocksLevel.of(Map.of()).withServer().withWorldData();
+        Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", true);
+        var chunks = ReadChunk.of(level);
+        Allocated.set(chunks, net.minecraft.server.level.ServerChunkCache.class, "dataStorage",
+                new net.minecraft.world.level.storage.DimensionDataStorage(dir.toFile(), null, RegistryAccess.EMPTY));
+        var chunk = chunks.isRead();
+        var world = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level);
+        var button = legacyconnector.v1_7_10.net.minecraft.init.Blocks.stone_button;
+        int x = ReadChunk.X * 16 + 3, z = ReadChunk.Z * 16 + 5;
+        BlockPos byNumber = new BlockPos(x, 41, z), byMetadata = new BlockPos(x + 1, 41, z), intoStorage = new BlockPos(x + 2, 41, z), out = new BlockPos(x + 3, 41, z);
+        LegacyTickTurns.run(ChanceTicks1710Test.class, () -> {
+            assertTrue(world.setBlock(x + 3, 41, z, button, 4, 2));
+            assertTrue(world.setBlock(x + 1, 41, z, button, 4, 2));
+            assertTrue(ChanceTicks1710.of(level).chunks.isEmpty(), "buttons that are out");
+            assertTrue(world.setBlock(x, 41, z, button, 4 | 8, 2));
+            assertEquals(places(byNumber), ChanceTicks1710.of(level).chunks.get(chunk.getPos().toLong()));
+            assertTrue(world.setBlockMetadataWithNotify(x + 1, 41, z, 4 | 8, 2));
+            assertEquals(places(byNumber, byMetadata), ChanceTicks1710.of(level).chunks.get(chunk.getPos().toLong()));
+            assertTrue(RawStorageWrites.write(level, chunk, intoStorage, Blocks.AIR.defaultBlockState(), in(Blocks.STONE_BUTTON)));
+        });
+        assertFalse(chunk.loaded, "the chunk never came into the world");
+        for (BlockPos pos : List.of(byNumber, byMetadata, intoStorage)) assertTrue(chunk.getBlockState(pos).getValue(BlockStateProperties.POWERED), pos.toString());
+        assertFalse(chunk.getBlockState(out).getValue(BlockStateProperties.POWERED));
+        assertEquals(places(byNumber, byMetadata, intoStorage), ChanceTicks1710.of(level).chunks.get(chunk.getPos().toLong()));
     }
 }

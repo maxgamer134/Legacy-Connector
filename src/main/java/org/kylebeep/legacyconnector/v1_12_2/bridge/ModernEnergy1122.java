@@ -116,6 +116,19 @@ public final class ModernEnergy1122 {
         }
 
         @Override
+        public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound writeToNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound compound) {
+            super.writeToNBT(compound);
+            org.kylebeep.legacyconnector.core.MovedBlockEntities.write(host, compound.mcc$modern());
+            return compound;
+        }
+
+        @Override
+        public void readFromNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound compound) {
+            super.readFromNBT(compound);
+            org.kylebeep.legacyconnector.core.MovedBlockEntities.read(host, compound.mcc$modern());
+        }
+
+        @Override
         public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
             return capability == CapabilityEnergy.ENERGY && modern(host, facing) != null;
         }

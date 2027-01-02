@@ -1,0 +1,6 @@
+{"suite": "mekanism1122-boxes-modern-blocks",
+ "jars": [
+  {"line": ["1.12.2", "Mekanism-1.12.2-9.8.3.390"], "file": "Mekanism-1.12.2-9.8.3.390.jar", "project": "Ce6I4WUE", "version": "KIzASRO5", "size": 7863657, "sha1": "1d5b531b7c107d6946b3e957f4554e2cb7686320", "sha512": "24eeeb284334e4dc98a971a22e7d3267fda843fe17deecbca4715164f39017051ce3ca7e65a49fbd9a6c4e738d808457577e0b8a8e75477bdf897891389dd9af", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/9.8.3/Mekanism-1.12.2-9.8.3.390.jar"},
+  {"line": [".", "ImmersiveEngineering-1.21.1-12.4.2-194.jar"], "file": "ImmersiveEngineering-1.21.1-12.4.2-194.jar", "project": "tIm2nV03", "version": "uNRARSH2", "size": 14232121, "sha1": "a4e90c2df8009040f6d022433c5d76635944dd59", "sha512": "862523e84747a8b7eaa65f9b3c337fa832ef9efd0545c27f68e350e01f482c7a1242d0e4bdc2caff3d7eb033508b43a353fcd7150c9b544d0c05765ca2a551b3", "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/uNRARSH2/ImmersiveEngineering-1.21.1-12.4.2-194.jar"}
+ ],
+ "missing": []}
