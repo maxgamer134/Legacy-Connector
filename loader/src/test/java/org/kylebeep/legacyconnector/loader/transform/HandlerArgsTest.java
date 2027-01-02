@@ -145,6 +145,97 @@ class HandlerArgsTest {
         }
     }
 
+    private static final String INJECTION = "Lorg/spongepowered/asm/mixin/injection/", EXTRAS = "Lcom/llamalad7/mixinextras/injector/";
+    private static final String OPERATION = "Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation;", SELF = "L" + SCREEN + ";";
+    private static final java.util.Map<String, String> TODAY = java.util.Map.of("selectTab", "(" + TAB + ")V", "checkTabClicked", "(" + TAB + "DD)Z",
+            "renderTabButton", "(" + GRAPHICS + TAB + ")V", "mouseClicked", "(DDI)Z", "render", "(" + GRAPHICS + "IIF)V");
+
+    /** A made-up hook of another kind, as it comes out of both repairs: the descriptor of the injector's handler, and everything it calls. */
+    private static String[] hooked(String kind, String selector, String call, String desc) {
+        ClassNode node = mixin(selector, Opcodes.ACC_PRIVATE);
+        node.version = Opcodes.V17;
+        node.superName = "java/lang/Object";
+        ((List<Object>) (List<?>) node.invisibleAnnotations.get(0).values).set(1, List.of(Type.getObjectType(SCREEN)));
+        MethodNode m = node.methods.get(0);
+        m.desc = desc;
+        m.maxLocals = 12;
+        m.maxStack = 2;
+        AnnotationNode hook = new AnnotationNode(kind), at = new AnnotationNode(INJECTION + "At;");
+        hook.values = new ArrayList<>(List.of("method", new ArrayList<>(List.of(selector))));
+        if (!kind.endsWith("WrapMethod;")) {
+            at.values = new ArrayList<>(call == null ? List.of("value", "HEAD") : List.of("value", "INVOKE", "target", call));
+            hook.values.addAll(List.of("at", at));
+        }
+        m.visibleAnnotations = new ArrayList<>(List.of(hook));
+        java.util.Map<AnnotationNode, List<String>> hints = new java.util.HashMap<>();
+        HandlerArgs.takeHostTypes(node, "1.16.5", hints);
+        var counts = new org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectionRepair.Counts();
+        var host = new org.kylebeep.legacyconnector.loader.transform.mixin1201.HostIndex() {
+            public boolean hasClass(String owner) { return SCREEN.equals(owner); }
+            public Lookup methods(String owner, String name) {
+                if (!SCREEN.equals(owner)) return null;
+                List<String> found = TODAY.containsKey(name) ? List.of(TODAY.get(name)) : List.of();
+                return new Lookup(found, found, true);
+            }
+            public Boolean isStatic(String owner, String name, String d) { return SCREEN.equals(owner) ? Boolean.FALSE : null; }
+            public Boolean hasField(String owner, String name) { return null; }
+        };
+        org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectionRepair.run(node, List.of(SCREEN), host, hints, counts);
+        LayerHandlers1201.apply(node);
+        StringBuilder calls = new StringBuilder();
+        for (MethodNode any : node.methods) for (AbstractInsnNode i : any.instructions) if (i instanceof MethodInsnNode c) calls.append(c.owner.substring(c.owner.lastIndexOf('/') + 1)).append('.').append(c.name).append(c.desc).append(' ');
+        for (MethodNode h : node.methods) {
+            if (h.visibleAnnotations == null) continue;
+            for (AnnotationNode a : h.visibleAnnotations) if (a.desc.equals(kind)) return new String[] {h.desc, calls.toString(), String.valueOf(a.values.get(1))
+                    + (a.values.size() > 3 && a.values.get(3) instanceof AnnotationNode p ? p.values : "")};
+        }
+        throw new AssertionError(kind + " in " + selector + " lost its hook: " + counts.notes);
+    }
+
+    /** Mixin refuses the whole mixin class when it finds a point and the handler takes another type than the game passes there. */
+    @Test
+    void aRedirectOfACallWithATabTakesTodaysTab() {
+        String select = SELF + "selectTab(" + OLD_TAB + ")V", click = SELF + "checkTabClicked(" + OLD_TAB + "DD)Z";
+        String redirect = INJECTION + "Redirect;", wrap = EXTRAS + "wrapoperation/WrapOperation;", condition = EXTRAS + "WrapWithCondition;";
+        String[] a = hooked(redirect, "mouseClicked", click, "(" + SELF + OLD_TAB + "DD)Z");
+        assertEquals("(" + SELF + TAB + "DD)Z", a[0]);
+        assertTrue(a[1].contains("Tabs1192.legacyOf(" + TAB + ")" + OLD_TAB), a[1]);
+        assertTrue(a[2].contains("checkTabClicked(" + TAB + "DD)Z"), a[2]);
+        assertEquals("(" + SELF + TAB + ")V", hooked(redirect, "render", select, "(" + SELF + OLD_TAB + ")V")[0]);
+        assertEquals("(" + SELF + TAB + "DDDDI)Z", hooked(redirect, "mouseClicked", click, "(" + SELF + OLD_TAB + "DDDDI)Z")[0], "with the parameters of the method around it");
+        a = hooked(wrap, "mouseClicked", click, "(" + SELF + OLD_TAB + "DD" + OPERATION + ")Z");
+        assertEquals("(" + SELF + TAB + "DD" + OPERATION + ")Z", a[0]);
+        assertTrue(a[1].contains("TabOperations1192.layer(" + OPERATION + ")" + OPERATION), a[1]);
+        assertEquals("(" + SELF + TAB + ")Z", hooked(condition, "mouseClicked", select, "(" + SELF + OLD_TAB + ")Z")[0]);
+    }
+
+    @Test
+    void aChangedTabGoesOnAsTodaysTab() {
+        String both = "(" + OLD_TAB + ")" + OLD_TAB, today = "(" + TAB + ")" + TAB;
+        String[] a = hooked(INJECTION + "ModifyArg;", "mouseClicked", SELF + "selectTab(" + OLD_TAB + ")V", both);
+        assertEquals(today, a[0]);
+        assertTrue(a[1].contains("Tabs1192.modernOf(" + OLD_TAB + ")" + TAB), a[1]);
+        assertEquals(today, hooked(INJECTION + "ModifyVariable;", "selectTab", null, both)[0]);
+        assertEquals(today, hooked(INJECTION + "ModifyVariable;", SELF + "selectTab(" + OLD_TAB + ")V", null, both)[0]);
+        assertEquals("(" + TAB + OPERATION + ")V", hooked(EXTRAS + "wrapmethod/WrapMethod;", "selectTab", null, "(" + OLD_TAB + OPERATION + ")V")[0]);
+    }
+
+    /** A call on the old tab itself is not one the game makes; whatever the layer passes there stays the old tab. */
+    @Test
+    void aPointOnTheOldTabKeepsItsHandler() {
+        ClassNode node = mixin("selectTab", Opcodes.ACC_PRIVATE);
+        ((List<Object>) (List<?>) node.invisibleAnnotations.get(0).values).set(1, List.of(Type.getObjectType(SCREEN)));
+        MethodNode m = node.methods.get(0);
+        m.desc = "(" + OLD_TAB + ")I";
+        AnnotationNode hook = new AnnotationNode(INJECTION + "Redirect;"), at = new AnnotationNode(INJECTION + "At;");
+        at.values = new ArrayList<>(List.of("value", "INVOKE", "target", OLD_TAB + "getId()I"));
+        hook.values = new ArrayList<>(List.of("method", new ArrayList<>(List.of("selectTab")), "at", at));
+        m.visibleAnnotations = new ArrayList<>(List.of(hook));
+        assertEquals(0, HandlerArgs.takeHostTypes(node, "1.16.5", new java.util.HashMap<>()));
+        assertEquals("(" + OLD_TAB + ")I", m.desc);
+        assertEquals(1, node.methods.size());
+    }
+
     @Test
     void otherMethodsAreLeftAlone() {
         ClassNode node = mixin("getOrDefault", Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC);

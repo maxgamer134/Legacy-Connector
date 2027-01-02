@@ -79,19 +79,48 @@ final class LayerHandlers1201 implements Opcodes {
         any |= result != null;
         if (!any) return null;
 
+        return bridge(node, m, params, convert, result, result != null ? returns : out, wrap && (operandsConverted || result != null) ? operands : -1, OPERATIONS);
+    }
+
+    /**
+     * The same for one injector whose points are known to hand out the game's type: every parameter and the answer of the layer's type, whatever the kind of
+     * injector ({@code @ModifyArg}, {@code @ModifyVariable}, {@code @WrapWithCondition}, parameters of the method around the call...). {@code operations} has
+     * the static {@code layer(Operation)} that converts what the mod passes on. Returns the handler with the game's type, null when none is needed.
+     */
+    static MethodNode bridge(ClassNode node, MethodNode m, CoremodHookBridges1201.Conversion c, String operations) {
+        Type layer = Type.getObjectType(c.layer()), game = Type.getObjectType(c.vanilla()), out = Type.getReturnType(m.desc);
+        Type[] params = Type.getArgumentTypes(m.desc);
+        CoremodHookBridges1201.Conversion[] convert = new CoremodHookBridges1201.Conversion[params.length];
+        boolean any = out.equals(layer);
+        int operation = -1;
+        for (int i = 0; i < params.length; i++) {
+            if (params[i].equals(layer)) {
+                params[i] = game;
+                convert[i] = c;
+                any = true;
+            } else if (params[i].getDescriptor().equals("L" + OPERATION + ";")) {
+                operation = i;
+            }
+        }
+        if (!any) return null;
+        return bridge(node, m, params, convert, out.equals(layer) ? c : null, out.equals(layer) ? game : out, operation, operations);
+    }
+
+    private static MethodNode bridge(ClassNode node, MethodNode m, Type[] params, CoremodHookBridges1201.Conversion[] convert,
+            CoremodHookBridges1201.Conversion result, Type answer, int operation, String operations) {
         boolean isStatic = (m.access & ACC_STATIC) != 0;
-        MethodNode b = new MethodNode(m.access, m.name, Type.getMethodDescriptor(result != null ? returns : out, params), null,
+        MethodNode b = new MethodNode(m.access, m.name, Type.getMethodDescriptor(answer, params), null,
                 m.exceptions.toArray(String[]::new));
         int slot = 0;
         if (!isStatic) b.instructions.add(new VarInsnNode(ALOAD, slot++));
-        for (int i = 0; i < handler.length; i++) {
+        for (int i = 0; i < params.length; i++) {
             b.instructions.add(new VarInsnNode(params[i].getOpcode(ILOAD), slot));
             slot += params[i].getSize();
             if (convert[i] != null) {
                 b.instructions.add(new MethodInsnNode(INVOKESTATIC, convert[i].toLayerOwner(), convert[i].toLayer(),
                         "(L" + convert[i].vanilla() + ";)L" + convert[i].layer() + ";", false));
-            } else if (wrap && i == operands && (operandsConverted || result != null)) {
-                b.instructions.add(new MethodInsnNode(INVOKESTATIC, OPERATIONS, "layer", "(L" + OPERATION + ";)L" + OPERATION + ";", false));
+            } else if (i == operation) {
+                b.instructions.add(new MethodInsnNode(INVOKESTATIC, operations, "layer", "(L" + OPERATION + ";)L" + OPERATION + ";", false));
             }
         }
         // the handler's own body, under another name and without what made it an injector
@@ -101,7 +130,7 @@ final class LayerHandlers1201 implements Opcodes {
             b.instructions.add(new MethodInsnNode(INVOKESTATIC, result.toVanillaOwner(), result.toVanilla(),
                     "(L" + result.layer() + ";)L" + result.vanilla() + ";", false));
         }
-        b.instructions.add(new InsnNode((result != null ? returns : out).getOpcode(IRETURN)));
+        b.instructions.add(new InsnNode(answer.getOpcode(IRETURN)));
         b.maxLocals = slot;
         b.maxStack = slot + 2;
         b.visibleAnnotations = m.visibleAnnotations;
