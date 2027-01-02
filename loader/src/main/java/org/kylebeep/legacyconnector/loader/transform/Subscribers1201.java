@@ -20,6 +20,9 @@ import org.objectweb.asm.tree.MethodNode;
  * subscriber throws for the whole class. The annotation is removed and the constructors of the mod's {@code @Mod} class register the static methods
  * ({@code ForgeApi1201.subscribeStatics}), on the bus and for the sides the annotation named, at the end of the constructor: Forge subscribed these
  * classes after it had built the mod object, so their static initializers may read what the constructor set (UtilitiX's {@code getInstance()}).
+ *
+ * <p>Not so the Kotlin {@code object}s of a mod for Kotlin for Forge: that language provider registered the object itself, so its handlers are instance
+ * methods. They keep the annotation, and the runtime registers the object ({@code AutoSubscribers1201}).</p>
  */
 final class Subscribers1201 {
     private static final String SUBSCRIBER = "Lnet/neoforged/fml/common/EventBusSubscriber;";
@@ -98,8 +101,20 @@ final class Subscribers1201 {
         return false;
     }
 
-    /** @return the number of classes whose annotation was replaced */
+    /** Whether the jar's {@code mods.toml} asks for Kotlin for Forge, which subscribes Kotlin objects by their instance. */
+    static boolean kotlinLoader(String toml) {
+        return "kotlinforforge".equalsIgnoreCase(org.kylebeep.legacyconnector.loader.ModsToml.value(toml, "modLoader"));
+    }
+
     static int apply(List<ClassNode> nodes) {
+        return apply(nodes, false);
+    }
+
+    /**
+     * @param kotlin the mod's language provider is Kotlin for Forge
+     * @return the number of classes whose annotation was replaced
+     */
+    static int apply(List<ClassNode> nodes, boolean kotlin) {
         Map<String, ClassNode> byName = new LinkedHashMap<>();
         for (ClassNode n : nodes) byName.put(n.name, n);
         List<Spec> specs = new ArrayList<>();
@@ -122,6 +137,7 @@ final class Subscribers1201 {
                     }
                 }
             }
+            if (kotlin && ModConstructors1201.isKotlinObject(n)) continue;
             // Static-only subscribers stay annotated for NeoForge's loader, but their enum values
             // must already use NeoForge's vocabulary. Classes NeoForge would refuse are handled below.
             if (hasAnySubscriber(n, byName) && !hasInstanceSubscriber(n, byName) && !inheritsSubscriber(n, byName)) continue;

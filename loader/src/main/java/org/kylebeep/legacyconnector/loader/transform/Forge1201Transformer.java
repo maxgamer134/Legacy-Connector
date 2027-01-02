@@ -2269,7 +2269,7 @@ public final class Forge1201Transformer {
         for (ClassNode contained : ModConstructors1201.containFailures(nodes, loadsAs)) migrated.merge(contained, 1, Integer::sum);
         int modCtors = ModConstructors1201.apply(nodes);
         if (modCtors > 0) result.notes.add("@Mod constructor taking FMLJavaModLoadingContext: a (IEventBus, ModContainer) constructor was generated for NeoForge");
-        int subscribersMoved = Subscribers1201.apply(nodes);
+        int subscribersMoved = Subscribers1201.apply(nodes, forgeToml != null && Subscribers1201.kotlinLoader(new String(forgeToml, StandardCharsets.UTF_8)));
         if (subscribersMoved > 0) result.notes.add("Event subscriber classes with instance handlers: " + subscribersMoved + " registered by the main class for their static handlers (Forge ignored the instance ones)");
         if (ownUnit) {
             int gameSubscribers = dropGameSubscribersBesideNative(nodes);

@@ -62,6 +62,34 @@ class Subscribers1201Test implements Opcodes {
         assertTrue(init.instructions.get(1) instanceof MethodInsnNode mi && mi.name.equals("<init>"), "super() stays first");
     }
 
+    /** {@code @Mod.EventBusSubscriber object Events { @SubscribeEvent fun onTick(e: ...) }}: Kotlin for Forge registers the object, the Java loader ignored its handlers. */
+    @Test
+    void kotlinObjectStaysASubscriberForKotlinForForge() {
+        for (boolean kotlin : List.of(true, false)) {
+            ClassNode main = cls("mod/Main", "java/lang/Object");
+            annotate(main, "Lnet/neoforged/fml/common/Mod;");
+            ClassNode events = cls("mod/Events", "java/lang/Object");
+            annotate(events, "Lkotlin/Metadata;");
+            annotate(events, "Lnet/neoforged/fml/common/EventBusSubscriber;");
+            events.visitField(ACC_PUBLIC | ACC_STATIC | ACC_FINAL, "INSTANCE", "Lmod/Events;", null, null);
+            MethodNode handler = new MethodNode(ACC_PUBLIC | ACC_FINAL, "onTick", "(Ljava/lang/Object;)V", null, null);
+            handler.visibleAnnotations = new java.util.ArrayList<>(List.of(new AnnotationNode("Lnet/neoforged/bus/api/SubscribeEvent;")));
+            handler.visitInsn(RETURN);
+            events.methods.add(handler);
+            // a class that is no object has no instance to register
+            ClassNode plain = cls("mod/Plain", "java/lang/Object");
+            annotate(plain, "Lkotlin/Metadata;");
+            annotate(plain, "Lnet/neoforged/fml/common/EventBusSubscriber;");
+            plain.methods.add(handler);
+
+            assertEquals(kotlin ? 1 : 2, Subscribers1201.apply(List.of(main, events, plain), kotlin));
+            assertEquals(kotlin ? 2 : 1, events.visibleAnnotations.size());
+            assertEquals(1, plain.visibleAnnotations.size());
+        }
+        assertTrue(Subscribers1201.kotlinLoader("modLoader=\"kotlinforforge\"\nloaderVersion=\"[4.12.0,)\""));
+        assertFalse(Subscribers1201.kotlinLoader("modLoader=\"javafml\"\nloaderVersion=\"[47,)\""));
+    }
+
     @Test
     void mapsForgeSubscriberAnnotationAndBusToNeoForgeTopLevelTypes() {
         Forge1201Transformer transformer = new Forge1201Transformer(ShimIndex.empty());
