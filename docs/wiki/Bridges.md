@@ -1656,7 +1656,9 @@ layer serves each source:
 - **Volume sliders:** 1.7.10 took a sound's category from its sounds.json event (`"category": "block"`); the loader keeps it as
   `legacy_category` (the modern format has none) and the sound plays under the matching `SoundSource` (block, hostile, neutral,
   player, ambient, weather, record, music, master). Events without one play under the entity's own slider (`Entity.playSound`,
-  `playSoundAtEntity`), as blocks (other world sounds) or master (client sounds).
+  `playSoundAtEntity`), as blocks (other world sounds) or master (client sounds). 1.8.9's sounds go the same way (`Redirects189.soundCategory`): a
+  television played with `PositionedSoundRecord.create(name, x, y, z)` is under the slider its event names, not under the records'. Since 1.9 the mod
+  says the category with every sound.
 - **Names:** `modid:name` is the mod's event. A name without a domain was minecraft's in 1.7.10: one a mod declares in its own
   `assets/minecraft/sounds.json` plays that event, one in the mod's own sounds.json plays the mod's, and the 1.7.10 vanilla names
   (`mob.zombie.say`, `game.hostile.die`, `random.pop`...) are translated to their 1.9+ events (`SoundBridge`). Only names 1.7.10 itself

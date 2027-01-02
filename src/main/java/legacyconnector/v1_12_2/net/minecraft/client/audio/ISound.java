@@ -7,7 +7,10 @@ import legacyconnector.v1_12_2.net.minecraft.util.SoundCategory;
 public interface ISound {
     ResourceLocation getSoundLocation();
 
-    SoundCategory getCategory();
+    /** A mod for 1.8 has no such method: there the sound's event named the category in sounds.json, and one that named none was master's. */
+    default SoundCategory getCategory() {
+        return org.kylebeep.legacyconnector.v1_8_9.bridge.Redirects189.soundCategory(getSoundLocation(), SoundCategory.MASTER);
+    }
 
     boolean canRepeat();
 

@@ -4680,7 +4680,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public void playSoundToNearExcept(EntityPlayer player, String name, float volume, float pitch) {
         if (mcc$full() != null && mcc$full().isClientSide()) return;
         SoundEvent sound = org.kylebeep.legacyconnector.v1_8_9.bridge.Redirects189.sound(name);
-        if (sound != null) playSound(player, player.mcc$x(), player.mcc$y(), player.mcc$z(), sound, player.getSoundCategory(), volume, pitch);
+        if (sound != null) playSound(player, player.mcc$x(), player.mcc$y(), player.mcc$z(), sound, org.kylebeep.legacyconnector.v1_8_9.bridge.Redirects189.soundCategory(name, player.getSoundCategory()), volume, pitch);
     }
 
     /** 1.8: whether the block there has a solid top face. */

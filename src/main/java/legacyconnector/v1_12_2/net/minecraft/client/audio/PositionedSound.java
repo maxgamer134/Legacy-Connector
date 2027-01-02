@@ -92,6 +92,6 @@ public abstract class PositionedSound implements ISound {
 
     /** 1.8: a sound by the event name. */
     protected PositionedSound(ResourceLocation sound) {
-        this(org.kylebeep.legacyconnector.v1_8_9.bridge.Redirects189.soundId(sound), SoundCategory.NEUTRAL);
+        this(org.kylebeep.legacyconnector.v1_8_9.bridge.Redirects189.soundId(sound), org.kylebeep.legacyconnector.v1_8_9.bridge.Redirects189.soundCategory(sound, SoundCategory.NEUTRAL));
     }
 }

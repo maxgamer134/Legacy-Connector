@@ -1,0 +1,5 @@
+{"suite": "sound-stops1710",
+ "jars": [
+  {"line": ["1.7.10", "MrCrayfishFurnitureModv3.4.7"], "file": "MrCrayfishFurnitureModv3.4.7(1.7.10).jar", "project": "mcarchive", "version": "6cc11b93914c7ec84036cd5922cf1cbad9a6da663fdfe82a809b2ec737707729", "size": 1728686, "sha1": "3dcfe1321c091e0cb93103e46d19b994df49c1f8", "sha512": "ea76063d5ff8325f66a68a11a569778172f906cf58f3834baf3cedab68930fcee032f8666403f6b6c305277d775930d59670ea61f80252b096d120b9fda0c036", "url": "https://b2.mcarchive.net/file/mcarchive/6cc11b93914c7ec84036cd5922cf1cbad9a6da663fdfe82a809b2ec737707729/MrCrayfishFurnitureModv3.4.7%281.7.10%29.jar"}
+ ],
+ "missing": []}
