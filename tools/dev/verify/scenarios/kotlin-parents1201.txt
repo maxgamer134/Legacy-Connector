@@ -1,29 +1,17 @@
 # Kotlin reads the parents of a class and the types of its functions from its metadata. With Forge's 1.20.1 names left there, a class below one of Forge's had
 # no parents ("Incomplete hierarchy for class InternalForgeCynosureBiomeModifier, unresolved classes [net.minecraftforge.common.world.BiomeModifier]").
 # Kotlin objects marked as event subscribers hear the game's events (Cynosure passes them on to its own bus; the layer registered only static handlers).
-# Then a mod written in Kotlin is played: a zombie behind a wall does not see the player, with the mod's setting it does, also after reopening the world.
+# Then a mod written in Kotlin is played: its settings are changed with its command and kept with the world (Configurable Zombie AI; its own 1.20.1 jar names
+# no mixin config, so Forge never applied its zombie changes either and they are not asked for).
 mods: 1.20.1 cynosure-0.1.16-forge
 mods: 1.20.1 configurablezombieai-0.2.1+1.20.1-forge
 mods: . kotlinforforge-5
 mods: . yet_another_config_lib_v3
 world: minecraft:flat
-player: mortal
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
-cmd /time set 18000
-cmd /difficulty normal
-cmd /fill -4 99 -4 4 99 14 minecraft:stone
-cmd /fill -4 100 -4 4 104 14 minecraft:air
-cmd /fill -4 100 5 4 104 5 minecraft:stone
-cmd /fill -5 100 5 -5 104 15 minecraft:stone
-cmd /fill 5 100 5 5 104 15 minecraft:stone
-cmd /fill -5 100 15 5 104 15 minecraft:stone
-cmd /gamemode survival
-cmd /effect give @s minecraft:resistance infinite 10 true
-cmd /tp @s 0.5 100 0.5 0 0
 wait 20
 js kpServer=function(f){var r=[''];server.executeBlocking(function(){try{r[0]=''+f();}catch(e){r[0]='err '+e;}});return r[0];}; kpName=function(c){try{var k=Java.type('kotlin.jvm.JvmClassMappingKt').getKotlinClass(Java.type(c).class);return k.getQualifiedName()+' | '+k.getSupertypes()+' | '+k.getMembers().size();}catch(e){return 'err '+e;}}; "kotlin"
-js kpZombie=function(){return kpServer(function(){var z=server.overworld().getEntitiesOfClass(Java.type('net.minecraft.world.entity.monster.Zombie').class,new (Java.type('net.minecraft.world.phys.AABB'))(-20,90,-20,20,110,30));if(z.size()!=1)return 'zombies '+z.size();var t=z.get(0).getTarget();return 'target '+(t==null?'none':t.getScoreboardName()==server.getPlayerList().getPlayers().get(0).getScoreboardName()?'player':''+t);});}; "zombie"
 js kpSaved=function(){return kpServer(function(){return Java.type('oggvik.mods.configurablezombieai.config.ZombieAiSavedData').get(server.overworld()).snapshot();});}; "saved"
 js kpHeard={tick:0,level:0,join:0,leave:0}; (function(){var bus=Java.type('dev.mayaqq.cynosure.events.api.MainBus').INSTANCE,F=Java.type('kotlin.jvm.functions.Function1'),U=Java.type('kotlin.Unit').INSTANCE,P='dev.mayaqq.cynosure.events.';var on=function(c,k){bus.register(Java.type(P+c).class,new F(function(e){kpHeard[k]++;return U;}));};on('entity.player.PlayerTickEvent$End','tick');on('world.LevelEvent$EndTick','level');on('entity.player.PlayerConnectionEvent$Join','join');on('entity.player.PlayerConnectionEvent$Leave','leave');return 'KOTLIN listening';})()
 wait 40
@@ -31,24 +19,16 @@ expect ^heard true true 0 0$ :: 'heard '+(kpHeard.tick>10)+' '+(kpHeard.level>10
 expect ^dev\.mayaqq\.cynosure\.biome\.InternalForgeCynosureBiomeModifier \| \[net\.neoforged\.neoforge\.common\.world\.BiomeModifier(, kotlin\.Any)?\] \| [1-9] :: kpName('dev.mayaqq.cynosure.biome.InternalForgeCynosureBiomeModifier')
 expect ^oggvik\.mods\.configurablezombieai\.config\.ZombieAiSavedData \| \[net\.minecraft\.world\.level\.saveddata\.SavedData\] \| [1-9] :: kpName('oggvik.mods.configurablezombieai.config.ZombieAiSavedData')
 js 'KOTLIN settings before: '+kpSaved()
-cmd /summon minecraft:zombie 0.5 100 9.5 {PersistenceRequired:1b}
-wait 120
-expect ^target none$ :: kpZombie()
 cmd /czai enable
 cmd /czai set ignore_line_of_sight true
 js 'KOTLIN settings set: '+kpSaved()
 expect ignoreLineOfSight=true :: kpSaved()
-expect within 60 ^target player$ :: kpZombie()
-shot wall
-cmd /kill @e[type=minecraft:zombie]
+shot settings
 reload
 wait 60
-player mortal
 js 'KOTLIN events: '+JSON.stringify(kpHeard)
 expect ^heard 1 1$ :: 'heard '+kpHeard.join+' '+kpHeard.leave
 js 'KOTLIN settings reopened: '+kpSaved()
 expect ignoreLineOfSight=true :: kpSaved()
-cmd /summon minecraft:zombie 0.5 100 9.5 {PersistenceRequired:1b}
-expect within 60 ^target player$ :: kpZombie()
 expect ^dev\.mayaqq\.cynosure\.biome\.InternalForgeCynosureBiomeModifier \| \[net\.neoforged\.neoforge\.common\.world\.BiomeModifier(, kotlin\.Any)?\] :: kpName('dev.mayaqq.cynosure.biome.InternalForgeCynosureBiomeModifier')
 logabsent Incomplete hierarchy
