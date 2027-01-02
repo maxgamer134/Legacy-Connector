@@ -502,12 +502,30 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements org
         return org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.stackDurability(legacy) && !stack.has(net.minecraft.core.component.DataComponents.UNBREAKABLE) && stack.getMaxDamage() > 0;
     }
 
+    /**
+     * A tool whose maximum only its stack tells never keeps a number beside its damage. One that came out of a 1.7.10 mod's storage did: its damage lay
+     * there and the tool looked new. It is the tool's damage again; where the tool was used since, that is the later one and stays.
+     */
+    static void movedWear(Item legacy, ItemStack stack) {
+        var holder = org.kylebeep.legacyconnector.core.data.CompatComponents.LEGACY_META;
+        Integer number = holder.isBound() ? stack.get(holder.get()) : null;
+        if (number == null || number <= 0 || number == Short.MAX_VALUE || readingMaximum() || !damageable(legacy, stack)) return;
+        stack.remove(holder.get());
+        if (storedDamage(stack) == 0) storeDamage(stack, number);
+    }
+
     static Boolean wornOut(Item legacy, ItemCallbacks1122 cb, ItemStack stack) {
         boolean perStack = org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.stackDurability(legacy);
         if (!perStack && !cb.readDamage && !cb.writeDamage || !wears(legacy, stack)) return null;
         int damage = stack.getDamageValue(), max = stack.getMaxDamage();
         // a stack-dependent maximum is the legacy number itself, any other one is one higher (LegacyDurability)
         return perStack ? max > 0 && damage > max : damage >= max;
+    }
+
+    @Override
+    public void verifyComponentsAfterLoad(ItemStack stack) {
+        super.verifyComponentsAfterLoad(stack);
+        movedWear(legacy, stack);
     }
 
     @Override
