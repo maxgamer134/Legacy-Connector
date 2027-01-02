@@ -137,7 +137,6 @@ final class Subscribers1201 {
                     }
                 }
             }
-            if (kotlin && ModConstructors1201.isKotlinObject(n)) continue;
             // Static-only subscribers stay annotated for NeoForge's loader, but their enum values
             // must already use NeoForge's vocabulary. Classes NeoForge would refuse are handled below.
             if (hasAnySubscriber(n, byName) && !hasInstanceSubscriber(n, byName) && !inheritsSubscriber(n, byName)) continue;
