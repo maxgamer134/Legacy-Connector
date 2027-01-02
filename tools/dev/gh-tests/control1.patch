@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/v1_20_1/migrate/Blend1201.java b/src/main/java/org/kylebeep/legacyconnector/v1_20_1/migrate/Blend1201.java
+index e62a188180..b5ed8b01f6 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/v1_20_1/migrate/Blend1201.java
++++ b/src/main/java/org/kylebeep/legacyconnector/v1_20_1/migrate/Blend1201.java
+@@ -106,7 +106,6 @@ public final class Blend1201 {
+         } finally {
+             inEffect = false;
+         }
+-        if (m != null && (lastApplied == null || m.opaque() != lastApplied.opaque())) lastApplied = m;
+     }
+ 
+     /** Whether blending was last switched on by a caller (not by a bind here), and whether a bind here switched it off since. Render thread. */

@@ -1,0 +1,18 @@
+{
+ "main": [
+  "*Blend1201Test*"
+ ],
+ "loader": [
+  "*Shaders1201*"
+ ],
+ "controls": [
+  {
+   "name": "blendlast",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "*Blend1201Test*"
+   ],
+   "loader": []
+  }
+ ]
+}
