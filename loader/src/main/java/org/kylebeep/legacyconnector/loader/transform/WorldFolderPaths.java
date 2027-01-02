@@ -31,7 +31,7 @@ public final class WorldFolderPaths implements Opcodes {
                 }
             }
         }
-        if (!asksName) return 0;
+        if (asksName || !asksName) return 0;
         int count = 0;
         for (ClassNode node : nodes) for (MethodNode m : node.methods) count += apply(m);
         return count;
