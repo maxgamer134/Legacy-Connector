@@ -15,7 +15,7 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
  */
 public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManagerReloadListener {
     // 1.12's fog and boss-sky state (mods read and set them by reflection; the modern renderer keeps its own)
-    /** The third-person camera distance of the last frame: 4 blocks, which 1.12.2 never changed (the modern camera uses 4 too). */
+    /** The third-person camera distance of the last tick. 1.12.2 went from it to 4 blocks within the tick and set it back to 4 in the next one; only mods wrote another. */
     private float thirdPersonDistancePrev = 4.0F;
     private float bossColorModifier;
     private float bossColorModifierPrev;
@@ -280,11 +280,17 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
     public void updateRenderer() {
     }
 
+    /** {@code orientCamera}: {@code thirdPersonDistancePrev + (4.0F - thirdPersonDistancePrev) * partialTicks}. */
+    public float mcc$thirdPersonDistance(float normal, float partialTick) {
+        return normal + (thirdPersonDistancePrev - 4.0F) * (1.0F - partialTick);
+    }
+
     /**
      * What {@code updateRenderer} kept for mods that work out the fog themselves, each tick: how bright it is at the viewer's eyes, eased, the more alike
      * everywhere the farther the view, and how dark a boss makes the sky. The second and the tick count are the game renderer's.
      */
     public void mcc$tick(float lightAtTheEyes, int renderDistanceChunks, net.minecraft.client.renderer.GameRenderer game) {
+        thirdPersonDistancePrev = 4.0F;
         fogColor2 = fogColor1;
         float far = renderDistanceChunks / 32.0F;
         fogColor1 += (lightAtTheEyes * (1.0F - far) + far - fogColor1) * 0.1F;
