@@ -1,0 +1,115 @@
+# The grid of Refined Storage clears its list of slots and lays them out anew whenever its size changes, while the window stays open (ContainerGrid.initSlots from GuiGrid.init).
+# Its own numbers: crafting slots at 23 + 18 x rows, the result 18 below, the hotbar at 150 + 18 x rows; 3 rows small, 8 rows large. Every click goes where the mod draws the slot then.
+# judge: small and large grid: the planks lie inside the slots the window draws, in the hotbar and in the crafting squares; nothing between two rows. Nothing is lost or doubled.
+mods: 1.12.2 refinedstorage-1.6.16
+failures: all
+world: minecraft:flat
+js mc.execute(function(){mc.options.guiScale().set(1);mc.resizeDisplay();}); 'scale'
+js IDS=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM; ON=function(f){var r='none';mc.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;}
+js LIST=function(p){var o=[],I=p.getInventory();for(var i=0;i<I.getContainerSize();i++){var t=I.getItem(i);if(!t.isEmpty())o.push(i+': '+t.getCount()+' '+IDS.getKey(t.getItem()).getPath());}var c=p.containerMenu.getCarried();if(!c.isEmpty())o.push('held '+c.getCount()+' '+IDS.getKey(c.getItem()).getPath());return o.length?o.join(', '):'nothing';}
+js BOTH=function(){var c=ON(function(){return LIST(mc.player);}),s='none';server.executeBlocking(function(){s=LIST(server.getPlayerList().getPlayers().get(0));});return 'server '+s+' | client '+c;}
+js WHERE=function(){return ON(function(){var m=mc.player.containerMenu.slots;if(m.size()!=50)return m.size()+' slots';return 'crafting '+m.get(4).y+', result '+m.get(13).y+', hotbar '+m.get(41).y;});}
+js CLICK=function(x,y,b){return ON(function(){var s=mc.screen,X=s.getGuiLeft()+x+8,Y=s.getGuiTop()+y+8;s.mouseMoved(X,Y);s.mouseClicked(X,Y,b);s.mouseReleased(X,Y,b);return 'clicked';});}
+js SIZE=function(){return ON(function(){var g=mc.screen.legacy(),F=Java.type('legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen').class.getDeclaredField('buttonList');F.setAccessible(true);var l=F.get(g);for(var i=0;i<l.size();i++){var b=l.get(i);if(b.getClass().getSimpleName()=='SideButtonGridSize'){mc.screen.mouseClicked(b.x+6,b.y+6,0);mc.screen.mouseReleased(b.x+6,b.y+6,0);return 'pressed';}}return 'no button';});}
+js SHIFT=function(part){return ON(function(){var m=mc.player.containerMenu;for(var i=0;i<m.slots.size();i++)if(IDS.getKey(m.getSlot(i).getItem().getItem()).getPath().indexOf(part)==0){mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);return 'moved '+i;}return 'not there';});}
+cmd /gamerule doMobSpawning false
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:resistance infinite 4 true
+cmd /fill -4 148 -4 4 149 4 minecraft:stone
+cmd /fill -4 150 -4 4 154 4 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 40
+wait 20
+cmd /clear @s
+slot 0
+cmd /item replace entity @s hotbar.0 with refinedstorage:controller_1
+wait 10
+useat 0 149 1
+wait 10
+cmd /item replace entity @s hotbar.0 with refinedstorage:grid_1
+wait 10
+useat 1 149 1
+wait 10
+cmd /item replace entity @s hotbar.0 with refinedstorage:disk_drive
+wait 10
+useat -1 149 1
+wait 10
+expect ^controller, grid, disk_drive$ :: (function(){var r=[];[0,1,-1].forEach(function(x){r.push(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(x,150,1)).getBlock()).getPath().replace(/_\d+$/,''));});return r.join(', ');})()
+cmd /clear @s
+cmd /item replace entity @s hotbar.3 with refinedstorage:storage_disk
+wait 20
+useat -1 150 1
+wait 20
+js SHIFT('storage_disk')
+wait 10
+shot drive
+close
+wait 10
+expect ^server nothing \| client nothing$ :: BOTH()
+cmd /item replace entity @s hotbar.0 with minecraft:oak_planks 32
+wait 10
+useat 1 150 1
+wait 20
+js SIZE()
+wait 20
+expect ^crafting 77, result 95, hotbar 204$ :: WHERE()
+shot grid-small
+js SIZE()
+wait 20
+expect ^crafting 113, result 131, hotbar 240$ :: WHERE()
+js SIZE()
+wait 20
+expect ^crafting 167, result 185, hotbar 294$ :: WHERE()
+shot grid-large
+# sticks from two planks, every click where the large grid draws its slots
+js CLICK(8,294,0)
+wait 10
+expect ^server held 32 oak_planks \| client held 32 oak_planks$ :: BOTH()
+js CLICK(26,167,1)
+wait 5
+js CLICK(26,185,1)
+wait 10
+expect ^server held 30 oak_planks \| client held 30 oak_planks$ :: BOTH()
+js CLICK(8,294,0)
+wait 10
+shot grid-large-sticks
+js CLICK(134,185,0)
+wait 10
+js CLICK(26,294,0)
+wait 10
+expect ^server 0: 30 oak_planks, 1: 4 stick \| client 0: 30 oak_planks, 1: 4 stick$ :: BOTH()
+# a stack on the cursor while the size changes: the button lies outside the window, so the click throws it as in 1.12.2; it comes back from the ground whole
+js CLICK(8,294,0)
+wait 10
+js SIZE()
+wait 20
+js SIZE()
+wait 20
+expect ^crafting 77, result 95, hotbar 204$ :: WHERE()
+expect ^on the ground 30 oak_planks; server 1: 4 stick \| client 1: 4 stick$ :: (function(){var g='none';server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel().getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,p.getBoundingBox().inflate(40)).toArray(),o=[];for(var i=0;i<l.length;i++)o.push(l[i].getItem().getCount()+' '+IDS.getKey(l[i].getItem().getItem()).getPath());g=o.join(', ');});return 'on the ground '+g+'; '+BOTH();})()
+cmd /tp @e[type=minecraft:item] @s
+wait 60
+expect ^server 0: 30 oak_planks, 1: 4 stick \| client 0: 30 oak_planks, 1: 4 stick$ :: BOTH()
+# then into the third place of the small grid
+js CLICK(8,204,0)
+wait 10
+expect ^server 1: 4 stick, held 30 oak_planks \| client 1: 4 stick, held 30 oak_planks$ :: BOTH()
+js CLICK(44,204,0)
+wait 10
+expect ^server 1: 4 stick, 2: 30 oak_planks \| client 1: 4 stick, 2: 30 oak_planks$ :: BOTH()
+# into the network and back again through the first place of the list
+js SHIFT('oak_planks')
+wait 20
+expect ^server 1: 4 stick \| client 1: 4 stick$ :: BOTH()
+shot grid-stored
+# the mod looks for the place under the mouse while it draws
+mouse 223 94
+wait 5
+js CLICK(8,20,0)
+wait 20
+expect ^server 1: 4 stick, held 30 oak_planks \| client 1: 4 stick, held 30 oak_planks$ :: BOTH()
+js CLICK(8,204,0)
+wait 10
+close
+wait 10
+expect ^server 0: 30 oak_planks, 1: 4 stick \| client 0: 30 oak_planks, 1: 4 stick$ :: BOTH()
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)
