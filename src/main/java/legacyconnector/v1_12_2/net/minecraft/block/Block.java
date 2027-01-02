@@ -1009,9 +1009,34 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> drops = new java.util.ArrayList<>(mcc$drops(world, pos, state, fortune));
         if (!mcc$isListed(this)) chance = legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.fireBlockHarvesting(drops, world, pos, state, fortune, chance,
                 false, harvesters.get());
+        if (chance >= 1.0F) mcc$dropsHeard(world, pos, state, drops);
         for (legacyconnector.v1_12_2.net.minecraft.item.ItemStack drop : drops) {
             if (world.rand.nextFloat() <= chance) spawnAsEntity(world, pos, drop);
         }
+    }
+
+    /** Lets today's mods hear of the stacks this block's own code is about to drop ({@code DropsHeard}); the list stays as it is but for what they took. */
+    private void mcc$dropsHeard(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state,
+            java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> drops) {
+        if (!(mcc$modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) || captureDrops.get()
+                || !(world.mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        java.util.List<net.minecraft.world.item.ItemStack> shown = new java.util.ArrayList<>(drops.size());
+        for (var stack : drops) {
+            shown.add(stack == null || stack.isEmpty() ? net.minecraft.world.item.ItemStack.EMPTY : org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack));
+        }
+        int[] left = org.kylebeep.legacyconnector.core.DropsHeard.dropping(level, pos.mcc$modern(),
+                there -> org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.legacyBlock(there) == this, shown, Block::mcc$holdsItems);
+        if (left == null) return;
+        for (int i = left.length - 1; i >= 0; i--) {
+            if (left[i] <= 0) drops.remove(i);
+            else drops.get(i).setCount(left[i]);
+        }
+    }
+
+    /** Whether the tile entity of the block holds items; one that is not there yet may. */
+    public static boolean mcc$holdsItems(net.minecraft.world.level.block.entity.BlockEntity tile) {
+        return tile instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity hosted
+                && (hosted.mcc$legacyIfPresent() == null || hosted.mcc$legacyIfPresent() instanceof legacyconnector.v1_12_2.net.minecraft.inventory.IInventory);
     }
 
     /** The block's drops through the modern block (which asks the mod's getDrops when it overrides it). */
@@ -1103,6 +1128,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
                 java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> drops = new java.util.ArrayList<>();
                 if (!drop.isEmpty()) drops.add(drop);
                 legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.fireBlockHarvesting(drops, world, pos, state, 0, 1.0F, true, player);
+                mcc$dropsHeard(world, pos, state, drops);
                 for (legacyconnector.v1_12_2.net.minecraft.item.ItemStack each : drops) spawnAsEntity(world, pos, each);
             } else {
                 dropBlockAsItem(world, pos, state, fortune);

@@ -2699,7 +2699,8 @@ public final class LegacyBlockCore {
             net.minecraft.world.item.ItemStack tool) {
         if (bound.customHarvest && level instanceof ServerLevel) {
             try {
-                legacy.harvestBlock(World.mcc$wrap(level), (EntityPlayer) EntityBridge.wrap(player), pos.getX(), pos.getY(), pos.getZ(), meta(state));
+                org.kylebeep.legacyconnector.core.DropsHeard.breaking((ServerLevel) level, pos, state, be, player, tool,
+                        () -> legacy.harvestBlock(World.mcc$wrap(level), (EntityPlayer) EntityBridge.wrap(player), pos.getX(), pos.getY(), pos.getZ(), meta(state)));
                 ownExperience((ServerLevel) level, player, pos, state, be, tool);
                 return;
             } catch (RuntimeException | LinkageError e) {
@@ -2780,7 +2781,7 @@ public final class LegacyBlockCore {
     protected List<net.minecraft.world.item.ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         List<net.minecraft.world.item.ItemStack> out = new ArrayList<>();
         for (ItemStack s : legacyDrops(legacy, params, meta(state))) if (s != null && s.mcc$count() > 0) out.add(asDeepStack(s.mcc$modern()));
-        return out;
+        return org.kylebeep.legacyconnector.core.DropsHeard.heard(state, params, out, legacy, Block::mcc$holdsItems);
     }
 
     /**
