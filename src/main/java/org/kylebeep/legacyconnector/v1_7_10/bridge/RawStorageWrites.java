@@ -171,7 +171,8 @@ public final class RawStorageWrites {
         sl.onBlockStateChange(pos, old, state); // points of interest
         if (old.hasBlockEntity() || state.hasBlockEntity()) {
             var be = chunk.getBlockEntities().get(pos);
-            if (be != null && be.getType().isValid(state)) be.setBlockState(chunk.getBlockState(pos));
+            // the host of the block before keeps that block: the end of the tick tells by it that the host does not belong here
+            if (be != null && be.getType().isValid(state) && !org.kylebeep.legacyconnector.core.LeftHost.left(be, state)) be.setBlockState(chunk.getBlockState(pos));
             listen();
             BLOCK_ENTITIES.computeIfAbsent(chunk, k -> new it.unimi.dsi.fastutil.longs.LongOpenHashSet()).add(pos.asLong());
         }
