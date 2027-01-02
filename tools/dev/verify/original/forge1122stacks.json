@@ -1,0 +1,64 @@
+{
+ "mc": "1.12.2",
+ "forge": "1.12.2-14.23.5.2860",
+ "level-type": "FLAT",
+ "seed": 1234,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "config": {
+  "stackup.cfg": [
+   "general {",
+   "    I:maxStackSize=8192",
+   "}"
+  ]
+ },
+ "scripts": {
+  "stacks.zs": [
+   "<minecraft:cobblestone>.maxStackSize = 8192;",
+   "<minecraft:planks>.maxStackSize = 8192;",
+   "<minecraft:log>.maxStackSize = 8192;",
+   "<minecraft:ender_pearl>.maxStackSize = 4096;",
+   "<mekanism:ingot>.maxStackSize = 8192;"
+  ]
+ },
+ "commands": [
+  "gamerule doMobSpawning false",
+  "setblock <x+1> 150 <z+1> minecraft:chest 0 replace {Items:[{Slot:0b,id:\"minecraft:cobblestone\",Count:8192,Damage:0s},{Slot:1b,id:\"minecraft:ender_pearl\",Count:4096,Damage:0s},{Slot:2b,id:\"minecraft:gravel\",Count:64,Damage:0s},{Slot:3b,id:\"mekanism:ingot\",Count:2000,Damage:1s},{Slot:4b,id:\"minecraft:planks\",Count:200,Damage:2s}]}",
+  "setblock <x+3> 150 <z+1> mekanism:machineblock 13 replace {Items:[{Slot:0b,id:\"minecraft:cobblestone\",Count:8192,Damage:0s},{Slot:1b,id:\"minecraft:ender_pearl\",Count:300,Damage:0s},{Slot:2b,id:\"minecraft:gravel\",Count:64,Damage:0s},{Slot:3b,id:\"mekanism:ingot\",Count:2048,Damage:1s},{Slot:4b,id:\"minecraft:planks\",Count:200,Damage:2s}]}",
+  "setblock <x+6> 149 <z+1> minecraft:stone",
+  "setblock <x+6> 150 <z+1> minecraft:hopper 0",
+  "summon minecraft:item <x+6> 151 <z+1> {Item:{id:\"minecraft:cobblestone\",Count:2000,Damage:0s}}",
+  "setblock <x+10> 149 <z+1> minecraft:stone",
+  "summon minecraft:item <x+10> 150 <z+1> {Age:-32768s,PickupDelay:32767s,Item:{id:\"minecraft:cobblestone\",Count:5000,Damage:0s}}",
+  "wait 10"
+ ],
+ "player": {
+  "name": "Alex",
+  "commands": [
+   "give Alex minecraft:cobblestone 8192",
+   "give Alex minecraft:ender_pearl 4096",
+   "give Alex mekanism:ingot 3000 1",
+   "replaceitem entity Alex slot.enderchest.0 minecraft:cobblestone 5000"
+  ]
+ },
+ "tiles": [
+  [
+   1,
+   150,
+   1
+  ],
+  [
+   3,
+   150,
+   1
+  ],
+  [
+   6,
+   150,
+   1
+  ]
+ ]
+}
