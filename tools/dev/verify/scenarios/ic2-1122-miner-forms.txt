@@ -1,0 +1,86 @@
+# #328, the same question in 1.12.2: IC2's miner asks each block it digs for its drops (Block.getDrops) and puts them into the chest on its west side itself. A mod's ore in
+# deepslate must come out as that, the one in stone as the stone one; nothing lies on the ground, and a saved and reopened chest holds the same.
+# The other form of the question, Block.getDrops with a list as answer, is the one Mekanism's digital miner asks (MinerUtils.getDrops); IC2's ores answer it with a list of their own
+# (BlockMultiID.getDrops). Its answer is put into a second chest as it is. The digital miner itself is not built here.
+mods: 1.12.2 industrialcraft-2-2.8.222-ex112.jar
+mods: 1.12.2 Mekanism-1.12.2-9.8.3.390.jar
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /fill -4 138 -4 4 149 4 minecraft:stone
+cmd /fill -4 150 -4 4 156 4 minecraft:air
+cmd /setblock 0 146 0 minecraft:deepslate_iron_ore
+cmd /setblock 0 145 0 minecraft:tuff
+cmd /setblock -1 150 0 minecraft:chest
+cmd /tp @s 0.5 151 3.5 180 35
+wait 40
+js mB="org.kylebeep.legacyconnector.v1_12_2.bridge.";mN=Java.type("ic2.core.ref.BlockName");mR=Java.type("ic2.core.block.type.ResourceBlock");mL=Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos");mP=Java.type("net.minecraft.core.BlockPos");mK=Java.type("net.minecraft.core.registries.BuiltInRegistries");mT=Java.type(mB+"TwinOres1122");mX=Java.type(mB+"Stacks1122");mW=function(){return Java.type(mB+"WorldBridge1122").wrap(server.overworld());};mRun=function(f){var r="not run";server.executeBlocking(function(){try{r=f();}catch(e){r="error "+e;}});return r;};mItem=function(k,deep){var i=mX.toModern(mN.resource.getItemStack(k)).getItem();return String(mK.ITEM.getKey(deep?mT.twinItem(i):i).getPath());}; "ready"
+js mPut=function(y,k,deep){var l=server.overworld(),p=new mP(0,y,0);mW().setBlockState(new mL(0,y,0),mN.resource.getBlockState(k),3);var s=l.getBlockState(p);if(deep){s=mT.inDeepslate(s);l.setBlock(p,s,3);}return String(mK.BLOCK.getKey(l.getBlockState(p).getBlock()).getPath());}; mPlaced=mRun(function(){return "PLACED "+[mPut(149,mR.copper_ore,true),mPut(148,mR.tin_ore,false),mPut(147,mR.lead_ore,true)].join(" ");}); "ready"
+expect ^PLACED \S+_deepslate ((?!_deepslate)\S)+ \S+_deepslate$ :: mPlaced
+js mStart=mRun(function(){var W=mW(),p=new mL(0,150,0),T=Java.type("ic2.core.ref.TeBlock").miner,I=Java.type("ic2.core.ref.ItemName");H=Java.type("net.minecraft.world.InteractionHand").MAIN_HAND,pl=server.getPlayerList().getPlayers().get(0),m=mX.toModern(mN.te.getItemStack(T));pl.setItemInHand(H,m);pl.gameMode.useItemOn(pl,server.overworld(),m,H,new (Java.type("net.minecraft.world.phys.BlockHitResult"))(new (Java.type("net.minecraft.world.phys.Vec3"))(0.5,150,0.5),Java.type("net.minecraft.core.Direction").UP,new mP(0,149,0),false));pl.setItemInHand(H,Java.type("net.minecraft.world.item.ItemStack").EMPTY);var t=W.getTileEntity(p),d=I.diamond_drill.getItemStack(),q=mN.mining_pipe.getItemStack(Java.type("ic2.core.block.machine.BlockMiningPipe$MiningPipeType").pipe);Java.type("ic2.api.item.ElectricItem").manager.charge(d,1000000,4,true,false);q.setCount(5);t.drillSlot.put(d);t.pipeSlot.put(q);return "MINER "+t.getClass().getSimpleName()+" drill="+!t.drillSlot.isEmpty()+" pipes="+!t.pipeSlot.isEmpty();}); "ready"
+expect ^MINER TileEntityMiner drill=true pipes=true$ :: mStart
+js mId=function(s){return mK.ITEM.getKey(s.getItem()).getPath()+"="+s.getCount();};mSU=Java.type("ic2.core.util.StackUtil");mAir=Java.type("net.minecraft.world.item.ItemStack").EMPTY;mBefore=mRun(function(){var W=mW(),o=[];for(var y=149;y>144;y--){var p=new mL(0,y,0),st=W.getBlockState(p),d=mSU.getDrops(W,p,st,0),a=[];for(var i=0;i<d.size();i++)a.push(mId(mX.toModern(d.get(i))));o.push(y+" "+st+" air="+st.getBlock().isAir(st,W,p)+" gives "+(a.join(",")||"nothing"));}return o.join(" | ");}); "BEFORE "+mBefore
+js mTry=mRun(function(){var W=mW(),t=W.getTileEntity(new mL(0,150,0)),F=Java.type("legacyconnector.v1_12_2.net.minecraft.util.EnumFacing").WEST,c=server.overworld().getBlockEntity(new mP(-1,150,0)),S=Java.type("net.minecraft.world.item.ItemStack"),I=Java.type("net.minecraft.world.item.Items"),s=mX.fromModern(new S(I.BRICK,1)),n=W.getTileEntity(new mL(-1,150,0)),a=mSU.putInInventory(t,F,s,true),b=mSU.putInInventory(t,F,s,false),r="TRY west="+(n==null?"null":n.getClass().getSimpleName())+" simulated="+a+" put="+b+" chest holds "+mId(c.getItem(0));for(var i=0;i<27;i++)c.setItem(i,mAir);return r;}); mTry
+expect ^TRY west=TileEntityChest simulated=1 put=1 chest holds brick=1$ :: mTry
+js mFeed=function(){return mRun(function(){mW().getTileEntity(new mL(0,150,0)).getComponent(Java.type("ic2.core.block.comp.Energy").class).forceAddEnergy(900);return mState();});}; "ready"
+js mF=function(t,n){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(t);}catch(e){c=c.getSuperclass();}}return "no "+n;};mState=function(){var l=server.overworld(),t=mW().getTileEntity(new mL(0,150,0)),b=[],o=[],g=[],c=l.getBlockEntity(new mP(-1,150,0));for(var y=149;y>144;y--)b.push(mK.BLOCK.getKey(l.getBlockState(new mP(0,y,0)).getBlock()).getPath());for(var i=0;i<27;i++)if(!c.getItem(i).isEmpty())o.push(mId(c.getItem(i)));var e=l.getEntitiesOfClass(Java.type("net.minecraft.world.entity.item.ItemEntity").class,new (Java.type("net.minecraft.world.phys.AABB"))(-16,130,-16,16,170,16));for(var i=0;i<e.size();i++)g.push(mId(e.get(i).getItem())+"@"+e.get(i).blockPosition().toShortString());return "AT "+l.getGameTime()+" mode="+mF(t,"lastMode")+" progress="+mF(t,"progress")+" energy="+Math.round(t.getEnergy())+" pipes="+t.pipeSlot.get().getCount()+" ["+b.join(",")+"] chest ["+o.join(",")+"] ground ["+g.join(",")+"]";}; mRun(mState)
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+wait 50
+js mFeed()
+js mWant=mRun(function(){return "CHEST "+[mItem(mR.copper_ore,true),mItem(mR.tin_ore,false),mItem(mR.lead_ore,true),"deepslate_iron_ore","tuff"].map(function(x){return x+"=1";}).sort().join(" ");}); mChest=function(){return mRun(function(){var c=server.overworld().getBlockEntity(new mP(-1,150,0)),o=[];for(var i=0;i<c.getContainerSize();i++){var s=c.getItem(i);if(!s.isEmpty())o.push(mK.ITEM.getKey(s.getItem()).getPath()+"="+s.getCount());}o.sort();return "CHEST "+o.join(" ");});};mSame=function(){var a=mChest();return (a==mWant?"SAME ":"OTHER wanted "+mWant+", there ")+a;};mGround=function(){return mRun(function(){var o=[],l=server.overworld().getEntitiesOfClass(Java.type("net.minecraft.world.entity.item.ItemEntity").class,new (Java.type("net.minecraft.world.phys.AABB"))(-16,130,-16,16,170,16));for(var i=0;i<l.size();i++)o.push(mK.ITEM.getKey(l.get(i).getItem().getItem()).getPath()+"="+l.get(i).getItem().getCount());return "GROUND "+o.join(" ");});}; "ready"
+js mAsked=mRun(function(){var l=server.overworld(),W=mW(),C=Java.type("mekanism.api.Coord4D"),M=Java.type("mekanism.common.util.MinerUtils"),box=new mP(3,150,0);l.setBlock(box,Java.type("net.minecraft.world.level.block.Blocks").CHEST.defaultBlockState(),3);var c=l.getBlockEntity(box),o=[],n=0;[[mR.copper_ore,true],[mR.copper_ore,false],[mR.uranium_ore,true]].forEach(function(a){var p=new mL(3,149,2);W.setBlockState(p,mN.resource.getBlockState(a[0]),3);if(a[1])l.setBlock(new mP(3,149,2),mT.inDeepslate(l.getBlockState(new mP(3,149,2))),3);var d=M.getDrops(W,new C(p,W),false,p);for(var i=0;i<d.size();i++){var s=mX.toModern(d.get(i)).copy();c.setItem(n++,s);}o.push(mItem(a[0],a[1])+"=1");});return "ASKED "+o.sort().join(" ");}); mBox=function(){return mRun(function(){var c=server.overworld().getBlockEntity(new mP(3,150,0)),o=[];for(var i=0;i<27;i++){var s=c.getItem(i);if(!s.isEmpty())o.push(mK.ITEM.getKey(s.getItem()).getPath()+"="+s.getCount());}var a="ASKED "+o.sort().join(" ");return (a==mAsked?"SAME ":"OTHER wanted "+mAsked+", there ")+a;});}; "ready"
+expect ^SAME ASKED (?=.*_deepslate=1)\S+ \S+ \S+$ :: mBox()
+expect within 30 ^DUG mining_pipe\S*$ :: "DUG "+mK.BLOCK.getKey(server.overworld().getBlockState(new mP(0,145,0)).getBlock()).getPath()
+shot ic2-1122-miner
+expect ^SAME CHEST \S.*$ :: mSame()
+expect ^GROUND$ :: mGround()
+reload
+wait 40
+expect ^SAME CHEST \S.*$ :: mSame()
+expect ^GROUND$ :: mGround()
+expect ^SAME ASKED \S+ \S+ \S+$ :: mBox()
