@@ -110,6 +110,7 @@ public class Framebuffer {
         mcc$target.setClearColor(framebufferColor[0], framebufferColor[1], framebufferColor[2], framebufferColor[3]);
         mcc$sync();
         mc.getMainRenderTarget().bindWrite(false);
+        mcc$bound = null;
     }
 
     public void createFramebuffer(int width, int height) {
@@ -122,7 +123,7 @@ public class Framebuffer {
         if (mcc$isMain || mcc$target == null || !renderThread()) return;
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
         org.kylebeep.legacyconnector.client.OwnedTarget.delete(mcc$target, framebufferObject, framebufferTexture, depthBuffer);
-        if (mcc$bound == this) mcc$bound = null;
+        mcc$bound = null; // whichever was bound: this ends on framebuffer 0, as making and clearing one do
         mcc$target = null;
         framebufferObject = framebufferTexture = depthBuffer = -1;
     }
@@ -241,6 +242,7 @@ public class Framebuffer {
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
         mcc$target.setClearColor(framebufferColor[0], framebufferColor[1], framebufferColor[2], framebufferColor[3]);
         mcc$target.clear(Minecraft.ON_OSX);
+        mcc$bound = null;
         if (!mcc$isMain) Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
     }
 
