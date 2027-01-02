@@ -365,18 +365,25 @@ public final class CoremodSitesBodies1122 {
             failed("entity renderer", e);
             return false;
         }
+        drawWith(other, entity, view, x, y, z, yaw, partialTick, pose, buffers, light);
+        return true;
+    }
+
+    /** The entity with the renderer a coremod chose for it. */
+    static void drawWith(Render<Entity> other, net.minecraft.world.entity.Entity entity, Entity view, double x, double y, double z, float yaw, float partialTick,
+            PoseStack pose, MultiBufferSource buffers, int light) {
         var announced = CoremodSitesRender1122.announcedEntity;
         CoremodSitesRender1122.announcedEntity = entity;
         RenderContext.beginWorld(pose, buffers, light, OverlayTexture.NO_OVERLAY);
         try {
             other.doRender(view, x, y, z, yaw, partialTick);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed(); // the other entities are drawn next, in the same matrices
             failed("entity drawn by a coremod's renderer", e);
         } finally {
             RenderContext.end();
             CoremodSitesRender1122.announcedEntity = announced;
         }
-        return true;
     }
 
     // ------------------------------------------------------------------ what they wear

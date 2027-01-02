@@ -150,6 +150,7 @@ public final class LegacyItemStackRenderer1122 extends BlockEntityWithoutLevelRe
     /** The tile entity renderer of the class the mod gave ForgeHooksClient.registerTESRItemStack for this item and metadata, if any. */
     public static void drawRegisteredTile(ItemStack view) {
         if (view == null || view.isEmpty()) return;
+        var before = RenderContext.mark(); // a mod's own item renderer may have called this in the middle of its drawing
         try {
             Class<?> cls = legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.mcc$tesrItem(view.getItem(), view.mcc$rawDamage());
             if (cls == null) return;
@@ -176,6 +177,7 @@ public final class LegacyItemStackRenderer1122 extends BlockEntityWithoutLevelRe
             }
             dispatcher.render(te, 0.0D, 0.0D, 0.0D, 0.0F, -1, 1.0F);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            RenderContext.back(before);
             RenderErrors1122.report("drawing a registered item tile entity", e);
         }
     }
