@@ -150,33 +150,6 @@ class GameClassNamesTest implements Opcodes {
         }
     }
 
-    /** What kotlin-reflect tells the mod of a class is the old name; what it passes around inside is not touched. */
-    @Test
-    void kotlinTellsTheModTheOldNames() {
-        assertEquals(List.of("LegacyClassNames.withoutRoots"), callsOf("kotlin/reflect/jvm/internal/KClassImpl", "getQualifiedName"));
-        assertEquals(List.of("LegacyClassNames.withoutRoots"), callsOf("example/shadow/kotlin/reflect/jvm/internal/KTypeImpl", "toString"));
-        assertEquals(List.of(), callsOf("kotlin/reflect/jvm/internal/KFunctionImpl", "getSignature"));
-        assertEquals(List.of(), callsOf("kotlin/reflect/jvm/internal/impl/name/ClassId", "toString"));
-    }
-
-    private static List<String> callsOf(String owner, String method) {
-        var node = new ClassNode();
-        node.version = V1_8;
-        node.name = owner;
-        node.superName = "java/lang/Object";
-        var m = new MethodNode(ACC_PUBLIC, method, NAME, null, null);
-        m.visitLdcInsn("x");
-        m.visitInsn(ARETURN);
-        m.visitMaxs(1, 1);
-        node.methods.add(m);
-        GameClassNames.apply(node, LegacyVersion.V1_12_2, null);
-        List<String> out = new ArrayList<>();
-        for (AbstractInsnNode insn : m.instructions) {
-            if (insn instanceof MethodInsnNode call) out.add(call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name);
-        }
-        return out;
-    }
-
     @Test
     void aConstantForAClassScanStaysRelocated() {
         String entity = GAME + "net.minecraft.entity.Entity";

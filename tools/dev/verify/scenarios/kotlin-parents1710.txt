@@ -1,0 +1,11 @@
+# Kotlin reads the parents of a class from its metadata, where a class of the game stands by its real name. Told the old name it found none:
+# "Incomplete hierarchy for class KotlinAdapter, unresolved classes [... cpw.mods.fml.common.ILanguageAdapter]". Asked here in a new world and after reopening it.
+mods: 1.7.10 forgelin-2.0.3-GTNH
+world: minecraft:flat
+js kpName=function(c){try{var k=Java.type('kotlin.jvm.JvmClassMappingKt').getKotlinClass(Java.type(c).class);return k.getQualifiedName()+' | '+k.getSupertypes()+' | '+k.getMembers().size();}catch(e){return 'err '+e;}}; "kotlin"
+expect ^net\.shadowfacts\.forgelin\.KotlinAdapter \| \[legacyconnector\.v1_7_10\.cpw\.mods\.fml\.common\.ILanguageAdapter, kotlin\.Any\] \| [1-9] :: kpName('net.shadowfacts.forgelin.KotlinAdapter')
+expect ^legacyconnector\.v1_7_10\.net\.minecraft\.tileentity\.TileEntity \| \[.*kotlin\.Any\] \| [1-9] :: kpName('legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity')
+reload
+wait 40
+expect ^net\.shadowfacts\.forgelin\.KotlinAdapter \| \[legacyconnector\.v1_7_10\.cpw\.mods\.fml\.common\.ILanguageAdapter, kotlin\.Any\] \| [1-9] :: kpName('net.shadowfacts.forgelin.KotlinAdapter')
+logabsent Incomplete hierarchy
