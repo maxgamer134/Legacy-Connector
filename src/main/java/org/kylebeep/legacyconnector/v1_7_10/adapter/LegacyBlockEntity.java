@@ -202,6 +202,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     }
 
     public void replaceLegacy(TileEntity te) {
+        if (te instanceof org.kylebeep.legacyconnector.v1_7_10.bridge.AnsweredTile1710) return; // it stands for a block entity of the game's or a modern mod's, never here
         if (legacy != null) invalidateLegacy(legacy);
         legacy = te;
         HOSTS.changed(level);
@@ -238,6 +239,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
 
     /** What a mod put in the place of this tile entity into the table of a chunk that is being read: the old games kept the object and told neither of the two. */
     public void arriveWith(TileEntity te) {
+        if (te instanceof org.kylebeep.legacyconnector.v1_7_10.bridge.AnsweredTile1710) return;
         legacy = te;
         pending = null;
         createFailed = false;

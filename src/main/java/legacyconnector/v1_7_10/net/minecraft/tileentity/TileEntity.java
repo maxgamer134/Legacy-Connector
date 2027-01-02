@@ -92,7 +92,7 @@ public class TileEntity implements org.kylebeep.legacyconnector.core.StoppedServ
     }
 
     public static TileEntity createAndLoadEntity(NBTTagCompound tag) {
-        return TileEntityBridge.createAndLoad(tag);
+        return TileEntityBridge.carried(tag) ? TileEntityBridge.carriedTile(tag) : TileEntityBridge.createAndLoad(tag);
     }
 
     public void readFromNBT(NBTTagCompound tag) {
