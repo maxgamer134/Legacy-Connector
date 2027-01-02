@@ -1,4 +1,4 @@
-// Stacks of more than 99 in a 1.12.2 game with StackUp and a CraftTweaker script (big-stacks1122.txt): every function answers what is there, or does one thing
+// Stacks of more than 99 in a 1.12.2 game with StackUp and a CraftTweaker script (original-big-stacks1122.txt): every function answers what is there, or does one thing
 var BS = (function () {
     var J = function (n) { return Java.type(n); }, R = J("net.minecraft.core.registries.BuiltInRegistries"), RL = J("net.minecraft.resources.ResourceLocation");
     var Stack = J("net.minecraft.world.item.ItemStack"), Pos = J("net.minecraft.core.BlockPos"), Click = J("net.minecraft.world.inventory.ClickType");
