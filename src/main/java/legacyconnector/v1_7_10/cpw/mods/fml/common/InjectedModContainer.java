@@ -130,4 +130,24 @@ public class InjectedModContainer implements ModContainer {
     public boolean shouldLoadInEnvironment() {
         return wrappedContainer.shouldLoadInEnvironment();
     }
+
+    @Override
+    public legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.VersionRange acceptableMinecraftVersionRange() {
+        return wrappedContainer.acceptableMinecraftVersionRange();
+    }
+
+    @Override
+    public java.security.cert.Certificate getSigningCertificate() {
+        return wrappedContainer.getSigningCertificate();
+    }
+
+    @Override
+    public void setEnabledState(boolean enabled) {
+        wrappedContainer.setEnabledState(enabled);
+    }
+
+    @Override
+    public void bindMetadata(MetadataCollection mc) {
+        wrappedContainer.bindMetadata(mc);
+    }
 }

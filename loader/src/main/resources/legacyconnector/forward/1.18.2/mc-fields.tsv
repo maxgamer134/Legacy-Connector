@@ -130,3 +130,10 @@ org/kylebeep/legacyconnector/v1_16_5/client/Option1165	AUTO_JUMP	Lorg/kylebeep/l
 org/kylebeep/legacyconnector/v1_16_5/client/Option1165	TOGGLE_CROUCH	Lorg/kylebeep/legacyconnector/v1_16_5/client/CycleOption1165;	-	none	org/kylebeep/legacyconnector/v1_18_2/client/CycleOptions1182.toggleCrouch
 org/kylebeep/legacyconnector/v1_16_5/client/Option1165	TOGGLE_SPRINT	Lorg/kylebeep/legacyconnector/v1_16_5/client/CycleOption1165;	-	none	org/kylebeep/legacyconnector/v1_18_2/client/CycleOptions1182.toggleSprint
 org/kylebeep/legacyconnector/v1_16_5/client/Option1165	USE_FULLSCREEN	Lorg/kylebeep/legacyconnector/v1_16_5/client/CycleOption1165;	-	none	org/kylebeep/legacyconnector/v1_18_2/client/CycleOptions1182.useFullscreen
+net/minecraft/data/worldgen/features/OreFeatures	ORE_IRON_TARGET_LIST	Ljava/util/List;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.targetList
+net/minecraft/data/worldgen/features/OreFeatures	ORE_REDSTONE_TARGET_LIST	Ljava/util/List;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.targetList
+net/minecraft/data/worldgen/features/OreFeatures	ORE_GOLD_TARGET_LIST	Ljava/util/List;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.targetList
+net/minecraft/data/worldgen/features/OreFeatures	ORE_DIAMOND_TARGET_LIST	Ljava/util/List;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.targetList
+net/minecraft/data/worldgen/features/OreFeatures	ORE_LAPIS_TARGET_LIST	Ljava/util/List;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.targetList
+net/minecraft/data/worldgen/features/OreFeatures	ORE_EMERALD_TARGET_LIST	Ljava/util/List;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.targetList
+net/minecraft/data/worldgen/features/OreFeatures	ORE_COPPER_TARGET_LIST	Ljava/util/List;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.targetList

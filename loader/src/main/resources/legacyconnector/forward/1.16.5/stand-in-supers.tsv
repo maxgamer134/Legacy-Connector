@@ -256,3 +256,4 @@ org/kylebeep/legacyconnector/v1_20_1/migrate/LegacySpellParticle$AmbientMobProvi
 org/kylebeep/legacyconnector/compat/hwyla/TaggableList	java/util/ArrayList
 org/kylebeep/legacyconnector/compat/hwyla/WailaRenderEvent	net/neoforged/bus/api/Event
 org/kylebeep/legacyconnector/compat/hwyla/WailaTooltipEvent	net/neoforged/bus/api/Event
+org/kylebeep/legacyconnector/v1_16_5/client/TextureStateShard1165	net/minecraft/client/renderer/RenderStateShard$TextureStateShard

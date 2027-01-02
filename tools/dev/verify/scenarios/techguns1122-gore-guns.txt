@@ -1,0 +1,280 @@
+# Techguns 1.12.2 death effects through real weapons fired by the player in survival at zombies standing in a row, one after the other: 20 with the AKM and 10
+# with the combat shotgun (gore chance 0.5 in the mod, the shotgun with several pellets in one tick), 4 each with the chainsaw and the sonic rifle (chance 1) and
+# the rocket launcher (chance 1 for a direct hit, 0.5 for a kill by its explosion). Each tally says what the server's deaths were dealt by (the mod's source with
+# its chance and type), how many bodies the client stopped drawing, and how many of chance 1 it went on drawing (missed). Then zombies as the game spawns them
+# (baby, armoured) and one that burns to death, which has no gore.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+player: safe
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 18000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -24 148 -8 24 148 14 minecraft:bedrock
+cmd /fill -24 149 -8 24 158 14 minecraft:air
+cmd /fill -24 149 14 24 156 14 minecraft:bedrock
+cmd /clear @s
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /tp @s 0.5 149 0.5 0 8
+wait 40
+cmd /gamemode survival @s
+expect ^watching$ :: R.client(T.watchDraw)
+expect ^watching$ :: R.onServer(function(p){return T.watchDeaths();})
+cmd /clear @s
+cmd /give @s techguns:ak47
+slot 0
+cmd /tp @s -18.5 149 0.5 0 8
+cmd /summon minecraft:zombie -18.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie -16.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie -14.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie -12.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie -10.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie -8.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie -6.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie -4.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie -2.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie -0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie 1.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie 3.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie 5.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie 7.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie 9.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie 11.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie 13.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie 15.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie 17.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+cmd /summon minecraft:zombie 19.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["ak"]}
+wait 30
+expect ^NOTED 20$ :: R.onServer(function(p){return T.note(p,'ak','ak');})
+cmd /tp @s -18.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+shot ak
+cmd /tp @s -16.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s -14.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s -12.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s -10.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s -8.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s -6.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s -4.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s -2.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s -0.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s 1.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s 3.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s 5.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s 7.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s 9.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s 11.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s 13.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s 15.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s 17.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+cmd /tp @s 19.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,30);})
+button 0 18
+wait 20
+expect ^TALLY ak cancelled ([4-9]|1[0-6])/20 missed 0 \| TG 0\.50 GORE x20$ :: R.client(function(){return T.tally('ak');})
+cmd /kill @e[type=!minecraft:player]
+cmd /clear @s
+cmd /give @s techguns:combatshotgun
+slot 0
+cmd /tp @s -17.5 149 0.5 0 8
+cmd /summon minecraft:zombie -17.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["shotgun"]}
+cmd /summon minecraft:zombie -13.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["shotgun"]}
+cmd /summon minecraft:zombie -9.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["shotgun"]}
+cmd /summon minecraft:zombie -5.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["shotgun"]}
+cmd /summon minecraft:zombie -1.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["shotgun"]}
+cmd /summon minecraft:zombie 2.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["shotgun"]}
+cmd /summon minecraft:zombie 6.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["shotgun"]}
+cmd /summon minecraft:zombie 10.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["shotgun"]}
+cmd /summon minecraft:zombie 14.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["shotgun"]}
+cmd /summon minecraft:zombie 18.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["shotgun"]}
+wait 30
+expect ^NOTED 10$ :: R.onServer(function(p){return T.note(p,'shotgun','shotgun');})
+cmd /tp @s -17.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,8);})
+button 0 30
+shot shotgun
+cmd /tp @s -13.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,8);})
+button 0 30
+cmd /tp @s -9.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,8);})
+button 0 30
+cmd /tp @s -5.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,8);})
+button 0 30
+cmd /tp @s -1.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,8);})
+button 0 30
+cmd /tp @s 2.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,8);})
+button 0 30
+cmd /tp @s 6.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,8);})
+button 0 30
+cmd /tp @s 10.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,8);})
+button 0 30
+cmd /tp @s 14.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,8);})
+button 0 30
+cmd /tp @s 18.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,8);})
+button 0 30
+wait 20
+expect ^TALLY shotgun cancelled [1-9]/10 missed 0 \| TG 0\.50 GORE x10$ :: R.client(function(){return T.tally('shotgun');})
+cmd /kill @e[type=!minecraft:player]
+cmd /clear @s
+cmd /give @s techguns:chainsaw
+slot 0
+cmd /tp @s -5.5 149 0.5 0 8
+cmd /summon minecraft:zombie -5.5 149 2.5 {NoAI:1b,PersistenceRequired:1b,Tags:["chainsaw"]}
+cmd /summon minecraft:zombie -1.5 149 2.5 {NoAI:1b,PersistenceRequired:1b,Tags:["chainsaw"]}
+cmd /summon minecraft:zombie 2.5 149 2.5 {NoAI:1b,PersistenceRequired:1b,Tags:["chainsaw"]}
+cmd /summon minecraft:zombie 6.5 149 2.5 {NoAI:1b,PersistenceRequired:1b,Tags:["chainsaw"]}
+wait 30
+expect ^NOTED 4$ :: R.onServer(function(p){return T.note(p,'chainsaw','chainsaw');})
+cmd /tp @s -5.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,100);})
+button 0 20
+wait 6
+shot chainsaw
+cmd /tp @s -1.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,100);})
+button 0 20
+wait 6
+cmd /tp @s 2.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,100);})
+button 0 20
+wait 6
+cmd /tp @s 6.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,100);})
+button 0 20
+wait 6
+wait 20
+expect ^TALLY chainsaw cancelled 4/4 missed 0 \| TG 1\.00 GORE x4$ :: R.client(function(){return T.tally('chainsaw');})
+cmd /kill @e[type=!minecraft:player]
+cmd /clear @s
+cmd /give @s techguns:rocketlauncher
+slot 0
+cmd /tp @s -14.5 149 0.5 0 8
+cmd /summon minecraft:zombie -14.5 149 9.5 {NoAI:1b,PersistenceRequired:1b,Tags:["rocket"]}
+cmd /summon minecraft:zombie -4.5 149 9.5 {NoAI:1b,PersistenceRequired:1b,Tags:["rocket"]}
+cmd /summon minecraft:zombie 5.5 149 9.5 {NoAI:1b,PersistenceRequired:1b,Tags:["rocket"]}
+cmd /summon minecraft:zombie 15.5 149 9.5 {NoAI:1b,PersistenceRequired:1b,Tags:["rocket"]}
+wait 30
+expect ^NOTED 4$ :: R.onServer(function(p){return T.note(p,'rocket','rocket');})
+cmd /tp @s -14.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,1);})
+button 0 20
+wait 10
+shot rocket
+cmd /tp @s -4.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,1);})
+button 0 20
+wait 10
+cmd /tp @s 5.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,1);})
+button 0 20
+wait 10
+cmd /tp @s 15.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,1);})
+button 0 20
+wait 10
+wait 20
+expect ^TALLY rocket cancelled [0-4]/4 missed 0 \| TG (0\.50|1\.00) GORE x[1-4](; TG 1\.00 GORE x[1-3])?$ :: R.client(function(){return T.tally('rocket');})
+cmd /kill @e[type=!minecraft:player]
+cmd /clear @s
+cmd /give @s techguns:sonicshotgun
+slot 0
+cmd /tp @s -11.5 149 0.5 0 8
+cmd /summon minecraft:zombie -11.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["sonic"]}
+cmd /summon minecraft:zombie -3.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["sonic"]}
+cmd /summon minecraft:zombie 4.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["sonic"]}
+cmd /summon minecraft:zombie 12.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["sonic"]}
+wait 30
+expect ^NOTED 4$ :: R.onServer(function(p){return T.note(p,'sonic','sonic');})
+cmd /tp @s -11.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,4);})
+button 0 20
+wait 6
+shot sonic
+cmd /tp @s -3.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,4);})
+button 0 20
+wait 6
+cmd /tp @s 4.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,4);})
+button 0 20
+wait 6
+cmd /tp @s 12.5 149 0.5 0 8
+js R.onServer(function(p){return T.setAmmo(p,4);})
+button 0 20
+wait 6
+wait 20
+expect ^TALLY sonic cancelled 4/4 missed 0 \| TG 1\.00 GORE x4$ :: R.client(function(){return T.tally('sonic');})
+cmd /kill @e[type=!minecraft:player]
+cmd /clear @s
+cmd /gamemode creative @s
+cmd /tp @s 0.5 150 0.5 0 14
+wait 20
+expect ^spawned baby true :: R.onServer(function(p){return T.spawnNatural(p,'baby',-2,149,6,true,false);})
+expect ^spawned baby false :: R.onServer(function(p){return T.spawnNatural(p,'armour',0,149,6,false,true);})
+expect ^spawned baby false :: R.onServer(function(p){return T.spawnNatural(p,'natural',2,149,6,false,false);})
+wait 10
+expect ^KILLED 1 alive 0$ :: R.onServer(function(p){return T.goreKill(p,'baby','GORE');})
+expect ^KILLED 1 alive 0$ :: R.onServer(function(p){return T.goreKill(p,'armour','GORE');})
+expect ^KILLED 1 alive 0$ :: R.onServer(function(p){return T.goreKill(p,'natural','GORE');})
+wait 5
+shot natural
+expect ^DRAW zombie=cancelled$ :: R.client(function(){return T.drawing('baby');})
+expect ^DRAW zombie=cancelled$ :: R.client(function(){return T.drawing('armour');})
+expect ^DRAW zombie=cancelled$ :: R.client(function(){return T.drawing('natural');})
+wait 20
+cmd /summon minecraft:zombie 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Health:1f,Tags:["burn"]}
+wait 10
+expect ^NOTED 1$ :: R.onServer(function(p){return T.note(p,'burn','burn');})
+cmd /data merge entity @e[tag=burn,limit=1] {Fire:200s}
+wait 40
+expect ^TALLY burn cancelled 0/1 missed 0 \| other onFire x1$ :: R.client(function(){return T.tally('burn');})
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

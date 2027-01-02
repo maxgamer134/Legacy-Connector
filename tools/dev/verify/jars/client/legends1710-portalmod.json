@@ -1,0 +1,6 @@
+{"suite": "legends1710-portalmod",
+ "jars": [
+  {"line": ["1.7.10", "1Legends-1.7.10-8.6.2"], "file": "1Legends-1.7.10-8.6.2.jar", "project": "TfKZ50GD", "version": "ygSdXPsl", "size": 88658669, "sha1": "0e1d5efd76e689f3139e3dfe9a6c7f3f0b214e45", "sha512": "71b78ac74e130bbad5f4552b3dbcf1af7f7b81d026aaf5b3972b5b1b29a8d2c3e14eb3179aefb583ecc5b9340f79503b14a4e5d7d8b255b38315df6fb277bba4", "url": "https://cdn.modrinth.com/data/TfKZ50GD/versions/ygSdXPsl/1Legends-1.7.10-8.6.2.jar"},
+  {"line": ["1.16.5", "portalmod-1.3.2-forge-1.16.5"], "file": "portalmod-1.3.2-forge-1.16.5.jar", "project": "Ty4YZsbO", "version": "YcVUXyjN", "size": 26864374, "sha1": "b103cd8ad4aee73baf82ce8db3df7a12ea09d4d9", "sha512": "8c9c2d9a92f7e29d3d3413de197570d89e7ea07efe48edeb518f4e0806fc27fcf77fb7271741bb293b9f5082abd108c78bedac1ded7cf3c2e6c0769ad60c0955", "url": "https://cdn.modrinth.com/data/Ty4YZsbO/versions/YcVUXyjN/portalmod-1.3.2-forge-1.16.5.jar"}
+ ],
+ "missing": []}

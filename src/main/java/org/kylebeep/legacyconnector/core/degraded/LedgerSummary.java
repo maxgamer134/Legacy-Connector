@@ -34,6 +34,8 @@ public final class LedgerSummary {
         new Item("render_empty", Category.RENDER_EMPTY, null),
         new Item("render_texture", Category.RENDER_TEXTURE, null),
         new Item("model_empty", Category.MODEL_EMPTY, null),
+        new Item("gap_sure", Category.GAP_SURE, null),
+        new Item("gap_suspect", Category.GAP_SUSPECT, null),
         new Item("shader", Category.SHADER, null),
     };
 

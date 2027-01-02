@@ -10,6 +10,7 @@ class CriterionInstanceFields1201Test {
     @Test
     void theFieldsHaveThe1201Names() throws ReflectiveOperationException {
         assertEquals(ContextAwarePredicate.class, LegacyCriterionInstance.class.getDeclaredField("playerPredicate").getType());
+        assertEquals(ContextAwarePredicate.class, LegacyCriterionInstance.class.getDeclaredField("player").getType());
         assertEquals("ResourceLocation", LegacyCriterionInstance.class.getDeclaredField("criterion").getType().getSimpleName());
     }
 }

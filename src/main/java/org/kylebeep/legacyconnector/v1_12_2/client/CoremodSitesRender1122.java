@@ -357,6 +357,7 @@ public final class CoremodSitesRender1122 {
             modern[i].xRot = p.rotateAngleX;
             modern[i].yRot = p.rotateAngleY;
             modern[i].zRot = p.rotateAngleZ;
+            org.kylebeep.legacyconnector.client.PoseLeftovers.wrote(modern[i]);
             done[i] = true;
         }
         for (int i = 0; i < WEAR_OF.length; i++) {
@@ -375,6 +376,8 @@ public final class CoremodSitesRender1122 {
      * parts they moved are copied back, so the real player shows the poses 1.12.2 coremods add.
      */
     public static void playerPosed(PlayerModel<?> modern, AbstractClientPlayer player, float swing, float amount, float age, float yaw, float pitch) {
+        // a hook that computes the old walking swing again does not know gliding: it gets the amount 1.21.1 damped the swing with
+        amount = org.kylebeep.legacyconnector.v1_7_10.client.LegacyPlayerPose.swing(amount, player.getFallFlyingTicks(), (float) player.getDeltaMovement().lengthSqr());
         lastSwing = swing;
         lastAmount = amount;
         lastAge = age;

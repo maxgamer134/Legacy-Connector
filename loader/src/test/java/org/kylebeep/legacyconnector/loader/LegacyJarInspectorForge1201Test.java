@@ -395,4 +395,47 @@ class LegacyJarInspectorForge1201Test {
         assertEquals(false, LegacyJarInspector.namesNoVersion("[1.20.1,1.21)"));
         assertEquals(false, LegacyJarInspector.namesNoVersion("1.20.1"));
     }
+
+    @Test
+    void readsNeoForgesFormOfARequiredDependency(@TempDir Path tempDir) throws Exception {
+        Path jarPath = tempDir.resolve("typed.jar");
+        String modsToml = """
+                modLoader="javafml"
+                loaderVersion="[2,)"
+                license="MIT"
+
+                [[mods]]
+                modId="typed"
+                version="1.0"
+
+                [[dependencies.typed]]
+                modId="minecraft"
+                type="required"
+                versionRange="[1.20.4,1.21)"
+
+                [[dependencies.typed]]
+                modId="library"
+                type="required"
+                ordering="AFTER"
+
+                [[dependencies.typed]]
+                modId="extra"
+                type="optional"
+                """;
+        try (ZipOutputStream output = new ZipOutputStream(Files.newOutputStream(jarPath))) {
+            output.putNextEntry(new ZipEntry("META-INF/mods.toml"));
+            output.write(modsToml.getBytes(StandardCharsets.UTF_8));
+            output.closeEntry();
+        }
+
+        LegacyJar inspected;
+        try (ZipFile zip = new ZipFile(jarPath.toFile())) {
+            inspected = LegacyJarInspector.inspectForge1201(zip, jarPath);
+        }
+
+        assertNotNull(inspected);
+        List<LegacyModDecl.Dependency> deps = inspected.mods.get(0).parsedDependencies();
+        assertTrue(deps.contains(new LegacyModDecl.Dependency("library", true, "AFTER", null)), deps.toString());
+        assertTrue(deps.stream().anyMatch(d -> d.equals(new LegacyModDecl.Dependency("extra", false, "NONE", null))), deps.toString());
+    }
 }

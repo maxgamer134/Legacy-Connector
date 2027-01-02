@@ -1,0 +1,17 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.9.4: machines, storage, mobs and tools of the forward layer.
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned from Modrinth (jars/drive-mc194.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.9.4 CodeChickenLib-1.9.4
+1.9.4 CodeChickenCore-1.9.4
+1.9.4 BiomesOPlenty-1.9.4
+1.9.4 Bookshelf-1.9.4
+1.9.4 EnderStorage-1.9.4
+1.9.4 CraftableCreatures
+1.9.4 ChocoCraftPlus
+1.9.4 enderutilities-1.9.4
+1.9.4 RebornCore
+1.9.4 TechReborn
+1.9.4 SolarFluxReborn

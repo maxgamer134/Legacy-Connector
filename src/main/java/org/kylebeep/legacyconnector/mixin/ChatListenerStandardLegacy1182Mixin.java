@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.PlayerChatMessage;
 import org.kylebeep.legacyconnector.v1_18_2.client.StandardChatListener1182;
+import org.kylebeep.legacyconnector.v1_18_2.client.gui.ChatListeners1182;
 import org.kylebeep.legacyconnector.v1_18_2.migrate.LegacyChatType1182;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MixedIn1201;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,6 +29,7 @@ public abstract class ChatListenerStandardLegacy1182Mixin {
             @Local(argsOnly = true) PlayerChatMessage message) {
         if (!MixedIn1201.any(StandardChatListener1182.class)) original.call(chat, text, signature, tag);
         else StandardChatListener1182.around(LegacyChatType1182.CHAT, text, message.sender(), shown -> original.call(chat, shown, signature, tag));
+        ChatListeners1182.heard(LegacyChatType1182.CHAT, text, message.sender());
     }
 
     @WrapOperation(method = {"handleSystemMessage", "lambda$handleDisguisedChatMessage$3"}, at = @At(value = "INVOKE", target =
@@ -35,5 +37,6 @@ public abstract class ChatListenerStandardLegacy1182Mixin {
     private void legacyconnector$system(ChatComponent chat, Component text, Operation<Void> original) {
         if (!MixedIn1201.any(StandardChatListener1182.class)) original.call(chat, text);
         else StandardChatListener1182.around(LegacyChatType1182.SYSTEM, text, Util.NIL_UUID, null);
+        ChatListeners1182.heard(LegacyChatType1182.SYSTEM, text, Util.NIL_UUID);
     }
 }

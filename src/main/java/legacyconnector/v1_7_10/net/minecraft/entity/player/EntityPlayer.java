@@ -553,6 +553,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
     public void setItemInUse(ItemStack stack, int duration) {
         mcc$itemInUse = stack;
         var p = mcc$player();
+        if (org.kylebeep.legacyconnector.core.OffHandUse.defer(p, duration)) return;
         // the hand that holds this stack (1.7.10 had only one); the main hand when it is in neither
         var modern = stack == null ? null : stack.mcc$modern();
         boolean off = modern != null && !modern.isEmpty() && p.getMainHandItem() != modern && p.getOffhandItem() == modern;

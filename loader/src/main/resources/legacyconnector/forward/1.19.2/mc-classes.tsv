@@ -63,6 +63,9 @@ net/minecraft/client/resources/metadata/language/LanguageMetadataSectionSerializ
 com/mojang/bridge/game/GameVersion	net/minecraft/WorldVersion	hand
 com/mojang/bridge/game/PackType	org/kylebeep/legacyconnector/v1_19_2/migrate/Bridge1192$BridgePackType	hand
 net/minecraft/client/Game	org/kylebeep/legacyconnector/v1_19_2/client/Game1192	hand
+# what Game.setSessionEventListener takes and tells (Custom Portal API, jar-in-jar in many mods, clears its portals on leaving a world)
+com/mojang/bridge/launcher/SessionEventListener	org/kylebeep/legacyconnector/v1_19_2/client/SessionEventListener1192	hand
+com/mojang/bridge/game/GameSession	org/kylebeep/legacyconnector/v1_19_2/client/GameSession1192	hand
 com/mojang/math/Quaternion	org/joml/Quaternionf	hand
 com/mojang/math/Matrix4f	org/joml/Matrix4f	hand
 com/mojang/math/Matrix3f	org/joml/Matrix3f	hand

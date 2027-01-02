@@ -1,0 +1,6 @@
+{"suite": "claysoldiers939",
+ "jars": [
+  {"line": ["1.7.10", "ClaySoldiersMod-1.7.10"], "file": "ClaySoldiersMod-1.7.10-2.0.0-beta.2.jar", "project": "curseforge", "version": "2226264", "size": 813144, "sha1": "0978393d0fb6a3f6a5f6759c95afe6cecc047642", "sha512": "bcabf316f77ee021d36a0f1b53b3dfdb5cece8e9036860eaeca2e406058cd8118cba1fd5bbbd8aea785cf75608cd5585f98db3c19a40bc196497d4b018bca81b", "url": "https://mediafilez.forgecdn.net/files/2226/264/ClaySoldiersMod-1.7.10-2.0.0-beta.2.jar"},
+  {"line": ["1.7.10", "SAPManPack-1.7.10"], "file": "SAPManPack-1.7.10-2.7.2.jar", "project": "curseforge", "version": "2655156", "size": 294021, "sha1": "827787d3c9c1341fb2555da88ad58cae2d19c06f", "sha512": "cecdd0c4ca8dab13b5b4507eb124b5edf1c20a6ac9fc4832bca4258536d9682aa1ee3c88c52719063f1e8f28f5e55cb50eb9fcdc69b544c0b6460bf2fa1eb105", "url": "https://mediafilez.forgecdn.net/files/2655/156/SAPManPack-1.7.10-2.7.2.jar"}
+ ],
+ "missing": []}

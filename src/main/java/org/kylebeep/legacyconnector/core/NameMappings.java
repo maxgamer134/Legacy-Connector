@@ -78,6 +78,13 @@ public final class NameMappings {
         return shipped(kind).contains(new Entry(key.substring(0, tab), key.substring(tab + 1), active(kind).get(key))) ? "list" : "config";
     }
 
+    private static volatile int settings;
+
+    /** Changes when the mapped names may have: a caller that keeps an id it got from {@link #mapped} asks again then. */
+    public static int settings() {
+        return settings;
+    }
+
     /** The active map key ({@code mod<TAB>legacy}) naming that content, or null. */
     private static String match(Kind kind, String legacyModId, String modernModId, Object... legacyKeys) {
         Map<String, String> active = active(kind);
@@ -834,6 +841,7 @@ public final class NameMappings {
 
     /** For tests: the config value of a kind (null: forget it, read the config again), and no aliases recorded so far. */
     static void configureForTest(Kind kind, String value) {
+        settings++;
         synchronized (ACTIVE) {
             if (value == null) ACTIVE.remove(kind);
             else {

@@ -9,3 +9,4 @@ net/minecraft/advancements/critereon/BlockPredicate	BLOCKS_CODEC	Lcom/mojang/ser
 net/minecraft/advancements/critereon/ItemPredicate	ITEMS_CODEC	Lcom/mojang/serialization/Codec;	-	none	RemovedCodecs1204.items
 net/minecraft/world/level/storage/loot/predicates/LootItemConditions	CODEC	Lcom/mojang/serialization/Codec;	-	none	RemovedCodecs1204.lootConditions
 net/minecraft/world/level/storage/loot/predicates/LootItemConditions	TYPED_CODEC	Lcom/mojang/serialization/Codec;	-	none	RemovedCodecs1204.typedLootConditions
+net/minecraft/world/item/ItemStack	RESULT_CODEC	Lcom/mojang/serialization/MapCodec;	-	none	RemovedCodecs1204.resultFields

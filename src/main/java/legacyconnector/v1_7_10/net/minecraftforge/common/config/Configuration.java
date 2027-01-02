@@ -336,6 +336,7 @@ public class Configuration {
                 prop = new Property(prop.getName(), prop.getStringList(), type);
                 cat.put(key, prop);
             }
+            if (org.kylebeep.legacyconnector.core.ConfigBlankLines.lost(prop.getStringList(), defaultValues)) prop.set(defaultValues.clone());
             prop.setDefaultValues(defaultValues);
             prop.comment = comment;
             return prop;
@@ -367,6 +368,7 @@ public class Configuration {
         Property prop = get(category, name, defaultValue);
         prop.setLanguageKey(langKey);
         prop.comment = comment + " [default: " + defaultValue + "]";
+        prop.setValidationPattern(pattern);
         return prop.getString();
     }
 

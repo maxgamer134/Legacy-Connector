@@ -178,8 +178,9 @@ final class IngredientMixins1201 {
 
     private static boolean overriddenByIngredientMixin(String name, String desc, Mc1201Hierarchy h) {
         for (ClassNode c : h.modClasses()) {
-            if (!isIngredientBase(c.superName) && !isCarrierMixin(c)) continue;
+            // the cheap test first: this runs for every default method of every mod interface over every mod class, and few classes are mixins
             if (!find(c.invisibleAnnotations, MIXIN) && !find(c.visibleAnnotations, MIXIN)) continue;
+            if (!isIngredientBase(c.superName) && !isCarrierMixin(c)) continue;
             for (MethodNode m : c.methods) if (m.name.equals(name) && m.desc.equals(desc) && (m.access & Opcodes.ACC_STATIC) == 0) return true;
         }
         return false;
@@ -187,7 +188,8 @@ final class IngredientMixins1201 {
 
     /** A mixin already moved onto a carrier (its targets are custom ingredients). */
     private static boolean isCarrierMixin(ClassNode c) {
-        AnnotationNode a = c.invisibleAnnotations == null ? null : c.invisibleAnnotations.stream().filter(x -> MIXIN.equals(x.desc)).findFirst().orElse(null);
+        AnnotationNode a = null;
+        if (c.invisibleAnnotations != null) for (AnnotationNode x : c.invisibleAnnotations) if (MIXIN.equals(x.desc)) { a = x; break; }
         if (a == null || a.values == null) return false;
         for (int i = 0; i + 1 < a.values.size(); i += 2) {
             if (a.values.get(i + 1) instanceof List<?> l) for (Object o : l) {

@@ -311,6 +311,9 @@ public final class ObjectHolders1201 {
             m.put(net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType.class, BuiltInRegistries.FOLIAGE_PLACER_TYPE);
             m.put(net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType.class, BuiltInRegistries.TREE_DECORATOR_TYPE);
             m.put(net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType.class, BuiltInRegistries.TRUNK_PLACER_TYPE);
+            // Forge's DataSerializerEntry (to 1.19.2) is the serializer itself here, and its holders named no registry: a mod reads the field
+            // when it defines its entity data (an empty one is a NullPointerException in the entity class's initializer)
+            m.put(net.minecraft.network.syncher.EntityDataSerializer.class, net.neoforged.neoforge.registries.NeoForgeRegistries.ENTITY_DATA_SERIALIZERS);
             // the layer's registries for Forge 36/37's decorators and block placer types (no 1.21.1 registry): a 1.16 mod's holder of its own
             // decorator ({@code @ObjectHolder("mod:name") Placement}) names no registry either
             layerRegistry(m, "org.kylebeep.legacyconnector.v1_17_1.world.FeatureDecorator1171", "decorator_1171");

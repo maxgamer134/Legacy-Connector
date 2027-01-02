@@ -1,0 +1,11 @@
+# The automatic driver in a client (docs/wiki/Diagnostics.md, "The driver"): the screens of everything Farmer's Delight registers are drawn, hovered, clicked and typed into and its items hovered. The findings are the log's "DRIVE ..." lines; the
+# scene itself fails only when the driver does not end, the game crashes or the driver could not run.
+mods: 1.20.1 FarmersDelight-1.20.1
+wait 60
+# "screens": the server part is suite drive-mc1201b's
+drive farmersdelight 6 screens
+wait 20
+shot drive1201-farmersdelight-end
+# the driver put the player back
+expect ^false$ :: String(mc.player.isSpectator())
+logabsent DRIVE FAILED: the

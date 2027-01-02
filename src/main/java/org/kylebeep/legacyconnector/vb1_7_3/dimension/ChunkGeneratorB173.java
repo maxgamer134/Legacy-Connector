@@ -175,6 +175,7 @@ public final class ChunkGeneratorB173 extends ChunkGenerator implements org.kyle
      BlockState state=BlocksB173.modernState(terrain.blocks[i]&255,terrain.metadata[i]&15);
      if(!state.isAir())chunk.setBlockState(pos.set((cx<<4)+x,y,(cz<<4)+z),state,false);
     }
+    org.kylebeep.legacyconnector.core.DoorHalves.pairAll(chunk);
     Heightmap.primeHeightmaps(chunk,EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG,Heightmap.Types.OCEAN_FLOOR_WG));
    }catch(RuntimeException|LinkageError error){failure("native copy",cx,cz,error);}
    return chunk;

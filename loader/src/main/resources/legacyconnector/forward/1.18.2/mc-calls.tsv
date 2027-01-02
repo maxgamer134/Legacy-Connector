@@ -1050,3 +1050,12 @@ org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	$set$s
 org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	$get$registryHolder	()Lnet/minecraft/core/RegistryAccess$Frozen;	org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	registryHolder	-
 net/neoforged/neoforge/client/model/obj/ObjTokenizer	<init>	(Lnet/minecraft/server/packs/resources/Resource;)V	org/kylebeep/legacyconnector/v1_16_5/client/model/obj/ObjReader1165	reader	-
 net/neoforged/neoforge/common/loot/IGlobalLootModifier	apply	(Ljava/util/List;Lnet/minecraft/world/level/storage/loot/LootContext;)Ljava/util/List;	org/kylebeep/legacyconnector/v1_16_5/migrate/RareCalls1165	applyModifier	-
+# a mod that makes its own copy of the built-in registries (PuzzlesLib biome changes): load them into it, then add the dimension types
+net/minecraft/resources/RegistryOps	createAndLoad	(Lcom/mojang/serialization/DynamicOps;Lorg/kylebeep/legacyconnector/v1_18_2/world/WritableAccess1182;Lorg/kylebeep/legacyconnector/v1_18_2/world/RegistryResourceAccess1182;)Lnet/minecraft/resources/RegistryOps;	org/kylebeep/legacyconnector/v1_18_2/world/WritableAccess1182$View	createAndLoad	-
+net/minecraft/world/level/dimension/DimensionType	registerBuiltin	(Lorg/kylebeep/legacyconnector/v1_18_2/world/WritableAccess1182;)Lorg/kylebeep/legacyconnector/v1_18_2/world/WritableAccess1182;	org/kylebeep/legacyconnector/v1_18_2/world/DimensionTypes1182	registerBuiltin	-
+# setStructure(key): 1.19 takes a holder set (Fish of Thieves' loot conditions, in their class initialiser)
+net/minecraft/advancements/critereon/LocationPredicate$Builder	setStructure	(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/advancements/critereon/LocationPredicate$Builder;	org/kylebeep/legacyconnector/v1_16_5/migrate/Predicates1165	setStructure	-
+# asked of a vanilla preset (Fog Overrides asks about the flat one while it draws fog)
+net/neoforged/neoforge/client/ClientHooks	hasPresetEditor	(Ljava/util/Optional;)Z	org/kylebeep/legacyconnector/v1_16_5/client/WorldPreset1165	hasPresetEditor	-
+# the element switches its attribute off by index (Armourer's Workshop's own vertex buffers)
+com/mojang/blaze3d/vertex/VertexFormatElement	clearBufferState	(I)V	org/kylebeep/legacyconnector/v1_16_5/client/ClientArrays1165	clearBufferState	(Lcom/mojang/blaze3d/vertex/VertexFormatElement;I)V

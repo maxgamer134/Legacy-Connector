@@ -25,4 +25,10 @@ public final class EarlyMods1165 {
     public static java.nio.file.Path modFileFindResource(net.neoforged.fml.loading.moddiscovery.ModFile file, String path) {
         return file.findResource(path.split("/"));
     }
+
+    /** The one loader a mod file named: the first of the language loaders it requires now. */
+    public static String modLoader(net.neoforged.fml.loading.moddiscovery.ModFileInfo file) {
+        var loaders = file.requiredLanguageLoaders();
+        return loaders.isEmpty() ? "" : loaders.getFirst().languageName();
+    }
 }

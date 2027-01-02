@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.jar.Attributes;
-import java.util.jar.Manifest;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
@@ -84,7 +83,88 @@ final class FabricLibraryHints {
         Set<String> out = new TreeSet<>(found.names);
         out.removeAll(found.has);
         for (Library l : PACKAGES) if (optional(meta, l) || l.entry && out.contains(l.prefix) && !entryPointNeeds(jar, meta, l)) out.remove(l.prefix);
+        if (!out.isEmpty()) {
+            Code code = Code.of(jar);
+            Set<String> entries = entryPoints(meta);
+            for (Library l : PACKAGES) if (!l.entry && out.contains(l.prefix) && code.guarded(l, entries)) out.remove(l.prefix);
+        }
         return out;
+    }
+
+    /** A package of a mod's code for another mod: loaded only where that mod is. */
+    private static final java.util.regex.Pattern COMPAT = java.util.regex.Pattern.compile("(^|/)(compat|compatibility|integration|integrations)/");
+
+    /**
+     * The classes of a jar and its nested jars (by outer class, inner classes with it) and the packages of its mixins that may fail on their own, to tell
+     * a library a mod cannot run without from one it only uses when it is there.
+     */
+    private record Code(Map<String, StringBuilder> classes, Set<String> softMixins) {
+        static Code of(Path jar) {
+            Code out = new Code(new HashMap<>(), new TreeSet<>());
+            ArchiveBudget budget = ArchiveBudget.inMemory();
+            try (ZipFile zip = new ZipFile(jar.toFile())) {
+                for (var en = zip.entries(); en.hasMoreElements(); ) {
+                    ZipEntry e = en.nextElement();
+                    if (!wanted(e.getName(), true) && !e.getName().endsWith(".json")) continue;
+                    try (InputStream in = zip.getInputStream(e)) {
+                        out.read(e.getName(), in, 1, budget);
+                    }
+                }
+            } catch (IOException | RuntimeException e) {
+                // the jar's own reader reports it
+            }
+            return out;
+        }
+
+        private void read(String name, InputStream in, int depth, ArchiveBudget budget) throws IOException {
+            if (name.endsWith(".class")) {
+                String outer = name.substring(0, name.length() - ".class".length()).replaceFirst("\\$[^/]*$", "");
+                classes.computeIfAbsent(outer, k -> new StringBuilder()).append(new String(budget.read(in), StandardCharsets.ISO_8859_1));
+            } else if (name.endsWith(".json")) {
+                if (name.contains("mixin")) softMixin(new String(budget.read(in), StandardCharsets.UTF_8));
+            } else if (depth <= MAX_DEPTH) {
+                try (ZipInputStream inner = new ZipInputStream(new ByteArrayInputStream(budget.read(in)))) {
+                    for (ZipEntry e; (e = inner.getNextEntry()) != null; ) {
+                        if (wanted(e.getName(), true) || e.getName().endsWith(".json")) read(e.getName(), inner, depth + 1, budget);
+                    }
+                }
+            }
+        }
+
+        /** A mixin config with a plugin (which chooses what applies) or not required: its package. */
+        private void softMixin(String json) {
+            try {
+                var root = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+                boolean soft = root.has("plugin") || root.has("required") && !root.get("required").getAsBoolean();
+                if (soft && root.has("package")) softMixins.add(root.get("package").getAsString().replace('.', '/') + "/");
+            } catch (RuntimeException e) {
+                // not a mixin config
+            }
+        }
+
+        /**
+         * Whether every class that names the library is reached only when it is there: a compat package, a mixin that may fail, or a class whose every
+         * user asks for the library's mod id (the text of an {@code isModLoaded} call). An entry point is reached by the loader itself.
+         */
+        boolean guarded(Library l, Set<String> entries) {
+            String id = "\u0001" + (char) (l.id.length() >> 8) + (char) (l.id.length() & 255) + l.id;   // a CONSTANT_Utf8 of just this text
+            boolean any = false;
+            for (var e : classes.entrySet()) {
+                if (e.getValue().indexOf(l.prefix) < 0) continue;
+                any = true;
+                String name = e.getKey();
+                if (COMPAT.matcher(name).find() || softMixins.stream().anyMatch(name::startsWith)) continue;
+                if (entries.contains(name + ".class")) return false;
+                boolean used = false;
+                for (var user : classes.entrySet()) {
+                    if (user.getKey().equals(name) || user.getValue().indexOf(name) < 0) continue;
+                    if (user.getValue().indexOf(id) < 0) return false;
+                    used = true;
+                }
+                if (!used) return false;
+            }
+            return any;
+        }
     }
 
     /** Whether an entry point of the mod names the library and no class of the jar has its id as a text (what {@code isModLoaded} is asked). */
@@ -215,7 +295,7 @@ final class FabricLibraryHints {
             ZipEntry e = zip.getEntry("META-INF/MANIFEST.MF");
             if (e == null) return new Attributes();
             try (InputStream in = zip.getInputStream(e)) {
-                return new Manifest(new ByteArrayInputStream(ArchiveBudget.inMemory().read(in))).getMainAttributes();
+                return org.kylebeep.legacyconnector.loader.LenientManifest.read(ArchiveBudget.inMemory().read(in)).getMainAttributes();
             }
         } catch (IOException | RuntimeException e) {
             return new Attributes();

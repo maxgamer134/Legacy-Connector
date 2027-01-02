@@ -488,7 +488,7 @@ public final class LegacyJarInspector {
                         : org.kylebeep.legacyconnector.loader.transform.NeighbourNames.pick(zip, jar.version.id(), declaredVersions(jar, infoById));
                 if (jar.neighbour != null) jar.versionEvidence = "Minecraft " + jar.neighbour + " names (read as " + jar.version.id() + " after a name rewrite; " + jar.versionEvidence + ")";
             }
-            if (jar.version == LegacyVersion.V1_12_2) {
+            if (jar.version == LegacyVersion.V1_12_2 && jar.sourceVersion == null) {
                 // a Minecraft 1.9.x jar says so (mods/1.9.4/ or a declared 1.9 version, Mc194Jars); the folder beats a declared newer version
                 String evidence194 = Mc194Jars.evidence(zip, jar, infoById);
                 // the versions a jar accepts span several: the one its mcmod.info or its folder names is the one it was built for
@@ -521,6 +521,15 @@ public final class LegacyJarInspector {
                 if (evidence189 != null) {
                     jar.sourceVersion = LegacyVersion.V1_8_9;
                     jar.versionEvidence = "Minecraft 1.8.9, " + evidence189 + " (hosted as 1.12.2 through the 1.8.9 to 1.12.2 forward tables)";
+                }
+            }
+            // Code only 1.8.x can run overrules a declaration that cannot be true (1.9 to 1.12 declared, or nothing), but not the folder the player chose
+            if (jar.version == LegacyVersion.V1_12_2 && jar.sourceVersion != LegacyVersion.V1_8_9 && !Mc189Jars.chosenLaterFolder(jar.path)) {
+                var old = Mc189Jars.only18(zip);
+                if (!old.isEmpty()) {
+                    jar.sourceVersion = LegacyVersion.V1_8_9;
+                    jar.versionEvidence = "Minecraft 1.8.9, the code uses " + Mc189Jars.named(old)
+                            + ", which 1.9 removed, and nothing 1.9 brought (hosted as 1.12.2 through the 1.8.9 to 1.12.2 forward tables)";
                 }
             }
             if (jar.version == LegacyVersion.V1_7_10 && refs17 > 0) {
@@ -849,6 +858,7 @@ public final class LegacyJarInspector {
         String later = Mc120xJars.release(path, dependencyRange(text, "minecraft"), forgeMajor(text), dependencyRange(text, "neoforge"));
         if (later != null) {
             LegacyJar jar = forge1201Jar(zip, path, mods);
+            later = Mc120xJars.byClasses(zip, path, dependencyRange(text, "minecraft"), later);
             jar.release = later;
             jar.versionEvidence = "Minecraft " + later + ", " + tomlEntry.substring(tomlEntry.indexOf('/') + 1) + " names that release (hosted through the 1.20.1 chain after its own forward stage)";
             return jar;
@@ -965,7 +975,8 @@ public final class LegacyJarInspector {
             String modId = t.values().get("modId");
             String ordering = t.values().getOrDefault("ordering", "NONE");
             String versionRange = t.values().get("versionRange");
-            boolean mandatory = "true".equalsIgnoreCase(t.values().get("mandatory"));
+            // Forge writes mandatory=true; NeoForge from 20.4 on writes type="required"
+            boolean mandatory = "true".equalsIgnoreCase(t.values().get("mandatory")) || "required".equalsIgnoreCase(t.values().get("type"));
             String side = t.values().getOrDefault("side", "BOTH");
             if (modId == null || modId.isBlank()) continue;
             LegacyModDecl declaration = byId.get(owner);

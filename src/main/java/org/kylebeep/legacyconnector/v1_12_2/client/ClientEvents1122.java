@@ -148,6 +148,9 @@ public final class ClientEvents1122 {
         bus.addListener(ClientEvents1122::onStreamingSource);
         bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) -> ReplacedKeys1122.tick());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> tickMusic());
+        bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
+            if (!net.minecraft.client.Minecraft.getInstance().isPaused()) legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getTextureManager().tick();
+        });
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> postPushOut());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderGlobal.mcc$countClouds());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> tickRenderer());

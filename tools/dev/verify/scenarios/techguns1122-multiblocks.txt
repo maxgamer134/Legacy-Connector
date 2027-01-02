@@ -1,0 +1,146 @@
+# Techguns 1.12.2 multiblocks and the remaining benches. Fabricator (controller, 3 housing, 4 glass) and reaction chamber (3x3x4: housing floor and roof,
+# glass walls) take their shape when their controller is clicked from a side; the ore drill (controller, drill rod, ore cluster below) with a steel drill head
+# mines the cluster (about one ore in 17 game minutes with the small drill, so the ticks are sprinted); blast furnace (4 iron and coal to 4 steel), grinder (an AK47
+# back into parts) and upgrade bench (protection on a steam chestplate for levels).
+# judge: multi-fabricator, multi-reaction: one machine, not loose blocks; multi-selector: the recipe pictures; multi-<name>: each screen with slots and bars in place.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+player: safe
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function/function$ :: typeof R.client+'/'+typeof T.give
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -12 148 -12 12 148 14 minecraft:stone
+cmd /fill -12 149 -12 12 162 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 4
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+cmd /setblock 0 149 3 techguns:multiblockmachine[meta=2]
+cmd /setblock 0 149 4 techguns:multiblockmachine[meta=0]
+cmd /setblock 1 149 3 techguns:multiblockmachine[meta=0]
+cmd /setblock 1 149 4 techguns:multiblockmachine[meta=0]
+cmd /fill 0 150 3 1 150 4 techguns:multiblockmachine[meta=1]
+look 0 24
+wait 20
+use
+wait 20
+expect ^FORMED true$ :: R.onServer(function(p){return T.formed(p,0,149,3);})
+shot multi-fabricator
+use
+wait 20
+expect FabricatorGui :: R.client(R.open)
+shot multi-fabricator-gui
+js R.client(function(){var s=mc.screen;return R.press(Math.floor((s.width-R.field(R.gui(),"xSize"))/2)+161,Math.floor((s.height-R.field(R.gui(),"ySize"))/2)+26);})
+wait 20
+expect ScreenRecipeSelectorGui :: R.client(R.open)
+shot multi-selector
+expect ^picked  :: R.client(function(){return T.pickRecipe('ENERGY_CELL_EMPTY');})
+wait 20
+close
+wait 10
+close
+expect ^CHOSEN true$ :: R.onServer(function(p){return 'CHOSEN '+(R.field(R.tile(p.serverLevel(),0,149,3),'currentRecipe')!=null);})
+expect ^left 0 left 0 left 0 left 0$ :: R.onServer(function(p){return T.insert(p,0,149,3,T.vanilla('GOLD_INGOT',1))+' '+T.insert(p,0,149,3,T.modern(T.stack('WIRE_COPPER',1)))+' '+T.insert(p,0,149,3,T.vanilla('REDSTONE',3))+' '+T.insert(p,0,149,3,T.modern(T.stack('PLASTIC_SHEET',1)));})
+expect ^took [1-9] :: R.onServer(function(p){return T.power(p,0,149,3,100000);})
+expect within 30 ^CELLS 1  :: R.onServer(function(p){return 'CELLS '+T.holds(p,0,149,3,T.stack('ENERGY_CELL_EMPTY'))+' | '+T.slots(p,0,149,3);})
+# reaction chamber
+cmd /clear @s
+cmd /fill -12 149 2 12 156 12 minecraft:air
+cmd /fill -1 149 3 1 149 5 techguns:multiblockmachine[meta=3]
+cmd /fill -1 150 3 1 151 5 techguns:multiblockmachine[meta=4]
+cmd /fill -1 152 3 1 152 5 techguns:multiblockmachine[meta=3]
+cmd /setblock 0 149 3 techguns:multiblockmachine[meta=5]
+look 0 24
+wait 20
+use
+wait 20
+expect ^FORMED true$ :: R.onServer(function(p){return T.formed(p,0,149,3);})
+cmd /tp @s 5.5 151 -1.5 35 15
+wait 20
+shot multi-reaction
+cmd /tp @s 0.5 149 0.5 0 24
+wait 20
+use
+wait 20
+expect ReactionChamberGui :: R.client(R.open)
+shot multi-reaction-gui
+close
+expect ^filled 1000$ :: R.onServer(function(p){return T.water(p,0,149,3,1000);})
+js R.onServer(function(p){R.tile(p.serverLevel(),0,149,3).setIntensity(3);return T.autopilot(0,149,3);})
+expect ^took [1-9] :: R.onServer(function(p){return T.power(p,0,149,3,1000000);})
+expect ^left 0 left 0$ :: R.onServer(function(p){return T.put(p,0,149,3,1,T.modern(T.stack('RC_UV_EMITTER',1)))+' '+T.put(p,0,149,3,0,T.vanilla('WHEAT_SEEDS',1));})
+wait 100
+expect ^took  :: R.onServer(function(p){return T.power(p,0,149,3,1000000);})
+expect within 60 ^WHEAT 3  :: R.onServer(function(p){var h=T.cap('items',p.serverLevel(),0,149,3),n=0;for(var i=2;i<6;i++){var s=h.getStackInSlot(i);if(R.id(s)==='minecraft:wheat')n+=s.getCount();}return 'WHEAT '+n+' | '+T.slots(p,0,149,3);})
+# ore drill: controller on a drill rod on a coal ore cluster
+cmd /fill -12 149 2 12 156 12 minecraft:air
+cmd /setblock 0 149 3 techguns:orecluster[meta=0]
+cmd /setblock 0 150 3 techguns:oredrill[meta=2]
+cmd /setblock 0 151 3 techguns:oredrill[meta=4]
+look 0 -14
+wait 20
+use
+wait 20
+expect ^FORMED true$ :: R.onServer(function(p){return T.formed(p,0,151,3);})
+expect ^left 0 left 0$ :: R.onServer(function(p){return T.insert(p,0,151,3,T.modern(T.stack('OREDRILLHEAD_STEEL',1)))+' '+T.insert(p,0,151,3,T.vanilla('COAL',8));})
+expect ^took  :: R.onServer(function(p){return T.power(p,0,151,3,500000);})
+use
+wait 20
+expect OreDrillGui :: R.client(R.open)
+shot multi-oredrill-gui
+close
+cmd /tick sprint 60000
+expect within 300 ^DUG [1-9] :: R.onServer(function(p){var h=T.cap('items',p.serverLevel(),0,151,3),n=0;for(var i=2;i<h.getSlots();i++)n+=h.getStackInSlot(i).getCount();return 'DUG '+n+' | '+T.slots(p,0,151,3);})
+cmd /tick sprint stop
+# blast furnace and grinder
+cmd /fill -12 149 2 12 156 12 minecraft:air
+cmd /setblock 2 149 3 techguns:simplemachine[meta=11]
+cmd /setblock -2 149 3 techguns:simplemachine2[meta=8]
+expect ^left 0 left 0$ :: R.onServer(function(p){return T.insert(p,2,149,3,T.vanilla('IRON_INGOT',4))+' '+T.insert(p,2,149,3,T.vanilla('COAL',1));})
+expect ^took [1-9] :: R.onServer(function(p){return T.power(p,2,149,3,40000);})
+expect ^left 0$ :: R.onServer(function(p){return T.insert(p,-2,149,3,T.modern(new T.S(T.guns('ak47'),1)));})
+expect ^took [1-9] :: R.onServer(function(p){return T.power(p,-2,149,3,20000);})
+expect within 60 ^STEEL 4  :: R.onServer(function(p){return 'STEEL '+T.holds(p,2,149,3,T.stack('INGOT_STEEL'))+' | '+T.slots(p,2,149,3);})
+expect within 30 ^PARTS [1-9] :: R.onServer(function(p){var h=T.cap('items',p.serverLevel(),-2,149,3),n=0;for(var i=2;i<h.getSlots();i++)n+=h.getStackInSlot(i).getCount();return 'PARTS '+n+' | '+T.slots(p,-2,149,3);})
+cmd /tp @s 2.5 149 1.5 0 40
+wait 10
+useat 2 149 3
+wait 20
+expect BlastFurnaceGui :: R.client(R.open)
+shot multi-blastfurnace
+close
+cmd /tp @s -1.5 149 1.5 0 40
+wait 10
+useat -2 149 3
+wait 20
+expect GrinderGui :: R.client(R.open)
+shot multi-grinder
+close
+# upgrade bench: the player puts armour and an upgrade into its two slots and takes the result
+cmd /clear @s
+cmd /fill -12 149 2 12 156 12 minecraft:air
+cmd /setblock 0 149 3 techguns:simplemachine2[meta=9]
+cmd /tp @s 0.5 149 0.5 0 35
+# the bench counts experience points (totalExperience), which setting levels does not change, in 1.12.2 as now
+cmd /experience add @s 1500 points
+expect ^gave 1 .* gave 1  :: R.onServer(function(p){var c=new T.S(T.armor('steam_Chestplate'),1);return T.give(p,c)+' '+T.give(p,T.stack('UPGRADE_PROTECTION_1',1));})
+wait 10
+useat 0 149 3
+wait 20
+expect UpgradeBenchGui :: R.client(R.open)
+js R.client(function(){R.pressSlot(R.slot(function(s,i){return i>2&&R.id(s.getItem()).indexOf('steam')>=0;}));return R.pressSlot(0);})
+wait 10
+js R.client(function(){R.pressSlot(R.slot(function(s,i){return i>2&&R.id(s.getItem()).indexOf('upgrade_protection')>=0;}));return R.pressSlot(1);})
+wait 20
+shot multi-upgradebench
+js R.client(function(){R.pressSlot(2);return R.pressSlot(R.slot(function(s,i){return i>2&&s.getItem().isEmpty();}));})
+wait 20
+close
+expect ^UPGRADED true  :: R.onServer(function(p){var inv=p.getInventory();for(var i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(R.id(s).indexOf('steam')>=0)return 'UPGRADED '+(String(s.getTagEnchantments()).indexOf('protection')>=0)+' '+p.experienceLevel+' '+s.getTagEnchantments();}return 'UPGRADED no chestplate';})
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

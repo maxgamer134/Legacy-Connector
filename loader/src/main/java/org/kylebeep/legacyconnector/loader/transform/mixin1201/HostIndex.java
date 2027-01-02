@@ -57,6 +57,11 @@ public interface HostIndex {
         return null;
     }
 
+    /** The 1.21.1 method with its instructions and local variable table, or null when the game's code is not at hand. */
+    default org.objectweb.asm.tree.MethodNode code(String owner, String name, String desc) {
+        return null;
+    }
+
     /** True/false when the field's presence on {@code owner} or above is known, null when not. */
     Boolean hasField(String owner, String name);
 }

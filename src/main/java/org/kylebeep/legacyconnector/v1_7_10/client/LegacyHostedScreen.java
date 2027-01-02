@@ -17,7 +17,12 @@ import org.kylebeep.legacyconnector.v1_7_10.gui.LegacyMenu;
  * dragging a held stack over slots to split it, and double-clicking to gather it. The pickup click the GUI sends with a stack on the mouse
  * waits for the button's release, which then sends it as it was, as a drag split, or as a collect.
  */
-public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> implements ScreenGuard.Host {
+public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> implements ScreenGuard.Host, org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return legacy;
+    }
+
     private final GuiScreen legacy;
     private boolean failed;
     private final boolean addSlotGestures;

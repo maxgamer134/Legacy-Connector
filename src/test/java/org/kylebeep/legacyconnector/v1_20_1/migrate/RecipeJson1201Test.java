@@ -53,4 +53,12 @@ class RecipeJson1201Test {
             throw new AssertionError("asked");
         }).result().orElseThrow());
     }
+
+    /** The Midnight asks the recipe it is handed for its id: a null there ended the server. */
+    @Test
+    void aRecipeBeingReadKnowsItsFilesId() {
+        var id = net.minecraft.resources.ResourceLocation.parse("minecraft:chest");
+        Recipe<?> read = recipe();
+        assertEquals(id, RecipeCompat.parsingRecipe(id, () -> RecipeCompat.getId(read)));
+    }
 }

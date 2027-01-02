@@ -1,4 +1,4 @@
-# The 1.20.6 lane in a client: Giraffes and Koalas (NeoForge 1.20.6): its creative tab, the filter hopper placed and opened, a giraffe in view.
+# The 1.20.6 lane in a client: Giraffes and Koalas (NeoForge 1.20.6): its items in the vanilla creative tabs (it has none of its own), the filter hopper placed and opened, a giraffe in view.
 # judge: the tab shows items with textures; the hopper has its own textures and screen; the giraffe has its model and skin.
 mods: 1.20.6 giraffemod-1.20.6-1.2.8
 world: minecraft:flat
@@ -14,7 +14,7 @@ creative
 wait 10
 inv
 wait 20
-expect ^tab items [1-9]\d*$ :: (function(){var S=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB,T=Java.type('net.minecraft.world.item.CreativeModeTab'),m=S.class.getDeclaredMethod('selectTab',T.class);m.setAccessible(true);var found=null,it=R.keySet().iterator();while(it.hasNext()){var k=it.next();if(String(k.getNamespace())=='giraffemod'&&found==null)found=R.get(k);}if(found==null)return 'no tab';m.invoke(mc.screen,found);return 'tab items '+found.getDisplayItems().size();})()
+expect ^tab items [1-9]\d*$ :: (function(){var S=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen'),J=Java.type('net.minecraft.core.registries.BuiltInRegistries'),R=J.CREATIVE_MODE_TAB,T=Java.type('net.minecraft.world.item.CreativeModeTab'),m=S.class.getDeclaredMethod('selectTab',T.class);m.setAccessible(true);var best=null,most=0,it=R.keySet().iterator();while(it.hasNext()){var k=it.next();if(String(k.getPath())=='search')continue;var n=0,s=R.get(k).getDisplayItems().iterator();while(s.hasNext()){if(String(J.ITEM.getKey(s.next().getItem()).getNamespace())=='giraffemod')n++;}if(n>most){most=n;best=R.get(k);}}if(best==null)return 'no giraffemod item in a tab';m.invoke(mc.screen,best);return 'tab items '+most;})()
 wait 20
 shot tab
 cmd /gamemode survival @s

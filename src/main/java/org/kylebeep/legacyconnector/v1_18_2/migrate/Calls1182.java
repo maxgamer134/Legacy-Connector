@@ -132,4 +132,9 @@ public final class Calls1182 {
             Object value) {
         return org.kylebeep.legacyconnector.v1_16_5.migrate.Recipes1165.add(appender, new Object[] {value});
     }
+
+    /** Bridge result: {@code InventoryCarrier.getInventory()} answered a {@code Container} up to 1.18.2, a {@code SimpleContainer} since 1.19. */
+    public static net.minecraft.world.SimpleContainer simpleContainer(net.minecraft.world.Container container) {
+        return container instanceof net.minecraft.world.SimpleContainer simple ? simple : new net.minecraft.world.SimpleContainer(0);
+    }
 }

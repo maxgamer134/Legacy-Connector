@@ -1,0 +1,32 @@
+# Mouse.setGrabbed as a 1.7.10 mod calls it: with no screen it frees and takes the pointer, a click leaves a freed pointer alone, and a screen opened and
+# closed afterwards ends with the pointer held again; over a screen the screen stays open.
+mods: 1.7.10 EnderCore-1.7.10-0.2.0.39_beta
+# the window is shown: a hidden test client never grabs the mouse
+prop: legacyconnector.testWindow=visible
+world: minecraft:flat
+cmd /gamemode creative
+wait 20
+js T=function(n){return Java.type(n);};M=T("legacyconnector.v1_7_10.org.lwjgl.input.Mouse");state=function(){return (mc.screen==null?"none":""+mc.screen.getClass().getSimpleName())+" held="+mc.mouseHandler.isMouseGrabbed()+" lwjgl="+M.isGrabbed();};"defs"
+js mc.setScreen(null);"none"
+wait 10
+expect ^none held=true lwjgl=true$ :: state()
+js M.setGrabbed(false);"free"
+wait 10
+expect ^none held=false lwjgl=false$ :: state()
+# a click as the window sends it (the "button" verb holds the mouse itself)
+js (function(){var C=T("net.minecraft.client.MouseHandler").class,I=T("java.lang.Integer").TYPE,f=C.getDeclaredMethod("onPress",T("java.lang.Long").TYPE,I,I,I);f.setAccessible(true);var w=mc.getWindow().getWindow();f.invoke(mc.mouseHandler,w,2,1,0);f.invoke(mc.mouseHandler,w,2,0,0);})();"clicked"
+wait 10
+expect ^none held=false lwjgl=false$ :: state()
+js M.setGrabbed(true);"take"
+wait 10
+expect ^none held=true lwjgl=true$ :: state()
+js M.setGrabbed(false);"free"
+js mc.setScreen(new (T("net.minecraft.client.gui.screens.PauseScreen"))(true));"pause"
+wait 10
+expect ^PauseScreen held=false lwjgl=false$ :: state()
+js M.setGrabbed(true);"hide"
+wait 5
+expect ^PauseScreen held=false lwjgl=true$ :: state()
+js mc.setScreen(null);"closed"
+wait 20
+expect ^none held=true lwjgl=true$ :: state()

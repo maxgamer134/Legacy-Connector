@@ -385,6 +385,13 @@ the sub-test directory, and `-PcoremodReport` to list the places without equival
   longest part of a large pack's start) in the test folder's `config/modernfix-mixins.properties` whenever ModernFix is among the performance mods.
   `DYNRES=0` leaves the option alone, for example to tell a missing model caused by on-demand loading from one the layer caused.
 
+## Mixed-in interfaces (`tools/compat/check_mixin_interfaces.py`)
+
+`python tools/compat/check_mixin_interfaces.py <neoforge-merged.jar> <translated jars or folder> <layer runtime.jar> <forgified-fabric-api folder>` reads every mixin and
+resolves, on each concrete game class, the methods of the interfaces the mixins add: `CLASH` (two defaults, no class method: the call throws) and `MISSING`
+(no implementation: `AbstractMethodError`). Such a fault otherwise shows only when the game first calls the method. It reads a mixin a plugin switches off as
+applied, and a `MISSING` can be the mod's own (compare its original jar).
+
 ## Quiet merge gate
 
 `tools/dev/gate.sh [compile|index|check ...]` runs the steps in one Gradle invocation with `--continue` (one run reports every failing
@@ -738,6 +745,13 @@ and the two steps (`tools/dev/verify/scenarios/survey-mobs1152.txt`). Options: `
 game: the log's last `[survey]` line is the one before it), `known=STATUS@ns:id` (a finding the mod brings itself: listed, but no failure; write
 the reason above the step), `max=n`. Open the sheet: a picture can change without looking right.
 
+## Members older jars cannot have (`tools/compat/missing_interface_members.py`)
+
+The shim carries the newest shape of its version family, so a jar of an older hosted version can leave an abstract member without a body: an
+`AbstractMethodError` at its first call. The tool reads translated jars (the translation caches by default) and lists such members per source
+version; `--shim <runtime.jar|classes>` names the shim. Each real finding gets the old version's answer: a default body in the shim, or a row in
+`bridge-methods.tsv` when the old method has another name or shape.
+
 ## Re-rating stale rows (`tools/compat/rerate.py`)
 
 Rows of `docs/data/mods.json` rated "fails" long ago often predate fixes, and probe results never override client or corpus rows. `rerate.py`
@@ -798,6 +812,7 @@ shot tc4-book                         screenshot
 logabsent StackOverflowError          fails when logs/latest.log contains the pattern
 serverexpect ^1$ :: server.getPlayerCount()   an expect evaluated on the dedicated server's thread (binding `server`; needs server:)
 serverlogabsent Server thread/ERROR   the same for the dedicated server's logs/latest.log, of every start of it (needs server:)
+crashes: allowed                       the scenario wants a crash report; without this line one (game or server, also written on leaving) fails it
 serverrestart                         the client leaves, the dedicated server saves and stops, a new process opens the same world and the client joins again (needs server:); its earlier logs are server-start<n>*.log
 ```
 
@@ -835,7 +850,7 @@ scenario's `logabsent` reads the launch part of the log and its own part, its fo
 `group.txt`. The first failure ends the group: the scenarios after it run again alone, each in its own client. A launch is about 60% of a
 scenario's time (36 s median on a Linux machine), so a group of n saves about n-1 launches.
 
-Shipped: `tc4-book`, `tc4-bow`, `villager-professions`, `fluid-bucket`, `te147-gauge`, `zen-client-forms`
+Shipped: `tc4-book`, `tc4-bow`, `fluid-bucket`, `te147-gauge`, `zen-client-forms`
 (legacy ZenScript on KubeJS with TConstruct 1.12.2: a liquid's tooltip on its bucket, a `setLocalization` name, an ore-tag fuel burning, a script-hardened
 block digging slower; KubeJS, Rhino and Architectury found through `SEARCH_EXTRA`), `create1165-chunk-unload` (1.16.5 Create's replaced `FULL` status:
 `/create util chunk unload` keeps a chunk from loading until `/create util chunk clear`). Scenario JavaScript that reads block entities or calls legacy block code
@@ -1219,6 +1234,11 @@ install it (`native`, not in `probe.json`). `--all-builds` probes everything in 
 - **Wanted dependencies.** `docs/data/probe-wanted.json` (kept on `site-data` with the other data) lists per Minecraft version the missing mod ids and packages, who
   needs them, since when and in how many runs. With `--resolve-deps` the next run downloads them before its first pass. Dependencies the Modrinth search does not
   find by name go into `tools/compat/probe-deps.tsv` (version, id or package root, project slug or https URL with SHA-256). An entry goes when the dependency is found.
+- **Another version of another mod** (`other_builds.py`, with `--resolve-deps`). The set holds the newest build of every mod, and a mod rated `gap_mod` because the
+  newest build lacks what it uses is probed again in a small group: the mod, the other build and the jars its classes name, never two jars with the same classes.
+  The other build is a pin of `probe-builds.tsv` (URL and SHA-256), else up to two older Modrinth builds of the same project that declare the missing members; a set
+  with two copies of one package is tried without the copy that lacks the member. The better result counts and its note names the build; without one the row says
+  `needs <mod> in another version; none found`. At most four groups per version, none after `PROBE_OTHER_BUILDS_UNTIL` (epoch seconds).
 - **Cleaning published data** from before these rules: `python tools/compat/clean_site_data.py [--data DIR] [--write]` (local-pack runs, native and obsolete rows and
   counts; dry run by default). A local pack run (`atm9_run.py`) is no site data: `--write` records it in `tools/dev/atm9-probe.json`, which `gen_suites_1201.py` reads.
 - `links` (every reference resolves; missing legacy API is synthesized) becomes status `loads`, `unresolved` becomes `fails` with the first
@@ -1606,6 +1626,10 @@ as in 1.7.10); downward ones end at the floor the shim worlds emulate below the 
 a new hit is a bug only if it reads the world through a path that does not emulate that floor.
 
 ## Bytecode check (VerifyError smoke test without the game)
+
+`checkLegacyMod` also lists the abstract methods a translated jar's concrete classes and lambdas leave open (`OpenAbstracts`, `abstractOpen` in the
+`-PcheckJson` record): an interface of the game or a library changed shape, the references all link, and the first call is an `AbstractMethodError`. It does
+not change the jar's rating.
 
 `checkLegacyMod` also runs `loader/.../tools/BytecodeCheck` on every translated jar (on by default; `-Pverify=false` skips it): ASM's data-flow analyzer
 over each method of every class, client-only classes included, with type relations answered by `Hierarchy` from class files (nothing is loaded or

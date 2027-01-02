@@ -691,3 +691,4 @@ net/minecraft/data/loot/BlockLootSubProvider	HAS_NO_SILK_TOUCH	Lnet/minecraft/wo
 net/minecraft/data/loot/BlockLootSubProvider	HAS_SHEARS_OR_SILK_TOUCH	Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition$Builder;	-	none	BlockLoot1201.hasShearsOrSilkTouch
 net/minecraft/data/loot/BlockLootSubProvider	HAS_NO_SHEARS_OR_SILK_TOUCH	Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition$Builder;	-	none	BlockLoot1201.hasNoShearsOrSilkTouch
 net/minecraft/client/renderer/GameRenderer	EFFECTS	[Lnet/minecraft/resources/ResourceLocation;	-	none	SuperSecretClient1201.effects
+net/minecraft/advancements/critereon/PlayerPredicate	ANY	Lnet/minecraft/advancements/critereon/PlayerPredicate;	-	none	CritCompat.anyPlayerPredicate

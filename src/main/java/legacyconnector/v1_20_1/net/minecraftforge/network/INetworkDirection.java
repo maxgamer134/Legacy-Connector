@@ -9,6 +9,14 @@ public interface INetworkDirection<D extends INetworkDirection<D>> {
         INetworkDirection<?> getDirection();
     }
 
+    /** Forge 1.20.1's return type of the packet event's {@code getSource()}, so that both return types exist there too. */
+    interface SuppliedSource {
+        java.util.function.Supplier<NetworkEvent.Context> getSource();
+    }
+
+    /** NeoForge 20.2's data of {@code buildPacket}: the message and its index on the channel. */
+    record PacketData(net.minecraft.network.FriendlyByteBuf buffer, int index) {}
+
     D reply();
 
     LogicalSide getOriginationSide();

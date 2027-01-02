@@ -35,12 +35,20 @@ public final class ForwardRenames {
      * when the class has no packaged name (the ModLoader emulation: {@code BaseMod}, {@code ModLoader}, ...). A nested class follows its outer class.
      */
     public static String flat(LegacyVersion version, String legacyName) {
-        if (!version.flatNames() || !legacyName.startsWith("net/minecraft/src/")) return legacyName;
+        if (!mayNameFlat(version) || !legacyName.startsWith("net/minecraft/src/")) return legacyName;
         int nested = legacyName.indexOf('$');
         String outer = nested < 0 ? legacyName : legacyName.substring(0, nested);
-        String packaged = flatTable(version).get(outer);
+        String packaged = version.flatNames() ? flatTable(version).get(outer) : NotchNames.get(version.id()).packagedBySimpleName(outer.substring("net/minecraft/src/".length()));
         if (packaged == null) return legacyName;
         return nested < 0 ? packaged : packaged + legacyName.substring(nested);
+    }
+
+    /**
+     * Whether a jar of the version may name game classes {@code net/minecraft/src/<Name>}: 1.4.7 and older do, and so do some 1.5.2 and 1.6.4 jars that were
+     * rebuilt with newer tools (flat class names beside SRG member names).
+     */
+    public static boolean mayNameFlat(LegacyVersion version) {
+        return version.flatNames() || version == LegacyVersion.V1_5_2 || version == LegacyVersion.V1_6_4;
     }
 
     private static synchronized Map<String, String> flatTable(LegacyVersion version) {

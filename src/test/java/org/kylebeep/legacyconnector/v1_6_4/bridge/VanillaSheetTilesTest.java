@@ -65,4 +65,9 @@ class VanillaSheetTilesTest {
         assertEquals(261, SpriteSheets147.tileAt(sheet, (5 * 16 + 8) / 256.0, (16 * 16 + 8) / 256.0));
         assertEquals(246, SpriteSheets147.tileAt(sheet, (6 * 16 + 8) / 256.0, (16 * 16 + 8) / 256.0));
     }
+
+    @Test
+    void aPlaceTheGamesSheetLeftEmptyShowsWhatTheJarDrewThere() {
+        assertEquals("legacy147:blocks/gui_items_png/193", SpriteSheets147.spriteId("/gui/items.png", 193, false));
+    }
 }

@@ -36,6 +36,12 @@ public final class Predicates1165 {
         return builder.setBiomes(new LiveKeyHolderSet<>(Registries.BIOME, List.of(biome)));
     }
 
+    /** 1.17/1.18's {@code setStructure(key)} (1.16's {@code setFeature}): the structure of that key, whatever the world's registry holds. */
+    public static LocationPredicate.Builder setStructure(LocationPredicate.Builder builder,
+            ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> structure) {
+        return builder.setStructures(new LiveKeyHolderSet<>(Registries.STRUCTURE, List.of(structure)));
+    }
+
     public static EntityEquipmentPredicate.Builder head(EntityEquipmentPredicate.Builder builder, ItemPredicate item) {
         return slot(builder, "head", item);
     }

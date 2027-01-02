@@ -1,0 +1,73 @@
+# Techguns 1.12.2, the AK47 as a player uses it (the mod's values: 30 rounds, one shot per 3 ticks while held, reload 45 ticks taking a magazine and leaving the
+# empty one, R reloads early and gives the loose rounds back, right click aims at 0.95 zoom, a kill counts as the player's).
+# judge: guns-hand: the rifle in first person and the mod's ammo display (30); guns-firing: muzzle flash at the barrel; guns-zoom: the rifle closer, slightly narrower view.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function/function$ :: typeof R.client+'/'+typeof T.give
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -12 148 -12 12 148 14 minecraft:stone
+cmd /fill -12 149 -12 12 162 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 4
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+cmd /fill -4 149 11 4 155 11 minecraft:stone
+cmd /give @s techguns:ak47
+slot 0
+wait 10
+expect ^GUN techguns:ak47 30$ :: R.onServer(function(p){return 'GUN '+R.id(p.getMainHandItem())+' '+T.ammo(p);})
+expect ^gave 2 techguns:assaultriflemagazine :: R.onServer(function(p){return T.giveAmmo(p,2);})
+expect ^listening$ :: T.listen()
+cmd /summon minecraft:husk 0.5 149 6.5 {NoAI:1b,PersistenceRequired:1b,Tags:["target"],Health:200f,attributes:[{id:"minecraft:generic.max_health",base:200.0d}]}
+wait 30
+shot guns-hand
+expect ^watching$ :: R.client(T.watchFlash)
+button 0 30
+shot guns-firing
+# 30 ticks held at one shot per 3 ticks: about 10 rounds
+expect ^SHOTS (7|8|9|10|11)$ :: R.onServer(function(p){return 'SHOTS '+(30-T.ammo(p));})
+expect ^HURT true :: R.onServer(function(p){var h=T.health(p,'target');return 'HURT '+(h==='dead'||Number(h)<200)+' '+h;})
+expect ^flash true recoil true$ :: R.client(T.flashSeen)
+expect ^yes techguns:.*ak47fire :: R.client(function(){return T.sound('ak47fire');})
+wait 40
+# empty it down to 2 rounds: the third pull of the trigger reloads from a magazine
+expect ^LEFT 2$ :: R.onServer(function(p){return 'LEFT '+T.setAmmo(p,2);})
+wait 10
+button 0 20
+wait 70
+expect ^AMMO 30 magazines 1 empty 1$ :: R.onServer(function(p){return 'AMMO '+T.ammo(p)+' magazines '+T.spare(p)+' empty '+T.count(p,T.item('ASSAULTRIFLE_MAGAZINE_EMPTY'));})
+expect ^yes techguns:.*ak47reload :: R.client(function(){return T.sound('ak47reload');})
+# R with 25 rounds left: the last magazine goes in, its empty one and the loose rounds come back
+expect ^LEFT 25$ :: R.onServer(function(p){return 'LEFT '+T.setAmmo(p,25);})
+wait 20
+holdkey forceReload 4
+wait 70
+expect ^AMMO 30 magazines 0 empty 2 rounds [1-9]$ :: R.onServer(function(p){return 'AMMO '+T.ammo(p)+' magazines '+T.spare(p)+' empty '+T.count(p,T.item('ASSAULTRIFLE_MAGAZINE_EMPTY'))+' rounds '+T.count(p,T.item('RIFLE_ROUNDS'));})
+button 1 2
+wait 20
+expect ^0\.95 fov 0\.9[3-7]$ :: R.client(T.zoom)
+shot guns-zoom
+button 1 2
+wait 20
+expect ^1\.00 fov 1\.00$ :: R.client(T.zoom)
+# a husk of normal health shot dead: the kill counts as the player's, so it leaves experience
+cmd /kill @e[type=minecraft:husk]
+cmd /kill @e[type=minecraft:item]
+cmd /kill @e[type=minecraft:experience_orb]
+cmd /xp set @s 0 levels
+cmd /xp set @s 0 points
+wait 20
+cmd /summon minecraft:husk 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["kill"]}
+wait 20
+button 0 40
+wait 20
+expect ^dead$ :: R.onServer(function(p){return T.health(p,'kill');})
+expect ^XP [1-9] :: R.onServer(function(p){return 'XP '+T.experience(p);})
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

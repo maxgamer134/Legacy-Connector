@@ -6,6 +6,9 @@
 net/minecraftforge/common/Tags$IOptionalNamedTag	org/kylebeep/legacyconnector/v1_17_1/migrate/Tag1171$Named	hand
 # Forge 38 began to post the level tick for the client's level; up to 1.17.1 only the server's levels had one.
 net/minecraftforge/event/TickEvent$WorldTickEvent	org/kylebeep/legacyconnector/v1_17_1/migrate/WorldTick1171	hand
+# Forge 37 still had these two; Forge 38 did not. Their stand-ins are the layer's (ClientHooks1165, ByteBufUtils1165).
+net/minecraftforge/fmlclient/ClientHooks	org/kylebeep/legacyconnector/v1_16_5/migrate/ClientHooks1165	hand
+net/minecraftforge/fmllegacy/common/network/ByteBufUtils	org/kylebeep/legacyconnector/v1_16_5/migrate/ByteBufUtils1165	hand
 net/minecraftforge/fmlclient/ConfigGuiHandler	net/minecraftforge/client/ConfigGuiHandler	hand
 net/minecraftforge/fmlclient/ConfigGuiHandler$ConfigGuiFactory	net/minecraftforge/client/ConfigGuiHandler$ConfigGuiFactory	hand
 net/minecraftforge/fmlclient/gui/GuiUtils	net/minecraftforge/client/gui/GuiUtils	hand

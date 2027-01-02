@@ -44,7 +44,32 @@ class FabricCallRowsTest {
             checked++;
         }
         assertEquals(List.of(), wrong);
-        assertEquals(4, checked);
+        assertEquals(5, checked);
+    }
+
+    /** The added getDestroySpeed asks for the method a mod's dynamic tool has: the interface's, with 1.16's tag interface in place of the layer's. */
+    @Test
+    void theDynamicToolRowNamesTheInterfacesMethod() throws Exception {
+        Method speed = null;
+        for (Method m : org.kylebeep.legacyconnector.fabric.v1_16_5.LegacyDynamicAttributeTool.class.getDeclaredMethods()) {
+            if (m.getName().equals("getMiningSpeedMultiplier")) speed = m;
+        }
+        String written = speed.getName() + MethodType.methodType(speed.getReturnType(), speed.getParameterTypes()).toMethodDescriptorString()
+                .replace("org/kylebeep/legacyconnector/v1_17_1/migrate/Tag1171", "net/minecraft/tags/Tag");
+        assertTrue(Files.readAllLines(Path.of("loader/src/main/resources/legacyconnector/forward/fabric-1.16.5/mc-defaults.tsv")).stream()
+                .anyMatch(line -> line.endsWith("\t" + written)), written);
+    }
+
+    /**
+     * Fabric API's block settings accessor keeps its name: its 1.21.1 getters are reached by the rows keyed on it. Renamed to the settings class itself,
+     * the calls named methods the settings do not have.
+     */
+    @Test
+    void theBlockSettingsAccessorKeepsItsName() throws Exception {
+        for (String version : List.of("1.16.5", "1.18.2", "1.19.2", "1.20.1")) {
+            Path classes = Path.of("loader/src/main/resources/legacyconnector/forward/fabric-" + version + "/mc-classes.tsv");
+            assertTrue(Files.readAllLines(classes).stream().noneMatch(l -> l.startsWith("net/fabricmc/fabric/mixin/object/builder/AbstractBlockSettingsAccessor\t")), version);
+        }
     }
 
     private static int helpersHaveTheDescriptorOfTheirRow(String version) throws Exception {

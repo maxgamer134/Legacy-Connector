@@ -127,7 +127,7 @@ public class LegacyItemAdapter extends net.minecraft.world.item.Item implements 
 
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-        return ItemCallbacks.interactLiving(binding.legacy(), stack, player, target);
+        return ItemCallbacks.interactLiving(binding.legacy(), stack, player, target, hand);
     }
 
     @Override

@@ -15,6 +15,31 @@ public class EmptyChunk extends Chunk {
         isLightPopulated = false;
     }
 
+    /** The provider's answer for a chunk that is not loaded (a mod's own {@code new EmptyChunk} stays empty). */
+    private boolean mcc$provided;
+
+    public EmptyChunk mcc$standInForUnloaded() {
+        mcc$provided = true;
+        return this;
+    }
+
+    /**
+     * 1.7.10 had no chunk without its blocks: code that asked for one got it loaded, or made. A stand-in answers for a chunk that is not loaded; once the
+     * real one is there it passes everything on to it. With {@code load} (a write, or the sections taken to write into) it is loaded now: metadata and tile
+     * entities written into the stand-in were lost. Null when this is no stand-in, off the server's thread, during generation, or while the chunk is not to
+     * be had.
+     */
+    private Chunk mcc$real(boolean load) {
+        if (!mcc$provided || worldObj == null || !(worldObj.mcc$level() instanceof net.minecraft.server.level.ServerLevel sl) || !sl.getServer().isSameThread()) return null;
+        if (!org.kylebeep.legacyconnector.core.ReadyChunks.ready(sl, xPosition, zPosition)) {
+            if (!load || !World.mcc$loadForStandIn(sl, xPosition, zPosition)) return null;
+        } else if (load) {
+            org.kylebeep.legacyconnector.core.StandInLoads.written(sl, xPosition, zPosition);
+        }
+        Chunk real = worldObj.mcc$chunkOrNull(xPosition, zPosition);
+        return real instanceof EmptyChunk ? null : real;
+    }
+
     @Override
     public boolean isAtLocation(int x, int z) {
         return x == xPosition && z == zPosition;
@@ -22,7 +47,8 @@ public class EmptyChunk extends Chunk {
 
     @Override
     public int getHeightValue(int x, int z) {
-        return 0;
+        Chunk real = mcc$real(false);
+        return real != null ? real.getHeightValue(x, z) : 0;
     }
 
     @Override
@@ -35,7 +61,8 @@ public class EmptyChunk extends Chunk {
 
     @Override
     public Block getBlock(int x, int y, int z) {
-        return Blocks.air;
+        Chunk real = mcc$real(false);
+        return real != null ? real.getBlock(x, y, z) : Blocks.air;
     }
 
     @Override
@@ -50,6 +77,8 @@ public class EmptyChunk extends Chunk {
     }
 
     public boolean setBlockIDWithMetadata(int x, int y, int z, Block block, int meta) {
+        Chunk real = mcc$real(true);
+        if (real != null) return real.func_150807_a(x, y, z, block, meta);
         mcc$rawStorageWrite(x, y, z, block == null ? Blocks.air : block, meta);
         return true;
     }
@@ -60,6 +89,11 @@ public class EmptyChunk extends Chunk {
      */
     @Override
     public void mcc$rawStorageWrite(int x, int y, int z, Block block, int meta) {
+        Chunk real = mcc$real(true);
+        if (real != null) {
+            real.mcc$rawStorageWrite(x, y, z, block, meta);
+            return;
+        }
         if (worldObj == null || y < worldObj.mcc$buildBottom() || y >= worldObj.mcc$buildTop()) return;
         try {
             int wx = (xPosition << 4) + (x & 15), wz = (zPosition << 4) + (z & 15);
@@ -72,12 +106,14 @@ public class EmptyChunk extends Chunk {
 
     @Override
     public int getBlockMetadata(int x, int y, int z) {
-        return 0;
+        Chunk real = mcc$real(false);
+        return real != null ? real.getBlockMetadata(x, y, z) : 0;
     }
 
     @Override
     public boolean setBlockMetadata(int x, int y, int z, int meta) {
-        return false;
+        Chunk real = mcc$real(true);
+        return real != null && real.setBlockMetadata(x, y, z, meta);
     }
 
     @Override
@@ -104,7 +140,8 @@ public class EmptyChunk extends Chunk {
 
     @Override
     public boolean canBlockSeeTheSky(int x, int y, int z) {
-        return false;
+        Chunk real = mcc$real(false);
+        return real != null && real.canBlockSeeTheSky(x, y, z);
     }
 
     @Override
@@ -114,19 +151,26 @@ public class EmptyChunk extends Chunk {
     }
 
     public TileEntity getBlockTileEntityInChunk(int x, int y, int z) {
-        return null;
+        Chunk real = mcc$real(false);
+        return real != null ? real.func_150806_e(x, y, z) : null;
     }
 
     @Override
     public void addTileEntity(TileEntity te) {
+        Chunk real = te == null ? null : mcc$real(true);
+        if (real != null) real.addTileEntity(te);
     }
 
     @Override
     public void setBlockTileEntityInChunk(int x, int y, int z, TileEntity te) {
+        Chunk real = te == null ? null : mcc$real(true);
+        if (real != null) real.setBlockTileEntityInChunk(x, y, z, te);
     }
 
     @Override
     public void removeTileEntity(int x, int y, int z) {
+        Chunk real = mcc$real(false);
+        if (real != null) real.removeTileEntity(x, y, z);
     }
 
     @Override
@@ -139,6 +183,21 @@ public class EmptyChunk extends Chunk {
 
     @Override
     public void setChunkModified() {
+        Chunk real = mcc$real(false);
+        if (real != null) real.setChunkModified();
+    }
+
+    @Override
+    public legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.ExtendedBlockStorage[] getBlockStorageArray() {
+        Chunk real = mcc$real(true);
+        return real != null ? real.getBlockStorageArray() : super.getBlockStorageArray();
+    }
+
+    @Override
+    public void setStorageArrays(legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.ExtendedBlockStorage[] storage) {
+        Chunk real = storage == null ? null : mcc$real(true);
+        if (real != null) real.setStorageArrays(storage);
+        else super.setStorageArrays(storage);
     }
 
     @Override

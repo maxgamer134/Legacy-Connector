@@ -1,0 +1,17 @@
+# 1.18.2 structures built on JigsawFeature (Illager Invasion, Friends&Foes): 1.21.1 lacks the class, so they did not appear. /locate finds one of
+# each. PuzzlesLib's biome changes run while the world loads (its own copy of the built-in registries).
+mods: 1.18.2 IllagerInvasion
+mods: 1.18.2 PuzzlesLib
+mods: 1.18.2 friendsandfoes
+mods: 1.18.2 architectury-4
+mods: 1.18.2 cloth-config-6
+world: minecraft:normal
+wait 60
+cmd /locate structure illagerinvasion:labyrinth
+wait 40
+expect within 60 ^FOUND :: (function(){var s=java.nio.file.Files.readString(java.nio.file.Path.of('logs/latest.log'));return s.indexOf('Locating element illagerinvasion:labyrinth took')<0?'NOLOG':'FOUND';})()
+cmd /locate structure friendsandfoes:iceologer_cabin
+wait 40
+expect within 60 ^FOUND :: (function(){var s=java.nio.file.Files.readString(java.nio.file.Path.of('logs/latest.log'));return s.indexOf('Locating element friendsandfoes:iceologer_cabin took')<0?'NOLOG':'FOUND';})()
+logabsent NoClassDefFoundError
+logabsent Soft-linked symbol executed.*(createAndLoad|registerBuiltin|InMemoryStorage)

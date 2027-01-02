@@ -28,6 +28,7 @@ import org.kylebeep.legacyconnector.loader.ArchivePaths;
 import org.kylebeep.legacyconnector.loader.LegacyJar;
 import org.kylebeep.legacyconnector.loader.LegacyModDecl;
 import org.kylebeep.legacyconnector.loader.LegacyVersion;
+import org.kylebeep.legacyconnector.loader.NativeLibraries1201;
 import org.kylebeep.legacyconnector.loader.fabric.compat.FabricAsmEnums;
 import org.kylebeep.legacyconnector.loader.fabric.compat.FabricGeckoArmorMixin;
 import org.kylebeep.legacyconnector.loader.fabric.compat.FabricHandMadeAtlas;
@@ -36,6 +37,7 @@ import org.kylebeep.legacyconnector.loader.shim.ClassInfo;
 import org.kylebeep.legacyconnector.loader.shim.ShimIndex;
 import org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer;
 import org.kylebeep.legacyconnector.loader.transform.LegacyJarTransformer;
+import org.kylebeep.legacyconnector.loader.transform.Mc1201Tables;
 import org.kylebeep.legacyconnector.loader.transform.SideOnlyStripper;
 import org.kylebeep.legacyconnector.loader.transform.NativeClasses1201;
 import org.kylebeep.legacyconnector.loader.transform.TranslationDeps;
@@ -266,6 +268,7 @@ public final class FabricTranslator {
         scan();
         Unit top = tops.get(jar);
         Result r = new Result(top.file, outputDir.resolve(top.file));
+        Set<String> before = useOwnLibraries();
         try {
             byte[] data = deps == null ? translate(top, r, null) : deps.during(() -> translate(top, r, answers));
             Path tmp = r.output.resolveSibling(r.output.getFileName() + ".tmp");
@@ -273,8 +276,58 @@ public final class FabricTranslator {
             Files.move(tmp, r.output, StandardCopyOption.REPLACE_EXISTING);
         } catch (Exception e) {
             r.failure = e;
+        } finally {
+            Mc1201Tables.setFallbackRoots(before);
         }
         return r;
+    }
+
+    /**
+     * A library the set brings itself (Create for Fabric) is the API its callers link against, as a Forge pack's own 1.20.1 library jar is: the rows that
+     * reshape calls to the native 1.21.1 build of it stay off, or the library and its addons reference classes only that build has.
+     *
+     * @return the roots to put back
+     */
+    private Set<String> useOwnLibraries() {
+        Set<String> before = Mc1201Tables.fallbackRoots();
+        Set<String> roots = new java.util.TreeSet<>(before);
+        for (Unit u : units) {
+            if (u.meta != null && NativeLibraries1201.table().containsKey(u.meta.id())) roots.addAll(NativeLibraries1201.rootsOf(u.classes));
+            // an older Cardinal Components, usually nested: the rows for its successor (6, for 1.21.1) would send calls to methods it does not have
+            if (u.classes.stream().anyMatch(OLD_COMPONENTS::contains)) roots.addAll(COMPONENT_ROOTS);
+        }
+        Mc1201Tables.setFallbackRoots(roots);
+        return before;
+    }
+
+    /** The component interface of Cardinal Components before 6, under its three packages over the years; and those packages. */
+    private static final Set<String> OLD_COMPONENTS = Set.of("org/ladysnake/cca/api/v3/component/Component",
+            "dev/onyxstudios/cca/api/v3/component/Component", "nerdhub/cardinal/components/api/component/Component");
+    private static final Set<String> COMPONENT_ROOTS = Set.of("org/ladysnake/cca/", "dev/onyxstudios/cca/", "nerdhub/cardinal/");
+
+    /** A class in Forge's packages: on Fabric only a library has one (Forge Config API Port is Forge's config classes under their names). */
+    private static boolean forgeNamed(String name) {
+        return name.startsWith("net/minecraftforge/");
+    }
+
+    /**
+     * The classes of a jar and of its nested jars that change how every jar of the set is translated: the {@link #forgeNamed} ones, which keep their
+     * names, and an {@link #OLD_COMPONENTS old component interface}, which turns its successor's rows off. Part of the cache key.
+     */
+    static Set<String> setWide(Path jar) throws IOException {
+        Set<String> out = new java.util.TreeSet<>();
+        ArchiveBudget budget = new ArchiveBudget(MAX_ENTRY, MAX_JAR);
+        setWide(read(Files.readAllBytes(jar), budget), 0, budget, out);
+        return out;
+    }
+
+    private static void setWide(Map<String, byte[]> entries, int depth, ArchiveBudget budget, Set<String> out) throws IOException {
+        for (var e : entries.entrySet()) {
+            String n = e.getKey();
+            String c = n.endsWith(".class") ? n.substring(0, n.length() - 6) : null;
+            if (c != null && (forgeNamed(c) || OLD_COMPONENTS.contains(c))) out.add(c);
+            else if (depth < MAX_DEPTH && n.startsWith("META-INF/jars/") && n.endsWith(".jar")) setWide(read(e.getValue(), budget), depth + 1, budget, out);
+        }
     }
 
     /** What the other jars' translations may ask about this one. */
@@ -291,11 +344,18 @@ public final class FabricTranslator {
     }
 
     private void scan() throws IOException {
-        for (Unit u : units) if (u.scan == null) u.scan = u.classes.isEmpty() ? List.of() : transformer(u).scan(legacyJar(u)); // a library without Minecraft code (Kotlin's) too: its classes are there
+        Set<String> before = useOwnLibraries(); // what a jar declares is read with the rows its own translation has
+        try {
+            for (Unit u : units) if (u.scan == null) u.scan = u.classes.isEmpty() ? List.of() : transformer(u).scan(legacyJar(u)); // a library without Minecraft code (Kotlin's) too: its classes are there
+        } finally {
+            Mc1201Tables.setFallbackRoots(before);
+        }
     }
 
     private Forge1201Transformer transformer(Unit u) {
-        return new Forge1201Transformer(shim).source(u.source.folder);
+        Set<String> forge = new java.util.HashSet<>();
+        for (Unit other : units) for (String c : other.classes) if (forgeNamed(c)) forge.add(c);
+        return new Forge1201Transformer(shim).source(u.source.folder).keepNames(forge);
     }
 
     private byte[] translate(Unit u, Result result, TranslationDeps.Answers answers) throws IOException {
@@ -305,6 +365,8 @@ public final class FabricTranslator {
         else {
             Map<String, ClassInfo> peers = new HashMap<>(platform);
             for (Unit other : units) if (other != u) for (ClassInfo c : other.scan) if (!u.classes.contains(c.name)) peers.putIfAbsent(c.name, c);
+            // Fabric Loader takes them out before anything reads a class: a method the translation adds beside an override must not call one that goes afterwards
+            dropOtherSide(u.named, side);
             Path translated = Files.createDirectories(u.named.resolveSibling("out")).resolve("translated.jar");
             FabricFacts.Peers set = new FabricFacts.Peers(peers, answers);
             LegacyJarTransformer.Result unit = transformer(u).transform(legacyJar(u), translated, set);
@@ -317,7 +379,7 @@ public final class FabricTranslator {
             Set<String> clientOnly = clientMixins(u.meta, out);
             for (var e : out.entrySet()) {
                 if (!e.getKey().endsWith(".class")) continue;
-                byte[] c = withoutOtherSide(e.getValue(), side);
+                byte[] c = e.getValue();
                 if ("SERVER".equals(side) && !clientOnly.contains(e.getKey())) c = ConnectorMixins.withoutClientCode(c, dropped);
                 e.setValue(ConnectorMixins.fit(c, u.classes, game, dropped));
             }
@@ -371,6 +433,21 @@ public final class FabricTranslator {
         return out.toByteArray();
     }
 
+    /** {@link #withoutOtherSide} for every class of a jar, in place. */
+    private static void dropOtherSide(Path jar, String side) throws IOException {
+        if (side == null) return;
+        Map<String, byte[]> entries = read(Files.readAllBytes(jar));
+        boolean changed = false;
+        for (var e : entries.entrySet()) {
+            if (!e.getKey().endsWith(".class")) continue;
+            byte[] c = withoutOtherSide(e.getValue(), side);
+            if (c == e.getValue()) continue;
+            e.setValue(c);
+            changed = true;
+        }
+        if (changed) Files.write(jar, zip(entries));
+    }
+
     /** The mixin classes (as entries) that the jar's configs list for the client alone. */
     private static Set<String> clientMixins(FabricMetadata meta, Map<String, byte[]> out) {
         Set<String> found = new HashSet<>();
@@ -401,7 +478,7 @@ public final class FabricTranslator {
     /** Connector's own marks must not be in the jar, nor FML's module type; the rest of the manifest (provenance included) stays. */
     private static void manifest(Map<String, byte[]> out) throws IOException {
         byte[] data = out.get("META-INF/MANIFEST.MF");
-        Manifest m = data == null ? new Manifest() : new Manifest(new ByteArrayInputStream(data));
+        Manifest m = data == null ? new Manifest() : org.kylebeep.legacyconnector.loader.LenientManifest.read(data);
         Attributes a = m.getMainAttributes();
         a.putIfAbsent(Attributes.Name.MANIFEST_VERSION, "1.0");
         for (String key : new String[] {"FMLModType", "Fabric-Mapping-Namespace", "MixinConfigs"}) a.remove(new Attributes.Name(key));

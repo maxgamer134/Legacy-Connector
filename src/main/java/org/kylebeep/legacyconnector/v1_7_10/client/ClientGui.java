@@ -103,14 +103,24 @@ public final class ClientGui {
                 assigned = menu;
                 mc.player.containerMenu = menu;
             }
-            mc.setScreen(new LegacyContainerScreen(menu, inv, net.minecraft.network.chat.Component.empty()));
+            var shown = new LegacyContainerScreen(menu, inv, net.minecraft.network.chat.Component.empty());
+            ScreenGuard.REPLACED.replaces(shown, ScreenGuard.REPLACED.announced());
+            mc.setScreen(shown);
             tickManual();
             return;
         }
         if (vanilla != null && vanilla == mc.screen) return; // the screen was opened while it was built (the connect screen)
         // a mod that swaps the title screen from its tick would put a broken screen back every time
         if (vanilla == null && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen && ScreenGuard.broken(screen)) return;
-        mc.setScreen(vanilla != null ? ModernViews1710.made(vanilla, screen) : new LegacyScreen(screen));
+        // shown by a GuiOpenEvent handler for the screen that is opening
+        var meant = ScreenGuard.REPLACED.announced();
+        if (vanilla == null && meant != null && ScreenGuard.broken(screen)) {
+            ScreenGuard.REPLACED.refuse();
+            return;
+        }
+        net.minecraft.client.gui.screens.Screen shown = vanilla != null ? ModernViews1710.made(vanilla, screen) : new LegacyScreen(screen);
+        if (vanilla == null) ScreenGuard.REPLACED.replaces(shown, meant);
+        mc.setScreen(shown);
     }
 
     /**

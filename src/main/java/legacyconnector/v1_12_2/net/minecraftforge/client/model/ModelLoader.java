@@ -143,6 +143,12 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
         MESH.put(item, meshDefinition);
     }
 
+    /** Shows the item as Forge's bucket of the fluid in the stack (the model {@link ModelDynBucket}). */
+    public static void setBucketModelDefinition(Item item) {
+        setCustomMeshDefinition(item, stack -> ModelDynBucket.LOCATION);
+        registerItemVariants(item, ModelDynBucket.LOCATION);
+    }
+
     private static final Map<Item, java.util.Set<ResourceLocation>> VARIANTS = new java.util.IdentityHashMap<>();
 
     /** Models an item may show besides its own (ModelBakery.registerItemVariants): loaded with the item's models. */

@@ -18,7 +18,12 @@ import org.kylebeep.legacyconnector.v1_7_10.client.ScreenGuard;
  * rendering ({@link #mcc$renderContainer}), which draws the legacy background (and buttons), the slots and items, the legacy foreground and
  * the carried stack. Clicking and dragging slots is modern; screens that handle keys themselves get every key through their keyTyped.
  */
-public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMenu1122> implements GuiContainer.Host, org.kylebeep.legacyconnector.v1_7_10.client.ScreenGuard.Host {
+public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMenu1122> implements GuiContainer.Host, org.kylebeep.legacyconnector.v1_7_10.client.ScreenGuard.Host, org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return legacy;
+    }
+
     private final GuiContainer legacy;
     private final boolean customKeys;
     private final KeyRouter1122 keys = new KeyRouter1122();

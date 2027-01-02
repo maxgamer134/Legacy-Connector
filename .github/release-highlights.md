@@ -1,8 +1,34 @@
 <!-- The biggest changes since the last stable release, as bullets. Both the nightly and the Release workflow print this file at the top of the release notes, -->
 <!-- in a section "Biggest changes", above the full commit list. Add a bullet when something big lands; empty the list (keep these comments) after a stable release. -->
-
-- **What old mods write about errors is in `latest.log` now:** messages and error reports that a mod for an older version printed itself went to the console only, so logs attached to reports lacked them.
-- **Suits of the Legends mod (1.7.10) cover the whole player in the inventory,** and other armor with a shape of its own does too.
-- **Game folders with a plus sign in their name** no longer cost old mods their biomes and advancements.
-- **Wolf Armor and Storage (1.12.2):** the storage of a wolf opens, its armor wears down, and a dead wolf drops both.
-- **Mods made only for Minecraft 1.20.2 to 1.20.6 (Forge and NeoForge) are translated** (alpha, started): put them into `mods/` or `mods/1.20.4/` and so on. Many mods with their own networking do not fit yet.
+- **The mod list opens again in packs with EnderCore** (1.7.10), and a mod's screen that fails no longer leaves you in the game with a captured mouse. Mods can also free and capture the mouse themselves.
+- **Player names are kept:** Headcrumbs deleted the game's `usercache.json` at every start because of a fault of ours (1.7.10).
+- **Dense Ores** has its textures and ore types again, and the "spawnamount" errors of RFTools are gone (1.7.10, 1.12.2).
+- **World generation of old mods:** late building no longer clears parts of villages, sand stays where it hangs, and machines placed by world generation wait for the land around them instead of stopping the server.
+- **RedPower** (1.2.5): the Assembler's mode button works, and so do other screens that change their machine directly.
+- **Recipe pages of 1.13.2 to 1.18.2 mods** are shown in the current JEI.
+- **Fabric:** Yttr, Bookshelf and VeinMining load.
+- **1.20.5 and 1.20.6:** recipes and loot tables with attribute bonuses load, and conditions that ask for an enchantment check the right one.
+- **A mod that fails to set up no longer ends the game from its screen effects** (1.13.2 to 1.20.6): such hooks are left out and the log says why.
+- **Recipes that name their result by tag** give the item again instead of a barrier block, for example Immersive Engineering's Alloy Kiln (1.13.2 to 1.20.6).
+- **The Midnight** (1.20.1) loads, and its dimension can be entered.
+- **1.20.2 to 1.20.4 in multiplayer:** messages of Balm, Collective, Moonlight and Simple Voice Chat are registered and sent.
+- **Fabric:** Trinkets keeps what is in its slots, and spawn, texture and save hooks of Architectury and Porting Lib work.
+- **Old mods and newer game rules:** experience magnets count merged orbs fully, endless effects no longer look almost over, and explosions of mods from before 1.9 have their old strength.
+- **Curios, The One Probe and JEI** work with more 1.13.2 to 1.16.5 mods: slots, trinket tooltips, probe lines and recipe drawings.
+- **More 1.16.5 to 1.20.6 mods load or work:** chat listeners, options lists, ore target lists, glowing model faces, and classes NeoForge has removed since 1.20.2.
+- **Gameplay gap recorder** (all versions): while you play, the game notes which parts of an old mod never ran although they should have; `/legacyconnector gaps` shows it.
+- **Brewing stands** filled by machines of mods from before 1.9 brew without blaze powder, as they did then. Filling one by hand still needs it.
+- **Zenith Attributes** (Fabric 1.20.1) no longer crashes when you move, and its longer reach works.
+- **More old Fabric mods** (1.16.5, 1.18.2): many missing game features are there again.
+- **Large mods start faster** (1.14.4 to 1.20.1): one check searched the whole mod again and again. Cobblemon for 1.19.2 is prepared in under two minutes, where it did not finish before.
+- **Pets and other owned mobs** of 1.13.2 to 1.15.2 mods keep their owner.
+- **1.2.5 mods:** sneaking and right-clicking a machine with an item in hand works as it did then, for example in IndustrialCraft 2 and Equivalent Exchange 2.
+- **More 1.13.2 to 1.16.5 mods have what they need:** among them Ice and Fire, Rats, Advent of Ascension, CodeChicken Lib and Kingdom Keys.
+- **Mobs of 1.6.4 and 1.7.10 mods walk at their old speed:** those that name no speed of their own were seven times too fast, for example the Clay Soldiers.
+- **Sounds that follow a player** (1.7.10, 1.12.2) play anywhere in the world, for example the medi gun of TF2 Stuff. They were only heard near the world's center.
+- **Vehicles and other special entities of 1.7.10 and 1.12.2 mods** no longer vanish when you go far away, and JointBlock's crafts get their energy back.
+- **Machines of 1.8.9 to 1.10.2 mods with their own storage** take items from hoppers and pipes, and their windows open, for example Storage Drawers, RFTools and Ender Utilities.
+- **SCPCraft** (1.4.6) and other mods that change Minecraft's own classes: more of their changes work, with smoke, armor pictures and sounds.
+- **The Lord of the Rings Mod** (1.7.10) no longer stutters in Middle-earth: looking up biomes and the fog color took most of each frame.
+- **Chocolate Quest Repoured** (1.12.2): mobs walk again, and its structures keep their blocks and doors.
+- **Evil Minecraft** (1.2.5) and other mods with numbered texture sheets show all their item and block pictures.

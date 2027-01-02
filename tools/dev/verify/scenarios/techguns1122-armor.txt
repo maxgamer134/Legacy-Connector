@@ -1,0 +1,75 @@
+# Techguns 1.12.2 armour: the steam armour (its mod values: 5 more health points while powered, knockback resistance 0.8, the chest piece refills itself from a
+# compressed air tank and leaves the empty one), a hit absorbed by the mod's ISpecialArmor with durability lost, the Techguns tab of the inventory screen with the
+# extra slots, night vision goggles worn by right click and switched with N.
+# judge: armor-third-front / back: the steam armour's own 3D models on the body, not flat vanilla armour or missing textures; armor-hand: the mod's armour bars;
+# judge: armor-tab: the Techguns inventory screen with the extra slots; armor-night: the night looks lit.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function/function$ :: typeof R.client+'/'+typeof T.give
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -12 148 -12 12 148 14 minecraft:stone
+cmd /fill -12 149 -12 12 162 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 4
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+player mortal
+expect ^WORN$ :: R.onServer(function(p){var ES=Java.type('net.minecraft.world.entity.EquipmentSlot');var s=new T.S(T.armor('steam_Helmet'));s.getItem().setPowered(s,100000);p.setItemSlot(ES.HEAD,T.modern(s));var s=new T.S(T.armor('steam_Chestplate'));s.getItem().setPowered(s,100000);p.setItemSlot(ES.CHEST,T.modern(s));var s=new T.S(T.armor('steam_Leggings'));s.getItem().setPowered(s,100000);p.setItemSlot(ES.LEGS,T.modern(s));var s=new T.S(T.armor('steam_Boots'));s.getItem().setPowered(s,100000);p.setItemSlot(ES.FEET,T.modern(s));return 'WORN';})
+wait 40
+expect ^HEALTH 25\.0 knock 0\.8[0-9]* :: R.onServer(function(p){return 'HEALTH '+p.getMaxHealth().toFixed(1)+' knock '+p.getAttributeValue(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').KNOCKBACK_RESISTANCE).toFixed(2);})
+# the armour bar shows ISpecialArmor.getArmorDisplay; the attribute holds none, as in the original game
+expect ^BAR (1[5-9]|20) own 0$ :: R.client(function(){var B=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.ArmorBridge1122');return 'BAR '+B.displayed(mc.player,mc.player.getArmorValue())+' own '+mc.player.getArmorValue();})
+shot armor-hand
+js R.camera('THIRD_PERSON_FRONT')
+wait 20
+shot armor-third-front
+js R.camera('THIRD_PERSON_BACK')
+wait 10
+shot armor-third-back
+js R.camera('FIRST_PERSON')
+cmd /effect give @s minecraft:instant_health 1 5 true
+wait 40
+cmd /gamerule naturalRegeneration false
+expect ^watching$ :: T.watchHurt()
+cmd /damage @s 10 minecraft:mob_attack
+wait 10
+# 10 points of a mob's blow: the armour takes most of it and wears
+# 19 points of armour absorb 19/25 of a physical blow: 2.4 of 10
+expect ^BLOWS 1 most (1\.[5-9]|[23]\.\d) .* wear [1-9] :: R.onServer(function(p){var c=p.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').CHEST);return 'BLOWS '+T.blows()+' health '+p.getHealth().toFixed(1)+' wear '+c.getDamageValue();})
+# the chest's air is gone: it takes a tank from the inventory and gives the empty one back
+expect ^gave 1 techguns: :: R.onServer(function(p){return T.give(p,T.stack('COMPRESSED_AIR_TANK',1));})
+js function CHEST(p){var s=T.wrap(p).getItemStackFromSlot(Java.type('legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot').CHEST);return s.getItem().getClass().static.getPower(s);} "defined"
+expect ^DRAINED :: R.onServer(function(p){var s=T.wrap(p).getItemStackFromSlot(Java.type('legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot').CHEST);s.getItem().getClass().static.consumePower(s,100000);return 'DRAINED';})
+wait 40
+expect ^POWER [1-9][0-9]* tank 0 empty 1$ :: R.onServer(function(p){return 'POWER '+CHEST(p)+' tank '+T.count(p,T.item('COMPRESSED_AIR_TANK'))+' empty '+T.count(p,T.item('COMPRESSED_AIR_TANK_EMPTY'));})
+cmd /clear @s
+wait 20
+expect ^HEALTH 20\.0$ :: R.onServer(function(p){return 'HEALTH '+p.getMaxHealth().toFixed(1);})
+cmd /time set 18000
+cmd /give @s techguns:nightvisiongoggles
+slot 0
+wait 10
+useitem
+wait 20
+expect ^FACE techguns:nightvisiongoggles[_0-9]* :: R.onServer(function(p){var s=R.type('techguns.capabilities.TGExtendedPlayer').get(T.wrap(p)).tg_inventory.inventory.get(0);return 'FACE '+(s.isEmpty()?'empty':R.id(T.modern(s)));})
+holdkey toggleNightvision 3
+wait 40
+expect ^NIGHT true$ :: R.onServer(function(p){return 'NIGHT '+p.hasEffect(Java.type('net.minecraft.world.effect.MobEffects').NIGHT_VISION);})
+shot armor-night
+inv
+wait 20
+# the Techguns tab: the second tab above the inventory
+js R.client(function(){return R.press((mc.screen.width-176)/2+42,(mc.screen.height-166)/2-14);})
+wait 30
+expect TGPlayerInventoryGui :: R.client(R.open)
+expect ^FACESLOT techguns:nightvisiongoggles :: R.client(function(){var s=R.slots().get(0).getItem();return 'FACESLOT '+(s.isEmpty()?'empty':R.id(s));})
+shot armor-tab
+close
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

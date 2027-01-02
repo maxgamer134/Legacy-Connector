@@ -40,6 +40,22 @@ class Mc120xJarsTest {
     }
 
     @Test
+    void aClassOfALaterReleaseOfTheRangeRaisesIt(@org.junit.jupiter.api.io.TempDir Path dir) throws Exception {
+        Path jar = dir.resolve("a.jar");
+        try (var out = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(jar))) {
+            out.putNextEntry(new java.util.zip.ZipEntry("a/B.class"));
+            out.write("..net/minecraft/client/gui/components/Checkbox$Builder..".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            out.closeEntry();
+        }
+        try (var zip = new java.util.zip.ZipFile(jar.toFile())) {
+            assertEquals("1.20.3", Mc120xJars.byClasses(zip, IN_MODS, "[1.20.2,1.21)", "1.20.2"));
+            assertEquals("1.20.4", Mc120xJars.byClasses(zip, IN_MODS, "[1.20.2,1.21)", "1.20.4"));
+            assertEquals("1.20.2", Mc120xJars.byClasses(zip, IN_MODS, "[1.20.2]", "1.20.2"));
+            assertEquals("1.20.2", Mc120xJars.byClasses(zip, Path.of("mods", "1.20.2", "a.jar"), "[1.20.2,1.21)", "1.20.2"));
+        }
+    }
+
+    @Test
     void eachReleaseHasAToggle() {
         Properties off = new Properties();
         off.setProperty("versions.minecraft1204", "false");

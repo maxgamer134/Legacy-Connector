@@ -418,12 +418,15 @@ public final class HolderCompat {
 
     public static AttributeSupplier.Builder add(AttributeSupplier.Builder b, Attribute a) {
         Holder<Attribute> holder = holder(a);
+        UnregisteredAttributes1201.added(holder);
         // the horse's jump, 0.7 where a mod names no value; it became every mob's in 1.20.5 and starts at 0.42
         return holder.is(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH) ? b.add(holder, OldAttributes1201.HORSE_JUMP) : b.add(holder);
     }
 
     public static AttributeSupplier.Builder add(AttributeSupplier.Builder b, Attribute a, double value) {
-        return b.add(holder(a), value);
+        Holder<Attribute> holder = holder(a);
+        UnregisteredAttributes1201.added(holder);
+        return b.add(holder, value);
     }
 
     // ------------------------------------------------------------------ enchantments
@@ -720,8 +723,32 @@ public final class HolderCompat {
     public static Object registryGet(net.minecraft.core.Registry registry, net.minecraft.resources.ResourceLocation name) {
         Object particle = EffectParticles1201.inRegistry(registry, name);
         if (particle != null) return particle;
+        // a mod's own painting or banner pattern before a world exists: the view does not hold it, and the painting one would answer its default
+        Object recorded = DataDrivenEntries1201.recorded(registry, name);
+        if (recorded != null) return recorded;
         Object own = registry.get(name);
-        return own == null && registry == BuiltInRegistries.REGISTRY && Registries.ENCHANTMENT.location().equals(name) ? enchantmentRegistry() : own;
+        return own == null && registry == BuiltInRegistries.REGISTRY ? dataRegistryView(name) : own;
+    }
+
+    /** The view standing for the registry {@code name} that 1.20.1 had built in and 1.21.1 fills from data, or null. */
+    private static net.minecraft.core.Registry<?> dataRegistryView(net.minecraft.resources.ResourceLocation name) {
+        if (Registries.ENCHANTMENT.location().equals(name)) return enchantmentRegistry();
+        if (Registries.PAINTING_VARIANT.location().equals(name)) return RoundCompat.paintingVariants();
+        if (Registries.BANNER_PATTERN.location().equals(name)) return Round4Compat.bannerPatternRegistry();
+        return null;
+    }
+
+    /**
+     * {@code Registry.forEach} of a translated Fabric mod: on the root registry, also the registries 1.20.1 had built in that are data now (their views).
+     * A registration library registers per registry it finds there (Registrate): without them a mod's enchantments were never made.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void rootForEach(net.minecraft.core.Registry registry, java.util.function.Consumer action) {
+        registry.forEach(action);
+        if (registry != BuiltInRegistries.REGISTRY) return;
+        for (ResourceKey<?> key : java.util.List.of(Registries.ENCHANTMENT, Registries.PAINTING_VARIANT, Registries.BANNER_PATTERN)) {
+            if (!BuiltInRegistries.REGISTRY.containsKey(key.location())) action.accept(dataRegistryView(key.location()));
+        }
     }
 
     /** {@code Registry.containsKey(name)}: as {@link #registryGet}; a name the game renamed since ({@code minecraft:grass}) is there too, as get finds it. */

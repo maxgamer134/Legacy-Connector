@@ -829,6 +829,11 @@ public final class ItemBridge {
         }).orElse(null);
     }
 
+    /** Whether a subtype listing asked for now would wait. */
+    public static synchronized boolean defersDiscovery() {
+        return deferring;
+    }
+
     /** While set, subtype discovery waits for {@link #retryFailedDiscovery()} (the end of the registering mod's init). */
     public static synchronized void setDeferDiscovery(boolean on) {
         deferring = on;
@@ -2361,8 +2366,8 @@ public final class ItemBridge {
         if (vanillaReady && AbsentNames.closed()) {
             Item known = BY_NAME.published(full);
             if (known != null && !onlyTheBlocks(known)) return known;
-            if (ABSENT.has(full)) return null;
         }
+        if (ABSENT.has(full)) return null;
         ensureVanilla(); // before the lock: each constant takes it
         synchronized (ItemBridge.class) {
             Object asked = ABSENT.asking();

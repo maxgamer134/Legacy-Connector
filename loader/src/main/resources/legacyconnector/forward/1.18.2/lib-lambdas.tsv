@@ -3,3 +3,5 @@
 # a resource provider written as a lambda (a mod's shader source): it answered the resource or threw, 1.19 answers an Optional; only the result type differs,
 # so the lambda makes the layer's interface with the old method and a helper the game's from it
 net/minecraft/server/packs/resources/ResourceProvider	getResource	(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/server/packs/resources/Resource;	interface:org/kylebeep/legacyconnector/v1_18_2/migrate/Resources1182$Provider1182>org/kylebeep/legacyconnector/v1_18_2/migrate/Resources1182.provider
+# an inventory carrier written as a lambda answers a SimpleContainer
+net/minecraft/world/entity/npc/InventoryCarrier	getInventory	()Lnet/minecraft/world/Container;	()Lnet/minecraft/world/SimpleContainer;	org/kylebeep/legacyconnector/v1_18_2/migrate/Calls1182.simpleContainer

@@ -333,3 +333,8 @@ M	net/minecraft/entity/item/EntityFallingSand	setIsAnvil	(Z)V	setHurtEntities
 M	net/minecraft/tileentity/TileEntitySign	func_142010_a	(Lnet/minecraft/entity/player/EntityPlayer;)V	func_145912_a
 M	net/minecraft/tileentity/TileEntitySign	func_142009_b	()Lnet/minecraft/entity/player/EntityPlayer;	func_145911_b
 M	net/minecraft/client/renderer/entity/RenderPlayer	func_96450_a	(Lnet/minecraft/client/entity/AbstractClientPlayer;DDDLjava/lang/String;FD)V	renderOffsetLivingLabel
+# the name tag question of a living renderer (a mod's override answers it, its super call asks the game)
+M	net/minecraft/client/renderer/entity/RendererLivingEntity	func_110813_b	(Lnet/minecraft/entity/EntityLivingBase;)Z	canRenderName
+F	net/minecraft/client/gui/GuiTextField	xPos	xPosition
+F	net/minecraft/client/gui/GuiTextField	yPos	yPosition
+G	net/minecraft/util/Session	sessionId	Ljava/lang/String;	=	getSessionID	()Ljava/lang/String;

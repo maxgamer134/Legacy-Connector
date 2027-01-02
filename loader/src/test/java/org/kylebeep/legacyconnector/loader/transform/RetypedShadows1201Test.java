@@ -68,6 +68,35 @@ class RetypedShadows1201Test {
         assertEquals("ClientGaps1192.selectedTabIndex", read(NM + "client/gui/screens/inventory/CreativeModeInventoryScreen", "selectedTab", "I", "1.19.2", true));
     }
 
+    /** porting_lib hands its shadow of findDimensionEntryPoint around as {@code this::findDimensionEntryPoint}: no call instruction to rewrite. */
+    @Test
+    void aMethodReferenceToARemovedShadowNamesABridgeOfTheMixin() {
+        String level = "L" + NM + "server/level/ServerLevel;", info = "Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPortalInfo;";
+        ClassNode n = new ClassNode();
+        n.name = "mod/EntityMixin";
+        n.version = Opcodes.V17;
+        MethodNode shadow = new MethodNode(Opcodes.ACC_ABSTRACT | Opcodes.ACC_PROTECTED, "findDimensionEntryPoint", "(" + level + ")" + info, null, null);
+        shadow.visibleAnnotations = new ArrayList<>(List.of(new AnnotationNode("Lorg/spongepowered/asm/mixin/Shadow;")));
+        n.methods.add(shadow);
+        MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "entry", "()Ljava/util/function/Function;", null, null);
+        m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        var boot = new org.objectweb.asm.Handle(Opcodes.H_INVOKESTATIC, "java/lang/invoke/LambdaMetafactory", "metafactory", "()V", false);
+        var ref = new org.objectweb.asm.Handle(Opcodes.H_INVOKEVIRTUAL, n.name, shadow.name, shadow.desc, false);
+        var indy = new org.objectweb.asm.tree.InvokeDynamicInsnNode("apply", "(Lmod/EntityMixin;)Ljava/util/function/Function;", boot,
+                org.objectweb.asm.Type.getType("(Ljava/lang/Object;)Ljava/lang/Object;"), ref, org.objectweb.asm.Type.getType(shadow.desc));
+        m.instructions.add(indy);
+        m.instructions.add(new InsnNode(Opcodes.ARETURN));
+        n.methods.add(m);
+        assertEquals(1, Mixin1201.rerouteShadowedCalls(n, List.of(NM + "world/entity/Entity"), new Mc1201Hierarchy(), Mc1201Tables.get()));
+        var to = (org.objectweb.asm.Handle) indy.bsmArgs[1];
+        assertTrue(to.getOwner().equals(n.name) && to.getDesc().equals(shadow.desc) && !to.getName().equals(shadow.name), to.toString());
+        MethodNode bridge = n.methods.stream().filter(x -> x.name.equals(to.getName())).findFirst().orElseThrow();
+        MethodInsnNode call = null;
+        for (var in : bridge.instructions) if (in instanceof MethodInsnNode mi) call = mi;
+        assertEquals("MissingMembers1201.findDimensionEntryPoint", call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name);
+        assertTrue(n.methods.stream().noneMatch(x -> x.name.equals(shadow.name)), "the shadow is gone");
+    }
+
     /** The method is still there, but its table is keyed in another way: the mixin's call goes to the helper as a call in any other class does. */
     @Test
     void aCallOfARekeyedShadowMethodGoesToItsHelper() {
@@ -245,6 +274,27 @@ class RetypedShadows1201Test {
         assertEquals(1, Mixin1201.rerouteShadowedCalls(n, List.of(NM + "server/network/ServerGamePacketListenerImpl"), new Mc1201Hierarchy(), Mc1201Tables.get()));
         MethodInsnNode call = (MethodInsnNode) m.instructions.get(4);
         assertEquals("BookPages1201.updateBookPages", call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name);
+    }
+
+    /** A mixin into a game interface (oωo's remainders hook on Recipe) calls its shadow as an interface method. */
+    @Test
+    void aShadowCalledByAnInterfaceMixinGoesToItsHelper() {
+        ClassNode n = new ClassNode();
+        n.name = "mod/RecipeMixin";
+        n.superName = "java/lang/Object";
+        n.access = Opcodes.ACC_INTERFACE;
+        String desc = "()L" + NM + "resources/ResourceLocation;";
+        shadow(n, "getId", desc);
+        MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE, "hook", "()V", null, null);
+        m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        m.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, n.name, "getId", desc, true));
+        m.instructions.add(new InsnNode(Opcodes.POP));
+        m.instructions.add(new InsnNode(Opcodes.RETURN));
+        n.methods.add(m);
+        assertEquals(1, Mixin1201.rerouteShadowedCalls(n, List.of(NM + "world/item/crafting/Recipe"), new Mc1201Hierarchy(), Mc1201Tables.get()));
+        MethodInsnNode call = (MethodInsnNode) m.instructions.get(1);
+        assertEquals(Opcodes.INVOKESTATIC, call.getOpcode());
+        assertEquals("RecipeCompat.getId", call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name);
     }
 
     /** Forge's supplier fields, the stack's holder, the picture widget's texture, and the jukebox's two long counters. */

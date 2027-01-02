@@ -1,0 +1,22 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.7.10: machines, menus, mobs and tools of the 1.7.10 shim (numbered ids, damage subtypes, legacy windows).
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned from other suites and scenes (jars/drive-mc1710.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal.jar
+1.7.10 CodeChickenLib-1.1.7.jar
+1.7.10 IronChest-6.2.0.jar
+1.7.10 EnderStorage-1.7.10-1.4.7.37
+1.7.10 Mantle-1.7.10-0.3.2b.jar
+1.7.10 TConstruct-1.7.10-1.8.8.jar
+1.7.10 buildcraft-7.1.23
+# Mekanism 1.7.10 cannot start without ForgeMultipart (its cables are multiparts; NoClassDefFoundError in preInit without it, as in Forge).
+1.7.10 Mekanism-1.7.10-9.1.1.1031.jar
+1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal.jar
+1.7.10 appliedenergistics2-rv3-beta-6
+1.7.10 weaponmod-forge-1.7.10-1.26.0
+1.7.10 GrimoireOfGaia3-1.7.10-1.2.7
+1.7.10 ComputerCraft1.75
+1.7.10 witchery-1.7.10-0.24.1
+1.7.10 BaublesExpanded-2.1.4.jar

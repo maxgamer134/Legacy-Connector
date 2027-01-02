@@ -78,4 +78,35 @@ class LegacyPlayerPoseTest {
         }));
         assertEquals(0.75F, legacy.bipedLeftArm.rotateAngleX, "also after a handler that throws");
     }
+
+    /** A mod writes the walking swing again itself, without the idle breathing: the arm keeps today's pose (gliding, swimming), what it changes is copied. */
+    @Test
+    void onlyWhatTheModChangedReachesThePlayersModel() {
+        var plain = new legacyconnector.v1_7_10.net.minecraft.client.model.ModelRenderer(new ModelBiped(0.0F));
+        var still = new legacyconnector.v1_7_10.net.minecraft.client.model.ModelRenderer(new ModelBiped(0.0F));
+        var hooked = new legacyconnector.v1_7_10.net.minecraft.client.model.ModelRenderer(new ModelBiped(0.0F));
+        var out = new net.minecraft.client.model.geom.ModelPart(java.util.List.of(), java.util.Map.of());
+        still.rotateAngleX = 0.8F;
+        plain.rotateAngleX = 0.83F; // the swing and the breathing
+        hooked.rotateAngleX = 0.8F;
+        out.xRot = 0.1F; // today's pose, damped
+        assertFalse(LegacyPlayerPose.copy(hooked, plain, still, out));
+        assertEquals(0.1F, out.xRot);
+        hooked.rotateAngleZ = 0.5F;
+        assertTrue(LegacyPlayerPose.copy(hooked, plain, still, out));
+        assertEquals(0.5F, out.zRot);
+        assertEquals(0.1F, out.xRot, "the axis the mod left alone");
+        hooked.rotateAngleX = -3.0F;
+        LegacyPlayerPose.copy(hooked, plain, still, out);
+        assertEquals(-3.0F, out.xRot, "a pose of the mod's own");
+    }
+
+    /** 1.21.1 damps the walking swing of a gliding player; the old formula is computed with the damped amount. */
+    @Test
+    void theSwingOfAGlidingPlayerIsDamped() {
+        assertEquals(1.0F, LegacyPlayerPose.swing(1.0F, 0, 4.0F));
+        assertEquals(1.0F, LegacyPlayerPose.swing(1.0F, 4, 4.0F));
+        assertEquals(1.0F / 8000.0F, LegacyPlayerPose.swing(1.0F, 20, 4.0F), 1.0E-9F);
+        assertEquals(1.0F, LegacyPlayerPose.swing(1.0F, 20, 0.1F), "slow: not damped");
+    }
 }

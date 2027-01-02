@@ -181,7 +181,9 @@ public final class ItemCallbacks1122 {
     String creatorModId(net.minecraft.world.item.ItemStack stack) {
         try {
             String id = legacy.getCreatorModId(Stacks1122.fromModern(stack));
-            return id == null || id.isEmpty() ? null : id;
+            // the mod's id as the mod writes it (capitals) is not the one the game's list of mods has
+            return id == null || id.isEmpty() ? null : org.kylebeep.legacyconnector.core.CreatorMods.modern(id,
+                    org.kylebeep.legacyconnector.v1_12_2.UnitIds1122::modernModId, mod -> org.kylebeep.legacyconnector.core.LegacyMods.find(mod) != null);
         } catch (RuntimeException | LinkageError e) {
             failure("getCreatorModId", e);
             return null;

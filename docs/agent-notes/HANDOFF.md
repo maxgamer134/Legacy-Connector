@@ -7,9 +7,36 @@ Rules and commands live in [`CLAUDE.md`](../../CLAUDE.md) and [`AGENTS.md`](../.
 
 - [ ] GitHub: **admin** on `KyleBeep/Legacy-Connector` (settings, secrets) and write on [`Legacy-Connector-Extras`](https://github.com/KyleBeep/Legacy-Connector-Extras). Write access alone is enough to code, merge and start workflows.
 - [ ] Modrinth and CurseForge: member of both projects, with the right to upload versions and edit the description.
-- [ ] Repository secrets: `MODRINTH_TOKEN`, `CURSEFORGE_TOKEN` (publishing) and `CLAUDE_CODE_OAUTH_TOKEN` (the Claude workflows) belong to the owner's accounts. The new lead puts in their own. Never commit one.
+- [ ] Repository secrets: `MODRINTH_TOKEN`, `CURSEFORGE_TOKEN` (publishing) and `CLAUDE_CODE_OAUTH_TOKEN` (the Claude workflows) belong to the owner's accounts. The new lead puts in their own, see [Store tokens](#store-tokens-so-that-a-release-uploads-itself). Never commit one.
 - [ ] Decide who may release. So far only the maintainer orders a stable release.
 - [ ] Anything that exists only on the old machine is pushed (section 7).
+
+### Store tokens, so that a release uploads itself
+
+A stable release uploads its jar to CurseForge and Modrinth by itself: `release.yml` starts `publish.yml`, which uses the two secrets below. Nobody uploads files by hand. Nightlies never go to the stores.
+
+**CurseForge**
+
+1. The owner opens the project on [authors.curseforge.com](https://authors.curseforge.com), tab **Members**, **Add Member**, and picks a role that may upload files. The new lead accepts the invitation.
+   (CurseForge does not document which role is enough. If uploads are refused, this is the first thing to check.)
+2. The new lead signs in with **their own** account and makes a token at [authors.curseforge.com/#/settings/api-tokens](https://authors.curseforge.com/#/settings/api-tokens). Copy it at once into a password manager; whether the page shows it again is not documented.
+   Use a token from this page: that is the one the upload service asks for. A key from another CurseForge site is not documented to work.
+3. Put it into the repository (needs admin): GitHub, **Settings > Secrets and variables > Actions**, edit `CURSEFORGE_TOKEN`. Or `gh secret set CURSEFORGE_TOKEN -R KyleBeep/Legacy-Connector`, which asks for the value, so that it does not end up in the shell history.
+4. Nothing else changes: the project number `1763521` is in `publish.yml`. (A project's number is in the address of its overview page.)
+5. Check the token without uploading anything. The answer must be `200`:
+   `read -rs T; curl -s -o /dev/null -w '%{http_code}\n' -H "X-Api-Token: $T" https://minecraft.curseforge.com/api/game/versions; unset T`
+   This shows that the token is valid, not that the account may upload to this project. Only the next release shows that.
+
+**Modrinth:** the same with `MODRINTH_TOKEN`. Be a member of the project, then make a personal access token in Modrinth's account settings with the rights to create versions and to **write projects** (the description is updated with it too).
+Note its end date and renew it before.
+
+**If a store fails during a release:** open the failed "Publish release" run, mend the token, then repeat only that store, or the other one gets the file twice:
+`gh workflow run publish.yml -R KyleBeep/Legacy-Connector -f tag=v<version> -f only=curseforge`
+
+**What stays by hand:** the CurseForge **description**. The documented upload service has no call for it. After every change of `description.md`, paste `.github/description/curseforge.md` into the project's description editor (Markdown mode). Modrinth's
+description updates itself (`sync-description.yml`). Gallery pictures on both stores are by hand as well.
+
+When the new tokens work, the previous owner deletes theirs on both sites.
 
 ## 2. Set up a machine (about an hour)
 
@@ -81,9 +108,9 @@ the PR as merged. Read the diff first: a green check is not a review.
 
 Roadmap and order of versions: `CLAUDE.md`, "Roadmap and rules". Diagnostics plan: reference dumps from the real Forge, compared with the layer's (`docs/wiki/Diagnostics.md`).
 
-## 6. Where things stand (2027-01-01, evening; update this section)
+## 6. Where things stand (2027-01-02, about 12:30 UTC; update this section)
 
-Stable 0.6.4 (2027-01-01), built from master `f6341bb730`. maxgamer134 works daily through pull requests, mostly with Claude Code too; agree on who takes what on the issue itself.
+Stable 0.6.5 (2027-01-01), built from master `8ac6d937b6`; 0.6.4 came out a few hours before it and had the fault with worlds of 0.6.3. maxgamer134 works daily through pull requests, mostly with Claude Code too; agree on who takes what on the issue itself.
 
 **After 0.6.4:** reporters are asked to confirm the fixes of that day (#138 #233 #247 #308 #315 #328 #659 #732 #787 #788 #903). The maintainer does not want a client scene run only to confirm a fix: write one where
 the cause is unknown without it, and let the reporter confirm the rest.
@@ -91,18 +118,57 @@ the cause is unknown without it, and let the reporter confirm the rest.
 `reika1710`, `chromaticraft1710` and the client scenarios of the same names with `-start`). No further work planned.
 **SwiftBoot:** works beside the layer in three starts; replacing a translated jar that SwiftBoot holds open still needs a try on Windows.
 
-**Rotation:** agents go through all open issues until none is left; their rules are in `.claude/lead-scripts/rotation-0101.md` of the main checkout. Most issues wait for their reporters.
+**Rotation:** agents go through all open issues until none is left; their rules are in `.claude/lead-scripts/coding-only-0101.md` of the main checkout. Most issues wait for their reporters.
 
-| Branch | Work |
-|---|---|
-| `lead-round12` | next merge: wall gates of Redstone Control 2 (#138), Legends camera (#103), description in the mod list (#933), later blocks and items answer old mods (#751), 1.20.2 to 1.20.6 follow-up (#525) |
-| `lead-round13` | round 12 plus the smithing table picture (#934), Magic Crusade's dungeons (#848), TF2 scenes (#178) |
-| `w0101o-probe` | compatibility probe: mods whose dependency is not in the set are left out and the dependency is noted for the next run; cleans the published data of old local runs |
-| `w0101p-gaps`, `w0101p-own1165`, `w0101p-fabric` | mods that miss something in the automated results, no issue behind them (#751) |
+**0.6.5** holds rounds 8 to 17. **Known fault in 0.6.4 and 0.6.5:** a mod for 1.6.4 or older that reads a decimal number from its settings as a whole number stopped at the start. Repaired on master in round 19.
 
-**0.6.4 and worlds of 0.6.3:** pull request 932 (maxgamer134, a draft) reports that commit 15bae843a4 sorts 1.12.2 item subtypes differently, so some items of older worlds turn into another variant. Seen from
-the commits only, not reproduced. A 0.6.5 should follow when that pull request is ready.
+**On master since 0.6.5** (the next release would be 0.6.6; the maintainer has been asked and has not answered). The list in plain words is `.github/release-highlights.md`; rounds 18 to 98 are in; 99 and later are in test. In short:
+- the settings fault above; the maintainer's own FTB Infinity pack (EnderCore's mod list, cursor, tooltips, AE2's meteors, village walls); RedPower floor and Assembler buttons (#312); Mending on Tinkers' tools (#935, closed);
+- recipe pages of 1.13.2 to 1.18.2 mods in JEI, recipe results named by tag, The Midnight (#853, waiting for its reporter), render hooks of a mod that failed to set up are left out instead of ending the game;
+- 1.20.2 to 1.20.6: data packs, networking; Fabric: all 17 sets pass, Trinkets keeps its items. Create for 1.19.2 passes on a server only: in a client it is taken out (two `isAreaLoaded` defaults, scene `fabric1192-armor`; being repaired).
+
+- rounds 43 to 58: Zenith (Fabric 1.20.1) loads again and no longer crashes when the player moves (nightlies up to 910 did not load it, 911 and 912 crashed); Concerto's options screen; Curios, The One Probe and JEI for
+  1.13.2 to 1.16.5; old game rules (merged experience orbs, endless effects, explosions, the off hand, armour of 1.8.9 mods); more members for Forge 1.14.4 to 1.20.6 and Fabric 1.16.5 to 1.20.1; the gameplay gap recorder.
+- rounds 59 to 70: owners of pets for 1.13.2 to 1.15.2 mods, fields of 1.0 to 1.3.2 mods that shared a letter with a game field (#937), sneak clicks with an item for 1.2.5 mods, Forge 1.13.2 to 1.16.5 probe failures,
+  the scan at start that did not end with Cobblemon 1.19.2 (82 s now), and five Fabric mods the probe rated worse. The loader's unit tests have 1.5 GB since then (they ended in "Java heap space").
+- rounds 74 to 84: #178 (one-off moving sounds of old mods were never started far from 0,0,0), #939 (mobs on the old AI walk at 0.1; seen right in a client), #787 (a craft's energy was taken for its name tag; it was
+  despawned like an animal), #749 (the mod's button on the create-world screen), the real Forge lists (`real_forge_delta.py`, `tools/dev/real-forge/`), the driver and its client part.
+- rounds 85 to 98: #938 (chunks made by a thread of the mod, doors, mobs that stood still because the speed of a path was lost: `PathNavigate.speed`), #941 (Lord of the Rings 1.7.10: the fog asked for the biome colour
+  216 times a frame and the chunk's 256 biomes were read anew for each), #937 (numbered sheets `items1.png`), seven of nine points of #940, old item handlers without `getSlotLimit`, the comparison with the real Forge jars
+  finished, older interface members for Forge and Fabric, and the driver's finds of all versions.
+- `tools/dev/shim-members.txt.gz`: write it only from an index of Gradle's own build. One written from a hand-made compile failed the gate twice (52 static arrays that build alone had).
+
+**Decision (maintainer, 2027-01-02):** a brewing stand filled by a machine of a mod from before 1.9 brews without blaze powder (`brewing.legacyMachines`); by hand, by vanilla hoppers and by newer mods it keeps the game's rule.
+
+**Finding gaps without testing every function** (maintainer, 2027-01-02). Four tools, each with its own worklist:
+- the gameplay gap recorder (`core/degraded/Gaps`, loader `GapHooks1201`, shim lanes `GapMarksShim`): what was done in the game against which methods of a mod ran; `logs/legacyconnector-gameplay.txt`, `/legacyconnector gaps`.
+  All versions; a listener the mod never registered is still reported as a suspect (being changed);
+- the automatic driver (`core/drive`, `-Dlegacyconnector.drive=true`, 21 suites `drive-*`, scene command `drive <mod> <minutes>`): uses every block, item, entity, menu and command of a mod. `python tools/dev/drive_report.py <artifacts>` sums
+  up; workflow "Weekly driver". Its first full run (2027-01-02) found defects in nearly every version, worked on in `w0102s-drivefix-a` (1.13.2, 1.15.2), `-b` (1.7.10 to 1.12.2), `-c` (1.16.5 to 1.20.6), `-f` (Fabric);
+- `tools/compat/real_forge_delta.py`: the real Forge jars of 1.7.10 and 1.12.2 against our API, lists in `tools/dev/real-forge/`;
+- `docs/wiki/Behaviour-Changes.md` with `tools/dev/agent-tasks/behaviour-changes-open.tsv`: what the game changed from Beta 1.8 to 1.21.1 and what the layer does about it.
+
+**In work** (agents' branches `w0101s-*` and `w0102s-*`, notes in their commit messages):
+- #938 Chocolate Quest Repoured (1.12.2): the second generator pass for the deep layer may make a second copy of each dungeon, because the mod builds later than it plans; `w0102s-i938g`;
+- #941: swinging at the air, spawner items and villages on a superflat world, animated ores: round 99, scenes `lotr1710-swing`, `lotr1710-spawner-items`; the same "never below 0" faults elsewhere: `w0102s-belowzero`;
+- #942 (1.12.2): mixin files a mod asks for only beside another mod are applied although that mod is missing; `w0102s-i942`;
+- #940 SCPCraft (1.4.6): blinking and the SCP-409 damage are lines the mod wrote into the game's own methods; `w0102s-i937e`;
+- #787: energy, vanishing and name tags are confirmed by the reporter; the craft still jumps every 3 to 4 seconds (video on the issue); `w0102s-i787b`;
+- Create for Fabric 1.19.2: armour and moving parts are drawn (round 99, scene `fabric1192-armor`);
+- overrides the 1.21.1 game no longer calls, for the in-place versions: `w0102s-deadoverrides`; the driver in a real client: `w0102s-driver7`;
+- Techguns 1.12.2: the maintainer misses the gore effects; in the scenes `techguns1122-gore*` every kill that should show them does. Nothing to repair without a log of that game;
+- large jars (Pixelmon 1.16.5) need more than 2 GB to translate, because all their files are held in memory;
+- Fabric: chunk spawn rules for 1.16.5 and 1.18.2, armour textures, probe failures of 1.16.5 and 1.18.2;
+- 1.20.2 to 1.20.6: stand-ins that differ in shape or are never fired; Forge 1.13.2 to 1.16.5 probe failures, second part.
+- Known and not started: The Bumblezone's 1.18.2 generator, LoTAS 1.7.10 (copies the whole world launch), Replay Mod's image library (needs `lwjgl-tinyexr`, about 625 KB, in our jar), the baseline of the suite `mixed`.
+
+A file that the loader writes into translated jars must be in `IGNORE` of `tools/dev/check_runtime_resources.py`; the gate finds it only at its end.
+
+Before every release run the sets for old versions too (`old147a`, `old147b`, `old152a`, `old164a`, `fam*`): a short release check missed the settings fault twice.
+
 **Website (maintainer, 2027-01-01):** the automated results show Modrinth downloads only: no local pack runs, no libraries with a native 1.21.1 build, no mods whose dependency was missing.
+Missing dependencies are noted in `docs/data/probe-wanted.json` (on `site-data`) and pinned in `tools/compat/probe-deps.tsv`; a mod that needs another build of its library is probed again beside it (`probe-builds.tsv`).
+The probe runs as three jobs one after the other, because one job does not fit into GitHub's six hours.
 
 **With maxgamer134 (do not assign):** #132, #151, #311, #397, #666, #790, #838, #847, #889, and RFC 3 about saved data (#744).
 **Still unexplained:** #919, GregTech 4 ends at the start without a crash report. Pull request 922 repaired other faults of the mod; the reported crash did not happen in six starts.

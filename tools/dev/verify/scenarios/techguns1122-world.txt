@@ -1,0 +1,74 @@
+# Techguns 1.12.2 in a new normal world (seed 1710): the five ores of basicore (copper, tin, lead, uranium, titanium; 12, 10, 8, 4 and 5 veins a chunk), and the
+# structures the mod's IWorldGenerator places at every chunk whose coordinates are multiples of 16 (small), 32 (medium) and 64 (big) where the ground is flat
+# enough, in the Nether at multiples of 8/16/24. Chests carry the mod's loot tables, its spawners (tg_spawner) bring its mobs when a player comes near.
+# Which candidates are flat enough depends on the terrain, so the counts are over all of them.
+# judge: world-structure: a building of the mod standing on the ground, whole (walls and floors meet, no part cut off at a chunk border);
+# world-spawner: the mod's mobs near its spawner.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+player: safe
+world: minecraft:normal
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function/function$ :: typeof R.client+'/'+typeof T.give
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /difficulty normal
+wait 100
+expect ^meta=0=\d{2,} meta=1=\d{2,} meta=2=\d{2,} meta=3=\d+ meta=4=\d+ :: R.onServer(function(p){return T.ores(p,2);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',0,0);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',16,0);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',0,16);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',16,16);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',-16,0);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',0,-16);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',-16,-16);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',16,-16);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',-16,16);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',32,0);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',0,32);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',32,32);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',-32,0);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',-32,-32);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',64,0);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'overworld',0,64);})
+# chests of the mod's structures, each with its own table, and spawners
+expect ^CHESTS [1-9] :: R.onServer(function(p){return 'CHESTS '+T.found.chests.length+' spawners '+T.found.spawners.length+' '+JSON.stringify(T.found);})
+expect ^LOOT [1-9]\d* of :: R.onServer(function(p){return T.loot(p);})
+# spectator: the camera stays where it is put, above the building and looking down on it
+cmd /gamemode spectator @s
+expect ^LOOKING :: R.onServer(function(p){var c=T.found.chests[0];if(!c)return 'none';p.teleportTo(p.serverLevel(),c[0]+0.5,c[1]+16,c[2]-11.5,0,55);return 'LOOKING '+c;})
+wait 200
+shot world-structure
+# the same place with the trees taken away, and what is there in numbers: blocks of the mod around the chest, its height, the ground beside it
+expect ^BUILT [1-9]\d* :: R.onServer(function(p){var c=T.found.chests[0],l=p.serverLevel(),BP=Java.type('net.minecraft.core.BlockPos'),air=Java.type('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState(),mod=0,built=0,top=[];for(var x=c[0]-20;x<=c[0]+20;x++)for(var z=c[2]-20;z<=c[2]+20;z++)for(var y=c[1]-6;y<=c[1]+30;y++){var q=new BP(x,y,z),s=l.getBlockState(q),n=String(s.getBlockHolder().getRegisteredName());if(/_leaves|_log$/.test(n)){l.setBlock(q,air,18);continue;}if(n.indexOf('techguns:')===0)mod++;else if(!/air|grass|dirt|stone$|water|gravel|sand$|ore|fern|flower|tulip|poppy|dandelion/.test(n))built++;}[[-20,0],[20,0],[0,-20],[0,20]].forEach(function(d){var y=c[1]+30;while(y>0&&l.getBlockState(new BP(c[0]+d[0],y,c[2]+d[1])).isAir())y--;top.push(y);});return 'BUILT '+(mod+built)+' techguns '+mod+' other '+built+', chest at y '+c[1]+', ground 20 blocks off at '+top.join(' ');})
+wait 40
+shot world-structure-cleared
+cmd /gamemode creative @s
+expect ^spawners [1-9] :: R.onServer(function(p){return 'spawners '+T.found.spawners.length;})
+expect ^AT :: R.onServer(function(p){var c=T.found.spawners[0];if(!c)return 'none';p.teleportTo(p.serverLevel(),c[0]+0.5,c[1]+2,c[2]-4.5,0,25);return 'AT '+c;})
+wait 400
+expect ^MOBS techguns: :: R.onServer(function(p){return 'MOBS '+T.entities(p,'^techguns:');})
+shot world-spawner
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',0,0);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',8,8);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',16,0);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',0,16);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',16,16);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',-16,0);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',0,-16);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',-16,-16);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',24,24);})
+# medium candidates (multiples of 10): the buildings with chests and the ghast spawner
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',10,10);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',20,0);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',0,20);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',-10,0);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',0,-10);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',20,20);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',-20,-20);})
+expect ^REGION :: R.onServer(function(p){return T.region(p,'nether',30,30);})
+expect ^NETHER true :: R.onServer(function(p){var n=T.found.chests.concat(T.found.spawners).filter(function(c){return c[3]==='nether';}).length;return 'NETHER '+(n>0||T.found.netherBlocks>0)+' chests+spawners '+n+' blocks '+T.found.netherBlocks;})
+logabsent (?i)(far chunk|outside the generation region)
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

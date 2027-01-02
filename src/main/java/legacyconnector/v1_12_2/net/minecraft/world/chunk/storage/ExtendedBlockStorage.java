@@ -66,7 +66,7 @@ public class ExtendedBlockStorage {
         mcc$charsRead = false;
         BlockStateContainer own = mcc$own;
         if (mcc$chunk != null) {
-            mcc$chunk.setBlockState(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos((mcc$chunk.x << 4) + (x & 15), mcc$bottom + (y & 15),
+            mcc$chunk.mcc$setStored(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos((mcc$chunk.x << 4) + (x & 15), mcc$bottom + (y & 15),
                     (mcc$chunk.z << 4) + (z & 15)), state);
             return;
         }

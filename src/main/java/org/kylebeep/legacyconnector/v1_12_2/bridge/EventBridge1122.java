@@ -70,6 +70,7 @@ public final class EventBridge1122 {
         IEventBus bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
         WrittenBookRepairCommand1122.register(bus);
         WorldPlayers1122.register(bus);
+        ChunkKeep1122.register(bus);
         org.kylebeep.legacyconnector.core.LegacyArrowKnockback.register(bus);
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.dropWaitingTicks());
         bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) -> serverTick(TickEvent.Phase.START));
@@ -647,6 +648,7 @@ public final class EventBridge1122 {
                 var world = WorldBridge1122.wrap(level);
                 var provider = legacyconnector.v1_12_2.net.minecraft.world.World.mcc$get$provider(world);
                 if (provider != null) provider.onWorldUpdateEntities();
+                ChunkKeep1122.tick((net.minecraft.server.level.ServerLevel) level, world);
             } catch (RuntimeException e) {
                 if (WARNED_PROVIDER_TICK.compareAndSet(false, true)) LOG.warn("A world provider's onWorldUpdateEntities failed: {}", e.toString());
             }
@@ -723,7 +725,8 @@ public final class EventBridge1122 {
             bus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
                 if (e.getConnection() == null) return;
                 if (wants(FMLNetworkEvent.ClientDisconnectionFromServerEvent.class))
-                    post(new FMLNetworkEvent.ClientDisconnectionFromServerEvent(legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(e.getConnection())));
+                    org.kylebeep.legacyconnector.core.client.LeavingServer.during(e.getConnection().isMemoryConnection(), () ->
+                            post(new FMLNetworkEvent.ClientDisconnectionFromServerEvent(legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(e.getConnection()))));
             });
             bus.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) -> org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.hideNoCooldownLine(e));
             bus.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) -> itemTooltip(e));

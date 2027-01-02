@@ -120,7 +120,8 @@ public class PotionEffect implements Comparable<PotionEffect> {
         if (id == null) return null;
         Potion potion = Potion.getPotionFromResourceLocation(id.toString());
         if (potion == null) return null;
-        var effect = new PotionEffect(potion, e.getDuration(), e.getAmplifier(), e.isAmbient(), e.isVisible());
+        var effect = new PotionEffect(potion, org.kylebeep.legacyconnector.core.EndlessEffects.shown(e.getDuration()), e.getAmplifier(), e.isAmbient(), e.isVisible());
+        effect.isPotionDurationMax = e.isInfiniteDuration();
         effect.mcc$curativeItems = org.kylebeep.legacyconnector.v1_12_2.entity.Cures1122.own(e.getCures());
         return effect;
     }
@@ -131,7 +132,7 @@ public class PotionEffect implements Comparable<PotionEffect> {
         if (modern == null) return null;
         // an object of a mod's own class stays on the entity and is asked itself
         var instance = getClass() == PotionEffect.class
-                ? new net.minecraft.world.effect.MobEffectInstance(modern, duration, amplifier, isAmbient, showParticles)
+                ? new net.minecraft.world.effect.MobEffectInstance(modern, org.kylebeep.legacyconnector.core.EndlessEffects.given(duration, isPotionDurationMax), amplifier, isAmbient, showParticles)
                 : new org.kylebeep.legacyconnector.core.OwnEffectInstance(modern, new mcc$Own(this));
         // the items this effect names (changed through it, or a mod's own class of effect); the potion's are in the new instance already
         if (mcc$curativeItems != null || getClass() != PotionEffect.class) {

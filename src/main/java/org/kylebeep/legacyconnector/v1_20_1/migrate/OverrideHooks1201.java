@@ -91,13 +91,15 @@ public final class OverrideHooks1201 {
     public static void onItemAttributes(ItemAttributeModifierEvent event) {
         ItemStack stack = event.getItemStack();
         var item = stack.getItem();
-        if (!(item instanceof LegacyStackAttributeSource) && !(item instanceof LegacyAttributeSource)) return;
+        if (!(item instanceof LegacyStackAttributeSource) && !(item instanceof LegacyAttributeSource) && !(item instanceof LegacyFabricAttributeSource)) return;
         if (ItemTagKeys.ownModifiers(stack)) return; // a component that only hides the default ones is not the stack's own
         if (FAILED_ATTRIBUTES.contains(item.getClass())) return;
         try {
             ItemAttributeModifiers modifiers;
             if (item instanceof LegacyStackAttributeSource source) {
                 modifiers = convertSlots(slot -> source.getAttributeModifiers(slot, stack));
+            } else if (item instanceof LegacyFabricAttributeSource source) {
+                modifiers = convertSlots(slot -> source.getAttributeModifiers(stack, slot));
             } else {
                 if (item.components().getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).modifiers().isEmpty()) return;
                 modifiers = convert((LegacyAttributeSource) item);

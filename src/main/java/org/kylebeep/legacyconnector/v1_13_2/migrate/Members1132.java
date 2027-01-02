@@ -60,8 +60,9 @@ public final class Members1132 {
     // ------------------------------------------------------------------ levels
 
     /** {@code world.isBlockLoaded(pos, allowEmpty)}. */
-    public static boolean isLoaded(Level level, BlockPos pos, boolean allowEmpty) {
-        return level.isLoaded(pos);
+    @SuppressWarnings("deprecation")
+    public static boolean isLoaded(net.minecraft.world.level.LevelReader level, BlockPos pos, boolean allowEmpty) {
+        return level.hasChunkAt(pos);
     }
 
     /** {@code world.getPlayers(class, filter)}. */

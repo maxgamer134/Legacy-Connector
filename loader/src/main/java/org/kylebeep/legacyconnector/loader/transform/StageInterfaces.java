@@ -214,9 +214,12 @@ public final class StageInterfaces {
      * rejected, its methods never reach the target, and every caller of them fails ({@code NoSuchMethodError} on {@code click}). It becomes an abstract
      * class below Object with the same interfaces: default methods are ordinary methods, abstract (shadow) methods stay abstract, and its calls on itself
      * lose the interface flag. Returns 1 when it changed.
+     *
+     * <p>An interface of accessors and invokers only stays one: Mixin takes it on a class, and the mod calls and casts to it as an interface. Its target may
+     * only look like a former interface (1.16's {@code SimpleReloadableResourceManager}, a class, has the name 1.21.1 gave the interface beside it).
      */
     static int mixinOnClass(ClassNode node, Set<String> classes) {
-        if (classes.isEmpty() || (node.access & Opcodes.ACC_INTERFACE) == 0 || !Mixin1201.isMixin(node)) return 0;
+        if (classes.isEmpty() || (node.access & Opcodes.ACC_INTERFACE) == 0 || !Mixin1201.isMixin(node) || StandInAccessors1201.accessorOnly(node)) return 0;
         java.util.List<String> targets = Mixin1201.targetsOf(node);
         if (targets.isEmpty() || !classes.containsAll(targets)) return 0;
         node.access &= ~Opcodes.ACC_INTERFACE;

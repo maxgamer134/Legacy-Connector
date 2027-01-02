@@ -43,3 +43,5 @@ virtual	=net/minecraft/inventory/Container	putStacksInSlots	([L{S}net/minecraft/
 special	=net/minecraft/inventory/Container	putStacksInSlots	([L{S}net/minecraft/item/ItemStack;)V	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	superPutStacksInSlots
 static	net/minecraft/potion/PotionType	getID	(L{S}net/minecraft/potion/PotionType;)I	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	potionTypeId
 static	net/minecraftforge/common/util/EnumHelper	addEnchantmentType	(Ljava/lang/String;)L{S}net/minecraft/enchantment/EnumEnchantmentType;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	addEnchantmentType
+# --- FML up to 1.10.2 told the effective side by the thread's name; 1.11.2 on by the thread group, which started threads inherit (the shim's default)
+virtual	=net/minecraftforge/fml/common/FMLCommonHandler	getEffectiveSide	()L{S}net/minecraftforge/fml/relauncher/Side;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	getEffectiveSide

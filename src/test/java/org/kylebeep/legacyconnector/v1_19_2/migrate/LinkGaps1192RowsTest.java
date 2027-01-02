@@ -65,6 +65,7 @@ class LinkGaps1192RowsTest {
         // 155: and Forge's getTooltipFont
         // 154: PlaceRecipe.placeRecipe goes by the row of 1.20.1, which keeps the super call (BridgedSuperCallTest)
         // 155: and the entity data packet's own list
-        assertEquals(155, checked);
+        // 157: and oωo's screen focus and registry mapping
+        assertEquals(157, checked);
     }
 }

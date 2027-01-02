@@ -113,7 +113,7 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_7_10
     }
 
     @Override
-    public EntityAgeable createChild(EntityAgeable mate) {
+    public EntitySheep createChild(EntityAgeable mate) {
         EntitySheep child = new EntitySheep(worldObj());
         child.setFleeceColor(mate instanceof EntitySheep other ? mcc$mixedColor(other) : getFleeceColor());
         return child;

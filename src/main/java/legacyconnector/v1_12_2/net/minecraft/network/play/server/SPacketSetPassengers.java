@@ -23,6 +23,15 @@ public class SPacketSetPassengers implements Packet<INetHandlerPlayClient> {
         return entityId;
     }
 
+    public int getEntityId() {
+        return entityId;
+    }
+
+    public int[] getPassengerIds() {
+        var e = entity == null ? null : entity.mcc$modern();
+        return e == null ? new int[0] : e.getPassengers().stream().mapToInt(net.minecraft.world.entity.Entity::getId).toArray();
+    }
+
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
         entityId = buf.readVarInt();

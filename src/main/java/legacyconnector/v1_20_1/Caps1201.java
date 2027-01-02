@@ -208,13 +208,19 @@ public final class Caps1201 {
         if (unbuilt(recv)) return LazyOptional.empty();
         LazyOptional<T> container = containerDefault ? defaultContainerHandler(recv, cap, side) : null;
         if (container != null) return container;
+        // Forge's living entities, horses and container carts answered for their own items before what mods attached to them
+        if (askNeoForge && cap == (Object) ForgeCapabilities.ITEM_HANDLER && recv instanceof Entity e && e.isAlive()
+                && ofTheGame(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType())) && !BRIDGING.get().contains(recv)) {
+            LazyOptional<T> own = entityHandler(e, cap, side);
+            if (own.isPresent()) return own;
+        }
         List<ICapabilityProvider> attached = attached(recv);
         if (attached != null) {
             for (ICapabilityProvider p : attached) {
                 // a handler may attach the object itself (it is its own provider, as on Forge): asking it again would not end
                 if (p == recv) continue;
                 LazyOptional<T> lo = p.getCapability(cap, side);
-                if (lo.isPresent()) return lo;
+                if (Capability.mcc$answers(cap, lo)) return lo;
             }
         }
         // a capability field a mod never filled (Forge compared it by identity, so its providers answered nothing): no NeoForge capability to ask
@@ -226,16 +232,21 @@ public final class Caps1201 {
             if (game && be.isRemoved()) return LazyOptional.empty();
             return (LazyOptional<T>) handed(be, cap, side, game && cap.mcc$view == null, () -> c.getCapability(be.getLevel(), be.getBlockPos(), be.getBlockState(), be, context(c, side)));
         } else if (recv instanceof Entity e && cap.mcc$entity != null) {
-            EntityCapability c = cap.mcc$entity;
-            // (a horse gets another inventory with a chest)
-            boolean game = cap.mcc$view == null && !(e instanceof net.minecraft.world.entity.animal.horse.AbstractHorse)
-                    && ofTheGame(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()));
-            return (LazyOptional<T>) handed(e, cap, side, game, () -> c.getCapability(e, context(c, side)));
+            return entityHandler(e, cap, side);
         } else if (recv instanceof ItemStack stack && cap.mcc$item != null) {
             ItemCapability c = cap.mcc$item;
             return LazyOptional.ofNullable((T) seen(cap, c.getCapability(stack, context(c, side))));
         }
         return LazyOptional.empty();
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static <T> LazyOptional<T> entityHandler(Entity e, Capability<T> cap, Direction side) {
+        EntityCapability c = cap.mcc$entity;
+        // (a horse gets another inventory with a chest)
+        boolean game = cap.mcc$view == null && !(e instanceof net.minecraft.world.entity.animal.horse.AbstractHorse)
+                && ofTheGame(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()));
+        return (LazyOptional<T>) handed(e, cap, side, game, () -> c.getCapability(e, context(c, side)));
     }
 
     /** What a mod sees of a handler: the handler, or for one of several types a library merged into one the view of that type (null: nothing of the kind). */
@@ -706,7 +717,7 @@ public final class Caps1201 {
             public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
                 for (ICapabilityProvider p : list) {
                     LazyOptional<T> lo = p.getCapability(cap, side);
-                    if (lo.isPresent()) return lo;
+                    if (Capability.mcc$answers(cap, lo)) return lo;
                 }
                 return LazyOptional.empty();
             }

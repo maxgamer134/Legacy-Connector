@@ -385,6 +385,8 @@ S	net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer	renderArmorPiec
 # Forge's HumanoidArmorLayer.getArmorResource (1.13 to 1.20.1) named the texture of each piece: put back by HumanoidArmorResourceLegacy1201Mixin, asked where the
 # piece is drawn (ArmorTexture1201)
 E	net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer	getArmorResource	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;	public
+# the game's own getArmorLocation up to 1.20.1 (Fabric mods' armour textures: Porting Lib, KubeJS): put back by the same mixin, asked with 1.21.1's choice
+E	net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer	getArmorLocation	(Lnet/minecraft/world/item/ArmorItem;ZLjava/lang/String;)Lnet/minecraft/resources/ResourceLocation;	private
 # NeoForge 1.21.1 draws an armour piece in a renderArmorPiece with the six animation values added and keeps 1.20.1's beside it, deprecated and called by
 # nobody (flag uncalled): hooks that draw a mod's own armour model follow the drawn one. Forge 1.20.1's renderModel call of a layer (item, foil flag, tint
 # floats, texture) is the one with the tint as an int there; only points follow, a handler that takes the call's arguments does not
@@ -446,6 +448,10 @@ C	net/minecraft/world/level/dimension/DimensionType	defaultNetherGenerator	org/k
 C	net/minecraft/world/level/dimension/DimensionType	defaultEndGenerator	org/kylebeep/legacyconnector/v1_16_5/world/DimensionTypes1165	-
 # Advancement.Builder.fromJson (an advancement is read with a codec since 1.20.2): the layer's method with its locals, asked for every advancement read
 C	net/minecraft/advancements/Advancement$Builder	fromJson	org/kylebeep/legacyconnector/v1_20_1/migrate/AdvancementJson1201	locals
+# the overloads the stand-in has (Forge read with the three-argument one, Fabric and the game with two). Flag "overloads": these rows are all the
+# stand-in has of the name, so an @Inject whose arguments are neither leaves its mixin out
+C	net/minecraft/world/item/crafting/RecipeManager	fromJson(Lnet/minecraft/resources/ResourceLocation;Lcom/google/gson/JsonObject;Lnet/neoforged/neoforge/common/conditions/ICondition$IContext;)Lnet/minecraft/world/item/crafting/Recipe;	org/kylebeep/legacyconnector/v1_20_1/migrate/RecipeJson1201	locals	fromJson	overloads
+C	net/minecraft/world/item/crafting/RecipeManager	fromJson(Lnet/minecraft/resources/ResourceLocation;Lcom/google/gson/JsonObject;)Lnet/minecraft/world/item/crafting/Recipe;	org/kylebeep/legacyconnector/v1_20_1/migrate/RecipeJson1201	locals	fromJson	overloads
 C	net/minecraft/world/item/crafting/RecipeManager	fromJson	org/kylebeep/legacyconnector/v1_20_1/migrate/RecipeJson1201	locals
 # H TAB owner TAB name(old desc) TAB stand-in: a mixin with an injector of that old method moves to the layer's stand-in of the old class as a whole.
 # 1.16's end biome source (Abnormals Core places its end biomes there)
@@ -595,6 +601,12 @@ W	terrablender/config/Config	addNumber	(Ljava/lang/String;Ljava/lang/String;Ljav
 W	net/minecraft/client/renderer/GameRenderer	renderItemInHand	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/Camera;F)V	net/minecraft/client/renderer/GameRenderer	renderItemInHand	(Lnet/minecraft/client/Camera;FLorg/joml/Matrix4f;)V	0,MixinTargetCompat.freshPoseStack@,1,2
 # the same call as an @At target of an @Inject / @ModifyExpressionValue (Alex's Caves ac_renderLevel before the hand is drawn): the injection point follows the call to its 1.21.1 signature
 A	net/minecraft/client/renderer/GameRenderer	renderItemInHand	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/Camera;F)V	renderItemInHand	(Lnet/minecraft/client/Camera;FLorg/joml/Matrix4f;)V
+# 1.18.2 and 1.16.5 passed a java.util.Random (1.16.5 also the biome itself and the chunk as two ints)
+M	net/minecraft/world/level/NaturalSpawner	spawnMobsForChunkGeneration	(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/Holder;Lnet/minecraft/world/level/ChunkPos;Ljava/util/Random;)V	(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/Holder;Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/util/RandomSource;)V	0,1,2,org/kylebeep/legacyconnector/v1_18_2/migrate/Random1182.random@3
+M	net/minecraft/world/level/NaturalSpawner	spawnMobsForChunkGeneration	(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/level/biome/Biome;IILjava/util/Random;)V	(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/Holder;Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/util/RandomSource;)V	0,MixinTargetCompat.biomeOf@1,MixinTargetCompat.chunkX@2,MixinTargetCompat.chunkZ@2,org/kylebeep/legacyconnector/v1_18_2/migrate/Random1182.random@3
+# Vanilla 1.20.1's chunk generation asked mob.checkSpawnRules and mob.checkSpawnObstruction; NeoForge asks EventHooks.checkSpawnPosition (an event, then both):
+# a @Redirect of the rules (Architectury's check-spawn event) answers for the rules, the event and the space are asked after it
+W	net/minecraft/world/entity/Mob	checkSpawnRules	(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/world/entity/MobSpawnType;)Z	net/neoforged/neoforge/event/EventHooks	checkSpawnPosition	(Lnet/minecraft/world/entity/Mob;Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/entity/MobSpawnType;)Z	0,MixinTargetCompat.levelOf@1,2		static,combine=MixinTargetCompat.chunkSpawnPosition,in=spawnMobsForChunkGeneration
 # ServerEntity.sendPairingData sends each packet through NeoForge's acceptor (accept answers the acceptor), no longer a Consumer (sendChanges still broadcasts through one)
 W	java/util/function/Consumer	accept	(Ljava/lang/Object;)V	net/neoforged/neoforge/network/bundle/PacketAndPayloadAcceptor	accept	(Lnet/minecraft/network/protocol/Packet;)Lnet/neoforged/neoforge/network/bundle/PacketAndPayloadAcceptor;	MixinTargetCompat.packetSink@0,1		in=sendPairingData
 # Forge 1.20.1 ended a packet of a channel nobody owns in handleCustomPayload, at the client's "Unknown custom packet identifier" warning and the server's
@@ -1618,8 +1630,12 @@ W	net/minecraft/client/gui/components/PlayerTabOverlay	renderPingIcon	(Lcom/moja
 S	net/neoforged/neoforge/server/ServerLifecycleHooks	lambda$runModifiers$5	(Ljava/util/List;Lnet/minecraft/core/Holder$Reference;)V	lambda$runModifiers$*	(Ljava/util/List;Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/core/Registry;Ljava/util/Set;Lnet/minecraft/core/Holder$Reference;)V	Lnet/neoforged/neoforge/common/world/ModifiableBiomeInfo;applyBiomeModifiers(	Lnet/neoforged/neoforge/common/world/ModifiableBiomeInfo;applyBiomeModifiers(Lnet/minecraft/core/Holder;Ljava/util/List;Lnet/minecraft/core/RegistryAccess;)Z
 # RecipeManager.getRecipesFor takes a RecipeInput since 1.21 (the smithing menu still asks it and stores the list)
 A	net/minecraft/world/item/crafting/RecipeManager	getRecipesFor	(Lnet/minecraft/world/item/crafting/RecipeType;Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;)Ljava/util/List;	getRecipesFor	(Lnet/minecraft/world/item/crafting/RecipeType;Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/world/level/Level;)Ljava/util/List;
+# 1.20.1 took a Player; only a server player ever arrived (a hook of the start, or of the found entry: Trinkets' worn items)
+# gone=: 1.21.1 makes no call of the found entry any more, so a hook of one (Porting Lib's) is left out as before this row; Mixin cannot apply it
+M	net/minecraft/world/entity/ExperienceOrb	repairPlayerItems	(Lnet/minecraft/world/entity/player/Player;I)I	(Lnet/minecraft/server/level/ServerPlayer;I)I	0,1		narrowed,sameLocals=Ljava/util/Optional;,gone=java/util/Map$Entry
 # the item an orb mends: 1.20.1 kept the found entry (slot, stack) in the local slot 3, 1.21.1 keeps the optional EnchantedItemInUse there
 V	net/minecraft/world/entity/ExperienceOrb	repairPlayerItems	(Lnet/minecraft/server/level/ServerPlayer;I)I	Ljava/util/Map$Entry;	Ljava/util/Optional;	MixinTargetCompat.enchantedEntry	MixinTargetCompat.enchantedItem	slot=3:3
+V	net/minecraft/world/entity/ExperienceOrb	repairPlayerItems	(Lnet/minecraft/world/entity/player/Player;I)I	Ljava/util/Map$Entry;	Ljava/util/Optional;	MixinTargetCompat.enchantedEntry	MixinTargetCompat.enchantedItem	slot=3:3
 # 1.20.1 PointedDripstoneBlock.maybeFillCauldron is maybeTransferFluid (same parameters, called from randomTick the same way)
 R	net/minecraft/world/level/block/PointedDripstoneBlock	maybeFillCauldron	maybeTransferFluid
 # the effect packet writes itself with registries; its reading hook moves by itself, and one without the other breaks the stream
@@ -1961,3 +1977,9 @@ A	net/minecraft/world/entity/LivingEntity	knockback	(Lnet/minecraft/world/entity
 # ServerLevel ran a scheduled tick from its TickNextTickData until 1.17.1; 1.18 hands over its place and its block or fluid
 M	net/minecraft/server/level/ServerLevel	tickBlock	(Lorg/kylebeep/legacyconnector/v1_17_1/migrate/TickNextTickData1171;)V	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;)V	org/kylebeep/legacyconnector/v1_17_1/migrate/ServerTickList1171.runningBlock@0+1
 M	net/minecraft/server/level/ServerLevel	tickLiquid	(Lorg/kylebeep/legacyconnector/v1_17_1/migrate/TickNextTickData1171;)V	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/Fluid;)V	org/kylebeep/legacyconnector/v1_17_1/migrate/ServerTickList1171.runningFluid@0+1		name=tickFluid
+# Entity.move set the field onGround after the collision (through 1.19.4); 1.21.1 calls setOnGroundWithMovement there. An @Inject at the first access of
+# the field (a mod clearing its own flag on landing) moves to that call; a handler capturing locals stays (they are others here)
+S	net/minecraft/world/entity/Entity	move	(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V	move	(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V	Lnet/minecraft/world/entity/Entity;onGround:	Lnet/minecraft/world/entity/Entity;setOnGroundWithMovement(ZLnet/minecraft/world/phys/Vec3;)V				0			nolocals
+# up to 1.19.2 a screen drew its labels with a pose stack: a hook beside that call (Architectury's foreground event)
+A	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	renderLabels	(Lcom/mojang/blaze3d/vertex/PoseStack;II)V	renderLabels	(Lnet/minecraft/client/gui/GuiGraphics;II)V
+A	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	renderBg	(Lcom/mojang/blaze3d/vertex/PoseStack;FII)V	renderBg	(Lnet/minecraft/client/gui/GuiGraphics;FII)V

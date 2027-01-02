@@ -48,6 +48,39 @@ public final class Mc120xJars {
         return found != null && enabled(found) ? found : null;
     }
 
+    /** Classes Minecraft had from a release on; only those whose older form the layer translates differently. */
+    private static final java.util.Map<String, List<String>> FIRST_IN = java.util.Map.of("1.20.3", List.of("net/minecraft/client/gui/components/Checkbox$Builder",
+            "net/minecraft/world/scores/ScoreHolder", "net/minecraft/world/scores/ScoreAccess"));
+
+    /**
+     * The release {@code found}, or a later one of the stated range whose classes the jar names: a metadata range that starts at a release older than the
+     * one the jar was built with (a template's lower bound) would otherwise choose the older release's tables. A version folder keeps its say.
+     */
+    static String byClasses(java.util.zip.ZipFile zip, Path path, String mc, String found) {
+        if (folderOf(path) != null || mc == null) return found;
+        String later = found;
+        for (var marker : FIRST_IN.entrySet()) {
+            if (marker.getKey().compareTo(later) <= 0 || !holds(mc, marker.getKey()) || !enabled(marker.getKey()) || !names(zip, marker.getValue())) continue;
+            later = marker.getKey();
+        }
+        return later;
+    }
+
+    /** Whether a class of the jar names one of {@code classes} (they stand in its constant pool as they are written). */
+    private static boolean names(java.util.zip.ZipFile zip, List<String> classes) {
+        for (var entries = zip.entries(); entries.hasMoreElements();) {
+            var entry = entries.nextElement();
+            if (!entry.getName().endsWith(".class")) continue;
+            try (var in = zip.getInputStream(entry)) {
+                String bytes = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.ISO_8859_1);
+                if (classes.stream().anyMatch(bytes::contains)) return true;
+            } catch (java.io.IOException e) {
+                return false; // the translation reports a jar it cannot read
+            }
+        }
+        return false;
+    }
+
     private static String detect(Path path, String mc, int forgeMajor, String neoForgeRange) {
         String folder = folderOf(path);
         boolean stated = mc != null && !mc.isBlank() && !mc.contains("${") && !LegacyJarInspector.namesNoVersion(mc);

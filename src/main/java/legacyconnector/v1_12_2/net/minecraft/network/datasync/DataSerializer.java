@@ -11,5 +11,8 @@ public interface DataSerializer<T> {
 
     DataParameter<T> createKey(int id);
 
-    T copyValue(T value);
+    /** Not abstract: a serializer before Minecraft 1.12 has no such method, and its values were not copied. */
+    default T copyValue(T value) {
+        return value;
+    }
 }

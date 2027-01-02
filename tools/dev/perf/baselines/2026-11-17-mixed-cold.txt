@@ -36,19 +36,19 @@
       0.1%               4  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.link
       0.1%               4  legacyconnector.v1_7_10.net.minecraft.world.gen.MapGenCaves.func_151541_a
     ... with their direct caller:
-      0.4%              18  legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getKey  <-  com.dhanantry.scapeandrunparasites.util.ParasiteEventEntity.checkEntity
+      0.4%              18  legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getKey  <-  com.example.mobmod.Mob.tick
       0.3%              16  org.kylebeep.legacyconnector.loader.transform.LegacyRemapper.map  <-  org.objectweb.asm.commons.Remapper.mapType
-      0.2%              12  legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getKey  <-  com.dhanantry.scapeandrunparasites.entity.ai.misc.EntityParasiteBase.canAttackClass
+      0.2%              12  legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getKey  <-  com.example.mobmod.Mob.tick
       0.1%               7  org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyBiomeSource.getNoiseBiome  <-  net.minecraft.world.level.biome.BiomeSource.findBiomeHorizontal
       0.1%               6  org.kylebeep.legacyconnector.loader.transform.JavaCompatRedirects.apply  <-  org.kylebeep.legacyconnector.loader.transform.LegacyJarTransformer.transform
       0.1%               6  org.kylebeep.legacyconnector.core.pack.GeneratedPack.listResources  <-  net.minecraft.server.packs.resources.FallbackResourceManager.listPackResources
       0.1%               6  org.kylebeep.legacyconnector.loader.transform.AbsentDependencyStubber.absent  <-  org.kylebeep.legacyconnector.loader.transform.AbsentDependencyStubber.untypedFieldUse
       0.1%               5  org.kylebeep.legacyconnector.loader.LegacyVersion.isRelocatedRoot  <-  org.kylebeep.legacyconnector.loader.transform.LegacyRemapper.map
-      0.1%               5  legacyconnector.v1_12_2.net.minecraft.world.World.getEntitiesWithinAABB  <-  com.dhanantry.scapeandrunparasites.entity.ai.EntityAINearestAttackableTargetStatus.shouldExecute
+      0.1%               5  legacyconnector.v1_12_2.net.minecraft.world.World.getEntitiesWithinAABB  <-  com.example.mobmod.Mob.tick
       0.1%               5  legacyconnector.v1_7_10.net.minecraft.potion.PotionHelper.parse  <-  legacyconnector.v1_7_10.net.minecraft.potion.PotionHelper.getPotionEffects
       0.1%               4  org.kylebeep.legacyconnector.loader.transform.ShimLinker.apply  <-  org.kylebeep.legacyconnector.loader.transform.LegacyJarTransformer.transform
       0.1%               4  legacyconnector.v1_7_10.net.minecraft.world.gen.MapGenCaves.func_151541_a  <-  legacyconnector.v1_7_10.net.minecraft.world.gen.MapGenCaves.func_151538_a
-      0.1%               4  legacyconnector.v1_12_2.net.minecraft.world.World.mcc$get$loadedEntityList  <-  com.dhanantry.scapeandrunparasites.entity.ai.EntityAIFollowBodies.getFather
+      0.1%               4  legacyconnector.v1_12_2.net.minecraft.world.World.mcc$get$loadedEntityList  <-  com.example.mobmod.Mob.tick
       0.1%               4  legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.func_150807_a  <-  legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.ExtendedBlockStorage.func_150818_a
       0.1%               4  legacyconnector.v1_7_10.net.minecraft.world.gen.NoiseGeneratorImproved.populateNoiseArray  <-  legacyconnector.v1_7_10.net.minecraft.world.gen.NoiseGeneratorOctaves.generateNoiseOctaves
       0.1%               4  org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.lambda$fillFromNoise$3  <-  org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator$$Lambda+0x0000013ad2a73000.372544803.get
@@ -324,20 +324,20 @@
       0.1%               1  legacyconnector.v1_7_10.net.minecraft.world.World.mcc$oreVeinBelowZero
       0.1%               1  legacyconnector.v1_12_2.net.minecraft.potion.PotionEffect.mcc$toModern
     ... with their direct caller:
-      1.9%              18  legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getKey  <-  com.dhanantry.scapeandrunparasites.util.ParasiteEventEntity.checkEntity
-      1.3%              12  legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getKey  <-  com.dhanantry.scapeandrunparasites.entity.ai.misc.EntityParasiteBase.canAttackClass
-      0.5%               5  legacyconnector.v1_12_2.net.minecraft.world.World.getEntitiesWithinAABB  <-  com.dhanantry.scapeandrunparasites.entity.ai.EntityAINearestAttackableTargetStatus.shouldExecute
-      0.4%               4  legacyconnector.v1_12_2.net.minecraft.world.World.mcc$get$loadedEntityList  <-  com.dhanantry.scapeandrunparasites.entity.ai.EntityAIFollowBodies.getFather
+      1.9%              18  legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getKey  <-  com.example.mobmod.Mob.tick
+      1.3%              12  legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getKey  <-  com.example.mobmod.Mob.tick
+      0.5%               5  legacyconnector.v1_12_2.net.minecraft.world.World.getEntitiesWithinAABB  <-  com.example.mobmod.Mob.tick
+      0.4%               4  legacyconnector.v1_12_2.net.minecraft.world.World.mcc$get$loadedEntityList  <-  com.example.mobmod.Mob.tick
       0.3%               3  org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122$Reg.getValues  <-  legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getKey
       0.3%               3  org.kylebeep.legacyconnector.v1_7_10.entity.VillageSelfTest.run  <-  org.kylebeep.legacyconnector.v1_7_10.entity.VillageSelfTest.lambda$register$0
       0.2%               2  org.kylebeep.legacyconnector.v1_12_2.entity.MobHost1122.requiresCustomPersistence  <-  net.minecraft.world.level.NaturalSpawner.createState
       0.1%               1  legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.canBePushed  <-  org.kylebeep.legacyconnector.v1_12_2.entity.MobHost1122.isPushable
-      0.1%               1  legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent  <-  com.dhanantry.scapeandrunparasites.entity.ai.misc.EntityParasiteBase.skillBreakBlocks
+      0.1%               1  legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent  <-  com.example.mobmod.Mob.tick
       0.1%               1  org.kylebeep.legacyconnector.v1_7_10.entity.VillageSelfTest.lambda$run$1  <-  org.kylebeep.legacyconnector.v1_7_10.entity.VillageSelfTest$$Lambda+0x0000013ad2adee98.1483583834.accept
       0.1%               1  legacyconnector.v1_7_10.net.minecraft.entity.item.EntityMinecart.onUpdate  <-  train.common.api.EntityRollingStock.updateOnTrack
       0.1%               1  org.kylebeep.legacyconnector.v1_12_2.entity.DataSync1122.encode  <-  org.kylebeep.legacyconnector.v1_12_2.entity.DataSync1122.changed
       0.1%               1  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer.<init>  <-  legacyconnector.v1_12_2.net.minecraft.block.Block.createBlockState
-      0.1%               1  legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.getActivePotionEffect  <-  com.dhanantry.scapeandrunparasites.util.handlers.RageSoundHandler.onLivingUpdate
+      0.1%               1  legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.getActivePotionEffect  <-  com.example.mobmod.Mob.tick
       0.1%               1  legacyconnector.v1_12_2.net.minecraft.entity.ai.GoalTask1122.shouldContinueExecuting  <-  legacyconnector.v1_12_2.net.minecraft.entity.ai.EntityAITasks$$Lambda+0x0000013ad2b32dc8.1946704669.getAsBoolean
       0.1%               1  org.kylebeep.legacyconnector.vb1_7_3.PlayerAbilitiesB173.nativeDistance  <-  net.minecraft.world.entity.Entity.handler$zgm000$legacyconnector$betaDistance
   innermost layer frame:
@@ -525,7 +525,7 @@
     ... with their direct caller:
       0.9%     459,977,936  org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122$Reg.getValues  <-  legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getKey
       0.2%      82,312,752  org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.applyToVanilla  <-  org.kylebeep.legacyconnector.loader.transform.CoremodHookScan.changes
-      0.1%      37,366,656  legacyconnector.v1_12_2.net.minecraft.entity.Entity.getEntityData  <-  com.dhanantry.scapeandrunparasites.util.handlers.RageSoundHandler.onLivingUpdate
+      0.1%      37,366,656  legacyconnector.v1_12_2.net.minecraft.entity.Entity.getEntityData  <-  com.example.mobmod.Mob.tick
       0.1%      29,532,680  legacyconnector.v1_7_10.net.minecraft.world.World.pos  <-  legacyconnector.v1_7_10.net.minecraft.world.World.isAirBlock
       0.0%      20,316,024  org.kylebeep.legacyconnector.loader.transform.Hierarchy.resolveField  <-  org.kylebeep.legacyconnector.loader.transform.ShimLinker.apply
       0.0%      20,064,120  org.kylebeep.legacyconnector.v1_12_2.entity.MobHost1122.getControllingPassenger  <-  net.minecraft.world.entity.LivingEntity.maxUpStep
@@ -538,7 +538,7 @@
       0.0%      12,495,608  legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.getBoundingBox  <-  legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.expand
       0.0%       8,649,272  legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.<init>  <-  com.emoniph.witchery.dimension.WorldChunkManagerMirror.provideChunk
       0.0%       8,385,016  org.kylebeep.legacyconnector.loader.transform.Hierarchy.findVirtualField  <-  org.kylebeep.legacyconnector.loader.transform.ShimLinker.virtualField
-      0.0%       8,382,176  legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.add  <-  com.dhanantry.scapeandrunparasites.block.BlockNodeRelay.findNearbyController
+      0.0%       8,382,176  legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.add  <-  com.example.mobmod.Mob.tick
   innermost layer frame:
      49.0%  25,978,862,696  (none)
      13.4%   7,111,088,240  org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122$Reg.getValues
@@ -809,12 +809,12 @@
       0.0%       2,279,280  org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.lambda$register$49
     ... with their direct caller:
       3.2%     459,977,936  org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122$Reg.getValues  <-  legacyconnector.v1_12_2.net.minecraft.entity.EntityList.getKey
-      0.3%      37,366,656  legacyconnector.v1_12_2.net.minecraft.entity.Entity.getEntityData  <-  com.dhanantry.scapeandrunparasites.util.handlers.RageSoundHandler.onLivingUpdate
+      0.3%      37,366,656  legacyconnector.v1_12_2.net.minecraft.entity.Entity.getEntityData  <-  com.example.mobmod.Mob.tick
       0.2%      29,532,680  legacyconnector.v1_7_10.net.minecraft.world.World.pos  <-  legacyconnector.v1_7_10.net.minecraft.world.World.isAirBlock
       0.1%      20,064,120  org.kylebeep.legacyconnector.v1_12_2.entity.MobHost1122.getControllingPassenger  <-  net.minecraft.world.entity.LivingEntity.maxUpStep
       0.1%      13,492,008  legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.mcc$modern  <-  legacyconnector.v1_7_10.net.minecraft.world.World.getEntitiesWithinAABBExcludingEntity
       0.1%      12,495,608  legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.getBoundingBox  <-  legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.expand
-      0.1%       8,382,176  legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.add  <-  com.dhanantry.scapeandrunparasites.block.BlockNodeRelay.findNearbyController
+      0.1%       8,382,176  legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.add  <-  com.example.mobmod.Mob.tick
       0.1%       8,186,064  legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$fireImmune  <-  org.kylebeep.legacyconnector.v1_12_2.entity.MobHost1122.fireImmune
       0.0%       5,660,264  legacyconnector.vb1_7_3.net.minecraft.block.Block.<clinit>  <-  org.kylebeep.legacyconnector.vb1_7_3.StacksB173.modernItem
       0.0%       4,798,048  legacyconnector.v1_7_10.net.minecraft.world.World.getEntitiesWithinAABBExcludingEntity  <-  train.common.core.handlers.CollisionHandler.handleCollisions

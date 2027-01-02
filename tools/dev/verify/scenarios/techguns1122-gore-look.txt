@@ -1,0 +1,65 @@
+# Techguns 1.12.2 death effects as they look. The game runs at 2 ticks a
+# second while a picture is taken, so a slow renderer still sees the first ticks of each effect. The mod's particle lists are printed (kind, colour, count) and
+# the red pixels counted: blood that is spawned but not on screen, and blood never spawned, fail at different steps.
+# judge: burst: red blood where the zombies stood, with the flying pieces; bio: a zombie dissolving, green; laser: a zombie burning away.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+player: safe
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -10 148 -8 10 148 14 minecraft:bedrock
+cmd /fill -10 149 -8 10 158 14 minecraft:air
+cmd /fill -10 149 14 10 156 14 minecraft:bedrock
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 12
+wait 40
+expect ^watching$ :: R.client(T.watchDraw)
+cmd /summon minecraft:zombie -1.0 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["gore"]}
+cmd /summon minecraft:zombie 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["gore"]}
+cmd /summon minecraft:zombie 2.0 149 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["gore"]}
+wait 30
+expect ^RED \d+$ :: R.client(T.bloodBefore)
+cmd /tick rate 2
+expect ^KILLED 3 alive 0$ :: R.onServer(function(p){return T.goreKill(p,'gore','GORE');})
+wait 4
+shot burst
+expect blood4x4\S* 0\.[1-9]\d,0\.\d\d,0\.\d\d :: R.client(T.particles)
+expect ^BLOOD ([5-9]\d|\d{3,})$ :: R.client(T.blood)
+expect ^GIBS [1-9]\d*$ :: R.client(T.newGibs)
+wait 4
+shot burst-later
+cmd /tick rate 20
+wait 100
+cmd /summon minecraft:zombie 0.5 149 3.5 {NoAI:1b,PersistenceRequired:1b,Tags:["bio"]}
+wait 30
+cmd /tick rate 2
+expect ^KILLED 1 alive 0$ :: R.onServer(function(p){return T.goreKill(p,'bio','BIO');})
+wait 3
+shot bio-early
+expect ^DRAW zombie=cancelled$ :: R.client(function(){return T.drawing('bio');})
+expect ^SYSTEMS \d+ PARTICLES \S :: R.client(T.particles)
+expect ^GREEN \d+$ :: R.client(T.greens)
+wait 6
+shot bio-mid
+cmd /tick rate 20
+wait 100
+cmd /summon minecraft:zombie 0.5 149 3.5 {NoAI:1b,PersistenceRequired:1b,Tags:["laser"]}
+wait 30
+cmd /tick rate 2
+expect ^KILLED 1 alive 0$ :: R.onServer(function(p){return T.goreKill(p,'laser','LASER');})
+wait 3
+shot laser-early
+expect ^DRAW zombie=cancelled$ :: R.client(function(){return T.drawing('laser');})
+expect ^SYSTEMS \d+ PARTICLES \S :: R.client(T.particles)
+expect ^GREEN \d+$ :: R.client(T.greens)
+wait 6
+shot laser-mid
+cmd /tick rate 20
+wait 100
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

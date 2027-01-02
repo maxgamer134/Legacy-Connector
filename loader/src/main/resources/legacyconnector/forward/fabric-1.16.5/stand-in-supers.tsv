@@ -12,3 +12,7 @@ org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyServerStartCallback	java/lang/
 org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyFabricStructureBuilder	java/lang/Object
 org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyOverworldBiomes	java/lang/Object
 org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyOverworldClimate	java/lang/Enum
+org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyServerStopCallback	java/lang/Object
+org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyServerTickCallback	java/lang/Object
+org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyWorldTickCallback	java/lang/Object
+org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyClientTickCallback	java/lang/Object

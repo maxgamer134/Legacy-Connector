@@ -24,7 +24,9 @@ public final class CapabilityManager {
     @SuppressWarnings("unchecked")
     public <T> void register(Class<T> type, Capability$IStorage<T> storage, java.util.concurrent.Callable<? extends T> factory) {
         ensureBuiltins();
-        ((Capability<T>) CAPABILITIES.computeIfAbsent(internal(type.getName()), k -> create(k, type.getClassLoader()))).mcc$registered(storage, factory);
+        Capability<T> cap = (Capability<T>) CAPABILITIES.computeIfAbsent(internal(type.getName()), k -> create(k, type.getClassLoader()));
+        cap.mcc$registered(storage, factory);
+        cap.mcc$type(type);
         mcc$markRegistered(type.getName());
     }
 
@@ -145,7 +147,10 @@ public final class CapabilityManager {
     static void registered(Class<?> type) {
         ensureBuiltins();
         Capability<?> cap = CAPABILITIES.get(internal(type.getName()));
-        if (cap != null) cap.mcc$register();
+        if (cap != null) {
+            cap.mcc$register();
+            cap.mcc$type(type);
+        }
     }
 
     private static boolean builtins;

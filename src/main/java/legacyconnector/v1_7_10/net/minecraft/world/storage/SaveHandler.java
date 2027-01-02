@@ -42,20 +42,19 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
             var overworld = legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.getWorld(0);
             if (overworld != null) return new WorldInfo(overworld.getWorldInfo().getNBTTagCompound());
         }
-        for (String file : new String[] {"level.dat", "level.dat_old"}) {
-            File level = new File(worldDirectory, file);
-            if (!level.exists()) continue;
-            try {
-                CompoundTag data = net.minecraft.nbt.NbtIo.readCompressed(level.toPath(), net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompound("Data");
-                CompoundTag generation = data.getCompound("WorldGenSettings"); // where the seed and the structures switch went after 1.7.10
-                if (!data.contains("RandomSeed") && generation.contains("seed")) data.putLong("RandomSeed", generation.getLong("seed"));
-                if (!data.contains("MapFeatures") && generation.contains("generate_features")) data.putBoolean("MapFeatures", generation.getBoolean("generate_features"));
-                return new WorldInfo(new NBTTagCompound(data));
-            } catch (Exception e) {
-                org.slf4j.LoggerFactory.getLogger("LegacyConnector/SaveHandler").warn("Could not read {}", level.getName(), e);
-            }
-        }
-        return null;
+        CompoundTag data = org.kylebeep.legacyconnector.core.LevelDataFiles.read(worldDirectory);
+        return data == null ? null : new WorldInfo(new NBTTagCompound(data));
+    }
+
+    @Override
+    public void saveWorldInfo(WorldInfo info) {
+        saveWorldInfoWithPlayer(info, null);
+    }
+
+    /** Writes the folder's level.dat, for a folder that is not the running world (the game saves that one). */
+    @Override
+    public void saveWorldInfoWithPlayer(WorldInfo info, NBTTagCompound player) {
+        if (info != null) org.kylebeep.legacyconnector.core.LevelDataFiles.write(worldDirectory, info.cloneNBTCompound(player).mcc$modern());
     }
 
     @Override

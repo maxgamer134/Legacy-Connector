@@ -19,6 +19,23 @@ class SameTickSoundsTest {
                 SoundInstance.Attenuation.LINEAR, x, 64.5D, 0.5D, false);
     }
 
+    @Test
+    void aSoundOutOfRangeStartsUnlessItsOwnVolumeIsZero() {
+        // 1.12.2 never dropped a sound for its distance: a mod's moving sound is still at 0,0,0 when the engine asks for its volume (#178)
+        assertTrue(LegacyAttenuation.wrap(shot(1.0F)).canStartSilent());
+        assertFalse(LegacyAttenuation.wrap(shot(0.0F)).canStartSilent(), "silent by itself: left out, as before");
+    }
+
+    private static SoundInstance shot(float volume) {
+        return new SimpleSoundInstance(ResourceLocation.parse("testmod:shot"), SoundSource.MASTER, volume, 1.0F, RandomSource.create(1L), false, 0,
+                SoundInstance.Attenuation.LINEAR, 0.0D, 0.0D, 0.0D, false) {
+            @Override
+            public float getVolume() {
+                return volume; // the game's reads the picked file, which this sound has none of
+            }
+        };
+    }
+
     @BeforeEach
     void nothingPlayedYet() {
         LegacyAttenuation.stoppingAll();

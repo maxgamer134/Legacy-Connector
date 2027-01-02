@@ -10,7 +10,7 @@ Thirteen reports were closed in one day, and almost none of them was about the m
 | Report | Actual defect | Scope |
 |---|---|---|
 | Mo' Pickaxes has no mining speed | no 1.12.2 tool had a mining speed or harvest level | every 1.12.2 tool |
-| SRP turns villagers into farmers | building a legacy view of an entity wrote legacy defaults into the real entity | any mod with an entity-join handler |
+| A mob mod turns villagers into farmers | building a legacy view of an entity wrote legacy defaults into the real entity | any mod with an entity-join handler |
 | Tinkers' + Cynosure cannot load a world | a replaced loot table had no id | any 1.12.2 mod with loot tables next to a mod that copies tables |
 | Traincraft is disabled | one bytecode rewrite did not raise the stack limit | any jar using that pattern |
 | Ancient Warfare modules fail | a real library jar was not recognised, so a stand-in was linked too | every 1.12.2 user of that library |

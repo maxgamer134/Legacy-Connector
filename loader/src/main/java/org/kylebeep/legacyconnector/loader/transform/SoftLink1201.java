@@ -10,6 +10,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.TreeSet;
 import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
@@ -48,6 +49,8 @@ import org.objectweb.asm.tree.TypeInsnNode;
 public final class SoftLink1201 implements Opcodes {
     static final String RUNTIME = Mc1201Tables.HELPER_PACKAGE + "SoftLink1201Runtime";
     private static final String[] HOST_PREFIXES = {"net/minecraft/", "net/neoforged/neoforge/", "com/mojang/blaze3d/", "com/mojang/math/"};
+    /** FancyModLoader and the event bus: not in the member index, so only their classes are checked, against the ones the platform has. */
+    private static final String[] LOADER_PREFIXES = {"net/neoforged/fml/", "net/neoforged/bus/"};
     private static final Set<String> OBJECT_METHODS = Set.of("equals(Ljava/lang/Object;)Z", "hashCode()I", "toString()Ljava/lang/String;",
             "getClass()Ljava/lang/Class;", "notify()V", "notifyAll()V", "wait()V", "wait(J)V", "wait(JI)V", "clone()Ljava/lang/Object;", "finalize()V");
     private static final String MIXIN = "Lorg/spongepowered/asm/mixin/Mixin;";
@@ -315,6 +318,19 @@ public final class SoftLink1201 implements Opcodes {
         return false;
     }
 
+    private static boolean loaderName(String name) {
+        for (String p : LOADER_PREFIXES) if (name.startsWith(p)) return true;
+        return false;
+    }
+
+    /** Replaced by unit tests, whose class path has neither the loader nor the bus. */
+    static Predicate<String> platform = NativeClasses1201::platformHas;
+
+    /** Only where the platform's loader and bus can be seen at all: a classpath without them must not make every class of theirs missing. */
+    private static boolean loaderLacks(String name) {
+        return !platform.test(name) && platform.test("net/neoforged/fml/ModList") && platform.test("net/neoforged/bus/api/Event");
+    }
+
     /**
      * A class of the 1.21.1 namespaces that exists neither in the mod nor in Minecraft/NeoForge, or a class in the packages of an installed native library
      * that its native build does not have (an add-on written against the library's 1.20.1 API, whose 1.20.1 build is left out for the native one), and that
@@ -324,6 +340,7 @@ public final class SoftLink1201 implements Opcodes {
         if (name == null || name.startsWith("[")) return false;
         if (mod.containsKey(name)) return unloadable(name);
         if (hostName(name)) return !McMembers1201.hasClass(name);
+        if (loaderName(name)) return loaderLacks(name);
         if (name.startsWith("java/") || name.startsWith("javax/") || mod.containsKey(name) || hierarchy.knows(name)) return false;
         return Boolean.FALSE.equals(NativeClasses1201.presence(name));
     }

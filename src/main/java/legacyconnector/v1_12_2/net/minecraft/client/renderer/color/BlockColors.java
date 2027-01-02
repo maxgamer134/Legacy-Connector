@@ -76,6 +76,11 @@ public class BlockColors {
         return Colors1122.modernBlockColor(state, pos);
     }
 
+    /** 1.9 to 1.11's colour of a state outside a world (particles, falling blocks). */
+    public int getColor(IBlockState state) {
+        return colorMultiplier(state, null, null, 0);
+    }
+
     public int colorMultiplier(IBlockState state, IBlockAccess blockAccess, BlockPos pos, int renderPass) {
         if (state == null) return -1;
         IBlockColor handler = handlers.get(state.getBlock());

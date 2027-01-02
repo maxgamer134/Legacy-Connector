@@ -533,4 +533,45 @@ class LibraryMixinFit1201Test implements Opcodes {
         assertEquals(List.of("<init>"), hooked(m));
         assertEquals(0, m.access & ACC_STATIC);
     }
+
+    private static MethodNode overwrite(String name, String desc) {
+        MethodNode m = new MethodNode(ACC_PUBLIC, name, desc, null, null);
+        m.visibleAnnotations = new ArrayList<>(List.of(new AnnotationNode(SP + "Overwrite;")));
+        return m;
+    }
+
+    private static MethodNode newForm(String name, String desc, String oldName, String oldDesc) {
+        MethodNode m = new MethodNode(ACC_PUBLIC, name, desc, null, null);
+        m.instructions.add(new org.objectweb.asm.tree.MethodInsnNode(INVOKESTATIC, "x/SuperCalls", "forward", "()Z", false));
+        m.instructions.add(new org.objectweb.asm.tree.MethodInsnNode(INVOKESPECIAL, "mod/Mixin", oldName, oldDesc, false));
+        return m;
+    }
+
+    @Test
+    void anOverwriteNoClassDeclaresBecomesAnOverrideAndTheRestStays() {
+        ClassNode node = new ClassNode();
+        node.access = ACC_PUBLIC;
+        node.name = "mod/Mixin";
+        MethodNode gone = overwrite("canApply", "(I)Z");
+        MethodNode old = new MethodNode(ACC_PUBLIC, "pages", "(I)V", null, null);
+        MethodNode form = newForm("pages", "()V", "pages", "(I)V");
+        MethodNode plain = new MethodNode(ACC_PUBLIC, "isFoil", "()Z", null, null);
+        node.methods.addAll(List.of(gone, old, form, plain));
+        assertEquals(3, LibraryMixinFit1201.salvageOverwrites(node, List.of(SCREEN)).size());
+        assertEquals(List.of(gone, plain), node.methods);
+        assertTrue(gone.visibleAnnotations.isEmpty());
+        assertNull(LibraryMixinFit1201.misfit(node, List.of(SCREEN)));
+    }
+
+    @Test
+    void aMixinWithAHookKeepsTheOldJudgement() {
+        ClassNode node = new ClassNode();
+        node.access = ACC_PUBLIC;
+        node.name = "mod/Mixin";
+        MethodNode hook = new MethodNode(ACC_PRIVATE, "hook", "()V", null, null);
+        hook.visibleAnnotations = new ArrayList<>(List.of(new AnnotationNode(INJECT)));
+        node.methods.addAll(List.of(overwrite("canApply", "(I)Z"), hook));
+        assertTrue(LibraryMixinFit1201.salvageOverwrites(node, List.of(SCREEN)).isEmpty());
+        assertNotNull(LibraryMixinFit1201.misfit(node, List.of(SCREEN)));
+    }
 }

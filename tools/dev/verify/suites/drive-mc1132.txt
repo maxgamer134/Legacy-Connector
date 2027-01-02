@@ -1,0 +1,16 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.13.2: machines, tools, mobs and blocks with windows.
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned from other suites and scenes (jars/drive-mc1132.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.13.2 SecurityCraft v1.8.13
+1.13.2 weaponmod-forge-1.13.2-1.26.0.jar
+1.13.2 weaponmaster_ydm-forge-1.13.2-4.2.3.jar
+1.13.2 snowmancy-1.13.2-v1.0.1
+1.13.2 Waddles-1.13.2-0.7.0
+1.13.2 tombstone-1.13.2-3.5.2
+1.13.2 horse_colors-1.13.2-1.0.3
+1.13.2 colytra-1.13.2-2.0-beta2
+1.13.2 caelus-1.13.2-0.5
+1.13.2 xercamusic-1.13.2-1.3.jar

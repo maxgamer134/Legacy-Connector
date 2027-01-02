@@ -59,6 +59,27 @@ public interface RegistryResourceAccess1182 {
         };
     }
 
+    /**
+     * 1.18.2's {@code InMemoryStorage}: a mod filled one with the built-in elements to load them back into a copy of the built-in registries
+     * (PuzzlesLib does, for its biome changes). The layer's copy is the loaded registries themselves, so what is added is not kept.
+     */
+    class InMemoryStorage implements RegistryResourceAccess1182 {
+        public <E> void add(net.minecraft.core.RegistryAccess access, ResourceKey<E> key, com.mojang.serialization.Encoder<E> encoder, int id,
+                E value, com.mojang.serialization.Lifecycle lifecycle) {
+        }
+
+        @Override
+        public <E> Collection<ResourceKey<E>> listResources(ResourceKey<? extends Registry<E>> registryKey) {
+            return java.util.List.of();
+        }
+
+        @Override
+        public <E> Optional<DataResult<ParsedEntry<E>>> parseElement(DynamicOps<JsonElement> ops, ResourceKey<? extends Registry<E>> registryKey,
+                ResourceKey<E> elementKey, Decoder<E> decoder) {
+            return Optional.empty();
+        }
+    }
+
     /** A decoded element and the numeric id a pack fixed for it (1.18 data packs never fix one: empty). */
     record ParsedEntry<E>(E value, OptionalInt fixedId) {
         public static <E> ParsedEntry<E> createWithoutId(E value) {

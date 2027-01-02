@@ -33,7 +33,7 @@ class LegacyMixinSelectorRemappingTest {
         ClassNode input = new ClassNode();
         input.version = Opcodes.V1_8;
         input.access = Opcodes.ACC_PUBLIC;
-        input.name = "fixture/ParasiteMixin";
+        input.name = "fixture/ExampleMixin";
         input.superName = "java/lang/Object";
         MethodNode handler = new MethodNode(Opcodes.ACC_PUBLIC, "inject", "()V", null, null);
         handler.invisibleAnnotations = new ArrayList<>(List.of(inject));

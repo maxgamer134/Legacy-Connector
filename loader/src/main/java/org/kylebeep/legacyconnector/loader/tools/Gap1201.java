@@ -1075,8 +1075,24 @@ public final class Gap1201 {
             SOFT_MIXIN.put(jar, s.mixinSymbols());
         });
         originalSupers = classHeaders(named);
+        gamePackages = gamePackages(target.keySet());
         Files.deleteIfExists(report.resolveSibling(report.getFileName() + ".conflicts.tsv"));
         check(translated, named, datagenReferrers(named), List.of(), nested, libraries, report, title);
+    }
+
+    /**
+     * Fabric jars only: the packages the game's modules and libraries hold. Sinytra Connector leaves a mod's classes in them out (split packages), so
+     * a library a mod carries under its own name (Gson, Guava, SLF4J, Commons) is the game's at run time and the mod's copy is not read.
+     */
+    private Set<String> gamePackages = Set.of();
+
+    static Set<String> gamePackages(Set<String> targetClasses) {
+        Set<String> packages = new HashSet<>();
+        for (String c : targetClasses) {
+            if (c.startsWith("org/kylebeep/legacyconnector/") || c.startsWith("legacyconnector/")) continue;
+            packages.add(packageOf(c));
+        }
+        return packages;
     }
 
     private void check(List<Path> mods, List<Path> asWritten, DatagenReferrers referrers, List<Path> providers, Map<Path, List<Path>> nested, Set<Path> libraries, Path report, String title)
@@ -1103,6 +1119,8 @@ public final class Gap1201 {
             for (Path inner : e.getValue()) for (var c : indexSet(inner, own).entrySet()) versions.computeIfAbsent(e.getKey(), k -> new HashMap<>()).putIfAbsent(c.getKey(), c.getValue());
         }
         indexingSet = false;
+        own.keySet().removeIf(c -> gamePackages.contains(packageOf(c)));
+        versions.values().forEach(v -> v.keySet().removeIf(c -> gamePackages.contains(packageOf(c))));
         for (Path p : providers) indexProviderLibraries(p, own, target.keySet());
         // the mods' own members must be renamed like the references to them (descriptors with moved classes, SRG names of overrides)
         List<Cls> indexed = new ArrayList<>(own.values());
@@ -1569,6 +1587,27 @@ public final class Gap1201 {
     }
 
     /**
+     * A class of a library the game ships (a mod's shaded Gson, Netty...) in a package the game has: the layer takes that package out of the mod's
+     * jar at launch (SplitPackageResolver), so what the class refers to is never asked for.
+     */
+    static boolean gamesLibraryClass(String name, Set<String> targetPackages) {
+        int slash = name.lastIndexOf('/');
+        return slash > 0 && org.kylebeep.legacyconnector.loader.transform.LegacyJarTransformer.isProvidedLibrary(name) && targetPackages.contains(name.substring(0, slash));
+    }
+
+    private volatile Set<String> targetPackages;
+
+    private Set<String> targetPackages() {
+        Set<String> r = targetPackages;
+        if (r == null) {
+            Set<String> out = new HashSet<>();
+            for (String c : target.keySet()) if (c.lastIndexOf('/') > 0) out.add(c.substring(0, c.lastIndexOf('/')));
+            targetPackages = r = out;
+        }
+        return r;
+    }
+
+    /**
      * Whether every site of a soft-linked symbol ({@code class.name(desc)} or {@code class.<class>}) is data generation code: a method of a data generator
      * class, or a method the report judged data generation by itself (one taking a data generator). False without sites.
      */
@@ -1599,6 +1638,11 @@ public final class Gap1201 {
                 try {
                     new ClassReader(zip.getInputStream(e).readAllBytes()).accept(n, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
                 } catch (RuntimeException ex) {
+                    continue;
+                }
+                if (gamePackages.contains(packageOf(n.name))) continue; // Connector loads the game's class of that package, not this one
+                if (gamesLibraryClass(n.name, targetPackages())) {
+                    genClasses.add(n.name); // not in the game's run either: its soft-linked symbols are nobody's
                     continue;
                 }
                 boolean mixin = isMixin(n);
@@ -2000,9 +2044,15 @@ public final class Gap1201 {
     /** Whether a parameter of the method descriptor is a data generator type (Minecraft's DataProvider, or a class implementing it). */
     private boolean takesDataProvider(String desc, Map<String, Cls> own) {
         for (Type t : Type.getArgumentTypes(desc)) {
-            if (t.getSort() == Type.OBJECT && dataProvider(t.getInternalName(), own)) return true;
+            if (t.getSort() == Type.OBJECT && (dataGenerationEvent(t.getInternalName()) || dataProvider(t.getInternalName(), own))) return true;
         }
         return false;
+    }
+
+    /** Forge's and NeoForge's event of the data generation run, which no game posts: its handler is where a mod makes its providers. */
+    static boolean dataGenerationEvent(String name) {
+        // under Forge's names of any version (1.16 had it in fml/event/lifecycle), NeoForge's, or the layer's stand-in
+        return name.endsWith("/GatherDataEvent") && (name.startsWith("net/minecraftforge/") || name.startsWith("net/neoforged/") || name.startsWith("legacyconnector/"));
     }
 
     /**

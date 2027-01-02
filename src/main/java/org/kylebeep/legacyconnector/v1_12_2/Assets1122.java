@@ -1928,7 +1928,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
 
     /**
      * Whether the blockstate file being translated is a Forge blockstate (forge_marker): only those read the "textures" of a variant or
-     * multipart entry; a vanilla 1.12 blockstate ignored them (Scape and Run's fences name a texture file the mod does not have there, the
+     * multipart entry; a vanilla 1.12 blockstate ignored them (a mod's fences name a texture file the mod does not have there, the
      * model's own texture is the real one).
      */
     private static final ThreadLocal<Boolean> FORGE_MARKER = ThreadLocal.withInitial(() -> Boolean.TRUE);

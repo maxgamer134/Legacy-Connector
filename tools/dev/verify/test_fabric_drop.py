@@ -108,6 +108,12 @@ class Drop(unittest.TestCase):
         found = fabric_drop.culprits([SURVIVED, crash], fabric_drop.mods(self.mods))
         self.assertEqual(["first-1.0.jar"], list(found))
 
+    def test_a_crash_report_stacktrace_section_names_its_exception(self):
+        crash = ("---- Minecraft Crash Report ----\n\nDescription: Ticking entity\n\njava.lang.NullPointerException: no attribute\n\tat a.b(C.java:1)\n\n"
+                 "-- Head --\nStacktrace:\n\tat TRANSFORMER/first@1.0/a.B.c(B.java:1)\n")
+        why = fabric_drop.culprits([crash], fabric_drop.mods(self.mods))["first-1.0.jar"][0]
+        self.assertEqual("last trace with a mod in it: java.lang.NullPointerException: no attribute", why)
+
     def test_the_sheets_warning_alone_blames_nobody(self):
         only = ("[13:00:01] [Render thread/ERROR] [minecraft/Sheets]: net.minecraft.client.renderer.Sheets loaded too early, modded registry-based materials may not work correctly\n"
                 "java.lang.IllegalStateException\n"

@@ -83,6 +83,34 @@ public abstract class PathNavigate {
         return entity != null && entity.mcc$entity instanceof Mob m ? m.getNavigation() : null;
     }
 
+    /** The value of {@link #currentPath} the game's navigation and this one last agreed on. */
+    private Path mcc$handed;
+    /** The value of {@link #speed} the game's navigation got last from this one. */
+    private double mcc$speedHanded;
+
+    /**
+     * 1.12.2 walked the path in {@code currentPath}; here the game's navigation walks. A mod's navigator may set the field itself (a {@code setPath} that
+     * does not call the one it overrides): that path is handed to the game's navigation, and a cleared field stops it. Else the field follows what the game
+     * walks. 1.12.2 also read {@code speed} at every step: a mod's {@code setPath} may note it only after the path, and a look at the path in between
+     * (its {@code removeSunnyPath}) had handed the way over at the old speed, at first none.
+     */
+    public final void mcc$sync() {
+        var nav = mcc$nav();
+        if (nav == null) return;
+        Path own = currentPath;
+        if (own != mcc$handed) {
+            mcc$handed = own;
+            if (own == null) nav.stop();
+            else mcc$game(() -> nav.moveTo(own.mcc$modern(), speed));
+        } else if ((own == null ? null : own.mcc$modern()) != nav.getPath()) {
+            currentPath = mcc$handed = Path.mcc$of(nav.getPath());
+        }
+        if (speed != mcc$speedHanded) {
+            mcc$speedHanded = speed;
+            nav.setSpeedModifier(speed);
+        }
+    }
+
     /** Runs a mod's onUpdateNavigation override (the modern mob ticks the vanilla navigation itself). */
     public final void mcc$tickCustom() {
         try {
@@ -116,14 +144,14 @@ public abstract class PathNavigate {
         try {
             totalTicks++;
             mcc$readRefresh(nav);
-            if (currentPath == null || currentPath.mcc$modern() != path) currentPath = Path.mcc$of(path);
+            mcc$sync();
             if (mcc$followed != path) { // 1.12.2 noted the start when the path was set
                 mcc$followed = path;
                 ticksAtLastPos = totalTicks;
                 lastPosCheck = getEntityPosition();
             }
             pathFollow();
-            if (currentPath == null) nav.stop();
+            mcc$sync();
             return true;
         } catch (RuntimeException | LinkageError e) {
             mcc$ownFails = true;
@@ -180,12 +208,16 @@ public abstract class PathNavigate {
     }
 
     public boolean tryMoveToXYZ(double x, double y, double z, double speed) {
-        return setPath(getPathToXYZ(x, y, z), speed);
+        boolean goes = setPath(getPathToXYZ(x, y, z), speed);
+        mcc$sync();
+        return goes;
     }
 
     public boolean tryMoveToEntityLiving(Entity target, double speed) {
         Path path = getPathToEntityLiving(target);
-        return path != null && setPath(path, speed);
+        boolean goes = path != null && setPath(path, speed);
+        mcc$sync();
+        return goes;
     }
 
     /** The mob takes this path. The game's navigation holds it and cuts it at the sun; a mod's {@link #removeSunnyPath} does its part here. */
@@ -196,12 +228,12 @@ public abstract class PathNavigate {
             return false;
         }
         if (path == null) {
-            currentPath = null;
+            currentPath = mcc$handed = null;
             return mcc$game(() -> nav.moveTo((net.minecraft.world.level.pathfinder.Path) null, speed));
         }
         boolean goes = mcc$game(() -> nav.moveTo(path.mcc$modern(), speed));
         var taken = nav.getPath(); // the one it was on when that is the same, with the way it has gone
-        currentPath = taken == path.mcc$modern() ? path : Path.mcc$of(taken);
+        currentPath = mcc$handed = taken == path.mcc$modern() ? path : Path.mcc$of(taken);
         if (taken != null && org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.overrides(getClass(), "removeSunnyPath")) {
             removeSunnyPath();
             if (currentPath == null || currentPath.getCurrentPathLength() <= 0) return false;
@@ -248,8 +280,8 @@ public abstract class PathNavigate {
     }
 
     public Path getPath() {
-        var nav = mcc$nav();
-        return nav == null ? currentPath : Path.mcc$of(nav.getPath());
+        mcc$sync();
+        return currentPath;
     }
 
     /** One step along the path. The mob takes it itself before its tasks run, so only a call from elsewhere takes one more. */
@@ -259,6 +291,7 @@ public abstract class PathNavigate {
     }
 
     public boolean noPath() {
+        mcc$sync();
         var nav = mcc$nav();
         return nav == null || nav.isDone();
     }
@@ -270,7 +303,7 @@ public abstract class PathNavigate {
     public void clearPath() {
         var nav = mcc$nav();
         if (nav != null) nav.stop();
-        currentPath = null;
+        currentPath = mcc$handed = null;
     }
 
     public boolean canEntityStandOnPos(BlockPos pos) {

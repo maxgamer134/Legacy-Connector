@@ -401,4 +401,21 @@ public final class Members189 {
     public static void setChatComponent(ServerChatEvent event, TextComponentTranslation component) {
         event.setComponent(component);
     }
+
+    // ---- item transforms (1.8's vectors are javax.vecmath; 1.9 made them LWJGL's)
+
+    public static javax.vecmath.Vector3f rotation189(legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemTransformVec3f transform) {
+        var v = transform.rotation;
+        return new javax.vecmath.Vector3f(v.x, v.y, v.z);
+    }
+
+    public static javax.vecmath.Vector3f translation189(legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemTransformVec3f transform) {
+        var v = transform.translation;
+        return new javax.vecmath.Vector3f(v.x, v.y, v.z);
+    }
+
+    public static javax.vecmath.Vector3f scale189(legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemTransformVec3f transform) {
+        var v = transform.scale;
+        return new javax.vecmath.Vector3f(v.x, v.y, v.z);
+    }
 }

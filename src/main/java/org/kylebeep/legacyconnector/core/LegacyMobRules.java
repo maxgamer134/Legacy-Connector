@@ -11,6 +11,17 @@ import net.minecraft.world.phys.Vec3;
 public final class LegacyMobRules {
     private LegacyMobRules() {}
 
+    /** The movement speed 1.6 and 1.7 gave a living entity without the new AI; 0.7, the attribute's own value, was for the others. */
+    public static final double OLD_AI_SPEED = 0.10000000149011612D;
+
+    /**
+     * The speed of a saved mob: one saved before the layer gave the old AI its 0.1 carries the host's default and gets the 0.1 it was made with
+     * ({@code made}: what its constructor left; {@code saved}: what the save holds).
+     */
+    public static double loadedSpeed(double made, double saved, double hostDefault) {
+        return made == OLD_AI_SPEED && saved == hostDefault ? made : saved;
+    }
+
     /**
      * What a place costs a mob on its way. No old game knew a place beside water; up to 1.8.9 water was as good as ground unless the mod had the mob
      * avoid it, and a swimmer already in the water could always go on.

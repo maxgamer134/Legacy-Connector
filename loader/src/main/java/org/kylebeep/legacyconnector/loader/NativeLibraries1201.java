@@ -143,7 +143,7 @@ public final class NativeLibraries1201 {
                 String id = m.legacyId.toLowerCase(Locale.ROOT);
                 if (no) refused.add(id); else legacyIds.add(id);
             }
-            for (NestedLibrary n : nestedLibraries(j, modernIds)) legacyIds.addAll(n.modIds());
+            legacyIds.addAll(nestedModIds(j));
         }
         Map<LegacyJar, String> out = new java.util.IdentityHashMap<>();
         for (LegacyJar j : jars) {
@@ -272,6 +272,13 @@ public final class NativeLibraries1201 {
         return roots;
     }
 
+    /** The package roots of these classes (internal names), as {@link #fallbackRoots} takes them from a jar. */
+    public static Set<String> rootsOf(java.util.Collection<String> classes) {
+        Set<String> roots = new java.util.TreeSet<>();
+        for (String name : classes) addRoot(roots, name + ".class");
+        return roots;
+    }
+
     /** A class in a package of fewer segments ({@code library/api/Point}) is a root of its own: the package's name would take in packages that are not the library's. */
     private static void addRoot(Set<String> roots, String name) {
         if (!name.endsWith(".class") || name.startsWith("META-INF/")) return;
@@ -295,6 +302,36 @@ public final class NativeLibraries1201 {
 
     /** A table library nested in a mod jar: its mod ids and the package roots of its classes. */
     record NestedLibrary(Set<String> modIds, Set<String> roots) {}
+
+    /** The ids of the Forge mods a jar carries inside itself, at any depth: FML loads them with it, so a dependency on one is met. */
+    static Set<String> nestedModIds(LegacyJar jar) {
+        Set<String> ids = new java.util.LinkedHashSet<>();
+        try (ZipFile zip = new ZipFile(jar.existing().toFile())) {
+            for (var en = zip.entries(); en.hasMoreElements();) {
+                ZipEntry ze = en.nextElement();
+                if (!org.kylebeep.legacyconnector.loader.transform.NestedCopies1201.nestedJarPath(ze.getName())) continue;
+                try (InputStream in = zip.getInputStream(ze)) {
+                    nestedModIds(in, ids, 1);
+                }
+            }
+        } catch (IOException | RuntimeException ignored) {
+            // unreadable: FML reports it
+        }
+        return ids;
+    }
+
+    private static void nestedModIds(InputStream jar, Set<String> ids, int depth) throws IOException {
+        java.util.zip.ZipInputStream in = new java.util.zip.ZipInputStream(jar);
+        for (ZipEntry n; (n = in.getNextEntry()) != null;) {
+            String name = n.getName();
+            if (name.equals("META-INF/mods.toml")) {
+                // only the [[mods]] blocks name the jar's own mods (the dependency blocks list other ids)
+                for (String id : ModsToml.modIds(new String(in.readAllBytes(), StandardCharsets.UTF_8))) ids.add(id.toLowerCase(Locale.ROOT));
+            } else if (depth < 3 && org.kylebeep.legacyconnector.loader.transform.NestedCopies1201.nestedJarPath(name)) {
+                nestedModIds(new java.io.ByteArrayInputStream(in.readAllBytes()), ids, depth + 1);
+            }
+        }
+    }
 
     /** The Forge mods nested under {@code META-INF/jarjar/} whose ids are all libraries of the table that have no native 1.21.1 build installed. */
     static List<NestedLibrary> nestedLibraries(LegacyJar jar, Set<String> modernIds) {
@@ -336,7 +373,7 @@ public final class NativeLibraries1201 {
         Set<String> legacyIds = new java.util.HashSet<>();
         for (LegacyJar j : jars) if (j.version == LegacyVersion.V1_20_1) {
             for (LegacyModDecl m : j.mods) legacyIds.add(m.legacyId.toLowerCase(Locale.ROOT));
-            for (NestedLibrary n : nestedLibraries(j, modernIds)) legacyIds.addAll(n.modIds());
+            legacyIds.addAll(nestedModIds(j));
         }
         List<String> out = new ArrayList<>();
         Set<String> reported = new java.util.HashSet<>();

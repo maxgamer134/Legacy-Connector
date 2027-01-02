@@ -4,7 +4,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 /** A registry that also numbers its entries: the lowest free id, or the id given to {@link #register}. */
-public class RegistryNamespaced<K, V> extends RegistrySimple<K, V> {
+public class RegistryNamespaced<K, V> extends RegistrySimple<K, V> implements legacyconnector.v1_12_2.net.minecraft.util.IObjectIntIterable<V> {
     protected final legacyconnector.v1_12_2.net.minecraft.util.IntIdentityHashBiMap<V> underlyingIntegerMap = new legacyconnector.v1_12_2.net.minecraft.util.IntIdentityHashBiMap<>(256);
     protected final Map<V, K> inverseObjectRegistry = new IdentityHashMap<>();
     /** Every id below this one is in use (ids are never given back). */

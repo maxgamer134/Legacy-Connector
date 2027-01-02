@@ -89,6 +89,24 @@ public interface ModContainer {
         return null;
     }
 
+    /** The Minecraft versions the mod says it accepts; a container that says nothing accepts the version FML ran on. */
+    default legacyconnector.v1_12_2.net.minecraftforge.fml.common.versioning.VersionRange acceptableMinecraftVersionRange() {
+        return legacyconnector.v1_12_2.net.minecraftforge.fml.common.versioning.VersionParser.parseRange("[1.12.2]");
+    }
+
+    /** The certificate of the signed jar the mod came from; null for an unsigned one and for a container without a mod of its own. */
+    default java.security.cert.Certificate getSigningCertificate() {
+        return null;
+    }
+
+    /** The class file version of the mod's class, 0 where the container has no class. */
+    default int getClassVersion() {
+        return 0;
+    }
+
+    default void setClassVersion(int classVersion) {
+    }
+
     default boolean shouldLoadInEnvironment() {
         return true;
     }

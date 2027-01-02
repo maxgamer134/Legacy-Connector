@@ -42,7 +42,7 @@ import sys as _sys; [_s.reconfigure(encoding="utf-8", errors="replace") for _s i
 import argparse, datetime, glob, io, json, os, pathlib, re, subprocess, sys, tempfile, zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import compact_mods, engine_mods, fabric_probe, gap_origin, load_path, native_lookup, soft_links  # noqa: E402
+import compact_mods, engine_mods, fabric_probe, gap_origin, leave_out, load_path, other_builds, native_lookup, soft_links  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NATIVE = {"lookup": None}   # set by main(): the native_lookup.Lookup used for the mc versions in native_lookup.NATIVE_MC
@@ -701,7 +701,9 @@ def kind(rec):
     if rec["result"] == "unresolved" and rec.get("soft"):
         return "soft"
     if rec["result"] == "links":
-        return "stubs" if rec.get("synthesizedMembers", 0) >= STUB_LIMIT else "links"
+        if rec.get("synthesizedMembers", 0) < STUB_LIMIT:
+            return "links"
+        return "gap_dep" if (rec.get("gapOrigin") or {}).get("absent") else "stubs"   # placeholders for a mod that is not there
     origin = rec.get("gapOrigin")
     if rec["result"] == "missing-dependency":   # a layer gap beside the absent mod is not hidden by it
         return "gap_shim" if origin and origin.get("shim") and not rec.get("soft") and not rec.get("linksWithoutDependency") else "gap_dep"
@@ -781,7 +783,7 @@ def lost_note(rec):
 
 
 def note(rec, layer):
-    return note_links(rec, layer) + stub_note(rec) + lost_note(rec) + conflict_note(rec) + asset_note(rec)
+    return note_links(rec, layer) + other_builds.note(rec) + stub_note(rec) + lost_note(rec) + conflict_note(rec) + asset_note(rec)
 
 
 def note_links(rec, layer):
@@ -1132,7 +1134,60 @@ def history(records, mc, date, layer, source=""):
         seen[x["mc"]] = seen.get(x["mc"], 0) + 1
         if seen[x["mc"]] > KEEP_MODS:
             x["mods"] = []
-    return h, counts, vs
+    return leave_out.clean(h), counts, vs
+
+
+def probe_other_builds(records, mc, jar_files, index, detail=None):
+    """The second pass of other_builds.py: small groups, through the same check as the whole set."""
+    fabric = fabric_probe.is_fabric(mc)
+
+    def run_group(paths, rated):
+        tmp = scratch_dir("probe-other-")
+        out = tmp / "records.json"
+        try:
+            if fabric or mc in FORWARD_GAP_TASKS:
+                folder = tmp / "jars"
+                folder.mkdir()
+                (run_gap_fabric if fabric else run_gap1201)(other_builds.group_dir(paths, folder), out, mc=mc)
+            else:
+                link_check(paths, out, mc, [p for p in paths if p.name in rated])
+        except SystemExit as e:
+            print(f"other builds: the group did not probe: {str(e)[-500:]}", flush=True)
+            return []
+        found = [r for r in json.loads(out.read_text(encoding="utf-8")) if r.get("jar") in rated]
+        relabel(found, mc)
+        annotate_engine(found)
+        gap_origin.annotate(found, gap_origin.Index(paths), mod_defects())
+        return found
+
+    until = os.environ.get("PROBE_OTHER_BUILDS_UNTIL")   # CI: no new group after this time (epoch seconds), so the job keeps its time limit
+    other_builds.probe_again(records, mc, jar_files, index, kind, run_group, scratch_dir("probe-builds-"),
+                             ["fabric", "quilt"] if fabric else ["forge"], deadline=float(until) if until else None)
+
+
+def relabel(records, mc):
+    """Labels the records with the probed version where checkLegacyMod says which version hosts the jar."""
+    if mc in PLACEHOLDER_HEAVY:   # 1.2.5, 1.3.2, 1.1 and 1.0 jars are hosted through the 1.4.7 chain, so checkLegacyMod labels them 1.4.7: they are results of the probed version
+        for r in records:
+            if r.get("mc") == "1.4.7":
+                r["mc"] = mc
+    line = {"1.4": "1.4.7", "1.5": "1.5.2", "1.6": "1.6.4"}.get((mc or "")[:3])
+    if line and mc != line:   # a jar of 1.6.2 is read as 1.6.4 after a name rewrite: it is a result of the probed release
+        for r in records:
+            if r.get("mc") == line:
+                r["mc"] = mc
+    if mc in ("1.11.2", "1.10.2", "1.9.4"):   # 1.9.4, 1.10.2 and 1.11.2 jars are hosted as 1.12.2 (docs/wiki/Legacy-1.11.2.md): the link check labels them 1.12.2, they are 1.11.2 results
+        for r in records:
+            if r.get("mc") == "1.12.2":
+                r["mc"] = mc
+    if mc == "1.8.9":   # 1.8.9 jars are hosted as 1.12.2 through the forward chain (docs/wiki/Legacy-1.8.9.md): the link check labels them 1.12.2, they are 1.8.9 results
+        for r in records:
+            if r.get("mc") == "1.12.2":
+                r["mc"] = "1.8.9"
+    if mc == "1.7.2":   # 1.7.2 jars are hosted on the 1.7.10 shim, so checkLegacyMod labels them 1.7.10: they are 1.7.2 results (docs/wiki/Legacy-1.7.2.md)
+        for r in records:
+            if r.get("mc") == "1.7.10":
+                r["mc"] = "1.7.2"
 
 
 def main():
@@ -1194,27 +1249,7 @@ def main():
     else:
         ap.error("jar directory or --from-json required")
     records = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
-    if a.mc in PLACEHOLDER_HEAVY:   # 1.2.5, 1.3.2, 1.1 and 1.0 jars are hosted through the 1.4.7 chain, so checkLegacyMod labels them 1.4.7: they are results of the probed version
-        for r in records:
-            if r.get("mc") == "1.4.7":
-                r["mc"] = a.mc
-    line = {"1.4": "1.4.7", "1.5": "1.5.2", "1.6": "1.6.4"}.get((a.mc or "")[:3])
-    if line and a.mc != line:   # a jar of 1.6.2 is read as 1.6.4 after a name rewrite: it is a result of the probed release
-        for r in records:
-            if r.get("mc") == line:
-                r["mc"] = a.mc
-    if a.mc in ("1.11.2", "1.10.2", "1.9.4"):   # 1.9.4, 1.10.2 and 1.11.2 jars are hosted as 1.12.2 (docs/wiki/Legacy-1.11.2.md): the link check labels them 1.12.2, they are 1.11.2 results
-        for r in records:
-            if r.get("mc") == "1.12.2":
-                r["mc"] = a.mc
-    if a.mc == "1.8.9":   # 1.8.9 jars are hosted as 1.12.2 through the forward chain (docs/wiki/Legacy-1.8.9.md): the link check labels them 1.12.2, they are 1.8.9 results
-        for r in records:
-            if r.get("mc") == "1.12.2":
-                r["mc"] = "1.8.9"
-    if a.mc == "1.7.2":   # 1.7.2 jars are hosted on the 1.7.10 shim, so checkLegacyMod labels them 1.7.10: they are 1.7.2 results (docs/wiki/Legacy-1.7.2.md)
-        for r in records:
-            if r.get("mc") == "1.7.10":
-                r["mc"] = "1.7.2"
+    relabel(records, a.mc)
     annotate_engine(records)
     index = None
     if a.jar_dir:   # where each unresolved reference comes from, judged with the jars at hand and kept in the records
@@ -1223,6 +1258,8 @@ def main():
         if index:
             gap_origin.annotate(records, index, mod_defects())
             index.ids |= {m["id"].lower() for r in records for m in r.get("mods") or []}
+            if a.resolve_deps and not a.from_json:   # mods that need another version of another mod: probed again beside that version
+                probe_other_builds(records, a.mc, jar_files, index, a.detail)
     # the translation-time audit's ranked worklist (docs/wiki/Diagnostics.md): from the maintainer's corpus, or a labelled run that asks for it
     if not a.dry_run and (not a.source or a.audit_worklist):
         import audit_report
@@ -1265,6 +1302,7 @@ def main():
         if res and not a.dry_run and not a.source:   # the site's Missing resources tab shows the main corpus; labelled sources (CI) keep to the history
             data = json.loads(RESOURCES.read_text(encoding="utf-8")) if RESOURCES.exists() else {"runs": {}}
             data["runs"][a.mc] = res
+            data = leave_out.clean(data)
             RESOURCES.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
             print(f"missing resources: {len(res['mods'])} mods, {sum(m['layer'] for m in res['mods'])} lost in translation, {sum(m['mod'] for m in res['mods'])} the mods' own")
         if vs:

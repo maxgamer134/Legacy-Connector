@@ -43,3 +43,6 @@ net/minecraft/world/level/levelgen/carver/CanyonWorldCarver	org/kylebeep/legacyc
 net/minecraft/world/level/levelgen/carver/HellCaveWorldCarver	org/kylebeep/legacyconnector/v1_13_2/world/NetherCaveWorldCarver1132	hand
 net/minecraft/world/level/levelgen/carver/UnderwaterCanyonWorldCarver	org/kylebeep/legacyconnector/v1_13_2/world/UnderwaterCanyonWorldCarver1132	hand
 net/minecraft/world/level/levelgen/carver/UnderwaterCaveWorldCarver	org/kylebeep/legacyconnector/v1_13_2/world/UnderwaterCaveWorldCarver1132	hand
+# a 1.13.2 jar's game rule definitions: its outer class is renamed before 1.14.4's rows (which name 1.14.0's package) are asked
+net/minecraft/world/level/GameRules$ValueDefinition	org/kylebeep/legacyconnector/v1_14_4/migrate/GameRules1143$Definition	hand
+net/minecraft/world/level/GameRules$ValueType	org/kylebeep/legacyconnector/v1_14_4/migrate/GameRules1143$ValueType	hand

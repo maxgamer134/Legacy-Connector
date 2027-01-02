@@ -1,0 +1,103 @@
+# Techguns 1.12.2 machines, each fed the way pipes and cables feed it (NeoForge item, fluid and energy capabilities) and run to the end of one recipe:
+# ammo press (ingot lead, 2 iron, gunpowder to 12 pistol rounds, 5 FE a tick), metal press (2 iron ingots to 2 iron plates), chemical lab (a log and 1000 mB water to
+# raw rubber), charging station (empty redstone battery to a full one). The ammo press is placed by hand (owner, screen, its build plan button); the world is saved
+# and opened again. Camo and repair bench open their screens.
+# judge: machines-row: every machine drawn as its own 3D model; machines-<name>: each screen with its slots, energy bar and progress arrow in place.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function/function$ :: typeof R.client+'/'+typeof T.give
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -12 148 -12 12 148 14 minecraft:stone
+cmd /fill -12 149 -12 12 162 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 4
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+cmd /give @s techguns:basicmachine
+slot 0
+look 0 45
+wait 10
+use
+wait 10
+expect AmmoPressTileEnt :: R.block(0,149,2)
+expect ^OWNER true$ :: R.onServer(function(p){return 'OWNER '+(R.tile(p.serverLevel(),0,149,2).getOwner()!=null);})
+cmd /setblock 3 149 3 techguns:basicmachine[meta=1]
+cmd /setblock -3 149 3 techguns:basicmachine[meta=2]
+cmd /setblock 5 149 3 techguns:simplemachine[meta=10]
+cmd /setblock -5 149 3 techguns:simplemachine[meta=8]
+cmd /setblock -7 149 3 techguns:simplemachine[meta=9]
+cmd /tp @s 0.5 150 -4.5 0 20
+wait 20
+shot machines-row
+cmd /tp @s 0.5 149 0.5 0 45
+expect ^left 0 left 0 left 0$ :: R.onServer(function(p){return T.insert(p,0,149,2,T.modern(T.stack('INGOT_LEAD',1)))+' '+T.insert(p,0,149,2,T.vanilla('IRON_INGOT',2))+' '+T.insert(p,0,149,2,T.vanilla('GUNPOWDER',1));})
+expect ^took 5000$ :: R.onServer(function(p){return T.power(p,0,149,2,5000);})
+expect ^left 0 0$ :: R.onServer(function(p){var h=T.cap('items',p.serverLevel(),3,149,3);return 'left '+h.insertItem(0,T.vanilla('IRON_INGOT',1),false).getCount()+' '+h.insertItem(1,T.vanilla('IRON_INGOT',1),false).getCount();})
+expect ^took [1-9] :: R.onServer(function(p){return T.power(p,3,149,3,20000);})
+expect ^filled 1000 left 0$ :: R.onServer(function(p){return T.water(p,-3,149,3,1000)+' '+T.insert(p,-3,149,3,T.vanilla('OAK_LOG',1));})
+expect ^took [1-9] :: R.onServer(function(p){return T.power(p,-3,149,3,20000);})
+expect ^left 0$ :: R.onServer(function(p){return T.insert(p,5,149,3,T.modern(T.stack('REDSTONE_BATTERY_EMPTY',1)));})
+expect ^took [1-9] :: R.onServer(function(p){return T.power(p,5,149,3,100000);})
+expect within 30 ^ROUNDS 12 energy 4500  :: R.onServer(function(p){var n=T.holds(p,0,149,2,T.stack('PISTOL_ROUNDS'));return 'ROUNDS '+n+' energy '+T.energy(p,0,149,2)+' | '+T.slots(p,0,149,2);})
+expect within 30 ^PLATES 2  :: R.onServer(function(p){return 'PLATES '+T.holds(p,3,149,3,T.stack('PLATE_IRON'))+' | '+T.slots(p,3,149,3);})
+expect within 30 ^RUBBER 1  :: R.onServer(function(p){return 'RUBBER '+T.holds(p,-3,149,3,T.stack('RAW_RUBBER'))+' | '+T.slots(p,-3,149,3);})
+expect within 60 ^BATTERY 1  :: R.onServer(function(p){return 'BATTERY '+T.holds(p,5,149,3,T.stack('REDSTONE_BATTERY'))+' | '+T.slots(p,5,149,3);})
+cmd /clear @s
+useat 0 149 2
+wait 20
+expect AmmoPressGui :: R.client(R.open)
+shot machines-ammopress
+# the right arrow of the build plan (a hit box of the screen, 61..82 x 68..80)
+expect ^pressed :: R.client(function(){return T.guiPress(71,74);})
+wait 20
+expect ^PLAN 1(\.0)?$ :: R.onServer(function(p){return 'PLAN '+R.tile(p.serverLevel(),0,149,2).buildPlan;})
+close
+cmd /tp @s 3.5 149 1.5 0 40
+wait 10
+useat 3 149 3
+wait 20
+expect MetalPressGui :: R.client(R.open)
+shot machines-metalpress
+close
+cmd /tp @s -2.5 149 1.5 0 40
+wait 10
+useat -3 149 3
+wait 20
+expect ChemLabGui :: R.client(R.open)
+shot machines-chemlab
+close
+cmd /tp @s 5.5 149 1.5 0 40
+wait 10
+useat 5 149 3
+wait 20
+expect ChargingStationGui :: R.client(R.open)
+shot machines-charging
+close
+cmd /tp @s -4.5 149 1.5 0 40
+wait 10
+useat -5 149 3
+wait 20
+expect CamoBenchGui :: R.client(R.open)
+shot machines-camobench
+close
+cmd /tp @s -6.5 149 1.5 0 40
+wait 10
+useat -7 149 3
+wait 20
+expect RepairBenchGui :: R.client(R.open)
+shot machines-repairbench
+close
+reload
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function/function$ :: typeof R.client+'/'+typeof T.give
+expect ^SAVED 12 4500 1(\.0)? 2 1$ :: R.onServer(function(p){return 'SAVED '+T.holds(p,0,149,2,T.stack('PISTOL_ROUNDS'))+' '+T.energy(p,0,149,2)+' '+R.tile(p.serverLevel(),0,149,2).buildPlan+' '+T.holds(p,3,149,3,T.stack('PLATE_IRON'))+' '+T.holds(p,5,149,3,T.stack('REDSTONE_BATTERY'));})
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

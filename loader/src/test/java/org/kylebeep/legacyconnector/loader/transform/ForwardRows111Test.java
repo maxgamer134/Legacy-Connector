@@ -62,6 +62,29 @@ class ForwardRows111Test {
     }
 
     @Test
+    void theSideByThreadNameEndsWith1102() {
+        String desc = "()Llegacyconnector/v1_12_2/net/minecraftforge/fml/relauncher/Side;";
+        for (LegacyVersion v : new LegacyVersion[] {LegacyVersion.V1_8_9, LegacyVersion.V1_9_4, LegacyVersion.V1_10_2}) {
+            assertEquals("Redirects194.getEffectiveSide", sideCall(v, desc), v.id());
+        }
+        assertEquals("FMLCommonHandler.getEffectiveSide", sideCall(LegacyVersion.V1_11_2, desc));
+        assertEquals("FMLCommonHandler.getEffectiveSide", sideCall(LegacyVersion.V1_12_2, desc));
+    }
+
+    private static String sideCall(LegacyVersion v, String desc) {
+        ClassNode c = new ClassNode();
+        c.version = V1_8;
+        c.name = "mod/User";
+        c.superName = "java/lang/Object";
+        MethodNode m = new MethodNode(ACC_PUBLIC | ACC_STATIC, "run", "()V", null, null);
+        m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "legacyconnector/v1_12_2/net/minecraftforge/fml/common/FMLCommonHandler", "getEffectiveSide", desc, false));
+        c.methods.add(m);
+        ForwardRedirects.apply(c, v);
+        var now = (MethodInsnNode) m.instructions.getFirst();
+        return now.owner.substring(now.owner.lastIndexOf('/') + 1) + "." + now.name;
+    }
+
+    @Test
     void theChestOfAHorseEndsWith1102() {
         String horse = "entity/passive/EntityHorse";
         assertEquals("Redirects1102.isChested", target(LegacyVersion.V1_10_2, INVOKEVIRTUAL, horse, "isChested", "()Z"));

@@ -38,6 +38,12 @@ public class TextureAtlasSprite {
     private net.minecraft.client.renderer.texture.TextureAtlasSprite mcc$modern;
     /** The name of the modern sprite when that one is animated, else null. */
     private String mcc$animated;
+    /** A sprite of a mod's own atlas ({@link TextureMap#mcc$own}): the block atlas has nothing to say about it. */
+    private boolean mcc$standalone;
+
+    public void mcc$standalone() {
+        mcc$standalone = true;
+    }
 
     public TextureAtlasSprite(String spriteName) {
         iconName = spriteName;
@@ -113,7 +119,7 @@ public class TextureAtlasSprite {
 
     private void ensure() {
         // a dedicated server has no atlas: the sprite keeps whatever the mod set on it
-        if (!mcc$pinned && mcc$modern == null && maxU == 0.0F && maxV == 0.0F && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+        if (!mcc$standalone && !mcc$pinned && mcc$modern == null && maxU == 0.0F && maxV == 0.0F && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             Client.lookUp(this);
         }
     }
@@ -341,7 +347,8 @@ public class TextureAtlasSprite {
             width = w;
             height = h > w && h % w == 0 ? w : h;
         }
-        if (h > w && h % w == 0) {
+        // in a mod's own atlas a tall picture without an animation file is one tall sprite, as 1.12.2 read it
+        if (h > w && h % w == 0 && (!mcc$standalone || resource.getMetadata("animation") != null)) {
             int frame = w * w;
             for (int i = 0; i < h / w; i++) {
                 int[][] data = new int[levels][];
@@ -487,7 +494,7 @@ public class TextureAtlasSprite {
 
         static net.minecraft.client.renderer.texture.TextureAtlasSprite modern(TextureAtlasSprite self) {
             // a private sprite keeps its own uv range (the atlas has no sprite of its name: syncing gave it the missing sprite's)
-            if (self.mcc$modern == null && !self.mcc$ownSheet) {
+            if (self.mcc$modern == null && !self.mcc$ownSheet && !self.mcc$standalone) {
                 // Model texture getters can return a private sprite already placed within a stitched sheet.
                 // Let its own UV and pixel callbacks describe that region before resolving a texture by name.
                 if (!self.mcc$pinned && self.width > 0 && self.height > 0) {

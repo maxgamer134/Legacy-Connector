@@ -71,6 +71,11 @@ public class Minecraft {
             new legacyconnector.v1_7_10.net.minecraft.client.resources.data.IMetadataSerializer();
 
     /** Environment facts of the machine and the game (no usage data is sent). */
+    /** No usage statistics are collected or sent. */
+    public boolean isSnooperEnabled() {
+        return false;
+    }
+
     public legacyconnector.v1_7_10.net.minecraft.profiler.PlayerUsageSnooper getPlayerUsageSnooper() {
         return legacyconnector.v1_7_10.net.minecraft.profiler.PlayerUsageSnooper.mcc$CLIENT;
     }
@@ -373,7 +378,9 @@ public class Minecraft {
 
     public static boolean mcc$get$inGameHasFocus(Minecraft m) {
         // a hidden test client never grabs the mouse (TestWindow): with no screen open it stands for the focused game a player has
-        return mc().screen == null && (mc().mouseHandler.isMouseGrabbed() || org.kylebeep.legacyconnector.v1_7_10.client.TestWindow.hidden());
+        return mc().screen == null && (mc().mouseHandler.isMouseGrabbed()
+                // a mod that freed the pointer itself (Mouse.setGrabbed) left the game focused
+                || org.kylebeep.legacyconnector.core.client.ModCursorClient.CURSOR.freed() || org.kylebeep.legacyconnector.v1_7_10.client.TestWindow.hidden());
     }
 
     public static void mcc$set$inGameHasFocus(Minecraft m, boolean focus) {
@@ -465,7 +472,7 @@ public class Minecraft {
     }
 
     public boolean isIntegratedServerRunning() {
-        return mc().hasSingleplayerServer();
+        return mc().hasSingleplayerServer() || org.kylebeep.legacyconnector.core.client.LeavingServer.integrated();
     }
 
     public void refreshResources() {
@@ -538,7 +545,7 @@ public class Minecraft {
     public static final boolean isRunningOnMac = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac");
 
     public boolean isSingleplayer() {
-        return mc().isSingleplayer();
+        return mc().isSingleplayer() || org.kylebeep.legacyconnector.core.client.LeavingServer.integrated();
     }
 
     public boolean isGamePaused() {
@@ -777,4 +784,7 @@ public class Minecraft {
     }
 
     private static final org.apache.logging.log4j.Logger logger = org.apache.logging.log4j.LogManager.getLogger();
+
+    /** Memory 1.7.10 held back to free when it ran out; the game keeps its own, mods only drop this one. */
+    public static byte[] memoryReserve = new byte[0];
 }

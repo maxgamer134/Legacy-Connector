@@ -1,0 +1,6 @@
+# Calls into a library (not Fabric API) whose shape changed; same format as mc-calls.tsv. Off when the set brings the library itself.
+# Cardinal Components 6 (a library): the static ComponentProvider.from*() are gone, the object is its own provider
+org/ladysnake/cca/api/v3/component/ComponentProvider	fromEntity	(Lnet/minecraft/world/entity/Entity;)Lorg/ladysnake/cca/api/v3/component/ComponentProvider;	ComponentProviders	fromEntity	(Lnet/minecraft/world/entity/Entity;)Ljava/lang/Object;
+org/ladysnake/cca/api/v3/component/ComponentProvider	fromBlockEntity	(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lorg/ladysnake/cca/api/v3/component/ComponentProvider;	ComponentProviders	fromBlockEntity	(Lnet/minecraft/world/level/block/entity/BlockEntity;)Ljava/lang/Object;
+org/ladysnake/cca/api/v3/component/ComponentProvider	fromChunk	(Lnet/minecraft/world/level/chunk/ChunkAccess;)Lorg/ladysnake/cca/api/v3/component/ComponentProvider;	ComponentProviders	fromChunk	(Lnet/minecraft/world/level/chunk/ChunkAccess;)Ljava/lang/Object;
+org/ladysnake/cca/api/v3/component/ComponentProvider	fromWorld	(Lnet/minecraft/world/level/Level;)Lorg/ladysnake/cca/api/v3/component/ComponentProvider;	ComponentProviders	fromWorld	(Lnet/minecraft/world/level/Level;)Ljava/lang/Object;

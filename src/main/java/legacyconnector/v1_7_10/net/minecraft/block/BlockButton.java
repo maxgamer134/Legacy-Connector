@@ -118,7 +118,12 @@ public abstract class BlockButton extends Block {
 
     @Override
     public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
-        setBlockBoundsFromMeta(world.getBlockMetadata(x, y, z));
+        int meta = world.getBlockMetadata(x, y, z);
+        int facing = meta & 7;
+        // the game's own button on a floor (5) or a ceiling (0), which 1.7.10 did not have: the modern block's box. Without one the box stayed as it
+        // was, and a mod that draws the block itself (RedPower's moving frame) drew a full cube
+        if ((facing < 1 || facing > 4) && mcc$vanilla != null) super.setBlockBoundsBasedOnState(world, x, y, z);
+        else setBlockBoundsFromMeta(meta);
     }
 
     /** The button's box for a metadata (pressed buttons stick out half as far). */

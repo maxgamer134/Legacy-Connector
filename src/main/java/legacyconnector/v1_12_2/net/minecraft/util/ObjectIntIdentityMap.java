@@ -6,7 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 
 /** A two-way map between objects (by identity) and small ints, as 1.12.2's (block state ids, data serializer ids). */
-public class ObjectIntIdentityMap<T> implements Iterable<T> {
+public class ObjectIntIdentityMap<T> implements IObjectIntIterable<T> {
     protected final IdentityHashMap<T, Integer> identityMap;
     protected final List<T> objectList;
 

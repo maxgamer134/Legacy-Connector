@@ -114,6 +114,8 @@ public final class CommandBridge1122 {
             }
             OURS.add(name);
             dispatcher.register(literal(name, command));
+            var mod = org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.ownerOf(command.getClass());
+            if (mod != null) org.kylebeep.legacyconnector.core.CommandOwners.note(name, mod.modernId);
             org.kylebeep.legacyconnector.core.OldCommandHelp.add(dispatcher, name, src -> usage(command, src));
         }
     }
@@ -231,6 +233,7 @@ public final class CommandBridge1122 {
                 return 1;
             }
             String[] params = event.getParameters() != null ? event.getParameters() : args;
+            org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.COMMAND, command.getClass(), command.getClass().getSimpleName());
             if (target < 0) {
                 command.execute(MinecraftServer.mcc$instance(), sender, params);
                 return 1;

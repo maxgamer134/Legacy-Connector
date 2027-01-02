@@ -16,7 +16,7 @@ public class NBTTagInt extends NBTPrimitive {
     }
 
     @Override
-    public NBTBase copy() {
+    public NBTTagInt copy() {
         return new NBTTagInt(data);
     }
 

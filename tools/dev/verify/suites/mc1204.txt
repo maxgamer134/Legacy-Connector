@@ -17,3 +17,4 @@
 1.20.4 DrippedOut-1.20.4-7.0.0.jar
 1.20.4 unifiedstorage-forge-0.10.1-mc1.20.4.jar
 1.20.4 throwablebricks-1.0.1.jar
+1.20.4 halfheart-1.0.0-neoforge-1.20.4.jar

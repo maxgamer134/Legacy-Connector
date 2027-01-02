@@ -42,6 +42,7 @@ jobs:
         run: |
           bash tools/compat/site_data.sh pull
           python3 tools/compat/clean_site_data.py --write   # no local pack runs, no skipped jars: see the tool
+          echo "PROBE_OTHER_BUILDS_UNTIL=$(( $(date +%s) + 240 * 60 ))" >> "$GITHUB_ENV"   # no new group for other builds after 4 h (other_builds.py)
 
       - uses: actions/setup-java@v6
         with:
@@ -121,6 +122,52 @@ jobs:
           # no --fail-on-regression: a beta version must not turn the weekly run red
           python3 tools/compat/probe.py "$RUNNER_TEMP/jars-1.2.5" --mc 1.2.5 --version "$PROBE_VERSION" --source mcarchive --audit-worklist --resolve-deps 2 || echo "::warning::1.2.5 probe failed"
 
+      - name: Publish to the site-data branch
+        run: bash tools/compat/site_data.sh push "Update automated compatibility results"
+
+      - name: Fail on regressions
+        if: env.REGRESSED == '1'
+        run: |
+          echo "::error::Some mods got worse than in the previous probe run; see the REGRESSED lines in the Probe step and docs/data/probe.json"
+          exit 1
+
+  # The alpha versions, a job of their own: with the first job's they did not fit into one runner's time limit. After it, not beside it (see probe-new).
+  probe-alpha:
+    needs: probe
+    if: ${{ !cancelled() && needs.probe.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PROBE_VERSION: ${{ needs.probe.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Newest data
+        run: |
+          bash tools/compat/site_data.sh pull
+          python3 tools/compat/clean_site_data.py --write   # no local pack runs, no skipped jars: see the tool
+          echo "PROBE_OTHER_BUILDS_UNTIL=$(( $(date +%s) + 240 * 60 ))" >> "$GITHUB_ENV"   # no new group for other builds after 4 h (other_builds.py)
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Pinned downloads
+        uses: ./.github/actions/pinned-downloads
+
+      - name: Cache native-version lookups
+        uses: actions/cache@v4
+        with:
+          path: tools/compat/native-modrinth.tsv
+          key: native-modrinth-alpha-${{ github.run_id }}
+          restore-keys: native-modrinth-
+
       # Alpha versions (1.19.2, 1.18.2, 1.17.1, 1.16.5 via forward gap tasks; 1.11.2, 1.10.2, 1.9.4 and 1.8.9 via checkLegacyMod on the 1.12.2 shim; 1.7.2 on the 1.7.10 shim).
       # No --fail-on-regression and continue-on-error so alpha churn never turns the weekly run red.
       - name: Probe 1.7.2, 1.8.9, 1.9.4, 1.10.2, 1.11.2 and 1.16.5-1.19.2 (alpha)
@@ -129,6 +176,7 @@ jobs:
           LIMIT: ${{ inputs.limit || '700' }}
           GAP_HEAP: 8g   # forward gap tasks (1.16.5-1.20.1): 400+ jars need more than the 3g default
         run: |
+          chmod +x gradlew
           for MC in 1.19.2 1.18.2 1.17.1 1.16.5 1.11.2 1.10.2 1.9.4 1.8.9 1.7.2; do
             if [ "$MC" = "1.11.2" ] || [ "$MC" = "1.10.2" ] || [ "$MC" = "1.9.4" ] || [ "$MC" = "1.8.9" ] || [ "$MC" = "1.7.2" ]; then
               python3 tools/compat/fetch_probe_mods.py "$MC" "$RUNNER_TEMP/jars-$MC" --limit "$LIMIT" || true
@@ -141,21 +189,12 @@ jobs:
             bash tools/compat/site_data.sh push "Automated compatibility results: $MC" || true
           done
 
-      - name: Publish to the site-data branch
-        run: bash tools/compat/site_data.sh push "Update automated compatibility results"
-
-      - name: Fail on regressions
-        if: env.REGRESSED == '1'
-        run: |
-          echo "::error::Some mods got worse than in the previous probe run; see the REGRESSED lines in the Probe step and docs/data/probe.json"
-          exit 1
-
   # The versions added since 0.6.0: 1.15.2, 1.14.4 and 1.13.2 (forward gap tasks, Modrinth), Fabric 1.20.1 to 1.16.5 (gapFabric, Modrinth), 1.3.2, 1.1 and 1.0
-  # (MCArchive, the 1.2.5 to 1.4.7 name table), and 1.20.2 to 1.20.6 (gap1201, Forge and NeoForge, Modrinth). A job of its own because the one above already takes about 4.5 hours of the 6 a runner allows. It runs AFTER
-  # it, not beside it: site_data.sh pushes whole data files, so two jobs at once would undo each other's results. Never red: these versions are young. A
+  # (MCArchive, the 1.2.5 to 1.4.7 name table), and 1.20.2 to 1.20.6 (gap1201, Forge and NeoForge, Modrinth). A job of its own because the ones above already take hours of the 6 a runner allows. It runs AFTER
+  # them, not beside it: site_data.sh pushes whole data files, so two jobs at once would undo each other's results. Never red: these versions are young. A
   # version this checkout does not support is skipped with a warning. With the input "versions" the job above is left out and this one probes those only.
   probe-new:
-    needs: probe
+    needs: [probe, probe-alpha]
     if: ${{ !cancelled() && (needs.probe.result != 'skipped' || (github.event_name == 'workflow_dispatch' && inputs.versions != '')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
@@ -174,6 +213,7 @@ jobs:
         run: |
           bash tools/compat/site_data.sh pull
           python3 tools/compat/clean_site_data.py --write   # no local pack runs, no skipped jars: see the tool
+          echo "PROBE_OTHER_BUILDS_UNTIL=$(( $(date +%s) + 240 * 60 ))" >> "$GITHUB_ENV"   # no new group for other builds after 4 h (other_builds.py)
 
       - uses: actions/setup-java@v6
         with:

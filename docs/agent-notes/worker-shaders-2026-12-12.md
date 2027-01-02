@@ -32,7 +32,7 @@ the program is batched flushes the batch first (`RenderContext.flushPending`).
 | Avaritia 1.13 | cosmic.vert/frag (lights, `gl_LightSource`) | `ShaderHelper` / cosmic armour and Infinity items | ARBShaderObjects, glUniformMatrix2ARB | yes |
 | Thaumcraft 4.2.3.5 | post chains in `assets/minecraft/shaders` (bloom, desaturate, blur, hunger) | `EntityRenderer.func_147705_c` (loadShader) -> post chain | no raw GL | stage translation by mixin |
 | OpenBlocks 1.6 | 4 shader files | no GL20/ARB call found in the class files | none | files translate |
-| Advanced Lightsabers (#403), Legends (#103), SRParasites (#158) | post chains only (28/34/4 post JSON, 58+10/63/9 programs) | `loadShader` | no raw GL | stage translation by mixin |
+| Advanced Lightsabers (#403), Legends (#103), a mob mod (#158) | post chains only (28/34/4 post JSON, 58+10/63/9 programs) | `loadShader` | no raw GL | stage translation by mixin |
 
 Offline result: every stage of all of the above translates (`GlslTranslatorTest.translatesTheShadersOfLocalModJars`: 524 stages of 453 local jars,
 no legacy built-in left in the output). That is a textual check; no GL driver was available offline (glslang could not be installed here), so
@@ -98,4 +98,4 @@ Gaia Guardian, NTM shaders (disabled by the mod), user-attribute draws (VertexBa
 Merged in this branch: master (fork PR #522), the code worker's branch `worktree-agent-a055dd2dd3f04f791`; gate passed on that tree.
 Next: `tools/dev/session.sh` with `LC_SESSION=a GRADLE_ARGS=-PshotHeap=3G`; jars in `run/mods/1.12.2/` (copy from `test-mods-issues/<n>`), plus `Jade`, `curios`, `jei` in `run/mods/`.
 Sets: Chisel+CTM+PortalGun+iChunUtil+CD4017BE_lib+RedstoneControl (#89 #397 #138), NTM+CTM alone (#114: the 3-mod run hung in the world-creation resource reload, see worker-l2 notes),
-Thaumcraft 6 / SRParasites / Lepidodendron (#125 #158 #247). Inspect programs with `CONTROL=<work-a control dir> bash tools/dev/js.sh -f p4.js` (reflection over `LegacyPrograms.PROGRAMS`).
+Thaumcraft 6 / Lepidodendron (#125 #158 #247). Inspect programs with `CONTROL=<work-a control dir> bash tools/dev/js.sh -f p4.js` (reflection over `LegacyPrograms.PROGRAMS`).

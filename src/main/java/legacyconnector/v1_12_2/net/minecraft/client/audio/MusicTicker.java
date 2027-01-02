@@ -9,7 +9,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.SoundEvent;
  * a piece through the sound handler instead (stopping the game's music), and a mod that installs its own ticker gets it updated every
  * client tick while the game's music is held back (see {@code LegacyMusic1122}).
  */
-public class MusicTicker {
+public class MusicTicker implements legacyconnector.v1_12_2.net.minecraft.util.ITickable {
     private final Random rand = new Random();
     private final Minecraft mc;
     private ISound currentMusic;

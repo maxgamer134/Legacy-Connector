@@ -910,3 +910,6 @@ net/minecraft/data/worldgen/Features	ORE_COAL_TARGET_LIST	Lcom/google/common/col
 net/minecraft/data/worldgen/Features	ORE_INFESTED_TARGET_LIST	Lcom/google/common/collect/ImmutableList;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.list
 net/minecraft/data/worldgen/Features	ORE_IRON_CONFIG	Lnet/minecraft/world/level/levelgen/feature/configurations/OreConfiguration;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.config
 net/minecraft/data/worldgen/Features	ORE_REDSTONE_CONFIG	Lnet/minecraft/world/level/levelgen/feature/configurations/OreConfiguration;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.config
+com/mojang/blaze3d/platform/NativeImage$InternalGlFormat	LUMINANCE	Lcom/mojang/blaze3d/platform/NativeImage$InternalGlFormat;	-	none-name	org/kylebeep/legacyconnector/v1_16_5/client/GlFormats1165.format
+com/mojang/blaze3d/platform/NativeImage$InternalGlFormat	LUMINANCE_ALPHA	Lcom/mojang/blaze3d/platform/NativeImage$InternalGlFormat;	-	none-name	org/kylebeep/legacyconnector/v1_16_5/client/GlFormats1165.format
+com/mojang/blaze3d/platform/NativeImage$InternalGlFormat	INTENSITY	Lcom/mojang/blaze3d/platform/NativeImage$InternalGlFormat;	-	none-name	org/kylebeep/legacyconnector/v1_16_5/client/GlFormats1165.format

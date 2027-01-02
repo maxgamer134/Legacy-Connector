@@ -7,7 +7,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import legacyconnector.v1_12_2.net.minecraftforge.client.model.pipeline.IVertexConsumer;
 
 /** A baked face: four vertices in the legacy layout of its format (Forge's default, {@link DefaultVertexFormats#ITEM}). */
-public class BakedQuad {
+public class BakedQuad implements legacyconnector.v1_12_2.net.minecraftforge.client.model.pipeline.IVertexProducer {
     protected final int[] vertexData;
     protected final int tintIndex;
     protected final EnumFacing face;
@@ -18,6 +18,11 @@ public class BakedQuad {
     public net.minecraft.client.renderer.block.model.BakedQuad mcc$modern;
     /** What the vertices came to when {@link #mcc$modern} was made: a mod may write new ones into the same array. */
     public long mcc$modernOf;
+
+    /** 1.8.9's quad, which names no sprite: it is taken from the coordinates when the quad is drawn. */
+    public BakedQuad(int[] vertexDataIn, int tintIndexIn, EnumFacing faceIn) {
+        this(vertexDataIn, tintIndexIn, faceIn, null, true, DefaultVertexFormats.ITEM);
+    }
 
     @Deprecated
     public BakedQuad(int[] vertexDataIn, int tintIndexIn, EnumFacing faceIn, TextureAtlasSprite spriteIn) {
@@ -60,6 +65,7 @@ public class BakedQuad {
         if (shown != null) shown.mcc$drawn();
     }
 
+    @Override
     public void pipe(IVertexConsumer consumer) {
         legacyconnector.v1_12_2.net.minecraftforge.client.model.pipeline.LightUtil.putBakedQuad(consumer, this);
     }

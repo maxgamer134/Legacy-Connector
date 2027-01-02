@@ -30,5 +30,5 @@ net/fabricmc/fabric/api/biome/v1/BiomeModificationContext$EffectsContext	setAmbi
 net/fabricmc/fabric/api/biome/v1/BiomeModificationContext$WeatherContext	setPrecipitation	(Lnet/minecraft/world/level/biome/Biome$Precipitation;)V	FabricBiomes1192	setPrecipitation
 net/fabricmc/fabric/api/biome/v1/BiomeSelectors	builtIn	()Ljava/util/function/Predicate;	FabricBiomes1192	builtIn
 # its material, gone from the settings (FabricBlockSettings keeps what was asked for)
-net/minecraft/world/level/block/state/BlockBehaviour$Properties	getMaterial	()Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyMaterial1192;	org/kylebeep/legacyconnector/v1_19_2/migrate/Materials1192	propertiesMaterial
-net/minecraft/world/level/block/state/BlockBehaviour$Properties	setMaterial	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyMaterial1192;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Materials1192	setPropertiesMaterial
+net/fabricmc/fabric/mixin/object/builder/AbstractBlockSettingsAccessor	getMaterial	()Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyMaterial1192;	org/kylebeep/legacyconnector/v1_19_2/migrate/Materials1192	accessorMaterial	(Ljava/lang/Object;)Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyMaterial1192;
+net/fabricmc/fabric/mixin/object/builder/AbstractBlockSettingsAccessor	setMaterial	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyMaterial1192;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Materials1192	setAccessorMaterial	(Ljava/lang/Object;Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyMaterial1192;)V

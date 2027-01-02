@@ -153,6 +153,7 @@ public final class NetworkBridge1122 {
                 }
                 return;
             }
+            org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.PACKET, handler.getClass(), type.getSimpleName());
             try {
                 var ctor = type.getDeclaredConstructor();
                 ctor.setAccessible(true);

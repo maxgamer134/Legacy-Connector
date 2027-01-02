@@ -1,0 +1,122 @@
+# Techguns 1.12.2, the other ways to fire: the combat shotgun (semi automatic: one shell a click however long it is held), the rocket launcher (one rocket, blast),
+# the 40 mm grenade launcher, the laser rifle (energy cell) and the frag grenade (charged with the right button, thrown on release). Safe mode is on, as a new
+# player has it: the blasts leave the wall standing.
+# judge: weapons-<name>: each gun drawn in first person, not a missing model; weapons-rocket-flight: rocket or its smoke and explosion.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function/function$ :: typeof R.client+'/'+typeof T.give
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -12 148 -12 12 148 14 minecraft:stone
+cmd /fill -12 149 -12 12 162 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 4
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+cmd /fill -6 149 11 6 155 11 minecraft:stone
+cmd /clear @s
+cmd /kill @e[type=!minecraft:player]
+wait 10
+cmd /give @s techguns:combatshotgun
+slot 0
+wait 10
+expect ^gave 20 techguns: :: R.onServer(function(p){return T.giveAmmo(p,20);})
+expect ^listening$ :: T.listen()
+expect ^GUN techguns:combatshotgun 8$ :: R.onServer(function(p){return 'GUN '+R.id(p.getMainHandItem())+' '+T.ammo(p);})
+cmd /summon minecraft:husk 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["shot"],Health:200f,attributes:[{id:"minecraft:generic.max_health",base:200.0d}]}
+wait 20
+shot weapons-shotgun
+button 0 30
+expect ^GUN techguns:combatshotgun 7$ :: R.onServer(function(p){return 'GUN '+R.id(p.getMainHandItem())+' '+T.ammo(p);})
+expect ^HURT shot true :: R.onServer(function(p){var h=T.health(p,'shot');return 'HURT shot '+(h==='dead'||Number(h)<200)+' '+h;})
+expect ^yes techguns:.*combatshotgunfire :: R.client(function(){return T.sound('combatshotgunfire');})
+cmd /clear @s
+cmd /kill @e[type=!minecraft:player]
+wait 10
+cmd /give @s techguns:rocketlauncher
+slot 0
+wait 10
+expect ^gave 2 techguns: :: R.onServer(function(p){return T.giveAmmo(p,2);})
+expect ^listening$ :: T.listen()
+expect ^GUN techguns:rocketlauncher 1$ :: R.onServer(function(p){return 'GUN '+R.id(p.getMainHandItem())+' '+T.ammo(p);})
+cmd /summon minecraft:husk 0.5 149 8.5 {NoAI:1b,PersistenceRequired:1b,Tags:["near"],Health:200f,attributes:[{id:"minecraft:generic.max_health",base:200.0d}]}
+cmd /summon minecraft:husk 2.5 149 8.5 {NoAI:1b,PersistenceRequired:1b,Tags:["beside"],Health:200f,attributes:[{id:"minecraft:generic.max_health",base:200.0d}]}
+wait 20
+shot weapons-rocket
+button 0 2
+shot weapons-rocket-flight
+wait 40
+expect ^GUN techguns:rocketlauncher 0$ :: R.onServer(function(p){return 'GUN '+R.id(p.getMainHandItem())+' '+T.ammo(p);})
+expect ^HURT near true :: R.onServer(function(p){var h=T.health(p,'near');return 'HURT near '+(h==='dead'||Number(h)<200)+' '+h;})
+expect ^HURT beside true :: R.onServer(function(p){var h=T.health(p,'beside');return 'HURT beside '+(h==='dead'||Number(h)<200)+' '+h;})
+expect ^minecraft:stone$ :: R.onServer(function(p){return String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(p.serverLevel().getBlockState(new R.BP(0,150,11)).getBlock()));})
+wait 10
+button 0 2
+wait 60
+expect ^GUN techguns:rocketlauncher 1$ :: R.onServer(function(p){return 'GUN '+R.id(p.getMainHandItem())+' '+T.ammo(p);})
+expect ^SPARE 1$ :: R.onServer(function(p){return 'SPARE '+T.spare(p);})
+cmd /clear @s
+cmd /kill @e[type=!minecraft:player]
+wait 10
+cmd /give @s techguns:grenadelauncher
+slot 0
+wait 10
+expect ^gave 6 techguns: :: R.onServer(function(p){return T.giveAmmo(p,6);})
+expect ^listening$ :: T.listen()
+expect ^GUN techguns:grenadelauncher 6$ :: R.onServer(function(p){return 'GUN '+R.id(p.getMainHandItem())+' '+T.ammo(p);})
+cmd /summon minecraft:husk 0.5 149 6.5 {NoAI:1b,PersistenceRequired:1b,Tags:["gl"],Health:200f,attributes:[{id:"minecraft:generic.max_health",base:200.0d}]}
+wait 20
+shot weapons-grenadelauncher
+look 0 0
+button 0 2
+wait 80
+expect ^GUN techguns:grenadelauncher 5$ :: R.onServer(function(p){return 'GUN '+R.id(p.getMainHandItem())+' '+T.ammo(p);})
+expect ^HURT gl true :: R.onServer(function(p){var h=T.health(p,'gl');return 'HURT gl '+(h==='dead'||Number(h)<200)+' '+h;})
+look 0 4
+cmd /clear @s
+cmd /kill @e[type=!minecraft:player]
+wait 10
+# the launchers' blasts push the player off the line of fire
+cmd /tp @s 0.5 149 0.5 0 4
+cmd /give @s techguns:lasergun
+slot 0
+wait 10
+expect ^gave 2 techguns: :: R.onServer(function(p){return T.giveAmmo(p,2);})
+expect ^listening$ :: T.listen()
+expect ^GUN techguns:lasergun 45$ :: R.onServer(function(p){return 'GUN '+R.id(p.getMainHandItem())+' '+T.ammo(p);})
+cmd /summon minecraft:husk 0.5 149 8.5 {NoAI:1b,PersistenceRequired:1b,Tags:["laser"],Health:200f,attributes:[{id:"minecraft:generic.max_health",base:200.0d}]}
+wait 20
+shot weapons-lasergun
+button 0 20
+shot weapons-lasergun-fire
+expect ^SHOTS [2-6]$ :: R.onServer(function(p){return 'SHOTS '+(45-T.ammo(p));})
+expect ^HURT laser true :: R.onServer(function(p){var h=T.health(p,'laser');return 'HURT laser '+(h==='dead'||Number(h)<200)+' '+h;})
+expect ^yes techguns:.*lasergunfire :: R.client(function(){return T.sound('lasergunfire');})
+cmd /clear @s
+cmd /kill @e[type=!minecraft:player]
+wait 10
+cmd /tp @s 0.5 149 0.5 0 4
+cmd /give @s techguns:fraggrenade 4
+slot 0
+# at the nearest husk: thrown level or upwards the grenade passes over all three and comes back from the wall
+look 0 10
+cmd /summon minecraft:husk 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["frag"],Health:200f,attributes:[{id:"minecraft:generic.max_health",base:200.0d}]}
+cmd /summon minecraft:husk 0.5 149 8.5 {NoAI:1b,PersistenceRequired:1b,Tags:["frag"],Health:200f,attributes:[{id:"minecraft:generic.max_health",base:200.0d}]}
+cmd /summon minecraft:husk 0.5 149 10.5 {NoAI:1b,PersistenceRequired:1b,Tags:["frag"],Health:200f,attributes:[{id:"minecraft:generic.max_health",base:200.0d}]}
+wait 20
+shot weapons-grenade
+# where every grenade entity is while it flies and bounces, and where it ends
+js var ticks=0,H=Java.type('net.neoforged.bus.api.EventPriority');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(H.LOWEST,false,Java.type('net.neoforged.neoforge.event.tick.ServerTickEvent$Post').class,function(e){if(ticks++>260)return;try{var it=e.getServer().overworld().getAllEntities().iterator();while(it.hasNext()){var g=it.next(),k=String(g.getType().getDescriptionId());if(k.indexOf('grenade')>=0&&(ticks%5==0||g.tickCount<2))log.info('FRAG t '+ticks+' id '+g.getId()+' age '+g.tickCount+' at '+g.getX().toFixed(1)+' '+g.getY().toFixed(1)+' '+g.getZ().toFixed(1));}}catch(x){log.info('FRAG error '+x);}});'watching'
+holduse 30
+wait 10
+expect ^LEFT 3$ :: R.onServer(function(p){return 'LEFT '+p.getMainHandItem().getCount();})
+# the fuse is 200 ticks less the time the throw was charged
+wait 200
+expect ^HURT frag true :: R.onServer(function(p){var m=T.tagged(p,'frag'),low=200;m.forEach(function(e){low=Math.min(low,e.getHealth());});return 'HURT frag '+(m.length<3||low<200)+' lowest '+low+' left '+m.length;})
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

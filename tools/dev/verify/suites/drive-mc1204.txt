@@ -1,0 +1,17 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.20.4: the content mods of suite mc1204.
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned from other suites and scenes (jars/drive-mc1204.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.20.4 sota-1.0.28-neoforge-1.20.4.jar
+1.20.4 VeganOption-mc1.20.4-0.8.0.jar
+1.20.4 toycraft-1.5.0-neoforge-1.20.4.jar
+1.20.4 messymod 14.7.jar
+1.20.4 SantasToys-mc1.20.4-0.9.0.jar
+1.20.4 mining_helmet-1.20.4-2.1.2.jar
+1.20.4 geckolib-neoforge-1.20.4-4.4.4.jar
+1.20.4 DrippedOut-1.20.4-7.0.0.jar
+1.20.4 unifiedstorage-forge-0.10.1-mc1.20.4.jar
+1.20.4 throwablebricks-1.0.1.jar
+1.20.4 halfheart-1.0.0-neoforge-1.20.4.jar

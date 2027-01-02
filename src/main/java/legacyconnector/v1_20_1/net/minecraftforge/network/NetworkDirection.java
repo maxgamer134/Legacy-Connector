@@ -38,6 +38,12 @@ public enum NetworkDirection implements INetworkDirection<NetworkDirection> {
 
     /** Forge 48 (1.20.2) and later: the buffer holds the whole packet, a channel's message index first. */
     @SuppressWarnings("unchecked")
+    /** NeoForge 20.2's form, which answers the vanilla packet itself. */
+    public net.minecraft.network.protocol.Packet<?> buildPacket(INetworkDirection.PacketData data, net.minecraft.resources.ResourceLocation channelName) {
+        return RawChannels.build(this, data.buffer(), data.index(), channelName).getThis();
+    }
+
+    @SuppressWarnings("unchecked")
     public <T extends ICustomPacket<?>> T buildPacket(net.minecraft.network.FriendlyByteBuf data, net.minecraft.resources.ResourceLocation channelName) {
         byte[] wire = new byte[data.readableBytes()];
         data.getBytes(data.readerIndex(), wire);

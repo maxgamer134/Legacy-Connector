@@ -1,7 +1,0 @@
-{"suite": "srparasites1122-listed-mobs",
- "jars": [
-  {"line": ["1.12.2", "SRParasites-1.10.9"], "file": "SRParasites-1.10.9.jar", "project": "MJX7HTHx", "version": "GqXT1zbV", "size": 116798138, "sha1": "5d5ce93c51cbd91b048e25d97463583e83709789", "sha512": "09e13c8da73c4226f885ac0e08becd00115eb4ec9f664feab761f2ce32f2f576049717c67b31c653c9203e361ead1916919d9ba33875b178c986dcc72e3b2e5a", "url": "https://cdn.modrinth.com/data/MJX7HTHx/versions/GqXT1zbV/SRParasites-1.10.9.jar"},
-  {"line": ["1.20.1", "iceandfire-2.1.13-1.20.1-beta-5"], "file": "iceandfire-2.1.13-1.20.1-beta-5.jar", "project": "LVnvHVBp", "version": "EzN8KQYF", "size": 21854126, "sha1": "7e828cbb046ca3d622e92c68f956bd1c0155dc6f", "sha512": "9e3559efccfb898a1f96c16910c07d26bafa730603a335db04df5a1ef511bd2e60b6bbb788c12aa80b12c8ffd8228e7eddf840f90f356577bfd0e439e24eb4f1", "url": "https://cdn.modrinth.com/data/LVnvHVBp/versions/EzN8KQYF/iceandfire-2.1.13-1.20.1-beta-5.jar"},
-  {"line": [".", "citadel-2.7.1-1.21.1"], "file": "citadel-2.7.1-1.21.1.jar", "project": "jJfV67b1", "version": "ZkgKf4xj", "size": 3033076, "sha1": "9d7873f74b418f4f83adf2ae41af75d2e8217cd6", "sha512": "e0d1988b9274a43fae5b5c77d022213143d2cb22a8e22caa8e38d13da35d5914cae3c97eefcc1f029afd9481f8db3362bb19ea8bd9ef18b809df15dc37570227", "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/ZkgKf4xj/citadel-2.7.1-1.21.1.jar"}
- ],
- "missing": []}

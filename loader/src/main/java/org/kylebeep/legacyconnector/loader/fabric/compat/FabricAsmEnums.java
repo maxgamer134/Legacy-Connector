@@ -33,6 +33,7 @@ public final class FabricAsmEnums {
     static final String EXTENDER = "com/chocohead/mm/EnumExtender", ADDER = "com/chocohead/mm/api/EnumAdder", TINKERERS = "com/chocohead/mm/api/ClassTinkerers";
     private static final Set<String> CATEGORIES = Set.of("net/minecraft/class_1886", "net/minecraft/world/item/enchantment/EnchantmentCategory");
     private static final String GONE = "org/kylebeep/legacyconnector/fabric/v1_20_1/GoneEnums";
+    private static final String GUARD = "org/kylebeep/legacyconnector/fabric/v1_20_1/GuardedTransforms";
     private static final String NODE = "org/objectweb/asm/tree/ClassNode", HELPER = "org/kylebeep/legacyconnector/fabric/v1_20_1/EnumExtensions";
 
     private FabricAsmEnums() {}
@@ -145,7 +146,8 @@ public final class FabricAsmEnums {
 
     /**
      * {@code ClassTinkerers.getEnum(type, "NAME")}: the type may be the stand-in of an enum 1.21.1 no longer has, which is no enum, so Fabric-ASM's own loop
-     * fails on it. Every lookup asks the layer, which looks at the class it is given.
+     * fails on it. Every lookup asks the layer, which looks at the class it is given. A class transformation a mod hands to the library goes through
+     * {@code GuardedTransforms}, which undoes one that no longer fits.
      */
     private static byte[] lookups(byte[] data) {
         if (!new String(data, StandardCharsets.ISO_8859_1).contains(TINKERERS)) return data;
@@ -154,7 +156,13 @@ public final class FabricAsmEnums {
         boolean changed = false;
         for (MethodNode m : node.methods) {
             for (AbstractInsnNode in : m.instructions.toArray()) {
-                if (!(in instanceof MethodInsnNode call) || call.getOpcode() != Opcodes.INVOKESTATIC || !call.owner.equals(TINKERERS) || !call.name.equals("getEnum")) continue;
+                if (!(in instanceof MethodInsnNode call) || call.getOpcode() != Opcodes.INVOKESTATIC || !call.owner.equals(TINKERERS)) continue;
+                if ((call.name.equals("addTransformation") || call.name.equals("addReplacement")) && call.desc.equals("(Ljava/lang/String;Ljava/util/function/Consumer;)V")) {
+                    m.instructions.insertBefore(call, new MethodInsnNode(Opcodes.INVOKESTATIC, GUARD, "guard", "(Ljava/util/function/Consumer;)Ljava/util/function/Consumer;", false));
+                    changed = true;
+                    continue;
+                }
+                if (!call.name.equals("getEnum")) continue;
                 AbstractInsnNode next = in.getNext();
                 while (next != null && next.getOpcode() < 0) next = next.getNext();
                 if (next == null || next.getOpcode() != Opcodes.CHECKCAST) m.instructions.insert(call, new TypeInsnNode(Opcodes.CHECKCAST, "java/lang/Enum"));

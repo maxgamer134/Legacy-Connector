@@ -8,7 +8,7 @@ import org.kylebeep.legacyconnector.mixin.OverlayTextureAccessor;
 
 /**
  * Hit colours other than vanilla's red. A 1.12.2 living renderer set the colour a hurt entity is blended with as the texture environment's
- * constant colour (Scape and Run: Parasites blinks green while a parasite adapts, purple once it did, grey when it takes nothing). The modern
+ * constant colour (a mod blinks its mobs green while they adapt, purple once they did, grey when they take nothing). The modern
  * entity shaders blend with a texel of the 16x16 overlay texture, of which vanilla reads rows 3 (hurt) and 10 (white flash) only: each such
  * colour takes one texel of the first three rows. So does the colour of a living renderer's own {@code getColorMultiplier} unless it is white: a
  * vertex colour can only darken, and a blue head under a red flash stayed blue.

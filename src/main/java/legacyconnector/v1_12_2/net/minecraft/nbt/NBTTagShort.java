@@ -20,7 +20,7 @@ public class NBTTagShort extends NBTPrimitive {
     }
 
     @Override
-    public NBTBase copy() {
+    public NBTTagShort copy() {
         return new NBTTagShort(data);
     }
 

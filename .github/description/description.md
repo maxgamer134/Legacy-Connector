@@ -48,7 +48,7 @@ Maturity differs per version (table below), so back up your worlds before you tr
 | 1.15.x | `mods/1.15.2/` (also for 1.15 and 1.15.1) | 🧪 Alpha (started) | Five small mods load on a test server |
 | 1.14.x | `mods/1.14.4/` (also for 1.14.2 and 1.14.3) | 🧪 Alpha (started) | Six mods load on a test server |
 | 1.13.2 | `mods/1.13.2/` | 🧪 Alpha | Forge 1.13.2 mods take one stage in front of 1.14.4 |
-| **1.12.x** | `mods/1.12.2/` (also for 1.12 and 1.12.1) | ✅ Beta | Atum 2, The Midnight, The Betweenlands, Scape and Run: Parasites, Abyssalcraft |
+| **1.12.x** | `mods/1.12.2/` (also for 1.12 and 1.12.1) | ✅ Beta | Atum 2, The Midnight, The Betweenlands, Abyssalcraft |
 | 1.11.x | `mods/1.11.2/` (also for 1.11 and 1.11.1) | 🧪 Alpha | Translated as 1.12.2 with 1.11.2 names, signatures and registration calls on top |
 | 1.10.x | `mods/1.10.2/` (also for 1.10 and 1.10.1) | 🧪 Alpha | Translated as 1.12.2 with the 1.11.2 tables and 1.10.2 ones (held-stack hooks, null-as-empty item stacks) on top |
 | 1.9.x | `mods/1.9.4/` (also for 1.9 to 1.9.3) | 🧪 Alpha | Translated as 1.12.2 through the 1.9.4, 1.10.2 and 1.11.2 tables on top |
@@ -119,7 +119,7 @@ If a mod has an official 1.21.1 build, use that instead. A jar that holds both a
 The link figures are an offline check of release 0.4.14 (2026-11-13): how many of the jars probed have all their references resolved. Linking is not the same as working in play; per-mod results are on the [compatibility site](https://kylebeep.github.io/Legacy-Connector/).
 
 - **1.7.10 (beta, the most complete; 528 of 611 jars link):** Thaumcraft 4, Witchery, HBM's Nuclear Tech, OreSpawn, Fisk's Superheroes, Morph, the Reika mods (RotaryCraft, ReactorCraft, ElectriCraft, ChromatiCraft) and Galacticraft with its addons (each planet's own gravity) run with their blocks, items, mobs, recipes, GUIs, world generation and dimensions. Big packs like GT New Horizons load most of their mods. In-game tests of that pack and a 130-jar list rate 166 mods as working and 57 as partly working.
-- **1.12.2 (beta; 578 of 645 jars link):** Atum 2, The Midnight, The Betweenlands, Scape and Run: Parasites and Abyssalcraft load and play with their own models, mobs, GUIs, dimensions and world generation. Mod fluids are real fluids with buckets, and items with subtypes become one item each. Modern containers and items are visible to old mods (pipes of an old mod can use a modern barrel), and blocks drawn by a mod's own renderer through CodeChickenLib work (Thermal Dynamics ducts). Some mods (Applied Energistics 2, EnderIO, Industrial Foregoing, Extra Utilities 2) still have rendering defects.
+- **1.12.2 (beta; 578 of 645 jars link):** Atum 2, The Midnight, The Betweenlands and Abyssalcraft load and play with their own models, mobs, GUIs, dimensions and world generation. Mod fluids are real fluids with buckets, and items with subtypes become one item each. Modern containers and items are visible to old mods (pipes of an old mod can use a modern barrel), and blocks drawn by a mod's own renderer through CodeChickenLib work (Thermal Dynamics ducts). Some mods (Applied Energistics 2, EnderIO, Industrial Foregoing, Extra Utilities 2) still have rendering defects.
 - **1.6.x (beta; 35 of 45):** a layer over the 1.7.10 support. Tinkers' Construct (smeltery included), Mo' Creatures, Twilight Forest, Forestry, IndustrialCraft 2 and others were played in survival. Thaumcraft 4 is missing.
 - **1.5.x (beta; 35 of 38) and 1.4.x (beta; 45 of 49):** small deltas over 1.6.4. Twilight Forest, Applied Energistics 1 and BuildCraft (1.5.2) and RedPower 2, BuildCraft, ComputerCraft and Applied Energistics (1.4.7) run in a real client. Mods that replace Minecraft's own classes in a patched `minecraft.jar` (Better Than Wolves) cannot work.
 - **Forge 1.20.1 (alpha):** mods are remapped in place onto NeoForge 1.21.1. An ATM9 pack reached a world in a real client on 2026-12-21; that is not a gameplay result for a version-pinned set of migration targets. See [Compatibility and status](https://github.com/KyleBeep/Legacy-Connector/blob/master/docs/wiki/Compatibility-and-Status.md#recent-evidence) for the build, set and evidence tiers.
@@ -160,10 +160,6 @@ All taken in a real game client on NeoForge 1.21.1, with unmodified legacy mods 
 **1.12.2: Atum 2, the desert dimension, with its pyramids, sandstorm haze, and creatures**
 
 ![Atum's creatures](https://raw.githubusercontent.com/KyleBeep/Legacy-Connector/master/docs/images/atum-creatures.png)
-
-**1.12.2: Scape and Run: Parasites**, with its own models and renderers:
-
-![Scape and Run: Parasites lineup](https://raw.githubusercontent.com/KyleBeep/Legacy-Connector/master/docs/images/srparasites-lineup.png)
 
 **1.12.2: The Midnight**, the Deceitful Bog with its own biomes, Bogshrooms, and night sky:
 
@@ -310,7 +306,7 @@ If a mod is missing, its things are kept and come back when you install it. The 
 
 After launching, check **`logs/legacyconnector-report.txt`**. For each legacy jar, it lists the detected version, the mod IDs, any unresolved references, and which APIs are stubbed. Known issues and workarounds are on the [GitHub page](https://github.com/KyleBeep/Legacy-Connector/blob/master/docs/wiki/Compatibility-and-Status.md#known-compatibility-issues). Please report results on the [compatibility site](https://kylebeep.github.io/Legacy-Connector/).
 
-**The game stops on launch with "Module ... contains package org.spongepowered..." or "Modules org.spongepowered.mixin and ... export package org.spongepowered...":** a jar in `mods/` bundles its own Mixin (Scape and Run: Parasites 1.10, Spartan Weaponry, MixinBooter mods, SuperMartijn642's Core Lib). NeoForge loads such jars as launcher plugins before any mod code (including Legacy Connector) can run, so this cannot be fixed from inside the mod. Move the jar into its version folder (for example `mods/1.12.2/`); Legacy Connector reads those folders and removes the bundled Mixin when it translates the jar.
+**The game stops on launch with "Module ... contains package org.spongepowered..." or "Modules org.spongepowered.mixin and ... export package org.spongepowered...":** a jar in `mods/` bundles its own Mixin (Spartan Weaponry, MixinBooter mods, SuperMartijn642's Core Lib). NeoForge loads such jars as launcher plugins before any mod code (including Legacy Connector) can run, so this cannot be fixed from inside the mod. Move the jar into its version folder (for example `mods/1.12.2/`); Legacy Connector reads those folders and removes the bundled Mixin when it translates the jar.
 
 **A legacy mod is not picked up from `mods/`:** NeoForge rejects some file names (a version part that starts with a dot) before any mod runs. Rename the jar or put it into its version folder by hand.
 

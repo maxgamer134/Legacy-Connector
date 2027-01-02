@@ -1,0 +1,20 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.16.5: machines, menus, mobs and tools.
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned from other suites and scenes (jars/drive-mc1165.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.16.5 Mekanism-1.16.5-10.1.2.457
+1.16.5 MekanismGenerators-1.16.5
+1.16.5 MekanismTools-1.16.5
+1.16.5 ImmersiveEngineering-1.16.5
+1.16.5 alexsmobs-1.12.1
+1.16.5 citadel-1.8.1-1.16.5
+1.16.5 BloodMagic-1.16.4
+1.16.5 Patchouli-1.16
+1.16.5 curios-forge
+1.16.5 cc-tweaked-1.16.5
+1.16.5 EnderStorage-1.16.5
+1.16.5 CodeChickenLib-1.16.5
+1.16.5 SecurityCraft
+1.16.5 constructionwand-1.16.5

@@ -101,5 +101,7 @@ org/kylebeep/legacyconnector/v1_18_2/world/structure/OceanRuinConfiguration1182	
 org/kylebeep/legacyconnector/v1_18_2/client/StandardChatListener1182	java/lang/Object
 org/kylebeep/legacyconnector/v1_18_2/client/ExperimentalDialogType1182	java/lang/Enum
 org/kylebeep/legacyconnector/v1_18_2/client/ReloadableSearchTree1182	org/kylebeep/legacyconnector/v1_18_2/client/ReloadableIdSearchTree1182
+org/kylebeep/legacyconnector/v1_18_2/world/structure/JigsawFeature1182	org/kylebeep/legacyconnector/v1_18_2/world/structure/StructureFeature1182
 org/kylebeep/legacyconnector/v1_18_2/world/structure/OceanMonumentFeature1182	org/kylebeep/legacyconnector/v1_18_2/world/structure/StructureFeature1182
 org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	java/lang/Object
+org/kylebeep/legacyconnector/v1_18_2/client/gui/ChatListener1182	java/lang/Object

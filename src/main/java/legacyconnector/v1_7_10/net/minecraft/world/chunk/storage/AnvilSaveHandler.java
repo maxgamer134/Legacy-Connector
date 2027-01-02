@@ -19,10 +19,6 @@ public class AnvilSaveHandler extends legacyconnector.v1_7_10.net.minecraft.worl
         return new AnvilChunkLoader(dir);
     }
 
-    /** The world data is saved by the modern game. */
-    public void saveWorldInfoWithPlayer(legacyconnector.v1_7_10.net.minecraft.world.storage.WorldInfo info, legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound player) {
-    }
-
     @Override
     public void flush() {
         try {

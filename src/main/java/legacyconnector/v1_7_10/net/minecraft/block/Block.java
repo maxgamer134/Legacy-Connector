@@ -141,7 +141,7 @@ public class Block {
         // without a namespace, as 1.7.10 set it: mods read the field and build names of their own with it ("deepslate_" + the ore's)
         this.textureName = org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaObjects1710.texture(info.legacyName());
         BlockBridge.initVanilla(this, info);
-        this.blockIndexInTexture = mcc$vanillaTerrainIndex(info.legacyName());
+        this.blockIndexInTexture = mcc$vanillaTerrainIndex(info.legacyName(), this.textureName);
         this.mcc$rowBounds("bounds");
         this.opaque = mcc$row != null ? mcc$row.flag("full", mcc$row.opaqueCube()) : this.isOpaqueCube();
         this.canBlockGrass = !blockMaterial.getCanBlockGrass();
@@ -216,7 +216,7 @@ public class Block {
      * 1.4.7 mods read {@code Block.blockIndexInTexture} of vanilla blocks as a field (a tank draws the liquid a stack holds from the tile of its block in
      * {@code /terrain.png}; water read -1 and drew stone): the tile of the block's name where the sheet has one, else -1 (blocks with per-side tiles).
      */
-    private static int mcc$vanillaTerrainIndex(String legacyName) {
+    private static int mcc$vanillaTerrainIndex(String legacyName, String textureName) {
         if (legacyName == null) return -1;
         String name = legacyName.startsWith("minecraft:") ? legacyName.substring(10) : legacyName;
         switch (name) {
@@ -226,7 +226,7 @@ public class Block {
             }
         }
         try {
-            return org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.terrainIndexOf(name);
+            return org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.terrainIndexOf(name, textureName);
         } catch (RuntimeException | LinkageError e) {
             return -1;
         }

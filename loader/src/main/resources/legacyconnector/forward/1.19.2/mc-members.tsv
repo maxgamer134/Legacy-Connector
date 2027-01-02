@@ -157,3 +157,5 @@ net/minecraft/client/renderer/entity/ItemRenderer	ENCHANT_GLINT_LOCATION	:Lnet/m
 net/minecraft/server/PlayerAdvancements	advancements	:Ljava/util/Map;	progress	hand
 # our tab keeps the field by the name it had up to 1.19.2 (1.20.1's row would rename it to NeoForge's)
 net/minecraft/world/item/CreativeModeTab	backgroundLocation	:Lnet/minecraft/resources/ResourceLocation;	backgroundLocation	hand
+# the chat decorator's result (what a message shows), renamed with 1.19.3
+net/minecraft/network/chat/PlayerChatMessage	serverContent	()Lnet/minecraft/network/chat/Component;	decoratedContent	hand

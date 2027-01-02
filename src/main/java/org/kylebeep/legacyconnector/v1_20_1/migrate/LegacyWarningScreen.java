@@ -21,6 +21,9 @@ public abstract class LegacyWarningScreen extends Screen {
     @Nullable
     protected LegacyCheckbox stopShowing;
     private MultiLineLabel message = MultiLineLabel.EMPTY;
+    /** The screen to go back to, which 1.17 to 1.18.2 passed in; none from 1.19 on. */
+    @Nullable
+    private Screen previous;
 
     protected LegacyWarningScreen(Component title, Component content, Component narration) {
         this(title, content, null, narration);
@@ -31,6 +34,18 @@ public abstract class LegacyWarningScreen extends Screen {
         this.content = content;
         this.check = check;
         this.narration = narration;
+    }
+
+    /** 1.18.2's {@code WarningScreen(title, content, check, narration, previous)}: closing it goes back to the previous screen. */
+    protected LegacyWarningScreen(Component title, Component content, @Nullable Component check, Component narration, @Nullable Screen previous) {
+        this(title, content, check, narration);
+        this.previous = previous;
+    }
+
+    @Override
+    public void onClose() {
+        if (previous != null && minecraft != null) minecraft.setScreen(previous);
+        else super.onClose();
     }
 
     /** Adds the screen's buttons; {@code yOffset} is the height of the message, as 1.20.1 passed it. */
