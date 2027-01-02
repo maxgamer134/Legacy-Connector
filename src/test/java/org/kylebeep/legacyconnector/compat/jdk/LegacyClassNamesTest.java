@@ -60,13 +60,6 @@ class LegacyClassNamesTest {
     }
 
     @Test
-    void textsWithoutTheLayersPackages() {
-        assertEquals("kotlin.collections.List<net.minecraft.item.Item>", LegacyClassNames.withoutRoots("kotlin.collections.List<legacyconnector.v1_12_2.net.minecraft.item.Item>"));
-        assertSame("plain", LegacyClassNames.withoutRoots("plain"));
-        assertNull(LegacyClassNames.withoutRoots(null), "a Kotlin class without a qualified name");
-    }
-
-    @Test
     void theOldNamesFindTheClasses() {
         assertSame(ItemArmor.class, ReflectionCompat.gameClass1122("net.minecraft.item.ItemArmor"));
         assertSame(legacyconnector.v1_7_10.net.minecraft.item.ItemArmor.class, ReflectionCompat.gameClass1710("net.minecraft.item.ItemArmor"));

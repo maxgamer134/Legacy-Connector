@@ -21,10 +21,10 @@ js khHeld=function(){return khServer(function(){var l=server.overworld(),e=l.get
 js khName=function(c){var k=Java.type('kotlin.jvm.JvmClassMappingKt').getKotlinClass(Java.type(c).class);return k.getQualifiedName()+' | '+k.getSupertypes()+' | '+k.getMembers().size();}; "kotlin"
 js khFile=function(c){var k=Java.type(c).class,s=Java.type('com.teamwizardry.librarianlib.features.base.block.tile.TileMod').class.getClassLoader().getResourceAsStream(k.getName().split('.').join('/')+'.class');return s==null?'none':'file '+(s.readAllBytes().length>0);}; "files"
 expect ^true true true$ :: khReg.BLOCK.containsKey(Java.type('net.minecraft.resources.ResourceLocation').parse('wizardry:pearl_holder'))+' '+khReg.ITEM.containsKey(Java.type('net.minecraft.resources.ResourceLocation').parse('wizardry:orb'))+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('librarianlib')
-# a class of the game answers Kotlin with its old name, and its parents are found
-expect ^net\.minecraft\.util\.ITickable \| \[kotlin\.Any\] :: khName('legacyconnector.v1_12_2.net.minecraft.util.ITickable')
-expect TileModTickable \| \[com\.teamwizardry\.librarianlib\.features\.base\.block\.tile\.TileMod, net\.minecraft\.util\.ITickable\] \| [1-9] :: khName('com.teamwizardry.librarianlib.features.base.block.tile.TileModTickable')
-expect PacketBase \| \[net\.minecraftforge\.fml\.common\.network\.simpleimpl\.IMessage, kotlin\.Any\] :: khName('com.teamwizardry.librarianlib.features.network.PacketBase')
+# Kotlin knows a class of the game by its real name, the one in the metadata, and finds the parents
+expect ^legacyconnector\.v1_12_2\.net\.minecraft\.util\.ITickable \| \[kotlin\.Any\] :: khName('legacyconnector.v1_12_2.net.minecraft.util.ITickable')
+expect TileModTickable \| \[com\.teamwizardry\.librarianlib\.features\.base\.block\.tile\.TileMod, legacyconnector\.v1_12_2\.net\.minecraft\.util\.ITickable\] \| [1-9] :: khName('com.teamwizardry.librarianlib.features.base.block.tile.TileModTickable')
+expect PacketBase \| \[legacyconnector\.v1_12_2\.net\.minecraftforge\.fml\.common\.network\.simpleimpl\.IMessage, kotlin\.Any\] :: khName('com.teamwizardry.librarianlib.features.network.PacketBase')
 expect ^file true file true$ :: khFile('legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity')+' '+khFile('com.teamwizardry.librarianlib.features.network.PacketBase')
 cmd /setblock 0 100 2 wizardry:pearl_holder
 cmd /item replace entity @s weapon.mainhand with wizardry:orb 1
