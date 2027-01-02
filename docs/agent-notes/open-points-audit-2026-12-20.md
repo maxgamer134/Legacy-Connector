@@ -66,7 +66,7 @@ Pattern to avoid: replies answered only the newest comment. When replying, go th
 - Two each: **#465** Ultimate Pun (Obsidian Giant, EntityFire invisible); **#531** Wizardry Redux (Imbuement Altar wisps, mana on wand);
   **#336** Galacticraft 1.12.2 (skybox below player, rocket); **#546** CoralReef (coral on seaweed/shipwrecks, bubble lag); **#485** Caveworld
   (Netherite tools, armour swap); **#393** SkyFactory 4 (map broken, main menu).
-- One each: #666 rocket; #128 Portal Gun mechanics; #158 SRP scanner paper (replies contradict); #337 AVP default-model blocks; #345 Candy
+- One each: #666 rocket; #128 Portal Gun mechanics; #158 scanner paper (replies contradict); #337 AVP default-model blocks; #345 Candy
   World chocolate bubbles; #388 Sun's Son saber; #138 RedstoneControl probe monitor; #252 Betweenlands caving rope light; #308 Mystcraft
   lag looking down; #516 OreSpawn apple cow glint; #247 Prehistoric Nature blue plane; #394 HEE guide pages; #150 NovaCraft GUIs and
   structures; #544 Warriors of Past Epoch new crash (12-13 log); #537 Brutality "Disconnected"; #113 Kindred Legacy OwnerUUID; #340 TFC JEI

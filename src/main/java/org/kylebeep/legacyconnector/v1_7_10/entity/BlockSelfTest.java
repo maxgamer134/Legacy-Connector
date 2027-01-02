@@ -55,6 +55,7 @@ public final class BlockSelfTest {
      * (a decaying fluid level, a block without support). Released when the test ends.
      */
     private static final java.util.List<net.minecraft.world.level.ChunkPos> FORCED = new java.util.ArrayList<>();
+    private static int randomTickSpeed = -1;
     private static int placed;
     private static final Map<String, Integer> tilesWritten = new java.util.TreeMap<>();
     private static final Map<String, String> tilesWriteThrew = new java.util.TreeMap<>();
@@ -352,10 +353,14 @@ public final class BlockSelfTest {
         for (BlockPos pos : PLACED) gridChunks.add(net.minecraft.world.level.ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
         for (long c : gridChunks) {
             var cp = new net.minecraft.world.level.ChunkPos(c);
-            if (level.getForcedChunks().contains(c) || !level.hasChunk(cp.x, cp.z)) continue;
-            if (level.setChunkForced(cp.x, cp.z, true)) FORCED.add(cp);
+            if (!level.hasChunk(cp.x, cp.z)) continue;
+            if (org.kylebeep.legacyconnector.core.TestChunks.hold(level, cp)) FORCED.add(cp);
         }
         biomeArrayTest(level, spawn);
+        // no random ticks while the placed blocks are watched: a sapling grew or a flower spread or dropped in one run and not in the next
+        var speed = level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_RANDOMTICKING);
+        randomTickSpeed = speed.get();
+        speed.set(0, server);
         ticks = 0;
         SelfTestClock.begin(server, "block", 60);
         LOG.info("Placed {} legacy blocks for the self test ({} outside the loaded area, {} metadata values without the mod's own tile entity left out{})",
@@ -583,7 +588,8 @@ public final class BlockSelfTest {
                 }
             }
         }
-        for (var cp : FORCED) level.setChunkForced(cp.x, cp.z, false);
+        if (randomTickSpeed >= 0) level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_RANDOMTICKING).set(randomTickSpeed, server);
+        for (var cp : FORCED) org.kylebeep.legacyconnector.core.TestChunks.release(level, cp);
         LOG.info("Block self test: {} grid chunk(s) force-loaded so every placed block ticked", FORCED.size());
         FORCED.clear();
         LOG.info("PICK SELF TEST: {} placed mod block(s) pick a vanilla item instead of their own: {}", PICK_FOREIGN.size(), PICK_FOREIGN);

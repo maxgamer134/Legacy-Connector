@@ -206,17 +206,12 @@ public class EntityXPOrb extends Entity {
     }
 
     public static int mcc$get$xpValue(EntityXPOrb e) {
-        return e.mcc$entity instanceof ExperienceOrb o ? o.getValue() : e.mcc$ownValue;
+        return e.mcc$entity instanceof ExperienceOrb o ? org.kylebeep.legacyconnector.core.MergedOrbs.value(o) : e.mcc$ownValue;
     }
 
     public static void mcc$set$xpValue(EntityXPOrb e, int v) {
         e.mcc$ownValue = v;
-        if (!(e.mcc$entity instanceof ExperienceOrb o) || VALUE == null) return;
-        try {
-            VALUE.setInt(o, v);
-        } catch (IllegalAccessException ex) {
-            // value stays
-        }
+        if (e.mcc$entity instanceof ExperienceOrb o) org.kylebeep.legacyconnector.core.MergedOrbs.setValue(o, v);
     }
 
     public int getXpValue() {

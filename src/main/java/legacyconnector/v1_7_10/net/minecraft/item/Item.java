@@ -587,6 +587,10 @@ public class Item {
 
     public int getItemEnchantability() {
         if (mcc$row != null && mcc$vanillaShell()) return mcc$row.enchantability();
+        // an item that came after 1.7.10 (crossbow, trident, a modern mod's tool): its own value today, where it is no subclass that says one
+        if (mcc$row == null && mcc$vanilla != null && mcc$vanilla.modern() instanceof net.minecraft.world.item.Item later) {
+            return new net.minecraft.world.item.ItemStack(later).getEnchantmentValue();
+        }
         // 1.7.10's ItemBook: the vanilla book wrapper is a plain Item
         return mcc$vanilla != null && "minecraft:book".equals(mcc$vanilla.legacyName()) ? 1 : 0;
     }

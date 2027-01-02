@@ -119,6 +119,16 @@ class VertexLighter1165Test {
         return Math.round(value * 32767);
     }
 
+    /** Forge 37 to 40 call the world a level (a 1.18.2 jar's BlockInfo is this class). */
+    @Test
+    void theLevelIsTheWorldUnderItsLaterName() {
+        Level level = new Level();
+        BlockInfo1165 info = new BlockInfo1165(null);
+        info.setLevel(level);
+        org.junit.jupiter.api.Assertions.assertSame(level, info.getLevel());
+        org.junit.jupiter.api.Assertions.assertSame(level, info.getWorld());
+    }
+
     @Test
     void theFlatLighterTakesTheLightOfTheBlockTheFaceLooksInto() {
         Level level = new Level();

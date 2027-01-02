@@ -53,6 +53,8 @@ MANUAL = {
     M + "world/gen/ChunkProviderSettings": M + "world/gen/ChunkGeneratorSettings",
     M + "world/gen/ChunkProviderSettings$Factory": M + "world/gen/ChunkGeneratorSettings$Factory",
     M + "world/gen/ChunkProviderDebug": M + "world/gen/ChunkGeneratorDebug",
+    # the birch generator was named for the forest biome until 1.9
+    M + "world/gen/feature/WorldGenForest": M + "world/gen/feature/WorldGenBirchTree",
     M + "client/particle/EffectRenderer": M + "client/particle/ParticleManager",
     M + "client/particle/EntityFX": M + "client/particle/Particle",
     M + "block/Block$SoundType": M + "block/SoundType",

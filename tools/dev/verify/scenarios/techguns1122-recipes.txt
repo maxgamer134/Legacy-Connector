@@ -1,0 +1,131 @@
+# Techguns 1.12.2 recipes and listings: the AK47, its magazine, the ammo press, the charging station and the camo bench crafted at a crafting table from their
+# own materials; the ammo switch recipe of the mod's factory (AK47 plus incendiary magazine in the grid); copper ore smelted; JEI's categories of the machines with
+# their recipes; the creative tab with every item named; the config file.
+# judge: recipes-table: the grid holds the materials with their icons and the result; recipes-jei: a JEI page of a machine recipe; recipes-creative: the mod's tab,
+# every icon drawn.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+player: safe
+mods: . jei-1.21.1-neoforge-19.70
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function/function$ :: typeof R.client+'/'+typeof T.give
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -12 148 -12 12 148 14 minecraft:stone
+cmd /fill -12 149 -12 12 162 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 4
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+cmd /recipe give @s *
+cmd /setblock 0 149 3 minecraft:crafting_table
+look 0 28
+expect ^RECIPES ([3-9]\d\d|\d{4})  :: R.onServer(function(p){var it=p.server.getRecipeManager().getRecipes().iterator(),n=0,types={};while(it.hasNext()){var r=it.next();if(String(r.id()).indexOf('techguns')===0){n++;var t=String(r.value().getType());types[t]=(types[t]||0)+1;}}return 'RECIPES '+n+' '+JSON.stringify(types);})
+cmd /clear @s
+wait 10
+expect ^given [1-9]\d* unfillable 0$ :: R.onServer(function(p){T.recipe=T.recipeFor(p,'techguns:ak47');return T.materials(p,T.recipe);})
+useat 0 149 3
+wait 20
+expect CraftingScreen :: R.client(R.open)
+expect ^placed techguns :: R.client(function(){return T.place(T.recipe);})
+wait 20
+shot recipes-table
+expect ^RESULT techguns:ak47$ :: R.client(function(){var x=R.slots().get(0).getItem();return "RESULT "+(x.isEmpty()?"empty":R.id(x));})
+js R.client(function(){return T.take(0);})
+wait 20
+close
+expect ^CRAFTED [1-9] :: R.onServer(function(p){return 'CRAFTED '+T.carried(p,'techguns:ak47');})
+cmd /clear @s
+wait 10
+expect ^given [1-9]\d* unfillable 0$ :: R.onServer(function(p){T.recipe=T.recipeFor(p,T.itemId('ASSAULTRIFLE_MAGAZINE'));return T.materials(p,T.recipe);})
+useat 0 149 3
+wait 20
+expect CraftingScreen :: R.client(R.open)
+expect ^placed techguns :: R.client(function(){return T.place(T.recipe);})
+wait 20
+expect ^RESULT techguns:assaultriflemagazine$ :: R.client(function(){var x=R.slots().get(0).getItem();return "RESULT "+(x.isEmpty()?"empty":R.id(x));})
+js R.client(function(){return T.take(0);})
+wait 20
+close
+expect ^CRAFTED [1-9] :: R.onServer(function(p){return 'CRAFTED '+T.carried(p,'techguns:assaultriflemagazine');})
+cmd /clear @s
+wait 10
+expect ^given [1-9]\d* unfillable 0$ :: R.onServer(function(p){T.made=T.blockId('BASIC_MACHINE',0);T.recipe=T.recipeFor(p,T.made);return T.materials(p,T.recipe);})
+useat 0 149 3
+wait 20
+expect CraftingScreen :: R.client(R.open)
+expect ^placed techguns :: R.client(function(){return T.place(T.recipe);})
+wait 20
+expect ^RESULT true  :: R.client(function(){var x=R.slots().get(0).getItem();return "RESULT "+(!x.isEmpty()&&R.id(x)===T.made)+" "+R.id(x);})
+js R.client(function(){return T.take(0);})
+wait 20
+close
+expect ^CRAFTED [1-9] :: R.onServer(function(p){return 'CRAFTED '+T.carried(p,T.made)+' '+T.made;})
+cmd /clear @s
+wait 10
+expect ^given [1-9]\d* unfillable 0$ :: R.onServer(function(p){T.made=T.blockId('SIMPLE_MACHINE',10);T.recipe=T.recipeFor(p,T.made);return T.materials(p,T.recipe);})
+useat 0 149 3
+wait 20
+expect CraftingScreen :: R.client(R.open)
+expect ^placed techguns :: R.client(function(){return T.place(T.recipe);})
+wait 20
+expect ^RESULT true  :: R.client(function(){var x=R.slots().get(0).getItem();return "RESULT "+(!x.isEmpty()&&R.id(x)===T.made)+" "+R.id(x);})
+js R.client(function(){return T.take(0);})
+wait 20
+close
+expect ^CRAFTED [1-9] :: R.onServer(function(p){return 'CRAFTED '+T.carried(p,T.made)+' '+T.made;})
+cmd /clear @s
+wait 10
+expect ^given [1-9]\d* unfillable 0$ :: R.onServer(function(p){T.made=T.blockId('SIMPLE_MACHINE',8);T.recipe=T.recipeFor(p,T.made);return T.materials(p,T.recipe);})
+useat 0 149 3
+wait 20
+expect CraftingScreen :: R.client(R.open)
+expect ^placed techguns :: R.client(function(){return T.place(T.recipe);})
+wait 20
+expect ^RESULT true  :: R.client(function(){var x=R.slots().get(0).getItem();return "RESULT "+(!x.isEmpty()&&R.id(x)===T.made)+" "+R.id(x);})
+js R.client(function(){return T.take(0);})
+wait 20
+close
+expect ^CRAFTED [1-9] :: R.onServer(function(p){return 'CRAFTED '+T.carried(p,T.made)+' '+T.made;})
+# the ammo switch recipe has no recipe book entry: the player lays it out
+cmd /clear @s
+cmd /give @s techguns:ak47
+cmd /give @s techguns:assaultriflemagazine_incendiary
+# a gun straight from /give has no tag yet (the mod writes it when the gun is crafted or first read), and the switch keeps what the gun's tag says
+slot 0
+wait 10
+expect ^AMMO [1-9] :: R.onServer(function(p){return 'AMMO '+T.ammo(p);})
+wait 10
+useat 0 149 3
+wait 20
+js R.client(function(){R.pressSlot(R.slot(function(s,i){return i>9&&R.id(s.getItem())==='techguns:ak47';}));R.pressSlot(1);R.pressSlot(R.slot(function(s,i){return i>9&&R.id(s.getItem())==='techguns:assaultriflemagazine_incendiary';}));return R.pressSlot(2);})
+wait 20
+expect ^SWITCH techguns:ak47 true :: R.client(function(){var x=R.slots().get(0).getItem();return "SWITCH "+(x.isEmpty()?"empty":R.id(x))+" "+(String(x.getComponentsPatch()).indexOf("incendiary")>=0)+" "+x.getComponentsPatch();})
+close
+expect ^SMELT techguns: :: R.onServer(function(p){var it=p.server.getRecipeManager().getRecipes().iterator(),IS=Java.type('net.minecraft.world.item.ItemStack');var ore=T.modern(new T.S(R.type('techguns.TGBlocks').TG_ORE,1,0));while(it.hasNext()){var r=it.next().value();if(String(r.getType()).indexOf('smelting')<0)continue;var ing=r.getIngredients().get(0);if(ing.test(ore))return 'SMELT '+R.id(r.getResultItem(p.server.registryAccess()));}return 'SMELT none for '+R.id(ore);})
+# JEI
+cmd /gamemode creative @s
+wait 60
+expect within 30 ^JEI 11 empty 0  :: R.client(function(){var rt=Java.type('mezz.jei.common.Internal').getJeiRuntime(),m=rt.getRecipeManager(),it=m.createRecipeCategoryLookup().get().iterator(),n=0,empty=0,names=[];while(it.hasNext()){var c=it.next(),t=c.getRecipeType(),uid=String(t.getUid());if(uid.indexOf('techguns')<0)continue;n++;var k=m.createRecipeLookup(t).get().count();if(k==0)empty++;names.push(uid+'='+k);}return 'JEI '+n+' empty '+empty+' '+names.sort().join(' ');})
+expect ^PAGE  :: R.client(function(){var rt=Java.type('mezz.jei.common.Internal').getJeiRuntime(),f=rt.getJeiHelpers().getFocusFactory(),V=Java.type('mezz.jei.api.constants.VanillaTypes'),Role=Java.type('mezz.jei.api.recipe.RecipeIngredientRole');rt.getRecipesGui().show(f.createFocus(Role.OUTPUT,V.ITEM_STACK,T.modern(T.stack('PLATE_IRON',1))));return 'PAGE '+mc.screen.getClass().getName();})
+wait 20
+shot recipes-jei
+key 256
+wait 10
+close
+# the creative tab
+creative
+wait 40
+# the mod's own lang file has no name for its empty nether charge: 1.12.2 shows the key
+expect ^TAB (1 ([3-9]\d\d|\d{4})|[2-9] \d+) unnamed 0  :: R.client(function(){var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB.entrySet().iterator(),tabs=0,n=0,bad=[];while(it.hasNext()){var en=it.next();if(String(en.getKey().location()).indexOf('techguns')<0)continue;tabs++;var items=en.getValue().getDisplayItems().iterator();while(items.hasNext()){var s=items.next(),name=String(s.getHoverName().getString());n++;if(/^(item|tile|block)\.|^techguns[.:]|\.name$/.test(name)&&name!=="item.techguns.nethercharge_empty.name"&&bad.length<12)bad.push(R.id(s)+'='+name);}}return 'TAB '+tabs+' '+n+' unnamed '+bad.length+' '+bad.join(', ');})
+js R.client(function(){var s=mc.screen,tabs=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB.entrySet().iterator();while(tabs.hasNext()){var en=tabs.next();if(String(en.getKey().location()).indexOf('techguns')>=0){var m=s.getClass().getDeclaredMethod('selectTab',Java.type('net.minecraft.world.item.CreativeModeTab').class);m.setAccessible(true);m.invoke(s,en.getValue());return 'selected';}}return 'no tab';})
+wait 20
+shot recipes-creative
+close
+expect ^CONFIG true true :: (function(){var f=mc.gameDirectory.toPath().resolve('config/techguns.cfg');var Files=Java.type('java.nio.file.Files');if(!Files.exists(f))return 'CONFIG no file';var t=String(new java.lang.String(Files.readAllBytes(f)));return 'CONFIG '+(t.indexOf('doOreGenCopper')>=0)+' '+(t.indexOf('spawnWeightTGStructureSmallOverworld')>=0);})()
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

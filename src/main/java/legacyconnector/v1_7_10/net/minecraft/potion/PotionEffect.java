@@ -196,7 +196,7 @@ public class PotionEffect {
 
     /** An effect another version's code hands over: one no 1.7.10 mod made gets a stand-in potion id ({@code PotionBridge.standInId}). */
     public static PotionEffect mcc$wrapAny(MobEffectInstance modern) {
-        PotionEffect e = new PotionEffect(PotionBridge.standInId(modern.getEffect()), modern.getDuration(), modern.getAmplifier(), modern.isAmbient());
+        PotionEffect e = new PotionEffect(PotionBridge.standInId(modern.getEffect()), org.kylebeep.legacyconnector.core.EndlessEffects.shown(modern.getDuration()), modern.getAmplifier(), modern.isAmbient());
         e.isPotionDurationMax = modern.isInfiniteDuration();
         return e;
     }
@@ -209,7 +209,7 @@ public class PotionEffect {
         }
         int id = PotionBridge.idOf(modern.getEffect());
         if (id < 0) return null;
-        PotionEffect e = new PotionEffect(id, modern.getDuration(), modern.getAmplifier(), modern.isAmbient());
+        PotionEffect e = new PotionEffect(id, org.kylebeep.legacyconnector.core.EndlessEffects.shown(modern.getDuration()), modern.getAmplifier(), modern.isAmbient());
         e.isPotionDurationMax = modern.isInfiniteDuration();
         e.mcc$owner = owner;
         return e;
@@ -218,7 +218,7 @@ public class PotionEffect {
     public MobEffectInstance mcc$modern() {
         // an object of a mod's own class stays on the entity and is asked itself
         MobEffectInstance instance = getClass() == PotionEffect.class
-                ? new MobEffectInstance(PotionBridge.effect(potionID), duration, amplifier, isAmbient, true)
+                ? new MobEffectInstance(PotionBridge.effect(potionID), org.kylebeep.legacyconnector.core.EndlessEffects.given(duration, isPotionDurationMax), amplifier, isAmbient, true)
                 : new org.kylebeep.legacyconnector.core.OwnEffectInstance(PotionBridge.effect(potionID), new mcc$Own(this));
         // a mod's own class of effect may answer getCurativeItems instead of setting the list
         var curativeItems = this.curativeItems == null && getClass() != PotionEffect.class ? getCurativeItems() : this.curativeItems;

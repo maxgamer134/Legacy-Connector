@@ -1,0 +1,5 @@
+{"suite": "cursor1710-setgrabbed",
+ "jars": [
+  {"line": ["1.7.10", "EnderCore-1.7.10-0.2.0.39_beta"], "file": "EnderCore-1.7.10-0.2.0.39_beta.jar", "project": "curseforge", "version": "2331048", "size": 467824, "sha1": "ee6e69efdf487e02aeca400e3aedd132159c623b", "sha512": "ac7a651cc26d9a3c7173c5d14e6e3bc55737e8bb2bf70b3ae1a5bad838e59f5d05d0b90751743d58e84ec3df78e9c386425ed4a0353615ca166cd3e7a8ad7bf5", "url": "https://mediafilez.forgecdn.net/files/2331/48/EnderCore-1.7.10-0.2.0.39_beta.jar"}
+ ],
+ "missing": []}

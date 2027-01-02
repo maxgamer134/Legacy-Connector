@@ -69,6 +69,13 @@ class LegacyDependenciesTest {
     }
 
     @Test
+    void theLoaderItselfIsAlwaysInstalled() {
+        // what a NeoForge 1.20.2 mod declares: the loader it asks for is the one running
+        LegacyJar mod = jar("a", "A", "1.0", "required-none:neoforge@[20.2,);required-none:minecraft@[1.20.2,1.20.3);required-none:java@[17,)");
+        assertEquals(List.of(), LegacyDependencies.check(List.of(mod), LegacyDependencies.presentIds(List.of(mod), List.of(), Set.of(), List.of()), List.of(), true));
+    }
+
+    @Test
     void warnsOnlyWhenAPresentDependencyIsOlder() {
         LegacyJar a = jar("a", "A", "1.0", "required-after:b@[2.0,)");
         LegacyJar b = jar("b", "B", "1.5", "");

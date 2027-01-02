@@ -824,6 +824,18 @@ public final class Mc1201Hierarchy {
         return walk(name, ancestor, new HashSet<>()) == 1;
     }
 
+    /**
+     * Whether a class that is neither the jar's nor Minecraft's declares {@code nameAndDesc} (a library's, another jar's or a stand-in of the layer);
+     * null when its methods are not known.
+     */
+    Boolean elsewhereDeclares(String name, String nameAndDesc) {
+        var library = NativeClasses1201.info(name);
+        if (library != null) return library.methods().contains(nameAndDesc);
+        var known = peers.get(name);
+        if (known == null && shim != null) known = shim.get(name);
+        return known == null ? null : known.methods.containsKey(nameAndDesc);
+    }
+
     /** True when the chain above {@code name} leaves both the jar and Minecraft (a class of another mod): nothing can be said about it. */
     public boolean reachesUnknown(String name) {
         return walk(name, null, new HashSet<>()) == 2;

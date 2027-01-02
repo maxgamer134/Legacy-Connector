@@ -1,0 +1,32 @@
+{
+ "suite": "techguns1122-recipes",
+ "jars": [
+  {
+   "line": [
+    "1.12.2",
+    "techguns-2.2.0.1"
+   ],
+   "file": "techguns-2.2.0.1.jar",
+   "project": "U6fWJkVe",
+   "version": "fbzBNaZi",
+   "size": 28618850,
+   "sha1": "7c51aa3d11c08e9b10d7191a796f7d1c33b623b5",
+   "sha512": "dba6eb6ece8cc9c9b3a8316dcae6d1ec02ed0ce5cbd1f12c7210ea2ffb4478cff29682f9f5bbfbd738db59853586f282de8445a5e569db1ad1c069d44999fbf7",
+   "url": "https://cdn.modrinth.com/data/U6fWJkVe/versions/fbzBNaZi/techguns-2.2.0.1.jar"
+  },
+  {
+   "line": [
+    ".",
+    "jei-1.21.1-neoforge-19.70"
+   ],
+   "file": "jei-1.21.1-neoforge-19.70.0.469.jar",
+   "project": "u6dRKJwZ",
+   "version": "1vC6z8wV",
+   "size": 4784333,
+   "sha1": "363f10ce1d8918381a125cc1e8d800caf1bcb40e",
+   "sha512": "65e9ed5d032e6f284dbdc7f5a41ca43f35ffb9e086419105ee6b360333b1349dc5967bf6ca250f8f02adf73326318945b6c4e57624c0e0a09fc566731e328bc1",
+   "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/1vC6z8wV/jei-1.21.1-neoforge-19.70.0.469.jar"
+  }
+ ],
+ "missing": []
+}

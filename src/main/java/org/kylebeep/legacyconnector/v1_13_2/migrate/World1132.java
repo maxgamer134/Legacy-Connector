@@ -48,15 +48,25 @@ public final class World1132 {
 
     // ------------------------------------------------------------------ scheduled tasks (Guava futures until 1.13)
 
+    /** Who runs a task: the client or server itself, or for a level (1.13 worlds took tasks, and passed them on to it) the one of its side. */
+    static BlockableEventLoop<?> loop(Object executor) {
+        if (executor instanceof net.minecraft.server.level.ServerLevel level) return level.getServer();
+        if (executor instanceof Level level) {
+            return net.neoforged.neoforge.common.util.LogicalSidedProvider.WORKQUEUE.get(level.isClientSide
+                    ? net.neoforged.fml.LogicalSide.CLIENT : net.neoforged.fml.LogicalSide.SERVER);
+        }
+        return (BlockableEventLoop<?>) executor;
+    }
+
     /** {@code addScheduledTask(Runnable)} of the client and the server: at once on their own thread, else queued. */
     public static ListenableFuture<Object> schedule(Object executor, Runnable task) {
-        return listenable(((BlockableEventLoop<?>) executor).submit(task));
+        return listenable(loop(executor).submit(task));
     }
 
     /** {@code callFromMainThread(Callable)}. */
     public static <V> ListenableFuture<V> schedule(Object executor, Callable<V> task) {
         SettableFuture<V> out = SettableFuture.create();
-        ((BlockableEventLoop<?>) executor).submit(() -> {
+        loop(executor).submit(() -> {
             try {
                 out.set(task.call());
             } catch (Exception e) {
@@ -273,7 +283,7 @@ public final class World1132 {
 
     /** 1.13 {@code world.isAreaLoaded(x, y, z, toX, toY, toZ, allowEmpty)}. */
     @SuppressWarnings("deprecation")
-    public static boolean areaLoaded(Level level, int x, int y, int z, int toX, int toY, int toZ, boolean allowEmpty) {
+    public static boolean areaLoaded(net.minecraft.world.level.LevelReader level, int x, int y, int z, int toX, int toY, int toZ, boolean allowEmpty) {
         return level.hasChunksAt(x, y, z, toX, toY, toZ);
     }
 
@@ -304,6 +314,105 @@ public final class World1132 {
 
     private static volatile LootContextParamSet anyParams;
 
+    /** {@code world.checkNoEntityCollision(state, pos)} (func_195584_a): no entity stands where the block's shape would be. */
+    public static boolean unobstructed(net.minecraft.world.level.CollisionGetter level, net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.core.BlockPos pos) {
+        return level.isUnobstructed(state, pos, net.minecraft.world.phys.shapes.CollisionContext.empty());
+    }
+
+    /** {@code movementInput.updatePlayerMoveState()} (func_78898_a): reads the keys, and slows the walk while sneaking. */
+    public static void updateMoveState(net.minecraft.client.player.Input input) {
+        org.kylebeep.legacyconnector.v1_14_4.migrate.Draw1144.inputTick(input, false, false);
+    }
+
+    /** The field {@code eventListeners} of a scrolling list (field_195087_v): the entries, changed in place. */
+    public static java.util.List<?> listEntries(net.minecraft.client.gui.components.AbstractSelectionList<?> list) {
+        return list.children();
+    }
+
+    /** {@code ContainerEnchantment.xpSeed} read by a subclass: 1.14 made it a data slot. */
+    public static int enchantmentSeed(net.minecraft.world.inventory.EnchantmentMenu menu) {
+        return menu.getEnchantmentSeed();
+    }
+
+    public static void setEnchantmentSeed(net.minecraft.world.inventory.EnchantmentMenu menu, int seed) {
+        try {
+            java.lang.reflect.Field field = net.minecraft.world.inventory.EnchantmentMenu.class.getDeclaredField("enchantmentSeed");
+            field.setAccessible(true);
+            ((net.minecraft.world.inventory.DataSlot) field.get(menu)).set(seed);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * {@code chunkProvider.getChunk(x, z, load, generate)} (func_186025_d): the chunk, loading or generating it when asked to generate; with
+     * {@code load} alone only one that is there already, so that no chunk is generated that the caller did not ask for.
+     */
+    public static net.minecraft.world.level.chunk.LevelChunk chunk(net.minecraft.server.level.ServerChunkCache chunks, int x, int z, boolean load,
+            boolean generate) {
+        return generate ? chunks.getChunk(x, z, true) : chunks.getChunkNow(x, z);
+    }
+
+    /** {@code world.isAreaLoaded(from, to, allowEmpty)} (func_175706_a). */
+    @SuppressWarnings("deprecation")
+    public static boolean areaLoaded(net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos from, net.minecraft.core.BlockPos to,
+            boolean allowEmpty) {
+        return level.hasChunksAt(from, to);
+    }
+
+    /** {@code world.isChunkLoaded(chunkX, chunkZ, allowEmpty)} (func_175680_a). */
+    @SuppressWarnings("deprecation")
+    public static boolean chunkLoaded(net.minecraft.world.level.LevelReader level, int x, int z, boolean allowEmpty) {
+        return level.hasChunk(x, z);
+    }
+
+    /** {@code worldGenRegion.chunkExists(chunkX, chunkZ)} (func_201678_a). */
+    @SuppressWarnings("deprecation")
+    public static boolean chunkExists(net.minecraft.world.level.LevelReader level, int x, int z) {
+        return level.hasChunk(x, z);
+    }
+
+    /** {@code worldClient.getSkyColor(entity, partialTicks)} (func_72833_a): the sky where the entity is. */
+    public static net.minecraft.world.phys.Vec3 skyColor(net.minecraft.client.multiplayer.ClientLevel level, net.minecraft.world.entity.Entity entity,
+            float partialTicks) {
+        return level.getSkyColor(entity.getEyePosition(partialTicks), partialTicks);
+    }
+
+    /** {@code world.isAreaLoaded(center, radius, allowEmpty)} (func_175648_a). */
+    public static boolean areaAround(net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos center, int radius, boolean allowEmpty) {
+        return areaLoaded(level, center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius), allowEmpty);
+    }
+
+    /** {@code world.isAreaLoaded(box, allowEmpty)} (func_175639_b). */
+    public static boolean boxLoaded(net.minecraft.world.level.LevelReader level, net.minecraft.world.level.levelgen.structure.BoundingBox box,
+            boolean allowEmpty) {
+        return areaLoaded(level, box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ(), allowEmpty);
+    }
+
+    /** {@code world.isAreaLoaded(box)} (func_175711_a). */
+    public static boolean boxLoaded(net.minecraft.world.level.LevelReader level, net.minecraft.world.level.levelgen.structure.BoundingBox box) {
+        return boxLoaded(level, box, true);
+    }
+
+    /** {@code world.getLightFor(type, pos)} (func_175705_a). */
+    public static int lightFor(net.minecraft.world.level.BlockAndTintGetter level, net.minecraft.world.level.LightLayer type,
+            net.minecraft.core.BlockPos pos) {
+        return level.getBrightness(type, pos);
+    }
+
+    /** {@code world.getClosestPlayerToEntity(entity, distance)} (func_72890_a). */
+    public static net.minecraft.world.entity.player.Player closestPlayer(net.minecraft.world.level.EntityGetter level,
+            net.minecraft.world.entity.Entity entity, double distance) {
+        return level.getNearestPlayer(entity, distance);
+    }
+
+    /** {@code world.getNearestPlayerNotCreative(entity, distance)} (func_184136_b). */
+    public static net.minecraft.world.entity.player.Player closestSurvivalPlayer(net.minecraft.world.level.EntityGetter level,
+            net.minecraft.world.entity.Entity entity, double distance) {
+        return level.getNearestPlayer(entity.getX(), entity.getY(), entity.getZ(), distance, true);
+    }
+
     /** {@code lootContextBuilder.build()}: 1.13 checked no parameter set. */
     public static LootContext buildLoot(LegacyLootContextBuilder1192 builder) {
         LootContextParamSet set = anyParams;
@@ -326,5 +435,10 @@ public final class World1132 {
      */
     public static net.minecraft.world.level.chunk.ChunkGenerator generator(net.minecraft.server.level.ServerChunkCache chunks) {
         return chunks.getGenerator();
+    }
+
+    /** 1.13's {@code server.saveAllWorlds(isSilent)}. */
+    public static void saveAllWorlds(net.minecraft.server.MinecraftServer server, boolean silent) {
+        server.saveAllChunks(silent, false, false);
     }
 }

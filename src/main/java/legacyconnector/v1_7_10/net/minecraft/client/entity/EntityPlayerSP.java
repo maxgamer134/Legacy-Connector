@@ -303,4 +303,8 @@ public class EntityPlayerSP extends AbstractClientPlayer implements legacyconnec
             mcc$set$hurtTime(this, 10);
         }
     }
+
+    public boolean isRidingHorse() {
+        return legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$ridingEntity(this) instanceof legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityHorse horse && horse.isHorseSaddled();
+    }
 }

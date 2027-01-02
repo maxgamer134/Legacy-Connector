@@ -30,6 +30,11 @@ public final class ServerResources1165 {
     public ServerResources1165(net.minecraft.commands.Commands.CommandSelection selection, int functionLevel) {
     }
 
+    /** The instance of the current data load, for a callback that 1.21.1 hands the resource manager where 1.16 handed this. */
+    public static ServerResources1165 ofManager(net.minecraft.server.packs.resources.CloseableResourceManager manager) {
+        return current((ReloadableServerResources) null, (MinecraftServer) null);
+    }
+
     /**
      * The instance of the current data load, given what the caller knows of it ({@code AddReloadListenerEvent.getDataPackRegistries()},
      * {@code MinecraftServer.getDataPackRegistries()}): the same object each time, as in 1.16, so that mods' constructor injections run once per load and

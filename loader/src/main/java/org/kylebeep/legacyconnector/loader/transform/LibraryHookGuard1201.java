@@ -71,6 +71,7 @@ final class LibraryHookGuard1201 {
         m.instructions.add(end);
         m.instructions.add(handler);
         m.instructions.add(new FrameNode(Opcodes.F_FULL, 0, new Object[0], 1, new Object[] {"java/lang/Throwable"}));
+        Mixin1201.throughLocal(m);
         m.instructions.add(new LdcInsnNode(mixin + "." + m.name));
         m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SoftLink1201.RUNTIME, failed, "(Ljava/lang/Throwable;Ljava/lang/String;)V", false));
         m.instructions.add(new InsnNode(Opcodes.RETURN));

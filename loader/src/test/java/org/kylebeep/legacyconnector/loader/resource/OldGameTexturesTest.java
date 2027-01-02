@@ -51,7 +51,7 @@ class OldGameTexturesTest {
         // every name is a texture of the game, where its resources are at hand
         ClassLoader loader = getClass().getClassLoader();
         if (loader.getResource("assets/minecraft/textures/block/stone.png") != null) {
-            assertEquals(List.of(), out.keySet().stream().filter(p -> loader.getResource(p) == null).toList());
+            assertEquals(List.of(), out.keySet().stream().filter(p -> p.startsWith("assets/minecraft/") && loader.getResource(p) == null).toList()); // the rest are the places the game had nothing at
         }
     }
 

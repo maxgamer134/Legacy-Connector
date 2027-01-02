@@ -1,0 +1,57 @@
+# version	Class or Class.name	reason
+1.7.10	net/minecraft/profiler/IPlayerUsage	game collects no usage statistics (the snooper is gone since 1.18): nothing would call these
+1.12.2	net/minecraft/profiler/ISnooperInfo	game collects no usage statistics (the snooper is gone since 1.18): nothing would call these
+1.7.10	net/minecraft/client/Minecraft.	game collects no usage statistics (the snooper is gone since 1.18): nothing would call these
+1.7.10	net/minecraft/server/MinecraftServer.	game collects no usage statistics (the snooper is gone since 1.18): nothing would call these
+1.12.2	net/minecraft/client/Minecraft.	game collects no usage statistics (the snooper is gone since 1.18): nothing would call these
+1.12.2	net/minecraft/server/MinecraftServer.	game collects no usage statistics (the snooper is gone since 1.18): nothing would call these
+1.12.2	net/minecraft/network/NetHandlerPlayServer.	ITickable: the host ticks the connection, and a mod calling update() would tick it twice
+1.7.10	net/minecraft/network/NetHandlerPlayServer.processAnimation	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.7.10	net/minecraft/network/NetHandlerPlayServer.processClickWindow	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.7.10	net/minecraft/network/NetHandlerPlayServer.processClientSettings	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.7.10	net/minecraft/network/NetHandlerPlayServer.processConfirmTransaction	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.7.10	net/minecraft/network/NetHandlerPlayServer.processCreativeInventoryAction	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.7.10	net/minecraft/network/NetHandlerPlayServer.processEnchantItem	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.7.10	net/minecraft/network/NetHandlerPlayServer.processKeepAlive	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.7.10	net/minecraft/network/NetHandlerPlayServer.processPlayerAbilities	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.7.10	net/minecraft/network/NetHandlerPlayServer.processTabComplete	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.7.10	net/minecraft/network/NetHandlerPlayServer.processUpdateSign	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.7.10	net/minecraft/network/NetHandlerPlayServer.processVanilla250Packet	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processClientStatus	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processCloseWindow	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processCreativeInventoryAction	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processEnchantItem	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processInput	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processKeepAlive	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processTabComplete	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processUpdateSign	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processCustomPayload	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processEntityAction	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processHeldItemChange	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processPlayerAbilities	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.handleResourcePackStatus	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.handleSpectate	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processTryUseItem	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processTryUseItemOnBlock	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processVehicleMove	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processConfirmTeleport	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.processSteerBoat	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.func_194308_a	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.handleRecipeBookUpdate	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.12.2	net/minecraft/network/NetHandlerPlayServer.handleSeenAdvancements	a mod's fake-player handler overrides it; the host reads and handles its own packets, so there is no legacy packet to hand to it
+1.7.10	net/minecraft/network/NetworkManager.setConnectionState	the host's connection handles the socket; a mod overrides or calls it on a fake connection, which has none, and a call there does nothing
+1.7.10	net/minecraft/network/NetworkManager.channelActive	the host's connection handles the socket; a mod overrides or calls it on a fake connection, which has none, and a call there does nothing
+1.7.10	net/minecraft/network/NetworkManager.channelInactive	the host's connection handles the socket; a mod overrides or calls it on a fake connection, which has none, and a call there does nothing
+1.7.10	net/minecraft/network/NetworkManager.enableEncryption	the host's connection handles the socket; a mod overrides or calls it on a fake connection, which has none, and a call there does nothing
+1.7.10	net/minecraft/network/NetworkManager.exceptionCaught	the host's connection handles the socket; a mod overrides or calls it on a fake connection, which has none, and a call there does nothing
+1.7.10	net/minecraft/entity/player/EntityPlayerMP.func_147100_a	a fake player overrides it to ignore client settings; the host takes a real client's itself
+1.7.10	net/minecraft/client/renderer/texture/TextureMap.setAnisotropicFiltering	the atlas's filtering and mipmaps are the host's video settings
+1.7.10	net/minecraft/client/renderer/texture/TextureMap.setMipmapLevels	the atlas's filtering and mipmaps are the host's video settings
+1.7.10	net/minecraft/world/World.setActivePlayerChunksAndCheckLight	the host picks the ticking chunks and does its own light; a mod's fake world overrides it to stop that
+1.7.10	net/minecraft/client/multiplayer/WorldClient.doPreChunk	chunks and entities of the client level are the host's to load and drop
+1.7.10	net/minecraft/client/multiplayer/WorldClient.removeAllEntities	chunks and entities of the client level are the host's to load and drop
+1.7.10	net/minecraft/client/gui/GuiScreenRealmsProxy	Realms is gone from the host: a mod that names it links against the synthesized class and no Realms screen exists to reach it
+1.7.10	net/minecraft/realms/RealmsScreen	Realms is gone from the host: a mod that names it links against the synthesized class and no Realms screen exists to reach it
+1.12.2	net/minecraft/world/World.playMoodSoundAndCheckLight	the host ticks blocks and plays cave sounds itself; a mod's fake world overrides it to stop that
+1.12.2	net/minecraft/world/World.updateBlocks	the host ticks blocks and plays cave sounds itself; a mod's fake world overrides it to stop that
+1.12.2	net/minecraft/client/renderer/block/model/ModelManager.	IResourceManagerReloadListener: the host rebakes the models on a resource reload; a second bake from a mod would not be the game's

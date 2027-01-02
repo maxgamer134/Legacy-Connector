@@ -3,8 +3,16 @@ package org.kylebeep.legacyconnector.core;
 import org.kylebeep.legacyconnector.core.flags.Flags;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.DistanceManager;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.Ticket;
+import net.minecraft.util.SortedArraySet;
+import net.minecraft.world.level.ChunkPos;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
@@ -25,6 +33,25 @@ public final class EntityCensus {
         int n = 0;
         for (Object o : it) n++;
         return n;
+    }
+
+    /** Who holds chunks: the tickets of the level by type, each with one of its chunks. The neighbours of a held chunk load with it. */
+    private static String tickets(ServerLevel level) {
+        try {
+            DistanceManager manager = ObfuscationReflectionHelper.getPrivateValue(ServerChunkCache.class, level.getChunkSource(), "distanceManager");
+            Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> all = ObfuscationReflectionHelper.getPrivateValue(DistanceManager.class, manager, "tickets");
+            Map<String, Integer> counts = new HashMap<>();
+            Map<String, ChunkPos> sample = new HashMap<>();
+            all.long2ObjectEntrySet().forEach(at -> at.getValue().forEach(t -> {
+                String type = t.getType().toString();
+                counts.merge(type, 1, Integer::sum);
+                sample.putIfAbsent(type, new ChunkPos(at.getLongKey()));
+            }));
+            return counts.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                    .map(e -> e.getKey() + " " + e.getValue() + " (as " + sample.get(e.getKey()) + ")").collect(Collectors.joining(", "));
+        } catch (RuntimeException e) {
+            return "not read: " + e;
+        }
     }
 
     public static void register() {
@@ -50,6 +77,7 @@ public final class EntityCensus {
                 if (total < 50 && chunks < 500) continue;
                 var top = types.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed()).limit(5).toList();
                 LOG.info("Census {}: {} entities, {} loaded chunks; most: {}", level.dimension().location(), total, chunks, top);
+                LOG.info("Census {} tickets: {} forced, {}", level.dimension().location(), level.getForcedChunks().size(), tickets(level));
             }
         });
     }

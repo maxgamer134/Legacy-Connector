@@ -1,0 +1,42 @@
+# The 1.20.6 lane in a client: Giraffes and Koalas (NeoForge 1.20.6): its items in the vanilla creative tabs (it has none of its own), the filter hopper placed and opened, a giraffe in view.
+# judge: the tab shows items with textures; the hopper has its own textures and screen; the giraffe has its model and skin.
+mods: 1.20.6 giraffemod-1.20.6-1.2.8
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -8 148 -4 8 148 14 minecraft:stone
+cmd /fill -8 149 -4 8 156 14 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 30
+wait 60
+expect ^missing none$ :: (function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),IS=Java.type('net.minecraft.world.item.ItemStack'),M=Java.type('net.minecraft.world.level.block.RenderShape').MODEL,no=mc.getModelManager().getMissingModel(),bad=[],blocks=0,items=0,names=['giraffemod'];function gone(m){return m==no||String(m.getParticleIcon().contents().name()).indexOf('missingno')>=0;}B.BLOCK.keySet().stream().filter(function(k){return names.indexOf(String(k.getNamespace()))>=0;}).forEach(function(k){var s=B.BLOCK.get(k).defaultBlockState();if(s.getRenderShape()==M){blocks++;if(gone(mc.getBlockRenderer().getBlockModel(s)))bad.push('block '+k);}});B.ITEM.keySet().stream().filter(function(k){return names.indexOf(String(k.getNamespace()))>=0;}).forEach(function(k){items++;if(mc.getItemRenderer().getModel(new IS(B.ITEM.get(k)),mc.level,null,0)==no)bad.push('item '+k);});return (blocks>0&&items>0?'':'nothing registered ')+'missing '+(bad.length==0?'none':bad.length+': '+bad.join(', '));})()
+creative
+wait 10
+inv
+wait 20
+expect ^tab items [1-9]\d*$ :: (function(){var S=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen'),J=Java.type('net.minecraft.core.registries.BuiltInRegistries'),R=J.CREATIVE_MODE_TAB,T=Java.type('net.minecraft.world.item.CreativeModeTab'),m=S.class.getDeclaredMethod('selectTab',T.class);m.setAccessible(true);var best=null,most=0,it=R.keySet().iterator();while(it.hasNext()){var k=it.next();if(String(k.getPath())=='search')continue;var n=0,s=R.get(k).getDisplayItems().iterator();while(s.hasNext()){if(String(J.ITEM.getKey(s.next().getItem()).getNamespace())=='giraffemod')n++;}if(n>most){most=n;best=R.get(k);}}if(best==null)return 'no giraffemod item in a tab';m.invoke(mc.screen,best);return 'tab items '+most;})()
+wait 20
+shot tab
+cmd /gamemode survival @s
+wait 10
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+wait 10
+cmd /clear @s
+slot 0
+cmd /setblock 0 149 0 giraffemod:filter_hopper
+wait 40
+shot block
+use
+wait 20
+expect (?i)hopper :: String(mc.screen==null?'no screen':mc.screen.getClass().getName())
+wait 20
+shot screen
+js mc.execute(function(){mc.player.closeContainer();}); 'closed'
+wait 10
+cmd /summon giraffemod:giraffe 0.5 149 7.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /tp @s 0.5 150 1.5 0 10
+wait 40
+expect ^seen [1-9]\d*$ :: (function(){var n=0,it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(e.getType().toShortString())=='giraffe')n++;}return 'seen '+n;})()
+shot entity
+logabsent NullPointerException
+logabsent failed and is left out

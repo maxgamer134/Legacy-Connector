@@ -464,6 +464,7 @@ public final class DataConverter1201 {
             fabricConditions(root.getAsJsonObject().get("fabric:load_conditions"), c);
             fabricConditionsInOrder(root.getAsJsonObject(), c);
         }
+        if (!model && np.startsWith("data/")) componentShapes1206(root, c);
         // a loot table has no top-level conditions of its own (vanilla's sit on pools and entries); a library's list there guarded the whole table
         if (!model && dir.equals("loot_table") && root.isJsonObject()) conditionList(root.getAsJsonObject(), "conditions", c);
         if (model) {
@@ -549,6 +550,44 @@ public final class DataConverter1201 {
         }
         c.flush(stats);
         return outs;
+    }
+
+    /**
+     * The shapes 1.20.5 and 1.20.6 wrote that 1.21 renamed. An attribute modifier of the {@code attribute_modifiers} component was known by a uuid and a
+     * name: 1.21.1 wants an id and refuses the recipe or loot table without one (the same ids as for modifiers read from old NBT). An enchantment test named
+     * {@code enchantment}: 1.21.1 ignores the key and matches any enchantment, so a Silk Touch condition passed with every enchanted tool.
+     */
+    static void componentShapes1206(JsonElement e, Ctx c) {
+        if (e.isJsonArray()) {
+            for (JsonElement x : e.getAsJsonArray()) componentShapes1206(x, c);
+            return;
+        }
+        if (!e.isJsonObject()) return;
+        JsonObject o = e.getAsJsonObject();
+        JsonElement component = o.get("minecraft:attribute_modifiers");
+        if (component instanceof JsonObject wrapped) component = wrapped.get("modifiers");
+        if (component instanceof JsonArray modifiers) {
+            for (JsonElement x : modifiers) {
+                if (!(x instanceof JsonObject m) || m.has("id")) continue;
+                java.util.UUID uuid = ItemComponents1201.jsonUuid(m.get("uuid"));
+                if (uuid == null) continue;
+                m.remove("uuid");
+                m.remove("name");
+                m.addProperty("id", ItemComponents1201.modifierId(uuid));
+                c.hit("component_attribute_ids");
+            }
+        }
+        if (o.get("predicates") instanceof JsonObject predicates) {
+            for (String key : new String[] {"minecraft:enchantments", "minecraft:stored_enchantments"}) {
+                if (!(predicates.get(key) instanceof JsonArray tests)) continue;
+                for (JsonElement x : tests) {
+                    if (!(x instanceof JsonObject test) || !test.has("enchantment") || test.has("enchantments")) continue;
+                    test.add("enchantments", test.remove("enchantment"));
+                    c.hit("enchantment_predicate");
+                }
+            }
+        }
+        for (var child : o.entrySet()) componentShapes1206(child.getValue(), c);
     }
 
     /**

@@ -136,6 +136,7 @@ org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMapDecorationType	valueOf(Lja
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMapDecorationType	values()[Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMapDecorationType;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	<init>(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;)V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	<init>(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;)V
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	<init>(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/screens/Screen;)V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	check:Lnet/minecraft/network/chat/Component;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	content:Lnet/minecraft/network/chat/Component;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	getLineHeight()I
@@ -144,6 +145,8 @@ org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	init()V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	initButtons(I)V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	message:Lnet/minecraft/client/gui/components/MultiLineLabel;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	narration:Lnet/minecraft/network/chat/Component;
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	onClose()V
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	previous:Lnet/minecraft/client/gui/screens/Screen;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	renderTitle(Lnet/minecraft/client/gui/GuiGraphics;)V

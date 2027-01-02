@@ -58,8 +58,12 @@ public final class FabricModels {
     }
 
     static void extraModels(LegacyExtraModelProvider provider) {
-        ModelLoadingPlugin.register(context ->
-                provider.provideExtraModels(Minecraft.getInstance().getResourceManager(), id -> addModels(context, List.of(id))));
+        ModelLoadingPlugin.register(context -> extraModels(provider, Minecraft.getInstance().getResourceManager(), context));
+    }
+
+    /** What a registered provider does each time models load. */
+    static void extraModels(LegacyExtraModelProvider provider, ResourceManager manager, ModelLoadingPlugin.Context context) {
+        provider.provideExtraModels(manager, id -> addModels(context, List.of(id)));
     }
 
     /** A provider by model file: asked for every model file the game wants, before the file. */

@@ -1,0 +1,5 @@
+{"suite": "medibeam1122-sound",
+ "jars": [
+  {"line": ["1.12.2", "lctestmedibeam-1.0"], "file": "lctestmedibeam-1.0.jar", "generator": "gen_medibeam_mod.py", "sha512": "gen_medibeam_mod.py"}
+ ],
+ "missing": []}

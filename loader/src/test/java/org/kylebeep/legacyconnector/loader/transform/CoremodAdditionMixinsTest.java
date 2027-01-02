@@ -166,4 +166,21 @@ class CoremodAdditionMixinsTest {
         }
         org.junit.jupiter.api.Assertions.assertFalse(CoremodAdditionMixins.addedThroughInterface(owner, "getMcField()Llegacyconnector/v1_7_10/net/minecraft/client/Minecraft;"));
     }
+
+    /** A coremod's change to a client class is no mixin of a dedicated server: applied there, Mixin's frame computation loads the client's game. */
+    @Test
+    void mixinIntoAClientClassIsAClientMixin() {
+        java.util.Map<String, ClassNode> nodes = new java.util.LinkedHashMap<>();
+        ClassNode server = CoremodAdditionMixins.mixin(chunk(), extended(), "mcc_coremod/j1/", Set.of("mod/IExtraChunkData"), new HashSet<>());
+        nodes.put(server.name, server);
+        ClassNode screen = chunk();
+        screen.name = "legacyconnector/v1_12_2/net/minecraft/client/gui/GuiScreen";
+        ClassNode after = extended();
+        after.name = screen.name;
+        ClassNode client = CoremodAdditionMixins.mixin(screen, after, "mcc_coremod/j1/", Set.of("mod/IExtraChunkData"), new HashSet<>());
+        nodes.put(client.name, client);
+        String json = new String(CoremodAdditionMixins.config("mcc_coremod/j1/", nodes), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(json.contains("\"mixins\":[\"ChunkAdditions\"]"), json);
+        assertTrue(json.contains("\"client\":[\"GuiScreenAdditions\"]"), json);
+    }
 }

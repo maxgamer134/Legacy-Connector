@@ -379,7 +379,7 @@ public final class InPlaceStructureGuard {
      * Whether a block with nothing above it is land. Sandstone is not: a desert has sand on top, and what stands bare is a pyramid or a house's roof.
      * Terracotta is in the badlands only, elsewhere it is a pyramid's pattern.
      */
-    private static boolean isOpenGround(WorldGenRegion region, BlockPos pos, BlockState s) {
+    private static boolean isOpenGround(net.minecraft.world.level.LevelReader region, BlockPos pos, BlockState s) {
         if (s.is(Blocks.SANDSTONE)) return false;
         if (s.is(BlockTags.TERRACOTTA)) return region.getBiome(pos).is(net.neoforged.neoforge.common.Tags.Biomes.IS_BADLANDS);
         return isGround(s);
@@ -542,6 +542,40 @@ public final class InPlaceStructureGuard {
         }
     }
 
+    /** For each chunk generated with a modern structure in it, the pieces' boxes there: a write that waited for the chunk is asked against them. */
+    private static final Map<net.minecraft.server.level.ServerLevel, Map<Long, List<BoundingBox>>> MODERN =
+            Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    private static void remember(WorldGenRegion region, List<BoundingBox> boxes) {
+        if (boxes.isEmpty()) return;
+        ChunkPos c = region.getCenter();
+        for (int x = c.x - 1; x <= c.x + 1; x++) {
+            for (int z = c.z - 1; z <= c.z + 1; z++) {
+                List<BoundingBox> here = new ArrayList<>(2);
+                for (BoundingBox b : boxes) if (b.intersects(x << 4, z << 4, (x << 4) + 15, (z << 4) + 15)) here.add(b);
+                if (!here.isEmpty()) MODERN.computeIfAbsent(region.getLevel(), l -> new java.util.concurrent.ConcurrentHashMap<>()).put(ChunkPos.asLong(x, z), here);
+            }
+        }
+    }
+
+    /**
+     * Whether a generator's write that waited for its chunk is refused now: the rule of {@link #allowWrite}, which such a write passed by (it left the
+     * generation region before anything was asked). It is placed after the chunk's structures, where 1.7.10 either had it in the chunk before the
+     * village was populated over it, or the guard would have refused it; a late one cleared and replaced blocks of the buildings, tile entities with them.
+     */
+    public static boolean refusesHeld(net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.LevelReader there, BlockPos pos, BlockState next) {
+        if (!ENABLED) return false;
+        Map<Long, List<BoundingBox>> chunks = MODERN.get(level);
+        List<BoundingBox> boxes = chunks == null ? null : chunks.get(ChunkPos.asLong(pos));
+        if (boxes == null || !inside(boxes, pos)) return false;
+        BlockState prev = there.getBlockState(pos);
+        if (isGround(prev) && !next.isAir()) return false;
+        if (!isOpen(prev)) return true;
+        int top = there.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
+        BlockPos ground = new BlockPos(pos.getX(), top - 1, pos.getZ());
+        return !(pos.getY() >= top && isOpenGround(there, ground, there.getBlockState(ground)));
+    }
+
     /** The modern (non-legacy) structure piece boxes reaching into the region's centre chunk and its neighbours. */
     private static List<BoundingBox> boxes(WorldGenRegion region) {
         Object[] cached = BOXES.get();
@@ -581,6 +615,7 @@ public final class InPlaceStructureGuard {
             // a region that cannot be inspected: no guard
         }
         BOXES.set(new Object[] {new WeakReference<>(region), out});
+        remember(region, out);
         return out;
     }
 }

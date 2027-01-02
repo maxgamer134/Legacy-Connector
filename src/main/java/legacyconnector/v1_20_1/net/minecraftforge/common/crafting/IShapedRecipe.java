@@ -5,7 +5,23 @@ import net.minecraft.world.item.crafting.RecipeInput;
 
 /** Forge 1.20.1's marker for shaped recipes (recipe viewers read the size); NeoForge 1.21.1 reads {@code ShapedRecipe} directly. */
 public interface IShapedRecipe<T extends RecipeInput> extends Recipe<T> {
-    int getRecipeWidth();
+    /*
+     * Forge 1.20.1 named these getRecipeWidth/Height, NeoForge 20.4 getWidth/Height (ShapedRecipe's own names in 1.21.1). A mod's recipe declares one of the
+     * two pairs, and each answers through the other.
+     */
+    default int getRecipeWidth() {
+        return getWidth();
+    }
 
-    int getRecipeHeight();
+    default int getRecipeHeight() {
+        return getHeight();
+    }
+
+    default int getWidth() {
+        return getRecipeWidth();
+    }
+
+    default int getHeight() {
+        return getRecipeHeight();
+    }
 }

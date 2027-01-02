@@ -323,4 +323,9 @@ public final class Entity1132 {
     public static net.minecraft.world.phys.EntityHitResult entityHit(net.minecraft.world.phys.HitResult hit) {
         return hit instanceof net.minecraft.world.phys.EntityHitResult entity ? entity : new net.minecraft.world.phys.EntityHitResult(World1132.hitEntity(hit), hit.getLocation());
     }
+
+    /** 1.13's {@code entity.moveRelative(strafe, up, forward, friction)}. */
+    public static void moveRelative(Entity entity, float strafe, float up, float forward, float friction) {
+        entity.moveRelative(friction, new net.minecraft.world.phys.Vec3(strafe, up, forward));
+    }
 }

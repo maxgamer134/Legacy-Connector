@@ -9,7 +9,7 @@ New comments: #312, #310, #323 (client crash), #327, #357, #382, #359, #248. The
 
 ## W2: 1.12.2 [running]
 New: #405 (Dungeon Tactics, world generation hangs at 0%), #393 (SkyFactory 4, new crash report), #295 (world creation screen button
-after resizing), #158 (Scape and Run Parasites, second untextured relay model). Then: #401, #397, #398, #316, #311 (not area drops),
+after resizing), #158 (second untextured model). Then: #401, #397, #398, #316, #311 (not area drops),
 #233, #381, #183, #392, #133, #134, #113, #340, #342, #125, #89, #92, #284, #114.
 
 ## W3: 1.7.10 [running]

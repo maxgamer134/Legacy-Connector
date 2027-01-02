@@ -94,6 +94,12 @@ public class PacketDistributor<T> {
         return (T) (dimension instanceof org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyDimensionType1152 type ? type.key() : dimension);
     }
 
+    /** Forge 48 (1.20.2) and later: the argument itself. */
+    public PacketTarget with(T value) {
+        Supplier<T> input = () -> value;
+        return with(input);
+    }
+
     public PacketTarget noArg() {
         if (packetSender != null) return customTarget(() -> null);
         return new PacketTarget(payload -> sender.accept(null, payload), packet -> sendRaw(null, packet), this);

@@ -108,6 +108,19 @@ class FallingStartTest {
         assertSame(Blocks.MYCELIUM, level.getBlockState(AT).getBlock());
     }
 
+    /** A falling entity would hang where the loaded chunk ticks none: the block is put down at once, as in generation. */
+    @Test
+    void whereNoEntityTicksTheBlockDropsAtOnce() throws ReflectiveOperationException {
+        var level = sandInTheAir();
+        level.stillEntities = true;
+        level.put(AT.below(3), Blocks.STONE.defaultBlockState());
+        var world = world1122(level);
+        new legacyconnector.v1_12_2.net.minecraft.block.BlockFalling().updateTick(world, AT_1122, world.getBlockState(AT_1122), new Random(0));
+        assertTrue(level.added.isEmpty());
+        assertTrue(level.getBlockState(AT).isAir());
+        assertSame(Blocks.SAND, level.getBlockState(AT.below(2)).getBlock());
+    }
+
     @Test
     void anEntityA1122ModMakesTakesItsBlockOnItsFirstTick() throws ReflectiveOperationException {
         var level = sandInTheAir();

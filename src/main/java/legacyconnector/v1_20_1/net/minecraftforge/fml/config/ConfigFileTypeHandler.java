@@ -15,6 +15,9 @@ import net.neoforged.fml.config.ModConfig;
  * hand before FML does ({@code config.getHandler().reader(folder).apply(config)}, Forge's "preload" pattern) read the file through {@link #reader}.
  */
 public class ConfigFileTypeHandler {
+    /** Forge's one TOML handler ({@code ConfigFileTypeHandler.TOML.reader(folder).apply(config)}). */
+    public static final ConfigFileTypeHandler TOML = new ConfigFileTypeHandler();
+
     public ConfigFileTypeHandler() {}
 
     /**

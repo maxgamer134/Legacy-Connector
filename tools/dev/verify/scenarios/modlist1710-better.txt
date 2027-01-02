@@ -1,0 +1,41 @@
+# A mod's better mod list on FML's (EnderCore): a GuiOpenEvent handler cancels the mod list and shows a subclass of GuiModList that calls its initGui and
+# drawScreen and reads the list by reflection. Opened as from the main menu and from the pause menu's "Mods" button; a mod is picked with the mouse, Done goes
+# back, and the mouse is free while a screen is open and held once none is.
+mods: 1.7.10 EnderCore-1.7.10-0.2.0.39_beta
+# the window is shown: a hidden test client never grabs the mouse, and whether it is held is what is checked
+prop: legacyconnector.testWindow=visible
+world: minecraft:flat
+cmd /gamemode creative
+wait 20
+js T=function(n){return Java.type(n);};F=function(o,n){for(var c=o.getClass();c!=null;c=c.getSuperclass()){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){}}return null;};LS=T("org.kylebeep.legacyconnector.v1_7_10.client.LegacyScreen");state=function(){var s=mc.screen,n=s==null?"none":s instanceof LS?""+s.legacy().getClass().getSimpleName():""+s.getClass().getSimpleName();return n+" grabbed="+mc.mouseHandler.isMouseGrabbed();};"defs"
+# from the main menu
+js mc.setScreen(new (T("net.neoforged.neoforge.client.gui.ModListScreen"))(new (T("net.minecraft.client.gui.screens.TitleScreen"))()));"open"
+wait 20
+expect ^GuiEnhancedModList grabbed=false$ :: state()
+expect ^LISTED ([2-9]|\d\d+) selected -1$ :: "LISTED "+F(mc.screen.legacy(),"mods").size()+" selected "+F(mc.screen.legacy(),"selected")
+mouse 30 82
+forcebutton 0 on
+forcebutton 0 off
+wait 10
+expect ^PICKED \d+ .+ :: "PICKED "+F(mc.screen.legacy(),"selected")+" "+(F(mc.screen.legacy(),"selectedMod")==null?"":F(mc.screen.legacy(),"selectedMod").getName())
+shot modlist-better-title
+expect ^done$ :: (function(){var s=mc.screen.legacy(),b=F(s,"buttonList");for(var i=0;i<b.size();i++){var x=b.get(i);if(F(x,"id")==6){s.mcc$actionPerformed(x);return "done";}}return "no done button";})()
+wait 20
+expect ^TitleScreen grabbed=false$ :: state()
+js mc.setScreen(null);"closed"
+wait 20
+expect ^none grabbed=true$ :: state()
+# from the pause menu
+js mc.setScreen(new (T("net.minecraft.client.gui.screens.PauseScreen"))(true));"pause"
+wait 10
+expect ^pressed$ :: (function(){var c=mc.screen.children();for(var i=0;i<c.size();i++){var w=c.get(i);if(w.getMessage!==undefined&&""+w.getMessage().getString()=="Mods"){w.onPress();return "pressed";}}return "no Mods button";})()
+wait 20
+expect ^GuiEnhancedModList grabbed=false$ :: state()
+shot modlist-better-pause
+expect ^done$ :: (function(){var s=mc.screen.legacy(),b=F(s,"buttonList");for(var i=0;i<b.size();i++){var x=b.get(i);if(F(x,"id")==6){s.mcc$actionPerformed(x);return "done";}}return "no done button";})()
+wait 20
+expect ^PauseScreen grabbed=false$ :: state()
+js mc.setScreen(null);"closed"
+wait 20
+expect ^none grabbed=true$ :: state()
+logabsent The legacy GUI .* failed

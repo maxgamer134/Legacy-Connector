@@ -23,6 +23,8 @@ public class LegacyOverworldGenerator1152 extends LegacyNoiseGenerator1152 {
 
     private final PerlinNoise depthNoise;
     private final boolean isAmplified;
+    /** 1.15's generator held the world's mob spawners; a mod's chunk generator ticks the village siege from here. */
+    public final net.minecraft.world.entity.ai.village.VillageSiege villageSiege = new net.minecraft.world.entity.ai.village.VillageSiege();
 
     public LegacyOverworldGenerator1152(LevelAccessor level, BiomeSource source, LegacyOverworldSettings1152 settings) {
         super(level, source, 4, 8, 256, settings, true);

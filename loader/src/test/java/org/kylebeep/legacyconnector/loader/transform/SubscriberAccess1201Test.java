@@ -30,7 +30,7 @@ class SubscriberAccess1201Test implements Opcodes {
         MethodNode plain = method(ACC_STATIC, "helper", false);
         n.methods.addAll(List.of(setup, prot, priv, plain));
 
-        assertEquals(2, SubscriberAccess1201.apply(n));
+        assertEquals(2, SubscriberAccess1201.apply(n, false));
         assertEquals(ACC_PUBLIC | ACC_STATIC, setup.access);
         assertEquals(ACC_PUBLIC, prot.access);
         assertEquals(ACC_PRIVATE | ACC_STATIC, priv.access, "private handlers stay private, as on Forge");
@@ -40,12 +40,25 @@ class SubscriberAccess1201Test implements Opcodes {
     }
 
     @Test
+    void aNeoForgeJarsPrivateStaticHandlerIsRegisteredToo() {
+        ClassNode n = new ClassNode();
+        n.access = ACC_PUBLIC;
+        n.name = "mod/ClientModEvents";
+        MethodNode screens = method(ACC_PRIVATE | ACC_STATIC, "registerScreens", true);
+        MethodNode instance = method(ACC_PRIVATE, "own", true);
+        n.methods.addAll(List.of(screens, instance));
+        assertEquals(1, SubscriberAccess1201.apply(n, true));
+        assertEquals(ACC_PUBLIC | ACC_STATIC, screens.access);
+        assertEquals(ACC_PRIVATE, instance.access);
+    }
+
+    @Test
     void aClassWithoutHandlersIsLeftAlone() {
         ClassNode n = new ClassNode();
         n.access = 0;
         n.name = "mod/Util";
         n.methods.add(method(ACC_STATIC, "helper", false));
-        assertEquals(0, SubscriberAccess1201.apply(n));
+        assertEquals(0, SubscriberAccess1201.apply(n, false));
         assertEquals(0, n.access);
     }
 }

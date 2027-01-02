@@ -4,7 +4,10 @@ package legacyconnector.v1_12_2.mezz.jei.api.recipe.transfer;
 public interface IRecipeTransferInfo<C extends legacyconnector.v1_12_2.net.minecraft.inventory.Container> {
     Class<C> getContainerClass();
     String getRecipeCategoryUid();
-    boolean canHandle(C container);
+    /** Not abstract: older JEI 4 (and JEI 3) transfer info has no such method and handles every container of its class. */
+    default boolean canHandle(C container) {
+        return true;
+    }
     java.util.List<legacyconnector.v1_12_2.net.minecraft.inventory.Slot> getRecipeSlots(C container);
     java.util.List<legacyconnector.v1_12_2.net.minecraft.inventory.Slot> getInventorySlots(C container);
     default boolean requireCompleteSets() {

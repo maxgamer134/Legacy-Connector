@@ -23,3 +23,17 @@ G	net/minecraft/item/crafting/CraftingManager	recipes	Ljava/util/List;	static	or
 # GuiMainMenu.panoramaTimer counted whole ticks (1.12: a float); mods hand it from the title screen to a screen of theirs and back
 G	net/minecraft/client/gui/GuiMainMenu	panoramaTimer	I	static	org/kylebeep/legacyconnector/v1_11_2/bridge/Redirects1112Client	panoramaTimer	(Lnet/minecraft/client/gui/GuiMainMenu;)I
 S	net/minecraft/client/gui/GuiMainMenu	panoramaTimer	I	org/kylebeep/legacyconnector/v1_11_2/bridge/Redirects1112Client	setPanoramaTimer	(Lnet/minecraft/client/gui/GuiMainMenu;I)V
+# A jar built with readable (MCP) names instead of SRG ids: the chain renames by id, so these names stay as they are without a row
+F	net/minecraft/client/Minecraft	thePlayer	player
+F	net/minecraft/client/Minecraft	theWorld	world
+F	net/minecraft/client/Minecraft	fontRendererObj	fontRenderer
+F	net/minecraft/client/gui/GuiScreen	fontRendererObj	fontRenderer
+F	net/minecraft/client/gui/GuiButton	xPosition	x
+F	net/minecraft/client/gui/GuiButton	yPosition	y
+F	net/minecraft/entity/Entity	worldObj	world
+F	net/minecraft/util/math/Vec3d	xCoord	x
+F	net/minecraft/util/math/Vec3d	yCoord	y
+F	net/minecraft/util/math/Vec3d	zCoord	z
+F	net/minecraft/client/renderer/texture/TextureMap	locationBlocksTexture	LOCATION_BLOCKS_TEXTURE
+M	net/minecraft/util/math/AxisAlignedBB	addCoord	(DDD)Lnet/minecraft/util/math/AxisAlignedBB;	expand
+M	net/minecraft/util/math/AxisAlignedBB	isVecInside	(Lnet/minecraft/util/math/Vec3d;)Z	contains

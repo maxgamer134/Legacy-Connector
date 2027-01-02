@@ -160,6 +160,7 @@ public final class Network164 {
         for (Registration r : registrations) {
             if (r.side != null && r.side != side) continue;
             RECEIVED.incrementAndGet();
+            org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.PACKET, r.handler.getClass(), channel);
             try {
                 Packet250CustomPayload packet = new Packet250CustomPayload(channel, data);
                 Player player = handler == null ? null : handler.getPlayer();

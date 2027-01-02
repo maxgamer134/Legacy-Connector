@@ -5,6 +5,15 @@ name: Regression suites
 # (A failed suite's whole game log is uploaded for a few days; logs only.) A suite with
 # jars that have no such source says so and is not compared with its baseline. docs/wiki/Development.md, "Suites on GitHub's runners".
 on:
+  # drive.yml runs the drive-* suites through this
+  workflow_call:
+    inputs:
+      suites:
+        type: string
+        required: true
+      group:
+        type: string
+        default: ""
   workflow_dispatch:
     inputs:
       suites:
@@ -16,7 +25,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: suites-${{ github.ref }}
+  group: suites-${{ github.ref }}-${{ inputs.group }}
   cancel-in-progress: false
 
 jobs:
@@ -93,6 +102,7 @@ jobs:
             build/ci/${{ matrix.suite }}/metrics.json
             build/ci/${{ matrix.suite }}/report.md
             build/ci/${{ matrix.suite }}/log.txt
+            build/ci/${{ matrix.suite }}/legacyconnector-drive.txt
           if-no-files-found: ignore
           retention-days: 30
 

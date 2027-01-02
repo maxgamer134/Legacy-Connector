@@ -255,7 +255,7 @@ public final class Notch125To147 {
         return t == null ? null : t[0];
     }
 
-    /** Local view of a class of the jar: supertypes, declared methods (name and descriptor) and fields (name). */
+    /** Local view of a class of the jar: supertypes, and declared methods and fields (each as name and descriptor). */
     private record Local(String superName, String[] interfaces, Set<String> methods, Set<String> fields) {}
 
     /** Per source version (each has an obfuscation of its own): the classes of the OTHER jars of that version in the mod set (a mod class extending a class of another jar: BuildCraft's tile entities in the addons), see {@link #registerSet}. */
@@ -283,7 +283,7 @@ public final class Notch125To147 {
                         r.accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
                             @Override
                             public org.objectweb.asm.FieldVisitor visitField(int access, String fname, String fdesc, String sig, Object value) {
-                                fields.add(fname);
+                                fields.add(fname + fdesc);
                                 return null;
                             }
 
@@ -324,12 +324,17 @@ public final class Notch125To147 {
 
     /** Renames the classes of {@code jar} in place; returns the report notes. */
     public static List<String> apply(LegacyJar jar, Map<String, byte[]> classes) {
+        return apply(jar, classes, (org.kylebeep.legacyconnector.loader.shim.ShimIndex) null);
+    }
+
+    /** @param shim the layer's classes, whose members an edited game class of the jar does not replace; null for none */
+    public static List<String> apply(LegacyJar jar, Map<String, byte[]> classes, org.kylebeep.legacyconnector.loader.shim.ShimIndex shim) {
         org.kylebeep.legacyconnector.loader.LegacyVersion source = jar.sourceVersion != null && jar.sourceVersion.isNotchSource() ? jar.sourceVersion
                 : org.kylebeep.legacyconnector.loader.LegacyVersion.V1_2_5;
         Table[] t = fromResource(release(jar));
         if (t == null) throw new IllegalStateException("this build has no " + release(jar) + " table (build with -Pmappings125)");
         // 1.3.2 is one merged game: its table has client rows only, whatever side the jar is for
-        List<String> notes = apply(source.isPre13() && jar.notchSide == 's' ? t[1] : t[0], NotchNames.get("1.4.7"), classes, jar);
+        List<String> notes = apply(source.isPre13() && jar.notchSide == 's' ? t[1] : t[0], NotchNames.get("1.4.7"), classes, jar, shim);
         String dump = LoaderFlags.MC125_UNRESOLVED.get();
         if (dump != null && !dump.isBlank()) {
             // diagnostics (tools/compat/probe.py --mc 1.2.5 -Dlegacyconnector.mc125.unresolved=<file>): one line per game member the join table could not name
@@ -348,10 +353,11 @@ public final class Notch125To147 {
     private static final ThreadLocal<Set<String>> LAST_UNRESOLVED = ThreadLocal.withInitial(Set::of);
 
     public static List<String> apply(Table table, NotchNames n147, Map<String, byte[]> classes) {
-        return apply(table, n147, classes, null);
+        return apply(table, n147, classes, null, null);
     }
 
-    private static List<String> apply(Table table, NotchNames n147, Map<String, byte[]> classes, LegacyJar jar) {
+    private static List<String> apply(Table table, NotchNames n147, Map<String, byte[]> classes, LegacyJar jar,
+            org.kylebeep.legacyconnector.loader.shim.ShimIndex shim) {
         List<String> notes = new ArrayList<>();
         TreeSet<String> baseEdits = new TreeSet<>();
         Map<String, Local> local = new HashMap<>();
@@ -387,6 +393,32 @@ public final class Notch125To147 {
         // and a dimension it wrote into the game's own table
         notes.addAll(EditedDimensions.apply(classes, table.classes::containsKey, c -> "net/minecraft/src/Teleporter".equals(n147.mcpClass(table.classes.getOrDefault(c, "")))));
         notes.addAll(EditedBlockWrites.apply(classes, table.classes::containsKey));
+        notes.addAll(EditedParticles.apply(classes, table.classes::containsKey));
+        notes.addAll(EditedItemBlockBase.apply(classes, table.classes::containsKey, c -> "net/minecraft/src/ItemBlock".equals(n147.mcpClass(table.classes.getOrDefault(c, ""))), c -> {
+            String newer = table.classes.get(c);
+            String[] up = newer == null ? null : n147.supertypes(newer);
+            return up == null || up[0] == null ? null : table.classesBack.get(up[0]);
+        }));
+        // members the jar added to its own copies of game classes, run from the copies before they are dropped
+        notes.addAll(EditedMembers.apply(classes, new EditedMembers.Game() {
+            @Override
+            public boolean hasClass(String name) {
+                return table.classes.containsKey(name);
+            }
+
+            @Override
+            public boolean hasMember(String owner, String name, String desc) {
+                for (String c = owner; c != null; c = superOf(c)) if (table.knows(c, name, desc)) return true;
+                return false;
+            }
+
+            @Override
+            public String superOf(String name) {
+                String newer = table.classes.get(name);
+                String[] up = newer == null ? null : n147.supertypes(newer);
+                return up == null || up[0] == null ? null : table.classesBack.get(up[0]);
+            }
+        }, (owner, member) -> provided(shim, n147.mcpClass(table.classes.getOrDefault(owner, "")), member)));
         byte[] dimensions = classes.containsKey(DimensionTables.CLASS) ? DimensionTables.patch(classes.get(DimensionTables.CLASS)) : null;
         if (dimensions != null) {
             classes.put(DimensionTables.CLASS, dimensions);
@@ -416,7 +448,7 @@ public final class Notch125To147 {
             r.accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
                 @Override
                 public org.objectweb.asm.FieldVisitor visitField(int access, String fname, String fdesc, String sig, Object value) {
-                    fields.add(fname);
+                    fields.add(fname + fdesc);
                     return null;
                 }
 
@@ -670,16 +702,19 @@ public final class Notch125To147 {
 
         @Override
         public String mapFieldName(String owner, String name, String descriptor) {
-            return ownField(owner, name) ? name : resolve("F", owner, name, descriptor);
+            return ownField(owner, name, descriptor) ? name : resolve("F", owner, name, descriptor);
         }
 
-        /** Whether a class of the mods, {@code owner} or one it extends, declares the field itself: it hides the game's of the same letters. */
-        private boolean ownField(String owner, String name) {
+        /**
+         * Whether a class of the mods, {@code owner} or one it extends, declares the field itself: it hides the game's of the same letters. The JVM tells
+         * fields apart by name and type, so a mod's {@code int y} hides nothing of a game field {@code y} that holds the bounding box.
+         */
+        private boolean ownField(String owner, String name, String descriptor) {
             String c = owner;
             for (int i = 0; i < 64 && c != null && !table.classes.containsKey(c); i++) {
                 Local l = local.get(c);
                 if (l == null) return false;
-                if (l.fields().contains(name)) return true;
+                if (l.fields().contains(name + descriptor)) return true;
                 c = l.superName();
             }
             return false;
@@ -821,6 +856,45 @@ public final class Notch125To147 {
     private static synchronized List<String[]> descRewrites() {
         if (descRewrites == null) descRewrites = rows("legacyconnector/mappings/1.2.5/descriptor-rewrites.tsv");
         return descRewrites;
+    }
+
+    /** Whether the layer's class of the game class {@code mcp} (or one above it) has a member of the name. */
+    static boolean provided(org.kylebeep.legacyconnector.loader.shim.ShimIndex shim, String mcp, String member) {
+        if (mcp != null && ForgeNames.ALL.contains(member)) return true;
+        if (shim == null || mcp == null) return false;
+        String simple = mcp.substring(mcp.lastIndexOf('/'));
+        for (var info : shim.all()) {
+            if (!info.name.startsWith("legacyconnector/v1_7_10/net/minecraft/") || !info.name.endsWith(simple)) continue;
+            for (var c = info; c != null; c = c.superName == null ? null : shim.get(c.superName)) {
+                if (c.methods.keySet().stream().anyMatch(k -> k.startsWith(member + "(")) || c.fields.keySet().stream().anyMatch(k -> k.startsWith(member + ":"))) return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The member names the forward tables of the Forge versions of these jars give another shape: a jar's copy of a Forge-patched class holds them too, and
+     * they are the game's, not the mod's (a call must keep reaching the bridge).
+     */
+    private static final class ForgeNames {
+        static final java.util.Set<String> ALL = new java.util.HashSet<>();
+
+        static {
+            for (String version : new String[] {"1.4.7", "1.5.2", "1.6.4"}) {
+                for (String table : new String[] {"bridge-methods", "member-manual", "member-renames", "call-redirects"}) {
+                    try (var in = Notch125To147.class.getResourceAsStream("/legacyconnector/forward/" + version + "/" + table + ".tsv")) {
+                        if (in == null) continue;
+                        for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\\R")) {
+                            String[] row = line.split("\t");
+                            int name = row[0].contains("/") ? 1 : 2;
+                            if (!line.startsWith("#") && row.length > name) ALL.add(row[name]);
+                        }
+                    } catch (java.io.IOException e) {
+                        throw new java.io.UncheckedIOException(e);
+                    }
+                }
+            }
+        }
     }
 
     private static boolean extendsClass0(Map<String, Local> local, String cls, String target) {

@@ -1,0 +1,14 @@
+# 1.7.10 World.setBlock without flag 1 tells no neighbour: sand that hangs in the air stays (BlockFalling hears of nothing). With flag 1 it falls.
+mods: 1.7.10 appliedenergistics2-rv3-beta-6
+failures: all
+cmd /gamemode spectator @s
+wait 100
+expect ^PLACED :: (function(){var r='';server.executeBlocking(function(){var J=Java.type,P=J('net.minecraft.core.BlockPos'),B=J('net.minecraft.world.level.block.Blocks'),l=server.overworld(),p=server.getPlayerList().getPlayers().get(0),x=p.getBlockX(),z=p.getBlockZ();J('java.lang.System').setProperty('lc.sand',x+','+z);for(var dx=-2;dx<=2;dx++)for(var dz=-2;dz<=2;dz++)for(var y=196;y<=204;y++)l.setBlock(new P(x+dx,y,z+dz),B.AIR.defaultBlockState(),18);l.setBlock(new P(x,199,z),B.STONE.defaultBlockState(),18);l.setBlock(new P(x,200,z),B.SAND.defaultBlockState(),18);});return 'PLACED';})()
+wait 40
+expect ^HUNG sand air :: (function(){var r='';server.executeBlocking(function(){var J=Java.type,P=J('net.minecraft.core.BlockPos'),B=J('net.minecraft.world.level.block.Blocks'),R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,l=server.overworld(),a=String(J('java.lang.System').getProperty('lc.sand')).split(','),x=+a[0],z=+a[1],n=function(y){return String(R.getKey(l.getBlockState(new P(x,y,z)).getBlock()).getPath());};l.setBlock(new P(x,199,z),B.AIR.defaultBlockState(),18);r='HUNG '+n(200)+' '+n(199);});return r;})()
+expect ^QUIET true :: (function(){var r='';server.executeBlocking(function(){var J=Java.type,l=server.overworld(),a=String(J('java.lang.System').getProperty('lc.sand')).split(','),w=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l);r='QUIET '+w.setBlock(+a[0]+1,200,+a[1],J('legacyconnector.v1_7_10.net.minecraft.init.Blocks').stone,0,2);});return r;})()
+wait 40
+expect ^AFTERQUIET sand :: (function(){var r='';server.executeBlocking(function(){var J=Java.type,P=J('net.minecraft.core.BlockPos'),R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,l=server.overworld(),a=String(J('java.lang.System').getProperty('lc.sand')).split(',');r='AFTERQUIET '+String(R.getKey(l.getBlockState(new P(+a[0],200,+a[1])).getBlock()).getPath());});return r;})()
+expect ^TOLD true :: (function(){var r='';server.executeBlocking(function(){var J=Java.type,l=server.overworld(),a=String(J('java.lang.System').getProperty('lc.sand')).split(','),w=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l);r='TOLD '+w.setBlock(+a[0]-1,200,+a[1],J('legacyconnector.v1_7_10.net.minecraft.init.Blocks').stone,0,3);});return r;})()
+wait 40
+expect ^AFTERTOLD air :: (function(){var r='';server.executeBlocking(function(){var J=Java.type,P=J('net.minecraft.core.BlockPos'),R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,l=server.overworld(),a=String(J('java.lang.System').getProperty('lc.sand')).split(',');r='AFTERTOLD '+String(R.getKey(l.getBlockState(new P(+a[0],200,+a[1])).getBlock()).getPath());});return r;})()

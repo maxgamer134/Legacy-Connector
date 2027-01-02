@@ -60,6 +60,17 @@ class MixinOnUninterfaced1182Test {
         assertTrue((node.methods.get(0).access & Opcodes.ACC_ABSTRACT) != 0, "the shadow stays abstract");
     }
 
+    /** Repurposed Structures' accessor of SimpleReloadableResourceManager, made an abstract class, ended in IncompatibleClassChangeError at its caller. */
+    @Test
+    void anAccessorInterfaceStaysAnInterface() {
+        ClassNode node = mixin(MUTABLE);
+        node.methods.remove(1);
+        MethodNode accessor = node.methods.get(0);
+        accessor.visibleAnnotations = new ArrayList<>(List.of(new AnnotationNode("Lorg/spongepowered/asm/mixin/gen/Accessor;")));
+        assertEquals(0, StageInterfaces.mixinOnClass(node, Set.of(MUTABLE)));
+        assertTrue((node.access & Opcodes.ACC_INTERFACE) != 0);
+    }
+
     @Test
     void aMixinOnAnInterfaceThatStayedOneIsLeftAlone() {
         ClassNode node = mixin("net/minecraft/network/chat/Component");

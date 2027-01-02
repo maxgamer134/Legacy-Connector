@@ -68,7 +68,7 @@ public class EntityWolf extends EntityTameable {
     }
 
     @Override
-    public EntityAgeable createChild(EntityAgeable mate) {
+    public EntityWolf createChild(EntityAgeable mate) {
         EntityWolf child = new EntityWolf(mcc$world());
         String owner = func_152113_b();
         if (owner != null && !owner.trim().isEmpty()) {

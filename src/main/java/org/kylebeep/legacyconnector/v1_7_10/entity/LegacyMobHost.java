@@ -1212,11 +1212,20 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     }
 
     /**
+     * An old entity that is an {@code EntityLivingBase} and no {@code EntityLiving} (a mod's vehicle, a stand): the modern game knows it as a mob, but the old
+     * one never removed it, for being far from the players or for Peaceful. Only {@code EntityLiving} despawns.
+     */
+    private boolean neverDespawns() {
+        return legacy instanceof EntityLivingBase && !(legacy instanceof EntityLiving);
+    }
+
+    /**
      * Despawning goes through the legacy {@code despawnEntity}: a boss that overrides it with nothing (as 1.7.10's dragon did) is
      * never removed for being far from the players, one that calls super gets the game's rules.
      */
     @Override
     public void checkDespawn() {
+        if (neverDespawns()) return;
         if (!(legacy instanceof EntityLiving l) || level().isClientSide) {
             super.checkDespawn();
             return;
@@ -1235,7 +1244,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
     @Override
     public boolean removeWhenFarAway(double distanceSq) {
-        return legacy instanceof EntityLiving l ? l.mcc$canDespawn() : super.removeWhenFarAway(distanceSq);
+        return legacy instanceof EntityLiving l ? l.mcc$canDespawn() : !neverDespawns() && super.removeWhenFarAway(distanceSq);
     }
 
     @Override
@@ -1407,8 +1416,15 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
+        var speed = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        double made = speed == null ? 0 : speed.getBaseValue();
         super.readAdditionalSaveData(tag);
+        if (speed != null) {
+            speed.setBaseValue(org.kylebeep.legacyconnector.core.LegacyMobRules.loadedSpeed(made, speed.getBaseValue(), speed.getAttribute().value().getDefaultValue()));
+        }
         readDropChances(tag);
+        // an old entity that is no EntityLiving had no name tag flag to save; one saved while the layer took its data slot 11 for it is cleared
+        if (neverDespawns() && !hasCustomName()) setCustomNameVisible(false);
         CompoundTag own = legacy == null ? null : LegacyHosts.ownData(tag, legacy::mcc$saveHosted);
         if (own != null) {
             unread.read(own, legacy::mcc$loadHosted, e -> LegacyHosts.nbtFailure(this, "reading", e));

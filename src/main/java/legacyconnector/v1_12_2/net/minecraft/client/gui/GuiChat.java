@@ -8,7 +8,7 @@ import java.io.IOException;
  * chat runs under it: the input line, sent-message history (up and down), tab completion, page up and down and the wheel scrolling the
  * chat, clicks and hovers on chat components, and Enter sending the message.
  */
-public class GuiChat extends GuiScreen {
+public class GuiChat extends GuiScreen implements legacyconnector.v1_12_2.net.minecraft.util.ITabCompleter {
     private String historyBuffer = "";
     private int sentHistoryCursor = -1;
     private ChatTabCompleter tabCompleter;

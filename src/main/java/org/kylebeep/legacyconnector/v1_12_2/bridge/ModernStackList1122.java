@@ -41,7 +41,11 @@ public final class ModernStackList1122 extends NonNullList<ItemStack> {
         @Override
         public ItemStack set(int index, ItemStack element) {
             ItemStack before = get(index);
-            org.kylebeep.legacyconnector.core.BlockEntitiesInGeneration.slot(modern, index, Stacks1122.toModernLive(element));
+            var put = Stacks1122.toModernLive(element);
+            org.kylebeep.legacyconnector.core.BlockEntitiesInGeneration.slot(modern, index, put);
+            if (modern instanceof org.kylebeep.legacyconnector.core.FreeBrew.Stand && ModernItems1122.beforeFuel()) {
+                org.kylebeep.legacyconnector.core.FreeBrew.fed(modern, index, put);
+            }
             modern.setChanged();
             return before;
         }

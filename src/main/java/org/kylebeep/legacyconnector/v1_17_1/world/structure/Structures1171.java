@@ -92,6 +92,7 @@ public final class Structures1171 {
                 net.neoforged.neoforge.event.level.LevelEvent.Load.class, e -> {
                     if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
                         org.kylebeep.legacyconnector.v1_16_5.world.FlatStructures1165.onLevelLoad(level);
+                        org.kylebeep.legacyconnector.v1_16_5.world.RuntimeGrids1165.onLevelLoad(level);
                     }
                 });
     }
@@ -169,7 +170,7 @@ public final class Structures1171 {
 
     private static final Set<ResourceLocation> NO_GRID = ConcurrentHashMap.newKeySet();
 
-    /** 1.16 and 1.17 placed no structure without a grid either; said once. A grid a mod adds only when a world loads comes too late here (no mod seen doing so). */
+    /** 1.16 and 1.17 placed no structure without a grid either; said once. A grid a mod adds when a world loads gets its set then ({@code RuntimeGrids1165}). */
     private static void noGrid(ResourceLocation structure) {
         if (NO_GRID.add(structure)) LOG.info("Legacy Connector: the structure {} has no spacing in the structure settings before the world loads; it is not placed", structure);
     }
@@ -197,6 +198,43 @@ public final class Structures1171 {
     private static final Map<net.minecraft.world.level.levelgen.NoiseGeneratorSettings, StructureSettings1171> BY_NOISE =
             new com.google.common.collect.MapMaker().weakKeys().makeMap();
 
+    /** The grids each settings object of {@link #BY_NOISE} started with, to tell what a mod wrote into it since. */
+    private static final Map<StructureSettings1171, Map<StructureFeature1171<?>, StructureFeatureConfiguration1171>> AS_MADE =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /**
+     * What mods changed in this generator's settings: a feature with its new grid, or with null when it was taken out of the map. For the settings of a
+     * noise settings object that is what was written since they were made; for settings a mod gave the generator ({@link #setSettings}), what differs
+     * from the shared ones. Empty when no mod asked for the generator's settings.
+     */
+    public static Map<StructureFeature1171<?>, StructureFeatureConfiguration1171> written(ChunkGenerator generator) {
+        StructureSettings1171 own = generator == null ? null : OWN.get(generator);
+        Map<StructureFeature1171<?>, StructureFeatureConfiguration1171> before = null;
+        if (own != null) before = settings((ChunkGenerator) null).structureConfig;
+        else if (generator instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator noise) {
+            own = BY_NOISE.get(noise.generatorSettings().value());
+            if (own != null) before = AS_MADE.get(own);
+        }
+        if (before == null || own.structureConfig == null) return Map.of();
+        return changes(before, own.structureConfig);
+    }
+
+    /** The features whose grid is another in {@code now}, with the new one (null: the feature has none any more). */
+    static Map<StructureFeature1171<?>, StructureFeatureConfiguration1171> changes(Map<StructureFeature1171<?>, StructureFeatureConfiguration1171> before,
+            Map<StructureFeature1171<?>, StructureFeatureConfiguration1171> now) {
+        Map<StructureFeature1171<?>, StructureFeatureConfiguration1171> out = new java.util.HashMap<>();
+        now.forEach((feature, grid) -> {
+            StructureFeatureConfiguration1171 was = before.get(feature);
+            if (grid != null && (was == null || was.spacing() != grid.spacing() || was.separation() != grid.separation() || was.salt() != grid.salt())) {
+                out.put(feature, grid);
+            }
+        });
+        before.keySet().forEach(feature -> {
+            if (now.get(feature) == null) out.put(feature, null);
+        });
+        return out;
+    }
+
     /**
      * {@code generator.getSettings()}: the settings a mod gave this generator ({@link #setSettings}); a noise generator's, one for each noise settings
      * object, made from the shared ones when first asked for; else the shared instance (see {@link StructureSettings1171}).
@@ -206,7 +244,11 @@ public final class Structures1171 {
         if (own != null) return own;
         if (generator instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator noise) {
             StructureSettings1171 from = settings((ChunkGenerator) null);
-            return BY_NOISE.computeIfAbsent(noise.generatorSettings().value(), k -> new StructureSettings1171(Optional.ofNullable(from.stronghold()), from.structureConfig));
+            return BY_NOISE.computeIfAbsent(noise.generatorSettings().value(), k -> {
+                StructureSettings1171 made = new StructureSettings1171(Optional.ofNullable(from.stronghold()), from.structureConfig);
+                AS_MADE.put(made, new java.util.HashMap<>(made.structureConfig));
+                return made;
+            });
         }
         StructureSettings1171 s = shared;
         if (s == null) {

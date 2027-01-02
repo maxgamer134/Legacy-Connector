@@ -9,6 +9,8 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 public class FMLCommonHandler {
     private static final FMLCommonHandler INSTANCE = new FMLCommonHandler();
     private static final ThreadLocal<Side> MCC_EFFECTIVE_SIDE = new ThreadLocal<>();
+    /** Set on the server's threads and handed to the threads they start: 1.12.2 told the side by the thread group, which is inherited. */
+    private static final InheritableThreadLocal<Boolean> MCC_SERVER_THREADS = new InheritableThreadLocal<>();
 
     public static FMLCommonHandler instance() {
         return INSTANCE;
@@ -24,16 +26,35 @@ public class FMLCommonHandler {
     }
 
     public Side getEffectiveSide() {
+        return mcc$effectiveSide(true);
+    }
+
+    /**
+     * For jars of 1.8.9 to 1.10.2 (a redirect of their calls): that FML asked the thread's name only, so a thread the server started under a name of its
+     * own was the client's.
+     */
+    public Side mcc$effectiveSideByName() {
+        return mcc$effectiveSide(false);
+    }
+
+    private Side mcc$effectiveSide(boolean startedThreadsInherit) {
         Side contextual = MCC_EFFECTIVE_SIDE.get();
         if (contextual != null) return contextual;
         Thread t = Thread.currentThread();
         String name = t.getName();
-        if (name.equals("Server thread") || name.startsWith("Netty Server IO") || name.startsWith("Netty Epoll Server IO")) return Side.SERVER;
         var server = ServerLifecycleHooks.getCurrentServer();
-        if (server != null && server.isSameThread()) return Side.SERVER;
+        if (name.equals("Server thread") || name.startsWith("Netty Server IO") || name.startsWith("Netty Epoll Server IO")
+                || server != null && server.isSameThread()) {
+            if (MCC_SERVER_THREADS.get() == null) MCC_SERVER_THREADS.set(Boolean.TRUE);
+            return Side.SERVER;
+        }
+        // not the game's shared pools: whichever thread first has work for them starts their threads, and both sides use them
+        boolean started = MCC_SERVER_THREADS.get() != null && !(Thread.currentThread() instanceof java.util.concurrent.ForkJoinWorkerThread)
+                && !name.startsWith("IO-Worker");
+        if (started && startedThreadsInherit) return Side.SERVER;
         // world generation on a generation worker is the server's work (1.7.10/1.12.2 generated on the server thread)
         if (org.kylebeep.legacyconnector.core.ServerWork.serverSide()) return Side.SERVER;
-        return getSide();
+        return started ? Side.CLIENT : getSide();
     }
 
     /** Scope a synthetic entity callback to the entity's logical side; retain nested context. */

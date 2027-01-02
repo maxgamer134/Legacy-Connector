@@ -7,8 +7,8 @@ One command: runs tools/compat/probe.py --mc 1.20.1 (gap1201 with -Pgap.translat
 records and the full per-jar symbol list, asks Modrinth which mods also exist for NeoForge 1.21.1 (cached in <out>/native-cache.json), and writes
   <out>/summary.json   counts, top blockers, native/abandoned split (the file a later run is compared with; --baseline <summary.json> prints the delta)
   <out>/report.md      the tables the wiki page quotes
-The mods folder is only read. Nothing from it is copied. Without --write docs/data/*.json stay untouched (probe --dry-run);
-with --write the run is recorded in docs/data/mods.json and probe.json and mods with a 1.21.1 version get the note 'has a 1.21.1 version'.
+The mods folder is only read. Nothing from it is copied. docs/data/*.json stay untouched (probe --dry-run): a local pack
+is no part of the compatibility site. --write records the run in tools/dev/atm9-probe.json, which tools/dev/gen_suites_1201.py reads.
 --no-probe reuses <out>/records.json and <out>/detail.tsv. Needs JDK 21 on JAVA_HOME and a built neoforge artifact (see probe.py).
 """
 import sys as _sys; [_s.reconfigure(encoding="utf-8", errors="replace") for _s in (_sys.stdout, _sys.stderr) if hasattr(_s, "reconfigure")]  # Windows cp1252 consoles
@@ -35,6 +35,23 @@ def area(sym):
     if owner.startswith(("org.spongepowered.", "mixin.", "org.objectweb.")):
         return "Mixin/ASM"
     return "Library or other mod"
+
+
+def save_run(records, version, path=ROOT / "tools" / "dev" / "atm9-probe.json"):
+    """This run as the one run of tools/dev/atm9-probe.json, in the shape of a probe.json run."""
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import probe  # noqa: E402
+    old, probe.HISTORY = probe.HISTORY, path
+    try:
+        history = probe.history(records, "1.20.1", datetime.date.today().isoformat(), version, "atm9")[0]
+    finally:
+        probe.HISTORY = old
+    run = history["runs"][-1] if len(history["runs"]) == 1 else max(history["runs"], key=lambda r: (r["date"], r["version"] == version))
+    run.pop("vs", None)
+    data = {"_comment": "The newest ATM 9 pack run (offline, 1.20.1), read by tools/dev/gen_suites_1201.py; atm9_run.py --write replaces it. Not site data.",
+            "runs": [run]}
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    print(f"{len(run['mods'])} mods -> {path}")
 
 
 def load_detail(path):
@@ -123,7 +140,7 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "build" / "atm9"))
     ap.add_argument("--label", default="ATM 9")
     ap.add_argument("--version", default="", help="layer version label of the run")
-    ap.add_argument("--write", action="store_true", help="record the run in docs/data/mods.json and probe.json")
+    ap.add_argument("--write", action="store_true", help="record the run in tools/dev/atm9-probe.json (the suite generator's input)")
     ap.add_argument("--no-probe", action="store_true")
     ap.add_argument("--no-native", action="store_true", help="skip the Modrinth query (cache only)")
     ap.add_argument("--baseline", help="an earlier summary.json: print the difference")
@@ -135,11 +152,9 @@ def main():
     if not a.version:
         m = re.search(r"^mod_version=(\S+)", (ROOT / "gradle.properties").read_text(encoding="utf-8"), re.M)
         a.version = m.group(1) if m else ""
-    if not a.no_probe or a.write:
-        cmd = [sys.executable, str(ROOT / "tools" / "compat" / "probe.py"), "--mc", "1.20.1", "--version", a.version, "--source", "atm9"]
-        cmd += ["--from-json", str(rec_path)] if a.no_probe else [a.mods_dir, "--json", str(rec_path), "--detail", str(det_path)]
-        if not a.write:
-            cmd.append("--dry-run")
+    if not a.no_probe:
+        cmd = [sys.executable, str(ROOT / "tools" / "compat" / "probe.py"), "--mc", "1.20.1", "--version", a.version, "--source", "atm9",
+               a.mods_dir, "--json", str(rec_path), "--detail", str(det_path), "--dry-run"]
         r = subprocess.run(cmd, cwd=ROOT)
         if r.returncode:
             sys.exit(r.returncode)
@@ -195,19 +210,8 @@ def main():
     (out / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in summary.items() if not k.startswith("top")}, indent=1))
 
-    if a.write:   # mark mods with a native build in mods.json (rows exist after probe.py --write)
-        data_path = ROOT / "docs" / "data" / "mods.json"
-        data = json.loads(data_path.read_text(encoding="utf-8"))
-        names = {norm(m["name"]): True for j in nat for m in [j]}
-        changed = 0
-        for e in data["mods"]:
-            if e.get("mc") == "1.20.1" and e.get("source") == "probe" and norm(e["name"]) in names and "has a 1.21.1 version" not in e.get("notes", ""):
-                e["notes"] = (e.get("notes", "") + " has a 1.21.1 version").strip()
-                changed += 1
-        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-        import compact_mods  # noqa: E402
-        compact_mods.save(data, data_path)  # one entry and one spelling per mod
-        print(f"{changed} mods.json rows noted 'has a 1.21.1 version'")
+    if a.write:
+        save_run(records, a.version)
     if a.baseline:
         old = json.loads(pathlib.Path(a.baseline).read_text(encoding="utf-8"))
         for k in ("links", "unresolved", "engine", "library_native", "not_translated", "has_1211_version_links", "abandoned_links", "abandoned_unresolved", "unresolved_symbols_total"):

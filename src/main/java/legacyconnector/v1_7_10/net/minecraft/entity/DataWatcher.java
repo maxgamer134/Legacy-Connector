@@ -222,6 +222,15 @@ public class DataWatcher {
     }
 
     /**
+     * Whether the slot is the name tag of an {@code EntityLiving} (10 the text, 11 whether it always shows). An entity that is only an {@code EntityLivingBase}
+     * is a mob to the modern game too, but these two numbers were free for its own data: the energy of a mod's vehicle in 11 became "always show the
+     * name" and was never stored.
+     */
+    private boolean named(int id) {
+        return living(id) && field_151511_a instanceof EntityLiving;
+    }
+
+    /**
      * A slot the shim registers for 1.7.10 behaviour that older versions never had (the minecart's display tile, ids 20 to 22): a 1.4.7 to 1.6.4 mod's
      * subclass that uses the same id for its own data replaces it instead of failing with "Duplicate id value" (Railcraft's carts).
      */
@@ -246,7 +255,7 @@ public class DataWatcher {
             var m = modern();
             if (m != null) return (byte) (mcc$flags(m) | mcc$ownFlags());
         }
-        if (id == 11 && living(id) && modern() instanceof net.minecraft.world.entity.Mob mob) return (byte) (mob.isCustomNameVisible() ? 1 : 0);
+        if (id == 11 && named(id) && modern() instanceof net.minecraft.world.entity.Mob mob) return (byte) (mob.isCustomNameVisible() ? 1 : 0);
         Object v = value(id);
         return v instanceof Number n ? n.byteValue() : 0;
     }
@@ -272,7 +281,7 @@ public class DataWatcher {
     }
 
     public String getWatchableObjectString(int id) {
-        if (id == 10 && living(id) && modern() instanceof net.minecraft.world.entity.Mob mob) return mob.getCustomName() == null ? "" : mob.getCustomName().getString();
+        if (id == 10 && named(id) && modern() instanceof net.minecraft.world.entity.Mob mob) return mob.getCustomName() == null ? "" : mob.getCustomName().getString();
         Object v = value(id);
         return v instanceof String s ? s : "";
     }
@@ -317,12 +326,12 @@ public class DataWatcher {
             }
             // EntityLiving's own slots: 10 is the custom name, 11 whether it always renders (Witchery's coven witches write their generated
             // names with updateObject(10, name), and read them back through hasCustomNameTag)
-            if (id == 10 && living(id) && value instanceof String str && m instanceof net.minecraft.world.entity.Mob) {
+            if (id == 10 && named(id) && value instanceof String str && m instanceof net.minecraft.world.entity.Mob) {
                 if (m.hasCustomName() && m.getCustomName().getString().equals(str)) return; // its colours are not in the text
                 m.setCustomName(str.isEmpty() ? null : net.minecraft.network.chat.Component.literal(str));
                 return;
             }
-            if (id == 11 && living(id) && value instanceof Number n && m instanceof net.minecraft.world.entity.Mob) {
+            if (id == 11 && named(id) && value instanceof Number n && m instanceof net.minecraft.world.entity.Mob) {
                 m.setCustomNameVisible(n.byteValue() != 0);
                 return;
             }

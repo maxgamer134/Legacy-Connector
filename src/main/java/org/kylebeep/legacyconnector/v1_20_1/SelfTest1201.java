@@ -56,7 +56,10 @@ public final class SelfTest1201 {
             ServerLevel level = e.getServer().overworld();
             BlockPos at = level.getSharedSpawnPos().atY(level.getMaxBuildHeight() - BELOW_LIMIT);
             if (SelfTests.on("blocks")) blocks(level, at);
-            if (SelfTests.on("entities")) entities(level, at);
+            if (SelfTests.on("entities")) {
+                walkers(level);
+                entities(level, at);
+            }
         });
     }
 
@@ -192,6 +195,21 @@ public final class SelfTest1201 {
      */
     private static void ground(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-20, -20, -20), pos.offset(20, -20, 20))) level.setBlock(p, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+
+    /**
+     * A mob and a player as the game makes them, asked for their step height: every move asks it, and a hook a mod has there (or an attribute it gave
+     * every living entity) fails for the game's own entities too, which the walk over the mods' entities does not reach.
+     */
+    private static void walkers(ServerLevel level) {
+        for (String who : List.of("minecraft:cow", "minecraft:player")) {
+            try {
+                net.minecraft.world.entity.LivingEntity walker = who.endsWith("player") ? FakePlayerFactory.getMinecraft(level) : EntityType.COW.create(level);
+                walker.maxUpStep();
+            } catch (RuntimeException | LinkageError | AssertionError | StackOverflowError e) {
+                LOG.warn("In-place problem, {}: asking its step height threw {}", who, describe(e));
+            }
+        }
     }
 
     private static void entities(ServerLevel level, BlockPos pos) {

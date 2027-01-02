@@ -37,6 +37,11 @@ public final class ModernItems1122 {
         return modern(be, side) == null ? null : (T) new Legacy(be, side);
     }
 
+    /** Whether the mod whose code runs now is one of before 1.9, which brewed without fuel. A stack walk. */
+    static boolean beforeFuel() {
+        return org.kylebeep.legacyconnector.util.LegacyCallers.callerWrittenFor().startsWith("1.8");
+    }
+
     private record Legacy(BlockEntity be, EnumFacing side) implements IItemHandler {
         private net.neoforged.neoforge.items.IItemHandler live() {
             var h = modern(be, side);
@@ -55,7 +60,17 @@ public final class ModernItems1122 {
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            var rest = live().insertItem(slot, Stacks1122.toModern(stack), simulate);
+            var offered = Stacks1122.toModern(stack);
+            var rest = live().insertItem(slot, offered, simulate);
+            if (!simulate && rest.getCount() < offered.getCount() && be instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity brewer
+                    && beforeFuel()) {
+                // the stand's handler takes from its own slots; its ingredient face names that slot 0
+                for (int s = 0; s < org.kylebeep.legacyconnector.core.FreeBrew.SLOTS; s++) {
+                    if (net.minecraft.world.item.ItemStack.isSameItemSameComponents(brewer.getItem(s), offered)) {
+                        org.kylebeep.legacyconnector.core.FreeBrew.fed(brewer, s, brewer.getItem(s));
+                    }
+                }
+            }
             return Stacks1122.fromModern(rest);
         }
 

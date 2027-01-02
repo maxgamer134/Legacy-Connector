@@ -261,6 +261,27 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
     /** The same three for {@link #getBiomeShortArray}, the ids of a pack whose mods have biomes above 255. */
     private short[] mcc$wide, mcc$wideRead;
     private boolean mcc$wideOld;
+    /** What the chunk held when {@link #mcc$biomes} and {@link #mcc$wide} of a live chunk were last filled from it. */
+    private org.kylebeep.legacyconnector.core.BiomesSeen mcc$biomesSeen, mcc$wideSeen;
+
+    private long mcc$biomeTime() {
+        var chunk = mcc$liveChunk();
+        return chunk == null || chunk.getLevel() == null ? 0 : chunk.getLevel().getGameTime();
+    }
+
+    private org.kylebeep.legacyconnector.core.BiomesSeen mcc$seeBiomes() {
+        var chunk = mcc$liveChunk();
+        if (chunk == null) return null;
+        var sections = chunk.getSections();
+        return org.kylebeep.legacyconnector.core.BiomesSeen.of(sections.length, i -> sections[i].getBiomes(), mcc$biomeTime());
+    }
+
+    private boolean mcc$unchanged(org.kylebeep.legacyconnector.core.BiomesSeen seen) {
+        var chunk = mcc$liveChunk();
+        if (seen == null || chunk == null) return false;
+        var sections = chunk.getSections();
+        return seen.stillHolds(sections.length, i -> sections[i].getBiomes(), mcc$biomeTime());
+    }
 
     /**
      * The world hands this view out again after it handed out another one. Biomes can change without a word to the layer (/fillbiome, another mod), so
@@ -745,7 +766,11 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
         if (mcc$biomes != null) {
             if (mcc$biomesOld) {
                 mcc$biomesOld = false;
-                mcc$refresh(mcc$biomes, mcc$biomesRead, currentBiomeIds());
+                // 256 columns, and a mod that looks around a position goes from chunk to chunk thousands of times a frame
+                if (!mcc$unchanged(mcc$biomesSeen)) {
+                    mcc$biomesSeen = mcc$seeBiomes();
+                    mcc$refresh(mcc$biomes, mcc$biomesRead, currentBiomeIds());
+                }
             }
             return mcc$biomes;
         }
@@ -755,8 +780,10 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
             java.util.Arrays.fill(unset, (byte) -1);
             return mcc$biomes = unset;
         }
+        var seen = mcc$seeBiomes();
         byte[] ids = currentBiomeIds();
         if (mcc$liveChunk() != null) {
+            mcc$biomesSeen = seen;
             mcc$biomes = ids;
             mcc$biomesRead = ids.clone();
         }
@@ -790,10 +817,13 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
         if (mcc$wide != null) {
             if (mcc$wideOld) {
                 mcc$wideOld = false;
-                short[] now = mcc$wideIds();
-                for (int i = 0; i < 256; i++) {
-                    if (i < mcc$wide.length && mcc$wide[i] == mcc$wideRead[i]) mcc$wide[i] = now[i];
-                    mcc$wideRead[i] = now[i];
+                if (!mcc$unchanged(mcc$wideSeen)) {
+                    mcc$wideSeen = mcc$seeBiomes();
+                    short[] now = mcc$wideIds();
+                    for (int i = 0; i < 256; i++) {
+                        if (i < mcc$wide.length && mcc$wide[i] == mcc$wideRead[i]) mcc$wide[i] = now[i];
+                        mcc$wideRead[i] = now[i];
+                    }
                 }
             }
             return mcc$wide;
@@ -803,8 +833,10 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
             for (int i = 0; i < 256; i++) mcc$wide[i] = mcc$biomes == null || mcc$biomes[i] == -1 ? -1 : (short) (mcc$biomes[i] & 255);
             return mcc$wide;
         }
+        var seen = mcc$seeBiomes();
         short[] ids = mcc$wideIds();
         if (mcc$liveChunk() != null) {
+            mcc$wideSeen = seen;
             mcc$wide = ids;
             mcc$wideRead = ids.clone();
         }
@@ -815,6 +847,7 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
     public void setBiomeShortArray(short[] biomes) {
         if (mcc$liveChunk() != null && (mcc$wideRead == null || mcc$wideOld)) mcc$wideRead = mcc$wideIds();
         mcc$wideOld = false;
+        mcc$wideSeen = null;
         mcc$wide = biomes;
         mcc$flushBiomes();
     }
@@ -866,6 +899,7 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
     public void setBiomeArray(byte[] biomes) {
         if (mcc$liveChunk() != null && (mcc$biomesRead == null || mcc$biomesOld)) mcc$biomesRead = currentBiomeIds();
         mcc$biomesOld = false;
+        mcc$biomesSeen = null;
         this.mcc$biomes = biomes;
         mcc$flushBiomes();
     }

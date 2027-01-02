@@ -116,3 +116,5 @@ net/minecraft/world/level/levelgen/carver/WorldCarver	canReplaceBlock	(Lnet/mine
 # a fake player's network handler drops what is sent to it: the game sends through the form with 1.19's listener, which gets no netty one
 net/minecraft/server/network/ServerGamePacketListenerImpl	send	(Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V	send	(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V	0,null	-	-
 net/minecraft/network/Connection	send	(Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V	send	(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V	0,null	-	-
+# InventoryCarrier.getInventory() answers a SimpleContainer since 1.19 (a 1.18.2 mod's carrier: Container)
+net/minecraft/world/entity/npc/InventoryCarrier	getInventory	()Lnet/minecraft/world/Container;	getInventory	()Lnet/minecraft/world/SimpleContainer;	-	org/kylebeep/legacyconnector/v1_18_2/migrate/Calls1182.simpleContainer	-

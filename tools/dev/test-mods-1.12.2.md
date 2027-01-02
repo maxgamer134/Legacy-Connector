@@ -111,7 +111,6 @@ Mods that bundle Mixin (Spartan Weaponry, ...) go in `mods/1.12.2/`, not `mods/`
 | [Responsive Shields](https://modrinth.com/mod/responsiveshields) | 2.3 | `responsiveshields-2.3-mc1.12.x.jar` | equipment, utility |
 | [RFTools (Legacy)](https://modrinth.com/mod/rftools) | 1.12-7.73 | `rftools-1.12-7.73.jar` | storage, technology, transportation |
 | [Scaling Health](https://modrinth.com/mod/scaling-health) | 1.3.42 | `ScalingHealth-1.12.2-1.3.42+147.jar` | adventure, game-mechanics, worldgen |
-| [Scape and Run: Parasites](https://modrinth.com/mod/scapeandrunparasites) | 1.10.9 | `SRParasites-1.10.9.jar` | mobs |
 | [SecurityCraft](https://modrinth.com/mod/security-craft) | v1.10.1 | `[1.12.2] SecurityCraft v1.10.1.jar` | adventure, equipment, technology |
 | [Serene Seasons](https://modrinth.com/mod/serene-seasons) | 1.2.18 | `SereneSeasons-1.12.2-1.2.18-universal.jar` | food, game-mechanics |
 | [Silent Gear](https://modrinth.com/mod/silent-gear) | 0.6.7 | `SilentGear-1.12.2-0.6.7+76.jar` | equipment |

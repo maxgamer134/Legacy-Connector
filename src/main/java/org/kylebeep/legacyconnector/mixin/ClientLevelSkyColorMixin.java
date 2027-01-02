@@ -33,6 +33,15 @@ public abstract class ClientLevelSkyColorMixin {
         return org.kylebeep.legacyconnector.v1_7_10.compat.dragonapi.DragonApiClientEvents.skyColor(color);
     }
 
+    // 1.7.10's drawClouds and 1.12.2's getCloudColor of a mod dimension's provider
+    @WrapMethod(method = "getCloudColor")
+    private Vec3 legacyconnector$providerCloudColor(float partialTick, Operation<Vec3> original) {
+        Vec3 color = original.call(partialTick);
+        Vec3 fromProvider = org.kylebeep.legacyconnector.v1_7_10.client.LegacyDimensionEffects.cloudColor((ClientLevel) (Object) this, color, partialTick);
+        if (fromProvider != color) return fromProvider;
+        return org.kylebeep.legacyconnector.v1_12_2.client.LegacyDimensionEffects1122.cloudColor((ClientLevel) (Object) this, color, partialTick);
+    }
+
     @Inject(method = "getSkyDarken(F)F", at = @At("RETURN"), cancellable = true)
     private void legacyconnector$providerSunBrightness(float partialTick, CallbackInfoReturnable<Float> cir) {
         float current = cir.getReturnValue();

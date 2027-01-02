@@ -6,13 +6,13 @@ The self test is not a game session: the server thread runs 700 ticks of self te
 describe what a pack with many hosted legacy mobs pays, not an idle world. The machine was shared with other workers (timings are noisy, sample
 shares and allocation are not).
 
-## Server thread, before the fixes (mixed suite: 1.7.10 + SRParasites 1.12.2; 948 CPU samples, 14.4 GB sampled allocation)
+## Server thread, before the fixes (mixed suite: 1.7.10 + a 1.12.2 mob mod; 948 CPU samples, 14.4 GB sampled allocation)
 
 | # | Layer frame | CPU (self, inc. callees below it) | Allocation | Called from | Status |
 |---|---|---|---|---|---|
-| 1 | `Registries1122$Reg.getValues` (copy of the whole registry per call) | 20.7% | 49.3% (7.1 GB) | `EntityList.getKey/newEntity/getID`, `EntityRegistry.*` scans, which mods call per entity per tick (SRParasites: `ParasiteEventEntity.checkEntity`, `EntityParasiteBase.canAttackClass`) | fixed |
+| 1 | `Registries1122$Reg.getValues` (copy of the whole registry per call) | 20.7% | 49.3% (7.1 GB) | `EntityList.getKey/newEntity/getID`, `EntityRegistry.*` scans, which mods call per entity per tick (a mob mod's entity check and target test) | fixed |
 | 2 | `MobHost1122.travel` (vanilla travel/move underneath; the host overhead itself is a `new Vec3` and one cached `overrides` check) | 9.7% | 1.5% | `LivingEntity.aiStep` | not the layer's cost (vanilla physics), left |
-| 3 | `World.mcc$get$loadedEntityList` (wraps every entity of the level into a new list per call) | 1.3% (self) | small | `getEntities(Class, Predicate)`, `countEntities`, `getLoadedEntityList`: SRParasites `EntityAIFollowBodies.getFather` per mob per tick: O(entities^2) | fixed since: per-tick snapshot per world view (1.12.2 `mcc$entityListKey`, 1.7.10 `mcc$entityListTick`), invalidated on adds/removes through the view; 2026-12-12 triage: the snapshot is built on the server thread only (other threads get an empty list) |
+| 3 | `World.mcc$get$loadedEntityList` (wraps every entity of the level into a new list per call) | 1.3% (self) | small | `getEntities(Class, Predicate)`, `countEntities`, `getLoadedEntityList`: a mob mod's follow goal per mob per tick: O(entities^2) | fixed since: per-tick snapshot per world view (1.12.2 `mcc$entityListKey`, 1.7.10 `mcc$entityListTick`), invalidated on adds/removes through the view; 2026-12-12 triage: the snapshot is built on the server thread only (other threads get an empty list) |
 | 4 | `PathNavigate.getPathToEntityLiving`, `World.getEntitiesWithinAABB*`, `modernEntities`, `EntityBridge1122.wrap` | 4.5%, 3.8%, 3.6%, 3.3% (inclusive of vanilla below) | 2.6% (`getEntitiesWithinAABB`) | AI goals | cheap per call; wrap is already a field read |
 | 5 | `ResourceLocation.toString` (string concat per call) | n/a | 2.1% | key lookups | fixed (cached string) |
 | 6 | `EnumFacing.values()` (enum clone per call) | n/a | 1.7% | mod code (`for (EnumFacing f : EnumFacing.values())`) | not fixable in the shim (compiler generated); a mod-side pattern |

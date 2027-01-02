@@ -102,4 +102,8 @@ public class SplashProgress {
 
     public static void finish() {
     }
+
+    public static int getMaxTextureSize() {
+        return com.mojang.blaze3d.systems.RenderSystem.maxSupportedTextureSize();
+    }
 }

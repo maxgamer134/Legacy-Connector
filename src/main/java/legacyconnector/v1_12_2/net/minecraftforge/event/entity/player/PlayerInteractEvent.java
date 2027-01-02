@@ -122,6 +122,11 @@ public class PlayerInteractEvent extends PlayerEvent {
             this.target = target;
         }
 
+        /** 1.9 and 1.10's form, with the held stack. */
+        public EntityInteract(EntityPlayer player, EnumHand hand, ItemStack stack, Entity target) {
+            this(player, hand, target);
+        }
+
         public Entity getTarget() {
             return target;
         }
@@ -200,6 +205,11 @@ public class PlayerInteractEvent extends PlayerEvent {
     public static class RightClickItem extends PlayerInteractEvent {
         public RightClickItem(EntityPlayer player, EnumHand hand) {
             super(player, hand, new BlockPos(player.mcc$x(), player.mcc$y(), player.mcc$z()), null);
+        }
+
+        /** 1.9 and 1.10's form, with the held stack. */
+        public RightClickItem(EntityPlayer player, EnumHand hand, ItemStack stack) {
+            this(player, hand);
         }
     }
 

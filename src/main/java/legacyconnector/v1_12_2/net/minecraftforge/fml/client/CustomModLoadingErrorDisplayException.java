@@ -7,7 +7,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.gui.GuiErrorScreen;
  * Thrown by a mod (from preInit, usually) to show its own error screen instead of FML's. The modern game reports it as a load failure
  * of the mod with this message; the screen hooks are not called.
  */
-public class CustomModLoadingErrorDisplayException extends RuntimeException {
+public class CustomModLoadingErrorDisplayException extends legacyconnector.v1_12_2.net.minecraftforge.fml.common.EnhancedRuntimeException implements legacyconnector.v1_12_2.net.minecraftforge.fml.common.IFMLHandledException {
     public CustomModLoadingErrorDisplayException() {
     }
 
@@ -19,5 +19,10 @@ public class CustomModLoadingErrorDisplayException extends RuntimeException {
     }
 
     public void drawScreen(GuiErrorScreen errorScreen, FontRenderer fontRenderer, int mouseRelX, int mouseRelY, float tickTime) {
+    }
+
+    /** A subclass's own detail before the trace; FML's has none. */
+    @Override
+    protected void printStackTrace(WrappedPrintStream stream) {
     }
 }

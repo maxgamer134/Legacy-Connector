@@ -40,6 +40,11 @@ changed is marked **measured** below, and the corrected statements replace the g
   translated as a standalone jar. Same policy as Beta: copies of game classes are dropped and reported ("Dropped N modified Minecraft class(es)"); a jar whose payload is mostly such classes is reported as not supported.
   One kind of edit is taken over: a constant the mod added to a game enum (`EnumArmorMaterial.RED`). `transform/EditedEnums` reads its constructor arguments from the mod's copy
   and makes it with the layer's enum extension (`v1_6_4/bridge/EditedEnums`); Beta to 1.6.4. Changed values of present constants and changed methods stay lost.
+  Added members are taken over too (1.0 to 1.6.4, `transform/EditedMembers`): a method the jar added to its copy of a game class (`Item.setItemTextureID`, `Block.setBlockIndex`) that
+  uses only what the game has runs from a generated class, added fields are kept per object, and a mod class overriding one is still reached. Where the jar's renderers build a sheet name
+  from such a getter (`/gui/items1.png`, `/terrain2.png`), the items and blocks name that sheet, and the sheet cutter cuts every numbered file of the jar whose name the code puts together that way (also `"/terrain" + n + ".png"` written out in any mod). Pictures a jar drew into empty places of its copy of `/terrain.png` or `/gui/items.png` show too. A number an edited constructor gave an added field is the field's value until
+  something writes it. A particle name the jar wrote into `RenderGlobal.doSpawnParticle` makes its particle (`transform/EditedParticles`). Not followed: methods that use other edits,
+  added statics, and what an edit did inside a method the game calls (a line added to an entity's tick, a changed renderer). A jar whose `ItemBlock` adds more than 256 (item ids moved up) has its own block items use 256 (`transform/EditedItemBlockBase`).
 
 ## Which deobfuscation path
 

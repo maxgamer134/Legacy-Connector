@@ -9,7 +9,12 @@ import net.minecraft.world.damagesource.DamageSource;
  * ({@code mcc$super*}) so behaviour composes as it did on 1.12.2.
  */
 public interface Host1122 extends org.kylebeep.legacyconnector.core.SolidBoxes.Owner, org.kylebeep.legacyconnector.core.LegacyMobRules.Shoved,
-        org.kylebeep.legacyconnector.core.UnreadHosted.Unmade {
+        org.kylebeep.legacyconnector.core.UnreadHosted.Unmade, org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    default Object gapSubject() {
+        return mcc$legacy();
+    }
+
     /** The legacy object (null on a client until its spawn data arrived). */
     Entity mcc$legacy();
 

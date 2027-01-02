@@ -803,6 +803,20 @@ public class BiomeGenBase {
      * ({@code biomes.names}, keyed by the biome's id or name; the derived id stays an alias, core/NameMappings).
      */
     public net.minecraft.resources.ResourceLocation mcc$modernId() {
+        // asked for every column of every biome lookup in a mod's dimension: a name lookup and a row of names.txt each time stood the client still
+        var known = mcc$knownId;
+        if (known != null && known.id == biomeID && known.name == biomeName && known.owner == mcc$owner
+                && known.settings == org.kylebeep.legacyconnector.core.NameMappings.settings()) return known.modern;
+        var modern = mcc$findModernId();
+        mcc$knownId = new McKnownId(biomeID, biomeName, mcc$owner, org.kylebeep.legacyconnector.core.NameMappings.settings(), modern);
+        return modern;
+    }
+
+    private record McKnownId(int id, String name, String owner, int settings, net.minecraft.resources.ResourceLocation modern) {}
+
+    private volatile McKnownId mcc$knownId;
+
+    private net.minecraft.resources.ResourceLocation mcc$findModernId() {
         String name = biomeName == null || biomeName.isBlank() ? "biome_" + biomeID : biomeName;
         var derived = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(mcc$owner == null ? "legacyconnector" : mcc$owner,
                 org.kylebeep.legacyconnector.core.Ids.normalizePath(name).replace('/', '_'));

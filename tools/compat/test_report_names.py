@@ -8,7 +8,7 @@ import build_reports as br, compact_mods as cm, report_names as rn
 
 KNOWN = {
     "1.7.10": ["Thaumcraft", "IndustrialCraft 2", "Aether", "Morph", "Morphing Tools", "Ender IO", "Starminer Mod", "Erebus"],
-    "1.12.2": ["Thaumcraft", "IndustrialCraft 2 Classic", "Galacticraft Core", "Scape and Run Parasites", "Advanced Lightsabers"],
+    "1.12.2": ["Thaumcraft", "IndustrialCraft 2 Classic", "Galacticraft Core", "Rise and Fall Creatures", "Advanced Lightsabers"],
 }
 known = {mc: {rn.norm(n): n for n in names} for mc, names in KNOWN.items()}
 ALIASES = {rn.norm("IC2"): ["IndustrialCraft 2"], rn.norm("IC2 Classic"): ["IndustrialCraft 2 Classic"]}
@@ -41,7 +41,7 @@ class Names(unittest.TestCase):
         self.assertEqual(res("The Erebus 0.4.7"), "Erebus")
         self.assertEqual(res("Starminer 1.7.10"), "Starminer Mod")
         self.assertEqual(res("EnderIO"), "Ender IO")
-        self.assertEqual(res("Scape and Run: Parasites 1.10.9 (Minecraft 1.12.2)", "1.12.2"), "Scape and Run Parasites")
+        self.assertEqual(res("Rise and Fall: Creatures 1.10.9 (Minecraft 1.12.2)", "1.12.2"), "Rise and Fall Creatures")
 
     def test_form_field_when_title_unknown(self):
         self.assertEqual(rn.resolve(["Surveillance 9", "Galacticraft Core-1.12.2-4.0.6"], "1.12.2", known)[0], "Galacticraft Core")

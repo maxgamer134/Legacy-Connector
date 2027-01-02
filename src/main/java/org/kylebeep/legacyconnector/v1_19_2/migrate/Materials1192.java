@@ -153,6 +153,15 @@ public final class Materials1192 {
         else apply(p, material);
     }
 
+    /** Fabric API's settings accessor is the properties themselves at run time; its material is not on the 1.21.1 accessor, so the calls come here. */
+    public static LegacyMaterial1192 accessorMaterial(Object properties) {
+        return propertiesMaterial((BlockBehaviour.Properties) properties);
+    }
+
+    public static void setAccessorMaterial(Object properties, LegacyMaterial1192 material) {
+        setPropertiesMaterial((BlockBehaviour.Properties) properties, material);
+    }
+
     /**
      * {@code BlockBehaviour.Properties.material} (a field in 1.19.2; a mod copying a block's properties reads {@code block.properties.material}):
      * the material the properties were made from, else the material of the registered block that holds these properties ({@link #material}),

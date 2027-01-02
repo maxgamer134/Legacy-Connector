@@ -49,7 +49,7 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
     /**
      * Sodium (and Embeddium) and Entity Culling cull entities by their bounding box against the sections they consider visible, and
      * Entity Culling also by occlusion queries. A legacy entity's box is the 1.12 collision size, often much smaller than what its
-     * model draws (parasites, bosses), so with those mods installed legacy mobs were culled or half-drawn (#110). Their own
+     * model draws (large creatures, bosses), so with those mods installed legacy mobs were culled or half-drawn (#110). Their own
      * opt-out is the vanilla {@code noCulling} flag, which both read (Sodium's hook sits inside the frustum test that
      * {@code noCulling} skips; Entity Culling's {@code ignoresCulling} returns the flag). It skips the game's frustum test too, so
      * 1.12's is made here first ({@link EntityView1122}).
@@ -58,21 +58,23 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
     public boolean shouldRender(Entity entity, net.minecraft.client.renderer.culling.Frustum frustum, double camX, double camY, double camZ) {
         if (entity instanceof Host1122 host) {
             var legacy = host.mcc$legacy();
-            if (legacy != null && org.kylebeep.legacyconnector.v1_12_2.compat.OrbBoomPasses1122.needed(RenderManager.mcc$instance().getEntityRenderObject(legacy))) return true;
-            // isInRangeToRender3d is how a 1.12 entity hides itself (an invisible light helper answers false): without the question
-            // its default renderer drew a white box, in front of the camera for one kept at the player's eyes
-            if (legacy != null && org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.overrides(legacy.getClass(), "isInRangeToRender3d",
-                    double.class, double.class, double.class) && !legacy.isInRangeToRender3d(camX, camY, camZ)) return false;
-            if (legacy != null && !inView(legacy, frustum, camX, camY, camZ)) return false;
-            entity.noCulling = true;
+            if (legacy != null) {
+                var renderer = RenderManager.mcc$instance().getEntityRenderObject(legacy);
+                if (!inView(legacy, renderer, frustum, camX, camY, camZ)) return false;
+                entity.noCulling = true;
+                // 1.12 asked nothing after a renderer's own test, no range either
+                if (EntityView1122.ownTest(renderer)) return true;
+            } else {
+                entity.noCulling = true;
+            }
         }
         return super.shouldRender(entity, frustum, camX, camY, camZ);
     }
 
-    private static boolean inView(legacyconnector.v1_12_2.net.minecraft.entity.Entity legacy, net.minecraft.client.renderer.culling.Frustum frustum,
-            double camX, double camY, double camZ) {
+    private static boolean inView(legacyconnector.v1_12_2.net.minecraft.entity.Entity legacy, Render<legacyconnector.v1_12_2.net.minecraft.entity.Entity> renderer,
+            net.minecraft.client.renderer.culling.Frustum frustum, double camX, double camY, double camZ) {
         try {
-            return EntityView1122.inView(legacy, RenderManager.mcc$instance().getEntityRenderObject(legacy), frustum::isVisible, camX, camY, camZ);
+            return EntityView1122.inView(legacy, renderer, frustum::isVisible, camX, camY, camZ);
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("asking whether " + legacy.getClass().getName() + " is in view", e);
             return true;
@@ -193,7 +195,7 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
                 int overlay = OverlayTexture.NO_OVERLAY;
                 boolean later = false, defer = LatePasses.defers(buffers);
                 int given = light;
-                RenderContext.beginWorld(pose, buffers, light, overlay, RenderContext.KIND_WORLD, org.kylebeep.legacyconnector.v1_12_2.compat.OrbBoomPasses1122.needed(renderer));
+                RenderContext.beginWorld(pose, buffers, light, overlay, RenderContext.KIND_WORLD);
                 RenderContext.startCulled(); // a living entity's renderer switches it off
                 var asked = org.kylebeep.legacyconnector.client.HostedNames.of(entity, this, pose, buffers, light, partialTicks);
                 var outerNames = asked.open();

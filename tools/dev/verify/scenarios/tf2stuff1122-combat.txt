@@ -1,0 +1,133 @@
+# #178/#184 (nikele321: "weapons don't fire / stop firing, NPC weapons are not in their hands, cosmetics broken, throwables cannot be thrown, the cosmetic screen
+# lacks textures"). In order: two mercenaries with the weapons they spawned with, seen from the front and the side; in survival a hitscan weapon (scattergun), a
+# projectile weapon (rocket launcher) and the flame thrower, each with the attack key held for some seconds over a reload (shots, reloads, ammunition used,
+# projectiles, damage done to a husk with 1000 health); a thrown Jarate; the cosmetics screen, a hat put in its slot with the mouse, and the hat worn.
+# judge: weapons are in the mercenaries' hands; each firing picture shows the weapon raised (flames for the flame thrower); the cosmetics screen has its textures;
+#   the hat sits on the player's head.
+mods: 1.12.2 TF2-Stuff-Reloaded-1.12.2-1.7.3a
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/tf2-1122-rapid-fire.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule mobGriefing false
+cmd /time set noon
+cmd /difficulty normal
+cmd /fill -14 148 -14 14 148 14 minecraft:stone
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 0.5 0 10
+wait 40
+# mercenaries: summoned without data, so the mod arms them itself, then stood still
+cmd /summon rafradek_tf2_weapons:heavy 0.5 149 3.5
+cmd /data merge entity @e[type=rafradek_tf2_weapons:heavy,limit=1] {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
+cmd /tp @e[type=rafradek_tf2_weapons:heavy] 0.5 149 3.5 180 0
+wait 40
+js aHeld=function(){return R.onServer(function(p){var o=[];p.serverLevel().getAllEntities().forEach(function(e){var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()));if(/rafradek_tf2_weapons:(heavy|soldier)$/.test(k))o.push(k.split(':')[1]+' holds '+R.id(e.getMainHandItem()));});var r=o.join(', ');log.info('[tf2combat] '+r);return r;});}; 'ready'
+expect ^heavy holds rafradek_tf2_weapons: :: aHeld()
+shot tf2combat-heavy-front
+cmd /tp @s 3.5 149 3.5 90 10
+wait 20
+shot tf2combat-heavy-side
+cmd /kill @e[type=rafradek_tf2_weapons:heavy]
+cmd /tp @s 0.5 149 0.5 0 10
+cmd /summon rafradek_tf2_weapons:soldier 0.5 149 3.5
+cmd /data merge entity @e[type=rafradek_tf2_weapons:soldier,limit=1] {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
+cmd /tp @e[type=rafradek_tf2_weapons:soldier] 0.5 149 3.5 180 0
+wait 40
+expect ^soldier holds rafradek_tf2_weapons: :: aHeld()
+shot tf2combat-soldier-front
+cmd /tp @s 3.5 149 3.5 90 10
+wait 20
+shot tf2combat-soldier-side
+cmd /kill @e[type=rafradek_tf2_weapons:soldier]
+cmd /kill @e[type=minecraft:item]
+# firing, in survival, at a husk six blocks away
+cmd /gamemode survival @s
+cmd /tp @s 0.5 149 -3.5 0 5
+cmd /clear @s
+slot 0
+js aS=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'); aTF=Java.type('rafradek.TF2weapons.TF2weapons'); aItem=Java.type('rafradek.TF2weapons.item.ItemFromData'); aLS=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack'); 'ready'
+js aArm=function(name,type){return R.onServer(function(p){var inv=p.getInventory();inv.clearContent();inv.setItem(0,aS.toModern(aItem.getNewStack(name)));if(type>0){inv.setItem(9,aS.toModern(new aLS(aTF.itemAmmo,64,type)));inv.setItem(10,aS.toModern(new aLS(aTF.itemAmmo,64,type)));}aShots=0;return 'armed '+R.id(inv.getItem(0))+' ammo '+aAmmoOf(p);});}; aAmmoOf=function(p){var inv=p.getInventory(),n=0;for(var i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(!s.isEmpty()&&aS.view(s).getItem()===aTF.itemAmmo)n+=s.getCount();}return n;}; 'ready'
+# the projectiles the server adds
+js aShots=0; aSeen={}; Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.event.entity.EntityJoinLevelEvent').class,new (Java.extend(Java.type('java.util.function.Consumer'),{accept:function(e){if(e.getLevel().isClientSide())return;var x=e.getEntity(),k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(x.getType()));if(k.indexOf('rafradek_tf2_weapons:')==0&&!(x instanceof Java.type('net.minecraft.world.entity.Mob'))){aShots++;aSeen[k]=(aSeen[k]||0)+1;}}}))()); 'listening'
+js aTarget=function(){return R.onServer(function(p){var l=p.serverLevel(),h=null;l.getAllEntities().forEach(function(e){if(String(e.getType()).indexOf('husk')>=0&&e.isAlive())h=e;});if(h==null)return 'no husk';h.setHealth(h.getMaxHealth());h.clearFire();aHusk=h;return 'husk '+h.getHealth();});}; aDone=function(start){return R.onServer(function(p){var r='ammo used '+(start-aAmmoOf(p))+' projectiles '+aShots+' damage '+Math.floor(aHusk.getMaxHealth()-aHusk.getHealth());log.info('[tf2combat] '+r+' '+JSON.stringify(aSeen));return r;});}; 'ready'
+cmd /summon minecraft:husk 0.5 149 2.5 {NoAI:1b,PersistenceRequired:1b,Health:1000f,attributes:[{id:"minecraft:generic.max_health",base:1000d},{id:"minecraft:generic.knockback_resistance",base:1d}]}
+wait 20
+# hitscan
+expect ^husk 1000 :: aTarget()
+expect ^armed rafradek_tf2_weapons:\S+ ammo 128$ :: aArm('scattergun',1)
+wait 60
+expect ^recording$ :: RAPID.start()
+expect ^held \S+ true$ :: R.hold("key.attack", true)
+wait 30
+shot tf2combat-scattergun
+wait 200
+expect ^held \S+ false$ :: R.hold("key.attack", false)
+expect ^RAPID undrawn 0 errors 0 shots ([7-9]|[1-9]\d+) reloads [1-9] :: RAPID.stop()
+wait 40
+expect ^ammo used [1-9]\d* projectiles \d+ damage [1-9] :: aDone(128)
+# projectile
+expect ^husk 1000 :: aTarget()
+expect ^armed rafradek_tf2_weapons:\S+ ammo 128$ :: aArm('rocketlauncher',7)
+wait 60
+expect ^recording$ :: RAPID.start()
+expect ^held \S+ true$ :: R.hold("key.attack", true)
+wait 20
+shot tf2combat-rocket
+wait 200
+expect ^held \S+ false$ :: R.hold("key.attack", false)
+expect ^RAPID undrawn 0 errors 0 shots ([5-9]|[1-9]\d+) reloads [1-9] :: RAPID.stop()
+wait 40
+expect ^ammo used [1-9]\d* projectiles [1-9]\d* damage [1-9] :: aDone(128)
+# flame
+expect ^husk 1000 :: aTarget()
+expect ^armed rafradek_tf2_weapons:\S+ ammo 128$ :: aArm('flamethrower',10)
+cmd /tp @s 0.5 149 -0.5 0 5
+wait 60
+expect ^held \S+ true$ :: R.hold("key.attack", true)
+wait 40
+shot tf2combat-flamethrower
+wait 100
+expect ^held \S+ false$ :: R.hold("key.attack", false)
+wait 20
+expect ^ammo used [1-9]\d* projectiles \d+ damage [1-9] :: aDone(128)
+# throwable
+cmd /tp @s 0.5 149 -3.5 0 0
+expect ^husk 1000 :: aTarget()
+expect ^armed rafradek_tf2_weapons:\S+ ammo 0$ :: aArm('jarate',0)
+wait 60
+shot tf2combat-jar-in-hand
+expect ^held \S+ true$ :: R.hold("key.attack", true)
+wait 10
+expect ^held \S+ false$ :: R.hold("key.attack", false)
+shot tf2combat-jarate
+wait 40
+expect ^ammo used 0 projectiles [1-9] :: aDone(0)
+cmd /kill @e[type=minecraft:husk]
+wait 40
+# the target stands between the player and the third person camera: it has to be gone for the picture of the hat
+expect ^husks 0$ :: R.onServer(function(p){var n=0;p.serverLevel().getAllEntities().forEach(function(e){if(e.isAlive()&&String(e.getType()).indexOf('husk')>=0)n++;});return 'husks '+n;})
+js R.onServer(function(p){var h=[];p.serverLevel().getAllEntities().forEach(function(e){if(String(e.getType()).indexOf('husk')>=0)h.push(e);});h.forEach(function(e){e.discard();});return 'removed '+h.length;})
+# cosmetics: the button in the inventory, the mod's screen, a hat put in with the mouse
+expect ^hat :: R.onServer(function(p){var inv=p.getInventory();inv.clearContent();inv.setItem(9,aS.toModern(aItem.getNewStack('merasmushat')));return 'hat '+R.id(inv.getItem(9));})
+inv
+wait 20
+shot tf2combat-inventory
+js Java.type('rafradek.TF2weapons.TF2weapons').network.sendToServer(new (Java.type('rafradek.TF2weapons.message.TF2Message$ShowGuiMessage'))(0)); 'asked'
+wait 30
+expect ^OPEN .*GuiWearables :: R.open()
+shot tf2combat-cosmetics-screen
+js (function(){var from=R.slot(function(s){return R.id(s.getItem()).indexOf('rafradek')>=0;});if(from<0)return 'no hat slot';R.pressSlot(from);R.pressSlot(0);return 'moved '+from;})()
+wait 20
+expect ^slot0 rafradek_tf2_weapons: :: 'slot0 '+R.id(mc.player.containerMenu.slots.get(0).getItem())
+shot tf2combat-cosmetics-hat-in-slot
+js mc.player.closeContainer(); "closed"
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 0.5 0 0
+slot 1
+js R.camera('THIRD_PERSON_FRONT')
+wait 40
+shot tf2combat-hat-worn
+js R.camera('FIRST_PERSON')
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError
+logabsent Legacy renderer .* failed

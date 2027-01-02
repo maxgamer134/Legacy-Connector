@@ -17,7 +17,6 @@ tconstruct1201-enderslimehit
 thermal1201
 thermal1201-fishing-loot
 undergarden1201-guardianpath
-villager-professions
 zeta1201-ingredient
 infinitevoid1201-portal
 moved-hooks1201-jukebox

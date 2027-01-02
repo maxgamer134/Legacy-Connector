@@ -1,0 +1,8 @@
+# 1.17.1 tooltips a mod draws itself (SuperMartijn642's Core Lib; Polymorph calls the same hooks): hovering crashed the game. Core Lib's own helper
+# draws one here.
+mods: 1.17.1 supermartijn642corelib
+world: minecraft:flat
+wait 60
+expect ^DRAWN$ :: (function(){var P=Java.type('com.mojang.blaze3d.vertex.PoseStack');Java.type('com.supermartijn642.core.gui.ScreenUtils').drawTooltip(new P(),'legacy tooltip',40,40);return 'DRAWN';})()
+logabsent NoSuchMethodError
+logabsent Soft-linked symbol executed.*(TooltipEvent|renderImage)

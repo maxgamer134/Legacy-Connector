@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.loader.tools;
 
+import org.kylebeep.legacyconnector.loader.transform.mixin1201.HandlerSources;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -83,6 +84,11 @@ public final class TranslateFabric {
                     System.out.println("  missing: " + s);
                     missing.merge(s, 1, Integer::sum);
                 }
+            }
+            Path original = jars.keySet().stream().filter(p -> p.getFileName().toString().equals(r.file)).findFirst().orElse(null);
+            if (r.failure == null && original != null) {
+                HandlerSources.added(original, r.output).forEach((handler, call) -> System.out.println("  HANDLER WITHOUT ONE SOURCE (Connector's adapter stops): "
+                        + handler + " at " + call));
             }
         }
         System.out.println(jars.size() + " jars translated, " + missing.size() + " distinct symbols without a counterpart");

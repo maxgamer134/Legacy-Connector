@@ -94,7 +94,7 @@ public class ChatComponentTranslation extends ChatComponentStyle {
     }
 
     @Override
-    public IChatComponent createCopy() {
+    public ChatComponentTranslation createCopy() {
         Object[] args = java.util.Arrays.copyOf(formatArgs, formatArgs.length, Object[].class);
         for (int i = 0; i < args.length; i++) if (args[i] instanceof IChatComponent c) args[i] = c.createCopy();
         ChatComponentTranslation copy = new ChatComponentTranslation(key, args);

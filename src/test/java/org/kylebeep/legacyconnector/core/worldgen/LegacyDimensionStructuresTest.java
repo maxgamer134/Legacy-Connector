@@ -392,7 +392,9 @@ class LegacyDimensionStructuresTest {
         var dispatcher = dispatcher(org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.class);
         for (String asked : List.of("mymod:tower", "mymod:mine", "#mymod:ours")) {
             var e = assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("locate structure " + asked, source()));
-            assertTrue(e.getRawMessage().toString().contains("commands.locate.structure.not_found"), e.getRawMessage().toString());
+            // only the mod's own code builds the tower: the answer says that it may still come
+            String answer = asked.equals("mymod:tower") ? LegacyStructureIndex.NOT_BUILT : "commands.locate.structure.not_found";
+            assertTrue(e.getRawMessage().toString().contains(answer), e.getRawMessage().toString());
         }
         assertEquals(0, walks.get(), "no walk over the chunks for what no chunk has");
         LegacyStructureIndex.record(region.getLevel(), id("mine"), 30, 40);
@@ -408,7 +410,11 @@ class LegacyDimensionStructuresTest {
     @Test
     void elsewhereTheGameIsAskedAsBefore() throws Exception {
         var dispatcher = dispatcher(net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator.class);
-        assertEquals(-1, dispatcher.execute("locate structure mymod:tower", source()));
+        assertEquals(-1, dispatcher.execute("locate structure mymod:mine", source()));
+        // every build of the tower is recorded, in the game's dimensions too: nothing to search for
+        var e = assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("locate structure mymod:tower", source()));
+        assertTrue(e.getRawMessage().toString().contains(LegacyStructureIndex.NOT_BUILT), e.getRawMessage().toString());
+        assertEquals(1, walks.get());
         LegacyStructureIndex.record(region.getLevel(), TOWER, 30, 40);
         assertEquals(50, dispatcher.execute("locate structure mymod:tower", source()));
     }

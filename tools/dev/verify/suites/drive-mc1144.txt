@@ -1,0 +1,11 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over the jars of suite mc1144: it uses everything they register, then the gameplay gap
+# report follows (log lines "DRIVE ..."; logs/legacyconnector-drive.txt). Same jar lines as mc1144.txt: change both together.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.14.4 absentbydesign-1.14.4-1.0.7
+1.14.4 JapanProps_1.14.4_0.0.3
+1.14.4 qa_better_melon-2.10.1144
+1.14.4 TexelsPaintings-forge-1.14.4
+1.14.4 BetterBurning-1.14.4
+1.14.4 coalexplosion_1.14.4

@@ -43,3 +43,4 @@ org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyTextAndImageButton	renderWidg
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen	init()V
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyPopupScreen1201	init()V
 org/kylebeep/legacyconnector/v1_14_4/migrate/SignModel1144	renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V
+org/kylebeep/legacyconnector/v1_14_4/curios/CurioStacks1144	getSlotLimit(I)I

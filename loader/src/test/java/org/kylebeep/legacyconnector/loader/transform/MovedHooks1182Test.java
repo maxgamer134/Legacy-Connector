@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -433,6 +434,22 @@ class MovedHooks1182Test implements Opcodes {
         assertTrue(selector(moved(later)).startsWith("apply"), selector(moved(later)));
     }
 
+    /** Architectury's and Porting Lib's spawn hooks: at the call of the mob's own finalizeSpawn, capturing the mob. 1.21.1 dropped its tag. */
+    @Test
+    void aSpawnerHookAtTheMobsFinalizeSpawnFollowsTheNewSignature() {
+        String cat = "net/minecraft/world/entity/animal/Cat", level = "Lnet/minecraft/server/level/ServerLevel;", pos = "Lnet/minecraft/core/BlockPos;";
+        String args = "Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/world/entity/MobSpawnType;"
+                + "Lnet/minecraft/world/entity/SpawnGroupData;";
+        ClassNode n = mixin("net/minecraft/world/entity/npc/CatSpawner");
+        handler(n, "(" + pos + level + CIR + "L" + cat + ";)V", INJECT, "spawnCat",
+                at("INVOKE", "L" + cat + ";finalizeSpawn(" + args + "Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/entity/SpawnGroupData;"),
+                "locals", new String[] {"Lorg/spongepowered/asm/mixin/injection/callback/LocalCapture;", "CAPTURE_FAILHARD"});
+        AnnotationNode a = injector(moved(n));
+        assertEquals("L" + cat + ";finalizeSpawn(" + args + ")Lnet/minecraft/world/entity/SpawnGroupData;",
+                value((AnnotationNode) ((List<?>) value(a, "at")).get(0), "target"));
+        assertTrue(java.util.Arrays.asList((String[]) value(a, "locals")).contains("CAPTURE_FAILSOFT"), "a changed body only skips it");
+    }
+
     /** Sprites a mod adds to an atlas while its names are collected (Watut's icons, 1.18.2 and 1.19.2). */
     @Test
     void theSpritesAddedWhileAnAtlasIsStitchedMoveToTheLayersMethod() {
@@ -449,6 +466,114 @@ class MovedHooks1182Test implements Opcodes {
         assertEquals(List.of(standIn), Mixin1201.targetsOf(n));
         assertEquals("prepareToStitch", selector(m));
         assertTrue(calls(m).contains("atlas"), "the atlas is the stand-in's");
+    }
+
+    /** Trinkets' Mending: a hook of the start that keeps the player, and one that puts its own entry where the orb's item was found. */
+    @Test
+    void theHooksThatOfferTheOrbAnotherItemFollow() {
+        String orb = "net/minecraft/world/entity/ExperienceOrb", player = "Lnet/minecraft/world/entity/player/Player;";
+        String entry = "Ljava/util/Map$Entry;", selector = "repairPlayerItems(" + player + "I)I";
+        ClassNode n = mixin(orb);
+        MethodNode head = handler(n, "(" + player + "I" + CIR + ")V", INJECT, selector, at("HEAD", null));
+        MethodNode found = handler(n, "(" + entry + ")" + entry, MODIFY_VARIABLE, selector, at("INVOKE_ASSIGN",
+                "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getRandomItemWith(Lnet/minecraft/world/item/enchantment/Enchantment;"
+                + "Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Predicate;)" + entry));
+        found.name = "found";
+        Mixin1201.Stats st = new Mixin1201.Stats();
+        Mixin1201.apply(n, Map.of(), new Mc1201Hierarchy(), Mc1201Tables.get(), st);
+        assertEquals(0, st.repair.dropped + st.repair.atDropped, String.valueOf(st.repair.notes));
+        assertEquals(2, n.methods.stream().filter(m -> injector(m) != null).count(), String.valueOf(st.repair.notes));
+        assertTrue(n.methods.stream().anyMatch(m -> calls(m).contains("enchantedEntry") && calls(m).contains("enchantedItem")), String.valueOf(st.repair.notes));
+    }
+
+    /** Porting Lib's hook of the found entry's stack: 1.21.1 reads no entry there, so it stays out rather than reaching Mixin with no place. */
+    @Test
+    void aHookOfTheFoundEntryThatIsNotReadAnyMoreStaysOut() {
+        String orb = "net/minecraft/world/entity/ExperienceOrb", player = "Lnet/minecraft/world/entity/player/Player;";
+        ClassNode n = mixin(orb);
+        handler(n, "(Ljava/lang/Object;)Ljava/lang/Object;", "Lcom/llamalad7/mixinextras/injector/ModifyExpressionValue;", "repairPlayerItems(" + player + "I)I",
+                at("INVOKE", "Ljava/util/Map$Entry;getValue()Ljava/lang/Object;"));
+        Mixin1201.Stats st = new Mixin1201.Stats();
+        Mixin1201.apply(n, Map.of(), new Mc1201Hierarchy(), Mc1201Tables.get(), st);
+        assertTrue(n.methods.stream().noneMatch(m -> injector(m) != null), String.valueOf(st.repair.notes));
+    }
+
+    /** Calls with the same meaning: ChunkMap's write answers a future now, a screen's labels are drawn on the graphics. */
+    @Test
+    void hooksBesideACallThatOnlyChangedItsTypesFollow() {
+        String write = "(Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/nbt/CompoundTag;)";
+        ClassNode n = mixin("net/minecraft/server/level/ChunkMap");
+        handler(n, "(Lnet/minecraft/world/level/chunk/ChunkAccess;" + CIR + ")V", INJECT, "save", at("INVOKE", "Lnet/minecraft/server/level/ChunkMap;write" + write + "V"));
+        assertEquals("Lnet/minecraft/server/level/ChunkMap;write" + write + "Ljava/util/concurrent/CompletableFuture;",
+                value((AnnotationNode) ((List<?>) value(injector(moved(n)), "at")).get(0), "target"));
+
+        n = mixin(SCREEN);
+        handler(n, "(" + GRAPHICS + "IIF" + CI + ")V", INJECT, "render", at("INVOKE", "L" + SCREEN + ";renderLabels(" + POSE + "II)V"));
+        assertEquals("L" + SCREEN + ";renderLabels(" + GRAPHICS + "II)V", value((AnnotationNode) ((List<?>) value(injector(moved(n)), "at")).get(0), "target"));
+        n = mixin(SCREEN);
+        handler(n, "(" + GRAPHICS + "IIF" + CI + ")V", INJECT, "render", at("INVOKE", "L" + SCREEN + ";renderBg(" + POSE + "FII)V"));
+        assertEquals("L" + SCREEN + ";renderBg(" + GRAPHICS + "FII)V", value((AnnotationNode) ((List<?>) value(injector(moved(n)), "at")).get(0), "target"));
+    }
+
+    /** Architectury's chunk-generation spawn check: NeoForge asks its own event method where the mob's rules were asked. */
+    @Test
+    void theChunkGenerationSpawnRedirectAnswersForTheRules() {
+        String mob = "Lnet/minecraft/world/entity/Mob;", reason = "Lnet/minecraft/world/entity/MobSpawnType;";
+        ClassNode n = mixin("net/minecraft/world/level/NaturalSpawner");
+        MethodNode hook = handler(n, "(" + mob + "Lnet/minecraft/world/level/LevelAccessor;" + reason + ")Z", "Lorg/spongepowered/asm/mixin/injection/Redirect;",
+                "spawnMobsForChunkGeneration", at("INVOKE", "Lnet/minecraft/world/entity/Mob;checkSpawnRules(Lnet/minecraft/world/level/LevelAccessor;" + reason + ")Z"));
+        hook.access = ACC_PRIVATE | ACC_STATIC;
+        MethodNode w = moved(n);
+        assertTrue(calls(w).containsAll(List.of("hook", "chunkSpawnPosition")), String.valueOf(calls(w)));
+        assertTrue(String.valueOf(value((AnnotationNode) value(injector(w), "at"), "target")).startsWith("Lnet/neoforged/neoforge/event/EventHooks;checkSpawnPosition("));
+    }
+
+    /** The same redirect as 1.18.2 and 1.16.5 write it, with the method named by its old descriptor. */
+    @Test
+    void theOlderChunkGenerationSelectorsFindTheMethod() {
+        String mob = "Lnet/minecraft/world/entity/Mob;", reason = "Lnet/minecraft/world/entity/MobSpawnType;", level = "Lnet/minecraft/world/level/ServerLevelAccessor;";
+        String biome = "Lnet/minecraft/world/level/biome/Biome;";
+        for (String old : List.of("Lnet/minecraft/core/Holder;Lnet/minecraft/world/level/ChunkPos;", biome + "II")) {
+            ClassNode n = mixin("net/minecraft/world/level/NaturalSpawner");
+            MethodNode hook = handler(n, "(" + mob + "Lnet/minecraft/world/level/LevelAccessor;" + reason + ")Z", "Lorg/spongepowered/asm/mixin/injection/Redirect;",
+                    "spawnMobsForChunkGeneration(" + level + old + "Ljava/util/Random;)V",
+                    at("INVOKE", mob.substring(0, mob.length() - 1) + ";checkSpawnRules(Lnet/minecraft/world/level/LevelAccessor;" + reason + ")Z"));
+            hook.access = ACC_PRIVATE | ACC_STATIC;
+            MethodNode w = moved(n);
+            assertTrue(calls(w).containsAll(List.of("hook", "chunkSpawnPosition")), String.valueOf(calls(w)));
+            assertEquals("spawnMobsForChunkGeneration(" + level + "Lnet/minecraft/core/Holder;Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/util/RandomSource;)V", selector(w));
+        }
+    }
+
+    /** Porting Lib's and KubeJS' hook of the old armour texture method, which the layer puts back. */
+    @Test
+    void aHookOfTheOldArmorLocationStays() {
+        String rl = "Lnet/minecraft/resources/ResourceLocation;", args = "(Lnet/minecraft/world/item/ArmorItem;ZLjava/lang/String;";
+        ClassNode n = mixin("net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer");
+        handler(n, args + CIR + ")V", INJECT, "getArmorLocation" + args + ")" + rl, at("HEAD", null));
+        Mixin1201.Stats st = new Mixin1201.Stats();
+        Mixin1201.apply(n, Map.of(), new Mc1201Hierarchy(), Mc1201Tables.get(), st);
+        assertEquals(0, st.repair.dropped, String.valueOf(st.repair.notes));
+        assertEquals(1, n.methods.stream().filter(x -> injector(x) != null).count(), String.valueOf(st.repair.notes));
+    }
+
+    /** A Fabric refmap writes owner, name and descriptor; the mixin keeps a hook of the same class (Architectury's stitch events). */
+    @Test
+    void aSelectorWithItsOwnerMovesToo() {
+        String atlas = "net/minecraft/client/renderer/texture/TextureAtlas", profiler = "Lnet/minecraft/util/profiling/ProfilerFiller;";
+        String args = "Lnet/minecraft/server/packs/resources/ResourceManager;Ljava/util/stream/Stream;" + profiler + "I";
+        String preparations = "Lnet/minecraft/client/renderer/texture/SpriteLoader$Preparations;";
+        ClassNode n = mixin(atlas);
+        MethodNode hook = handler(n, "(" + args + "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;Ljava/util/Set;)V", INJECT,
+                "L" + atlas + ";prepareToStitch(" + args + ")" + preparations, at("INVOKE", profiler + "popPush(Ljava/lang/String;)V"),
+                "locals", new String[] {"Lorg/spongepowered/asm/mixin/injection/callback/LocalCapture;", "CAPTURE_FAILHARD"});
+        MethodNode stays = handler(n, "(" + preparations + CI + ")V", INJECT, "L" + atlas + ";reload(" + preparations + ")V", at("RETURN", null));
+        stays.name = "afterUpload";
+        Mixin1201.Stats st = new Mixin1201.Stats();
+        ClassNode moved = Mixin1201.splitMoved(n, st);
+        assertNotNull(moved, String.valueOf(st.repair.notes));
+        assertTrue(moved.methods.stream().anyMatch(m -> m.name.equals(hook.name)), "the stitch hook is in the copy");
+        assertEquals(List.of(atlas), Mixin1201.targetsOf(n));
     }
 
     /** 1.14.4's took the names as an Iterable: its hooks go to the layer's method of that shape. */

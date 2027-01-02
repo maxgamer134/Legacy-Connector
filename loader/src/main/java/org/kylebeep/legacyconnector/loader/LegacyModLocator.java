@@ -586,6 +586,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             Mc1161Jars.configure(LibraryBridges.readConfig(modsDir));
             Mc1144Jars.configure(LibraryBridges.readConfig(modsDir));
             Mc1132Jars.configure(LibraryBridges.readConfig(modsDir));
+            Mc120xJars.configure(LibraryBridges.readConfig(modsDir));
             org.kylebeep.legacyconnector.loader.fabric.FabricSource.upgradeConfig(modsDir.resolveSibling("config").resolve("legacyconnector.properties"));
             org.kylebeep.legacyconnector.loader.fabric.FabricLane.configure(LibraryBridges.readConfig(modsDir));
             // addons' class patches (loader API LegacyClassPatcher): read before any jar is translated, part of each patched jar's cache key
@@ -628,7 +629,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             // launcher services (a shaded Mixin, as many 1.12.2 mods have) must go: NeoForge's early scan of mods/ itself
             // loads such jars as launcher services before anything can translate them, and the game stops.
             // mods/b1.7.3/: Beta 1.7.3 ModLoader/Forge mods (BetaJars)
-            // Fabric 1.20.1, 1.19.2, 1.18.2 and 1.16.5 mods go to Sinytra Connector (fabric/FabricLane; only 1.16.5 is on by default): out of mods/ before anything else reads it
+            // Fabric 1.20.1, 1.19.2, 1.18.2 and 1.16.5 mods go to Sinytra Connector (fabric/FabricLane; all on by default): out of mods/ before anything else reads it
             var fabric = new org.kylebeep.legacyconnector.loader.fabric.FabricLane();
             fabric.collect(modsDir, autoSortMods(modsDir));
             List<Path> modDirs = scannedFolders(modsDir);
@@ -796,7 +797,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                                 continue;
                             }
                             if (jar != null && jar.version != null && dir.equals(modsDir) && autoSortMods(modsDir)) {
-                                Path moved = moveIntoVersionFolder(p, modsDir, jar.sourceVersion != null ? jar.sourceVersion : jar.version);
+                                Path moved = moveIntoVersionFolder(p, modsDir, jar.madeFor());
                                 if (moved != null) {
                                     movedHere.add(moved);
                                     if (jar.path != null && jar.path.equals(p)) jar.path = moved;
@@ -845,6 +846,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             fabric.run(cacheDir, index, nativeModArchives, loaderBuildId());
             fabricNotes = List.copyOf(fabric.loaded);
             notSupportedNotes.addAll(fabric.notLoaded);
+            for (String line : fabric.errors) pipeline.addIssue(ModLoadingIssue.error("{0}", line));
             for (String line : fabric.notices) pipeline.addIssue(ModLoadingIssue.warning("{0}", line));
             for (String line : LeftOutJars.unreadFolders(modsDir, modDirs)) {
                 LOG.warn("Legacy Connector: {}", line);
@@ -2694,6 +2696,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                 modsDir.resolve(Mc1165Jars.FOLDER), modsDir.resolve(Mc1171Jars.FOLDER), modsDir.resolve(Mc1182Jars.FOLDER),
                 modsDir.resolve(Mc1192Jars.FOLDER), modsDir.resolve("1.20.1"), modsDir.resolve(BetaJars.FOLDER), modsDir.resolve(Mc125Jars.FOLDER),
                 modsDir.resolve(Mc132Jars.FOLDER), modsDir.resolve(McEarlyJars.Era.V1_1.folder), modsDir.resolve(McEarlyJars.Era.V1_0.folder)));
+        for (String release : Mc120xJars.RELEASES) folders.add(modsDir.resolve(release));
         // the other releases last: a file of the same name in a line's own folder is the one used
         for (String release : RELEASES) if (!folders.contains(modsDir.resolve(release))) folders.add(modsDir.resolve(release));
         return List.copyOf(folders);
@@ -2719,21 +2722,21 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
      * mods folder that mixes versions makes bug reports hard to read). Returns the new path, or null when it stayed where it is (a file of that
      * name is already in the folder, or the move failed): it is then loaded from where it is.
      */
-    private static Path moveIntoVersionFolder(Path jar, Path modsDir, LegacyVersion version) {
-        if (!VERSION_FOLDERS.contains(version.id())) return null;
+    private static Path moveIntoVersionFolder(Path jar, Path modsDir, String version) {
+        if (!VERSION_FOLDERS.contains(version)) return null;
         try {
-            Path dir = modsDir.resolve(version.id());
+            Path dir = modsDir.resolve(version);
             Path target = dir.resolve(jar.getFileName());
             if (Files.exists(target)) {
-                LOG.warn("Legacy Connector: {} is also in mods/{}/; the copy in mods/ is left where it is (delete one of them).", jar.getFileName(), version.id());
+                LOG.warn("Legacy Connector: {} is also in mods/{}/; the copy in mods/ is left where it is (delete one of them).", jar.getFileName(), version);
                 return null;
             }
             Files.createDirectories(dir);
             Files.move(jar, target);
-            LOG.info("Legacy Connector: moved {} (a Minecraft {} mod) into mods/{}/ (legacy.autoSortMods=false turns this off)", jar.getFileName(), version.id(), version.id());
+            LOG.info("Legacy Connector: moved {} (a Minecraft {} mod) into mods/{}/ (legacy.autoSortMods=false turns this off)", jar.getFileName(), version, version);
             return target;
         } catch (IOException | RuntimeException e) {
-            LOG.warn("Legacy Connector: could not move {} into mods/{}/ ({}); it is loaded from where it is. Move it there yourself.", jar.getFileName(), version.id(), e.toString());
+            LOG.warn("Legacy Connector: could not move {} into mods/{}/ ({}); it is loaded from where it is. Move it there yourself.", jar.getFileName(), version, e.toString());
             return null;
         }
     }
@@ -2902,8 +2905,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
 
     /** The Minecraft version the jar was made for. */
     private static String madeFor(LegacyJar jar) {
-        LegacyVersion made = jar.sourceVersion != null ? jar.sourceVersion : jar.version;
-        return made == null ? "" : made.id();
+        return jar.version == null && jar.sourceVersion == null ? "" : jar.madeFor();
     }
 
     /** The version the jar gives the mod, the manifest's when the mod leaves it to the jar ({@code ${file.jarVersion}}). */

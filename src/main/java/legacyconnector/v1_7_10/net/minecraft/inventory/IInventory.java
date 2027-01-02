@@ -10,7 +10,10 @@ public interface IInventory {
 
     ItemStack decrStackSize(int slot, int amount);
 
-    ItemStack getStackInSlotOnClosing(int slot);
+    /** Not abstract: inventories of Minecraft 1.0 and 1.1 have no such method (a closed screen takes nothing back from them). */
+    default ItemStack getStackInSlotOnClosing(int slot) {
+        return null;
+    }
 
     void setInventorySlotContents(int slot, ItemStack stack);
 

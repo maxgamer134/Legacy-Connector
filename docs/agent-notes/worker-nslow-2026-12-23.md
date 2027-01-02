@@ -56,5 +56,5 @@ Also found by reading: with Sodium, Embeddium or Entity Culling (the tester has 
 
 For GitHub: `entityview1122-behind` (new: 40 mobs behind the player with Sodium, `E: 0/4x`), `portalmod1165-view-sodium` and `botania1144-world-last` (the depth code moved), the
 `slow659-*` four again (types now say how many stand still). Only a player sees: a beam behind translucent blocks in 1.7.10/1.12.2 (its first frame after a pause is drawn against the real depth),
-SRParasites' large mobs at the edge of the screen with Sodium (#110).
+a mod's large mobs at the edge of the screen with Sodium (#110).
 Also only seen by a player: a gun's ammo display on the right side (Techguns), a drawn bow, an item's own inventory GUI (backpack) that keeps what is put in, armour and hand items of mobs.

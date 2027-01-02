@@ -18,6 +18,7 @@ import json, re, subprocess, sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import report_names as rn
+import leave_out
 
 STATUS = [("works", "works"), ("partially", "partial"), ("fails", "fails"), ("crashes", "crashes")]
 LABELS = {"status: works": "works", "status: partial": "partial", "status: loads": "loads", "status: fails": "fails", "status: crashes": "crashes",
@@ -180,7 +181,7 @@ def label_dates_of(repo, issues):
 def build(issues, known, aliases, label_dates=None):
     reports = [r for r in (build_report(i, known, aliases, label_dates) for i in issues) if r]
     reports.sort(key=lambda r: r["issue"])
-    return reports
+    return leave_out.clean({"reports": reports})["reports"]
 
 
 def main():

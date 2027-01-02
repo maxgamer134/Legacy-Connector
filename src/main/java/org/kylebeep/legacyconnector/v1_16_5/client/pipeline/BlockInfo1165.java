@@ -69,6 +69,11 @@ public class BlockInfo1165 {
         cachedMultiplier = -1;
     }
 
+    /** Forge 37 to 40's name for {@link #setWorld}. */
+    public void setLevel(BlockAndTintGetter level) {
+        setWorld(level);
+    }
+
     public void setState(BlockState state) {
         this.state = state;
         cachedTint = -1;
@@ -169,6 +174,11 @@ public class BlockInfo1165 {
     }
 
     public BlockAndTintGetter getWorld() {
+        return world;
+    }
+
+    /** Forge 37 to 40's name for {@link #getWorld}. */
+    public BlockAndTintGetter getLevel() {
         return world;
     }
 

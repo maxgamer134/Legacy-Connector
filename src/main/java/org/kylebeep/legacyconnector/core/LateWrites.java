@@ -230,6 +230,7 @@ public final class LateWrites {
             there = null;
         }
         if (there != null) there.setBlockState(state);
+        else if (!state.hasBlockEntity() && chunk.getBlockEntityNbt(pos) != null) chunk.removeBlockEntity(pos); // the note of one generation wrote and none was made for
         else make(chunk, pos, state);
     }
 
@@ -237,7 +238,9 @@ public final class LateWrites {
         if (!state.hasBlockEntity() || !(state.getBlock() instanceof EntityBlock maker)) return;
         owed(chunk).tiles.add(pos);
         BlockEntity made = maker.newBlockEntity(pos, state);
-        if (made != null) chunk.addAndRegisterBlockEntity(made);
+        if (made == null) return;
+        FirstTickHold.mark(chunk.getLevel(), pos); // a generator's: see there
+        chunk.addAndRegisterBlockEntity(made);
     }
 
     /** Sets the block in a chunk of {@link #chunk}; false when it is there already. No callback of the block runs: they look at the world around it. */

@@ -227,3 +227,32 @@
 1.12.2	Bootstrap.register	the game has registered its content before any mod is loaded
 1.12.2	Chunk.checkLight	the game's light engine works the light out
 1.12.2	AnvilChunkLoader.getPendingSaveCount	the chunks are saved by the game, none waits in this loader
+1.7.10	ServerConfigurationManager.func_72375_a	moves the player between the worlds' player lists and prepares the chunk; read before, complete
+1.7.10	TextureUtil.func_152777_a	sets the filters; the anisotropy is a setting the game no longer has
+1.7.10	Loader.getMCVersionString	the same text 1.7.10 built
+1.7.10	PlayerControllerMP.onPlayerRightClick	the game places or uses with the stack the player holds, which is the stack mods pass
+1.7.10	PlayerControllerMP.updateController	the game does this itself now; the shim keeps the call so a mod that makes it goes on
+1.7.10	Render.isStaticEntity	1.7.10 answered false
+1.7.10	EntityBoat.getMountedYOffset	1.7.10: height * 0.0 - 0.3
+1.7.10	ItemRenderer.renderOverlays	the game draws the fire, water and block overlays
+1.7.10	TileEntityRendererDispatcher.cacheActiveRenderInfo	the font is the one the game hands out anyway
+1.7.10	ServerConfigurationManager.sendChatMsgImpl	the flag only told the client that the server wrote the line
+1.7.10	WorldChunkManager.cleanupCache	the game does this itself now; the shim keeps the call so a mod that makes it goes on
+1.7.10	ChunkProviderServer.unloadAllChunks	the game does this itself now; the shim keeps the call so a mod that makes it goes on
+1.7.10	GuiCreateWorld.initGui	the world screen is the game's own; a legacy one is not shown
+1.7.10	GuiShareToLan.initGui	the LAN screen is the game's own
+1.7.10	GuiOptions.initGui	the options screen is the game's own
+1.7.10	GuiCreateWorld.actionPerformed	the world screen is the game's own
+1.7.10	GuiOptions.actionPerformed	the options screen is the game's own
+1.7.10	GuiSlot.drawContainerBackground	draws the same background without the passed tessellator
+1.7.10	ClientBrandRetriever.getClientModName	the brand 1.7.10 Forge sent
+1.7.10	Minecraft.isSnooperEnabled	no snooper, as switched off
+1.7.10	MinecraftServer.isSnooperEnabled	no snooper, as switched off
+1.7.10	Minecraft.resize	the game resizes its own window and screen
+1.7.10	RenderGlobal.onStaticEntitiesChanged	the game does this itself now; the shim keeps the call so a mod that makes it goes on
+1.7.10	RenderLiving.func_110827_b	the game draws the lead
+1.7.10	RendererLivingEntity.renderArrowsStuckInEntity	draws the arrows; they do not move between ticks
+1.7.10	CommandBase.getBlockByText	1.7.10 did not ask the sender either when it failed by name and id
+1.7.10	PlayerManager.addPlayer	the game does this itself now; the shim keeps the call so a mod that makes it goes on
+1.7.10	ScreenShotHelper.saveScreenshot	the game's own screenshot of the window
+1.7.10	AbstractResourcePack.logNameNotLowercase	a warning line only

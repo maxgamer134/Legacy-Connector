@@ -20,8 +20,10 @@ public class SlotItemHandler extends Slot {
 
     @Override
     public boolean isItemValid(ItemStack stack) {
-        if (stack.isEmpty() || !itemHandler.isItemValid(index, stack)) return false;
+        if (stack.isEmpty()) return false;
+        // by the getter, as all else: a subclass may hand the constructor null and say there where its handler is (filter slots)
         IItemHandler handler = getItemHandler();
+        if (!handler.isItemValid(index, stack)) return false;
         ItemStack remainder;
         if (handler instanceof IItemHandlerModifiable handlerModifiable) {
             ItemStack currentStack = handlerModifiable.getStackInSlot(index);
@@ -51,7 +53,7 @@ public class SlotItemHandler extends Slot {
 
     @Override
     public int getSlotStackLimit() {
-        return itemHandler.getSlotLimit(index);
+        return getItemHandler().getSlotLimit(index);
     }
 
     @Override

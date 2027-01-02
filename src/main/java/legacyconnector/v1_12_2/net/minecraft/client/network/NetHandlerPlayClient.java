@@ -488,6 +488,16 @@ public class NetHandlerPlayClient implements legacyconnector.v1_12_2.net.minecra
     }
 
     @Override
+    public void handleSpawnExperienceOrb(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSpawnExperienceOrb packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
+    public void handleSpawnPainting(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSpawnPainting packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
     public void handleSpawnObject(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSpawnObject packet) {
         mcc$handle(packet);
     }

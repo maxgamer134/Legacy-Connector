@@ -676,6 +676,34 @@ class FabricTranslatorTest {
         assertEquals("getHardness", names.mapMethodName("my/Mod", "getHardness", "()F"));
     }
 
+    /** A mod's eye height for the client alone: nothing the translation adds beside it may call it on a server, where it is taken out. */
+    @Test
+    void aClientOnlyOverrideIsGoneBeforeTheTranslationReadsIt(@TempDir Path temp) throws Exception {
+        String desc = "(Lnet/minecraft/world/entity/Pose;)F";
+        ClassWriter w = new ClassWriter(0);
+        w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "my/mod/Mob", null, "net/minecraft/world/entity/LivingEntity", null);
+        var m = w.visitMethod(Opcodes.ACC_PUBLIC, "getEyeHeight", desc, null, null);
+        var mark = m.visitAnnotation("Lnet/fabricmc/api/Environment;", false);
+        mark.visitEnum("value", "Lnet/fabricmc/api/EnvType;", "CLIENT");
+        mark.visitEnd();
+        m.visitCode();
+        m.visitInsn(Opcodes.FCONST_1);
+        m.visitInsn(Opcodes.FRETURN);
+        m.visitMaxs(1, 2);
+        w.visitEnd();
+        Path jar = Files.write(temp.resolve("mob.jar"), FabricTranslator.zip(Map.of("fabric.mod.json",
+                bytes("{\"schemaVersion\":1,\"id\":\"mymob\",\"version\":\"1\",\"depends\":{\"minecraft\":\"~1.20\"}}"), "my/mod/Mob.class", w.toByteArray())));
+        FabricTranslator t = new FabricTranslator(ShimIndex.empty(), Files.createDirectory(temp.resolve("work")), table()).side("SERVER");
+        t.add(jar);
+        var r = t.translate(temp.resolve("out")).get(0);
+        assertNull(r.failure);
+        ClassNode out = node(FabricTranslator.read(Files.readAllBytes(r.output)).get("my/mod/Mob.class"));
+        for (MethodNode method : out.methods) {
+            assertFalse(method.name.contains("PoseEyeHeight"), method.name);
+            for (var in : method.instructions) if (in instanceof MethodInsnNode c) assertFalse(c.name.contains("PoseEyeHeight"), method.name + " calls " + c.name);
+        }
+    }
+
     @Test
     void namesOfNestedJarsDoNotLeadOutOfTheFolder(@TempDir Path temp) throws Exception {
         byte[] lib = FabricTranslator.zip(Map.of("fabric.mod.json", bytes("{\"id\":\"lib\",\"version\":\"1\"}"), "x.txt", bytes("x")));
@@ -784,6 +812,114 @@ class FabricTranslatorTest {
     }
 
     /** A class of {@code id}'s own package, calling into {@code other}. */
+    /** A set that brings Create itself links against that Create; only a set without it gets the names of the Create installed for 1.21.1. */
+    @Test
+    void theRowsOfALibraryTheSetBringsItselfStayOff(@TempDir Path temp) throws Exception {
+        String serializer = "com/simibubi/create/content/processing/recipe/ProcessingRecipeSerializer";
+        for (boolean own : new boolean[] {true, false}) {
+            String id = own ? "create" : "addon", name = (own ? "com/simibubi/create/content" : "addon/code/here") + "/Machine";
+            ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, name, null, "java/lang/Object", null);
+            var m = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "use", "(L" + serializer + ";Lnet/minecraft/class_2248;)V", null, null); // a class without Minecraft code stays as it is
+            m.visitCode();
+            m.visitInsn(Opcodes.RETURN);
+            m.visitMaxs(0, 0);
+            m.visitEnd();
+            w.visitEnd();
+            Path jar = temp.resolve(id + ".jar");
+            Files.write(jar, FabricTranslator.zip(Map.of(name + ".class", w.toByteArray(), "fabric.mod.json",
+                    bytes("{\"id\":\"" + id + "\",\"version\":\"1\",\"depends\":{\"minecraft\":\"1.20.1\"}}"))));
+            FabricTranslator t = new FabricTranslator(ShimIndex.empty(), Files.createDirectory(temp.resolve("work-" + id)), table());
+            t.add(jar);
+            var result = t.translate(temp.resolve("out-" + id)).get(0);
+            assertNull(result.failure);
+            ClassNode machine = node(FabricTranslator.read(Files.readAllBytes(result.output)).get(name + ".class"));
+            String desc = method(machine, "use").desc;
+            assertEquals(own, desc.startsWith("(L" + serializer + ";"), desc);
+        }
+    }
+
+    /** Forge Config API Port ships Forge's config classes under their names, nested in the mods built on it. */
+    @Test
+    void forgeNamedClassesTheSetShipsKeepTheirNames(@TempDir Path temp) throws Exception {
+        String config = "net/minecraftforge/fml/config/ModConfig", type = config + "$Type";
+        String desc = "(L" + type + ";Lnet/minecraft/class_2248;)V";
+        for (boolean shipped : new boolean[] {true, false}) {
+            ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "mod/Main", null, "java/lang/Object", null);
+            var m = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "use", desc, null, null);
+            m.visitCode();
+            m.visitInsn(Opcodes.RETURN);
+            m.visitMaxs(0, 0);
+            m.visitEnd();
+            w.visitEnd();
+            Map<String, byte[]> entries = new java.util.LinkedHashMap<>();
+            entries.put("mod/Main.class", w.toByteArray());
+            String nested = "";
+            if (shipped) {
+                Map<String, byte[]> library = new java.util.LinkedHashMap<>();
+                for (String name : List.of(config, type)) {
+                    ClassWriter c = new ClassWriter(0);
+                    c.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, name, null, "java/lang/Object", null);
+                    c.visitEnd();
+                    library.put(name + ".class", c.toByteArray());
+                }
+                library.put("fabric.mod.json", bytes("{\"id\":\"forgeconfigapiport\",\"version\":\"1\"}"));
+                entries.put("META-INF/jars/port.jar", FabricTranslator.zip(library));
+                nested = ",\"jars\":[{\"file\":\"META-INF/jars/port.jar\"}]";
+            }
+            entries.put("fabric.mod.json", bytes("{\"id\":\"mod\",\"version\":\"1\",\"depends\":{\"minecraft\":\"1.19.2\"}" + nested + "}"));
+            Path jar = temp.resolve(shipped + ".jar");
+            Files.write(jar, FabricTranslator.zip(entries));
+            assertEquals(shipped ? java.util.Set.of(config, type) : java.util.Set.of(), FabricTranslator.setWide(jar));
+            FabricTranslator translator = new FabricTranslator(ShimIndex.empty(), Files.createDirectory(temp.resolve("work-" + shipped)), table());
+            translator.add(jar);
+            var result = translator.translate(temp.resolve("out-" + shipped)).get(0);
+            assertNull(result.failure);
+            var out = FabricTranslator.read(Files.readAllBytes(result.output));
+            String now = method(node(out.get("mod/Main.class")), "use").desc;
+            assertEquals(shipped, now.startsWith("(L" + type + ";"), now);
+            if (shipped) assertTrue(FabricTranslator.read(out.get("META-INF/jars/port.jar")).containsKey(config + ".class"));
+        }
+    }
+
+    /** Trinkets nests Cardinal Components 5: the rows for 6 must not rewrite the calls of that library, or components are never read or written. */
+    @Test
+    void anOlderComponentLibraryTheSetNestsKeepsItsSignatures(@TempDir Path temp) throws Exception {
+        String component = "org/ladysnake/cca/api/v3/component/Component", tag = "(Lnet/minecraft/nbt/CompoundTag;)V";
+        ClassWriter api = new ClassWriter(0);
+        api.visit(Opcodes.V17, Opcodes.ACC_PUBLIC | Opcodes.ACC_INTERFACE | Opcodes.ACC_ABSTRACT, component, null, "java/lang/Object", null);
+        api.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT, "readFromNbt", tag, null, null).visitEnd();
+        api.visitEnd();
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "org/ladysnake/cca/impl/Holder", null, "java/lang/Object", null);
+        var m = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "load", "(L" + component + ";Lnet/minecraft/nbt/CompoundTag;)V", null, null);
+        m.visitCode();
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitMethodInsn(Opcodes.INVOKEINTERFACE, component, "readFromNbt", tag, true);
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(0, 0);
+        m.visitEnd();
+        w.visitEnd();
+        // the library's own container calls its own interface; the mod nests the library
+        byte[] library = FabricTranslator.zip(Map.of(component + ".class", api.toByteArray(), "org/ladysnake/cca/impl/Holder.class", w.toByteArray(), "fabric.mod.json",
+                bytes("{\"id\":\"cardinal-components-base\",\"version\":\"5.2.0\"}")));
+        Path jar = temp.resolve("mod.jar");
+        Files.write(jar, FabricTranslator.zip(Map.of("META-INF/jars/cca.jar", library, "fabric.mod.json",
+                bytes("{\"id\":\"mod\",\"version\":\"1\",\"depends\":{\"minecraft\":\"1.20.1\"},\"jars\":[{\"file\":\"META-INF/jars/cca.jar\"}]}"))));
+        assertEquals(java.util.Set.of(component), FabricTranslator.setWide(jar));
+        FabricTranslator translator = new FabricTranslator(ShimIndex.empty(), Files.createDirectory(temp.resolve("work")), table());
+        translator.add(jar);
+        var result = translator.translate(temp.resolve("out")).get(0);
+        assertNull(result.failure);
+        var nested = FabricTranslator.read(FabricTranslator.read(Files.readAllBytes(result.output)).get("META-INF/jars/cca.jar"));
+        var calls = java.util.Arrays.stream(method(node(nested.get("org/ladysnake/cca/impl/Holder.class")), "load").instructions.toArray())
+                .filter(i -> i instanceof org.objectweb.asm.tree.MethodInsnNode m2 && m2.name.equals("readFromNbt"))
+                .map(i -> ((org.objectweb.asm.tree.MethodInsnNode) i).desc).toList();
+        assertEquals(List.of("(Lnet/minecraft/nbt/CompoundTag;)V"), calls);
+    }
+
     private static byte[] small(String id, String other, String text) throws Exception {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, id + "/Main", null, other == null ? "java/lang/Object" : other + "/Main", null);
@@ -939,10 +1075,13 @@ class FabricTranslatorTest {
         installConnector(mods);
         Path placed = mods.resolve("my.jar");
         Files.write(placed, jar("~1.19"));
+        Properties without = new Properties();
+        without.setProperty(FabricSource.MC_1_19_2.configKey, "false");
+        FabricLane.configure(without);
         assertTrue(FabricLane.hint(placed).contains("versions.fabric1192=true"), FabricLane.hint(placed));
         FabricLane off = new FabricLane(table());
         off.collect(mods, true);
-        assertTrue(Files.exists(placed), "only 1.20.1 is on");
+        assertTrue(Files.exists(placed), "1.19.2 is switched off");
 
         installConnector1192(mods);
         assertEquals("", FabricLane.hint(placed));
@@ -996,8 +1135,9 @@ class FabricTranslatorTest {
         FabricSource.upgradeConfig(file);
         String upgraded = Files.readString(file);
         assertTrue(upgraded.contains("versions.fabric1201 = true\r\n"), upgraded);
-        assertTrue(upgraded.contains("versions.fabric1192 = false\r\n"), "still off by default");
-        assertEquals(written, upgraded.replaceFirst("# On by default[^\r\n]*\r\n", "").replace("fabric1201 = true", "fabric1201 = false"), "nothing else changes");
+        assertTrue(upgraded.contains("versions.fabric1192 = true\r\n"), upgraded);
+        assertEquals(written, upgraded.replaceAll("# On by default[^\r\n]*\r\n", "").replace("fabric1201 = true", "fabric1201 = false").replace("fabric1192 = true", "fabric1192 = false"),
+                "nothing else changes");
         // the player switches it off afterwards
         String own = upgraded.replace("fabric1201 = true", "fabric1201 = false");
         assertEquals(own, FabricSource.upgraded(own));
@@ -1008,12 +1148,11 @@ class FabricTranslatorTest {
     }
 
     @Test
-    void fabric1201And1165AreOnByDefaultAndLeaveOtherJarsAlone(@TempDir Path mods) throws Exception {
+    void everyVersionIsOnByDefaultAndOtherJarsAreLeftAlone(@TempDir Path mods) throws Exception {
         FabricLane.configure(new Properties());
-        for (FabricSource s : FabricSource.values()) assertEquals(s == FabricSource.MC_1_20_1 || s == FabricSource.MC_1_16_5, s.enabled(), s.mc);
+        for (FabricSource s : FabricSource.values()) assertTrue(s.enabled(), s.mc);
         Properties off = new Properties();
-        off.setProperty(FabricSource.MC_1_20_1.configKey, "false");
-        off.setProperty(FabricSource.MC_1_16_5.configKey, "false");
+        for (FabricSource s : FabricSource.values()) off.setProperty(s.configKey, "false");
         FabricLane.configure(off);
         assertFalse(FabricLane.enabled());
 
@@ -1021,7 +1160,6 @@ class FabricTranslatorTest {
         FabricLane.configure(new Properties());
         Files.write(mods.resolve("now.jar"), jar("1.21.1"));
         Files.write(mods.resolve("open.jar"), jar(">=1.16.2"));
-        Files.write(mods.resolve("old.jar"), jar("1.19.2"));
         Files.write(mods.resolve("forge.jar"), FabricTranslator.zip(Map.of("META-INF/mods.toml", bytes("modLoader=\"javafml\""),
                 "fabric.mod.json", bytes("{\"id\":\"both\",\"depends\":{\"minecraft\":\"1.16.5\"}}"))));
         FabricLane quiet = new FabricLane();
@@ -1029,18 +1167,61 @@ class FabricTranslatorTest {
         quiet.run(mods.resolve("cache"), ShimIndex.empty(), List.of(), "test");
         assertEquals(List.of(), quiet.notLoaded);
         assertEquals(List.of(), quiet.notices);
-        for (String name : List.of("now.jar", "open.jar", "old.jar", "forge.jar")) assertTrue(Files.exists(mods.resolve(name)), name);
+        for (String name : List.of("now.jar", "open.jar", "forge.jar")) assertTrue(Files.exists(mods.resolve(name)), name);
 
-        // a 1.16.5 jar without Connector: moved, one line for the player, one report line per jar
+        // jars of the older versions without Connector: moved, one line for the player, one report line per jar
         Files.write(mods.resolve("a.jar"), jar("1.16.5"));
         Files.write(mods.resolve("b.jar"), FabricTranslator.zip(Map.of("fabric.mod.json", bytes("{\"id\":\"other\",\"depends\":{\"minecraft\":\"1.16.x\"}}"))));
+        Files.write(mods.resolve("c.jar"), FabricTranslator.zip(Map.of("fabric.mod.json", bytes("{\"id\":\"third\",\"depends\":{\"minecraft\":\"1.19.2\"}}"))));
+        Files.write(mods.resolve("d.jar"), FabricTranslator.zip(Map.of("fabric.mod.json", bytes("{\"id\":\"fourth\",\"depends\":{\"minecraft\":\"1.18.2\"}}"))));
         FabricLane lane = new FabricLane();
         lane.collect(mods, true);
         lane.run(mods.resolve("cache"), ShimIndex.empty(), List.of(), "test");
         assertTrue(Files.exists(mods.resolve("fabric-1.16.5/a.jar")));
+        assertTrue(Files.exists(mods.resolve("fabric-1.19.2/c.jar")));
+        assertTrue(Files.exists(mods.resolve("fabric-1.18.2/d.jar")));
         assertEquals(1, lane.notices.size(), lane.notices.toString());
         assertTrue(lane.notices.get(0).contains("install Sinytra Connector and Forgified Fabric API"), lane.notices.get(0));
-        assertEquals(2, lane.notLoaded.size(), lane.notLoaded.toString());
+        assertEquals(4, lane.notLoaded.size(), lane.notLoaded.toString());
+    }
+
+    /** One of the two installed: the line asks for the other only, and nothing is handed to Connector. */
+    @Test
+    void oneOfConnectorAndFabricApiMissingIsNamed(@TempDir Path root) throws Exception {
+        for (String present : List.of("connector.jar", "api.jar")) {
+            Path mods = Files.createDirectories(root.resolve(present + "-only"));
+            installConnector(mods);
+            Files.delete(mods.resolve(present.equals("api.jar") ? "connector.jar" : "api.jar"));
+            Files.write(mods.resolve("mymod.jar"), jar("1.20.1"));
+            System.clearProperty(FabricLane.CONNECTOR_LOCATIONS);
+            FabricLane lane = new FabricLane();
+            lane.collect(mods, true);
+            lane.run(mods.resolve("cache"), ShimIndex.empty(), List.of(), "test");
+            String missing = present.equals("api.jar") ? "Sinytra Connector" : "Forgified Fabric API";
+            assertEquals(1, lane.notices.size(), lane.notices.toString());
+            assertTrue(lane.notices.get(0).contains("install " + missing + " for"), lane.notices.get(0));
+            assertEquals(1, lane.notLoaded.size(), lane.notLoaded.toString());
+            assertNull(System.getProperty(FabricLane.CONNECTOR_LOCATIONS));
+        }
+    }
+
+    /** legacy.autoSortMods=false: Connector would stop at the jar; the error names it and the folder. Without Connector nothing stops, so a warning. */
+    @Test
+    void aJarThatStaysInModsIsAnErrorThatNamesTheFolder(@TempDir Path root) throws Exception {
+        for (boolean withConnector : new boolean[] {true, false}) {
+            Path mods = Files.createDirectories(root.resolve("connector-" + withConnector));
+            installConnector(mods);
+            if (!withConnector) Files.delete(mods.resolve("connector.jar"));
+            Files.write(mods.resolve("old.jar"), jar("1.20.1"));
+            FabricLane lane = new FabricLane(table());
+            lane.collect(mods, false);
+            assertTrue(Files.exists(mods.resolve("old.jar")));
+            List<String> said = withConnector ? lane.errors : lane.notices;
+            assertEquals(1, said.size(), said.toString());
+            assertTrue(said.get(0).startsWith("mods/old.jar is a Fabric mod for Minecraft 1.20.1"), said.get(0));
+            assertTrue(said.get(0).contains("move it into mods/fabric-1.20.1/"), said.get(0));
+            assertEquals(List.of(), withConnector ? lane.notices : lane.errors);
+        }
     }
 
     @Test

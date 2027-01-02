@@ -40,6 +40,9 @@ public enum VanillaGuiOverlay {
     RECORD_OVERLAY("record_overlay", vanilla()),
     SLEEP_FADE("sleep_fade", vanilla());
 
+    /** NeoForge 20.2 and 20.4 named the F3 overlay this (Forge: {@code debug_text}): the same overlay, so that their mods' comparisons hold. */
+    public static final VanillaGuiOverlay DEBUG_SCREEN = DEBUG_TEXT;
+
     private final ResourceLocation id;
     private final ResourceLocation layer;
     private final NamedGuiOverlay type;

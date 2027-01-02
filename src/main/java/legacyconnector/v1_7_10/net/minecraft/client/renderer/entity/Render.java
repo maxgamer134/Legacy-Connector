@@ -17,7 +17,10 @@ public abstract class Render {
 
     public abstract void doRender(Entity entity, double x, double y, double z, float yaw, float partialTicks);
 
-    protected abstract ResourceLocation getEntityTexture(Entity entity);
+    /** Not abstract: renderers before Minecraft 1.6 bound their textures themselves and have no such method. */
+    protected ResourceLocation getEntityTexture(Entity entity) {
+        return null;
+    }
 
     protected void bindEntityTexture(Entity entity) {
         // Minecraft 1.5.2 and older: a mod entity names its texture by path ("texture" field / getTexture()); it wins over the renderer's default.

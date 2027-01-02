@@ -373,10 +373,14 @@ public abstract class Jei1122Host {
         legacy.addAll(registry.extraCategories);
         registry.resolvePending();
         java.util.Set<String> paths = new java.util.HashSet<>();
+        var mods = new java.util.LinkedHashMap<String, String>();
+        for (var mod : legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader.instance().getModList()) mods.put(mod.getModId(), mod.getName());
         for (IRecipeCategory<?> c : legacy) {
             try {
                 String uid = c.getUid();
-                String ns = sanitize(c.getModName() == null || c.getModName().isBlank() ? "legacy" : c.getModName());
+                String said = c.getModName(), mod = org.kylebeep.legacyconnector.core.CreatorMods.ofCategory(said, uid, mods);
+                String ns = mod != null ? sanitize(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.modernModId(mod))
+                        : sanitize(said == null || said.isBlank() ? "legacy" : said);
                 String path = sanitize(uid);
                 if (!paths.add(ns + ":" + path)) continue;
                 @SuppressWarnings("unchecked")

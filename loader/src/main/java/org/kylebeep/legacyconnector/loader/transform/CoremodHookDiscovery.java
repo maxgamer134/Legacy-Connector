@@ -89,7 +89,9 @@ public final class CoremodHookDiscovery {
 
         /**
          * The arithmetic instruction the transformer put right after the call ({@code fmul}: the value on the stack is combined with the hook's result
-         * without a helper method), or "" when there is none.
+         * without a helper method), or "" when there is none. {@code fmul_own}: the transformer also pushed every argument of the call itself (a local of
+         * the patched method, say the partial tick), so the value on the stack is no argument of the hook, whatever its types say. {@code _own}: the same
+         * where a helper of the mod's joins the two instead of an instruction.
          */
         public String combineOp() {
             // an instance hook: the place calls the getter for the receiver
@@ -120,11 +122,23 @@ public final class CoremodHookDiscovery {
                 }
             }
             if (!removed.isEmpty()) return "";
+            // a helper of the mod's instead of the instruction: ASMHelper.multiply(value, hook(partialTicks))
+            String answer = org.objectweb.asm.Type.getReturnType(desc).getDescriptor();
+            boolean helper = next.startsWith("invokestatic ") && next.endsWith("(" + answer + answer + ")" + answer);
+            if (helper) return asksWithItsOwn(at) ? "_own" : "";
             if (!next.matches("[ifd](mul|div|add|sub)|iand|ior|ixor")) return "";
             // Only record the simple proven shape: DUP, reference-argument loads, hook, operation. Other stack edits are not inferred.
             boolean duplicate = !added.isEmpty() && added.getFirst().equals("dup")
                     && added.subList(1, at).stream().allMatch(s -> s.matches("aload \\d+"));
-            return duplicate ? next + "_dup" : next;
+            if (duplicate) return next + "_dup";
+            return asksWithItsOwn(at) ? next + "_own" : next;
+        }
+
+        /** Whether the transformer pushed every argument of the call itself and one could be mistaken for the value: one of the type the hook answers. */
+        private boolean asksWithItsOwn(int at) {
+            int params = org.objectweb.asm.Type.getArgumentTypes(desc).length;
+            return java.util.Arrays.asList(org.objectweb.asm.Type.getArgumentTypes(desc)).contains(org.objectweb.asm.Type.getReturnType(desc))
+                    && at >= params && added.subList(at - params, at).stream().allMatch(s -> s.matches("[ailfd]load \\d+") || isConstant(s));
         }
 
         /**

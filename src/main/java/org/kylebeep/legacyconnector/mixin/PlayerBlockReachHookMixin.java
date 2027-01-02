@@ -22,6 +22,7 @@ public abstract class PlayerBlockReachHookMixin {
         // a mod's PlayerControllerMP subclass answers the client reach itself
         if (((Player) (Object) this) == net.minecraft.client.Minecraft.getInstance().player) {
             cir.setReturnValue(org.kylebeep.legacyconnector.v1_7_10.client.LegacyRendererOverrides.blockReach(cir.getReturnValue()));
+            cir.setReturnValue(org.kylebeep.legacyconnector.v1_12_2.client.ClientReach1122.blockReach(cir.getReturnValue()));
         }
     }
 }

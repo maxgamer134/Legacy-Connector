@@ -1,0 +1,24 @@
+# 1.16.5 recipe viewer plugins (JEI 7: category ids, setIngredients and an IRecipeLayout; recipes registered by id) on today's JEI. Every category of the two
+# mods is there, has recipes, and the slots of its first recipe hold ingredients on both sides (a fuel's page has no product); one page of each is opened and shot.
+mods: 1.16.5 ImmersiveEngineering-1.16.5
+mods: 1.16.5 SecurityCraft
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge
+world: minecraft:flat
+wait 100
+js jeiSlots=function(ns){var r='';mc.executeBlocking(function(){try{var rt=Java.type('mezz.jei.common.Internal').getJeiRuntime(),rm=rt.getRecipeManager(),none=rt.getJeiHelpers().getFocusFactory().getEmptyFocusGroup(),l=rm.createRecipeCategoryLookup().get().toList(),ok=0,bad=[];for(var i=0;i<l.size();i++){var c=l.get(i),t=c.getRecipeType(),uid=String(t.getUid());if(uid.indexOf(ns+':')!=0)continue;var q=rm.createRecipeLookup(t).get().toList();if(q.size()==0){bad.push(uid+' empty');continue;}var o=rm.createRecipeLayoutDrawable(c,q.get(0),none);if(!o.isPresent()){bad.push(uid+' no layout');continue;}var v=o.get().getRecipeSlotsView().getSlotViews(),a=0,b=0;for(var k=0;k<v.size();k++){var s=v.get(k);if(!s.getAllIngredients().findAny().isPresent())continue;if(String(s.getRole())=='INPUT')a++;if(String(s.getRole())=='OUTPUT')b++;}if(a>0&&(b>0||/_fuel$/.test(uid)))ok++;else bad.push(uid+' in='+a+' out='+b);}r='SLOTS '+ns+' ok='+ok+' bad='+bad.length+' '+bad.join(', ');}catch(e){r='ERR '+e;}});log.info(r);return r;}; jeiShow=function(ns){var r='';mc.executeBlocking(function(){try{var rt=Java.type('mezz.jei.common.Internal').getJeiRuntime(),l=rt.getRecipeManager().createRecipeCategoryLookup().get().toList();r='none';for(var i=0;i<l.size();i++){var t=l.get(i).getRecipeType();if(String(t.getUid()).indexOf(ns+':')!=0)continue;rt.getRecipesGui().showTypes(Java.type('java.util.List').of(t));r='SHOWN '+t.getUid();break;}}catch(e){r='ERR '+e;}});return r;}; 'ready'
+expect ^SLOTS immersiveengineering ok=[1-9]\d* bad=0 :: jeiSlots('immersiveengineering')
+expect ^SLOTS securitycraft ok=[1-9]\d* bad=0 :: jeiSlots('securitycraft')
+# The Alloy Kiln names its results by tag, read while the recipes load: they were the "Empty Tag" barrier. No slot of either mod holds one.
+js jeiBarriers=function(ns){var r='';mc.executeBlocking(function(){try{var rt=Java.type('mezz.jei.common.Internal').getJeiRuntime(),rm=rt.getRecipeManager(),none=rt.getJeiHelpers().getFocusFactory().getEmptyFocusGroup(),l=rm.createRecipeCategoryLookup().get().toList(),n=0,bad=[];for(var i=0;i<l.size();i++){var c=l.get(i),t=c.getRecipeType(),uid=String(t.getUid());if(uid.indexOf(ns+':')!=0)continue;var q=rm.createRecipeLookup(t).get().toList();for(var j=0;j<q.size();j++){var o=rm.createRecipeLayoutDrawable(c,q.get(j),none);if(!o.isPresent())continue;n++;var v=o.get().getRecipeSlotsView().getSlotViews(),hit=false;for(var k=0;k<v.size();k++){if(v.get(k).getItemStacks().anyMatch(function(s){return String(s.getItem())=='minecraft:barrier';}))hit=true;}if(hit&&bad.length<5)bad.push(uid+'#'+j);}}r='BARRIERS '+ns+' pages='+n+' bad='+bad.length+' '+bad.join(', ');}catch(e){r='ERR '+e;}});log.info(r);return r;}; 'ready'
+expect ^BARRIERS immersiveengineering pages=[1-9]\d* bad=0 :: jeiBarriers('immersiveengineering')
+expect ^SHOWN immersiveengineering: :: jeiShow('immersiveengineering')
+wait 20
+shot jei7-ie
+close
+wait 5
+expect ^SHOWN securitycraft: :: jeiShow('securitycraft')
+wait 20
+shot jei7-securitycraft
+logabsent Caught an error from mod plugin: class (blusunrize|net\.geforcemods)
+logabsent NoSuchMethodError|AbstractMethodError

@@ -42,6 +42,19 @@ class BlendedDepthWrite1710Test {
         assertTrue(type(false, false).contains("legacy_depth_515_c15"), type(false, false));
     }
 
+    /** A solid core that writes depth, then an added-light shell without: the core keeps the game's type, the shell carries mask and blend. */
+    @Test
+    void aShellAddedOverASolidCoreCarriesItsMaskAndBlend() {
+        String core = type(false, true);
+        RenderContext.resetState();
+        RenderContext.setBlend(true);
+        RenderContext.setBlendFunc(1, 1);
+        RenderContext.setDepthWrite(false);
+        String shell = RenderContext.userAttributeType(t -> t).toString();
+        assertFalse(core.contains("legacy_depth"), core);
+        assertTrue(shell.contains("legacy_depth_515_c15") && shell.contains("legacy_blend_1_1"), shell);
+    }
+
     @Test
     void otherWorldGeometryKeepsTheGamesType() {
         assertFalse(type(true, true).contains("legacy_depth"), type(true, true));

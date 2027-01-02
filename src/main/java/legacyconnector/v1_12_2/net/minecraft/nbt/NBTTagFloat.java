@@ -16,7 +16,7 @@ public class NBTTagFloat extends NBTPrimitive {
     }
 
     @Override
-    public NBTBase copy() {
+    public NBTTagFloat copy() {
         return new NBTTagFloat(data);
     }
 

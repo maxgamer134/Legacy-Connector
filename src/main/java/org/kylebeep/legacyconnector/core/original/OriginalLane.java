@@ -45,6 +45,14 @@ public interface OriginalLane {
      */
     default void restored(CompoundTag hosted, CompoundTag kept) {}
 
+    /**
+     * The numbers of a save that a mod brings along and puts into its dimension's folder: the ones the original game gave that mod's blocks and
+     * items in a world of its own. Null when this platform cannot tell.
+     */
+    default OriginalIds shippedIds(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+        return null;
+    }
+
     /** The modern state of the mod block of that name and metadata; null when this platform has no such block. */
     BlockState block(String name, int meta);
 

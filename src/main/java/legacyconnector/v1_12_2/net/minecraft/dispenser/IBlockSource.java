@@ -17,7 +17,10 @@ public interface IBlockSource extends ILocatableSource {
 
     BlockPos getBlockPos();
 
-    IBlockState getBlockState();
+    /** Not abstract: Minecraft 1.9 added it, so a block source of a 1.8.9 jar has none. */
+    default IBlockState getBlockState() {
+        return getWorld().getBlockState(getBlockPos());
+    }
 
     <T extends TileEntity> T getBlockTileEntity();
 

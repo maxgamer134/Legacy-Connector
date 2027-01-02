@@ -490,11 +490,19 @@ public final class DeferredGenWrites {
         int source = source(name);
         Run run = RUN.get();
         if (run == null) {
+            if (name == null && !loggedSources.contains("?")) name = modCaller();
             if (loggedSources.add(name == null ? "?" : name)) logFirst(level, name, pos);
             if (!queue(level, key(pos), w -> merge(w, pos.getX(), pos.getY(), pos.getZ(), value, source, true, false))) dropped(name, 1);
             return;
         }
-        if (run.name == null) run.name = name;
+        if (run.name == null) {
+            // a biome's decorator or a structure piece runs under no guard that names it: the mod's class that is writing, asked once a run
+            if (name == null && !run.asked) {
+                run.asked = true;
+                name = modCaller();
+            }
+            run.name = name;
+        }
         Waiting w = run.top().at(level, key(pos));
         // the run is held no larger than the queue would let it grow
         int before = w.blocks.size();
@@ -504,6 +512,13 @@ public final class DeferredGenWrites {
         }
         merge(w, pos.getX(), pos.getY(), pos.getZ(), value, source, false, false);
         run.blocks += w.blocks.size() - before;
+    }
+
+    /** The nearest class of a mod on this thread's stack, or null: who to name in a log line. */
+    private static String modCaller() {
+        return StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk(frames -> frames
+                .filter(f -> org.kylebeep.legacyconnector.core.degraded.DegradedOwners.ofMod(f.getDeclaringClass()) != null)
+                .findFirst().map(StackWalker.StackFrame::getClassName).orElse(null));
     }
 
     private static void logFirst(ServerLevel level, String name, BlockPos pos) {
@@ -995,6 +1010,8 @@ public final class DeferredGenWrites {
         final java.util.List<Object[]> entities = new java.util.ArrayList<>();
         /** The generator that wrote first, the packed blocks held (over all layers) and those that found no room. */
         String name;
+        /** Whether the stack was asked for a name already. */
+        boolean asked;
         int blocks;
         int dropped;
 
@@ -1606,6 +1623,7 @@ public final class DeferredGenWrites {
                 if (!fits(value, () -> region.getBlockState(pos))) return;
                 if (value >= 0) {
                     BlockState next = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$deepslateOre(region, stateOf(value), pos, true);
+                    if (intoStructure(level, region, pos, next, source)) return;
                     placeInRegion(region, pos, next, (value & FROM_WALLS) != 0, (value & SET_AGAIN) != 0);
                     if (next.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) fluids.add(pos);
                 } else {
@@ -1671,6 +1689,18 @@ public final class DeferredGenWrites {
                 }
             }
         }
+    }
+
+    private static volatile boolean keptOut;
+
+    /** A named generator's write only: what a tile entity left for its own unloaded chunk has no source, and is placed. */
+    private static boolean intoStructure(ServerLevel level, net.minecraft.world.level.LevelReader there, BlockPos pos, BlockState next, int source) {
+        if (source == 0 || !org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.refusesHeld(level, there, pos, next)) return false;
+        if (!keptOut) {
+            keptOut = true;
+            LOG.info("A legacy generator's late write into a modern structure is left out (first: {} at {})", next.getBlock(), pos);
+        }
+        return true;
     }
 
     /**
@@ -1837,9 +1867,10 @@ public final class DeferredGenWrites {
                 BlockState current = value < 0 ? level.getBlockState(pos) : null;
                 BlockState next = value >= 0 ? settle(level, pos, legacyconnector.v1_7_10.net.minecraft.world.World.mcc$deepslateOre(level, stateOf(value), pos, true), (value & FROM_WALLS) != 0)
                         : BlockBridge.withMeta(current, -1 - value);
-                if (next == current) return;
+                if (next == current || value >= 0 && intoStructure(level, level, pos, next, source)) return;
                 boolean swap = swaps(level, pos);
                 if (swap && !takeOver(level, pos)) return;
+                if (source != 0 && value >= 0 && next.hasBlockEntity()) org.kylebeep.legacyconnector.core.FirstTickHold.mark(level, pos);
                 WaitingBlockReach.placing(level, next.getBlock(), pos.getX(), pos.getZ(), () -> {
                     boolean spawner = value >= 0 && next.is(net.minecraft.world.level.block.Blocks.SPAWNER) && org.kylebeep.legacyconnector.core.PlacedSpawner.made(level.getBlockState(pos), next);
                     boolean set = swap ? org.kylebeep.legacyconnector.core.UnloadingChunk.swapping(pos, () -> level.setBlock(pos, next, WRITE_FLAGS))

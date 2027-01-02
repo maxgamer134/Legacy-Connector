@@ -81,6 +81,31 @@ public class SPacketSpawnObject implements Packet<INetHandlerPlayClient> {
         this.data = dataIn;
     }
 
+    /** Angles in 256ths of a turn, speeds in 1/8000 blocks per tick, as 1.12 sent them. */
+    public int getPitch() {
+        return mcc$entity == null ? 0 : (int) (mcc$entity.getXRot() * 256.0F / 360.0F);
+    }
+
+    public int getYaw() {
+        return mcc$entity == null ? 0 : (int) (mcc$entity.getYRot() * 256.0F / 360.0F);
+    }
+
+    public int getSpeedX() {
+        return mcc$entity == null ? 0 : mcc$speed(mcc$entity.getDeltaMovement().x);
+    }
+
+    public int getSpeedY() {
+        return mcc$entity == null ? 0 : mcc$speed(mcc$entity.getDeltaMovement().y);
+    }
+
+    public int getSpeedZ() {
+        return mcc$entity == null ? 0 : mcc$speed(mcc$entity.getDeltaMovement().z);
+    }
+
+    private static int mcc$speed(double motion) {
+        return (int) (Math.max(-3.9D, Math.min(3.9D, motion)) * 8000.0D);
+    }
+
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
         // read by the modern client from the modern packet

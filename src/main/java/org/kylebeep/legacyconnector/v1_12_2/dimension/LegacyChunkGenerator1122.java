@@ -734,6 +734,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
                 }
             }
         }
+        org.kylebeep.legacyconnector.core.DoorHalves.pairAll(chunk);
         org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.intoChunk(chunk, generated);
         if (chunk instanceof net.minecraft.world.level.chunk.ProtoChunk proto) org.kylebeep.legacyconnector.v1_12_2.bridge.GeneratedEntities1122.intoChunk(proto, generated);
         // the overworld of a world type reaches down to -64 in 1.21.1, legacy terrain starts at y=0: deepslate and a bedrock floor under a solid column

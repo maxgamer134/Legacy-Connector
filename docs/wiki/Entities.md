@@ -163,6 +163,12 @@ to do in. The game's own slimes, seen through these classes, keep the game's beh
 - **Animals** of 1.7.10 spawn on grass in a light above 8, and in 1.12.2 also only where `EntityCreature` allows it. The creatures of a new chunk are not asked in
   1.7.10 (`SpawnerAnimals.performWorldGenSpawning` did not ask either).
 
+## Walking speed of mobs on the old AI (1.6.4 and 1.7.10)
+A mob whose class answers `isAIEnabled()` with false and names no speed has `movementSpeed` 0.1, as the original's `applyEntityAttributes`
+set it; the attribute's own 0.7 is for the new AI. The old AI puts the attribute's value into `moveForward` every tick, so with 0.7 such a mob
+ran seven times as fast. A mob saved with 0.7 by an earlier build gets the 0.1 back when it is loaded. Mods for 1.5.2 and older are not
+touched: their `moveSpeed` was 0.7 and drove the old AI as it is.
+
 ## Mobs of 1.6.4 and older mods
 
 - **Spawn weights.** 1.7 multiplied the overworld's monster weights by ten (zombie 10 to 100). A monster a 1.0 to 1.6.4 mod adds with its own number gets the same factor

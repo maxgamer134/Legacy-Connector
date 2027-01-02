@@ -606,6 +606,11 @@ public final class RemovedCalls1201 {
         return new net.minecraft.world.level.ChunkPos(region.cache.minX, region.cache.minZ);
     }
 
+    /** {@code WorldGenRegion.lastPos} (1.20.1 field): the highest chunk of the region's cache. */
+    public static net.minecraft.world.level.ChunkPos worldGenLastPos(net.minecraft.server.level.WorldGenRegion region) {
+        return new net.minecraft.world.level.ChunkPos(region.cache.minX + region.cache.sizeX - 1, region.cache.minZ + region.cache.sizeZ - 1);
+    }
+
     /** {@code WorldGenRegion.size} (1.20.1 field): the region's width in chunks. */
     public static int worldGenSize(net.minecraft.server.level.WorldGenRegion region) {
         return region.cache.sizeX;

@@ -200,8 +200,8 @@ public final class SpriteSheets147 {
         if (override != null) return override;
         if (norm.equals(TERRAIN) || norm.equals(ITEMS)) {
             String name = vanillaName(norm.equals(TERRAIN), index);
-            if (name == null) return "minecraft:missingno";
-            return Assets1710.texture("minecraft:" + name, norm.equals(TERRAIN));
+            // a tile the game's sheet has no name for is one a jar drew into its copy of the sheet (the loader's OldGameTextures), else there is none
+            if (name != null) return Assets1710.texture("minecraft:" + name, norm.equals(TERRAIN));
         }
         return Assets1710.texture("legacy147:" + slug(norm) + "/" + index, true);
     }
@@ -340,6 +340,12 @@ public final class SpriteSheets147 {
     private static volatile Map<String, Integer> terrainIndex;
 
     /** The {@code /terrain.png} tile of a vanilla block texture by its 1.7.10 name ("cobblestone"), -1 when the sheet has no such tile. */
+    public static int terrainIndexOf(String legacyName, String textureName) {
+        int index = terrainIndexOf(legacyName);
+        // the sheet names tiles as textures were named, which for some blocks is not the block's name (mossy_cobblestone, cobblestone_mossy)
+        return index >= 0 ? index : terrainIndexOf(textureName);
+    }
+
     public static int terrainIndexOf(String legacyName) {
         if (legacyName == null) return -1;
         Map<String, Integer> map = terrainIndex;

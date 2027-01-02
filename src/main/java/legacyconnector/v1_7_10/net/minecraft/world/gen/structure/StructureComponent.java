@@ -40,7 +40,9 @@ public abstract class StructureComponent {
         return tag;
     }
 
-    protected abstract void writeStructureToNBT(NBTTagCompound tag);
+    /** Not abstract, like its reader: pieces of mods older than Minecraft 1.6 were never saved and have neither method. */
+    protected void writeStructureToNBT(NBTTagCompound tag) {
+    }
 
     public void func_143009_a(World world, NBTTagCompound tag) {
         if (tag.hasKey("BB")) this.boundingBox = new StructureBoundingBox(tag.getIntArray("BB"));
@@ -49,7 +51,8 @@ public abstract class StructureComponent {
         this.readStructureFromNBT(tag);
     }
 
-    protected abstract void readStructureFromNBT(NBTTagCompound tag);
+    protected void readStructureFromNBT(NBTTagCompound tag) {
+    }
 
     public void buildComponent(StructureComponent parent, List list, Random rand) {
     }

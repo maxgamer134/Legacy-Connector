@@ -1,0 +1,21 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.20.6: the content mods of suite mc1206 (the libraries they need come with it).
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned from other suites and scenes (jars/drive-mc1206.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.20.6 sota-1.0.29-neoforge-1.20.6.jar
+1.20.6 Bliss - v0.0.6 [Neoforge, 1.20.6, Release].jar
+1.20.6 giraffemod-1.20.6-1.2.8.jar
+1.20.6 bmclive-1.0.0-neoforge-1.20.6.jar
+1.20.6 BetterPotions 1.1.0..008 for 1.20.6.jar
+1.20.6 the_american_dream-1.0.2-neoforge-1.20.6.jar
+1.20.6 YouAreHere-1.20.6-6.0.0.jar
+1.20.6 armoreddoggo-neoforge-1.20.6-0.2.0.jar
+1.20.6 elemental_odyssey-1.0.0-neoforge-1.20.6.jar
+1.20.6 invisible-item-frame-1.1+1.20.6-neoforge.jar
+1.20.6 throwablebricks-1.1.0.jar
+1.20.6 chestinvsort-1.20.6-1.2.0.jar
+1.20.6 wolfvarianteggs-1.2-forge-mc1.21.jar
+1.20.6 BeeFix-1.20.6-1.0.7.jar
+lib geckolib-neoforge-1.21.1-4.9.6.jar

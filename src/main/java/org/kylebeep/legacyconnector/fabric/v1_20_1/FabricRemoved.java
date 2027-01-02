@@ -84,4 +84,10 @@ public final class FabricRemoved {
     public static EquipmentSlot getPreferredEquipmentSlot(EquipmentSlotProvider provider, ItemStack stack) {
         return provider.getPreferredEquipmentSlot(null, stack);
     }
+
+    /** {@code FabricShaderProgram.rewriteAsId(input, containingPath)}: the input with the path's namespace in front, as a string. */
+    public static String rewriteAsId(String input, String containingPath) {
+        net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.parse(containingPath);
+        return id.withPath(input.replace(containingPath, id.getPath())).toString();
+    }
 }

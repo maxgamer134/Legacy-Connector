@@ -8,7 +8,12 @@ import org.lwjgl.glfw.GLFW;
 import org.slf4j.LoggerFactory;
 
 /** A modern screen showing a b1.7.3 {@code GuiScreen} without container (a timer's settings, a naming screen): it draws, ticks and gets input. */
-public class LegacyB173PlainScreen extends Screen {
+public class LegacyB173PlainScreen extends Screen implements org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return legacy();
+    }
+
     private final legacyconnector.vb1_7_3.net.minecraft.client.gui.screen.Screen gui;
     private final Screen returnScreen;
     private boolean failed;

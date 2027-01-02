@@ -20,6 +20,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
+import org.kylebeep.legacyconnector.fabric.v1_20_1.LegacyPacketContext;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.ToolType1165;
 import org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171;
@@ -114,5 +115,30 @@ public final class FabricObjects1165 {
 
     public static Stream<Player> around(Level level, BlockPos pos, double radius) {
         return world(level).filter(p -> p.distanceToSqr(pos.getX(), pos.getY(), pos.getZ()) <= radius * radius);
+    }
+
+    // ---- the interface Fabric API 1.16's registry sync put on every registry
+
+    /**
+     * {@code ((FabricRegistry) registry).build(attributes)}: the attributes said whether the ids are sent to clients and saved with the world, which
+     * NeoForge decides for the registries it knows. A mod's registry keeps working as a registry without them.
+     */
+    public static void buildRegistry(net.minecraft.core.Registry<?> registry, java.util.Set<?> attributes) {}
+
+    /** {@code PacketContext.getPacketEnvironment}: the side the message arrived on. */
+    public static Object packetEnvironment(Object context) {
+        try {
+            Class<?> type = Class.forName("net.fabricmc.api.EnvType", false, FabricObjects1165.class.getClassLoader());   // Fabric Loader's, not compiled against
+            return side(type, ((LegacyPacketContext) context).getPlayer() instanceof ServerPlayer);
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    static Object side(Class<?> type, boolean server) {
+        for (Object side : type.getEnumConstants()) {
+            if (((Enum<?>) side).name().equals(server ? "SERVER" : "CLIENT")) return side;
+        }
+        throw new IllegalStateException("No side in " + type);
     }
 }

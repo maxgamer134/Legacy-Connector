@@ -1,0 +1,51 @@
+# The 1.20.4 lane in a client: two mods made only for 1.20.4 (NeoForge). The Vegan Option: its creative tab, its composter placed and opened; Messy Mod: a creature in view.
+# Then the world is closed and opened again: the player's variables of Messy Mod and HalfHeart are still there.
+# judge: the tab shows items with textures; the composter has its own textures and screen; the Messian stands there with its skin, not black and purple.
+mods: 1.20.4 VeganOption-mc1.20.4-0.8.0
+mods: 1.20.4 messymod 14.7
+mods: 1.20.4 halfheart-1.0.0-neoforge-1.20.4
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -8 148 -4 8 148 14 minecraft:stone
+cmd /fill -8 149 -4 8 156 14 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 30
+wait 60
+expect ^missing none$ :: (function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),IS=Java.type('net.minecraft.world.item.ItemStack'),M=Java.type('net.minecraft.world.level.block.RenderShape').MODEL,no=mc.getModelManager().getMissingModel(),bad=[],blocks=0,items=0,names=['veganoption','messy_mod'];function gone(m){return m==no||String(m.getParticleIcon().contents().name()).indexOf('missingno')>=0;}B.BLOCK.keySet().stream().filter(function(k){return names.indexOf(String(k.getNamespace()))>=0;}).forEach(function(k){var s=B.BLOCK.get(k).defaultBlockState();if(s.getRenderShape()==M){blocks++;if(gone(mc.getBlockRenderer().getBlockModel(s)))bad.push('block '+k);}});B.ITEM.keySet().stream().filter(function(k){return names.indexOf(String(k.getNamespace()))>=0;}).forEach(function(k){items++;if(mc.getItemRenderer().getModel(new IS(B.ITEM.get(k)),mc.level,null,0)==no)bad.push('item '+k);});return (blocks>0&&items>0?'':'nothing registered ')+'missing '+(bad.length==0?'none':bad.length+': '+bad.join(', '));})()
+creative
+wait 10
+inv
+wait 20
+expect ^tab items [1-9]\d*$ :: (function(){var S=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB,T=Java.type('net.minecraft.world.item.CreativeModeTab'),m=S.class.getDeclaredMethod('selectTab',T.class);m.setAccessible(true);var found=null,it=R.keySet().iterator();while(it.hasNext()){var k=it.next();if(String(k.getNamespace())=='veganoption'&&found==null)found=R.get(k);}if(found==null)return 'no tab';m.invoke(mc.screen,found);return 'tab items '+found.getDisplayItems().size();})()
+wait 20
+shot tab
+cmd /gamemode survival @s
+wait 10
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+wait 10
+cmd /clear @s
+slot 0
+cmd /setblock 0 149 0 veganoption:composter
+wait 40
+shot block
+use
+wait 20
+expect Composter :: String(mc.screen==null?'no screen':mc.screen.getClass().getName())
+wait 20
+shot screen
+js mc.execute(function(){mc.player.closeContainer();}); 'closed'
+wait 10
+cmd /summon messy_mod:messy_mob 0.5 149 7.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /tp @s 0.5 150 1.5 0 10
+wait 40
+expect ^seen [1-9]\d*$ :: (function(){var n=0,it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(e.getType().toShortString())=='messy_mob')n++;}return 'seen '+n;})()
+shot entity
+# the variables of the two MCreator mods are saved with the player (their serializeNBT has no registry provider) and read back
+expect ^vars 7 true$ :: (function(){var o='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),a=p.getData(Java.type('leon.messymod.network.MessyModModVariables').PLAYER_VARIABLES.get()),b=p.getData(Java.type('net.mcreator.halfheart.network.HalfheartModVariables').PLAYER_VARIABLES.get());a.KillBossNumber=7;b.halfaheart=true;o='vars '+a.KillBossNumber+' '+b.halfaheart;}catch(x){o='failed '+x;}});return o;})()
+reload
+wait 60
+expect ^vars 7 true$ :: (function(){var o='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),a=p.getData(Java.type('leon.messymod.network.MessyModModVariables').PLAYER_VARIABLES.get()),b=p.getData(Java.type('net.mcreator.halfheart.network.HalfheartModVariables').PLAYER_VARIABLES.get());o='vars '+a.KillBossNumber+' '+b.halfaheart;}catch(x){o='failed '+x;}});return o;})()
+logabsent AbstractMethodError
+logabsent NullPointerException
+logabsent failed and is left out

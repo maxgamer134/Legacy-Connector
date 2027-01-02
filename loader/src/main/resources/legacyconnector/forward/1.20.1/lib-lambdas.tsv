@@ -28,3 +28,11 @@ dev/architectury/event/events/client/ClientGuiEvent$ScreenRenderPost	render	(Lne
 net/minecraft/client/sounds/SoundEventListener	onPlaySound	(Lnet/minecraft/client/resources/sounds/SoundInstance;Lnet/minecraft/client/sounds/WeighedSoundEvents;)V	(Lnet/minecraft/client/resources/sounds/SoundInstance;Lnet/minecraft/client/sounds/WeighedSoundEvents;F)V	-	0,1
 # a menu factory written as a lambda of Forge's IForgeMenuType itself: 1.21.1 hands a RegistryFriendlyByteBuf
 net/neoforged/neoforge/common/extensions/IMenuTypeExtension	create	(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/network/FriendlyByteBuf;)Ljava/lang/Object;	(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/network/RegistryFriendlyByteBuf;)Ljava/lang/Object;	-,-,-
+# the sprite loader's supplier is handed the resource loader since 1.21 (a mod that loaded its sprite itself ignores it)
+net/minecraft/client/renderer/texture/atlas/SpriteSource$SpriteSupplier	get	()Ljava/lang/Object;	apply(Ljava/lang/Object;)Ljava/lang/Object;	-
+# a recipe grid filled by a lambda: addItemToSlot is handed the item itself where it took the ingredient iterator
+net/minecraft/recipebook/PlaceRecipe	addItemToSlot	(Ljava/util/Iterator;IIII)V	(Ljava/lang/Object;IIII)V	OverrideBridges1201.iteratorOf,-,-,-,-
+# a recipe check written as a lambda: 1.21.1 hands the recipe input and expects the recipe's holder
+net/minecraft/world/item/crafting/RecipeManager$CachedCheck	getRecipeFor	(Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;)Ljava/util/Optional;	(Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/world/level/Level;)Ljava/util/Optional;	BridgeHelpers.container,-,AbstractGaps1201.recipeHolderOptional
+# an advancement requirements strategy written as a lambda: the method is create and answers the requirements object
+net/minecraft/advancements/AdvancementRequirements$Strategy	createRequirements	(Ljava/util/Collection;)[[Ljava/lang/String;	create(Ljava/util/Collection;)Lnet/minecraft/advancements/AdvancementRequirements;	-,AbstractGaps1201.requirements

@@ -349,8 +349,20 @@ public final class Vanilla1122 {
      */
     private static Item wrapForeign(net.minecraft.world.item.Item modern) {
         Item i = wrap(modern);
+        if (modern != null && oldName(modern) == null) laterStacking(i, modern);
         if (org.kylebeep.legacyconnector.core.crossversion.CrossVersion.foreignSubtypes("1.12.2", modern)) i.setHasSubtypes(true);
         return i;
+    }
+
+    /**
+     * An item 1.12.2 had not (a crossbow, a modern mod's drill) stacks and wears as it does today: it answered 64 and no durability, so an old mod's
+     * inventory took two of a thing that does not stack.
+     */
+    private static void laterStacking(Item i, net.minecraft.world.item.Item modern) {
+        var stack = new net.minecraft.world.item.ItemStack(modern);
+        if (stack.isEmpty()) return;
+        i.setMaxStackSize(stack.getMaxStackSize());
+        if (stack.getMaxDamage() > 0) i.setMaxDamage(stack.getMaxDamage());
     }
 
     /** Block items become {@code ItemBlock}s over the legacy block (mods cast them: Thermal Expansion's tapper). */
@@ -839,7 +851,16 @@ public final class Vanilla1122 {
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment enchantment(String field) {
-        var e = new VanillaEnchantment1122(field);
+        // the ones with a class of their own here are made as that class: mods ask whether an enchantment is one
+        legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment e = switch (field) {
+            case "SILK_TOUCH" -> legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentUntouching.mcc$vanilla();
+            case "EFFICIENCY" -> legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentDigging.mcc$vanilla();
+            case "MENDING" -> legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentMending.mcc$vanilla();
+            case "FLAME" -> legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentArrowFire.mcc$vanilla();
+            case "BINDING_CURSE" -> legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentBindingCurse.mcc$vanilla();
+            case "VANISHING_CURSE" -> legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentVanishingCurse.mcc$vanilla();
+            default -> new VanillaEnchantment1122(field);
+        };
         e.setRegistryName("minecraft", field.toLowerCase(java.util.Locale.ROOT));
         Registries1122.ENCHANTMENTS.registerVanilla(e);
         return e;
@@ -1756,6 +1777,11 @@ public final class Vanilla1122 {
 
     /** A vanilla item as a legacy object. */
     public static final class VanillaItem extends Item {
+        /** An item that came later answers as today; one 1.12.2 had keeps its answer (horse armor was not enchantable then). */
+        @Override
+        public int getItemEnchantability() {
+            return mcc$modern instanceof net.minecraft.world.item.Item m && oldName(m) == null ? new net.minecraft.world.item.ItemStack(m).getEnchantmentValue() : 0;
+        }
     }
 
     /**

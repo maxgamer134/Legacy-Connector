@@ -248,6 +248,13 @@ public final class TargetRemap {
         }
 
         /** The old parameters were supertypes of the new ones ({@code FriendlyByteBuf} became {@code RegistryFriendlyByteBuf}): the new argument is passed as it is. */
+        /** Whether the hook is at a call of a class whose calls the old body made and the new one does not ({@code gone=owner}): the row is not for it. */
+        boolean lacksCall(String atTarget) {
+            if (atTarget == null) return false;
+            for (String f : flags) if (f.startsWith("gone=") && atTarget.startsWith("L" + f.substring(5) + ";")) return true;
+            return false;
+        }
+
         public boolean narrowed() {
             return flags.contains("narrowed");
         }

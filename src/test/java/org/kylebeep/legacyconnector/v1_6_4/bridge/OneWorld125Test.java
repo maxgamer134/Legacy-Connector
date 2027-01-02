@@ -119,6 +119,26 @@ class OneWorld125Test {
         assertTrue(server.getBlockState(AT).isAir());
     }
 
+    /** A GUI shown over the server's tile entity (RedPower's Assembler) tells the neighbours of the server's world from the client's thread. */
+    @Test
+    void whatAGuiTellsTheServersWorldIsToldOnItsThread() throws Exception {
+        serverThreadIs(new Thread());
+        World real = World.mcc$wrap(server);
+        OneWorld125.enter();
+        try {
+            real.notifyBlocksOfNeighborChange(1, 64, 1, GLOWSTONE);
+            real.notifyBlocksOfNeighborChange(1, 64, 1, GLOWSTONE, 0);
+            real.notifyBlockOfNeighborChange(1, 64, 1, GLOWSTONE);
+            real.markBlockForUpdate(1, 64, 1);
+        } finally {
+            OneWorld125.exit();
+        }
+        var field = net.minecraft.util.thread.BlockableEventLoop.class.getDeclaredField("pendingRunnables");
+        field.setAccessible(true);
+        assertEquals(4, ((Queue<?>) field.get(game)).size());
+        ((Queue<?>) field.get(game)).clear();
+    }
+
     /** An item with the view slot, which a mixin gives every entity in the game. */
     private static final class Slotted extends net.minecraft.world.entity.item.ItemEntity implements org.kylebeep.legacyconnector.core.perf.LegacySlot {
         private Object view;

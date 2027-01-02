@@ -1,0 +1,14 @@
+# Fabric 1.19.2 mods, a second set: the most downloaded on Modrinth that have no build for 1.21.1 and need no other mod beyond what is listed (Tool Stats needs
+# Bookshelf, Interactic needs Cloth Config). All translate offline with no unresolved reference on the load path. Create is the large one.
+fabric-1.19.2 create-fabric-0.5.1-i-build.1630+mc1.19.2.jar
+fabric-1.19.2 veinmining-fabric-1.1.3+1.19.2.jar
+fabric-1.19.2 botarium-fabric-1.19.2-1.9.2.jar
+fabric-1.19.2 async-locator-fabric-1.19.2-1.3.1.jar
+fabric-1.19.2 moremobvariants-1.0.1-1.19.2.jar
+fabric-1.19.2 farmers-delight-fabric-1.3.10.2.jar
+fabric-1.19.2 ToolStats-Fabric-1.19.2-12.1.6.jar
+fabric-1.19.2 Bookshelf-Fabric-1.19.2-16.3.20.jar
+fabric-1.19.2 interactic-0.1.11+1.19.jar
+fabric-1.19.2 cloth-config-8.3.164-fabric.jar
+lib connector-2.0.0-beta.17+1.21.1-full.jar
+lib forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar

@@ -220,6 +220,11 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
     public static void mcc$set$mc(RenderGlobal self, legacyconnector.v1_7_10.net.minecraft.client.Minecraft mc) {
     }
 
+    /** Never in 1.7.10; a dimension's own renderer may override it. */
+    public boolean hasCloudFog(double x, double y, double z, float partialTicks) {
+        return false;
+    }
+
     public void markBlockForUpdate(int x, int y, int z) {
         markBlocksForUpdate(x - 1, y - 1, z - 1, x + 1, y + 1, z + 1);
     }

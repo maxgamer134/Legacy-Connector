@@ -1,0 +1,16 @@
+# 1.16.5 to 1.18.2 chat listeners: MCA adds its villager voice to Gui.chatListeners by mixin, which 1.21.1 lacks (the injector was dropped).
+# The Gui has the field again with MCA's listener in it, and a chat message passes through the listeners without a failure.
+mods: 1.18.2 minecraft-comes-alive-7
+mods: 1.18.2 architectury-4
+# MCA opens its character screen on joining, again after each time the test closes it: off
+config: mca.json chat1182-mca.mca.json
+world: minecraft:flat
+wait 60
+expect ^HEARS$ :: (function(){var f=Java.type('net.minecraft.client.gui.Gui').class.getDeclaredField('chatListeners');f.setAccessible(true);var s=f.get(mc.gui).toString();return s.split('SpeechManager').length===3?'HEARS':s;})()
+cmd /summon mca:female_villager ~2 ~ ~
+wait 40
+cmd /say hello there
+wait 40
+shot chat
+logabsent a mod's chat listener failed
+logabsent injector mca\$onInit dropped

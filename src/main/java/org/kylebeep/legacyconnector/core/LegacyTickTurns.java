@@ -28,6 +28,7 @@ public final class LegacyTickTurns {
     public static void drop() {
         WAITING.clear();
         LateWrites.drop();
+        FirstTickHold.drop();
         REFUSED_SINCE.clear();
     }
 

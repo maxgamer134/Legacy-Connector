@@ -88,6 +88,24 @@ public interface ModContainer {
         YES, RESTART, RELOAD, NEVER, DEPENDENCIES
     }
 
+    /** The Minecraft versions the mod says it accepts; a container that says nothing accepts the version FML ran on. */
+    default legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.VersionRange acceptableMinecraftVersionRange() {
+        return legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.VersionParser.parseRange("[1.7.10]");
+    }
+
+    /** The certificate of the signed jar the mod came from; null for an unsigned one and for a container without a mod of its own. */
+    default java.security.cert.Certificate getSigningCertificate() {
+        return null;
+    }
+
+    /** A container that cannot be switched off ignores this. The mods here are all loaded together, so nothing is unloaded by it. */
+    default void setEnabledState(boolean enabled) {
+    }
+
+    /** FML handed each container its jar's mcmod.info; a container with metadata of its own takes nothing from it. */
+    default void bindMetadata(MetadataCollection mc) {
+    }
+
     default boolean shouldLoadInEnvironment() {
         return true;
     }

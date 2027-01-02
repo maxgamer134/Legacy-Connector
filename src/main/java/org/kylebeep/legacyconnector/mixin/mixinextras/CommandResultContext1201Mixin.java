@@ -22,4 +22,17 @@ public abstract class CommandResultContext1201Mixin {
     private ResultConsumer<?> legacyconnector$keepCommandContext(Operation<ResultConsumer<?>> original) {
         return RemovedCalls1201.withCommandContext(original.call());
     }
+
+    /** Up to 1.20.1 a command's {@code CommandRuntimeException} was its refusal, shown to the sender; 1.21.1 takes any exception for a failure of the game. */
+    @WrapOperation(method = "execute(Lnet/minecraft/commands/ExecutionCommandSource;Lnet/minecraft/commands/execution/ExecutionContext;Lnet/minecraft/commands/execution/Frame;)V",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/brigadier/context/ContextChain;runExecutable(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/Object;Lcom/mojang/brigadier/ResultConsumer;Z)I", remap = false),
+            require = 0)
+    private int legacyconnector$refusal(com.mojang.brigadier.context.CommandContext<Object> command, Object source, ResultConsumer<Object> results, boolean forked,
+            Operation<Integer> original) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        try {
+            return original.call(command, source, results, forked);
+        } catch (org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyCommandRuntimeException e) {
+            throw new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(e.getComponent()).create();
+        }
+    }
 }

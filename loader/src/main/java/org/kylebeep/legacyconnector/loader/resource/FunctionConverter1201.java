@@ -84,7 +84,14 @@ public final class FunctionConverter1201 {
     public static String convertCommand(String command) {
         if (command == null || command.isEmpty()) return command;
         String result = command.replaceAll("(?<![a-zA-Z0-9_./-])minecraft:grass(?![a-zA-Z0-9_./-])", "minecraft:short_grass");
-        result = convertParticle(result);
+        try {
+            result = convertParticle(result);
+        } catch (IllegalStateException malformed) {
+            // a command the old game could not run either: it stays, and the function with it is refused as it was
+        }
+        result = convertParticleOptions(result);
+        result = convertModifiers(result);
+        result = convertCommandNames(result);
         result = convertTaggedStacks(result);
         result = convertItemStacks(result);
         result = convertEntityNbt(result);
@@ -94,7 +101,7 @@ public final class FunctionConverter1201 {
     }
 
     /** An item argument with NBT where a command takes an item ({@code give <target> <item>{...}}, {@code ... with <item>{...}}, {@code clear <target> <item>{...}}). */
-    private static final Pattern ITEM_ARGUMENT_NBT = Pattern.compile("\\b(give\\s+\\S+\\s+|\\bwith\\s+|clear\\s+\\S+\\s+)([a-z0-9_.-]+:[a-z0-9_./-]+|[a-z0-9_./-]+)\\{");
+    private static final Pattern ITEM_ARGUMENT_NBT = Pattern.compile("\\b(give\\s+\\S+\\s+|\\bwith\\s+|clear\\s+\\S+\\s+|mine\\s+\\S+\\s+\\S+\\s+\\S+\\s+)(#?[a-z0-9_.-]+:[a-z0-9_./-]+|#?[a-z0-9_./-]+)\\{");
 
     /**
      * 1.20.1 item arguments carried NBT ({@code aether:zanite_pickaxe{Unbreakable:1}}); 1.21.1's take components ({@code [minecraft:unbreakable={}]}). The
@@ -111,9 +118,15 @@ public final class FunctionConverter1201 {
             String id = resourceId(m.group(2));
             String converted = null;
             try {
-                JsonObject components = ItemComponents1201.toComponents(id, Snbt1201.parseCompound(command.substring(open, close + 1)));
-                if (components != null && !m.group(1).startsWith("clear")) ItemComponents1201.mark(components); // "clear" tests stacks, it makes none
-                if (components != null) converted = id + componentList(components);
+                boolean test = m.group(1).startsWith("clear"); // it tests stacks, it makes none
+                boolean tagged = m.group(2).startsWith("#");
+                JsonObject components = tagged && !test ? null : ItemComponents1201.toComponents(tagged ? null : id, Snbt1201.parseCompound(command.substring(open, close + 1)));
+                // a tag names no item, so only the keys that are the mod's own can be asked for
+                if (components != null && tagged && !(components.size() == 1 && components.has("minecraft:custom_data"))) components = null;
+                if (components != null && !test) ItemComponents1201.mark(components);
+                if (components != null) converted = (tagged ? m.group(2) : id) + componentList(components);
+                // 1.20.1 removed stacks whose tag held these keys among others; "=" would ask for a stack whose data is nothing else
+                if (converted != null && test) converted = converted.replace("minecraft:custom_data=", "minecraft:custom_data~");
             } catch (RuntimeException e) {
                 converted = null;
             }
@@ -265,6 +278,101 @@ public final class FunctionConverter1201 {
         }
         return command.substring(0, match.start()) + "particle " + modernType
                 + (suffix.length() == 0 ? "" : " " + suffix);
+    }
+
+    private static final String NUMBER = "[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)";
+    private static final Pattern DELAY_PARTICLE = Pattern.compile("\\bparticle\\s+(?:minecraft:)?(shriek|sculk_charge)\\s+(" + NUMBER + ")(?=\\s+[~^\\d.+-])");
+    private static final Pattern TRANSITION_PARTICLE = Pattern.compile("\\bparticle\\s+(?:minecraft:)?dust_color_transition\\s+("
+            + NUMBER + ")\\s+(" + NUMBER + ")\\s+(" + NUMBER + ")\\s+(" + NUMBER + ")\\s+(" + NUMBER + ")\\s+(" + NUMBER + ")\\s+(" + NUMBER + ")");
+
+    /** The other particles whose options were words of their own before 1.20.5: the delay of a shriek, the roll of a sculk charge, two colours. */
+    private static String convertParticleOptions(String command) {
+        Matcher m = DELAY_PARTICLE.matcher(command);
+        if (m.find()) {
+            String option = m.group(1).equals("shriek") ? "delay:" + (int) Double.parseDouble(m.group(2)) : "roll:" + particleDouble(m.group(2));
+            // a position is three words: a first number followed by two only was the x of a particle without options
+            if (command.substring(m.end()).trim().split("\\s+").length >= 3) {
+                return command.substring(0, m.start()) + "particle minecraft:" + m.group(1) + "{" + option + "}" + command.substring(m.end());
+            }
+        }
+        m = TRANSITION_PARTICLE.matcher(command);
+        if (m.find()) {
+            return command.substring(0, m.start()) + "particle minecraft:dust_color_transition{from_color:[" + particleDouble(m.group(1)) + ","
+                    + particleDouble(m.group(2)) + "," + particleDouble(m.group(3)) + "],scale:" + particleDouble(m.group(4)) + ",to_color:["
+                    + particleDouble(m.group(5)) + "," + particleDouble(m.group(6)) + "," + particleDouble(m.group(7)) + "]}" + command.substring(m.end());
+        }
+        return convertEffectParticle(command);
+    }
+
+    private static final Pattern EFFECT_PARTICLE = Pattern.compile("\\bparticle\\s+(?:minecraft:)?(ambient_entity_effect|entity_effect)(?![\\w:{])");
+
+    /**
+     * The mob effect swirls took their colour from the velocity ({@code delta * speed} with a count of 0) and had a second, faint type for beacon
+     * effects; 1.21 has one type whose colour is an option.
+     */
+    private static String convertEffectParticle(String command) {
+        Matcher m = EFFECT_PARTICLE.matcher(command);
+        if (!m.find()) return command;
+        String alpha = m.group(1).startsWith("ambient") ? "0.15" : "1.0";
+        String rest = command.substring(m.end()).trim();
+        String[] args = rest.isEmpty() ? new String[0] : rest.split("\\s+");
+        String colour = "1.0,1.0,1.0";
+        // position, delta, speed, count
+        if (args.length >= 8 && args[7].equals("0") && java.util.stream.IntStream.range(3, 7).allMatch(i -> args[i].matches(NUMBER))) {
+            double speed = Double.parseDouble(args[6]);
+            colour = java.util.stream.IntStream.range(3, 6)
+                    .mapToObj(i -> String.valueOf(Math.max(0, Math.min(1, Double.parseDouble(args[i]) * speed)))).collect(java.util.stream.Collectors.joining(","));
+            args[3] = args[4] = args[5] = "0";
+        }
+        return command.substring(0, m.start()) + "particle minecraft:entity_effect{color:[" + colour + "," + alpha + "]}"
+                + (args.length == 0 ? "" : " " + String.join(" ", args));
+    }
+
+    private static final Pattern MODIFIER_ADD = Pattern.compile("(\\bmodifier\\s+add\\s+)([0-9a-fA-F]+(?:-[0-9a-fA-F]+){4})\\s+"
+            + "(?:\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|[^\\s\"']+)\\s+(\\S+)\\s+(add|multiply_base|multiply|add_value|add_multiplied_base|add_multiplied_total)(?![a-z_])");
+    private static final Pattern MODIFIER_OF = Pattern.compile("(\\bmodifier\\s+(?:remove|value\\s+get)\\s+)([0-9a-fA-F]+(?:-[0-9a-fA-F]+){4})");
+
+    /** {@code attribute ... modifier add <uuid> <name> <value> <operation>} is {@code add <id> <value> <operation>} in 1.21, with new operation names. */
+    private static String convertModifiers(String command) {
+        if (!command.contains("modifier")) return command;
+        Matcher m = MODIFIER_ADD.matcher(command);
+        StringBuffer out = new StringBuffer();
+        while (m.find()) {
+            String operation = switch (m.group(4)) { // 1.20.5 wrote the new names already, with the uuid and name still
+                case "add" -> "add_value";
+                case "multiply_base" -> "add_multiplied_base";
+                case "multiply" -> "add_multiplied_total";
+                default -> m.group(4);
+            };
+            m.appendReplacement(out, Matcher.quoteReplacement(m.group(1) + modifier(m.group(2)) + " " + m.group(3) + " " + operation));
+        }
+        m.appendTail(out);
+        m = MODIFIER_OF.matcher(out.toString());
+        out = new StringBuffer();
+        while (m.find()) m.appendReplacement(out, Matcher.quoteReplacement(m.group(1) + modifier(m.group(2))));
+        m.appendTail(out);
+        return out.toString();
+    }
+
+    private static String modifier(String uuid) {
+        try {
+            return ItemComponents1201.modifierId(java.util.UUID.fromString(uuid));
+        } catch (IllegalArgumentException e) {
+            return uuid;
+        }
+    }
+
+    private static final Pattern OLD_SWEEPING = Pattern.compile("(\\benchant\\s+\\S+\\s+)(?:minecraft:)?sweeping(?![a-z_])");
+    private static final Pattern GRASS_WORD = Pattern.compile("(\\breplace\\s+)grass(?![a-z0-9_])");
+    private static final Pattern STRING_FLAG = Pattern.compile("(\"(?:bold|italic|underlined|strikethrough|obfuscated)\"\\s*:\\s*)\"(true|false)\"");
+
+    /** Names and text forms 1.20.x read and 1.21.1 refuses, each of which makes the game drop the whole function. */
+    private static String convertCommandNames(String command) {
+        String out = command;
+        if (out.contains("sweeping")) out = OLD_SWEEPING.matcher(out).replaceAll("$1minecraft:sweeping_edge");
+        if (out.contains("grass")) out = GRASS_WORD.matcher(out).replaceAll("$1short_grass");
+        if (out.contains("\"true\"") || out.contains("\"false\"")) out = STRING_FLAG.matcher(out).replaceAll("$1$2");
+        return out;
     }
 
     /** Render a legacy Brigadier float as a decimal SNBT number (TAG_Double). */

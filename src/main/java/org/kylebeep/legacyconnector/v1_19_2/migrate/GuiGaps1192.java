@@ -70,6 +70,15 @@ public final class GuiGaps1192 {
         container.setFocused(listener);
     }
 
+    public static void focus(net.minecraft.client.gui.screens.Screen screen, net.minecraft.client.gui.components.events.GuiEventListener listener) {
+        screen.setFocused(listener);
+    }
+
+    /** {@code magicalSpecialHackyFocus(child)} of a screen or another container: it focused the child. */
+    public static void focus(net.minecraft.client.gui.components.events.ContainerEventHandler container, net.minecraft.client.gui.components.events.GuiEventListener listener) {
+        container.setFocused(listener);
+    }
+
     /** {@code LocalPlayer.chatSigned(message, preview)}: sends the chat message (1.21.1 signs it on the way out; previews are gone). */
     public static void chatSigned(LocalPlayer player, String message, net.minecraft.network.chat.Component preview) {
         player.connection.sendChat(message);

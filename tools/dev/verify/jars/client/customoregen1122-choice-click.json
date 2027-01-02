@@ -1,0 +1,5 @@
+{"suite": "customoregen1122-choice-click",
+ "jars": [
+  {"line": ["1.12.2", "CustomOreGen-1.12-1.8.1"], "file": "CustomOreGen-1.12-1.8.1.jar", "project": "curseforge", "version": "2568549", "size": 611070, "sha1": "a1c3c27e9a9205d12851e9376f5b46324465ca92", "sha512": "2668f54ac6f73733126f5d94e9190c7a5e8b18f7a238ccbd4bbc2a907309b68c0d4e7e938c01463f37083e60bc46c76e6f0c9bbfc9f5a8692eb29a183c2405ef", "url": "https://mediafilez.forgecdn.net/files/2568/549/CustomOreGen-1.12-1.8.1.jar"}
+ ],
+ "missing": []}

@@ -7,7 +7,7 @@ import net.neoforged.bus.api.Event;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Forge 1.20.1's packet event; only its {@link Context} is used by mods (it is what a message consumer receives). */
-public class NetworkEvent extends Event {
+public class NetworkEvent extends Event implements INetworkDirection.SuppliedSource {
     private final Context context;
     private final net.minecraft.network.FriendlyByteBuf payload;
 
@@ -24,8 +24,13 @@ public class NetworkEvent extends Event {
         return payload;
     }
 
-    public Supplier<Context> getSource() {
-        return () -> context;
+    /**
+     * Forge 1.20.1 answered a supplier of the context, NeoForge 20.2 the context itself, under the same name. The context is its own supplier, so this one
+     * method serves both: the compiler adds Forge's descriptor as the bridge of {@link INetworkDirection.SuppliedSource}.
+     */
+    @Override
+    public Context getSource() {
+        return context;
     }
 
     /** Forge's login transaction index of a login payload ({@link LoginPayloadEvent}); -1 for a play payload. */
@@ -148,10 +153,8 @@ public class NetworkEvent extends Event {
     }
 
     /**
-     * Forge's event when the other side registers or unregisters a channel at play time ({@code minecraft:register}). NeoForge negotiates the
-     * channels in the configuration phase and has no such packet, so nothing posts it; the class exists for listeners that test for it (a mod's own
-     * copy of Forge's {@code SimpleChannel}, Pixelmon 9: without it the test threw NoClassDefFoundError inside the login exchange and the player
-     * never joined).
+     * Forge's event when the other side registers or unregisters a channel at play time ({@code minecraft:register}). NeoForge has no such packet:
+     * the layer posts a registration on an event channel the other side announced once the player has joined ({@code ConnectionExchange}).
      */
     public static class ChannelRegistrationChangeEvent extends NetworkEvent {
         private final RegistrationChangeType changeType;
@@ -198,7 +201,7 @@ public class NetworkEvent extends Event {
     }
 
     /** What a message handler gets: the direction, the sending player, the main-thread queue. Backed by NeoForge's payload context. */
-    public static class Context {
+    public static class Context implements INetworkDirection.Source, Supplier<Context> {
         private final IPayloadContext delegate;
         private final NetworkDirection direction;
         /** The login index of the payload this context handles ({@link LoginExchange}), or -1. */
@@ -220,6 +223,12 @@ public class NetworkEvent extends Event {
 
         public NetworkDirection getDirection() {
             return direction;
+        }
+
+        /** The context itself, as what {@code getSource()} answers a Forge mod. */
+        @Override
+        public Context get() {
+            return this;
         }
 
         /** The player who sent a serverbound message; null for clientbound ones. */
