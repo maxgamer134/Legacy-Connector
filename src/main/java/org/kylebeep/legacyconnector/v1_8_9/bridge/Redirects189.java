@@ -187,7 +187,7 @@ public final class Redirects189 {
      */
     public static SoundCategory soundCategory(String name, SoundCategory other) {
         var source = org.kylebeep.legacyconnector.v1_7_10.bridge.SoundBridge.legacySource(name, null);
-        return source == null ? other : SoundCategory.valueOf(source.name());
+        return other;
     }
 
     public static SoundCategory soundCategory(ResourceLocation sound, SoundCategory other) {
