@@ -1,0 +1,23 @@
+# A stack of 5000 in a chest, in a game with a 1.20.1 mod: a mod that asks the chest for its data finds the old keys on it, and what it changes there reaches the
+# chest whole, also after saving and reopening. The calls are the ones a 1.20.1 mod's saveWithoutMetadata() and load(tag) are sent to (OldItemKeys1201).
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh large-stacks-old-keys1201
+mods: 1.20.1 bulktrade-1.0.0
+world: minecraft:flat
+failures: all
+wait 40
+cmd /tp @s 0.5 -60 0.5
+cmd /setblock 2 -60 4 minecraft:chest
+wait 20
+js LK=(function(){var J=Java.type,K=J('org.kylebeep.legacyconnector.v1_20_1.migrate.OldItemKeys1201'),S=J('net.minecraft.world.item.ItemStack'),I=J('net.minecraft.world.item.Items');function on(f){var out='none';server.executeBlocking(function(){try{out=''+f(server.overworld().getBlockEntity(new (J('net.minecraft.core.BlockPos'))(2,-60,4)),server.registryAccess());}catch(e){out='err '+e;}});return out;}function data(c,r){return K.shown(c.saveWithoutMetadata(r));}function change(slot,f){return on(function(c,r){var t=data(c,r);f(t.getList('Items',10).getCompound(slot));c.loadWithComponents(K.present(t),r);c.setChanged();return 'changed';});}return {fill:function(){return on(function(c){for(var i=0;i<4;i++){c.setItem(i,new S(I.COBBLESTONE,64));c.getItem(i).setCount(5000);}c.setChanged();return 'filled';});},seen:function(){return on(function(c,r){var l=data(c,r).getList('Items',10),o=[];for(var i=0;i<l.size();i++)o.push(l.getCompound(i).getByte('Count'));return o.join(' ');});},old:function(n,slot){return change(slot,function(e){e.putByte('Count',n);});},whole:function(n,slot){return change(slot,function(e){e.putInt('Count',n);});},today:function(n,slot){return change(slot,function(e){e.putInt('count',n);});},held:function(){return on(function(c){var o=[];for(var i=0;i<4;i++)o.push(c.getItem(i).getCount());return o.join(' ');});}};})();'ready'
+js LK.fill()
+expect ^5000 5000 5000 5000$ :: LK.held()
+# the old byte says at most 127; without the repair there is none (0)
+expect ^127 127 127 127$ :: LK.seen()
+js LK.old(120, 1)
+js LK.whole(8192, 2)
+js LK.today(50, 3)
+expect ^5000 120 8192 50$ :: LK.held()
+reload
+wait 60
+expect ^5000 120 8192 50$ :: LK.held()
+expect ^127 120 127 50$ :: LK.seen()

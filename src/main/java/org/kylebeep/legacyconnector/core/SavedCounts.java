@@ -22,6 +22,12 @@ public final class SavedCounts {
         return count <= Byte.MAX_VALUE;
     }
 
+    /** Writes {@code Count}: the old byte, or the whole number where a byte cannot hold it. */
+    public static void write(CompoundTag entry, int count) {
+        if (fits(count)) entry.putByte("Count", (byte) count);
+        else entry.putInt("Count", count);
+    }
+
     /** {@code Count} of an entry; 0 without one. */
     public static int read(CompoundTag entry) {
         return entry.get("Count") instanceof NumericTag n ? whole(n.getId()) ? n.getAsInt() : n.getAsByte() : 0;

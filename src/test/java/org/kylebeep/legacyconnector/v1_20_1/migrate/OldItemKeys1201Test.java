@@ -82,6 +82,41 @@ class OldItemKeys1201Test {
         assertEquals(99, chest.getItem(2).getCount(), "all the game takes");
     }
 
+    /** Where stacks may be larger than 99 (old mods or scripts): a slot's stack is shown, changed and read whole. */
+    @Test
+    void largeStacksAreReadAndChangedToo() throws Exception {
+        var saved = org.kylebeep.legacyconnector.core.inventory.BigStacks.class.getDeclaredField("saved");
+        saved.setAccessible(true);
+        Object was = saved.get(null);
+        saved.set(null, true);
+        try {
+            CompoundTag seen = OldItemKeys1201.shown(tag("{Items:[{Slot:1b,id:\"minecraft:stick\",count:5000}]}"));
+            CompoundTag entry = seen.getList("Items", 10).getCompound(0);
+            assertEquals(127, entry.getByte("Count"), "the most 1.20.1's byte says");
+            assertEquals(5000, first(OldItemKeys1201.present(seen)), "untouched");
+            entry.putInt("count", 50);
+            assertEquals(50, first(OldItemKeys1201.present(seen)), "changed by today's name");
+            entry.putInt("count", 300);
+            assertEquals(300, first(OldItemKeys1201.present(seen)), "changed by today's name to another large number");
+            entry.putInt("count", 5000);
+            entry.putByte("Count", (byte) 20);
+            assertEquals(20, first(OldItemKeys1201.present(seen)), "changed by the old name");
+            entry.putInt("Count", 8192);
+            assertEquals(8192, first(OldItemKeys1201.present(seen)), "a whole number under the old name");
+            for (String count : new String[] {"120b", "8192", "200"}) {
+                int expected = Integer.parseInt(count.replace("b", ""));
+                assertEquals(expected, first(OldItemKeys1201.present(tag("{Items:[{Slot:1b,id:\"minecraft:stick\",Count:" + count + "}]}"))), count);
+            }
+            aModsOwnNumbersStay();
+        } finally {
+            saved.set(null, was);
+        }
+    }
+
+    private static int first(CompoundTag tag) {
+        return tag.getList("Items", 10).getCompound(0).getInt("count");
+    }
+
     @Test
     void aModsOwnNumbersStay() throws Exception {
         for (String own : new String[] {"{a:{id:\"minecraft:stone\",Count:100000}}", "{a:{id:\"minecraft:stone\",count:5000}}", "{a:{id:\"minecraft:stone\",count:3L}}",

@@ -13,6 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.kylebeep.legacyconnector.core.SavedCounts;
+import org.kylebeep.legacyconnector.core.inventory.BigStacks;
 
 /**
  * The items in the saved data of the game's block entities and entities, for mods up to 1.20.1. They were {@code id}, {@code Count} and {@code tag} there; the
@@ -92,13 +94,18 @@ public final class OldItemKeys1201 {
         return id != null && BuiltInRegistries.ITEM.containsKey(id) && BuiltInRegistries.ITEM.get(id) != Items.AIR;
     }
 
-    private static boolean counts(Tag count) {
-        return count instanceof IntTag n && n.getAsInt() >= 1 && n.getAsInt() <= 99;
+    /** A number of the game's own stacks. More than 99 only in a slot, and where stacks are that large: a mod's own entry may have any number. */
+    private static boolean counts(CompoundTag tag) {
+        return tag.get("count") instanceof IntTag n && n.getAsInt() >= 1 && (n.getAsInt() <= 99 || large(tag));
+    }
+
+    private static boolean large(CompoundTag tag) {
+        return tag.contains("Slot", Tag.TAG_BYTE) && BigStacks.saved();
     }
 
     /** A stack as the game's codec writes it, with the old keys; null for anything else. */
     private static CompoundTag show(CompoundTag tag) {
-        if (!counts(tag.get("count")) || !stack(tag, TODAY)) return null;
+        if (!counts(tag) || !stack(tag, TODAY)) return null;
         ItemStack stack = ItemStackNbt.of(tag);
         if (stack.isEmpty()) return null;
         CompoundTag out = ItemStackNbt.save(stack, tag.copy());
@@ -109,7 +116,8 @@ public final class OldItemKeys1201 {
     /** A stack with old keys, with today's made from what they say now; null for anything else. */
     private static CompoundTag read(CompoundTag tag) {
         if (!stack(tag, EITHER)) return null;
-        boolean shown = tag.contains(SHOWN, Tag.TAG_INT), counted = tag.get("Count") instanceof NumericTag n && n.getAsLong() == n.getAsByte();
+        boolean shown = tag.contains(SHOWN, Tag.TAG_INT), counted = tag.get("Count") instanceof NumericTag n
+                && (n.getAsLong() == n.getAsByte() || n.getAsLong() == n.getAsInt() && large(tag));
         if (!counted && (tag.contains("Count") || !shown && !tag.contains(ItemStackNbt.WRITTEN))) return null;
         CompoundTag said = tag;
         if (shown) {
@@ -117,11 +125,11 @@ public final class OldItemKeys1201 {
             if (!counted) { // taken out: 1.20.1 read none
                 said = tag.copy();
                 said.putByte("Count", (byte) 0);
-            } else if (tag.getByte("Count") == was && !(tag.get("count") instanceof IntTag n && n.getAsInt() == was)) {
+            } else if (tag.getInt("Count") == Math.min(was, Byte.MAX_VALUE) && !(tag.get("count") instanceof IntTag n && n.getAsInt() == was)) {
                 // the mod's own number, by the name it always had
-                if (!counts(tag.get("count"))) return asItWas(tag);
+                if (!counts(tag)) return asItWas(tag);
                 said = tag.copy();
-                said.putByte("Count", (byte) tag.getInt("count"));
+                SavedCounts.write(said, tag.getInt("count"));
             }
         }
         ItemStack stack = ItemStackNbt.of(said);
@@ -136,8 +144,8 @@ public final class OldItemKeys1201 {
         }
         for (String key : new String[] {"count", "components", ItemStackNbt.WRITTEN, SHOWN}) out.remove(key);
         ItemStackNbt.save(stack, out);
-        // the game's reader takes no more than 99; a mod's reads the old key, which is another then
-        if (stack.getCount() > 99 && stack.getCount() <= Byte.MAX_VALUE) out.putInt("count", 99);
+        // without large stacks the game's reader takes no more than 99; a mod's reads the old key, which is another then
+        if (!BigStacks.saved() && stack.getCount() > 99 && stack.getCount() <= Byte.MAX_VALUE) out.putInt("count", 99);
         return out;
     }
 
