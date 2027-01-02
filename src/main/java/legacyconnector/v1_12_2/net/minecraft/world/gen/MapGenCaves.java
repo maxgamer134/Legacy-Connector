@@ -1,7 +1,10 @@
 package legacyconnector.v1_12_2.net.minecraft.world.gen;
 
 import java.util.Random;
+import legacyconnector.v1_12_2.net.minecraft.block.Block;
+import legacyconnector.v1_12_2.net.minecraft.block.material.Material;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
+import legacyconnector.v1_12_2.net.minecraft.init.Blocks;
 import legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 import legacyconnector.v1_12_2.net.minecraft.world.chunk.ChunkPrimer;
@@ -20,10 +23,6 @@ public class MapGenCaves extends MapGenBase {
         } catch (RuntimeException | LinkageError e) {
             return null;
         }
-    }
-
-    private static net.minecraft.world.level.block.state.BlockState modern(IBlockState s) {
-        return s == null ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(s);
     }
 
     protected void addRoom(long seed, int originalX, int originalZ, ChunkPrimer primer, double x, double y, double z) {
@@ -120,18 +119,12 @@ public class MapGenCaves extends MapGenBase {
         }
     }
 
+    /** Compares blocks, as the original did: every kind of stone, dirt and sandstone counts. */
     protected boolean canReplaceBlock(IBlockState state, IBlockState above) {
-        var m = modern(state);
-        if (m.is(net.minecraft.world.level.block.Blocks.STONE) || m.is(net.minecraft.world.level.block.Blocks.DIRT) || m.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
-                || m.is(net.minecraft.world.level.block.Blocks.TERRACOTTA)
-                || m.is(net.minecraft.world.level.block.Blocks.SANDSTONE) || m.is(net.minecraft.world.level.block.Blocks.RED_SANDSTONE)
-                || m.is(net.minecraft.world.level.block.Blocks.MYCELIUM) || m.is(net.minecraft.world.level.block.Blocks.SNOW)
-                || m.is(net.minecraft.world.level.block.Blocks.COARSE_DIRT) || m.is(net.minecraft.world.level.block.Blocks.PODZOL)
-                || state.getBlock() == legacyconnector.v1_12_2.net.minecraft.init.Blocks.STAINED_HARDENED_CLAY) {
-            return true;
-        }
-        return (m.is(net.minecraft.world.level.block.Blocks.SAND) || m.is(net.minecraft.world.level.block.Blocks.RED_SAND)
-                || m.is(net.minecraft.world.level.block.Blocks.GRAVEL)) && !modern(above).getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+        Block block = state.getBlock();
+        if (block == Blocks.STONE || block == Blocks.DIRT || block == Blocks.GRASS || block == Blocks.HARDENED_CLAY || block == Blocks.STAINED_HARDENED_CLAY
+                || block == Blocks.SANDSTONE || block == Blocks.RED_SANDSTONE || block == Blocks.MYCELIUM || block == Blocks.SNOW_LAYER) return true;
+        return (block == Blocks.SAND || block == Blocks.GRAVEL) && above.getMaterial() != Material.WATER;
     }
 
     @Override
@@ -157,8 +150,16 @@ public class MapGenCaves extends MapGenBase {
         }
     }
 
+    /**
+     * The game's own water, which a tunnel keeps away from. Not every fluid of the water material: a mod dimension's sea of another fluid never stopped
+     * a cave, which goes on through the ground beside and under it.
+     */
     protected boolean isOceanBlock(ChunkPrimer data, int x, int y, int z, int chunkX, int chunkZ) {
-        return modern(data.getBlockState(x, y, z)).getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+        return isWater(data.getBlockState(x, y, z).getBlock());
+    }
+
+    static boolean isWater(Block block) {
+        return block == Blocks.FLOWING_WATER || block == Blocks.WATER;
     }
 
     private boolean isExceptionBiome(legacyconnector.v1_12_2.net.minecraft.world.biome.Biome biome) {
@@ -172,7 +173,7 @@ public class MapGenCaves extends MapGenBase {
     private boolean isTopBlock(ChunkPrimer data, int x, int y, int z, int chunkX, int chunkZ) {
         var biome = world.getBiome(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(x + chunkX * 16, 0, z + chunkZ * 16));
         IBlockState state = data.getBlockState(x, y, z);
-        return isExceptionBiome(biome) && modern(state).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
+        return isExceptionBiome(biome) && state.getBlock() == Blocks.GRASS;
     }
 
     /** Carves one block: lava below y=11, else air; dirt under carved grass becomes the biome's top block. */
@@ -197,7 +198,7 @@ public class MapGenCaves extends MapGenBase {
         return a == b || a != null && b != null && a.getBlock() == b.getBlock();
     }
 
-    private static int floor(double d) {
+    static int floor(double d) {
         int i = (int) d;
         return d < i ? i - 1 : i;
     }
