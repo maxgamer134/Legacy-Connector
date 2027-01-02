@@ -15,6 +15,8 @@ cmd /fill 16 149 -4 24 152 -4 minecraft:stone
 cmd /setblock 20 149 8 minecraft:chest[facing=north]
 expect ^mounted$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'),p=server.getPlayerList().getPlayers().get(0);var LB=Java.type('legacyconnector.v1_12_2.net.minecraft.block.Block');var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');var LBP=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos');var w=W.wrap(p.serverLevel()),cam=LB.getBlockFromName('securitycraft:security_camera'),cp=new LBP(20,151,-3);w.setBlockState(cp,cam.getStateFromMeta(3),3);w.getTileEntity(cp).setOwner(p.getUUID().toString(),p.getName().getString());cam.mountCamera(w,20,151,-3,EB.wrap(p));return 'mounted';}catch(e){return 'error '+e;}}})).get();})()
 expect within 20 ^VIEW SecurityCamera zoom 1\.00$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var G=Java.type('net.minecraft.client.renderer.GameRenderer').class.getDeclaredField('fov');G.setAccessible(true);var c=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.getCameraEntity());out='VIEW '+c.getClass().getSimpleName()+' zoom '+G.getFloat(mc.gameRenderer).toFixed(2);}catch(e){out='error '+e;}});return out;})()
+js lcHidden=function(){var out='not run';mc.executeBlocking(function(){try{var M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft(),W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122'),P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),e=M.getRenderViewEntity(),t=W.wrap(mc.level).getTileEntity(new P(20,151,-3)),d=e.getPosition().down();out='HIDDEN '+d.equals(t.getPos())+' eye '+e.posX+' '+e.posY+' '+e.posZ+' modern '+mc.getCameraEntity().getY()+' below '+d+' camera '+t.getPos()+' '+e.getClass().getSimpleName();}catch(x){out='error '+x;}});log.info('SCCAMERA '+out);return out;}
+js lcFirst=lcHidden();
 wait 40
 shot securitycraft1122-zoom-beside-far
 expect ^zoomed SecurityCamera$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'),p=server.getPlayerList().getPlayers().get(0);var c=EB.wrap(p.getCamera());c.setZoomAmount(0.4);return 'zoomed '+c.getClass().getSimpleName();}catch(e){return 'error '+e;}}})).get();})()
@@ -24,3 +26,21 @@ shot securitycraft1122-zoom-beside-near
 logabsent the zoom of a mod's view
 logabsent NoSuchMethodError
 logabsent NoSuchFieldError
+# the same in the world opened again
+reload
+wait 80
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+expect ^mounted$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'),p=server.getPlayerList().getPlayers().get(0);var LB=Java.type('legacyconnector.v1_12_2.net.minecraft.block.Block');var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');var LBP=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos');var w=W.wrap(p.serverLevel()),cam=LB.getBlockFromName('securitycraft:security_camera'),cp=new LBP(20,151,-3);w.setBlockState(cp,cam.getStateFromMeta(3),3);w.getTileEntity(cp).setOwner(p.getUUID().toString(),p.getName().getString());cam.mountCamera(w,20,151,-3,EB.wrap(p));return 'mounted';}catch(e){return 'error '+e;}}})).get();})()
+expect within 20 ^VIEW SecurityCamera zoom 1\.00$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var G=Java.type('net.minecraft.client.renderer.GameRenderer').class.getDeclaredField('fov');G.setAccessible(true);var c=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.getCameraEntity());out='VIEW '+c.getClass().getSimpleName()+' zoom '+G.getFloat(mc.gameRenderer).toFixed(2);}catch(e){out='error '+e;}});return out;})()
+js lcHidden=function(){var out='not run';mc.executeBlocking(function(){try{var M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft(),W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122'),P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),e=M.getRenderViewEntity(),t=W.wrap(mc.level).getTileEntity(new P(20,151,-3)),d=e.getPosition().down();out='HIDDEN '+d.equals(t.getPos())+' eye '+e.posX+' '+e.posY+' '+e.posZ+' modern '+mc.getCameraEntity().getY()+' below '+d+' camera '+t.getPos()+' '+e.getClass().getSimpleName();}catch(x){out='error '+x;}});log.info('SCCAMERA '+out);return out;}
+js lcAgain=lcHidden();
+wait 40
+shot securitycraft1122-zoom-beside-far-reopened
+expect ^zoomed SecurityCamera$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'),p=server.getPlayerList().getPlayers().get(0);var c=EB.wrap(p.getCamera());c.setZoomAmount(0.4);return 'zoomed '+c.getClass().getSimpleName();}catch(e){return 'error '+e;}}})).get();})()
+expect within 10 ^VIEW SecurityCamera zoom 0\.40$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var G=Java.type('net.minecraft.client.renderer.GameRenderer').class.getDeclaredField('fov');G.setAccessible(true);var c=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.getCameraEntity());out='VIEW '+c.getClass().getSimpleName()+' zoom '+G.getFloat(mc.gameRenderer).toFixed(2);}catch(e){out='error '+e;}});return out;})()
+wait 20
+shot securitycraft1122-zoom-beside-near-reopened
+# the mod leaves its camera out while the player looks through it (SecurityCameraRenderer.render): the block below the eye's position is the camera
+expect ^HIDDEN true :: lcFirst
+expect ^HIDDEN true :: lcAgain
