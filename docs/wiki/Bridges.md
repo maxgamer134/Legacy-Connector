@@ -1562,6 +1562,16 @@ Not translated: what a player types, text in a command block, the data tag `setb
 For 1.14.4 to 1.20.1 the lines are in the class files: `CommandLines1201Pass` runs the constants of a method that runs a command through the converter of function files
 (`FunctionConverter1201`): item tags, particle options, stacks and effects in entity data. Lines put together at run time keep what the converter does not see whole.
 
+## Mods that look for their world under its name (1.7.10, 1.12.2 and the versions on their shims)
+
+The folder of a world is not always named like the world: a second "New World" lies in `saves/New World (1)` (on 1.7.10 in `New World-`), a name may hold a character no folder can have, and a world
+can be renamed. A mod that opens `saves/<getWorldName()>` then reads and writes the folder of another world. On 1.7.10 it did so too; Magic Crusade unpacked its dungeons there, and its own stayed
+empty (#848). In a jar that asks for the world's name, the loader's `WorldFolderPaths` sends every path made from text through `compat/jdk/WorldFolder`: a path that names the running world right in the
+folder of the worlds leads to that world's own folder. Every other path stays, and so does a jar that lists all worlds (`getSaveList`). Beside a server's world lie its other folders, so there the path
+also stays when a folder of that name exists and is no world.
+
+Limit: such a mod cannot open another world of the same name by its folder while this one runs. The versions from 1.13.2 on have no such rule.
+
 ## Legacy commands and permission nodes as NeoForge permissions
 
 Each legacy command (1.7.10 `ICommand`, 1.12.2 `ICommand`) and each 1.12.2 `PermissionAPI.registerNode` node is also a NeoForge `PermissionNode<Boolean>`

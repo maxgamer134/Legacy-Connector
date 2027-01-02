@@ -354,6 +354,11 @@ public final class WorldScreenshotTest {
         return mc -> --left[0] <= 0;
     }
 
+    /** {@link #waitForWorld} for RemoteControl's {@code newworld}. */
+    static java.util.function.Predicate<Minecraft> enteredWorldDriver() {
+        return waitForWorld()::tick;
+    }
+
     /** The player is in the world with no screen open. A mod's screen that greets the player is closed after five seconds, or the test never starts. */
     private static Action waitForWorld() {
         int[] greeted = {0};
