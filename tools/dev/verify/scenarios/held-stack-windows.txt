@@ -1,0 +1,161 @@
+# 30 planks on the cursor while an old window changes its size, opens again or closes: after every step they are counted on the cursor, in the bag, on the ground and in the network, on the server and on the client.
+# Refined Storage's size button lies left of its window, and the mod hands the click to the game's own window code first: as in 1.12.2 a stack on the cursor is thrown there.
+# A window that opens again or closes gives the stack back to the bag, and throws it when the bag is full. Tinkers' station tabs put it back on the cursor themselves.
+# judge: held-thrown: the planks lie in front of the grid. held-tab: the second table's window with the planks on the cursor.
+mods: 1.12.2 refinedstorage-1.6.16
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2
+mods: 1.7.10 ironchest-1.7.10-6.0.62.742-universal.jar
+failures: all
+world: minecraft:flat
+js mc.execute(function(){mc.options.guiScale().set(1);mc.resizeDisplay();}); 'scale'
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js T=function(n){return Java.type(n);}; PICK=T('net.minecraft.world.inventory.ClickType'); NewStacks=T('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'); PLANK=function(t){return !t.isEmpty()&&R.id(t)=='minecraft:oak_planks'?t.getCount():0;}; BAG=function(p){var n=0,I=p.getInventory();for(var i=0;i<I.getContainerSize();i++)n+=PLANK(I.getItem(i));return n;}; 'ready'
+js NETWORK=function(p){var A=R.type('com.raoulvdberge.refinedstorage.apiimpl.API').instance(),d=A.getStorageDiskManager(R.tile(p.serverLevel(),0,150,1).getWorld()).getAll().values().toArray(),n=0;for(var k=0;k<d.length;k++){var all=d[k].getStacks().toArray();for(var i=0;i<all.length;i++)n+=PLANK(NewStacks.toModern(all[i]));}return n;}; 'ready'
+js GROUND=function(p){var n=0,l=p.serverLevel().getEntitiesOfClass(T('net.minecraft.world.entity.item.ItemEntity').class,p.getBoundingBox().inflate(40)).toArray();for(var i=0;i<l.length;i++)n+=PLANK(l[i].getItem());return n;}; 'ready'
+js COUNT=function(){var s=R.onServer(function(p){return 'cursor '+PLANK(p.containerMenu.getCarried())+', bag '+BAG(p)+', ground '+GROUND(p)+', network '+NETWORK(p);});return s+' | client cursor '+R.client(function(){return PLANK(mc.player.containerMenu.getCarried())+', bag '+BAG(mc.player);});}; 'ready'
+js SIZE=function(){return R.client(function(){var l=R.field(R.gui(),'buttonList');for(var i=0;i<l.size();i++){var b=l.get(i);if(b.getClass().getSimpleName()=='SideButtonGridSize')return R.press(b.x+6,b.y+6,0);}return 'no button';});}; 'ready'
+js SLOTCLICK=function(type){return R.client(function(){var n=R.slot(function(s){return s.container===mc.player.getInventory()&&PLANK(s.getItem())>0;});if(n<0)n=R.slot(function(s){return PLANK(s.getItem())>0;});if(n<0)return 'no planks';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,n,0,PICK[type],mc.player);return 'clicked '+n;});}; 'ready'
+js AGAIN=function(x,y,z){return R.onServer(function(p){var B=new (T('net.minecraft.core.BlockPos'))(x|0,y|0,z|0),H=T('net.minecraft.world.InteractionHand').MAIN_HAND,old=p.containerMenu.containerId;p.gameMode.useItemOn(p,p.serverLevel(),p.getItemInHand(H),H,new (T('net.minecraft.world.phys.BlockHitResult'))(B.getCenter(),T('net.minecraft.core.Direction').NORTH,B,false));return p.containerMenu.containerId!=old&&p.containerMenu!==p.inventoryMenu?'opened again':'not opened';});}; 'ready'
+cmd /gamerule doMobSpawning false
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:resistance infinite 4 true
+cmd /fill -6 148 -4 6 149 4 minecraft:stone
+cmd /fill -6 150 -4 6 154 4 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 40
+wait 20
+cmd /clear @s
+slot 0
+cmd /item replace entity @s hotbar.0 with refinedstorage:controller_1
+wait 10
+useat 0 149 1
+wait 10
+cmd /item replace entity @s hotbar.0 with refinedstorage:grid_1
+wait 10
+useat 1 149 1
+wait 10
+cmd /item replace entity @s hotbar.0 with refinedstorage:disk_drive
+wait 10
+useat -1 149 1
+wait 10
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with refinedstorage:storage_disk
+wait 20
+useat -1 150 1
+wait 20
+js R.client(function(){var n=R.slot(function(s){return R.id(s.getItem()).indexOf('refinedstorage:storage_disk')==0;});mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,n,0,PICK.QUICK_MOVE,mc.player);return 'moved '+n;})
+wait 10
+close
+wait 10
+cmd /item replace entity @s hotbar.0 with minecraft:oak_planks 30
+wait 10
+expect ^cursor 0, bag 30, ground 0, network 0 \| client cursor 0, bag 30$ :: COUNT()
+# the size button with the stack on the cursor
+useat 1 150 1
+wait 20
+js SLOTCLICK('PICKUP')
+wait 10
+expect ^cursor 30, bag 0, ground 0, network 0 \| client cursor 30, bag 0$ :: COUNT()
+js SIZE()
+wait 10
+expect ^cursor 0, bag 0, ground 30, network 0 \| client cursor 0, bag 0$ :: COUNT()
+js SIZE()
+wait 10
+expect ^cursor 0, bag 0, ground 30, network 0 \| client cursor 0, bag 0$ :: COUNT()
+close
+wait 10
+shot held-thrown
+cmd /tp @e[type=minecraft:item] @s
+wait 60
+expect ^cursor 0, bag 30, ground 0, network 0 \| client cursor 0, bag 30$ :: COUNT()
+# the server opens the same window again over the open one
+useat 1 150 1
+wait 20
+js SLOTCLICK('PICKUP')
+wait 10
+js REOPENED=AGAIN(1,150,1); REOPENED
+wait 20
+expect ^opened again$ :: REOPENED
+expect ^cursor 0, bag 30, ground 0, network 0 \| client cursor 0, bag 30$ :: COUNT()
+# closed with the stack on the cursor
+js SLOTCLICK('PICKUP')
+wait 10
+expect ^cursor 30, bag 0, ground 0, network 0 \| client cursor 30, bag 0$ :: COUNT()
+close
+wait 10
+expect ^cursor 0, bag 30, ground 0, network 0 \| client cursor 0, bag 30$ :: COUNT()
+# the same with a full bag
+useat 1 150 1
+wait 20
+js SLOTCLICK('PICKUP')
+wait 10
+cmd /give @s minecraft:dirt 2304
+wait 10
+close
+wait 10
+expect ^cursor 0, bag 0, ground 30, network 0 \| client cursor 0, bag 0$ :: COUNT()
+cmd /clear @s minecraft:dirt
+cmd /kill @e[type=minecraft:item,nbt={Item:{id:"minecraft:dirt"}}]
+cmd /tp @e[type=minecraft:item] @s
+wait 60
+expect ^cursor 0, bag 30, ground 0, network 0 \| client cursor 0, bag 30$ :: COUNT()
+# into the network, and there after the world is opened again
+useat 1 150 1
+wait 20
+js SLOTCLICK('QUICK_MOVE')
+wait 20
+expect ^cursor 0, bag 0, ground 0, network 30 \| client cursor 0, bag 0$ :: COUNT()
+close
+wait 10
+reload
+wait 40
+expect ^cursor 0, bag 0, ground 0, network 30 \| client cursor 0, bag 0$ :: COUNT()
+useat 1 150 1
+wait 40
+js R.client(function(){return R.press(mc.screen.getGuiLeft()+16,mc.screen.getGuiTop()+28,0);})
+wait 20
+expect ^cursor 30, bag 0, ground 0, network 0 \| client cursor 30, bag 0$ :: COUNT()
+close
+wait 10
+expect ^cursor 0, bag 30, ground 0, network 0 \| client cursor 0, bag 30$ :: COUNT()
+# Tinkers' tables side by side: the tab opens the other table's window and keeps the stack on the cursor
+cmd /tp @s -3.5 150 -1.5 0 40
+cmd /setblock -4 150 1 tconstruct:tooltables
+cmd /setblock -5 150 1 tconstruct:tooltables[meta=1]
+wait 20
+useat -4 150 1
+wait 20
+js SLOTCLICK('PICKUP')
+wait 10
+expect ^cursor 30, bag 0, ground 0, network 0 \| client cursor 30, bag 0$ :: COUNT()
+js OLD=R.open(); R.client(function(){var g=R.gui(),l=R.field(g,'tinkerTabs').tabData;for(var i=0;i<l.size();i++)if(l.get(i).getX()==-5){g.onTabSelection(i);return 'tab '+i+' of '+l.size();}return 'no tab among '+l.size();})
+wait 20
+expect ^another window$ :: R.open()!=OLD&&R.gui()!=null?'another window':R.open()
+expect ^cursor 30, bag 0, ground 0, network 0 \| client cursor 30, bag 0$ :: COUNT()
+shot held-tab
+close
+wait 10
+expect ^cursor 0, bag 30, ground 0, network 0 \| client cursor 0, bag 30$ :: COUNT()
+# a 1.7.10 window, opened again and closed
+cmd /tp @s 3.5 150 -1.5 0 40
+cmd /setblock 3 150 1 ironchest:blockironchest
+wait 20
+useat 3 150 1
+wait 20
+js SLOTCLICK('PICKUP')
+wait 10
+expect ^cursor 30, bag 0, ground 0, network 0 \| client cursor 30, bag 0$ :: COUNT()
+js REOPENED=AGAIN(3,150,1); REOPENED
+wait 20
+expect ^opened again$ :: REOPENED
+expect ^cursor 0, bag 30, ground 0, network 0 \| client cursor 0, bag 30$ :: COUNT()
+js SLOTCLICK('PICKUP')
+wait 10
+close
+wait 10
+expect ^cursor 0, bag 30, ground 0, network 0 \| client cursor 0, bag 30$ :: COUNT()
+# the count notices a real loss
+cmd /clear @s minecraft:oak_planks
+wait 10
+expect ^cursor 0, bag 0, ground 0, network 0 \| client cursor 0, bag 0$ :: COUNT()
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)
