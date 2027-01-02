@@ -105,15 +105,17 @@ cmd /effect clear @s
 wait 10
 # Drop Dash: charged in the air, runs off when the player lands
 cmd /effect give @s minecraft:slow_falling 20 0 true
-cmd /tp @s 0.5 156 -10.5 0 0
+cmd /fill -3 148 15 4 148 60 minecraft:smooth_stone
+cmd /tp @s 0.5 170 -10.5 0 0
 wait 8
 js lcLast={x:mc.player.getX(),z:mc.player.getZ()}; 'marked'
 js lcKey('drop_dash',true)
 expect within 6 ^EFFECTS dash-charge.* \[.*drop_dash_charge :: lcEff('dash-charge')
-expect within 6 ^EFFECTS dash.* \[.*drop_dash_effect.* speed=([3-9]|[1-9][0-9])\. :: lcEff('dash')
+expect within 20 ^EFFECTS dash.* \[.*drop_dash_effect :: lcEff('dash')
 shot skill-drop-dash
 js lcKey('drop_dash',false)
 wait 50
+expect within 6 ^EFFECTS ran.* \[(?!.*drop_dash).*ground=true health=20 speed=[2-9][0-9]\. :: lcEff('ran')
 cmd /tp @s 0.5 149 0.5 0 0
 wait 10
 cmd /kill @e[type=!player]
@@ -219,15 +221,17 @@ cmd /effect clear @s
 wait 10
 # Drop Dash: charged in the air, runs off when the player lands
 cmd /effect give @s minecraft:slow_falling 20 0 true
-cmd /tp @s 0.5 156 -10.5 0 0
+cmd /fill -3 148 15 4 148 60 minecraft:smooth_stone
+cmd /tp @s 0.5 170 -10.5 0 0
 wait 8
 js lcLast={x:mc.player.getX(),z:mc.player.getZ()}; 'marked'
 js lcKey('drop_dash',true)
 expect within 6 ^EFFECTS dash-charge.* \[.*drop_dash_charge :: lcEff('dash-charge-again')
-expect within 6 ^EFFECTS dash.* \[.*drop_dash_effect.* speed=([3-9]|[1-9][0-9])\. :: lcEff('dash-again')
+expect within 20 ^EFFECTS dash.* \[.*drop_dash_effect :: lcEff('dash-again')
 shot skill-drop-dash-again
 js lcKey('drop_dash',false)
 wait 50
+expect within 6 ^EFFECTS ran.* \[(?!.*drop_dash).*ground=true health=20 speed=[2-9][0-9]\. :: lcEff('ran-again')
 cmd /tp @s 0.5 149 0.5 0 0
 wait 10
 cmd /kill @e[type=!player]
