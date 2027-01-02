@@ -1,0 +1,50 @@
+# A mob caught by a mod for 1.12.2 and let out again: Cyclic's magic net puts EntityList.getKey(entity.getClass()) in as the id and makes the mob again from it
+#   (the 1.10.2 mod: caught-mobs1102). The donkey carries three diamonds in its chest. An allay is a mob 1.12.2 did not have: its view has a class it shares with
+#   others, and the name of that class let none out again. Saved and opened twice: none is lost.
+# judge: before: a zombified piglin, a donkey with chests, a husk and an allay in a row; caught: four nets on the floor, no mob; back: the four mobs again.
+mods: 1.12.2 Cyclic-1.12.2-1.20.14
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /difficulty normal
+cmd /gamemode creative @s
+cmd /fill -12 100 -12 12 100 12 minecraft:stone
+cmd /tp @s 0.5 101 -8.5 0 10
+js unSrv=function(f){var r=['nothing'];server.executeBlocking(function(){try{r[0]=f(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];}; 'ready'
+js unE=function(l,t){var n=[],i=l.getAllEntities().iterator();while(i.hasNext()){var e=i.next();if((''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()))==t)n.push(e);}return n;}; 'ready'
+js unS12=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'); unW=function(l){return Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l);}; unT=['minecraft:zombified_piglin','minecraft:donkey','minecraft:husk','minecraft:allay']; 'ready'
+js unNets=function(){return unSrv(function(l){var n=[];unE(l,'minecraft:item').forEach(function(e){var t=unS12.fromModern(e.getItem()).getTagCompound();if(t!==null&&t.hasKey('id'))n.push(''+t.getString('id'));});return 'NETS '+n.sort().join(' ');});}; 'ready'
+js unCount=function(){return unSrv(function(l){return 'HERE '+unT.map(function(t){return t.substring(10)+' '+unE(l,t).length;}).join(' ')+' zombie '+unE(l,'minecraft:zombie').length+' horse '+unE(l,'minecraft:horse').length;});}; 'ready'
+js unChest=function(){return unSrv(function(l){return 'CHEST '+unE(l,'minecraft:donkey').map(function(e){var s=e.getSlot(500).get();return Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' '+s.getCount();}).join(' ');});}; 'ready'
+cmd /summon minecraft:zombified_piglin 6.5 101 2.5 {NoAI:1b,PersistenceRequired:1b}
+cmd /summon minecraft:donkey 2.5 101 2.5 {NoAI:1b,Tame:1b,ChestedHorse:1b}
+cmd /summon minecraft:husk -1.5 101 2.5 {NoAI:1b,PersistenceRequired:1b}
+cmd /summon minecraft:allay -5.5 101 2.5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b}
+cmd /item replace entity @e[type=minecraft:donkey] horse.0 with minecraft:diamond 3
+wait 40
+shot before
+expect ^HERE zombified_piglin 1 donkey 1 husk 1 allay 1 zombie 0 horse 0$ :: unCount()
+expect ^CHEST minecraft:diamond 3$ :: unChest()
+# a net falls on each of the four
+js unSrv(function(l){var T=Java.type('com.lothrazar.cyclicmagic.item.mobcapture.EntityMagicNetEmpty'),n=0;unT.forEach(function(t){unE(l,t).forEach(function(e){unW(l).spawnEntity(new T(unW(l),e.getX(),e.getY()+e.getBbHeight()+1.5,e.getZ()));n++;});});return 'thrown '+n;})
+wait 60
+shot caught
+expect ^NETS minecraft:allay minecraft:donkey minecraft:husk minecraft:zombie_pigman$ :: unNets()
+expect ^HERE zombified_piglin 0 donkey 0 husk 0 allay 0 zombie 0 horse 0$ :: unCount()
+reload
+wait 60
+expect ^NETS minecraft:allay minecraft:donkey minecraft:husk minecraft:zombie_pigman$ :: unNets()
+# and a full net each, thrown on the floor, lets them out
+js unSrv(function(l){var T=Java.type('com.lothrazar.cyclicmagic.item.mobcapture.EntityMagicNetFull'),n=0;unE(l,'minecraft:item').forEach(function(e){var s=unS12.fromModern(e.getItem()),t=s.getTagCompound();if(t!==null&&t.hasKey('id')){var b=new T(unW(l),e.getX(),103,e.getZ());b.setCaptured(s.copy());unW(l).spawnEntity(b);e.discard();n++;}});return 'let out '+n;})
+wait 40
+expect ^HERE zombified_piglin 1 donkey 1 husk 1 allay 1 zombie 0 horse 0$ :: unCount()
+expect ^CHEST minecraft:diamond 3$ :: unChest()
+shot back
+reload
+wait 60
+expect ^HERE zombified_piglin 1 donkey 1 husk 1 allay 1 zombie 0 horse 0$ :: unCount()
+expect ^CHEST minecraft:diamond 3$ :: unChest()
+shot again
+logabsent NoSuchMethodError

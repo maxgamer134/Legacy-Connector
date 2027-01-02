@@ -2935,6 +2935,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
 
     public void readFromNBT(NBTTagCompound saved) {
         NBTTagCompound tag = mcc$present(saved);
+        mcc$becomeSaved(saved);
         if (mcc$entity == null) {
             mcc$loadExtended(tag);
             mcc$callRead(tag);
@@ -2955,11 +2956,31 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         if (!mcc$hosted()) mcc$callRead(tag);
     }
 
+    /**
+     * A donkey was a horse by name, and told from one by its data. A mob made by its name or class that reads the data of a relative before it is
+     * spawned becomes that relative: so the game and mods make a mob anew in another dimension.
+     */
+    private void mcc$becomeSaved(NBTTagCompound saved) {
+        if (mcc$entity == null || mcc$hosted() || !org.kylebeep.legacyconnector.core.EntityKinds.unspawned(mcc$entity)) return;
+        var type = org.kylebeep.legacyconnector.core.entity.SavedKind.mob(saved.mcc$modern(), EntityList.getEntityString(this));
+        if (type == null) return;
+        org.kylebeep.legacyconnector.core.EntityKinds.become(mcc$entity, type, fresh -> {
+            if (fresh != mcc$entity) EntityBridge.bind(this, fresh);
+        });
+    }
+
     /** While the present game asks whether to save this one: it saves a mount with its riders, 1.7.10 a rider with its mount. */
     public boolean mcc$asksToSave;
 
     public boolean writeToNBTOptional(NBTTagCompound tag) {
         return (mcc$asksToSave || mcc$get$riddenByEntity(this) == null) && writeMountToNBT(tag); // one that is ridden is saved with its rider
+    }
+
+    /** The name this entity is saved by; one without a name that the world saves all the same goes by its type, and is not lost; null: nothing to save it by. */
+    private String mcc$savedId() {
+        String name = getEntityString();
+        if (name != null) return name;
+        return mcc$entity == null || !mcc$entity.getType().canSerialize() ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mcc$entity.getType()).toString();
     }
 
     public String getEntityString() {
@@ -3371,7 +3392,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
 
     /** Saves this entity as a mount ("id" and its data); false when it is dead or has no name to be saved under. */
     public boolean writeMountToNBT(NBTTagCompound tag) {
-        String id = getEntityString();
+        String id = mcc$savedId();
         if (mcc$get$isDead(this) || mcc$entity == null || id == null) return false;
         tag.setString("id", id);
         writeToNBT(tag);

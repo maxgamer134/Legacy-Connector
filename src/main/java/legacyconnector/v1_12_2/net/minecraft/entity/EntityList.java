@@ -293,17 +293,20 @@ public class EntityList {
             // Several vanilla entries without concrete shims share EntityLiving or Entity. Those
             // are not unique reverse keys and must not pick the first arbitrary vanilla id.
             if (e.getEntityClass() == cls && e.mcc$hasConcreteVanillaClass()
-                    && "minecraft".equals(e.getRegistryName().getNamespace())) return e;
+                    && "minecraft".equals(e.getRegistryName().getNamespace()) && !mcc$neverRegistered(e.getRegistryName().getPath())) return e;
         }
         return null;
     }
 
+    /** What 1.12.2 had a class for and did not register: lightning and the hook of a fishing rod. */
+    private static boolean mcc$neverRegistered(String path) {
+        return "lightning_bolt".equals(path) || "fishing_bobber".equals(path);
+    }
+
+    /** The name the class is registered by; null for one nobody registered, as the original answered. */
     static ResourceLocation computeKey(Class<? extends Entity> cls, java.util.List<EntityEntry> values) {
         EntityEntry registered = findClassEntry(cls, values);
-        if (registered != null) return registered.getRegistryName();
-        String n = cls.getSimpleName();
-        if (n.startsWith("Entity")) n = n.substring("Entity".length());
-        return n.isEmpty() ? null : new ResourceLocation("minecraft", n.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(java.util.Locale.ROOT));
+        return registered == null ? null : registered.getRegistryName();
     }
 
     /** A view of an entity the old game had no class for goes by its type: such views share a class, which names none of them. */
@@ -312,11 +315,17 @@ public class EntityList {
         return viewed != null ? viewed : getKey(entity.getClass());
     }
 
+    /** Calls made as getKey(entity.getClass()): a view of a mob the old game had no class for shares its class with others, and has its name all the same. */
+    public static ResourceLocation mcc$getKeyForInstance(Object object) {
+        return java.util.Objects.requireNonNull(object) instanceof Entity entity ? getKey(entity) : null;
+    }
+
     private static ResourceLocation mcc$viewedKey(Entity entity) {
         var modern = entity.mcc$entity;
-        return modern == null || modern instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122
-                || entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer ? null
-                : org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.legacyEntityKey(modern.getType());
+        if (modern == null || modern instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122
+                || entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer) return null;
+        ResourceLocation key = org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.legacyEntityKey(modern.getType());
+        return key != null && "minecraft".equals(key.getNamespace()) && mcc$neverRegistered(key.getPath()) ? null : key;
     }
 
     /** The type of an entity of another mod that is in no old registry (a mod of today's game), or null. */
@@ -329,6 +338,20 @@ public class EntityList {
         if (entity == null || entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer) return null;
         ResourceLocation key = getKey(entity);
         return key == null ? null : getTranslationName(key);
+    }
+
+    /** A copy of a saved entity whose ids, its passengers' too, are the ones its types have today: what 1.12.2's code wrote has the old names. */
+    public static net.minecraft.nbt.CompoundTag mcc$presentIds(net.minecraft.nbt.CompoundTag saved) {
+        var out = saved.copy();
+        String id = out.getString("id");
+        // a name of up to 1.10 ("PigZombie"), with what a mod of then saved beside it
+        String old = org.kylebeep.legacyconnector.core.entity.SavedKind.id(out, id);
+        var type = id.isEmpty() ? null : mcc$modernType(new ResourceLocation(old != null ? old : id));
+        if (type == null && !id.isEmpty() && (old = org.kylebeep.legacyconnector.v1_9_4.bridge.Redirects194.presentId(out)) != null) type = mcc$modernType(new ResourceLocation(old));
+        if (type != null) out.putString("id", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
+        var riders = out.getList("Passengers", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        for (int i = 0; i < riders.size(); i++) riders.set(i, mcc$presentIds(riders.getCompound(i)));
+        return out;
     }
 
     public static Class<? extends Entity> getClass(ResourceLocation name) {
@@ -466,11 +489,14 @@ public class EntityList {
     /** Forge: whether the entity is registered under that name. */
     public static boolean isMatchingName(Entity entity, ResourceLocation name) {
         if (entity == null || name == null) return false;
-        // 1.12.2 registered no player, and answered for one by this name
+        ResourceLocation key = getKey(entity);
+        if (key != null) return key.equals(name);
+        // 1.12.2 registered no player and no lightning, and answered for them by these names
         if (entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer) {
             return "minecraft".equals(name.getNamespace()) && "player".equals(name.getPath());
         }
-        return name.equals(getKey(entity));
+        return entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.effect.EntityLightningBolt
+                && "minecraft".equals(name.getNamespace()) && "lightning_bolt".equals(name.getPath());
     }
 
     /** 1.8: the name of a numeric entity id. */

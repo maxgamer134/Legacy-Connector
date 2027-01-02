@@ -171,6 +171,41 @@ class CaughtRelatives1710Test {
         assertSame(EntityType.ZOMBIE, released(caught(mob(EntityType.ZOMBIE))));
     }
 
+    /** Made anew by the name and given the data of the other: the game's own way to another dimension, and mods'. */
+    @Test
+    void madeAnewItIsWhatItWas() {
+        for (EntityType<? extends LivingEntity> type : List.of(EntityType.HUSK, EntityType.STRAY, EntityType.ZOMBIE)) {
+            Entity old = mob(type);
+            String name = EntityList.getEntityString(old);
+            Entity made = EntityList.createEntityByName(name, World.mcc$wrap(level));
+            made.copyDataFrom(old, true);
+            assertSame(type, made.mcc$entity.getType());
+            assertSame(made, EntityBridge.wrap(made.mcc$entity));
+            assertEquals(old.mcc$entity.getUUID(), made.mcc$entity.getUUID());
+        }
+        Entity skeleton = EntityList.createEntityByName("Skeleton", World.mcc$wrap(level));
+        skeleton.copyDataFrom(mob(EntityType.HUSK), true);
+        assertSame(EntityType.SKELETON, skeleton.mcc$entity.getType());
+    }
+
+    /** The numbers of 1.7.10 in a tag a mod has changed; a stray, which that game did not have, is a skeleton of number 0 and stays what it is. */
+    @Test
+    void theNumberInTheDataDecides() {
+        var tag = new NBTTagCompound();
+        mob(EntityType.STRAY).writeToNBT(tag);
+        assertEquals(0, tag.getByte("SkeletonType"));
+        tag.setByte("SkeletonType", (byte) 1);
+        Entity wither = EntityList.createEntityByName("Skeleton", World.mcc$wrap(level));
+        wither.readFromNBT(tag);
+        assertSame(EntityType.WITHER_SKELETON, wither.mcc$entity.getType());
+        tag = new NBTTagCompound();
+        mob(EntityType.HUSK).writeToNBT(tag);
+        tag.setBoolean("IsVillager", true);
+        Entity villager = EntityList.createEntityByName("Zombie", World.mcc$wrap(level));
+        villager.readFromNBT(tag);
+        assertSame(EntityType.ZOMBIE_VILLAGER, villager.mcc$entity.getType());
+    }
+
     /** A mod that writes another name into the tag wants that mob. */
     @Test
     void anotherNameInTheTagWins() {

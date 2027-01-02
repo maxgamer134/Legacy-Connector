@@ -43,8 +43,8 @@ public class EntityList {
             {"FireworksRocketEntity", "22", "item.EntityFireworkRocket"}, {"Boat", "41", "item.EntityBoat"},
             {"MinecartRideable", "42", "item.EntityMinecartEmpty"}, {"MinecartChest", "43", "item.EntityMinecartChest"},
             {"MinecartFurnace", "44", "item.EntityMinecartFurnace"}, {"MinecartTNT", "45", "item.EntityMinecartTNT"},
-            {"MinecartHopper", "46", "item.EntityMinecartHopper"}, {"MinecartSpawner", "47", "item.EntityMinecartMobSpawner"},
-            {"MinecartCommandBlock", "40", "item.EntityMinecartCommandBlock"},
+            {"MinecartHopper", "46", "item.EntityMinecartHopper"}, {"MinecartSpawner", "47", "ai.EntityMinecartMobSpawner"},
+            {"MinecartCommandBlock", "40", "EntityMinecartCommandBlock"},
             {"Creeper", "50", "monster.EntityCreeper"}, {"Skeleton", "51", "monster.EntitySkeleton"}, {"Spider", "52", "monster.EntitySpider"},
             {"Giant", "53", "monster.EntityGiantZombie"}, {"Zombie", "54", "monster.EntityZombie"}, {"Slime", "55", "monster.EntitySlime"},
             {"Ghast", "56", "monster.EntityGhast"}, {"PigZombie", "57", "monster.EntityPigZombie"}, {"Enderman", "58", "monster.EntityEnderman"},
@@ -257,11 +257,15 @@ public class EntityList {
     public static String getEntityString(Entity entity) {
         if (entity == null) return null;
         String name = classToStringMapping.get(entity.getClass());
-        if (name == null && entity.mcc$entity != null && !(entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer)) {
-            // views of modern entities 1.7.10 had no class for
-            name = org.kylebeep.legacyconnector.core.entity.MobNames.of(entity.mcc$entity.getType());
-        }
-        return name;
+        // a mod's own class nobody registered has none, and neither has a player
+        if (name != null || entity.mcc$entity == null || entity.mcc$entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost
+                || entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer) return name;
+        // a view without a class of its own: by its type, which 1.7.10 may have had
+        String id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.mcc$entity.getType()).toString();
+        String old = legacyconnector.v1_7_10.net.minecraft.tileentity.MobSpawnerBaseLogic.legacyName(id);
+        if (stringToClassMapping.containsKey(old)) return old;
+        if ("LightningBolt".equals(old) || "ThrownEgg".equals(old) || "minecraft:fishing_bobber".equals(id)) return null; // classes 1.7.10 did not register
+        return org.kylebeep.legacyconnector.core.entity.MobNames.of(entity.mcc$entity.getType());
     }
 
     /** Names of every registered entity (the live key set, as in 1.7.10). */
