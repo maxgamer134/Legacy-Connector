@@ -16,8 +16,6 @@
   "forge generate <x+8> 64 <z+8> 169 5",
   "wait 60",
   "forge generate <x+8> 64 <z+8> 169 6",
-  "wait 60",
-  "forge generate <x+8> 64 <z+8> 169 7",
   "wait 90"
  ]
 }

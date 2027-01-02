@@ -25,7 +25,7 @@ class Carvers1122Test {
         GameForTests.boot();
     }
 
-    private static final class OneBiome extends World {
+    private static class OneBiome extends World {
         final Biome biome;
 
         OneBiome(Biome biome) {
@@ -195,7 +195,7 @@ class Carvers1122Test {
     private static MapGenCaves cavesInOwnRock() {
         return new MapGenCaves() {
             @Override
-            protected boolean canReplaceBlock(IBlockState state, IBlockState above) {
+            public boolean canReplaceBlock(IBlockState state, IBlockState above) {
                 return state.getBlock() == rock || super.canReplaceBlock(state, above);
             }
         };
