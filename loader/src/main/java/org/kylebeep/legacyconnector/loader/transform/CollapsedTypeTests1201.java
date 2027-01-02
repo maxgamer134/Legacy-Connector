@@ -39,6 +39,14 @@ final class CollapsedTypeTests1201 extends ClassVisitor {
      */
     static final Map<String, String> NARROWED_TESTS = Map.of("net/minecraft/world/item/BowlFoodItem", "isBowlFood");
 
+    private static final String DYEABLE_TESTS = "org/kylebeep/legacyconnector/v1_20_1/migrate/DyeableTests1201";
+
+    /**
+     * 1.20.1's dyeable items: the game's own leather is a plain item in 1.21.1, not the layer's stand-in, and is asked for beside it. The test and the cast go
+     * together. The class {@code DyeableArmorItem} stays as it is: the game's leather cannot be cast to it, so its test must not say yes either.
+     */
+    static final String DYEABLE = "net/minecraft/world/item/DyeableLeatherItem";
+
     private static final String MODEL_DATA_BOX = "org/kylebeep/legacyconnector/v1_18_2/migrate/ModelDataBox1182";
 
     /**
@@ -183,6 +191,16 @@ final class CollapsedTypeTests1201 extends ClassVisitor {
                     } else {
                         super.visitMethodInsn(Opcodes.INVOKESTATIC, COMPONENT_TESTS, "as" + component, "(Ljava/lang/Object;)L" + type + ";", false);
                     }
+                    count.incrementAndGet();
+                    return;
+                }
+                if (type.equals(DYEABLE) && opcode == Opcodes.CHECKCAST) {
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, DYEABLE_TESTS, "asDyeable", "(Ljava/lang/Object;)L" + type + ";", false);
+                    count.incrementAndGet();
+                    return;
+                }
+                if (type.equals(DYEABLE) && opcode == Opcodes.INSTANCEOF) {
+                    super.visitMethodInsn(Opcodes.INVOKESTATIC, DYEABLE_TESTS, "isDyeable", "(Ljava/lang/Object;)Z", false);
                     count.incrementAndGet();
                     return;
                 }

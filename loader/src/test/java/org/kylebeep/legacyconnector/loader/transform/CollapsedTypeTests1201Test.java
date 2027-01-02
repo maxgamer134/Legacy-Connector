@@ -81,6 +81,41 @@ class CollapsedTypeTests1201Test {
         assertEquals(CollapsedTypeTests1201.TESTS.keySet(), CollapsedTypeTests1201.LITERALS.keySet());
     }
 
+    /** A colour handler shaped like a mod's: {@code item instanceof DyeableLeatherItem ? ((DyeableLeatherItem) item)...}; the game's leather is none today. The armour class keeps its test and its cast: both answer the same way. */
+    @Test
+    void theDyeableItemsAreAskedForThroughTheHelper() {
+        String dyeable = "net/minecraft/world/item/DyeableLeatherItem", standIn = "org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyDyeableLeatherItem";
+        String armor = "net/minecraft/world/item/DyeableArmorItem";
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cw.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "m/Dye", null, "java/lang/Object", null);
+        MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "dye", "(Ljava/lang/Object;)Z", null, null);
+        mv.visitCode();
+        mv.visitVarInsn(Opcodes.ALOAD, 0);
+        mv.visitTypeInsn(Opcodes.CHECKCAST, dyeable);
+        mv.visitInsn(Opcodes.POP);
+        mv.visitVarInsn(Opcodes.ALOAD, 0);
+        mv.visitTypeInsn(Opcodes.INSTANCEOF, armor);
+        mv.visitInsn(Opcodes.POP);
+        mv.visitVarInsn(Opcodes.ALOAD, 0);
+        mv.visitTypeInsn(Opcodes.CHECKCAST, armor);
+        mv.visitInsn(Opcodes.POP);
+        mv.visitVarInsn(Opcodes.ALOAD, 0);
+        mv.visitTypeInsn(Opcodes.INSTANCEOF, dyeable);
+        mv.visitInsn(Opcodes.IRETURN);
+        mv.visitMaxs(0, 0);
+        mv.visitEnd();
+        cw.visitEnd();
+        ClassNode node = new ClassNode();
+        new ClassReader(cw.toByteArray()).accept(new CollapsedTypeTests1201(new ClassRemapper(node, new SimpleRemapper(Map.of(dyeable, standIn))), new AtomicInteger()), 0);
+        List<String> seen = new ArrayList<>();
+        for (AbstractInsnNode in : node.methods.get(0).instructions) {
+            if (in instanceof TypeInsnNode t) seen.add(t.desc);
+            if (in instanceof MethodInsnNode c) seen.add(c.owner.substring(c.owner.lastIndexOf('/') + 1) + "." + c.name + c.desc);
+        }
+        assertEquals(List.of("DyeableTests1201.asDyeable(Ljava/lang/Object;)L" + standIn + ";", armor, armor,
+                "DyeableTests1201.isDyeable(Ljava/lang/Object;)Z"), seen);
+    }
+
     /** A stack-size override shaped like a mod's: {@code if (item instanceof BowlFoodItem) ...} (the vanilla stews are plain items in 1.21.1). */
     @Test
     void instanceofBowlFoodItemTestsTheVanillaStewsToo() {
