@@ -48,7 +48,7 @@ AGENT = {"User-Agent": "mod-suite-fetch/1.0"}
 VERSION = re.compile(r"^(?:lib|\.|b1\.7\.3|fabric-1\.(?:16\.5|18\.2|19\.2|20\.1)|1\.\d{1,2}(?:\.\d{1,2})?(?:/api)?)$")
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 FILE = re.compile(r"^[^/\\:*?\"<>|\x00-\x1f]{1,200}\.(?:jar|zip|litemod)$", re.I)
-MAX_BYTES = 300 << 20
+MAX_BYTES = 400 << 20
 GENERATOR = re.compile(r"^gen_[a-z0-9_]+_mod\.py$")
 MAX_SUITES = 40
 # what an empty input means: complete suites that cover most owed checks (docs/wiki/Development.md, "Suites on GitHub's runners")
