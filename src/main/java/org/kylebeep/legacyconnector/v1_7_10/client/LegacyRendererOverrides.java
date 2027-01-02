@@ -45,6 +45,11 @@ public final class LegacyRendererOverrides {
         return legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft();
     }
 
+    /** The renderer a mod put in the place of the game's, or null. */
+    public static Object replacedRenderer() {
+        return overriddenRenderer();
+    }
+
     /** Whether the renderer object is a mod's subclass (it replaced the game's). */
     private static EntityRenderer overriddenRenderer() {
         if (!present()) return null;
@@ -229,6 +234,21 @@ public final class LegacyRendererOverrides {
         var mc = legacyMc();
         var er = mc == null ? null : mc.entityRenderer;
         return er == null ? normal : resolveThirdPersonDistance(normal, er.thirdPersonDistance, false);
+    }
+
+    /**
+     * {@link #thirdPersonDistance(float)} in a frame: on the way from the distance of the last tick ({@code thirdPersonDistanceTemp}) to the one set since, as
+     * {@code orientCamera} had it. A mod that moved the distance a step a tick otherwise moved the view in jerks.
+     */
+    public static float thirdPersonDistance(float normal, float partialTick) {
+        float now = thirdPersonDistance(normal);
+        var mc = present() ? legacyMc() : null;
+        var renderer = mc == null ? null : mc.entityRenderer;
+        return renderer == null ? now : betweenTicks(resolveThirdPersonDistance(normal, renderer.thirdPersonDistanceTemp, overriddenRenderer() != null), now, partialTick);
+    }
+
+    static float betweenTicks(float before, float now, float partialTick) {
+        return Float.isFinite(before) ? before + (now - before) * partialTick : now;
     }
 
     static float resolveThirdPersonDistance(float normal, float configured, boolean overridden) {

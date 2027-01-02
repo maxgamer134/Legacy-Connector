@@ -1289,7 +1289,7 @@ public final class ClientEvents1122 {
         var eyes = net.minecraft.core.BlockPos.containing(mc.getCameraEntity().getEyePosition());
         var renderer = legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer.mcc$instance();
         renderer.mcc$tick(mc.level.getLightLevelDependentMagicValue(eyes), mc.options.renderDistance().get(), mc.gameRenderer);
-        renderer.mcc$smooth(mc.options.smoothCamera, mc.options.sensitivity().get().floatValue());
+        renderer.mcc$smooth(mc.options.smoothCamera, (float) org.kylebeep.legacyconnector.core.client.WrittenView.sensitivity(mc.options.sensitivity().get()));
     }
 
     private static void onCamera(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {

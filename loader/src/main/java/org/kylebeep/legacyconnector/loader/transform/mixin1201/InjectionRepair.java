@@ -4264,11 +4264,43 @@ public final class InjectionRepair {
             if (row != null && CallShape1201.MODIFY_ARG.equals(injector.desc)) nameArgument(injector, handler, oldDesc);
         }
         if (row == null || row.scope() != null && !inScope(injector, row.scope())) return false;
+        Integer kept = TargetRemap.keptCall(m.group(1), m.group(2), oldDesc);
+        int ordinal = kept == null ? -1 : CallShape1201.ordinalOf(injector);
+        if (kept != null && ordinal == kept) {
+            // the only one left of the old shape
+            CallShape1201.set(at, "ordinal", 0);
+            counts.atRepaired++;
+            counts.notes.add("Mixin " + id + ": the hook on call " + kept + " of " + m.group(2) + m.group(3) + " stands at the only one 1.21.1 still makes so");
+            return true;
+        }
+        // a hook on every call: a second one for the call that is as it was, which the handler fits by itself (not when it takes locals or shares)
+        AnnotationNode still = kept != null && ordinal < 0 && handler.visibleParameterAnnotations == null && handler.invisibleParameterAnnotations == null
+                ? InstanceToStatic.copy(injector) : null;
         if (!CallShape1201.wrap(node, handler, injector, m.group(1), oldDesc, row)) return false;
+        if (still != null) {
+            keepHook(handler, still);
+            requireAtMost(injector, kept);
+            requireAtMost(still, 1);
+        }
         counts.atRepaired++;
         counts.notes.add("Mixin " + id + ": the wrapped call " + m.group(2) + m.group(3) + " is " + row.newName() + row.newDesc() + " of "
                 + row.newOwner().replace('/', '.') + " in 1.21.1: a wrapper of the new call rebuilds the old operands for the handler");
         return true;
+    }
+
+    /** Gives a handler whose hook went to a wrapper one of its own again; it is no left-over then. */
+    private static void keepHook(MethodNode handler, AnnotationNode hook) {
+        for (List<AnnotationNode> l : java.util.Arrays.asList(handler.invisibleAnnotations, handler.visibleAnnotations))
+            if (l != null) l.removeIf(a -> a.desc.equals("Lorg/spongepowered/asm/mixin/Unique;"));
+        if (handler.visibleAnnotations == null) handler.visibleAnnotations = new ArrayList<>();
+        handler.visibleAnnotations.add(hook);
+    }
+
+    /** One hook became two, each of which finds only {@code calls} of its calls. */
+    private static void requireAtMost(AnnotationNode injector, int calls) {
+        for (int i = 0; i + 1 < injector.values.size(); i += 2)
+            if (("require".equals(injector.values.get(i)) || "expect".equals(injector.values.get(i))) && injector.values.get(i + 1) instanceof Integer n && n > calls)
+                injector.values.set(i + 1, calls);
     }
 
     /**
@@ -4745,6 +4777,11 @@ public final class InjectionRepair {
         }
         if (rest == null || !rest.startsWith("(")) return Outcome.KEEP;
         String moved = TargetRemap.at(owner, name, rest);
+        // a row without a descriptor: every call of that name in the method, the old ones in their old order
+        if (moved != null && moved.indexOf('(') < 0) {
+            if (INJECT.equals(injector) || MODIFY_VARIABLE.equals(injector)) return Outcome.repair("L" + TargetRemap.atOwner(owner, name, rest) + ";" + moved, List.of());
+            moved = null;
+        }
         String movedOwner = moved == null ? owner : TargetRemap.atOwner(owner, name, rest);
         if (moved != null && AT_SELECTOR_ONLY.contains(injector)) {
             // a handler that takes the call's value (@ModifyExpressionValue) needs the value of the old type

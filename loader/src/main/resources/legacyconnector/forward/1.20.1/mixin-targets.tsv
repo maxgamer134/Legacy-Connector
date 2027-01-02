@@ -7,6 +7,7 @@
 #   (flag sameCalls=java/util/Iterator+..: the new body calls the methods of these Java classes in the old order: a @Redirect of one by ordinal follows the row)
 # A TAB owner TAB name TAB old descriptor TAB new name TAB new descriptor [TAB new owner]   (an @At(target) call; the new owner when 1.21.1 makes the
 #   call on another object: only @Inject, @ModifyReturnValue, @ModifyExpressionValue and @ModifyVariable points follow, their handlers do not see the call)
+#   (new descriptor *: every call of that name, whatever it takes; @Inject and @ModifyVariable only)
 # O TAB owner TAB method name TAB @At target TAB ordinal   (1.21.1 added calls of the target to the method: an @At without an ordinal is pinned to the 1.20.1 call)
 # P TAB owner TAB method name TAB place TAB call TAB ordinal   (an @At("INVOKE") without a target meant the call at that place among all calls of the old method; optional column source=<version>)
 # T TAB owner TAB name TAB descriptor TAB stand-in class TAB static method   (an @At(target) call 1.21.1 no longer makes; the stand-in's copy of the old target makes it as a static call, same arguments)
@@ -404,6 +405,9 @@ W	net/minecraft/client/model/geom/ModelPart	compile	(Lcom/mojang/blaze3d/vertex/
 # NeoForge 1.21.1 turns the camera in a setRotation with the roll added and fills a tooltip in a renderRectangle with a second colour; 1.20.1's shapes only
 # forward to them and the game calls the longer ones itself, so hooks in the old ones never ran for the normal view and the tooltip
 M	net/minecraft/client/Camera	setRotation	(FF)V	(FFF)V	0,1		uncalled
+# and hooks on the calls in Camera.setup: two with the roll, then the sleeper's, still the short one; a hook without an ordinal met all three
+A	net/minecraft/client/Camera	setRotation	(FF)V	setRotation	*
+W	net/minecraft/client/Camera	setRotation	(FF)V	net/minecraft/client/Camera	setRotation	(FFF)V	0,1,2	MixinTargetCompat.turnKeepingRoll@3	in=setup,kept=2
 M	net/minecraft/client/gui/screens/inventory/tooltip/TooltipRenderUtil	renderRectangle	(Lnet/minecraft/client/gui/GuiGraphics;IIIIII)V	(Lnet/minecraft/client/gui/GuiGraphics;IIIIIII)V	0,1,2,3,4,5,6		uncalled
 # 1.20.1's ClientPacketListener.handleCustomPayload(packet) (1.21.1 handles it in ClientCommonPacketListenerImpl only), put back by ClientPacketListenerPayload1201Mixin
 E	net/minecraft/client/multiplayer/ClientPacketListener	handleCustomPayload	(Lnet/minecraft/network/protocol/common/ClientboundCustomPayloadPacket;)V	public
@@ -590,6 +594,7 @@ A	net/minecraft/client/gui/components/ChatComponent	addMessage	(Lnet/minecraft/n
 A	net/minecraft/client/gui/Font	drawShadow	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/util/FormattedCharSequence;FFI)I	drawString	(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)I	net/minecraft/client/gui/GuiGraphics
 # W TAB oldOwner TAB name TAB oldDesc TAB newOwner TAB newName TAB newDesc TAB operands TAB operation (CallShape1201): a @WrapOperation/@Redirect of a call 1.21.1
 # makes on another receiver; operands: per old operand (receiver first) an index into the new operands or Helper.method@N; operation: Helper.method@N+M
+#   (kept=N in the 10th column: old call N, the last one, still has its old shape, the ones before it have the new one)
 #   (Helper.method@: a value the new call no longer takes; 10th column in=name: only for injectors into methods of that name; a redirect of a void call
 #   whose new call answers its receiver returns the receiver; @WrapWithCondition of a void call needs no operation)
 # 1.19.2 GUI text: font.drawShadow(poseStack, text, x, y, color) is graphics.drawString(font, text, x, y, color) (ChatComponent.render draws each line so)
@@ -1493,7 +1498,7 @@ W	net/minecraft/world/item/enchantment/Enchantment	canEnchant	(Lnet/minecraft/wo
 # mending picks its item by the enchantment effect, still with the filter as third argument
 A	net/minecraft/world/item/enchantment/EnchantmentHelper	getRandomItemWith	(Lnet/minecraft/world/item/enchantment/Enchantment;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Predicate;)Ljava/util/Map$Entry;	getRandomItemWith	(Lnet/minecraft/core/component/DataComponentType;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Predicate;)Ljava/util/Optional;
 # up to 1.20.4 the camera moved by doubles
-W	net/minecraft/client/Camera	move	(DDD)V	net/minecraft/client/Camera	move	(FFF)V	0,MixinTargetCompat.floatToDouble@1,MixinTargetCompat.floatToDouble@2,MixinTargetCompat.floatToDouble@3	MixinTargetCompat.moveByFloats	in=setup
+W	net/minecraft/client/Camera	move	(DDD)V	net/minecraft/client/Camera	move	(FFF)V	0,MixinTargetCompat.floatToDouble@1,MixinTargetCompat.floatToDouble@2,MixinTargetCompat.rightToLeft@3	MixinTargetCompat.moveByFloats	in=setup
 # 1.13.2-1.16.5 questions and packets 1.21.1 has under another name (same descriptor)
 R	net/minecraft/client/Minecraft	isEntityGlowing	shouldEntityAppearGlowing
 R	net/minecraft/server/level/ServerLevel	findLightingTargetAround	findLightningTargetAround

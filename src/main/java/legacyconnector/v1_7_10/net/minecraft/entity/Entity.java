@@ -1057,6 +1057,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         var m = e.mcc$entity;
         if (m != null) {
             m.setYRot(v - e.mcc$yawShift);
+            if (m.level() != null && m.level().isClientSide) org.kylebeep.legacyconnector.core.client.OldView.turned(m);
             if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) ClientYaw.syncHead(m, v);
         } else {
             e.mcc$local_rotationYaw = v;
@@ -1072,6 +1073,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         var m = e.mcc$entity;
         if (m != null) {
             m.setXRot(v);
+            if (m.level() != null && m.level().isClientSide) org.kylebeep.legacyconnector.core.client.OldView.turned(m);
         } else {
             e.mcc$local_rotationPitch = v;
         }
