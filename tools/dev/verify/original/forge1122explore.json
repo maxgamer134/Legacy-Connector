@@ -1,0 +1,23 @@
+{
+ "mc": "1.12.2",
+ "forge": "1.12.2-14.23.5.2860",
+ "level-type": "FLAT",
+ "seed": 8812,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "commands": [
+  "forge generate <x+8> 64 <z+8> 169 3",
+  "wait 60",
+  "forge generate <x+8> 64 <z+8> 169 4",
+  "wait 60",
+  "forge generate <x+8> 64 <z+8> 169 5",
+  "wait 60",
+  "forge generate <x+8> 64 <z+8> 169 6",
+  "wait 60",
+  "forge generate <x+8> 64 <z+8> 169 7",
+  "wait 90"
+ ]
+}

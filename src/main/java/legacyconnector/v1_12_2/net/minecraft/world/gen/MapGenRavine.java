@@ -30,10 +30,6 @@ public class MapGenRavine extends MapGenBase {
         }
     }
 
-    private static net.minecraft.world.level.block.state.BlockState modern(IBlockState s) {
-        return s == null ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(s);
-    }
-
     private static int floor(double d) {
         int i = (int) d;
         return d < i ? i - 1 : i;
@@ -137,7 +133,7 @@ public class MapGenRavine extends MapGenBase {
     }
 
     protected boolean isOceanBlock(ChunkPrimer data, int x, int y, int z, int chunkX, int chunkZ) {
-        return modern(data.getBlockState(x, y, z)).getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+        return MapGenCaves.isWater(data.getBlockState(x, y, z).getBlock()); // the game's own water only, see MapGenCaves
     }
 
     private static boolean isExceptionBiome(Biome biome) {
@@ -154,7 +150,7 @@ public class MapGenRavine extends MapGenBase {
     private boolean isTopBlock(ChunkPrimer data, int x, int y, int z, int chunkX, int chunkZ) {
         Biome biome = biomeAt(x, z, chunkX, chunkZ);
         IBlockState state = data.getBlockState(x, y, z);
-        return isExceptionBiome(biome) && modern(state).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
+        return isExceptionBiome(biome) && state.getBlock() == legacyconnector.v1_12_2.net.minecraft.init.Blocks.GRASS;
     }
 
     /** Carves one block: stone and the biome's surface blocks become air (lava below y=10); dirt under opened grass turns to grass. */
@@ -164,7 +160,7 @@ public class MapGenRavine extends MapGenBase {
         boolean exception = isExceptionBiome(biome); // grass over dirt to the carver, whatever the biome's own surface is
         IBlockState top = exception ? GRASS : biome.topBlock;
         IBlockState filler = exception ? DIRT : biome.fillerBlock;
-        boolean stone = modern(state).is(net.minecraft.world.level.block.Blocks.STONE);
+        boolean stone = state.getBlock() == legacyconnector.v1_12_2.net.minecraft.init.Blocks.STONE;
         if (!stone && !MapGenCaves.sameBlock(state, top) && !MapGenCaves.sameBlock(state, filler)) return;
         if (y - 1 < 10) {
             data.setBlockState(x, y, z, FLOWING_LAVA);
