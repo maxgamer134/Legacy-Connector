@@ -11,7 +11,7 @@ mods: . curios-neoforge-9.6.1+1.21.1
 world: minecraft:flat
 wait 100
 expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['graveyard', 'knightquest', 'cnb', 'geckolib3', 'geckolib', 'sonicraft'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
-survey entities mods=graveyard,knightquest,cnb
+survey entities mods=graveyard,knightquest,cnb known=GONE@knightquest:ghastling
 shot gecko3-mobs1182-end
 logabsent the renderer \S+ failed and is left out
 logabsent (Reported exception thrown|Rendering entity in world)

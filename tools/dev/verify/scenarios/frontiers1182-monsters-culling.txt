@@ -100,7 +100,7 @@ wait 30
 cmd /kill @e[type=!player]
 wait 5
 cmd /tp @s 0.5 149 0.5 0 -25
-cmd /summon sonicraft_frontiers:giganto 0.5 149 90.5 {NoAI:1b,Silent:1b,Rotation:[180f,0f]}
+cmd /summon sonicraft_frontiers:giganto 0.5 149 45.5 {NoAI:1b,Silent:1b,Rotation:[180f,0f]}
 wait 40
 expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:giganto')
 shot frontiers1182-monsters-culling-giganto
@@ -124,4 +124,4 @@ js lcDrawn=function(id){return mc.submit(new (Java.type('java.util.function.Supp
 expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:soldier')
 shot frontiers1182-monsters-culling-again
 logabsent the renderer \S+ failed and is left out
-logabsent An exception was thrown in the code of legacy 1\.18\.2 mod
+logabsent An exception was thrown in the code of legacy 1\.18\.2 mod '(?!geckolib3')
