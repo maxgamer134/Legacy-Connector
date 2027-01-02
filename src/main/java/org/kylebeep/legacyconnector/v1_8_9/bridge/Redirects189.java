@@ -181,12 +181,25 @@ public final class Redirects189 {
         return known != null ? known : new SoundEvent(id);
     }
 
+    /**
+     * The category (the volume slider) of a 1.8 sound: its event's in sounds.json, whoever plays it and how; {@code SoundEventAccessorComposite.getSoundCategory}.
+     * Since 1.9 whoever plays a sound says it. {@code other} for a name no sounds.json holds.
+     */
+    public static SoundCategory soundCategory(String name, SoundCategory other) {
+        var source = org.kylebeep.legacyconnector.v1_7_10.bridge.SoundBridge.legacySource(name, null);
+        return source == null ? other : SoundCategory.valueOf(source.name());
+    }
+
+    public static SoundCategory soundCategory(ResourceLocation sound, SoundCategory other) {
+        return sound == null ? other : soundCategory(sound.toString(), other);
+    }
+
     /** {@code World.playSoundAtEntity(entity, name, volume, pitch)}. */
     public static void playSoundAtEntity(Object receiver, Entity entity, String name, float volume, float pitch) {
         World world = (World) receiver;
         SoundEvent event = sound(name);
         if (event == null || entity == null) return;
-        world.mcc$playSound(entity, null, entity.mcc$x(), entity.mcc$y(), entity.mcc$z(), event, SoundCategory.NEUTRAL, volume, pitch);
+        world.mcc$playSound(entity, null, entity.mcc$x(), entity.mcc$y(), entity.mcc$z(), event, soundCategory(name, SoundCategory.NEUTRAL), volume, pitch);
     }
 
     /** {@code World.playSoundEffect(x, y, z, name, volume, pitch)}. */
@@ -194,7 +207,7 @@ public final class Redirects189 {
         SoundEvent event = sound(name);
         if (event == null) return;
         World world = (World) receiver;
-        world.mcc$playSound(null, null, x, y, z, event, SoundCategory.BLOCKS, volume, pitch); // on a client too, unlike 1.12.2's
+        world.mcc$playSound(null, null, x, y, z, event, soundCategory(name, SoundCategory.BLOCKS), volume, pitch); // on a client too, unlike 1.12.2's
     }
 
     /** {@code ItemRecord.recordName} (a field in 1.8): {@code "records." + recordName} is the disc's sound. */
@@ -259,7 +272,7 @@ public final class Redirects189 {
     static void playSound(World world, Entity entity, boolean own, String name, float volume, float pitch) {
         if (own) {
             SoundEvent event = sound(name);
-            if (event != null) world.playSound(entity.mcc$x(), entity.mcc$y(), entity.mcc$z(), event, entity.getSoundCategory(), volume, pitch, false);
+            if (event != null) world.playSound(entity.mcc$x(), entity.mcc$y(), entity.mcc$z(), event, soundCategory(name, entity.getSoundCategory()), volume, pitch, false);
         } else if (entity instanceof EntityPlayer player) {
             world.playSoundToNearExcept(player, name, volume, pitch);
         } else if (!entity.isSilent()) {

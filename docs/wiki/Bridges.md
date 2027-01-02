@@ -1655,8 +1655,12 @@ layer serves each source:
   `custom_path:Reika/.../x.ogg`) are played from that file (`LegacySoundFiles`).
 - **Volume sliders:** 1.7.10 took a sound's category from its sounds.json event (`"category": "block"`); the loader keeps it as
   `legacy_category` (the modern format has none) and the sound plays under the matching `SoundSource` (block, hostile, neutral,
-  player, ambient, weather, record, music, master). Events without one play under the entity's own slider (`Entity.playSound`,
-  `playSoundAtEntity`), as blocks (other world sounds) or master (client sounds).
+  player, ambient, weather, record, music, master). An event without one is master's, as the old game read it; the sounds.json is found by
+  the folder the sound names, also where that is not the mod's id. The game's own sounds by their old names have the sliders of 1.8's own file
+  (`OldSoundSliders`; 1.7.10's is the same). A name in neither plays under the entity's own slider (`Entity.playSound`,
+  `playSoundAtEntity`), as blocks (other world sounds) or master (client sounds). 1.8.9's sounds go the same way (`Redirects189.soundCategory`): a
+  television played with `PositionedSoundRecord.create(name, x, y, z)` is under the slider its event names, not under the records'. Since 1.9 the mod
+  says the category with every sound.
 - **Names:** `modid:name` is the mod's event. A name without a domain was minecraft's in 1.7.10: one a mod declares in its own
   `assets/minecraft/sounds.json` plays that event, one in the mod's own sounds.json plays the mod's, and the 1.7.10 vanilla names
   (`mob.zombie.say`, `game.hostile.die`, `random.pop`...) are translated to their 1.9+ events (`SoundBridge`). Only names 1.7.10 itself

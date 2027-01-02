@@ -4673,14 +4673,14 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     /** 1.8, client only: a sound by its name. */
     public void playSound(double x, double y, double z, String name, float volume, float pitch, boolean distanceDelay) {
         SoundEvent sound = org.kylebeep.legacyconnector.v1_8_9.bridge.Redirects189.sound(name);
-        if (sound != null) playSound(x, y, z, sound, SoundCategory.BLOCKS, volume, pitch, distanceDelay);
+        if (sound != null) playSound(x, y, z, sound, org.kylebeep.legacyconnector.v1_8_9.bridge.Redirects189.soundCategory(name, SoundCategory.BLOCKS), volume, pitch, distanceDelay);
     }
 
     /** 1.8: a sound by its name at the player, for everyone near but the player: the server sends it, a client plays nothing. The loader's event comes from the game's own call. */
     public void playSoundToNearExcept(EntityPlayer player, String name, float volume, float pitch) {
         if (mcc$full() != null && mcc$full().isClientSide()) return;
         SoundEvent sound = org.kylebeep.legacyconnector.v1_8_9.bridge.Redirects189.sound(name);
-        if (sound != null) playSound(player, player.mcc$x(), player.mcc$y(), player.mcc$z(), sound, player.getSoundCategory(), volume, pitch);
+        if (sound != null) playSound(player, player.mcc$x(), player.mcc$y(), player.mcc$z(), sound, org.kylebeep.legacyconnector.v1_8_9.bridge.Redirects189.soundCategory(name, player.getSoundCategory()), volume, pitch);
     }
 
     /** 1.8: whether the block there has a solid top face. */

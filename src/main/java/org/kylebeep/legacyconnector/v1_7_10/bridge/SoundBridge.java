@@ -230,29 +230,38 @@ public final class SoundBridge {
         return sound == null && "none".equals(legacyName) ? net.minecraft.sounds.SoundEvents.EMPTY : sound;
     }
 
-    /** "namespace:normalized key" -> the 1.7.10 category ("block", "hostile", ...) its sounds.json gave; built with {@link #modSoundKeys}. */
+    /**
+     * "namespace:normalized key" -> the 1.7.10 category ("block", "hostile", ...) its sounds.json gave, whichever mod's file holds that namespace's
+     * folder; built with {@link #modSoundKeys}.
+     */
     private static volatile Map<String, String> modSoundCategories = Map.of();
 
     /**
      * The volume slider of a legacy sound: 1.7.10 took it from the category its sounds.json gave the event ("block", "hostile",
-     * "neutral", "player", "ambient", "weather", "record", "music", "master"), kept by the loader as "legacy_category";
-     * {@code fallback} for vanilla names and events without one.
+     * "neutral", "player", "ambient", "weather", "record", "music", "master"), kept by the loader as "legacy_category"; the game's own
+     * sounds have theirs in {@link OldSoundSliders}. {@code fallback} for a name neither knows.
      */
     public static SoundSource legacySource(String name, SoundSource fallback) {
         if (name == null || name.isEmpty()) return fallback;
         int colon = name.indexOf(':');
-        // 1.7.10's own sounds.json put the game music in "music" and the jukebox discs in "record": a mod that plays vanilla music through its
-        // own ticker (PositionedSoundRecord.func_147673_a(music.game.end)) must stay under the music slider, not the master one
+        if (modSoundKeys == null) modSoundOwner(""); // builds the tables
+        // a mod that plays vanilla music through its own ticker (PositionedSoundRecord.func_147673_a(music.game.end)) must stay under the music slider
         String vanilla = colon < 0 ? name : name.startsWith("minecraft:") ? name.substring(10) : null;
         if (vanilla != null) {
+            SoundSource own = slider(modSoundCategories.get("minecraft:" + Ids.normalizePath(vanilla)));
+            if (own == null) own = OldSoundSliders.of(vanilla);
+            if (own != null) return own;
             if (vanilla.startsWith("music.")) return SoundSource.MUSIC;
             if (vanilla.startsWith("records.")) return SoundSource.RECORDS;
         }
         String ns = colon < 0 ? modSoundOwner(name) : Ids.namespace(name.substring(0, colon));
         if (ns == null) return fallback;
-        if (colon >= 0) modSoundOwner(""); // builds the tables
-        String category = modSoundCategories.get(ns + ":" + Ids.normalizePath(colon < 0 ? name : name.substring(colon + 1)));
-        if (category == null) return fallback;
+        SoundSource said = slider(modSoundCategories.get(ns + ":" + Ids.normalizePath(colon < 0 ? name : name.substring(colon + 1))));
+        return said == null ? fallback : said;
+    }
+
+    private static SoundSource slider(String category) {
+        if (category == null) return null;
         return switch (category.toLowerCase(java.util.Locale.ROOT)) {
             case "master" -> SoundSource.MASTER;
             case "music" -> SoundSource.MUSIC;
@@ -263,7 +272,7 @@ public final class SoundBridge {
             case "neutral" -> SoundSource.NEUTRAL;
             case "player", "players" -> SoundSource.PLAYERS;
             case "ambient" -> SoundSource.AMBIENT;
-            default -> fallback;
+            default -> null;
         };
     }
 
@@ -281,14 +290,15 @@ public final class SoundBridge {
                     try {
                         var list = net.neoforged.fml.ModList.get();
                         if (list == null) return null; // too early: do not cache
+                        java.util.Set<Object> read = new java.util.HashSet<>();
                         for (var mod : list.getMods()) {
                             String id = mod.getModId();
                             if (id.equals("minecraft") || id.equals("neoforge")) continue;
-                            var file = mod.getOwningFile().getFile();
-                            readSoundKeys(file.findResource("assets", id, "sounds.json"), id, keys, categories, false);
-                            // 1.7.10 read a name without a domain as minecraft's, and mods declared such sounds in their own
-                            // assets/minecraft/sounds.json (merged with vanilla's): those win over the guesses below
-                            readSoundKeys(file.findResource("assets", "minecraft", "sounds.json"), "minecraft", keys, categories, true);
+                            var owner = mod.getOwningFile();
+                            if (!read.add(owner.getFile())) continue;
+                            java.util.Set<String> ids = new java.util.HashSet<>();
+                            for (var one : owner.getMods()) ids.add(one.getModId());
+                            readSounds(owner.getFile().findResource("assets"), ids, keys, categories);
                         }
                     } catch (Throwable t) {
                         // no mod list (tests): nothing declared
@@ -301,16 +311,41 @@ public final class SoundBridge {
         return keys.get(Ids.normalizePath(name));
     }
 
+    /**
+     * Every sounds.json of one mod file, by its folder: a mod's folder is not always named as the mod, and the sound's name says the folder. The events
+     * of a folder named as one of the file's mods ({@code ids}) are found by their bare name too.
+     */
+    private static void readSounds(java.nio.file.Path assets, java.util.Set<String> ids, Map<String, String> keys, Map<String, String> categories) {
+        if (assets == null || !java.nio.file.Files.isDirectory(assets)) return;
+        java.util.List<java.nio.file.Path> folders;
+        try (var all = java.nio.file.Files.list(assets)) {
+            folders = all.sorted().toList();
+        } catch (java.io.IOException e) {
+            return;
+        }
+        for (var folder : folders) {
+            String namespace = folder.getFileName().toString().replace("/", "");
+            // 1.7.10 read a name without a domain as minecraft's, and mods declared such sounds in their own
+            // assets/minecraft/sounds.json (merged with vanilla's): those win over the guesses below
+            boolean vanilla = namespace.equals("minecraft");
+            readSoundKeys(folder.resolve("sounds.json"), namespace, vanilla || ids.contains(namespace) ? keys : null, categories, vanilla);
+        }
+    }
+
     private static void readSoundKeys(java.nio.file.Path path, String namespace, Map<String, String> keys, Map<String, String> categories, boolean override) {
-        if (path == null || !java.nio.file.Files.isRegularFile(path)) return;
+        if (!java.nio.file.Files.isRegularFile(path)) return;
         try (var in = java.nio.file.Files.newBufferedReader(path)) {
             var root = com.google.gson.JsonParser.parseReader(in).getAsJsonObject();
             for (var entry : root.entrySet()) {
                 String key = Ids.normalizePath(entry.getKey());
-                if (override) keys.put(key, namespace);
-                else keys.putIfAbsent(key, namespace);
-                if (entry.getValue().isJsonObject() && entry.getValue().getAsJsonObject().get("legacy_category") instanceof com.google.gson.JsonPrimitive c) {
-                    categories.put(namespace + ":" + key, c.getAsString());
+                if (keys != null) {
+                    if (override) keys.put(key, namespace);
+                    else keys.putIfAbsent(key, namespace);
+                }
+                if (entry.getValue() instanceof com.google.gson.JsonObject event && event.get("legacy_category") instanceof com.google.gson.JsonPrimitive c) {
+                    // the first file that named an event gave it its category (the game's own file came first), until one said "replace"
+                    if (event.get("replace") instanceof com.google.gson.JsonPrimitive r && r.getAsBoolean()) categories.put(namespace + ":" + key, c.getAsString());
+                    else if (!override || OldSoundSliders.of(key) == null) categories.putIfAbsent(namespace + ":" + key, c.getAsString());
                 }
             }
         } catch (Exception ignored) {

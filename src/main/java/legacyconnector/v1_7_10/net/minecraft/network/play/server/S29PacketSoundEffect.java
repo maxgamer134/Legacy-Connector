@@ -76,7 +76,7 @@ public class S29PacketSoundEffect extends Packet {
         var sound = org.kylebeep.legacyconnector.v1_7_10.bridge.SoundBridge.sound(field_149219_a);
         if (sound == null) return;
         player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.Holder.direct(sound),
-                net.minecraft.sounds.SoundSource.BLOCKS, func_149207_d(), func_149211_e(), func_149210_f(), field_149216_e, func_149209_h(),
+                org.kylebeep.legacyconnector.v1_7_10.bridge.SoundBridge.legacySource(field_149219_a, net.minecraft.sounds.SoundSource.BLOCKS), func_149207_d(), func_149211_e(), func_149210_f(), field_149216_e, func_149209_h(),
                 player.getRandom().nextLong()));
     }
 }

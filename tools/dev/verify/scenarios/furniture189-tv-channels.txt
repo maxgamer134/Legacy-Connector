@@ -1,0 +1,46 @@
+# #705 MrCrayfish's Furniture Mod (1.8.9): one television, one channel heard. The mod stops the old channel's sound and starts the new one at the click, and does both
+# once more when the server answers a tick later: the first of the two is stopped before its file is read. The engine lost that stop, and the channel was heard to its end
+# beside the next ones. Every tick the sources themselves are asked; every round starts with no sound file read (the engine keeps read files, and then the fault is gone).
+# The picture has always run on its own clock: the mod cannot set it back in 1.8.9 either (it looks for a field by its development name).
+# The mod's sounds.json puts every sound under the master slider, and 1.8.9 went by that: the channel must be heard with the records' slider at 0, where the test
+# client has it, and so must the click's static (a world sound).
+# Only with OpenAL's silent backend (it raises the master volume to 0.01).
+mods: 1.8.9 MrCrayfishFurntiureModv3.6.1
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/sound-stops.js").normalize().toAbsolutePath())); "loaded"
+expect ^volume set$ :: SS.volume()
+js SS.watch("cfm:channel_")
+js TV=function(t){var be=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,2)),c=Java.type('com.mrcrayfish.furniture.blocks.tv.Channels').getChannel(be.legacy().getChannel()),f=c.getClass().getDeclaredField('sound');f.setAccessible(true);var s=String(f.get(c)),r=SS.say(t);return r+(r.indexOf('['+s+']')>0?', the picture\'s own':', but the picture is '+s);};"ready"
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /fill -6 149 -6 6 153 8 minecraft:air
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 25
+cmd /setblock 0 149 2 cfm:tv
+wait 30
+js SS.round(0,149,2,8,4)
+wait 110
+expect ^quick: together for 0 ticks, now 1 \[cfm:channel_\d\], the picture's own$ :: TV('quick')
+js SS.round(0,149,2,10,2)
+wait 100
+expect ^very quick: together for 0 ticks, now 1 \[cfm:channel_\d\], the picture's own$ :: TV('very quick')
+js SS.round(0,149,2,5,50)
+wait 290
+expect ^slow: together for 0 ticks, now 1 \[cfm:channel_\d\], the picture's own$ :: TV('slow')
+expect ^static under MASTER$ :: 'static under '+SS.sliders['cfm:static']
+shot furniture189-tv-channels
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/sound-stops.js").normalize().toAbsolutePath())); "loaded"
+expect ^volume set$ :: SS.volume()
+js SS.watch("cfm:channel_")
+js TV=function(t){var be=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,2)),c=Java.type('com.mrcrayfish.furniture.blocks.tv.Channels').getChannel(be.legacy().getChannel()),f=c.getClass().getDeclaredField('sound');f.setAccessible(true);var s=String(f.get(c)),r=SS.say(t);return r+(r.indexOf('['+s+']')>0?', the picture\'s own':', but the picture is '+s);};"ready"
+wait 30
+js SS.round(0,149,2,8,4)
+wait 110
+expect ^quick, opened again: together for 0 ticks, now 1 \[cfm:channel_\d\], the picture's own$ :: TV('quick, opened again')
+js SS.round(0,149,2,5,50)
+wait 290
+expect ^slow, opened again: together for 0 ticks, now 1 \[cfm:channel_\d\], the picture's own$ :: TV('slow, opened again')
+expect ^static under MASTER$ :: 'static under '+SS.sliders['cfm:static']
+shot furniture189-tv-channels-again
+logabsent SOUNDS failed

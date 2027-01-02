@@ -821,7 +821,8 @@ public final class LegacyResourceConverter {
      * 1.7.10 sounds.json: sound paths without a namespace meant the mod's own domain (1.21 assumes minecraft, as 1.9 to 1.12 did: those jars
      * pass "minecraft" here, so Electroblob's Wizardry's "mob/evocation_illager/prepare_summon" stays the evoker's sound), names
      * could contain upper case, and "category" is gone (the volume slider is chosen when a sound is played): it is kept as
-     * "legacy_category", which the modern parser ignores and the sound bridge reads to pick the slider. Event keys are
+     * "legacy_category" ("master" where the event named none, as SoundListSerializer read it), which the modern parser ignores and the sound bridge
+     * reads to pick the slider. Event keys are
      * sanitized like every other resource path.
      */
     static byte[] convertSounds(byte[] data, String namespace) {
@@ -832,7 +833,7 @@ public final class LegacyResourceConverter {
                 if (!e.getValue().isJsonObject()) continue;
                 JsonObject event = e.getValue().getAsJsonObject().deepCopy();
                 JsonElement category = event.remove("category");
-                if (category != null) event.add("legacy_category", category);
+                event.add("legacy_category", category != null ? category : new JsonPrimitive("master"));
                 if (event.has("sounds") && event.get("sounds").isJsonArray()) {
                     JsonArray sounds = new JsonArray();
                     for (JsonElement snd : event.getAsJsonArray("sounds")) {
