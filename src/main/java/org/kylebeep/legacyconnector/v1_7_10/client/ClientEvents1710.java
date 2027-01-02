@@ -96,6 +96,8 @@ public final class ClientEvents1710 {
             if (!net.minecraft.client.Minecraft.getInstance().isPaused()) legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureManager.INSTANCE.tick();
         });
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> CameraCheck.tick());
+        // updateRenderer ran after the tick's start handlers and before its end handlers
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) -> keepDistance());
         bus.addListener(ClientEvents1710::onItemInFrame);
         org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
             var mc = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft();
@@ -107,6 +109,13 @@ public final class ClientEvents1710 {
     }
 
     // ---------------------------------------------------------------- fog and camera
+
+    private static void keepDistance() {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (!org.kylebeep.legacyconnector.core.LegacyMods.hasFamily("1.7.10") || mc.level == null || mc.isPaused()) return;
+        var renderer = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().entityRenderer;
+        if (renderer != null) renderer.thirdPersonDistanceTemp = renderer.thirdPersonDistance;
+    }
 
     /** {@code EntityRenderer.updateRenderer}, which ran each tick a world was there and the game not paused. */
     private static void tickRenderer() {

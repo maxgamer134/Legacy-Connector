@@ -1,0 +1,45 @@
+{
+ "suite": "camera-angles-1201",
+ "jars": [
+  {
+   "line": [
+    "1.20.1",
+    "lionfishapi-3.0"
+   ],
+   "file": "lionfishapi-3.0.jar",
+   "project": "FoVacERa",
+   "version": "CPftDBcY",
+   "size": 101931,
+   "sha1": "79d0404f87fa066480b18c844c1e0b1c5f5475f9",
+   "sha512": "a7cf6c9bf27a77b45efe434a166f9c99efdb6db14e5d88ce8417c6364aea9d250a9f43627e9e0ac162e106517fccf51cebb5035852c8449fb7fb299a083770c4",
+   "url": "https://cdn.modrinth.com/data/FoVacERa/versions/CPftDBcY/lionfishapi-3.0.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "L_Enders_Cataclysm-3.31"
+   ],
+   "file": "L_Enders_Cataclysm-3.31.jar",
+   "project": "46KJle7n",
+   "version": "C3H0azzB",
+   "size": 73916104,
+   "sha1": "4f1165cb39521292e826b471b4808bb89f0f4f3f",
+   "sha512": "0dccedd79e3e555f5a38075612d91aec23e1f6ca674e7637ea88c669095b44554385abb75826dfa5a0170585c6b3c3b6d9465bed049c0186d80f75d88f45c5e8",
+   "url": "https://cdn.modrinth.com/data/46KJle7n/versions/C3H0azzB/L_Enders_Cataclysm-3.31.jar"
+  },
+  {
+   "line": [
+    ".",
+    "curios-neoforge-9.5.1"
+   ],
+   "file": "curios-neoforge-9.5.1+1.21.1.jar",
+   "project": "vvuO3ImH",
+   "version": "yohfFbgD",
+   "size": 410690,
+   "sha1": "418fcd42e3a7844c9bdc71c9b6401fdb3894e0c4",
+   "sha512": "5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5",
+   "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1.jar"
+  }
+ ],
+ "missing": []
+}
