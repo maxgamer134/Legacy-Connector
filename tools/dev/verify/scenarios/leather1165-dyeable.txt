@@ -1,0 +1,25 @@
+# The game's own leather armour is an item that can be dyed for a mod of 1.20.1 and older (DyeableLeatherItem; IDyeableArmorItem in 1.16.5). No public mod
+# that casts the game's leather to it is known, so this scene asks what the loader puts in place of the mod's test and cast, in a running world.
+mods: 1.16.5 Mantle-1.16.5
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /tp @s 0.5 -60 0.5 0 15
+cmd /item replace entity @s hotbar.0 with minecraft:leather_chestplate
+cmd /item replace entity @s hotbar.1 with minecraft:leather_horse_armor
+cmd /item replace entity @s hotbar.2 with minecraft:iron_chestplate
+wait 20
+expect ^dyeable true true false$ :: (function(){var D=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.DyeableTests1201'),v=mc.player.getInventory();return 'dyeable '+[0,1,2].map(function(i){return D.isDyeable(v.getItem(i).getItem());}).join(' ');})()
+# a colour given through the old interface, on the server's stacks
+js (function(){var D=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.DyeableTests1201'),v=server.getPlayerList().getPlayers().get(0).getInventory();[0,1].forEach(function(i){var s=v.getItem(i);D.asDyeable(s.getItem()).setColor(s,1193046);});return 'dyed';})()
+wait 20
+expect ^colours 1193046 1193046$ :: (function(){var D=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.DyeableTests1201'),v=mc.player.getInventory();return 'colours '+[0,1].map(function(i){var s=v.getItem(i);return D.asDyeable(s.getItem()).getColor(s).toFixed(0);}).join(' ');})()
+shot leather-dyed
+reload
+wait 40
+expect ^colours 1193046 1193046$ :: (function(){var D=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.DyeableTests1201'),v=mc.player.getInventory();return 'colours '+[0,1].map(function(i){var s=v.getItem(i);return D.asDyeable(s.getItem()).getColor(s).toFixed(0);}).join(' ');})()
+shot leather-dyed-reopened
+logabsent ClassCastException
