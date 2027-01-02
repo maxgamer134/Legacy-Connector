@@ -1,0 +1,127 @@
+# The same monsters beside EntityCulling, as in the reporter's game (#839).
+failures: all
+mods: 1.18.2 sonicraft-frontiers-1.18.2-0.1.0-early-beta
+mods: 1.18.2 geckolib-forge-1.18-3.0.57
+mods: 1.20.1 sonicraft-1.10.1-forge-1.20.1
+mods: . geckolib-neoforge-1.21.1-4.9.6
+mods: . curios-neoforge-9.6.1+1.21.1
+mods: . entityculling-neoforge-1.12.3-mc1.21.1
+world: minecraft:flat
+wait 60
+expect ^LOADED true true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sonicraft_frontiers')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('geckolib3')
+js lcDrawn=function(id){return mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var e=null,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext()){var c=i.next();if(''+BR.ENTITY_TYPE.getKey(c.getType())==id)e=c;}if(e==null)return 'DRAWN '+id+' not on the client';var r=mc.getEntityRenderDispatcher().getRenderer(e);var per={},cur='?',vc=null;var q=function(){if(!per[cur])per[cur]={n:0,lo:1e9,hi:-1e9,a:-1};return per[cur];};var VC=Java.type('com.mojang.blaze3d.vertex.VertexConsumer'),MBS=Java.type('net.minecraft.client.renderer.MultiBufferSource');vc=new (Java.extend(VC,{addVertex:function(a,b,c){if(typeof a!='number')return vc;var p=q();p.n++;p.lo=Math.min(p.lo,b);p.hi=Math.max(p.hi,b);if(b!=b)p.nan=1;return vc;},setColor:function(a,b,c,d){return vc;},setUv:function(a,b){return vc;},setUv1:function(a,b){return vc;},setUv2:function(a,b){return vc;},setNormal:function(a,b,c){return vc;}}))();var bs=new (Java.extend(MBS,{getBuffer:function(t){var m=(''+t).match(/^RenderType\[([a-z_]+)/);cur=m?m[1]:''+t;q();return vc;}}))();var out='';try{r.render(e,0,0.5,new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))(),bs,15728880);}catch(x){out=' THREW '+x;if(x.getStackTrace){var s=x.getStackTrace();for(var k=0;k<Math.min(12,s.length);k++)out+=' | '+s[k];}}var n=0,l=[];for(var k in per){n+=per[k].n;l.push(k+'='+per[k].n+(per[k].n?'('+per[k].lo.toFixed(2)+'..'+per[k].hi.toFixed(2)+')':'')+(per[k].nan?' NAN':''));}return 'DRAWN '+id+' vertices '+n+' '+r.getClass().getSimpleName()+' invisible='+e.isInvisible()+' scale='+e.getScale()+' '+l.join(' ')+out;}catch(e){return 'ERR '+e;}}})).get();}; 'defined'
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /kill @e[type=!player]
+cmd /fill -14 148 -14 14 148 14 minecraft:smooth_stone
+cmd /fill -14 149 -14 14 160 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 10
+cmd /clear @s
+wait 20
+cmd /summon sonicraft_frontiers:koco 0.5 149 2.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /tp @s 0.5 149 0.5 0 20
+wait 30
+expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:koco')
+shot frontiers1182-monsters-culling-koco
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 5
+cmd /summon sonicraft_frontiers:soldier_koco 0.5 149 2.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /tp @s 0.5 149 0.5 0 20
+wait 30
+expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:soldier_koco')
+shot frontiers1182-monsters-culling-soldier_koco
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 5
+cmd /summon sonicraft_frontiers:tactician_koco 0.5 149 2.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /tp @s 0.5 149 0.5 0 20
+wait 30
+expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:tactician_koco')
+shot frontiers1182-monsters-culling-tactician_koco
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 5
+cmd /summon sonicraft_frontiers:sage 0.5 149 3.0 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /tp @s 0.5 149 0.5 0 5
+wait 30
+expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:sage')
+shot frontiers1182-monsters-culling-sage
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 5
+cmd /summon sonicraft_frontiers:soldier 0.5 149 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /tp @s 0.5 149 0.5 0 5
+wait 30
+expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:soldier')
+shot frontiers1182-monsters-culling-soldier
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 5
+cmd /summon sonicraft_frontiers:banger 0.5 149 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /tp @s 0.5 149 0.5 0 5
+wait 30
+expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:banger')
+shot frontiers1182-monsters-culling-banger
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 5
+cmd /summon sonicraft_frontiers:banger_defeated 0.5 149 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /tp @s 0.5 149 0.5 0 5
+wait 30
+expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:banger_defeated')
+shot frontiers1182-monsters-culling-banger_defeated
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 5
+cmd /summon sonicraft_frontiers:banger_pinch 0.5 149 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /tp @s 0.5 149 0.5 0 5
+wait 30
+expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:banger_pinch')
+shot frontiers1182-monsters-culling-banger_pinch
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 5
+cmd /summon sonicraft_frontiers:hologram_amy_rose 0.5 149 3.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /tp @s 0.5 149 0.5 0 5
+wait 30
+expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:hologram_amy_rose')
+shot frontiers1182-monsters-culling-hologram_amy_rose
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 5
+cmd /tp @s 0.5 149 0.5 0 -25
+cmd /summon sonicraft_frontiers:giganto 0.5 149 90.5 {NoAI:1b,Silent:1b,Rotation:[180f,0f]}
+wait 40
+expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:giganto')
+shot frontiers1182-monsters-culling-giganto
+cmd /kill @e[type=!player]
+wait 30
+cmd /tp @s 0.5 149 0.5 0 35
+cmd /item replace entity @s weapon.mainhand with sonicraft_frontiers:soldier_spawn_egg
+wait 5
+useat 0 148 3
+wait 20
+expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:soldier')
+shot frontiers1182-monsters-culling-from-egg
+cmd /kill @e[type=!player]
+wait 30
+cmd /summon sonicraft_frontiers:soldier 0.5 149 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd /tp @s 0.5 149 0.5 0 5
+wait 40
+restart
+wait 60
+js lcDrawn=function(id){return mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var e=null,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext()){var c=i.next();if(''+BR.ENTITY_TYPE.getKey(c.getType())==id)e=c;}if(e==null)return 'DRAWN '+id+' not on the client';var r=mc.getEntityRenderDispatcher().getRenderer(e);var per={},cur='?',vc=null;var q=function(){if(!per[cur])per[cur]={n:0,lo:1e9,hi:-1e9,a:-1};return per[cur];};var VC=Java.type('com.mojang.blaze3d.vertex.VertexConsumer'),MBS=Java.type('net.minecraft.client.renderer.MultiBufferSource');vc=new (Java.extend(VC,{addVertex:function(a,b,c){if(typeof a!='number')return vc;var p=q();p.n++;p.lo=Math.min(p.lo,b);p.hi=Math.max(p.hi,b);if(b!=b)p.nan=1;return vc;},setColor:function(a,b,c,d){return vc;},setUv:function(a,b){return vc;},setUv1:function(a,b){return vc;},setUv2:function(a,b){return vc;},setNormal:function(a,b,c){return vc;}}))();var bs=new (Java.extend(MBS,{getBuffer:function(t){var m=(''+t).match(/^RenderType\[([a-z_]+)/);cur=m?m[1]:''+t;q();return vc;}}))();var out='';try{r.render(e,0,0.5,new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))(),bs,15728880);}catch(x){out=' THREW '+x;if(x.getStackTrace){var s=x.getStackTrace();for(var k=0;k<Math.min(12,s.length);k++)out+=' | '+s[k];}}var n=0,l=[];for(var k in per){n+=per[k].n;l.push(k+'='+per[k].n+(per[k].n?'('+per[k].lo.toFixed(2)+'..'+per[k].hi.toFixed(2)+')':'')+(per[k].nan?' NAN':''));}return 'DRAWN '+id+' vertices '+n+' '+r.getClass().getSimpleName()+' invisible='+e.isInvisible()+' scale='+e.getScale()+' '+l.join(' ')+out;}catch(e){return 'ERR '+e;}}})).get();}; 'defined'
+expect ^DRAWN \S+ vertices [1-9][0-9]+ (?!.*(THREW|NAN)) :: lcDrawn('sonicraft_frontiers:soldier')
+shot frontiers1182-monsters-culling-again
+logabsent the renderer \S+ failed and is left out
+logabsent An exception was thrown in the code of legacy 1\.18\.2 mod

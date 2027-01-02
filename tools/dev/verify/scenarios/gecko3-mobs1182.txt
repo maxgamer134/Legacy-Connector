@@ -1,0 +1,17 @@
+# 1.18.2 creature mods on GeckoLib 3 beside a mod whose models are in the newer format of GeckoLib 4 (#839), surveyed: every living entity type is put in front of the camera; the ones that change nothing, throw or log
+# errors are listed (docs/wiki/Development.md, "Drawing survey").
+failures: all
+mods: 1.18.2 The_Graveyard_1.9.3_(FORGE)_for_1.18.2
+mods: 1.18.2 knightquest-1.5.0
+mods: 1.18.2 CNB-1.18.2-1.5.1
+mods: 1.18.2 geckolib-forge-1.18-3.0.57
+mods: 1.20.1 sonicraft-1.10.1-forge-1.20.1
+mods: . geckolib-neoforge-1.21.1-4.9.6
+mods: . curios-neoforge-9.6.1+1.21.1
+world: minecraft:flat
+wait 100
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['graveyard', 'knightquest', 'cnb', 'geckolib3', 'geckolib', 'sonicraft'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+survey entities mods=graveyard,knightquest,cnb
+shot gecko3-mobs1182-end
+logabsent the renderer \S+ failed and is left out
+logabsent (Reported exception thrown|Rendering entity in world)

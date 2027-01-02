@@ -1,0 +1,180 @@
+# SoniCraft Frontiers (1.18.2), #839: every skill is bought from the Tactician Koco, kept and used. The mod asks for its Adventurer's Boots on the feet for every
+# one of them (its key procedures and its hurt handler), and for an attacker for Recovery Smash (Strength III for 3 seconds): without the boots nothing happens.
+failures: all
+player: real
+mods: 1.18.2 sonicraft-frontiers-1.18.2-0.1.0-early-beta
+mods: 1.18.2 geckolib-forge-1.18-3.0.57
+mods: 1.20.1 sonicraft-1.10.1-forge-1.20.1
+mods: . geckolib-neoforge-1.21.1-4.9.6
+mods: . curios-neoforge-9.6.1+1.21.1
+world: minecraft:flat
+wait 60
+expect ^LOADED true true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sonicraft_frontiers')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('geckolib3')
+js lcSkills=function(side){var f=function(p){var V=Java.type('net.mcreator.sonicraftfrontiers.network.SonicraftFrontiersModVariables');var v=null;var o=V.class.getField('PLAYER_VARIABLES_CAPABILITY').get(null);var l=null,ms=p.getClass().getMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='getCapability'&&ms[i].getParameterCount()==2&&(''+ms[i].getReturnType().getName()).indexOf('LazyOptional')>=0)l=ms[i].invoke(p,o,null);if(l==null)return 'no old capability method';v=l.orElse(null);if(v==null)return 'absent';var s='';['Cyloop','PhantomRush','DropDash','SonicBoom','HomingShot','SpinSlash','RecoverySmash'].forEach(function(n){s+=' '+n+'='+v['hasUnlocked'+n];});return s.trim();};return 'SKILLS '+side+' '+(side=='server'?server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return f(server.getPlayerList().getPlayers().get(0));}catch(e){return 'ERR '+e;}}})).get():mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return f(mc.player);}catch(e){return 'ERR '+e;}}})).get());}; 'defined'
+js lcEff=function(w){return 'EFFECTS '+w+' '+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=[],i=p.getActiveEffects().iterator();while(i.hasNext()){var e=i.next();l.push(e.getEffect().getRegisteredName().replace('sonicraft_frontiers:','')+':'+e.getAmplifier()+':'+e.getDuration());}l.sort();var n={},k=server.overworld().getAllEntities().iterator();while(k.hasNext()){var t=''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(k.next().getType());if(t.indexOf('frontiers')>=0)n[t.split(':')[1]]=(n[t.split(':')[1]]||0)+1;}return '['+l.join(' ')+'] '+JSON.stringify(n)+' ground='+p.onGround()+' health='+p.getHealth()+' speed='+Math.hypot(p.getX()-(lcLast?lcLast.x:p.getX()),p.getZ()-(lcLast?lcLast.z:p.getZ())).toFixed(1)+' boots='+p.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').FEET);}catch(e){return 'ERR '+e;}}})).get();}; lcLast=null; 'defined'
+js lcBuy=function(n){return mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.screen;if(s==null)return 'no screen';var b=null,it=s.children().iterator(),L=s.getGuiLeft(),T=s.getGuiTop();var at=[[35,24],[35,51],[35,78],[115,24],[115,51],[115,78],[35,105]][n-1];var h=s.getMenu();for(var k=1;k<h.slots.size()&&h.getSlot(0).getItem().getCount()<64;k++){if(!h.getSlot(k).getItem().isEmpty())mc.gameMode.handleInventoryMouseClick(h.containerId,k,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);}var had=h.getSlot(0).getItem().getCount();var hit=s.mouseClicked(L+at[0]+10,T+at[1]+10,0);s.mouseReleased(L+at[0]+10,T+at[1]+10,0);return 'BOUGHT '+n+' had '+had+' hit '+hit;}catch(e){return 'ERR '+e;}}})).get();}; 'defined'
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /kill @e[type=!player]
+cmd /fill -14 148 -14 14 148 14 minecraft:smooth_stone
+cmd /fill -14 149 -14 14 160 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 10
+cmd /clear @s
+wait 20
+cmd /difficulty normal
+cmd /gamemode survival @s
+cmd /give @s sonicraft_frontiers:skill_point 256
+cmd /summon sonicraft_frontiers:tactician_koco 0.5 149 2.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SKILLS server Cyloop=false PhantomRush=false :: lcSkills('server')
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if((''+e.getType()).indexOf('tactician')>=0)return 'SHOP '+mc.gameMode.interact(mc.player,e,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND);}return 'no koco';}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+shot shop-open
+js lcBuy(1)
+wait 15
+js lcBuy(2)
+wait 15
+js lcBuy(3)
+wait 15
+js lcBuy(4)
+wait 15
+js lcBuy(5)
+wait 15
+js lcBuy(6)
+wait 15
+js lcBuy(7)
+wait 15
+shot shop-bought
+expect ^SKILLS server Cyloop=true PhantomRush=true DropDash=true SonicBoom=true HomingShot=true SpinSlash=true RecoverySmash=true$ :: lcSkills('server')
+expect ^SKILLS client Cyloop=true PhantomRush=true DropDash=true SonicBoom=true HomingShot=true SpinSlash=true RecoverySmash=true$ :: lcSkills('client')
+close
+wait 10
+cmd /kill @e[type=!player]
+# without the boots: the mod does nothing
+holdkey cyloop_key 20
+wait 10
+expect ^EFFECTS barefoot \[\] :: lcEff('barefoot')
+wait 20
+cmd /item replace entity @s armor.feet with sonicraft_frontiers:adventurer_boots
+wait 10
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /effect clear @s
+wait 20
+holdkey cyloop_key 70
+wait 40
+expect ^EFFECTS cyloop.* \[(?=.*cyloop_effect:0).*\{.*"cyloop_marker":1 :: lcEff('cyloop')
+shot skill-cyloop
+wait 20
+expect ^EFFECTS charged.* \[.*cyloop_charged :: lcEff('charged')
+wait 30
+expect ^EFFECTS let-go.* \[(?!.*cyloop_effect) :: lcEff('let-go')
+cmd /effect clear @s
+cmd /kill @e[type=!player]
+wait 20
+holdkey sonic_boom_key 20
+wait 8
+expect ^EFFECTS boom.* \[.*sonic_boom_effect.*projectile_sonic_boom_item :: lcEff('boom')
+shot skill-sonic-boom
+wait 30
+expect ^EFFECTS boom-over.* \[(?!.*sonic_boom) :: lcEff('boom-over')
+cmd /kill @e[type=!player]
+holdkey homing_shot_key 3
+wait 4
+expect ^EFFECTS homing.*projectile_homing_shot_item :: lcEff('homing')
+shot skill-homing
+cmd /kill @e[type=!player]
+cmd /tp @s 0.5 156 0.5 0 0
+wait 3
+holdkey cyloop_key 3
+wait 4
+expect ^EFFECTS spin.* \[.*spin_slash_effect.*spin_slash_entity :: lcEff('spin')
+shot skill-spin
+cmd /kill @e[type=!player]
+cmd /effect clear @s
+wait 40
+js lcLast={x:mc.player.getX(),z:mc.player.getZ()}; 'marked'
+cmd /tp @s 0.5 157 -10.5 0 0
+wait 2
+js lcLast={x:mc.player.getX(),z:mc.player.getZ()}; 'marked'
+holdkey drop_dash_key 40
+wait 30
+expect ^EFFECTS dash.* \[.*drop_dash_effect.* speed=([3-9]|[1-9][0-9])\. :: lcEff('dash')
+shot skill-drop-dash
+wait 60
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /effect clear @s
+wait 10
+cmd /damage @s 1 minecraft:fall
+wait 5
+expect ^EFFECTS fall.* \[(?!.*strength) :: lcEff('fall')
+cmd /summon minecraft:husk 0.5 149 1.8 {Silent:1b,PersistenceRequired:1b}
+wait 50
+expect within 20 ^EFFECTS hit.* \[.*minecraft:strength:2 :: lcEff('hit')
+shot skill-recovery
+cmd /kill @e[type=minecraft:husk]
+cmd /effect give @s minecraft:instant_health 1 5
+cmd /kill @e[type=!player]
+restart
+wait 40
+expect ^LOADED true true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sonicraft_frontiers')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('geckolib3')
+js lcSkills=function(side){var f=function(p){var V=Java.type('net.mcreator.sonicraftfrontiers.network.SonicraftFrontiersModVariables');var v=null;var o=V.class.getField('PLAYER_VARIABLES_CAPABILITY').get(null);var l=null,ms=p.getClass().getMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='getCapability'&&ms[i].getParameterCount()==2&&(''+ms[i].getReturnType().getName()).indexOf('LazyOptional')>=0)l=ms[i].invoke(p,o,null);if(l==null)return 'no old capability method';v=l.orElse(null);if(v==null)return 'absent';var s='';['Cyloop','PhantomRush','DropDash','SonicBoom','HomingShot','SpinSlash','RecoverySmash'].forEach(function(n){s+=' '+n+'='+v['hasUnlocked'+n];});return s.trim();};return 'SKILLS '+side+' '+(side=='server'?server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return f(server.getPlayerList().getPlayers().get(0));}catch(e){return 'ERR '+e;}}})).get():mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return f(mc.player);}catch(e){return 'ERR '+e;}}})).get());}; 'defined'
+js lcEff=function(w){return 'EFFECTS '+w+' '+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=[],i=p.getActiveEffects().iterator();while(i.hasNext()){var e=i.next();l.push(e.getEffect().getRegisteredName().replace('sonicraft_frontiers:','')+':'+e.getAmplifier()+':'+e.getDuration());}l.sort();var n={},k=server.overworld().getAllEntities().iterator();while(k.hasNext()){var t=''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(k.next().getType());if(t.indexOf('frontiers')>=0)n[t.split(':')[1]]=(n[t.split(':')[1]]||0)+1;}return '['+l.join(' ')+'] '+JSON.stringify(n)+' ground='+p.onGround()+' health='+p.getHealth()+' speed='+Math.hypot(p.getX()-(lcLast?lcLast.x:p.getX()),p.getZ()-(lcLast?lcLast.z:p.getZ())).toFixed(1)+' boots='+p.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').FEET);}catch(e){return 'ERR '+e;}}})).get();}; lcLast=null; 'defined'
+expect ^SKILLS server Cyloop=true PhantomRush=true DropDash=true SonicBoom=true HomingShot=true SpinSlash=true RecoverySmash=true$ :: lcSkills('server')
+expect ^SKILLS client Cyloop=true PhantomRush=true DropDash=true SonicBoom=true HomingShot=true SpinSlash=true RecoverySmash=true$ :: lcSkills('client')
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /effect clear @s
+wait 20
+holdkey cyloop_key 70
+wait 40
+expect ^EFFECTS cyloop.* \[(?=.*cyloop_effect:0).*\{.*"cyloop_marker":1 :: lcEff('cyloop-again')
+shot skill-cyloop-again
+wait 20
+expect ^EFFECTS charged.* \[.*cyloop_charged :: lcEff('charged-again')
+wait 30
+expect ^EFFECTS let-go.* \[(?!.*cyloop_effect) :: lcEff('let-go-again')
+cmd /effect clear @s
+cmd /kill @e[type=!player]
+wait 20
+holdkey sonic_boom_key 20
+wait 8
+expect ^EFFECTS boom.* \[.*sonic_boom_effect.*projectile_sonic_boom_item :: lcEff('boom-again')
+shot skill-sonic-boom-again
+wait 30
+expect ^EFFECTS boom-over.* \[(?!.*sonic_boom) :: lcEff('boom-over-again')
+cmd /kill @e[type=!player]
+holdkey homing_shot_key 3
+wait 4
+expect ^EFFECTS homing.*projectile_homing_shot_item :: lcEff('homing-again')
+shot skill-homing-again
+cmd /kill @e[type=!player]
+cmd /tp @s 0.5 156 0.5 0 0
+wait 3
+holdkey cyloop_key 3
+wait 4
+expect ^EFFECTS spin.* \[.*spin_slash_effect.*spin_slash_entity :: lcEff('spin-again')
+shot skill-spin-again
+cmd /kill @e[type=!player]
+cmd /effect clear @s
+wait 40
+js lcLast={x:mc.player.getX(),z:mc.player.getZ()}; 'marked'
+cmd /tp @s 0.5 157 -10.5 0 0
+wait 2
+js lcLast={x:mc.player.getX(),z:mc.player.getZ()}; 'marked'
+holdkey drop_dash_key 40
+wait 30
+expect ^EFFECTS dash.* \[.*drop_dash_effect.* speed=([3-9]|[1-9][0-9])\. :: lcEff('dash-again')
+shot skill-drop-dash-again
+wait 60
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /effect clear @s
+wait 10
+cmd /damage @s 1 minecraft:fall
+wait 5
+expect ^EFFECTS fall.* \[(?!.*strength) :: lcEff('fall-again')
+cmd /summon minecraft:husk 0.5 149 1.8 {Silent:1b,PersistenceRequired:1b}
+wait 50
+expect within 20 ^EFFECTS hit.* \[.*minecraft:strength:2 :: lcEff('hit-again')
+shot skill-recovery-again
+cmd /kill @e[type=minecraft:husk]
+cmd /effect give @s minecraft:instant_health 1 5
+logabsent An exception was thrown in the code of legacy 1\.18\.2 mod
