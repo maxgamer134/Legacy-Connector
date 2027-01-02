@@ -1,0 +1,58 @@
+# A Kotlin library finds its mods' tile entities and messages by Kotlin reflection: each class's parents are classes of the game. Told the old names there, it
+# found none ("Incomplete hierarchy for class TileModTickable, unresolved classes [... ITickable]") and ended the game while loading.
+# Original: a pearl put on the holder by a right click is in the block (server), shown by the client after the library's own message, and still there after reopening.
+mods: 1.12.2 wizardry-0.11.1
+mods: 1.12.2 librarianlib-1.12.2-4.22
+mods: 1.12.2 Forgelin-1.8.4
+mods: 1.12.2 Patchouli-1.0-20
+mods: 1.12.2 Baubles-1.12-1.5.2
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -6 99 -6 6 99 6 minecraft:stone
+cmd /fill -6 100 -6 6 104 6 minecraft:air
+cmd /gamemode survival
+cmd /clear @s
+cmd /tp @s 0.5 100 0.5 0 31
+wait 40
+js khReg=Java.type('net.minecraft.core.registries.BuiltInRegistries'); khPos=new (Java.type('net.minecraft.core.BlockPos'))(0,100,2); khServer=function(f){var r=[''];server.executeBlocking(function(){try{r[0]=''+f();}catch(e){r[0]='err '+e;}});return r[0];}; "helpers"
+js khHeld=function(){return khServer(function(){var l=server.overworld(),e=l.getBlockEntity(khPos);return e==null?'no tile':''+e.saveWithFullMetadata(server.registryAccess());});}; khShown=function(){var e=mc.level.getBlockEntity(khPos);return e==null?'no tile':''+e.saveWithFullMetadata(mc.level.registryAccess());}; khHand=function(){return khServer(function(){var t=server.getPlayerList().getPlayers().get(0).getMainHandItem();return t.getCount()+' '+khReg.ITEM.getKey(t.getItem());});}; "readers"
+js khName=function(c){var k=Java.type('kotlin.jvm.JvmClassMappingKt').getKotlinClass(Java.type(c).class);return k.getQualifiedName()+' | '+k.getSupertypes()+' | '+k.getMembers().size();}; "kotlin"
+js khFile=function(c){var k=Java.type(c).class,s=Java.type('com.teamwizardry.librarianlib.features.base.block.tile.TileMod').class.getClassLoader().getResourceAsStream(k.getName().split('.').join('/')+'.class');return s==null?'none':'file '+(s.readAllBytes().length>0);}; "files"
+expect ^true true true$ :: khReg.BLOCK.containsKey(Java.type('net.minecraft.resources.ResourceLocation').parse('wizardry:pearl_holder'))+' '+khReg.ITEM.containsKey(Java.type('net.minecraft.resources.ResourceLocation').parse('wizardry:orb'))+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('librarianlib')
+# a class of the game answers Kotlin with its old name, and its parents are found
+expect ^net\.minecraft\.util\.ITickable \| \[kotlin\.Any\] :: khName('legacyconnector.v1_12_2.net.minecraft.util.ITickable')
+expect TileModTickable \| \[com\.teamwizardry\.librarianlib\.features\.base\.block\.tile\.TileMod, net\.minecraft\.util\.ITickable\] \| [1-9] :: khName('com.teamwizardry.librarianlib.features.base.block.tile.TileModTickable')
+expect PacketBase \| \[net\.minecraftforge\.fml\.common\.network\.simpleimpl\.IMessage, kotlin\.Any\] :: khName('com.teamwizardry.librarianlib.features.network.PacketBase')
+expect ^file true file true$ :: khFile('legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity')+' '+khFile('com.teamwizardry.librarianlib.features.network.PacketBase')
+cmd /setblock 0 100 2 wizardry:pearl_holder
+cmd /item replace entity @s weapon.mainhand with wizardry:orb 1
+wait 20
+js 'KOTLIN before: server '+khHeld()+' client '+khShown()+' hand '+khHand()
+expect ^1 wizardry:orb$ :: khHand()
+expect ^true$ :: ''+(khHeld()!='no tile' && khHeld().indexOf('wizardry:orb')<0)
+shot before
+use
+wait 20
+js 'KOTLIN placed: server '+khHeld()+' client '+khShown()+' hand '+khHand()
+expect ^0  :: khHand()
+expect wizardry:orb :: khHeld()
+expect wizardry:orb :: khShown()
+cmd /tp @s 0.5 100 0.2 0 31
+wait 10
+shot placed
+reload
+wait 60
+js 'KOTLIN reopened: server '+khHeld()+' client '+khShown()+' hand '+khHand()
+expect wizardry:orb :: khHeld()
+expect wizardry:orb :: khShown()
+shot reopened
+use
+wait 20
+js 'KOTLIN taken: server '+khHeld()+' client '+khShown()+' hand '+khHand()
+expect ^1 wizardry:orb$ :: khHand()
+expect ^false false$ :: (khHeld().indexOf('wizardry:orb')>=0)+' '+(khShown().indexOf('wizardry:orb')>=0)
+shot taken
+logabsent Incomplete hierarchy
+logabsent AnnotationMarkers failed

@@ -105,8 +105,9 @@ and isolated (today: the DragonAPI crafting/smelting hooks in `CoremodHooks`).
 - Names of the game's classes (1.7.2 to 1.12.2 mods, `GameClassNames` and the runtime's `LegacyClassNames`): `getName`, `getSimpleName`, `getCanonicalName` and `toString` of a class of the
   game answer the name the old version had, the constants a mod compares them with are the old names too, and a lookup by such a name finds the shim's class. Relocated names from
   older saves and configs are read as the old ones, also where the name is the key of a saved tag, a saved data file, a counter, a capability or a tile entity
-  (`SavedNameKeys`; the next write replaces the old entry). Not covered: a name inside a longer saved text, two stacks that differ only in this (the game does not put them together), names put together by `"" + clazz` or `Object.toString`, files a mod reads itself, classes that work on byte code (they get the
-  real names), and mods for 1.6.4 and older.
+  (`SavedNameKeys`; the next write replaces the old entry). Not covered: a name inside a longer saved text, two stacks that differ only in this (the game does not put them together), names put together by `"" + clazz` or `Object.toString`, files a mod reads itself, classes that work on byte code and the libraries
+  that compare names with those in class files or metadata (kotlin-reflect, Scala reflection, ClassGraph, Byte Buddy, Javassist, Groovy, Rhino: they get the real names; what kotlin-reflect then tells
+  the mod, `KClass.qualifiedName` and `toString`, is the old name again), and mods for 1.6.4 and older.
 - Access transformers: the shim is public and non-final throughout, as mods compiled against AT-widened Minecraft.
 - What a 1.12.2 or older jar carries beside its own classes: a jar under `lib/`, `libs/` or `libraries/` is unpacked into the mod and stays a file. Of a
   multi-release jar (`Multi-Release: true` in its manifest) the copy under `META-INF/versions/N/` with the highest N up to the running Java is the class, as Java itself picks it; without the

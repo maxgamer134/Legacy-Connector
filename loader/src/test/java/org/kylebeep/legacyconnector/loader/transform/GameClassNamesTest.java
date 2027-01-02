@@ -24,9 +24,13 @@ class GameClassNamesTest implements Opcodes {
 
     /** What is left of a method: its constants and the classes it calls, after the pass. */
     private static List<String> run(LegacyVersion version, Consumer<MethodNode> body) {
+        return run("example/Mod", version, body);
+    }
+
+    private static List<String> run(String inClass, LegacyVersion version, Consumer<MethodNode> body) {
         var node = new ClassNode();
         node.version = V1_8;
-        node.name = "example/Mod";
+        node.name = inClass;
         node.superName = "java/lang/Object";
         var m = new MethodNode(ACC_PUBLIC, "m", "(Ljava/lang/Class;)V", null, null);
         body.accept(m);
@@ -122,6 +126,66 @@ class GameClassNamesTest implements Opcodes {
                 m.visitMethodInsn(INVOKESTATIC, own, "take", "(Ljava/lang/String;)V", false);
             }), own);
         }
+    }
+
+    /** A library that compares the name with one from a class file: the class that asks has neither byte code nor slashes in it. */
+    @Test
+    void namesForALibraryThatReadsClassFilesStayReal() {
+        for (LegacyVersion version : List.of(LegacyVersion.V1_12_2, LegacyVersion.V1_7_10)) {
+            for (String asking : List.of("kotlin/reflect/jvm/internal/structure/ReflectClassUtilKt", "example/shadow/kotlin/reflect/jvm/internal/impl/A",
+                    "io/github/classgraph/ScanResult", "scala/reflect/runtime/JavaMirrors", "net/bytebuddy/description/type/A", "javassist/A",
+                    "org/codehaus/groovy/ast/ClassNode", "org/mozilla/javascript/JavaAdapter")) {
+                assertEquals(List.of("Class.getName"), run(asking, version, m -> {
+                    askName(m);
+                    m.visitInsn(POP);
+                }), asking);
+            }
+            // names alike, but a mod's own classes or the part of Kotlin that answers the mod
+            for (String asking : List.of("example/kotlin/reflect/Names", "example/mykotlin/reflect/jvm/internal/A", "kotlin/jvm/internal/ClassReference")) {
+                assertEquals(List.of("LegacyClassNames.getName"), run(asking, version, m -> {
+                    askName(m);
+                    m.visitInsn(POP);
+                }), asking);
+            }
+        }
+    }
+
+    /** What kotlin-reflect tells the mod of a class is the old name; what it passes around inside is not touched. */
+    @Test
+    void kotlinTellsTheModTheOldNames() {
+        assertEquals(List.of("LegacyClassNames.withoutRoots"), callsOf("kotlin/reflect/jvm/internal/KClassImpl", "getQualifiedName"));
+        assertEquals(List.of("LegacyClassNames.withoutRoots"), callsOf("example/shadow/kotlin/reflect/jvm/internal/KTypeImpl", "toString"));
+        assertEquals(List.of(), callsOf("kotlin/reflect/jvm/internal/KFunctionImpl", "getSignature"));
+        assertEquals(List.of(), callsOf("kotlin/reflect/jvm/internal/impl/name/ClassId", "toString"));
+    }
+
+    private static List<String> callsOf(String owner, String method) {
+        var node = new ClassNode();
+        node.version = V1_8;
+        node.name = owner;
+        node.superName = "java/lang/Object";
+        var m = new MethodNode(ACC_PUBLIC, method, NAME, null, null);
+        m.visitLdcInsn("x");
+        m.visitInsn(ARETURN);
+        m.visitMaxs(1, 1);
+        node.methods.add(m);
+        GameClassNames.apply(node, LegacyVersion.V1_12_2, null);
+        List<String> out = new ArrayList<>();
+        for (AbstractInsnNode insn : m.instructions) {
+            if (insn instanceof MethodInsnNode call) out.add(call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name);
+        }
+        return out;
+    }
+
+    @Test
+    void aConstantForAClassScanStaysRelocated() {
+        String entity = GAME + "net.minecraft.entity.Entity";
+        assertEquals(List.of(entity, "ScanResult.getSubclasses"), run(m -> {
+            m.visitInsn(ACONST_NULL);
+            m.visitLdcInsn(entity);
+            m.visitMethodInsn(INVOKEVIRTUAL, "io/github/classgraph/ScanResult", "getSubclasses", "(Ljava/lang/String;)Lio/github/classgraph/ClassInfoList;", false);
+            m.visitInsn(POP);
+        }));
     }
 
     @Test

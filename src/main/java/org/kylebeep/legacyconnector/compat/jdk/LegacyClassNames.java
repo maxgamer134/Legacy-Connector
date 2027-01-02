@@ -80,9 +80,9 @@ public final class LegacyClassNames {
         return original.equals(line) || !toldOriginals() ? line : original;
     }
 
-    /** A text without the packages the layer moved the game's classes to, wherever they stand in it. */
+    /** A text without the packages the layer moved the game's classes to, wherever they stand in it; null stays null (a Kotlin class without a name). */
     public static String withoutRoots(String text) {
-        return text.contains("legacyconnector") ? IN_TEXT.matcher(text).replaceAll("") : text;
+        return text != null && text.contains("legacyconnector") ? IN_TEXT.matcher(text).replaceAll("") : text;
     }
 
     /** The version the calling mod was written for, empty for the layer itself. Replaced by tests only, whose classes are in no translated jar. */
