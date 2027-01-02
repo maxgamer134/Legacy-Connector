@@ -21,6 +21,12 @@ public class EntityPlayerSP extends AbstractClientPlayer {
         this.mcc$recipeBook = p_i47378_5_;
     }
 
+    /** 1.9 to 1.11's constructor: there was no recipe book yet. */
+    public EntityPlayerSP(legacyconnector.v1_12_2.net.minecraft.client.Minecraft mc, legacyconnector.v1_12_2.net.minecraft.world.World world,
+            legacyconnector.v1_12_2.net.minecraft.client.network.NetHandlerPlayClient connection, legacyconnector.v1_12_2.net.minecraft.stats.StatisticsManager stats) {
+        this(mc, world, connection, stats, null);
+    }
+
     /** The recipe book: the local player's modern one, or the one a mod-made player was given. */
     public legacyconnector.v1_12_2.net.minecraft.stats.RecipeBook getRecipeBook() {
         if (mcc$entity instanceof net.minecraft.client.player.LocalPlayer lp) return legacyconnector.v1_12_2.net.minecraft.stats.RecipeBook.mcc$of(lp.getRecipeBook());

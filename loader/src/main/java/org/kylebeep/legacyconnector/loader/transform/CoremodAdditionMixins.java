@@ -382,17 +382,46 @@ public final class CoremodAdditionMixins {
         return n;
     }
 
-    /** The mixin config of the generated classes among {@code translated} (class names of the translated jar), or null when the jar has none. */
-    static byte[] config(LegacyJar jar, Set<String> translated) {
-        String pkg = packageOf(jar);
-        List<String> names = new ArrayList<>();
-        for (String name : translated) if (name.startsWith(pkg)) names.add(name.substring(pkg.length()));
-        if (names.isEmpty()) return null;
+    /**
+     * The mixin config of the generated classes among {@code translated} (the translated jar's classes), or null when the jar has none. A mixin into a
+     * client class is listed under {@code client}: a Forge server had no such class to transform. Applied there, Mixin computes the class's frames anew,
+     * which loads the client's Minecraft classes, and a class the server only verifies against (a screen in a world type's signature) failed to load.
+     */
+    static byte[] config(LegacyJar jar, Map<String, ClassNode> translated) {
+        return config(packageOf(jar), translated);
+    }
+
+    static byte[] config(String pkg, Map<String, ClassNode> translated) {
+        List<String> both = new ArrayList<>(), client = new ArrayList<>();
+        for (Map.Entry<String, ClassNode> e : translated.entrySet()) {
+            if (e.getKey().startsWith(pkg)) (targetsClientClass(e.getValue()) ? client : both).add(e.getKey().substring(pkg.length()));
+        }
+        if (both.isEmpty() && client.isEmpty()) return null;
         StringBuilder json = new StringBuilder("{\"required\":false,\"minVersion\":\"0.8\",\"compatibilityLevel\":\"JAVA_8\",\"package\":\"");
-        json.append(pkg.substring(0, pkg.length() - 1).replace('/', '.')).append("\",\"mixins\":[");
-        for (int i = 0; i < names.size(); i++) json.append(i == 0 ? "" : ",").append('"').append(names.get(i)).append('"');
-        json.append("],\"injectors\":{\"defaultRequire\":0}}");
+        json.append(pkg.substring(0, pkg.length() - 1).replace('/', '.')).append('"');
+        list(json, "mixins", both);
+        list(json, "client", client);
+        json.append(",\"injectors\":{\"defaultRequire\":0}}");
         return json.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static void list(StringBuilder json, String section, List<String> names) {
+        json.append(",\"").append(section).append("\":[");
+        for (int i = 0; i < names.size(); i++) json.append(i == 0 ? "" : ",").append('"').append(names.get(i)).append('"');
+        json.append(']');
+    }
+
+    /** Whether a generated mixin targets a class of a {@code client} package (1.7.10's {@code net.minecraft.client}, Forge's {@code client}). */
+    private static boolean targetsClientClass(ClassNode mixin) {
+        if (mixin.invisibleAnnotations == null) return false;
+        for (AnnotationNode a : mixin.invisibleAnnotations) {
+            if (!MIXIN_DESC.equals(a.desc) || a.values == null) continue;
+            for (int i = 0; i + 1 < a.values.size(); i += 2) {
+                if (!"value".equals(a.values.get(i)) || !(a.values.get(i + 1) instanceof List<?> list)) continue;
+                for (Object t : list) if (t instanceof Type type && type.getInternalName().contains("/client/")) return true;
+            }
+        }
+        return false;
     }
 
     static String configName(LegacyJar jar) {

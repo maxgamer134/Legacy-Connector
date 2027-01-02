@@ -1,0 +1,15 @@
+# 1.19.2 Create on today's JEI (19): its categories draw their machines with IDrawables of their own (draw(PoseStack, x, y)), and JEI's drawables through the
+# old calls: JEI 19 asks for the GuiGraphics forms. Two category pages are opened and shot; nothing may be missing while they draw.
+mods: 1.19.2 create-1.19.2-0.5.1.f
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge
+world: minecraft:flat
+wait 100
+expect within 20 ^SHOWN create:mixing$ :: (function(){try{var rt=Java.type('mezz.jei.common.Internal').getJeiRuntime();var it=rt.getRecipeManager().createRecipeCategoryLookup().get().toList().iterator();while(it.hasNext()){var t=it.next().getRecipeType();if(String(t.getUid())=='create:mixing'){rt.getRecipesGui().showTypes(Java.type('java.util.List').of(t));return 'SHOWN create:mixing';}}return 'no category';}catch(e){return 'ERR '+e;}})()
+wait 20
+shot jei-create-mixing
+expect within 20 ^SHOWN create:pressing$ :: (function(){try{var rt=Java.type('mezz.jei.common.Internal').getJeiRuntime();var it=rt.getRecipeManager().createRecipeCategoryLookup().get().toList().iterator();while(it.hasNext()){var t=it.next().getRecipeType();if(String(t.getUid())=='create:pressing'){rt.getRecipesGui().showTypes(Java.type('java.util.List').of(t));return 'SHOWN create:pressing';}}return 'no category';}catch(e){return 'ERR '+e;}})()
+wait 20
+shot jei-create-pressing
+logabsent Caught an error from mod plugin: class com\.simibubi\.create
+logabsent NoSuchMethodError|AbstractMethodError

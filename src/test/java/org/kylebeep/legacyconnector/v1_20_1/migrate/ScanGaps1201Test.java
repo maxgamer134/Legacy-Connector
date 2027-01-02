@@ -50,6 +50,16 @@ class ScanGaps1201Test {
         assertTrue(org.kylebeep.legacyconnector.v1_20_1.AutoSubscribers1201.everyModHasAnEntry(scanWithModOn("a.Main_LcModEntry")));
     }
 
+    /** #935: NeoForge Tinkers' tools have a tier of no uses; without max_damage and damage 0 they were not damageable, and Mending skipped them. */
+    @Test
+    void aNativeModsToolWithoutUsesKeepsItsDurabilityComponents() throws Exception {
+        var natives = components(ZeroUsesTier1201.durability(new Item.Properties().stacksTo(1), 0, false));
+        assertEquals(0, natives.get(DataComponents.MAX_DAMAGE));
+        assertEquals(0, natives.get(DataComponents.DAMAGE));
+        assertFalse(components(ZeroUsesTier1201.durability(new Item.Properties(), 0, true)).has(DataComponents.DAMAGE));
+        assertEquals(250, components(ZeroUsesTier1201.durability(new Item.Properties(), 250, true)).get(DataComponents.MAX_DAMAGE));
+    }
+
     @Test
     void durabilityZeroIsNotDamageableAndStacksToOne() throws Exception {
         var zero = components(MiscCompat.durability(new Item.Properties().durability(20), 0));

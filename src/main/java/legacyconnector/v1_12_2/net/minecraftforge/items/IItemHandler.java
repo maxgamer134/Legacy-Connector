@@ -11,7 +11,9 @@ public interface IItemHandler {
 
     ItemStack extractItem(int slot, int amount, boolean simulate);
 
-    int getSlotLimit(int slot);
+    default int getSlotLimit(int slot) {
+        return 64; // Forge added it in 1.11: a handler of an older jar holds a stack, as every slot did
+    }
 
     /** Forge: whether the stack may go in the slot at all (before stack sizes); any stack by default. */
     default boolean isItemValid(int slot, ItemStack stack) {

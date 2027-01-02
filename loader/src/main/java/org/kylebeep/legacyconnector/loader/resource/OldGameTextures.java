@@ -164,6 +164,9 @@ public final class OldGameTextures {
         return originals != null && originals.contains(hash(img));
     }
 
+    /** {@link #hash} of a fully transparent 16x16 tile. */
+    static final String BLANK_TILE = "63ac59ceb6ced804";
+
     private static int sheet(String path, BufferedImage img, Map<String, byte[]> out) throws IOException {
         int size = img.getWidth() / 16;
         if (size == 0 || img.getHeight() < size * 16) return 0;
@@ -172,9 +175,17 @@ public final class OldGameTextures {
             String key = path + " " + i;
             String name = Originals.INSTANCE.tileNames.get(key);
             // water, lava, fire, portals, compass and clock were drawn by code over whatever the sheet held
-            if (name == null || name.matches(".*(water|lava|fire|portal|compass|clock).*")) continue;
+            if (name != null && name.matches(".*(water|lava|fire|portal|compass|clock).*")) continue;
             BufferedImage tile = img.getSubimage(i % 16 * size, i / 16 * size, size, size);
-            if (Originals.INSTANCE.tiles.get(key).contains(hash(tile)) || empty(tile)) continue;
+            Set<String> originals = Originals.INSTANCE.tiles.getOrDefault(key, Set.of());
+            if (originals.contains(hash(tile)) || empty(tile)) continue;
+            if (name == null || originals.equals(Set.of(BLANK_TILE))) {
+                // a place the game had nothing at: where a jar mod drew the pictures of its own items and blocks, which they name by number. It replaces
+                // no texture of the game, whatever name the table has for that place
+                out.put("assets/legacy147/textures/blocks/" + SheetCutter.slug("/" + path) + "/" + i + ".png", png(tile));
+                n++;
+                continue;
+            }
             String to = VanillaTextureRenames.modern(name);
             if (GONE.matcher(to).matches()) continue;
             out.put(OUT + to + ".png", png(tile));

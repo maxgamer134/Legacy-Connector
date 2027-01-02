@@ -26,6 +26,11 @@ public class EntityEntry extends IForgeRegistryEntry.Impl<EntityEntry> {
     public EntityEntry(Class<? extends Entity> cls, String name) {
         this.cls = cls;
         this.name = name;
+        init();
+    }
+
+    /** Forge's hook in the constructor, where it set up how instances are made; without {@code mcc$factory} the World constructor is used. */
+    protected void init() {
     }
 
     /** Called once the entry is in the entity registry. */

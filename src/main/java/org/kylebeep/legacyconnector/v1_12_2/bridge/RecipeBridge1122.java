@@ -236,7 +236,7 @@ public final class RecipeBridge1122 {
             json.addProperty("type", r instanceof ListedGrid1122 s && s.mcc$shaped() ? LegacyRecipes1122.shapedType() : LegacyRecipes1122.shapelessType());
             json.addProperty("legacy", name.toString());
         }
-        return json;
+        return org.kylebeep.legacyconnector.core.recipe.CraftingSize.fits(json) ? json : null;
     }
 
     /**
@@ -257,7 +257,7 @@ public final class RecipeBridge1122 {
                 if (json != null) json.addProperty("legacy", r.getRegistryName().toString());
             }
             if (json == null) json = crafting(r);
-            return json == null ? null : GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
+            return json == null || !org.kylebeep.legacyconnector.core.recipe.CraftingSize.fits(json) ? null : GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("Could not translate legacy recipe {}, which replaces the game's: {}", r.getRegistryName(), e.toString());
             dropped(r, e.toString());

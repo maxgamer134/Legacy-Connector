@@ -43,6 +43,11 @@ public final class OreTargets1171 {
         return Built.LISTS.get(field);
     }
 
+    /** {@code OreFeatures.ORE_..._TARGET_LIST} (1.18.2 types them {@code List}). */
+    public static java.util.List<OreConfiguration.TargetBlockState> targetList(String field) {
+        return list(field);
+    }
+
     /** {@code Features.ORE_IRON_CONFIG} and {@code ORE_REDSTONE_CONFIG}. */
     public static OreConfiguration config(String field) {
         return Built.CONFIGS.get(field);

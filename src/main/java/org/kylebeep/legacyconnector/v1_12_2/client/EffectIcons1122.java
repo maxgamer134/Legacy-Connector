@@ -17,7 +17,7 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
 /**
  * Status icons of 1.12.2 mod potions. A modern effect's icon is the sprite {@code mob_effect/<name>}, which mod potions do not have
- * (the HUD showed magenta squares, e.g. Scape and Run: Parasites' Call of the Hive). 1.12 drew a potion with {@code hasStatusIcon()} as
+ * (the HUD showed magenta squares). 1.12 drew a potion with {@code hasStatusIcon()} as
  * the 18x18 cell {@code getStatusIconIndex()} of the texture bound at that moment (inventory.png, or the mod's own sheet bound inside
  * that method), then called Forge's {@code renderInventoryEffect} / {@code renderHUDEffect}, where most mods draw their icon themselves.
  */

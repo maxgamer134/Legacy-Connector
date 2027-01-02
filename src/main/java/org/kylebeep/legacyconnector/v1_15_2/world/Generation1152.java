@@ -80,7 +80,7 @@ public final class Generation1152 {
     }
 
     /** The biome a source answers for a cell, without the climate a source of the game reads. */
-    static Biome noiseBiome(BiomeSource source, int x, int y, int z) {
+    public static Biome noiseBiome(BiomeSource source, int x, int y, int z) {
         return source instanceof LegacyBiomeSource1152 own ? own.getNoiseBiome(x, y, z) : Biomes1165.getNoiseBiome(source, x, y, z);
     }
 

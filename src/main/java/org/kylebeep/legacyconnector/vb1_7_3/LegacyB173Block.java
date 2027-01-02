@@ -24,7 +24,12 @@ import org.kylebeep.legacyconnector.util.Declared;
  * and its drops are asked from the legacy block ({@code getDroppedItemId/Count/Meta}), as b1.7.3's {@code dropStacks} did.
  */
 public class LegacyB173Block extends net.minecraft.world.level.block.Block implements net.minecraft.world.level.block.BucketPickup,
-        org.kylebeep.legacyconnector.core.DrawnWhole {
+        org.kylebeep.legacyconnector.core.DrawnWhole, org.kylebeep.legacyconnector.core.degraded.GapSubject {
+    @Override
+    public Object gapSubject() {
+        return legacy;
+    }
+
     public static final IntegerProperty META = IntegerProperty.create("meta", 0, 15);
     private static final Random RANDOM = new Random();
 

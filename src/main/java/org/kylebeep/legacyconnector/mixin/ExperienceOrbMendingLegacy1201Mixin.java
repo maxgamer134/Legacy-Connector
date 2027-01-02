@@ -23,6 +23,7 @@ public abstract class ExperienceOrbMendingLegacy1201Mixin {
             target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getRandomItemWith(Lnet/minecraft/core/component/DataComponentType;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Predicate;)Ljava/util/Optional;"), require = 0)
     private Optional<EnchantedItemInUse> legacyconnector$hookedMending(DataComponentType<?> effect, LivingEntity entity, Predicate<ItemStack> filter,
             Operation<Optional<EnchantedItemInUse>> original) {
+        org.kylebeep.legacyconnector.v1_20_1.migrate.MixinTargetCompat.orbMends(entity);
         Optional<EnchantedItemInUse> hooked = EnchantmentQueries1201.mending(entity, filter);
         return hooked == null || hooked.isEmpty() ? original.call(effect, entity, filter) : hooked;
     }

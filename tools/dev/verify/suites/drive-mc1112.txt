@@ -1,0 +1,15 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.11.2: machines, storage, plants and tools of the forward layer.
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned from Modrinth (jars/drive-mc1112.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.11.2 Mekanism-1.11.2
+1.11.2 MekanismGenerators-1.11.2
+1.11.2 CodeChickenLib
+1.11.2 BiomesOPlenty
+1.11.2 Botania
+1.11.2 Bookshelf
+1.11.2 ToughAsNails
+1.11.2 refinedstorage
+1.11.2 BrandonsCore-1.11.2

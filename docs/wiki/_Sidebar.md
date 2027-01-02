@@ -4,6 +4,7 @@
 - [Coremods](Coremods.md)
 - [Bridges](Bridges.md)
 - [Library candidates](Library-Candidates.md)
+- [Behaviour changes](Behaviour-Changes.md)
 - [World generation](World-Generation.md)
 - [Mod dimensions](Mod-Dimensions.md)
 - [Name mappings](Name-Mappings.md)

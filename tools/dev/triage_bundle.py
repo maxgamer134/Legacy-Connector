@@ -208,6 +208,11 @@ def main(argv):
             print("\nRUNTIME PROBLEMS (content: missing textures, models, names; first lines)")
             for line in m.group(0).splitlines()[:15]:
                 print("  " + line[:160])
+    gameplay = next((t for n, t in files.items() if n.endswith("legacyconnector-gameplay.txt")), "")
+    if gameplay:
+        print("\nGAMEPLAY GAPS (mod code the game should have run)")
+        for line in [x for x in gameplay.splitlines() if x.strip() and not x.startswith("    ")][:40]:
+            print("  " + line[:200])
     if probes:
         print("\nPROBES in the bundle: " + ", ".join(sorted(probes)))
         for n, t in sorted(probes.items())[:2]:

@@ -28,3 +28,7 @@ net/fabricmc/fabric/mixin/object/builder/SpawnRestrictionAccessor	net/minecraft/
 net/fabricmc/fabric/api/structure/v1/FabricStructureBuilder	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyFabricStructureBuilder	hand
 net/fabricmc/fabric/api/biome/v1/OverworldBiomes	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyOverworldBiomes	hand
 net/fabricmc/fabric/api/biome/v1/OverworldClimate	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyOverworldClimate	hand
+# the other tick and lifecycle callbacks of the first Fabric API
+net/fabricmc/fabric/api/event/server/ServerStopCallback	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyServerStopCallback	hand
+net/fabricmc/fabric/api/event/server/ServerTickCallback	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyServerTickCallback	hand
+net/fabricmc/fabric/api/event/world/WorldTickCallback	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyWorldTickCallback	hand

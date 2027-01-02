@@ -4,13 +4,77 @@
 usage: uncalled_overrides.py <mc: 1.12.2|1.7.10> <jar dir> --runtime runtime.jar [--top 100] [--all] [--base Block,Item,...]
 
 No game, no Gradle: reads the class files of a built runtime jar. The layer's calls are followed from every method outside the version's shim (bridges,
-adapters, mixins) through the shim itself, so a shim method that only mods call does not count as a caller. Each line: jars, classes, method, kind
-("uncalled", "absent" = the shim does not declare a vanilla method, "called" with --all), the shim class that has it, callers outside the shim, an example.
+adapters, mixins) through the shim itself, so a shim method that only mods call does not count as a caller. Each line: jars, classes, method, kind, the shim class
+that has it, jars whose own classes call a method of that name (from a method of another name), callers, an example.
+Kinds: "uncalled" = no call site anywhere in the layer; "shim" = only shim methods that nothing outside reaches call it (read the callers: a game path the
+layer does not drive, or a helper only mods call); "absent" = the shim does not declare a vanilla method (the synthesizer supplies an empty one at most);
+"reflected" = a layer class holds the name as a String, as a hook asked by reflection does (the callers column names the class:
+read whether it asks this kind of object); "called" and "no gap" with --all. A call from a method of the same name (super, a wrapper) does not count for "shim".
 A caller that only stands in for a mod's own call (Redirects..., CoremodSites...) is no call: with --all, read the callers.
+NOT_GAPS below holds what real Forge's game does not call either, with the reason (read in the real Forge 1.7.10 and 1.12.2 classes).
 """
 import argparse, collections, csv, io, pathlib, re, struct, sys, zipfile
 
-BASES = "block/Block item/Item tileentity/TileEntity entity/Entity entity/EntityLivingBase world/WorldProvider world/biome/Biome world/biome/BiomeGenBase client/gui/inventory/GuiContainer client/gui/GuiScreen inventory/Container"
+# method -> (classes it applies to or None for all, why a mod's override is no gap)
+GENERATOR = ("IChunkProvider", "IChunkGenerator")
+NOT_GAPS = {
+    "recolourBlock": (None, "neither the game nor Forge calls it: a mod's painter does"),
+    "recolorBlock": (None, "neither the game nor Forge calls it: a mod's painter does"),
+    "getValidRotations": (None, "neither the game nor Forge calls it: a mod's wrench does"),
+    "getPlantMetadata": (None, "neither the game nor Forge calls it"),
+    "getWelcomeMessage": (None, "neither the game nor Forge shows it: a mod's teleporter may"),
+    "getDepartMessage": (None, "neither the game nor Forge shows it: a mod's teleporter may"),
+    "saveExtraData": (GENERATOR, "the game calls it on the world's ChunkProviderServer, which does not pass it to the generator"),
+    "saveChunks": (GENERATOR, "the game calls it on the world's ChunkProviderServer, which does not pass it to the generator"),
+    "canSave": (GENERATOR, "the game calls it on the world's ChunkProviderServer, which does not pass it to the generator"),
+    "mergeItemStack": (("Container",), "only a container's own transferStackInSlot calls it"),
+    "getLoadedChunkCount": (GENERATOR, "the game asks the world's ChunkProviderServer, not the generator"),
+    "loadChunk": (GENERATOR, "the game asks the world's ChunkProviderServer, which only asks the generator to provide"),
+    "tickRate": (("Block",), "only vanilla's own block classes ask it of themselves (falling, button, plate...), and the shim's copies do"),
+    "isBlockSolid": (("Block",), "only liquids ask it of themselves (1.7.10; gone in 1.12.2)"),
+    "addInformation": (("Block",), "1.7.10's Block has no such method: a mod's own ItemBlock asks it"),
+    "drawSlot": (("GuiContainer",), "private in the game, so a mod's method is never dispatched"),
+    "drawItemStack": (("GuiContainer", "GuiScreen"), "private in the game"),
+    "getSlotAtPosition": (("GuiContainer",), "private in the game"),
+    "renderToolTip": (("GuiScreen",), "a helper a screen calls itself"),
+    "renderHoveredToolTip": (("GuiContainer",), "a helper a screen calls itself"),
+    "drawDefaultBackground": (("GuiScreen",), "a helper a screen calls itself"),
+    "addButton": (("GuiScreen",), "a helper a screen calls itself"),
+    "drawCenteredString": (("Gui",), "a helper a screen calls itself"),
+    "drawString": (("Gui",), "a helper a screen calls itself"),
+    "drawHorizontalLine": (("Gui",), "a helper a screen calls itself"),
+    "drawVerticalLine": (("Gui",), "a helper a screen calls itself"),
+    "drawTexturedModalRect": (("Gui",), "a helper a screen calls itself"),
+    "getXSize": (("GuiContainer",), "neither the game nor Forge calls it: an item viewer does"),
+    "getYSize": (("GuiContainer",), "neither the game nor Forge calls it: an item viewer does"),
+    "getSlotUnderMouse": (("GuiContainer",), "neither the game nor Forge calls it"),
+    "isFocused": (("GuiScreen",), "a screen has no such method in the game"),
+    "rayTrace": (("Item",), "a helper an item calls itself"),
+    "onItemRightClick(ItemStack;World;EntityPlayer;)": (("Item",), "1.12.2's Item has no such signature: a method left from an older version"),
+    "getItemMaxDamageFromStack": (("Item",), "neither the game nor Forge calls it"),
+    "getTexture": (("Entity", "Item"), "the game has no such method: a mod's renderer asks it"),
+    "setLightLevel": (("Block",), "a setter a mod calls on its own block"),
+    "setSoundType": (("Block",), "a setter a mod calls on its own block"),
+    "setCreativeTab": (("Block", "Item"), "a setter a mod calls on its own object"),
+    "setTranslationKey": (("Block", "Item"), "a setter a mod calls on its own object"),
+    "setTextureName": (("Item",), "a setter a mod calls on its own item"),
+    "setHarvestLevel": (("Item", "Block"), "a setter a mod calls on its own object"),
+    "getBlockColor": (("Block",), "neither the game nor Forge calls it on a block"),
+    "canBlockCatchFire": (("BlockFire",), "neither the game nor Forge calls it"),
+    "isBedFoot": (("Block",), "neither the game nor Forge calls it"),
+    "onInventoryChanged": (("TileEntity",), "a name from before 1.5: a method left from an older version"),
+    "getServerWorld": (("EntityPlayerMP", "EntityPlayer"), "the game asks only its own players"),
+    "preparePlayerToSpawn": (("Entity",), "the game asks only its own players"),
+    "updateItemUse": (("EntityPlayer",), "the game asks only its own players"),
+    "setEquipmentBasedOnDifficulty": (("EntityLiving",), "vanilla's mobs ask it of themselves, and the shim's copies do"),
+    "isMap": (("Item",), "the game can only send a map packet for an ItemMapBase, which the layer does"),
+}
+# whole interfaces a mod implements for an object of its own, which the game's world never gets
+NOT_GAP_CLASSES = {
+    "ISaveHandler": "a mod implements it for a world of its own making; the game's save handler is its own",
+    "IPlayerFileData": "a mod implements it for a world of its own making",
+}
+BASES = "world/chunk/IChunkProvider world/chunk/IChunkGenerator world/chunk/storage/IChunkLoader world/storage/ISaveHandler block/Block item/Item tileentity/TileEntity entity/Entity entity/EntityLivingBase world/WorldProvider world/biome/Biome world/biome/BiomeGenBase client/gui/inventory/GuiContainer client/gui/GuiScreen inventory/Container"
 # instruction lengths; 0 = see code
 LEN = [1] * 256
 for r, n in ((range(0x10, 0x11), 2), (range(0x11, 0x12), 3), (range(0x12, 0x13), 2), (range(0x13, 0x15), 3), (range(0x15, 0x1A), 2), (range(0x36, 0x3B), 2), (range(0x84, 0x85), 3),
@@ -32,7 +96,10 @@ def pool_of(b):
         elif t in (5, 6):
             p += 9
             i += 1
-        elif t in (7, 8, 16, 19, 20):
+        elif t == 8:
+            pool[i] = ("s", struct.unpack_from(">H", b, p + 1)[0])
+            p += 3
+        elif t in (7, 16, 19, 20):
             pool[i] = struct.unpack_from(">H", b, p + 1)[0]
             p += 3
         elif t == 15:
@@ -49,6 +116,12 @@ def ref(pool, i):
     owner, nt = pool[i]
     n, d = pool[nt]
     return pool[pool[owner]], pool[n], pool[d]
+
+
+def strings(b):
+    """The class's String constants."""
+    pool, _ = pool_of(b)
+    return {pool[e[1]] for e in pool if isinstance(e, tuple) and e[0] == "s"}
 
 
 def calls(code, pool):
@@ -108,15 +181,22 @@ def main():
     a = ap.parse_args()
     shim = "legacyconnector/v" + a.version.replace(".", "_") + "/"
     layer, mcp = {}, {}
+    reflected = collections.defaultdict(set)    # String constant -> layer classes: a hook asked by reflection has its name in one
     with zipfile.ZipFile(a.runtime) as z:
         for n in z.namelist():
             if n.endswith(".class") and not n.startswith("META-INF"):
-                c = parse(z.read(n), True)
+                b = z.read(n)
+                c = parse(b, True)
                 layer[c[0]] = c
+                for text in strings(b):
+                    reflected[text].add(c[0].rsplit("/", 1)[-1])
         root = pathlib.Path(__file__).resolve().parents[2]
-        names = "legacyconnector/mappings/" + a.version + "/methods.csv"
-        for row in csv.reader(io.TextIOWrapper(z.open(names), "utf-8")):
-            mcp[row[0]] = row[1]
+        # as McpMappings: the fallback table, the primary one wins
+        for table in ("fallback-methods.csv", "methods.csv"):
+            path = "legacyconnector/mappings/" + a.version + "/" + table
+            if path in z.namelist():
+                for row in csv.reader(io.TextIOWrapper(z.open(path), "utf-8")):
+                    mcp[row[0]] = row[1]
     below = collections.defaultdict(list)
     for c in layer.values():
         for s in [c[1]] + c[2]:
@@ -186,10 +266,19 @@ def main():
                     break
     print(f"# {len(done)} methods of the layer reached, {len(called)} called methods", file=sys.stderr)
 
+    # every call site of the layer, reached or not, but for a method passing its own name on
+    sites = collections.defaultdict(set)    # (name, desc) -> (owner, caller)
+    for c in layer.values():
+        for (m, d), (access, body) in c[3].items():
+            for op, owner, n, desc in body:
+                if n != m and owner in layer:
+                    sites[n, desc].add((owner, c[0].rsplit("/", 1)[-1] + "." + m))
+
     shim_names = {m for c in layer.values() if c[0].startswith(shim) for m, _ in c[3]}
     supers, found = {}, []
+    jars = sorted(pathlib.Path(a.jars).glob("*.jar"))
     intern = sys.intern
-    for jar in sorted(pathlib.Path(a.jars).glob("*.jar")):
+    for jar in jars:
         try:
             with zipfile.ZipFile(jar) as z:
                 for n in z.namelist():
@@ -209,10 +298,14 @@ def main():
         except (zipfile.BadZipFile, OSError):
             continue
     want = ["net/minecraft/" + b for b in BASES.split() if not a.base or b.rsplit("/", 1)[-1] in a.base.split(",")]
+    # every method the shim declares, to tell a member the shim lacks from a mod's method that has an interface's name without the interface
+    declared = {(m, d[:d.index(")") + 1]) for c in layer.values() if c[0].startswith(shim) for m, d in c[3]}
+    unrelated = foreign = 0
     result = collections.defaultdict(set)
     for jar, name, keep in found:
         chain = above(name, lambda x: supers.get(x))
-        first = [x for x in chain if x not in supers and x is not None and shim + x in layer]
+        # a jar's own copy of an API the shim has (cofh, baubles...) is dropped by the loader: the shim's counts
+        first = [x for x in chain if x is not None and shim + x in layer]
         over = [y for x in first for y in layer_above(shim + x)]
         base = next((b for b in reversed(want) if shim + b in over), None)
         if not base:
@@ -223,8 +316,10 @@ def main():
             args = desc[:desc.index(")") + 1]
             own = [x for x in over if x in layer and any(k == mapped and e.startswith(args) for k, e in layer[x][3])]
             if not own:
-                if m.startswith("func_"):
-                    result[mapped, d, "absent", base].add((jar, name, ""))
+                if m.startswith("func_") and (mapped, args) in declared:
+                    unrelated += 1  # the class does not implement what has it: the game could not call it either
+                elif m.startswith("func_"):
+                    result[mapped, d, "absent", base, m].add((jar, name, ""))
                 continue
             callers = set()
             live = False
@@ -234,12 +329,63 @@ def main():
                         live = True
                         for y in over:
                             callers |= called.get((y, mapped, e), set())
-            if not live or a.all:
-                result[mapped, d, "called" if live else "uncalled", own[-1].rsplit("/", 1)[-1]].add((jar, name, ",".join(sorted(callers)[:6])))
-    for (m, d, kind, base), where in sorted(result.items(), key=lambda e: (-len({w[0] for w in e[1]}), e[0]))[:a.top]:
-        jars = {w[0] for w in where}
+            # another mod's API (cofh, NEI...), which the mod may carry a copy of: not the game's or Forge's to call
+            if not own[-1].startswith((shim + "net/", shim + "cpw/")) and not a.all:
+                foreign += 1
+                continue
+            kind = "called"
+            if not live:
+                inside = {caller for y in over for k, e in (layer[y][3] if y in layer else ()) if k == mapped and e.startswith(args)
+                          for owner, caller in sites.get((k, e), ()) if owner in over}
+                kind, callers = ("shim", inside) if inside else ("uncalled", set())
+                if mapped in reflected:
+                    kind, callers = "reflected", reflected[mapped]
+            if kind != "called" or a.all:
+                result[mapped, d, kind, own[-1].rsplit("/", 1)[-1], m].add((jar, name, ",".join(sorted(callers)[:6])))
+    excluded = 0
+    for key in list(result):
+        short = re.sub(r"L[^;]*/", "", key[1])
+        classes, why = NOT_GAPS.get(key[0] + short[:short.index(")") + 1], NOT_GAPS.get(key[0], (None, None)))
+        if key[3] in NOT_GAP_CLASSES:
+            classes, why = None, NOT_GAP_CLASSES[key[3]]
+        if why and (classes is None or key[3] in classes):
+            where = result.pop(key)
+            excluded += 1
+            if a.all:
+                result[key[:2] + ("no gap",) + key[3:]] = {(j, n, why) for j, n, _ in where}
+    print(f"# {excluded} entries left out as no gap (NOT_GAPS; --all lists them); {unrelated} methods of classes without the interface that has the name; {foreign} of other mods' APIs",
+          file=sys.stderr)
+    top = sorted(result.items(), key=lambda e: (-len({w[0] for w in e[1]}), e[0]))[:a.top]
+    own = mod_callers(jars, {key[4] for key, _ in top})
+    for (m, d, kind, base, srg), where in top:
         some = min(where)
-        print(f"{len(jars)}\t{len(where)}\t{m}{re.sub(r'L[^;]*/', '', d)}\t{kind}\t{base.rsplit('/', 1)[-1]}\t{some[2]}\t{some[0][:28]} {some[1]}")
+        print(f"{len({w[0] for w in where})}\t{len(where)}\t{m}{re.sub(r'L[^;]*/', '', d)}\t{kind}\t{base.rsplit('/', 1)[-1]}\t{len(own[srg])}\t{some[2]}\t{some[0][:28]} {some[1]}")
+
+
+def mod_callers(jars, names):
+    """{name in the mods' classes: jars that call it from a method of another name}"""
+    out = collections.defaultdict(set)
+    wanted = [(n, n.encode()) for n in names]
+    for jar in jars:
+        try:
+            with zipfile.ZipFile(jar) as z:
+                for entry in z.namelist():
+                    if not entry.endswith(".class") or entry.startswith(("META-INF/", "net/minecraft/")):
+                        continue
+                    b = z.read(entry)
+                    if not any(raw in b and jar.name not in out[n] for n, raw in wanted):
+                        continue
+                    try:
+                        c = parse(b, True)
+                    except (IndexError, struct.error, TypeError, KeyError):
+                        continue
+                    for (m, _), (_, body) in c[3].items():
+                        for _, _, n, _ in body:
+                            if n in names and n != m:
+                                out[n].add(jar.name)
+        except (zipfile.BadZipFile, OSError):
+            continue
+    return out
 
 
 if __name__ == "__main__":

@@ -165,6 +165,19 @@ public class ModelBiped extends ModelBase {
         mcc$vanillaAngles(limbSwing, limbSwingAmount, age, headYaw, headPitch, scale, entity);
     }
 
+    /** True while {@link #mcc$poseWithoutSway} runs. */
+    private boolean mcc$still;
+
+    /** {@link #mcc$poseWithoutHooks} without the idle breathing of the arms: what a mod that writes the walking swing itself gets. */
+    public final void mcc$poseWithoutSway(float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch, float scale, Entity entity) {
+        mcc$still = true;
+        try {
+            mcc$vanillaAngles(limbSwing, limbSwingAmount, age, headYaw, headPitch, scale, entity);
+        } finally {
+            mcc$still = false;
+        }
+    }
+
     private void mcc$vanillaAngles(float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch, float scale, Entity entity) {
         final float deg = (float) (180.0 / Math.PI);
         final float pi = (float) Math.PI;
@@ -233,10 +246,7 @@ public class ModelBiped extends ModelBase {
             bipedHeadwear.rotationPointY = 0.0F;
         }
         // Idle breathing sway.
-        bipedRightArm.rotateAngleZ += MathHelper.cos(age * 0.09F) * 0.05F + 0.05F;
-        bipedLeftArm.rotateAngleZ -= MathHelper.cos(age * 0.09F) * 0.05F + 0.05F;
-        bipedRightArm.rotateAngleX += MathHelper.sin(age * 0.067F) * 0.05F;
-        bipedLeftArm.rotateAngleX -= MathHelper.sin(age * 0.067F) * 0.05F;
+        if (!mcc$still) mcc$sway(age);
         if (aimedBow) {
             bipedRightArm.rotateAngleZ = 0.0F;
             bipedLeftArm.rotateAngleZ = 0.0F;
@@ -245,11 +255,15 @@ public class ModelBiped extends ModelBase {
             bipedRightArm.rotateAngleX = -pi / 2.0F + bipedHead.rotateAngleX;
             bipedLeftArm.rotateAngleX = -pi / 2.0F + bipedHead.rotateAngleX;
             // the arms that aim sway too
-            bipedRightArm.rotateAngleZ += MathHelper.cos(age * 0.09F) * 0.05F + 0.05F;
-            bipedLeftArm.rotateAngleZ -= MathHelper.cos(age * 0.09F) * 0.05F + 0.05F;
-            bipedRightArm.rotateAngleX += MathHelper.sin(age * 0.067F) * 0.05F;
-            bipedLeftArm.rotateAngleX -= MathHelper.sin(age * 0.067F) * 0.05F;
+            if (!mcc$still) mcc$sway(age);
         }
+    }
+
+    private void mcc$sway(float age) {
+        bipedRightArm.rotateAngleZ += MathHelper.cos(age * 0.09F) * 0.05F + 0.05F;
+        bipedLeftArm.rotateAngleZ -= MathHelper.cos(age * 0.09F) * 0.05F + 0.05F;
+        bipedRightArm.rotateAngleX += MathHelper.sin(age * 0.067F) * 0.05F;
+        bipedLeftArm.rotateAngleX -= MathHelper.sin(age * 0.067F) * 0.05F;
     }
 
     public void renderEars(float scale) {

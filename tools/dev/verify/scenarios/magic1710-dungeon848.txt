@@ -1,0 +1,32 @@
+# Magic Crusade (#848): the three dungeons are saved 1.7.10 worlds in the jar, which the mod unpacks into the world's DIM42, DIM43 and DIM44 at the first login; the layer reads the chunks from there into the dimensions' own folders.
+# Each must hold its dungeon (the numbers counted in the zips), with the mod's own exit portal blocks, and still after the world is closed and opened.
+#   SEARCH_EXTRA=test-mods-issues/848 VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh magic1710-dungeon848
+mods: 1.7.10 magiccrusade-1.0
+world: minecraft:flat
+failures: all
+wait 100
+cmd /gamemode spectator
+expect within 60 ^installed$ :: (function(){var r=server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).toFile(),F=Java.type('java.io.File');return new F(r,'DIM42/orc_dungeon.txt').exists()&&new F(r,'DIM43/graveyard_dungeon.txt').exists()&&new F(r,'DIM44/nether_fortress_dungeon.txt').exists()?'installed':'not in the world folder';})()
+# unpacked by a thread of the mod's
+wait 200
+cmd /execute in magiccrusade:dungeon run tp @s -55 90 -1 90 40
+expect within 60 ^magiccrusade:dungeon$ :: ''+mc.level.dimension().location()
+wait 100
+expect ^blocks 9[34]\d{3} portal 29$ :: (function(){var out='no level';server.executeBlocking(function(){var it=server.getAllLevels().iterator(),L=null;while(it.hasNext()){var l=it.next();if(String(l.dimension().location())=='magiccrusade:dungeon')L=l;}if(L==null)return;var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),all=0,mod=0;for(var cx=-8;cx<=7;cx++)for(var cz=-6;cz<=4;cz++){var secs=L.getChunk(cx,cz).getSections();for(var i=0;i<secs.length;i++){var s=secs[i];if(s.hasOnlyAir())continue;for(var x=0;x<16;x++)for(var y=0;y<16;y++)for(var z=0;z<16;z++){var st=s.getBlockState(x,y,z);if(!st.isAir()){all++;if(String(R.BLOCK.getKey(st.getBlock()).getNamespace())=='magiccrusade')mod++;}}}}out='blocks '+all+' portal '+mod;});return out;})()
+shot dungeon-orc
+cmd /execute in magiccrusade:dungeon_43 run tp @s 70 100 250 0 40
+expect within 60 ^magiccrusade:dungeon_43$ :: ''+mc.level.dimension().location()
+wait 100
+expect ^blocks 27\d{3} portal 28$ :: (function(){var out='no level';server.executeBlocking(function(){var it=server.getAllLevels().iterator(),L=null;while(it.hasNext()){var l=it.next();if(String(l.dimension().location())=='magiccrusade:dungeon_43')L=l;}if(L==null)return;var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),all=0,mod=0;for(var cx=0;cx<=8;cx++)for(var cz=13;cz<=19;cz++){var secs=L.getChunk(cx,cz).getSections();for(var i=0;i<secs.length;i++){var s=secs[i];if(s.hasOnlyAir())continue;for(var x=0;x<16;x++)for(var y=0;y<16;y++)for(var z=0;z<16;z++){var st=s.getBlockState(x,y,z);if(!st.isAir()){all++;if(String(R.BLOCK.getKey(st.getBlock()).getNamespace())=='magiccrusade')mod++;}}}}out='blocks '+all+' portal '+mod;});return out;})()
+shot dungeon-graveyard
+cmd /execute in magiccrusade:dungeon_44 run tp @s 115 110 220 0 40
+expect within 60 ^magiccrusade:dungeon_44$ :: ''+mc.level.dimension().location()
+wait 100
+expect ^blocks 29\d{3} portal 28$ :: (function(){var out='no level';server.executeBlocking(function(){var it=server.getAllLevels().iterator(),L=null;while(it.hasNext()){var l=it.next();if(String(l.dimension().location())=='magiccrusade:dungeon_44')L=l;}if(L==null)return;var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),all=0,mod=0;for(var cx=1;cx<=12;cx++)for(var cz=11;cz<=22;cz++){var secs=L.getChunk(cx,cz).getSections();for(var i=0;i<secs.length;i++){var s=secs[i];if(s.hasOnlyAir())continue;for(var x=0;x<16;x++)for(var y=0;y<16;y++)for(var z=0;z<16;z++){var st=s.getBlockState(x,y,z);if(!st.isAir()){all++;if(String(R.BLOCK.getKey(st.getBlock()).getNamespace())=='magiccrusade')mod++;}}}}out='blocks '+all+' portal '+mod;});return out;})()
+shot dungeon-nether-fortress
+reload
+wait 100
+cmd /execute in magiccrusade:dungeon run tp @s -55 90 -1
+wait 100
+expect ^blocks 9[34]\d{3} portal 29$ :: (function(){var out='no level';server.executeBlocking(function(){var it=server.getAllLevels().iterator(),L=null;while(it.hasNext()){var l=it.next();if(String(l.dimension().location())=='magiccrusade:dungeon')L=l;}if(L==null)return;var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),all=0,mod=0;for(var cx=-8;cx<=7;cx++)for(var cz=-6;cz<=4;cz++){var secs=L.getChunk(cx,cz).getSections();for(var i=0;i<secs.length;i++){var s=secs[i];if(s.hasOnlyAir())continue;for(var x=0;x<16;x++)for(var y=0;y<16;y++)for(var z=0;z<16;z++){var st=s.getBlockState(x,y,z);if(!st.isAir()){all++;if(String(R.BLOCK.getKey(st.getBlock()).getNamespace())=='magiccrusade')mod++;}}}}out='blocks '+all+' portal '+mod;});return out;})()
+logabsent InvalidInjectionException|MixinApplyError|Reported exception thrown|has a block with the number|of the original world cannot

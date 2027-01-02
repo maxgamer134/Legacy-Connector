@@ -283,6 +283,7 @@ public final class TileEntityBridge {
         // and the vanilla blocks that run a mod's block with its own tile entity
         var blocks = java.util.stream.Stream.concat(adapters.stream().filter(a -> a instanceof LegacyEntityHost), VanillaSwap1710.tileBlocks().stream())
                 .toArray(net.minecraft.world.level.block.Block[]::new);
+        org.kylebeep.legacyconnector.core.FirstTickHold.listen();
         BlockEntityType<LegacyBlockEntity> built = BlockEntityType.Builder.of(LegacyBlockEntity::new, blocks).build(null);
         LegacyRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_tile_1_7_10"),
                 (BlockEntityType<?>) built);

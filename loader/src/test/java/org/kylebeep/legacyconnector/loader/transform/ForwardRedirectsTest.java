@@ -159,4 +159,17 @@ class ForwardRedirectsTest {
             assertEquals("addRecipeShapeless", call(node).name);
         }
     }
+
+    /** Forge up to 1.6.4 answers -1 for a setting that is no whole number, 1.7.10 stops with an error (More Swords 1.4.7, MiscPeripherals 1.5.2). */
+    @Test
+    void aSettingsWholeNumberIsAskedAsBefore17() {
+        String property = "legacyconnector/v1_7_10/net/minecraftforge/common/config/Property";
+        for (LegacyVersion v : new LegacyVersion[] {LegacyVersion.V1_2_5, LegacyVersion.V1_3_2, LegacyVersion.V1_4_7, LegacyVersion.V1_5_2, LegacyVersion.V1_6_4}) {
+            ClassNode node = withCall(Opcodes.INVOKEVIRTUAL, property, "getInt", "()I");
+            assertEquals(1, ForwardRedirects.apply(node, v), v.id());
+            assertEquals("propertyInt", call(node).name);
+            assertEquals(0, ForwardRedirects.apply(withCall(Opcodes.INVOKEVIRTUAL, property, "getInt", "(I)I"), v), "a call with its own fallback stays");
+        }
+        assertEquals(0, ForwardRedirects.apply(withCall(Opcodes.INVOKEVIRTUAL, property, "getInt", "()I"), LegacyVersion.V1_7_10));
+    }
 }

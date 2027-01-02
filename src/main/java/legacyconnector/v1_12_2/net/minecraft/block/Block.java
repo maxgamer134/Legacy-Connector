@@ -177,6 +177,25 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         return "tile." + unlocalizedName;
     }
 
+    /** A block that came after 1.12.2 (or a modern mod's): how it sounds and how slippery it is, which stone's values answered before. */
+    public final void mcc$laterTraits(net.minecraft.world.level.block.state.BlockState state) {
+        this.blockSoundType = switch (org.kylebeep.legacyconnector.core.NewerSounds.of(state)) {
+            case WOOD -> SoundType.WOOD;
+            case GRAVEL -> SoundType.GROUND;
+            case GRASS -> SoundType.PLANT;
+            case METAL -> SoundType.METAL;
+            case GLASS -> SoundType.GLASS;
+            case CLOTH -> SoundType.CLOTH;
+            case SAND -> SoundType.SAND;
+            case SNOW -> SoundType.SNOW;
+            case LADDER -> SoundType.LADDER;
+            case ANVIL -> SoundType.ANVIL;
+            case SLIME -> SoundType.SLIME;
+            case STONE -> SoundType.STONE;
+        };
+        this.slipperiness = state.getBlock().getFriction();
+    }
+
     protected Block setSoundType(SoundType type) {
         this.blockSoundType = type;
         return this;
@@ -341,6 +360,9 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     protected final ThreadLocal<legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer> harvesters = HARVESTERS;
 
     public String getLocalizedName() {
+        // a later block has no name in the old language files: the key showed ("tile.null.name") where a mod names the block it copies
+        var later = org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.of(this);
+        if (later != null) return later.getName().getString();
         return legacyconnector.v1_12_2.net.minecraft.util.text.translation.I18n.translateToLocal(getTranslationKey() + ".name");
     }
 
@@ -379,12 +401,16 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
 
     public String getHarvestTool(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
         String set = mcc$harvestTool[Math.max(0, mcc$harvestMeta(state))];
+        var later = set == null ? org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.of(this) : null;
+        if (later != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.tool(later);
         return set != null || mcc$vanilla == null ? set : org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaTools1122.tool(mcc$vanilla.name);
     }
 
     public int getHarvestLevel(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
         int meta = Math.max(0, mcc$harvestMeta(state));
         if (mcc$harvestTool[meta] != null) return mcc$harvestLevel[meta];
+        var later = org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.of(this);
+        if (later != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.level(later);
         return mcc$vanilla == null ? -1 : org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaTools1122.level(mcc$vanilla.name);
     }
 
@@ -1319,10 +1345,13 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
             var v = mcc$vanilla.bool(mcc$vmeta(state), "cmp");
             if (v != null) return v;
         }
-        return false;
+        var later = org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.of(this);
+        return later != null && later.defaultBlockState().hasAnalogOutputSignal();
     }
 
     public int getComparatorInputOverride(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState blockState, legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+        var later = org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.of(this);
+        if (later != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.comparator(later, world, pos);
         return 0;
     }
 
@@ -1737,6 +1766,11 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
             var v = org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaGeometry1122.bounds(this, state, source, pos, false);
             if (v != null) return v.orElse(FULL_BLOCK_AABB);
         }
+        var later = org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.of(this);
+        if (later != null) { // a later lantern or chain is not a full cube
+            var v = org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.box(later, source, pos, false);
+            if (v != null) return v.orElse(FULL_BLOCK_AABB);
+        }
         setBlockBoundsBasedOnState(source, pos);
         if (mcc$bounds18 != null) {
             double[] v = mcc$bounds18;
@@ -1755,6 +1789,11 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
             // these have no other box to run into here than the one that shows (the fence's height is in addCollisionBoxToList)
             if (this instanceof BlockDoor || this instanceof BlockFence || this instanceof BlockPane) return getBoundingBox(state, world, pos);
             var v = org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaGeometry1122.bounds(this, state, world, pos, true);
+            if (v != null) return v.orElse(NULL_AABB);
+        }
+        var later = org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.of(this);
+        if (later != null) {
+            var v = org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.box(later, world, pos, true);
             if (v != null) return v.orElse(NULL_AABB);
         }
         if (MCC_COLLISION18.get(getClass()) && world instanceof legacyconnector.v1_12_2.net.minecraft.world.World w) {
@@ -2053,13 +2092,15 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side) {
         // a vanilla block: the power of the modern state it stands for (a lever, a pressure plate, a button)
         if (mcc$vanilla != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaGeometry1122.power(this, state, world, pos, side, false);
-        return 0;
+        var later = org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.of(this);
+        return later == null ? 0 : org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.power(later, world, pos, side, false);
     }
 
     public int getStrongPower(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world,
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side) {
         if (mcc$vanilla != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaGeometry1122.power(this, state, world, pos, side, true);
-        return 0;
+        var later = org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.of(this);
+        return later == null ? 0 : org.kylebeep.legacyconnector.v1_12_2.bridge.LaterAnswers1122.power(later, world, pos, side, true);
     }
 
     /** Forge: whether redstone dust connects to the block from that side (power sources do). */

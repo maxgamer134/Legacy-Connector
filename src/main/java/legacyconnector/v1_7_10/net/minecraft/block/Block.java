@@ -141,7 +141,7 @@ public class Block {
         // without a namespace, as 1.7.10 set it: mods read the field and build names of their own with it ("deepslate_" + the ore's)
         this.textureName = org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaObjects1710.texture(info.legacyName());
         BlockBridge.initVanilla(this, info);
-        this.blockIndexInTexture = mcc$vanillaTerrainIndex(info.legacyName());
+        this.blockIndexInTexture = mcc$vanillaTerrainIndex(info.legacyName(), this.textureName);
         this.mcc$rowBounds("bounds");
         this.opaque = mcc$row != null ? mcc$row.flag("full", mcc$row.opaqueCube()) : this.isOpaqueCube();
         this.canBlockGrass = !blockMaterial.getCanBlockGrass();
@@ -156,7 +156,27 @@ public class Block {
             this.needsRandomTick = mcc$row.randomTicks();
             if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaObjects1710.constant(Block.class, mcc$row.sound()) instanceof SoundType st) this.stepSound = st;
             if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaObjects1710.constant(CreativeTabs.class, mcc$row.tab()) instanceof CreativeTabs tab) this.displayOnCreativeTab = tab;
+        } else if (info.modern() instanceof net.minecraft.world.level.block.Block later) {
+            this.mcc$laterTraits(later.defaultBlockState());
         }
+    }
+
+    /** A block that came after 1.7.10: how it sounds and how slippery it is, which stone's values answered before. */
+    private void mcc$laterTraits(net.minecraft.world.level.block.state.BlockState state) {
+        this.stepSound = switch (org.kylebeep.legacyconnector.core.NewerSounds.of(state)) {
+            case WOOD -> soundTypeWood;
+            case GRAVEL -> soundTypeGravel;
+            case GRASS -> soundTypeGrass;
+            case METAL -> soundTypeMetal;
+            case GLASS -> soundTypeGlass;
+            case CLOTH -> soundTypeCloth;
+            case SAND -> soundTypeSand;
+            case SNOW -> soundTypeSnow;
+            case LADDER -> soundTypeLadder;
+            case ANVIL -> soundTypeAnvil;
+            case STONE, SLIME -> soundTypeStone;
+        };
+        this.slipperiness = state.getBlock().getFriction();
     }
 
     /** 1.7.10's values for a vanilla block (VanillaObjects1710), or null. */
@@ -196,7 +216,7 @@ public class Block {
      * 1.4.7 mods read {@code Block.blockIndexInTexture} of vanilla blocks as a field (a tank draws the liquid a stack holds from the tile of its block in
      * {@code /terrain.png}; water read -1 and drew stone): the tile of the block's name where the sheet has one, else -1 (blocks with per-side tiles).
      */
-    private static int mcc$vanillaTerrainIndex(String legacyName) {
+    private static int mcc$vanillaTerrainIndex(String legacyName, String textureName) {
         if (legacyName == null) return -1;
         String name = legacyName.startsWith("minecraft:") ? legacyName.substring(10) : legacyName;
         switch (name) {
@@ -206,7 +226,7 @@ public class Block {
             }
         }
         try {
-            return org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.terrainIndexOf(name);
+            return org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147.terrainIndexOf(name, textureName);
         } catch (RuntimeException | LinkageError e) {
             return -1;
         }
@@ -710,6 +730,19 @@ public class Block {
             mcc$entityBlock = modern instanceof net.minecraft.world.level.block.EntityBlock && !(modern instanceof net.minecraft.world.level.block.BedBlock);
         }
         return mcc$entityBlock;
+    }
+
+    /**
+     * Forge's {@code Block.getTileEntity(metadata)} of 1.2.5: a new tile entity for a block that stands nowhere. RedPower's moving frame asks the block it
+     * carries for one on the client; with none the frame, and everything drawn from its tile entity, was invisible while it moved (#312).
+     */
+    public TileEntity getTileEntity(int metadata) {
+        if (!hasTileEntity(metadata)) return null;
+        try {
+            return createTileEntity(null, metadata);
+        } catch (RuntimeException e) {
+            return null; // a factory of a later version that reads its world
+        }
     }
 
     public TileEntity createTileEntity(World world, int metadata) {
@@ -1830,11 +1863,16 @@ public class Block {
         if (world == null || !mcc$vanillaShell()) return null;
         try {
             var state = world.mcc$modernState(x, y, z);
+            // a mod's own view of the world (the block a RedPower frame carries) has no modern state: its block and metadata say which one it shows,
+            // else a button asked there for its box kept the full cube
+            if (state == null && !(world instanceof World) && world.getBlock(x, y, z) == this) {
+                return org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.toModern(this, world.getBlockMetadata(x, y, z));
+            }
             // 1.7.10's classes answered for themselves wherever they were asked: a mod asking stone's box for an empty cell it is about to fill
             // (a placement check) got the cube, not the air's nothing. A cell that holds another block answers with this block's own default state.
             if (state != null && org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.legacyBlock(state) != this) state = mcc$plainVanillaState();
             return state;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | AbstractMethodError e) {
             return null;
         }
     }

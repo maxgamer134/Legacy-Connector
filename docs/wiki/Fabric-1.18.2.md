@@ -2,7 +2,7 @@
 
 [Home](Home.md) | [Fabric 1.20.1](Fabric-1.20.1.md) | [Fabric 1.19.2](Fabric-1.19.2-Estimate.md) | [Forge 1.18.2](Legacy-1.18.2.md)
 
-State (2026-12-23): **groundwork, off by default (`versions.fabric1182=true`), not run in a game.** The way of a jar, the names and the install are those of
+State (2026-12-23): **groundwork, not run in a game; on by default since 2027-01-01 (`versions.fabric1182=false` turns it off).** The way of a jar, the names and the install are those of
 [Fabric 1.20.1](Fabric-1.20.1.md) and [1.19.2](Fabric-1.19.2-Estimate.md); this page has only what differs.
 
 ## What it is worth

@@ -20,6 +20,7 @@ import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
@@ -75,6 +76,63 @@ final class LibraryMixinFit1201 {
             }
         }
         return null;
+    }
+
+    /**
+     * A mixin that only adds and overrides methods of an item or block of the library (no hook, {@code @Shadow} or accessor) and overwrites one the installed
+     * build no longer declares in that class. Mixin would refuse it for that one annotation, and giving it up loses every other override (an enchanting addon's
+     * glint and enchantability on Tinkers' tools went with one {@code canApplyAtEnchantingTable} no class has since 1.21). Such a method becomes one the mixin
+     * adds, which overrides what the class inherits. Where the migration gave an old override its new form and the library declares that form itself, the
+     * library's method stays and both of the mod's go: its body was written against the old one. Returns the notes; empty when the mixin is not of this kind.
+     */
+    static List<String> salvageOverwrites(ClassNode node, List<String> targets) {
+        List<String> notes = new ArrayList<>();
+        NativeClasses1201.Info info = targets.size() == 1 ? info(targets.get(0)) : null;
+        if (info == null || info.isInterface() || (node.access & Opcodes.ACC_INTERFACE) != 0) return notes;
+        for (FieldNode f : node.fields) {
+            if (annotations(f.invisibleAnnotations, f.visibleAnnotations).stream().anyMatch(a -> a.desc.startsWith(MIXIN))) return notes;
+        }
+        List<MethodNode> gone = new ArrayList<>();
+        for (MethodNode m : node.methods) {
+            for (AnnotationNode a : annotations(m)) {
+                if (a.desc.equals(MIXIN + "Overwrite;")) {
+                    if (member(m, a, info) != null) gone.add(m);
+                } else if (InjectionRepair.isInjector(a.desc) || a.desc.equals(MIXIN + "Shadow;") || a.desc.startsWith(MIXIN + "gen/")) {
+                    return notes;
+                }
+            }
+        }
+        if (gone.isEmpty()) return notes;
+        Map<String, MethodNode> own = new HashMap<>();
+        for (MethodNode m : node.methods) own.put(m.name + m.desc, m);
+        Set<MethodNode> left = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (MethodNode m : node.methods) {
+            if (!info.methods().contains(m.name + m.desc) || !forwards(m)) continue;
+            left.add(m);
+            for (var i : m.instructions) {
+                if (i instanceof MethodInsnNode c && c.owner.equals(node.name) && !info.methods().contains(c.name + c.desc) && own.containsKey(c.name + c.desc)) {
+                    left.add(own.get(c.name + c.desc));
+                }
+            }
+        }
+        for (MethodNode m : left) notes.add(m.name + m.desc + ": the mod's override is left out, the library's own 1.21.1 method stays");
+        node.methods.removeIf(left::contains);
+        for (MethodNode m : gone) {
+            if (left.contains(m)) continue;
+            for (List<AnnotationNode> l : Arrays.asList(m.invisibleAnnotations, m.visibleAnnotations)) {
+                if (l != null) l.removeIf(a -> a.desc.equals(MIXIN + "Overwrite;"));
+            }
+            notes.add("@Overwrite " + m.name + m.desc + " is not declared by the library's class" + INSTALLED + ": added as an override instead");
+        }
+        return notes;
+    }
+
+    /** Whether the method is the new form the migration gave an old override ({@code SuperCalls.forward} at its start). */
+    private static boolean forwards(MethodNode m) {
+        for (var i : m.instructions) {
+            if (i instanceof MethodInsnNode c && c.name.equals("forward") && c.owner.endsWith("/SuperCalls")) return true;
+        }
+        return false;
     }
 
     /** The hooks Mixin leaves out, their mixin otherwise applied: {@code target.method TAB injector TAB reason}. */

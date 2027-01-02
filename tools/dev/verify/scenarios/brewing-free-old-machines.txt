@@ -1,0 +1,14 @@
+# brewing.legacyMachines: two brewing stands without fuel. The first is filled through the 1.7.10 view of the stand, as a mod's machine or pipe does; the
+# second through the game's own inventory, as a hand or hopper does. After a brew's time the first holds an awkward potion, the second still water.
+world: minecraft:flat
+failures: all
+mods: 1.7.10 lctestbag-1.0
+cmd /gamemode creative
+cmd /tp @s 0.5 150 0.5
+cmd /fill -3 148 -3 3 148 3 minecraft:stone
+cmd /setblock -1 149 2 minecraft:brewing_stand
+cmd /setblock 1 149 2 minecraft:brewing_stand
+wait 20
+expect ^FILLED :: (function(){server.executeBlocking(function(){var J=Java.type,P=J('net.minecraft.core.BlockPos'),S=J('net.minecraft.world.item.ItemStack'),I=J('net.minecraft.world.item.Items'),water=J('net.minecraft.world.item.alchemy.PotionContents').createItemStack(I.POTION,J('net.minecraft.world.item.alchemy.Potions').WATER),l=server.overworld(),a=l.getBlockEntity(new P(-1,149,2)),b=l.getBlockEntity(new P(1,149,2)),v=J('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(a),w=J('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');v.setInventorySlotContents(0,w.mcc$wrap(water.copy()));v.setInventorySlotContents(3,w.mcc$wrap(new S(I.NETHER_WART)));b.setItem(0,water.copy());b.setItem(3,new S(I.NETHER_WART));});return 'FILLED';})()
+wait 460
+expect ^FED awkward HAND water :: (function(){var r='';server.executeBlocking(function(){var J=Java.type,P=J('net.minecraft.core.BlockPos'),C=J('net.minecraft.core.component.DataComponents'),l=server.overworld(),of=function(x){return String(l.getBlockEntity(new P(x,149,2)).getItem(0).get(C.POTION_CONTENTS).potion().get().unwrapKey().get().location().getPath());};r='FED '+of(-1)+' HAND '+of(1);});return r;})()

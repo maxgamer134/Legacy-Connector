@@ -81,6 +81,17 @@ public final class SingleWorldGuis {
         return true;
     }
 
+    /** Shows the GUI a mod's handler built on the server to the player at this computer; false for any other player, who builds one of their own. */
+    public static boolean showServers(ServerPlayer player, GuiScreen gui) {
+        if (!Mc125Host.active() || player != localServerPlayer()) return false;
+        if (gui instanceof GuiContainer screen && screen.inventorySlots != null && !screen.inventorySlots.inventorySlots.isEmpty()) {
+            open(player, screen);
+        } else {
+            Minecraft.getInstance().execute(() -> org.kylebeep.legacyconnector.v1_7_10.client.ClientGui.display(gui));
+        }
+        return true;
+    }
+
     private static void open(ServerPlayer player, GuiContainer gui) {
         int id;
         synchronized (WAITING) {

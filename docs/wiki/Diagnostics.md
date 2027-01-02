@@ -113,6 +113,121 @@ The ranked fix packages of the first measurement are in `docs/agent-notes/audit-
 Put translation-time code in the loader (`loader/.../audit/`), add a kind constant to `TranslationAudit.KINDS`, a row to the table above and a
 unit test in `TranslationAuditTest` (small synthetic classes). Keep lookups O(1) and the pass single; the audit runs at every translation.
 
+## Gameplay gaps (code the game should have reached)
+
+In the in-place lanes (1.13.2 to 1.20.6, Forge and Fabric) the loader marks the places of a mod the game should reach (`transform/GapHooks1201`):
+overrides of game methods, methods of old versions that override nothing now and that nothing of the mod calls ("stale"), `@SubscribeEvent` and
+`addListener` listeners, injectors of mixins into game classes, and callbacks (lambdas of game or Fabric interfaces). Each mark is one `invokedynamic`
+that notes the first run (`core/degraded/Reach`) and then links itself to nothing; the list is `META-INF/legacyconnector/gap-hooks.tsv` of the
+translated jar. The cost was judged from that shape, not measured: after its first run a method has no field read and no branch, what listens are the
+events of a player's doing, and one look round (carried items, entities, block entities near the players) runs every five seconds.
+
+The game notes what was done to which content (block used, item used, entity hurt, block entity loaded, menu and screen opened, ...) and
+`core/degraded/Gaps` compares: only the most derived method of the content's class counts, only when its occasion came. In
+`logs/legacyconnector-gameplay.txt`, per mod:
+
+* `GAP` (sure): the occasion came, the game calls that method every time, it never ran; or a stale method of that name.
+* `suspect`: the game calls it in most cases (`useOn`, `setPlacedBy`, `hurtEnemy`, ...), a listener whose event was posted, a block entity ticker.
+* `not tried`: the occasion never came (never a gap). Stale methods are named there.
+
+The same file is rewritten whenever the ledgers are written; a server stop logs the first lines, `/legacyconnector gaps [mod]` shows it in game,
+the report bundle holds it, and the ledgers count `gap_sure` and `gap_suspect` in the LEDGER SUMMARY. Off: `diag.gaps = false` (the marks then link
+to nothing).
+
+On the shim lanes (1.2.5 to 1.12.2 and Beta) the marked places are fewer (`transform/GapMarksShim`): a mod's overrides of the shim methods that some
+occasion above judges (`onBlockActivated`, `breakBlock`, `onUpdate`, `attackEntityFrom`, `canInteractWith`, `drawScreen`, ...; Beta's names too) and
+its `@SubscribeEvent` / `@ForgeSubscribe` listeners and its lifecycle and IMC handlers (`@Mod.EventHandler` and the older
+annotations; the events FML gives every mod count as posted, so a handler of theirs that never ran is a suspect). Packet handlers
+(`onMessage`, `onPacketData`) are judged when a message for them arrived, commands when one is typed; a packet nobody sent is `not tried`. The tick handlers of 1.2.5 to
+1.6.4 are judged while a server runs; key handlers are only counted as tried or not. The class files are too old for the linked call, so the mark is `Reach.h(flag)`: one array
+read per call once set. Measured once (2027-01-02): a warm mark costs nothing measurable, 50,000 different
+marks called in random order 2.3 ns each; adding the marks to a 4449-class jar took 5 ms, 1.5 % of a bare read and write of its classes. The modern host a mod's object stands in (`core/degraded/GapSubject`) gives the class judged. `diag.gaps = false` stops the
+report, not the flags. What no run can tell, because nothing of a mod happens to try it, is read offline:
+`tools/compat/uncalled_overrides.py` lists the shim methods mods override that nothing of the layer calls.
+
+Not covered yet: code that ran and changed nothing, content checks after load; recipe serializers and renderers have no occasion yet, and nothing
+notes a key press.
+The driver below makes the occasions by itself.
+
+### The driver
+
+`-Dlegacyconnector.drive=true` (test runs only, never set in a game; it refuses to start when a player is on the server) uses everything the hosted
+mods register, as a player does, so that the recorder has something to compare. It goes through the game's own paths (`ServerPlayerGameMode`, the
+packet handler for entity clicks, `Player.attack`, menu slot clicks, capabilities, NeoForge events) and calls no method of a mod by name: a hook the
+layer does not call stays not run. Code: `core/drive` (`DrivePlan` order and shares, `DriveEngine` scripts side by side, `DriveScripts` what is done,
+`DriveReport`; the first three kinds of logic have unit tests and no game types).
+
+| Registered | What is done with it |
+|---|---|
+| block | placed by the player; used with empty hand, sneaking, with buckets, tools and up to six items of the mod; something falls and walks on it; neighbour change, redstone, redstone dust on its four sides, built against and planted on, random and scheduled tick, comparator, piston, explosion nearby; copied through a structure template turned and mirrored; pick block and an outline ray at it; broken with a tool, drops picked up |
+| block entity | items (inputs of the mod's recipe types first), fluids and energy in from every side, 200 ticks, saved and loaded, used, taken out |
+| menu (any that opens) | every slot shift clicked and clicked, a drag, buttons 0 to 7, closed some ticks later |
+| item | used on a block, in the air (held and released), on an entity; attack, mine, craft (at a crafting table), worn or carried, dropped and picked up, worn out |
+| entity | spawned, used with empty hand, food and the mod's items, mounted, saved and loaded, attacked, killed, drops picked up |
+| configured feature (world generation) | generated on grass, in water and inside stone, on a patch below the floors that is emptied at once |
+| each mod with blocks or items, once | death with its armor and items on, respawn (the events of a respawn), whatever the death left standing used and broken, the Nether and back, the times of a day, rain |
+| a bed | slept in at night, woken |
+| a ridden entity | steered with the client's input packets (and moved, if its rider's client moves it) |
+| any entity | to the Nether and back |
+| effect, enchantment, advancement, command | on the player and a pig; on a fitting item; awarded; run without or with simple arguments (none that generates, reloads, stops, deletes, crashes, kills, hangs or profiles) |
+
+Dimensions and structure generation are not part of it. What only a client runs (renderers, tooltips, client setup listeners, button handlers) stays
+not tried on a server: that is the client part's, or nothing's. The log lists every name not tried, per mod (`untried <mod>: ...`). Screens are the client part (below).
+
+The area is a floor at 30000, 200, 30000 in the overworld. The player is a server player with no client, takes no harm and is put back before every
+step. Mob spawning is off while it runs. What throws in a tick does not end the run (`mixin/Drive*GuardMixin`, only while a drive runs): an entity or
+block entity that throws is reported and taken out, anything else of a tick or a queued task is reported as `- server`. An endless loop still ends it.
+Not counted: exceptions that say they are meant, and a stack without data failing on its missing data (listed as `DRIVE set aside`). It starts after the server self tests, and the automatic stop of a test server waits for it.
+
+* Order: mods take turns by what they have had, and so do the kinds inside a mod; one subject of every class comes first, most untried marked methods first. Up to 36 subjects are driven side by side, each on its own floor. The order and
+  the random seed of the driver are fixed (the world's own randomness is not). A further block or item of a class already driven gets a short script
+  (place, use, neighbour, break; use, craft, carry), and a window of a kind is gone through once for each subject.
+* Budget: by default all there is (40 ticks a subject allowed, 6000 at least) and no new subject after 10 minutes of wall time;
+Every 200 ticks it takes away what earlier subjects left: entities away from the places, drops older than half a minute, forced chunks.
+
+**Ran without effect.** Some steps must change something; where nothing changed the subject is listed as `DRIVE NOEFFECT`, a suspect and never a
+failure. The kinds: `food` (eating or drinking changes nothing of the player), `spawn_egg` (no entity appears), `tool` (a pickaxe, axe, shovel or
+hoe digs no faster than a hand), `drops` (a block with an item drops nothing, with a fitting tool and with silk touch), `machine` (took items and
+energy, unchanged after 10 s) and `window` (none of two or more empty slots takes anything offered). A kind that flags most of what it looked at is
+left out (`DRIVE CHECK` has the counts), in one run and over all runs in `drive_report.py`. The census log lines name the chunk tickets by type.
+  `legacyconnector.driveTicks` sets the ticks instead (then 60 ms a tick is the wall limit). A test server sprints through them. A run cut off by the
+  clock can differ from a fast one. What was not reached is listed.
+* `legacyconnector.driveMod=a,b` limits it to those mods.
+
+The log has `DRIVE START`, one `DRIVE <kind> <id>` per subject (the last one before a crash names the culprit), `DRIVE FAILED <mod> <object>
+<step>: <exception>, at <frame>, mod <frame>, layer <frame>` (the same one once; the end lists each with its count), `DRIVE DONE`, per mod how many
+marked methods are tried now and were before, the most frequent override names not tried (the next triggers to add), and the gap report
+(`DRIVE GAPS`). The same is in `logs/legacyconnector-drive.txt`.
+
+Server suites: `drive-<version>` (`# property: legacyconnector.drive=true`, `# expect-log: DRIVE DONE`) for 1.7.10, 1.12.2, 1.13.2, 1.14.4, 1.15.2,
+1.16.5, 1.18.2, 1.19.2, 1.20 (`drive-mc120`), 1.20.1, 1.20.4, 1.20.6 and Fabric 1.16.5, 1.18.2, 1.19.2 and 1.20.1.
+
+The shim lanes (1.7.10, 1.12.2 and what runs on them, Beta) are driven like the others: their blocks, items and entities are registry entries, metadata
+subtypes are items of their own or, in Beta and for data variants, stacks the creative tabs list (each used or placed too, eight per item at most), and
+their commands are attributed through `core/CommandOwners`.
+
+`python tools/dev/drive_report.py <log or suite artifact folder> ...` reads the `DRIVE` lines of several runs and prints one ranked list: runs that did
+not finish, failures (the same cause in one entry, most mods first), then sure gaps and suspects (the same method and occasion in one entry), each with
+mod, version and method.
+
+The workflow **Weekly driver** (`.github/workflows/drive.yml`, Saturdays and by hand) runs every `drive-*` suite on GitHub through `suites.yml` and
+puts `drive_report.py`'s list in the run's summary and its `drive-report` artifact, the failures the last report did not have first. Nothing is committed.
+
+### The driver in a client
+
+The control command `drive <modid> [minutes] [screens]` (with `screens` the server part is left out, for a mod a `drive-*` suite covers) (a step of a client scenario; no property needed, and only test clients read commands) runs the server
+part for that mod while the player watches the area from above in spectator, so that its entities and blocks are drawn. Then, for the real player
+(`core/drive/ClientDrive`):
+
+* every item of the mod is put in the inventory, 36 at a time, and hovered in the inventory screen (tooltips);
+* every block (those with a block entity first), item that is not a block item, and entity is right clicked; each screen class that opens is drawn,
+  its slots hovered, its widgets and a few points of a container window clicked and a key typed, all through the client's mouse and keyboard
+  handlers. Buttons that look like links, quit or report are left alone.
+
+Half of the minutes goes to each part (all of them to the screens with `screens`). The log has `DRIVE screen <id> <class>` before a screen (a crash while drawing ends the game: the last one names
+it), `DRIVE FAILED <mod> <id> screen: <step>` for what threw on a click or key, and `DRIVE CLIENT DONE` with the tried shares and the gap report.
+Scene: `drive1201-farmersdelight`.
+
 ## Runtime audits
 
 

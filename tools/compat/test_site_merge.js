@@ -68,4 +68,8 @@ t("1.20.1 results of the ATM 9 run are left out, in-game results are not", () =>
   const left = win.LC_TEST.withoutPackResults([e("probe", "2026-11-23"), e("client", "2026-11-23"), e("probe", "2026-12-23"), e("probe", "2026-11-23", "1.4.7")]);
   assert.strictEqual(left.length, 3);
 });
+t("skipped jars and native builds are not in the automated results", () => {
+  const r = win.LC_TEST.withoutSkipped([{ counts: { links: 2, obsolete: 149, native: 5, engine: 1 }, mods: [["A", "1", "links", ""], ["B", "1", "obsolete", ""], ["C", "1", "native", ""]] }])[0];
+  assert.strictEqual(JSON.stringify(r.counts), JSON.stringify({ links: 2, engine: 1 })); assert.strictEqual(r.mods.length, 1);
+});
 console.log(n + " merge tests ok");

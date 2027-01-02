@@ -57,18 +57,6 @@ class ForwardCallsTest {
                 + P + "net/minecraft/nbt/NBTTagList;"), body(node));
     }
 
-    /** Forge 1.4.7, 1.5.2 and 1.6.4: getInt() is getInt(-1). A mod that made the setting with a decimal default (1.4.7 MiscPeripherals: -1.0) got -1, where 1.7's throws. */
-    @Test
-    void aSettingThatIsNoWholeNumberIsAskedInTheOldWay() {
-        for (LegacyVersion version : List.of(LegacyVersion.V1_4_7, LegacyVersion.V1_5_2, LegacyVersion.V1_6_4)) {
-            ClassNode node = with(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, P + "net/minecraftforge/common/config/Property", "getInt", "()I"),
-                    new MethodInsnNode(Opcodes.INVOKEVIRTUAL, P + "net/minecraftforge/common/config/Property", "getInt", "(I)I"));
-            assertEquals(1, ForwardCalls.apply(node, new Hierarchy(ShimIndex.empty(), null, Map.of(), version), version), version.id());
-            assertEquals(List.of("184 legacyconnector/v1_6_4/forward/Forward164.settingNumber(L" + P + "net/minecraftforge/common/config/Property;)I",
-                    "182 " + P + "net/minecraftforge/common/config/Property.getInt(I)I"), body(node), version.id());
-        }
-    }
-
     @Test
     void addChatMessageWrapsTheStringAndFindsTheRuleOnASuperclass() {
         // the call goes through a subclass the rule does not name

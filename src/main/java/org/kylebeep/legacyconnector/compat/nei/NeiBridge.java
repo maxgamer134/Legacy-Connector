@@ -365,6 +365,36 @@ public final class NeiBridge {
         return false;
     }
 
+    /** Whether a GUI handler takes items dragged from the item list ({@code handleDragNDrop}); NEI's own base classes answer no. */
+    public static boolean takesDrops() {
+        for (var handler : GUI_HANDLERS) {
+            try {
+                var method = org.kylebeep.legacyconnector.util.Declared.publicMethod(handler.getClass(), "handleDragNDrop", legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer.class,
+                        int.class, int.class, legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class, int.class);
+                Class<?> declared = method.getDeclaringClass();
+                if (declared != legacyconnector.v1_7_10.codechicken.nei.api.INEIGuiHandler.class
+                        && declared != legacyconnector.v1_7_10.codechicken.nei.api.INEIGuiAdapter.class) return true;
+            } catch (NoSuchMethodException | RuntimeException | LinkageError e) {
+                LOG.debug("NEI GUI handler {}: {}", handler.getClass().getName(), e.toString());
+            }
+        }
+        return false;
+    }
+
+    /** An item dragged from the list and let go over the GUI (a ghost slot's filter): NEI asked each handler until one took it. */
+    public static boolean dropped(legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer gui, int mouseX, int mouseY,
+            legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {
+        for (var handler : GUI_HANDLERS) {
+            try {
+                if (handler.handleDragNDrop(gui, mouseX, mouseY, stack.copy(), 0)) return true;
+            } catch (RuntimeException | LinkageError e) {
+                GUI_HANDLERS.remove(handler);
+                LOG.warn("NEI GUI handler {} failed: {}", handler.getClass().getName(), e.toString());
+            }
+        }
+        return false;
+    }
+
     private static boolean hidden(legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer gui, int x, int y, int cell) {
         return hidesPanel(gui, x, y, cell, cell);
     }

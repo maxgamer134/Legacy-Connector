@@ -69,6 +69,8 @@ public final class VanillaBlocks1122 {
             // setResistance multiplies by three, while the legacy getter divides by five.
             legacy.setResistance(modern.getExplosionResistance() * 5.0F / 3.0F);
             legacy.setLightLevel(modern.defaultBlockState().getLightEmission() / 15.0F);
+            // a block of 1.12.2 takes both from its table or class afterwards
+            if (legacy instanceof Vanilla1122.StandIn) legacy.mcc$laterTraits(modern.defaultBlockState());
         } catch (RuntimeException e) {
             // Unavailable native properties keep the class defaults.
         }

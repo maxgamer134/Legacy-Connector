@@ -1,0 +1,19 @@
+# A client joined to a DEDICATED server with a NeoForge 1.20.2 mod that builds its packets itself (NetworkDirection.buildPacket of a raw channel): at login the
+# server sends it its list of packet ids that way. The mod asks for neoforge [20.2.58,), which must count as installed. Join, then join again.
+#   SEARCH_EXTRA=<test jars> MINECRAFT_EULA=true tools/dev/verify-client.sh join-server-1202
+mods: 1.20.2 architectury-10.1.20-neoforge.jar
+world: minecraft:flat
+server:
+failures: all
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('architectury')
+connect
+wait 100
+expect within 60 ^IN true$ :: 'IN '+(mc.getSingleplayerServer()==null&&mc.player!=null&&mc.getConnection()!=null)
+serverexpect within 30 ^PLAYERS 1$ :: 'PLAYERS '+server.getPlayerList().getPlayerCount()
+shot joined
+connect
+wait 100
+expect within 60 ^IN true$ :: 'IN '+(mc.getSingleplayerServer()==null&&mc.player!=null&&mc.getConnection()!=null)
+serverexpect within 30 ^PLAYERS 1$ :: 'PLAYERS '+server.getPlayerList().getPlayerCount()
+logabsent could not be registered|NoSuchMethodError|AbstractMethodError|NoClassDefFoundError|SoftLinkException|Network Protocol Error|Cannot send clientbound|Internal Exception
+serverlogabsent could not be registered|NoSuchMethodError|AbstractMethodError|NoClassDefFoundError|SoftLinkException|Internal Exception|Exception ticking world

@@ -53,6 +53,17 @@ final class OldSprite1192Pass {
         return changed;
     }
 
+    /**
+     * {@link #ownInterpolation(java.util.List)}, telling the hierarchy of the classes that were replaced: it kept the old objects, so a super class a later
+     * pass gave such a class (a sprite moved to {@code LegacyAtlasSprite1192}) was unknown to the link check, which then dropped the class's writes of the
+     * fields it inherits there (Fusion's animation).
+     */
+    static int ownInterpolation(java.util.List<ClassNode> nodes, Mc1201Hierarchy hierarchy) {
+        int changed = ownInterpolation(nodes);
+        if (changed > 0) nodes.forEach(hierarchy::add);
+        return changed;
+    }
+
     /** Whether the class names that type in its super class, a member's descriptor or its code. */
     private static boolean names(ClassNode node, String type) {
         if (type.equals(node.superName) || node.fields.stream().anyMatch(f -> f.desc.contains(type))) return true;

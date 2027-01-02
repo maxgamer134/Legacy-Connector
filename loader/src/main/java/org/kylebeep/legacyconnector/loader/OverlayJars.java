@@ -97,8 +97,8 @@ public final class OverlayJars {
             }
             for (var e : resources.entrySet()) {
                 String name = e.getKey();
-                byte[] data = e.getValue();
                 if (!servable(name) || classDirs.contains(dirOf(name))) continue;
+                byte[] data = DeferredAssets.bytes(e.getValue());
                 CRC32 crc = new CRC32();
                 crc.update(data);
                 String source = null;
@@ -141,7 +141,7 @@ public final class OverlayJars {
     public static byte[] index(Map<String, Served> served, Map<String, byte[]> resources) {
         StringBuilder sb = new StringBuilder(HEADER).append('\n');
         for (var e : served.entrySet()) {
-            sb.append(Long.toHexString(e.getValue().crc())).append('\t').append(resources.get(e.getKey()).length).append('\t').append(e.getKey());
+            sb.append(Long.toHexString(e.getValue().crc())).append('\t').append(DeferredAssets.length(resources.get(e.getKey()))).append('\t').append(e.getKey());
             if (!e.getValue().source().equals(e.getKey())) sb.append('\t').append(e.getValue().source());
             sb.append('\n');
         }

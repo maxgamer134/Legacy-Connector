@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.kylebeep.legacyconnector.loader.LoaderFlags;
+import org.kylebeep.legacyconnector.loader.fabric.GameCode;
 import org.kylebeep.legacyconnector.loader.transform.mixin1201.HostIndex;
 
 /**
@@ -32,6 +34,27 @@ final class McHostIndex1201 implements HostIndex {
         this.h = h;
         this.classes = classes;
         this.source = source;
+    }
+
+    /** The installed game's code, read on first use. A system property names one jar instead, for the offline tools. */
+    private static final class Game {
+        static final GameCode CODE = load();
+
+        private static GameCode load() {
+            String jar = LoaderFlags.GAME_JAR.get();
+            return jar == null ? GameCode.installed() : new GameCode(java.nio.file.Path.of(jar), java.nio.file.Path.of(jar));
+        }
+    }
+
+    @Override
+    public org.objectweb.asm.tree.MethodNode code(String owner, String name, String desc) {
+        try {
+            var c = Game.CODE.host(owner);
+            if (c != null) for (var m : c.methods) if (m.name.equals(name) && m.desc.equals(desc)) return m;
+        } catch (RuntimeException e) {
+            // unreadable game jar: nothing is concluded
+        }
+        return null;
     }
 
     @Override

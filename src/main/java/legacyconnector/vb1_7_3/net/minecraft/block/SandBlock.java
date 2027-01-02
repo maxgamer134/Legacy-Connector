@@ -33,7 +33,9 @@ public class SandBlock extends Block {
         // the floor of the hosting level: Beta's was always 0, a modern level may reach below it
         int floor = world.mcc$level() == null ? 0 : world.mcc$level().getMinBuildHeight();
         if (y < floor || !canFallThrough(world, x, y - 1, z)) return;
-        if (!fallInstantly && world.isRegionLoaded(x, y, z, LOADED_RADIUS)) {
+        // and where the hosting chunk ticks no entities (a falling block would hang there)
+        boolean runs = !(world.mcc$level() instanceof net.minecraft.server.level.ServerLevel server) || server.isPositionEntityTicking(new net.minecraft.core.BlockPos(x, y, z));
+        if (!fallInstantly && runs && world.isRegionLoaded(x, y, z, LOADED_RADIUS)) {
             world.spawnEntity(new FallingBlockEntity(world, x + 0.5F, y + 0.5F, z + 0.5F, id));
             return;
         }

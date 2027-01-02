@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
+import net.minecraft.network.chat.Component;
 import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Multimap;
 import com.google.gson.JsonElement;
@@ -223,6 +224,19 @@ public final class CuriosCompat {
                 net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 1.0F);
     }
 
+    /** {@code getTagsTooltip} of Curios 5 is gone: asking for it (a mod's super call) adds nothing, as the default did. */
+    public static List<Component> getTagsTooltip(ICurioItem item, List<Component> lines, ItemStack stack) {
+        return lines;
+    }
+
+    public static List<Component> getTagsTooltip(ICurioItem item, List<Component> lines) {
+        return lines;
+    }
+
+    public static List<Component> getTagsTooltip(ICurio curio, List<Component> lines) {
+        return lines;
+    }
+
     // ---- arguments of the 1.21.1 hooks the bridge methods hand to the mod's 1.20.1 ones
 
     public static DamageSource damageSource(LootContext context) {
@@ -272,11 +286,14 @@ public final class CuriosCompat {
      * Curios 5 asked the stack for the capability, so it found what mods attached ({@code AttachCapabilitiesEvent}, {@code initCapabilities}). Curios 9
      * asks NeoForge's item capability: every item answers it with the attached provider (any item can get one through the event).
      */
+    @SuppressWarnings("unchecked")
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         for (var item : BuiltInRegistries.ITEM) {
             event.registerItem(CuriosCapability.ITEM, (stack, context) -> {
                 ICapabilityProvider attached = Caps1201.itemProvider(stack);
-                ICurio curio = attached == null ? null : attached.getCapability(itemCapability(), null).resolve().orElse(null);
+                // a 1.14 or 1.15 mod attaches its own kind of curio under the same key
+                Object held = attached == null ? null : attached.getCapability((Capability<Object>) (Capability<?>) itemCapability(), null).resolve().orElse(null);
+                ICurio curio = org.kylebeep.legacyconnector.v1_14_4.curios.CurioAdapter1144.of(held, stack);
                 if (curio instanceof CurioAnimated) animate();
                 return curio;
             }, item);

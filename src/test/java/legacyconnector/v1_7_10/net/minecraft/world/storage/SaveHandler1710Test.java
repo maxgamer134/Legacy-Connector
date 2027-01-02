@@ -66,6 +66,30 @@ class SaveHandler1710Test {
         assertEquals("Newer", handler.loadWorldInfo().getWorldName());
     }
 
+    /** A mod's handler of another folder saves there; what only a modern world keeps in the file stays. */
+    @Test
+    void anotherFolderIsWritten(@TempDir Path folder) throws Exception {
+        var handler = new SaveHandler(folder.toFile(), "world");
+        NBTTagCompound given = new NBTTagCompound(), player = new NBTTagCompound();
+        given.setString("LevelName", "copy");
+        player.setString("who", "owner");
+        handler.saveWorldInfoWithPlayer(new WorldInfo(given), player);
+        assertEquals("copy", handler.loadWorldInfo().getWorldName());
+        assertEquals("owner", handler.loadWorldInfo().getPlayerNBTTagCompound().getString("who"));
+        CompoundTag data = new CompoundTag(), root = new CompoundTag();
+        data.putInt("DataVersion", 3955);
+        data.putString("Modern", "kept");
+        root.put("Data", data);
+        NbtIo.writeCompressed(root, folder.resolve("level.dat"));
+        given.setString("LevelName", "again");
+        handler.saveWorldInfo(new WorldInfo(given));
+        CompoundTag saved = org.kylebeep.legacyconnector.core.LevelDataFiles.read(folder.toFile());
+        assertEquals("again", saved.getString("LevelName"));
+        assertEquals("kept", saved.getString("Modern"));
+        assertEquals(3955, saved.getInt("DataVersion"));
+        assertTrue(Files.exists(folder.resolve("level.dat_old")));
+    }
+
     /** What a mod changes on its own info stays there and is saved with it. */
     @Test
     void anInfoOfItsOwnKeepsWhatItIsTold() {

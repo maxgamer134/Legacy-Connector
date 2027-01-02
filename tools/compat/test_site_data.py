@@ -54,9 +54,17 @@ for e in mods["mods"]:
 for r in probe["runs"]:
     check(all(k in r for k in ("mc", "date", "version", "counts", "mods")), f"probe.json run without the required fields: {r.get('mc')} {r.get('date')}")
     for row in r["mods"]:
-        check(len(row) >= 4 and row[2] in ("links", "stubs", "gap_shim", "gap_mod", "gap_lib", "gap_version", "obsolete", "unresolved", "soft", "native", "engine"), f"{r['mc']} {r['date']}: odd row {row[:4]}")
+        check(len(row) >= 4 and row[2] in ("links", "stubs", "gap_shim", "gap_mod", "gap_lib", "gap_version", "gap_dep", "obsolete", "unresolved", "soft", "native", "engine"), f"{r['mc']} {r['date']}: odd row {row[:4]}")
     if "stubCounts" in r:
         check(isinstance(r["stubCounts"], dict) and all(isinstance(n, int) for n in r["stubCounts"].values()), f"{r['mc']} {r['date']}: stubCounts is not {{name: int}}")
+
+# the wanted list, when there is one: what the next probe downloads first
+wanted = DOCS / "data" / "probe-wanted.json"
+for v, entries in (json.loads(wanted.read_text(encoding="utf-8"))["versions"] if wanted.exists() else {}).items():
+    check(v in known, f"probe-wanted.json: {v} is not a version the site knows")
+    for e in entries:
+        check(("id" in e) != ("package" in e) and e.get("neededBy") is not None and e.get("firstSeen") and isinstance(e.get("tried"), int),
+              f"probe-wanted.json {v}: odd entry {e}")
 
 # the version note of the experimental versions must exist in site.js (1.2.5 says "experimental, opt-in" and warns about placeholders)
 for v in ("1.2.5",):

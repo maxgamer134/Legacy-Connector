@@ -1652,18 +1652,6 @@
  },
  {
   "folder": "test-mods/1.12.2-content",
-  "file": "SRParasites-1.10.9.jar",
-  "sha1": "5d5ce93c51cbd91b048e25d97463583e83709789",
-  "slug": "scapeandrunparasites",
-  "title": "Scape and Run: Parasites",
-  "categories": [
-   "mobs"
-  ],
-  "version": "1.10.9",
-  "url": "https://cdn.modrinth.com/data/MJX7HTHx/versions/GqXT1zbV/SRParasites-1.10.9.jar"
- },
- {
-  "folder": "test-mods/1.12.2-content",
   "file": "ScalingHealth-1.12.2-1.3.42+147.jar",
   "sha1": "e621a6b6319bd3a854055af2b21826068852f0ea",
   "slug": "scaling-health",

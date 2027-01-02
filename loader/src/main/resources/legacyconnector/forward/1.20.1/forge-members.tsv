@@ -76,3 +76,12 @@ net/minecraftforge/common/util/BlockSnapshot	getFlag	getFlags
 net/minecraftforge/common/extensions/IForgeItem	onHorseArmorTick(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Mob;)V	onAnimalArmorTick
 net/minecraftforge/client/loading/ForgeLoadingOverlay	progress	progressMeter
 net/minecraftforge/event/entity/player/CriticalHitEvent	getOldDamageModifier	getVanillaMultiplier
+# Forge 1.20.2 split the scroll delta in two under these names
+net/minecraftforge/client/event/InputEvent$MouseScrollingEvent	getDeltaX	getScrollDeltaX
+net/minecraftforge/client/event/InputEvent$MouseScrollingEvent	getDeltaY	getScrollDeltaY
+net/minecraftforge/client/event/ScreenEvent$MouseScrolled	getDeltaX	getScrollDeltaX
+net/minecraftforge/client/event/ScreenEvent$MouseScrolled	getDeltaY	getScrollDeltaY
+net/minecraftforge/client/event/ScreenEvent$MouseScrolled$Pre	getDeltaX	getScrollDeltaX
+net/minecraftforge/client/event/ScreenEvent$MouseScrolled$Pre	getDeltaY	getScrollDeltaY
+net/minecraftforge/client/event/ScreenEvent$MouseScrolled$Post	getDeltaX	getScrollDeltaX
+net/minecraftforge/client/event/ScreenEvent$MouseScrolled$Post	getDeltaY	getScrollDeltaY

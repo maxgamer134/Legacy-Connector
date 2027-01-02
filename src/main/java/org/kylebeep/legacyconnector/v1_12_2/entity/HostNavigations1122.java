@@ -183,7 +183,9 @@ public final class HostNavigations1122 {
         PathNavigate navigator = navigator(mob);
         if (navigator == null || navigator.mcc$toGame() || modOnly && !navigator.mcc$choosesWays()) return game.getAsBoolean();
         try {
-            return own.test(navigator);
+            boolean goes = own.test(navigator);
+            navigator.mcc$sync(); // its setPath may only have noted the path
+            return goes;
         } catch (RuntimeException | LinkageError e) {
             Hosts1122.failed(navigator.getClass(), "path finding", e);
             return game.getAsBoolean();

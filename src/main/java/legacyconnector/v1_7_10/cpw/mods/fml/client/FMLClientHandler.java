@@ -229,4 +229,14 @@ public class FMLClientHandler implements legacyconnector.v1_7_10.cpw.mods.fml.co
         }
         return mcc$networkManager;
     }
+
+    /** Whether the game is still loading its mods and resources. */
+    public boolean isLoading() {
+        return net.minecraft.client.Minecraft.getInstance().getOverlay() != null;
+    }
+
+    /** Starts the saved world of that folder, as the world list did. */
+    public void tryLoadExistingWorld(legacyconnector.v1_7_10.net.minecraft.client.gui.GuiSelectWorld selectWorldGUI, String dirName, String saveName) {
+        getClient().launchIntegratedServer(dirName, saveName, null);
+    }
 }

@@ -48,6 +48,15 @@ class EntityView1122Test {
         public void writeEntityToNBT(NBTTagCompound tag) {}
     }
 
+    @Test
+    void aRenderersOwnTestIsTheOnlyQuestion() {
+        var own = new somemod.entity.ModRenders.Always();
+        assertFalse(drawn(new somemod.entity.HiddenEntity(), null));
+        assertTrue(drawn(new somemod.entity.HiddenEntity(), own));
+        assertTrue(EntityView1122.ownTest(own));
+        assertFalse(EntityView1122.ownTest(null));
+    }
+
     private static boolean drawn(Entity mob, Render<Entity> renderer) {
         return EntityView1122.inView(mob, renderer, IN_FRONT, 0, 64, 0);
     }

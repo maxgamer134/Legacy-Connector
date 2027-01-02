@@ -22,6 +22,10 @@ public final class ForgeCapabilities {
             new Capability<>("net/minecraftforge/energy/IEnergyStorage", Capabilities.EnergyStorage.BLOCK, Capabilities.EnergyStorage.ENTITY, Capabilities.EnergyStorage.ITEM));
 
     static {
+        ITEM_HANDLER.mcc$type(IItemHandler.class);
+        FLUID_HANDLER.mcc$type(IFluidHandler.class);
+        FLUID_HANDLER_ITEM.mcc$type(IFluidHandlerItem.class);
+        ENERGY.mcc$type(IEnergyStorage.class);
         // Forge 36 (1.16.5) and older registered each of them with a storage and a default instance; later Forge versions never ask for either
         ITEM_HANDLER.mcc$registered(new ForgeStorages.Items(), () -> new net.neoforged.neoforge.items.ItemStackHandler(1));
         FLUID_HANDLER.mcc$registered(new ForgeStorages.Fluids<>(), () -> new net.neoforged.neoforge.fluids.capability.templates.FluidTank(1000));

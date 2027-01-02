@@ -38,6 +38,7 @@ all	without collision, without gravity	noClip 1/29 + setNoGravity 4/3	bytecode	n
 1.4.7-1.7.10	push of a sprinting player and of the enchantment	knockBack 20/9	bytecode	addVelocity(0.5 a level, 0.1 up), nothing resists it	knockback(0.5 a level) with the resistance	differs, fixed: LegacyKnockback.shove (1.8.9 too)
 1.9.4-1.12.2	knockback in the air	knockBack 10/18	bytecode	up only from the ground	the same	same
 all	walking on the ground	getAIMoveSpeed 9/17 + setAIMoveSpeed 2/15	bytecode	speed * 0.16277136 / friction^3 (0.6 ground, 0.98 ice, 0.8 slime)	the same formula; 1.7.10 mobs without the new AI walk with 0.1 (getAIMoveSpeed)	differs, handled
+1.6.4-1.7.10	speed of a mob that names none	applyEntityAttributes of EntityLivingBase	bytecode	movementSpeed 0.1 without the new AI, the attribute's 0.7 with it	0.7 for both: old AI mobs ran 7 times as fast (#939)	differs, fixed: EntityLivingBase.applyEntityAttributes
 1.9.4-1.12.2	water on the way	setPathPriority 0/25	bytecode	8 a block, setPathPriority	the same	same
 1.8.9-1.12.2	the shore on the way	setPathPriority 0/25	bytecode	no such place	8 a block beside water	differs, fixed: LegacyMobRules.pathCost
 all	step height	stepHeight 0/23	bytecode	0.5 (1.8: 0.6) unless set	the field is the attribute	differs, handled

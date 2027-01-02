@@ -347,10 +347,13 @@ public abstract class EntityLiving extends EntityLivingBase {
         mcc$inAiStep = true;
         try {
             senses.clearSensingCache();
+            if (navigator != null) navigator.mcc$sync();
             targetTasks.onUpdateTasks();
             tasks.onUpdateTasks();
             if (navigator != null && navigator.getClass() != legacyconnector.v1_12_2.net.minecraft.pathfinding.PathNavigateGround.class) navigator.mcc$tickCustom();
             updateAITasks();
+            // a path a task gave to a mod's navigator that only noted it
+            if (navigator != null) navigator.mcc$sync();
         } finally {
             mcc$inAiStep = false;
             org.kylebeep.legacyconnector.v1_12_2.entity.LiveStacks1122.flushAll();

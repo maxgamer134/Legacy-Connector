@@ -7,7 +7,7 @@ metadata:
 
 Worklist for making the 1.12.2 shim complete (goal: [[shim-completeness-goal]]). Each entry is a class or member a real mod references that nothing provides: implement it generically in the shim (src/main/java/legacyconnector/v*/...) or, for NEI/Baubles/Waila/CodeChickenLib, in the bridge. Entries for another mod's API (thaumcraft.api, appeng, ic2, ...) are the layer's only when the layer is meant to provide that API. Regenerate: `python3 tools/compat/probe.py <dir> --mc 1.12.2 --json out.json` then `python3 tools/compat/worklist.py out.json --mc 1.12.2 --out <memory dir>`.
 
-121 classes in total (646 mods probed); the 100 most needed are listed. Format: `class` (mods) then members (mods): a class `SYNTH:` is one the shim lacks entirely, otherwise the members are missing from an existing shim class.
+111 classes in total (646 mods probed); the 100 most needed are listed. Format: `class` (mods) then members (mods): a class `SYNTH:` is one the shim lacks entirely, otherwise the members are missing from an existing shim class.
 
 - `baubles.api.BaubleType` (24): BODY:BaubleType (13); HEAD:BaubleType (10); TRINKET:BaubleType (10); getValidSlots()[I (9); CHARM:BaubleType (7) | e.g. botania, colytra, corail tombstone
 - `v1_12_2.net.minecraft.world.WorldServer` (5): <init>(MinecraftServerISaveHandlerWorldInfoIProfiler)V (5) | e.g. advanced rocketry, doubleslabs, industrialcraft 2
@@ -15,13 +15,10 @@ Worklist for making the 1.12.2 shim complete (goal: [[shim-completeness-goal]]).
 - `baubles.api.BaublesApi` (3): isBaubleEquipped(EntityPlayerItem)I (3); getBaublesHandler(EntityPlayer)IBaublesItemHandler (1) | e.g. hbm's nuclear tech - community edition, hbm's nuclear tech - extended edition, rlartifacts
 - `com.mojang.authlib.minecraft.MinecraftSessionService` (3): joinServer(GameProfileStringString)V (2); getTextures(GameProfileZ)Map (1) | e.g. journeymap, viaforge, wynntils
 - `com.supermartijn642.core.generator.ModelGenerator$ElementBuilder` (3): shape(FFIFFF)ModelGenerator$ElementBuilder (3) | e.g. connected glass, moving elevators, wormhole (portals)
-- `com.dhanantry.scapeandrunparasites.util.ParasiteEventWorld` (2): directionToSpread(BlockPosI)BlockPos (2); spawnGenFeatureInfested(WorldBlockPosRandom)V (2); spawnGenRoofInfested(WorldBlockPosRandom)V (2); SpreadBiome(WorldBlockPosI)V (1); blockInfestedCount:I (1); blockParasiteCount:I (1); getTimer(I)I (1); killBiome(WorldBlockPosI)V (1); positionToParasiteBiome(WorldBlockPos)V (1); spawnGenFeatureParasite(WorldBlockPosRandom)V (1); spawnGenRoofParasite(WorldBlockPosRandom)V (1) | e.g. cotesia glomerata, scape and run: parasites extra
 - `xaero.common.minimap.waypoints.Waypoint` (2): getPurpose()WaypointPurpose (2); getWaypointColor()WaypointColor (2); getInitials()String (1); getThirdPartyOrigin()ResourceLocation (1); getVisibility()WaypointVisibilityType (1); isDestination()Z (1); isThirdParty()Z (1); isThirdPartyDeleted()Z (1); setThirdPartyDeleted(Z)V (1) | e.g. xaero's world map, xaeroplus
 - `xaero.hud.minimap.module.MinimapSession` (2): getDimensionHelper()MinimapDimensionHelper (1); getWaypointSession()WaypointSession (1); getWorldManager()MinimapWorldManager (1); getWorldManagerIO()MinimapWorldManagerIO (1); getWorldState()MinimapWorldState (1) | e.g. xaero's world map, xaeroplus
-- `com.dhanantry.scapeandrunparasites.util.ParasiteEventEntity` (2): merge(EntityParasiteBaseIString)Z (1); spawnM(EntityParasiteBase[StringIZString)V (1) | e.g. cotesia glomerata, scape and run: parasites extra
 - `java.lang.StringBuilder` (2): append(B)StringBuilder (2); append(S)StringBuilder (2) | e.g. replay mod, viaforge
 - `v1_12_2.net.minecraft.client.resources.ResourcePackRepository$Entry` (2): <init>(ResourcePackRepositoryFile)V (1); <init>(ResourcePackRepositoryIResourcePack)V (1) | e.g. obscure tooltips, patcher
-- `com.dhanantry.scapeandrunparasites.init.SRPBlocks` (2): Gore:BlockGore (2) | e.g. cotesia glomerata, scape and run: parasites extra
 - `com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService` (2): <init>(ProxyString)V (2) | e.g. minetogetherserver, viaforge
 - `v1_12_2.net.minecraftforge.client.model.ModelLoader` (2): getVariantNames(Item)List (static.instance mismatch) (2) | e.g. codechicken lib, doubleslabs
 - `mekanism.common.integration.MekanismHooks` (2): loadCCPeripheralProviders()V (2) | e.g. mekanism, mekanism community edition
@@ -65,13 +62,6 @@ Worklist for making the 1.12.2 shim complete (goal: [[shim-completeness-goal]]).
 - `com.cleanroommc.modularui.widgets.CycleButtonWidget` (1): texture(UITexture)CycleButtonWidget (1) | e.g. beyond dimensions
 - `com.creativemd.creativecore.client.rendering.model.CreativeBakedQuad` (1): <init>(BakedQuadRenderCubeObjectIZEnumFacing)V (1) | e.g. creativecore
 - `com.creativemd.creativecore.common.config.ConfigTypeConveration` (1): set(ConfigHolderObject$ConfigKeyFieldObject)Object (1) | e.g. creativecore
-- `com.dhanantry.scapeandrunparasites.entity.ai.EntityAIAttackMeleeStatus` (1): <init>(EntityParasiteBaseDZDI)V (1) | e.g. scape and run: parasites extra
-- `com.dhanantry.scapeandrunparasites.entity.ai.EntityAIAvoidOrAttack` (1): <init>(EntityParasiteBaseF)V (1) | e.g. scape and run: parasites extra
-- `com.dhanantry.scapeandrunparasites.init.SRPSpawning` (1): getSpawns(B)List (1) | e.g. scape and run: parasites extra
-- `com.dhanantry.scapeandrunparasites.network.SRPPacketBiomeChange` (1): <init>(BlockPosZ)V (1) | e.g. cotesia glomerata
-- `com.dhanantry.scapeandrunparasites.util.config.SRPConfig` (1): useVinniT:Z (1) | e.g. cotesia glomerata
-- `com.dhanantry.scapeandrunparasites.util.config.SRPConfigSystems` (1): epelChanceCOTH:D (1) | e.g. cotesia glomerata
-- `com.dhanantry.scapeandrunparasites.world.biome.BiomeParasiteDecorator` (1): <init>()V (1) | e.g. cotesia glomerata
 - `com.github.alexthe666.iceandfire.recipe.DragonForgeRecipe` (1): <init>(ItemStackItemStackItemStackZ)V (1) | e.g. spartan fire: rlcraft
 - `com.google.common.base.CharMatcher` (1): JAVA_UPPER_CASE:CharMatcher (1) | e.g. carry on
 - `com.google.common.io.Files` (1): fileTreeTraverser()TreeTraverser (1) | e.g. journeymap

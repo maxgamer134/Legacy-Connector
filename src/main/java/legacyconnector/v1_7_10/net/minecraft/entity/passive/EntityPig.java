@@ -54,7 +54,7 @@ public class EntityPig extends EntityAnimal {
     }
 
     @Override
-    public EntityAgeable createChild(EntityAgeable mate) {
+    public EntityPig createChild(EntityAgeable mate) {
         return new EntityPig(mcc$world());
     }
 

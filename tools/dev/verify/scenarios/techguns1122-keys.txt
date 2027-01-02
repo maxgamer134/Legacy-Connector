@@ -1,0 +1,93 @@
+# Techguns 1.12.2 keys: all eight bound and named; B flips safe mode; V the step assist of powered steam boots (a one-block step walked up without jumping, and
+# not with it off); the jetpack from its back slot lifts while jump is held and not once J turned it off; T changes the AK47 to the incendiary rounds carried.
+# judge: keys-jetpack: the jetpack's flames and the player above the floor in third person.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function/function$ :: typeof R.client+'/'+typeof T.give
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -12 148 -12 12 148 14 minecraft:stone
+cmd /fill -12 149 -12 12 162 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 4
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+# takes no harm, but falls: a hovering test player (safe, mortal) is given game flight once the jetpack lifted it above the ground
+player falls
+expect ^KEYS 8 unnamed 0  :: R.client(function(){var all=mc.options.keyMappings,n=0,bad=0,out=[],C=Java.type('net.minecraft.network.chat.Component');for(var i=0;i<all.length;i++){var k=String(all[i].getName());if(k.indexOf('techguns.key')!==0)continue;n++;var t=String(C.translatable(k).getString());if(t===k)bad++;out.push(t+'='+all[i].getTranslatedKeyMessage().getString());}return 'KEYS '+n+' unnamed '+bad+' '+out.join(', ');})
+expect ^enableSafemode true$ :: R.onServer(function(p){return 'enableSafemode '+R.field(R.type('techguns.capabilities.TGExtendedPlayer').get(T.wrap(p)),'enableSafemode');})
+holdkey toggleSafemode 3
+wait 20
+expect ^enableSafemode false$ :: R.onServer(function(p){return 'enableSafemode '+R.field(R.type('techguns.capabilities.TGExtendedPlayer').get(T.wrap(p)),'enableSafemode');})
+holdkey toggleSafemode 3
+wait 20
+expect ^enableSafemode true$ :: R.onServer(function(p){return 'enableSafemode '+R.field(R.type('techguns.capabilities.TGExtendedPlayer').get(T.wrap(p)),'enableSafemode');})
+# step assist
+cmd /fill -2 149 3 2 149 8 minecraft:stone
+expect ^BOOTS$ :: R.onServer(function(p){var ES=Java.type('net.minecraft.world.entity.EquipmentSlot');var s=new T.S(T.armor('steam_Boots'));s.getItem().setPowered(s,100000);p.setItemSlot(ES.FEET,T.modern(s));return 'BOOTS';})
+wait 40
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+walk forward 20
+wait 10
+expect ^Y 150\.0 Z [3-8]\. :: R.onServer(function(p){return 'Y '+p.getY().toFixed(1)+' Z '+p.getZ().toFixed(1);})
+holdkey toggleStepassist 3
+wait 20
+expect ^enableStepAssist false$ :: R.onServer(function(p){return 'enableStepAssist '+R.field(R.type('techguns.capabilities.TGExtendedPlayer').get(T.wrap(p)),'enableStepAssist');})
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+walk forward 20
+wait 10
+expect ^Y 149\.0 Z [12]\. :: R.onServer(function(p){return 'Y '+p.getY().toFixed(1)+' Z '+p.getZ().toFixed(1);})
+holdkey toggleStepassist 3
+wait 10
+# jetpack
+cmd /fill -2 149 3 2 149 8 minecraft:air
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /give @s techguns:jetpack
+slot 0
+wait 10
+useitem
+wait 30
+expect ^BACK techguns:jetpack :: R.onServer(function(p){var s=R.type('techguns.capabilities.TGExtendedPlayer').get(T.wrap(p)).tg_inventory.inventory.get(1);return 'BACK '+(s.isEmpty()?'empty':R.id(T.modern(s)));})
+js R.camera('THIRD_PERSON_BACK')
+js R.hold('key.jump',true)
+wait 30
+shot keys-jetpack
+expect ^UP true  :: R.onServer(function(p){return 'UP '+(p.getY()>152)+' '+p.getY().toFixed(1);})
+js R.hold('key.jump',false)
+js R.camera('FIRST_PERSON')
+wait 100
+# landed with the key released: neither side still holds the jump flag, else the switched-off jetpack keeps the flag it had
+expect ^server jump false on true client jump false on true key false$ :: R.onServer(function(p){return T.jet(p);})
+holdkey toggleJetpack 3
+wait 20
+expect ^enableJetpack false$ :: R.onServer(function(p){return 'enableJetpack '+R.field(R.type('techguns.capabilities.TGExtendedPlayer').get(T.wrap(p)),'enableJetpack');})
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+expect ^GROUND true flying false mayfly false$ :: R.onServer(function(p){var a=p.getAbilities();return 'GROUND '+p.onGround()+' flying '+a.flying+' mayfly '+a.mayfly;})
+# each tick of both players while the switched-off jetpack must not lift: height, upward motion before and after the tick, ground, flight, the pack's wear
+js var seen=0,row={};function note(when,p){if(seen>160)return;try{var k=p.level().isClientSide()?'client':'server',m=p.getDeltaMovement(),a=p.getAbilities();var pack=R.type('techguns.capabilities.TGExtendedPlayer').get(T.wrap(p)).tg_inventory.inventory.get(1);log.info('LIFT '+k+' '+when+' tick '+p.tickCount+' y '+p.getY().toFixed(3)+' dy '+m.y.toFixed(3)+' ground '+p.onGround()+' fly '+a.flying+'/'+a.mayfly+' wear '+(pack.isEmpty()?'-':T.modern(pack).getDamageValue()));}catch(x){log.info('LIFT error '+x);}seen++;};var bus=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS,H=Java.type('net.neoforged.bus.api.EventPriority');['Pre','Post'].forEach(function(w){var C=Java.type('net.neoforged.neoforge.event.tick.PlayerTickEvent$'+w).class;bus.addListener(w==='Pre'?H.HIGHEST:H.LOWEST,false,C,function(e){note(w,e.getEntity());});});'listening'
+js R.hold('key.jump',true)
+wait 30
+expect ^server jump false on false client jump false on false key true$ :: R.onServer(function(p){return T.jet(p);})
+expect ^UP false  :: R.onServer(function(p){return 'UP '+(p.getY()>150.5)+' '+p.getY().toFixed(1);})
+js R.hold('key.jump',false)
+# ammo switch
+cmd /clear @s
+cmd /give @s techguns:ak47
+cmd /give @s techguns:assaultriflemagazine_incendiary 2
+slot 0
+wait 20
+expect ^GUN techguns:ak47 false$ :: R.onServer(function(p){var s=p.getMainHandItem();return 'GUN '+R.id(s)+' '+(String(s.getComponentsPatch()).indexOf('incendiary')>=0);})
+holdkey switchAmmo 3
+wait 100
+expect ^GUN techguns:ak47 true 30  :: R.onServer(function(p){var s=p.getMainHandItem();return 'GUN '+R.id(s)+' '+(String(s.getComponentsPatch()).indexOf('incendiary')>=0)+' '+T.ammo(p)+' mags '+T.carried(p,'techguns:assaultriflemagazine_incendiary');})
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

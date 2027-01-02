@@ -110,7 +110,9 @@ final class ModIngredientTypes {
 
         @Override
         public String getDisplayModId(V ingredient) {
-            return legacy.getDisplayModId(ingredient);
+            // a mod id written with capitals is not the one the game's list of mods has
+            return org.kylebeep.legacyconnector.core.CreatorMods.modern(legacy.getDisplayModId(ingredient), org.kylebeep.legacyconnector.v1_12_2.UnitIds1122::modernModId,
+                    mod -> org.kylebeep.legacyconnector.core.LegacyMods.find(mod) != null);
         }
 
         /** What cheat mode gives for it. */

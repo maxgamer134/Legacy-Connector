@@ -147,7 +147,7 @@ public final class LegacyJarInspector {
     static String overruledFolder(Path path, LegacyJar jar) {
         String folder = path.getParent() == null || path.getParent().getFileName() == null ? null : path.getParent().getFileName().toString();
         if (folder == null || jar.version == null || !VersionFolders.ALL.contains(folder)) return null;
-        String release = jar.neighbour != null ? jar.neighbour : jar.sourceVersion != null ? jar.sourceVersion.id() : jar.version.id();
+        String release = Mc120xJars.isRelease(jar.release) ? jar.release : jar.neighbour != null ? jar.neighbour : jar.sourceVersion != null ? jar.sourceVersion.id() : jar.version.id();
         if (lineOf(folder).equals(lineOf(release))) return null;
         return "It lies in mods/" + folder + "/, but it is a Minecraft " + release + " mod and is read as one: it belongs in mods/" + release + "/";
     }
@@ -488,7 +488,7 @@ public final class LegacyJarInspector {
                         : org.kylebeep.legacyconnector.loader.transform.NeighbourNames.pick(zip, jar.version.id(), declaredVersions(jar, infoById));
                 if (jar.neighbour != null) jar.versionEvidence = "Minecraft " + jar.neighbour + " names (read as " + jar.version.id() + " after a name rewrite; " + jar.versionEvidence + ")";
             }
-            if (jar.version == LegacyVersion.V1_12_2) {
+            if (jar.version == LegacyVersion.V1_12_2 && jar.sourceVersion == null) {
                 // a Minecraft 1.9.x jar says so (mods/1.9.4/ or a declared 1.9 version, Mc194Jars); the folder beats a declared newer version
                 String evidence194 = Mc194Jars.evidence(zip, jar, infoById);
                 // the versions a jar accepts span several: the one its mcmod.info or its folder names is the one it was built for
@@ -521,6 +521,15 @@ public final class LegacyJarInspector {
                 if (evidence189 != null) {
                     jar.sourceVersion = LegacyVersion.V1_8_9;
                     jar.versionEvidence = "Minecraft 1.8.9, " + evidence189 + " (hosted as 1.12.2 through the 1.8.9 to 1.12.2 forward tables)";
+                }
+            }
+            // Code only 1.8.x can run overrules a declaration that cannot be true (1.9 to 1.12 declared, or nothing), but not the folder the player chose
+            if (jar.version == LegacyVersion.V1_12_2 && jar.sourceVersion != LegacyVersion.V1_8_9 && !Mc189Jars.chosenLaterFolder(jar.path)) {
+                var old = Mc189Jars.only18(zip);
+                if (!old.isEmpty()) {
+                    jar.sourceVersion = LegacyVersion.V1_8_9;
+                    jar.versionEvidence = "Minecraft 1.8.9, the code uses " + Mc189Jars.named(old)
+                            + ", which 1.9 removed, and nothing 1.9 brought (hosted as 1.12.2 through the 1.8.9 to 1.12.2 forward tables)";
                 }
             }
             if (jar.version == LegacyVersion.V1_7_10 && refs17 > 0) {
@@ -711,7 +720,15 @@ public final class LegacyJarInspector {
             }
             return forgeFile ? inspectMislabelledForgeJar(zip, path, "(no minecraft pin)") : null;
         }
-        if (rangeContains(mc, new int[] {1, 21, 1})) return inspectMislabelledForgeJar(zip, path, mc);
+        // an open range such as [1.20.6,) is what many 1.20.x builds declare; they are left to NeoForge unless the player filed the jar under its release
+        boolean admitsHost = rangeContains(mc, new int[] {1, 21, 1});
+        if (admitsHost && Mc120xJars.folderOf(path) == null) return inspectMislabelledForgeJar(zip, path, mc);
+        // a NeoForge 1.20.2 to 1.20.6 mod (20.5 and later name their file neoforge.mods.toml): translated through its release's stage
+        if (Mc120xJars.release(path, mc, -1, null) != null && (zip.getEntry("META-INF/mods.toml") == null || hasNeoForgeEntry(zip))) {
+            LegacyJar jar = inspectForge1201(zip, path, "META-INF/neoforge.mods.toml");
+            if (jar != null) return jar;
+        }
+        if (admitsHost) return inspectMislabelledForgeJar(zip, path, mc);
         if (!rangeContains(mc, new int[] {1, 20, 1}) && !rangeContains(mc, new int[] {1, 20})) {
             // a Forge 1.16 to 1.19 jar that ships its mods.toml a second time as neoforge.mods.toml (same text, an old Minecraft pin): NeoForge rejects
             // the copy, the Forge file is the jar's real metadata
@@ -837,6 +854,15 @@ public final class LegacyJarInspector {
         // 1.15.2 (Forge 29 to 31, MCP names; forward stage A0 in front of A1) before all of them: its MCP names look like 1.16.5's to Mc1165Jars
         // 1.13.2 (Forge 25, MCP names; forward stage Y0 in front of Z0) before all of them: its names look like 1.14.4's to Mc1144Jars
         // 1.14.4 (Forge 26 to 28, MCP names; forward stage Z0 in front of A0) before all of them: Mc1165Jars takes every MCP-named jar of an open range
+        // 1.20.2 to 1.20.6 first of all: its range or loader bound leaves out every release the detectors below ask about
+        String later = Mc120xJars.release(path, dependencyRange(text, "minecraft"), forgeMajor(text), dependencyRange(text, "neoforge"));
+        if (later != null) {
+            LegacyJar jar = forge1201Jar(zip, path, mods);
+            later = Mc120xJars.byClasses(zip, path, dependencyRange(text, "minecraft"), later);
+            jar.release = later;
+            jar.versionEvidence = "Minecraft " + later + ", " + tomlEntry.substring(tomlEntry.indexOf('/') + 1) + " names that release (hosted through the 1.20.1 chain after its own forward stage)";
+            return jar;
+        }
         String evidence1132 = Mc1132Jars.evidence(zip, path, dependencyRange(text, "minecraft"), forgeMajor(text));
         // [1.13.2] left over in a jar made of 1.14's class names: the classes decide, as without a range
         String range = evidence1132 == null && Mc1132Jars.staleRange(zip, dependencyRange(text, "minecraft")) ? null : dependencyRange(text, "minecraft");
@@ -898,16 +924,7 @@ public final class LegacyJarInspector {
                 : forge1201Evidence(zip, text, loader);
         if (evidence == null) evidence = fallbackEvidence;
         if (evidence == null) return null;
-        LegacyJar jar = new LegacyJar(path);
-        readManifest(zip, jar);
-        jar.coreModClass = null; // a Forge 1.20.1 jar has no FML coremod plugin
-        for (LegacyModDecl d : mods) {
-            if (d.name == null) d.name = d.legacyId;
-            if (d.version == null || d.version.isBlank()) d.version = "0.0.0-legacy";
-            d.mainClass = "";
-            jar.mods.add(d);
-        }
-        jar.version = LegacyVersion.V1_20_1;
+        LegacyJar jar = forge1201Jar(zip, path, mods);
         if (dataPack != null && dataPack != LegacyVersion.V1_20_1) jar.sourceVersion = dataPack;
         if (evidence1192 != null) jar.sourceVersion = LegacyVersion.V1_19_2;
         if (release != null && jar.sourceVersion == null) jar.sourceVersion = LegacyVersion.V1_19_2;
@@ -928,6 +945,21 @@ public final class LegacyJarInspector {
         return jar;
     }
 
+    /** A jar of the in-place chain with the mods its toml declares. */
+    private static LegacyJar forge1201Jar(ZipFile zip, Path path, List<LegacyModDecl> mods) throws IOException {
+        LegacyJar jar = new LegacyJar(path);
+        readManifest(zip, jar);
+        jar.coreModClass = null; // a Forge 1.20.1 jar has no FML coremod plugin
+        for (LegacyModDecl d : mods) {
+            if (d.name == null) d.name = d.legacyId;
+            if (d.version == null || d.version.isBlank()) d.version = "0.0.0-legacy";
+            d.mainClass = "";
+            jar.mods.add(d);
+        }
+        jar.version = LegacyVersion.V1_20_1;
+        return jar;
+    }
+
     /**
      * Preserve Forge 1.20.1 {@code [[dependencies.<modid>]]} declarations for NeoForge mod dependency validation and ordering.
      * A few single-mod jars copied the Forge template's {@code examplemod} table owner without changing it to
@@ -943,7 +975,8 @@ public final class LegacyJarInspector {
             String modId = t.values().get("modId");
             String ordering = t.values().getOrDefault("ordering", "NONE");
             String versionRange = t.values().get("versionRange");
-            boolean mandatory = "true".equalsIgnoreCase(t.values().get("mandatory"));
+            // Forge writes mandatory=true; NeoForge from 20.4 on writes type="required"
+            boolean mandatory = "true".equalsIgnoreCase(t.values().get("mandatory")) || "required".equalsIgnoreCase(t.values().get("type"));
             String side = t.values().getOrDefault("side", "BOTH");
             if (modId == null || modId.isBlank()) continue;
             LegacyModDecl declaration = byId.get(owner);

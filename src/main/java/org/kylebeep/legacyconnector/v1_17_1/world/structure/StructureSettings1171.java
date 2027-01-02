@@ -11,7 +11,7 @@ import java.util.Optional;
 /**
  * 1.17.1's {@code StructureSettings}: the placement grid of each structure feature. Mods add theirs to {@link #DEFAULTS} (replacing the map); 1.21.1
  * places a structure through its structure set, which the layer writes from these grids ({@link Structures1171}). The settings of one generator
- * ({@code generator.getSettings()}) are one shared instance here: what a mod puts into them after the world loaded no longer changes the placement.
+ * ({@code generator.getSettings()}) are one object per noise settings, else one shared instance: what a mod writes into them while a world loads reaches that level (RuntimeGrids1165).
  */
 public class StructureSettings1171 {
     /**

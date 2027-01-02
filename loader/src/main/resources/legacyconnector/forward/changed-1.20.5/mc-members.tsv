@@ -1,0 +1,7 @@
+# NeoForge 20.4's isConnected of a packet listener is hasChannel (owner TAB name TAB descriptor TAB new name).
+net/minecraft/server/network/ServerGamePacketListenerImpl	isConnected	(Lnet/minecraft/resources/ResourceLocation;)Z	hasChannel
+net/minecraft/server/network/ServerCommonPacketListenerImpl	isConnected	(Lnet/minecraft/resources/ResourceLocation;)Z	hasChannel
+net/minecraft/server/network/ServerConfigurationPacketListenerImpl	isConnected	(Lnet/minecraft/resources/ResourceLocation;)Z	hasChannel
+net/minecraft/client/multiplayer/ClientPacketListener	isConnected	(Lnet/minecraft/resources/ResourceLocation;)Z	hasChannel
+net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl	isConnected	(Lnet/minecraft/resources/ResourceLocation;)Z	hasChannel
+net/neoforged/neoforge/common/extensions/ICommonPacketListener	isConnected	(Lnet/minecraft/resources/ResourceLocation;)Z	hasChannel

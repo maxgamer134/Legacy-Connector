@@ -8,7 +8,7 @@ import java.util.function.Supplier;
 
 /**
  * Which of a legacy command's tab completions are offered. 1.7.10 and 1.12.2 asked for them only when Tab was pressed; Brigadier shows them
- * while typing, so answers that never fitted the typed word (SRParasites' {@code /srpevolution setphase 10 } answers with its subcommands
+ * while typing, so answers that never fitted the typed word (a command whose {@code setphase 10 } answers with its subcommands
  * again) are now in plain sight.
  */
 public final class LegacyCompletions {

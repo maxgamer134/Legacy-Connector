@@ -131,6 +131,25 @@ class NameLookups1710Test {
         assertSame(Blocks.air, whileLocked(() -> Block.blockRegistry.getObject("tile.lcNothing")));
     }
 
+    /** A recipe setup asks for the same names over and over while mods register: looked for once there too, until a name is taken. */
+    @Test
+    void aNameNothingHasIsRememberedWhileModsRegister() throws Exception {
+        close(BuiltInRegistries.ITEM, false);
+        close(BuiltInRegistries.BLOCK, false);
+        try {
+            assertNull(Item.itemRegistry.getObject("lctest:open"));
+            assertSame(Blocks.air, Block.blockRegistry.getObject("lctest:open"));
+            assertNull(whileLocked(() -> Item.itemRegistry.getObject("lctest:open")));
+            assertFalse(whileLocked(() -> Block.blockRegistry.containsKey("lctest:open")));
+            BlockBridge.aliasName("lctest:open", Blocks.stone);
+            assertSame(Blocks.stone, Block.blockRegistry.getObject("lctest:open"));
+            assertSame(Item.getItemFromBlock(Blocks.stone), Item.itemRegistry.getObject("lctest:open"));
+        } finally {
+            close(BuiltInRegistries.ITEM, true);
+            close(BuiltInRegistries.BLOCK, true);
+        }
+    }
+
     @Test
     void aNameTakenLaterIsFound() {
         assertNull(Item.itemRegistry.getObject("lctest:lateItem"));

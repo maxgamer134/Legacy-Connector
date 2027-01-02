@@ -16,7 +16,10 @@ public interface IFMLLoadingPlugin {
 
     void injectData(Map<String, Object> data);
 
-    String getAccessTransformerClass();
+    /** Not abstract: plugins older than Forge 1.7 have no such method. */
+    default String getAccessTransformerClass() {
+        return null;
+    }
 
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.TYPE)

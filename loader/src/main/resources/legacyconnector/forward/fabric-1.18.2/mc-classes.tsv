@@ -6,3 +6,14 @@ net/fabricmc/fabric/api/client/command/v1/ClientCommandManager	org/kylebeep/lega
 net/fabricmc/fabric/api/transfer/v1/storage/base/SingleViewIterator	org/kylebeep/legacyconnector/fabric/v1_18_2/FabricTransfer1182	hand
 # the accessor of SpawnRestriction.register (gone from Fabric API for 1.21.1)
 net/fabricmc/fabric/mixin/object/builder/SpawnRestrictionAccessor	net/minecraft/world/entity/SpawnPlacements	hand
+# key bindings and the callbacks of the first Fabric API, which Fabric API for 1.17 and 1.18 still had (the stand-ins of fabric-1.16.5)
+net/fabricmc/fabric/api/client/keybinding/FabricKeyBinding	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyKeyBinding	hand
+net/fabricmc/fabric/api/client/keybinding/FabricKeyBinding$Builder	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyKeyBinding$Builder	hand
+net/fabricmc/fabric/api/client/keybinding/KeyBindingRegistry	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyKeyBindingRegistry	hand
+net/fabricmc/fabric/api/event/client/ClientTickCallback	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyClientTickCallback	hand
+net/fabricmc/fabric/api/event/server/ServerStartCallback	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyServerStartCallback	hand
+net/fabricmc/fabric/api/event/server/ServerStopCallback	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyServerStopCallback	hand
+net/fabricmc/fabric/api/event/server/ServerTickCallback	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyServerTickCallback	hand
+net/fabricmc/fabric/api/event/world/WorldTickCallback	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyWorldTickCallback	hand
+# the interface Fabric API 1.16's registry sync put on every registry (a 1.16 mod casts to it to set the sync attributes)
+net/fabricmc/fabric/impl/registry/sync/FabricRegistry	net/minecraft/core/Registry	hand

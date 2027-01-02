@@ -15,7 +15,8 @@ net/minecraft/tags/Tag$BuilderEntry	net/minecraft/tags/TagLoader$EntryWithSource
 # same stand-in as stage A2's row (1.17.1 jars arrive here already renamed)
 net/minecraft/tags/Tag	org/kylebeep/legacyconnector/v1_17_1/migrate/Tag1171	hand
 net/minecraft/network/syncher/EntityDataSerializers$10	net/minecraft/network/syncher/EntityDataSerializers$10	hand
-net/minecraft/client/gui/chat/ChatListener	net/minecraft/client/gui/chat/ChatListener	hand
+# the removed interface a mod implements for a listener of its own (MCA's villager voice)
+net/minecraft/client/gui/chat/ChatListener	org/kylebeep/legacyconnector/v1_18_2/client/gui/ChatListener1182	hand
 net/minecraft/client/gui/screens/worldselection/WorldPreset	org/kylebeep/legacyconnector/v1_16_5/client/WorldPreset1165	hand
 net/minecraft/network/protocol/game/ClientboundBlockBreakAckPacket	net/minecraft/network/protocol/game/ClientboundBlockBreakAckPacket	hand
 net/minecraft/advancements/critereon/ItemPickedUpByEntityTrigger$TriggerInstance	net/minecraft/advancements/critereon/PickedUpItemTrigger$TriggerInstance	gen
@@ -133,6 +134,7 @@ net/minecraft/commands/synchronization/EmptyArgumentSerializer	org/kylebeep/lega
 net/minecraft/commands/synchronization/ArgumentTypes	org/kylebeep/legacyconnector/v1_18_2/migrate/Arguments1182	hand
 # the 1.19 structure rework: 1.18.2 structure features, configured structure features and piece generators are stand-ins over 1.21.1 structures
 net/minecraft/world/level/levelgen/feature/StructureFeature	org/kylebeep/legacyconnector/v1_18_2/world/structure/StructureFeature1182	hand
+net/minecraft/world/level/levelgen/feature/JigsawFeature	org/kylebeep/legacyconnector/v1_18_2/world/structure/JigsawFeature1182	hand
 net/minecraft/world/level/levelgen/feature/ConfiguredStructureFeature	org/kylebeep/legacyconnector/v1_18_2/world/structure/ConfiguredStructureFeature1182	hand
 net/minecraft/world/level/levelgen/structure/pieces/PieceGeneratorSupplier	org/kylebeep/legacyconnector/v1_18_2/world/structure/PieceGeneratorSupplier1182	hand
 net/minecraft/world/level/levelgen/structure/pieces/PieceGeneratorSupplier$Context	org/kylebeep/legacyconnector/v1_18_2/world/structure/PieceGeneratorSupplier1182$Context	hand
@@ -205,6 +207,7 @@ net/minecraft/client/gui/components/CycleButton$TooltipSupplier	java/util/functi
 # 1.16.5 stage rows for members 1.18.2 shares (sweep of the 1.18.2 probe, 2026-12-21: exact owner, name and descriptor of a reference that did not link)
 # RegistryResourceAccess (1.18: one data-pack registry entry at a time; 1.19.3: RegistryDataLoader loads whole registries)
 net/minecraft/resources/RegistryResourceAccess	org/kylebeep/legacyconnector/v1_18_2/world/RegistryResourceAccess1182	hand
+net/minecraft/resources/RegistryResourceAccess$InMemoryStorage	org/kylebeep/legacyconnector/v1_18_2/world/RegistryResourceAccess1182$InMemoryStorage	hand
 net/minecraft/resources/RegistryResourceAccess$ParsedEntry	org/kylebeep/legacyconnector/v1_18_2/world/RegistryResourceAccess1182$ParsedEntry	hand
 # 1.19 renamed the chunk sections' game event dispatcher (GameEventDispatcher -> GameEventListenerRegistry, NOOP, isEmpty, register, unregister kept)
 # MatchTool.Serializer (Blood Magic registers its own condition type over it; 1.20.5 reads conditions by codec): the 1.16.5 stand-in, which 1.16.5 jars reach through this stage too

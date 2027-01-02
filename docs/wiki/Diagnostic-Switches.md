@@ -13,7 +13,7 @@ How they behave:
 
 <!-- switches:begin (generated from Flags, CompatFlags and LoaderFlags; run SwitchRegistryTest with SWITCH_DOCS_UPDATE=1 to rewrite) -->
 
-244 switches. "Read by" says which half of the layer reads (or, for internal ones, sets) the property.
+248 switches. "Read by" says which half of the layer reads (or, for internal ones, sets) the property.
 
 ### Debug (42)
 
@@ -62,7 +62,7 @@ How they behave:
 | `legacyconnector.traceMessages` | flag | `false` | runtime | Logs the first 400 legacy network messages as they arrive. |
 | `legacyconnector.worldLastDepth` | toggle | `true` | runtime | Client: false draws RenderWorldLastEvent handlers of 1.7.10 to 1.14.4 mods against the depth with the translucent blocks in it, not the depth before that layer. |
 
-### Test (79)
+### Test (82)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
@@ -85,6 +85,9 @@ How they behave:
 | `legacyconnector.dimensionTour` | flag | `false` | runtime | Visits every dimension as a sprinting player (a moving view-distance chunk ticket) and reports ticks the watchdog would have stopped the server for, then stops the server. |
 | `legacyconnector.dimensionTourOnly` | string | `unset` | runtime | Comma list of dimension ids the dimension tour visits; unset visits all. |
 | `legacyconnector.dimensionTourSeconds` | int | `75` | runtime | Seconds the dimension tour spends in each dimension. |
+| `legacyconnector.drive` | flag | `false` | runtime | Test runs only: the automatic driver uses everything the hosted mods register, as a player does, and writes logs/legacyconnector-drive.txt. Never set in a game. |
+| `legacyconnector.driveMod` | string | `unset` | runtime | Comma list of mod ids the automatic driver is limited to; unset drives every hosted mod. |
+| `legacyconnector.driveTicks` | int | `0` | runtime | How long the automatic driver starts new subjects, in server ticks (the test server sprints through them); 0 is by what there is to drive, with 5 minutes at most; what is left is reported as not reached. |
 | `legacyconnector.entitySelfTest` | flag | `false` | runtime | Runs the headless server self tests (blocks, items, entities, dimensions, world generation, placement) after the server starts, and enables the per-level census. |
 | `legacyconnector.glslDir` | string | `unset` | runtime | Folder of name.vert/name.frag legacy GLSL pairs that GlslDriverTest translates, compiles and links with the real driver (hidden window); unset skips that test (gradle -PglslDir=...). |
 | `legacyconnector.hotdogPersistenceSelfTest` | flag | `false` | runtime | Beta 1.7.3 roster persistence self test (also part of the entity self test). |
@@ -173,8 +176,8 @@ How they behave:
 | `legacyconnector.deserializationFilter` | string | `unset` | runtime | Java deserialization filter for hosted legacy mods: enforce, log (allow, but report what enforce would refuse) or off; unset reads legacy.deserializationFilter from legacyconnector.properties (default enforce). |
 | `legacyconnector.disableBackportCopies` | string | `unset` | loader | true, false or a comma list of a mod's own switches to keep on: whether legacy mods' copies of Minecraft 1.21.1 content are switched off, wins over the config key mods.disableBackportCopies. |
 | `legacyconnector.fabric1165` | string | `unset` | loader | true or false: translation of Fabric 1.16.5 mods for Sinytra Connector on or off (on unless said otherwise), wins over the config key. |
-| `legacyconnector.fabric1182` | string | `unset` | loader | true or false: translation of Fabric 1.18.2 mods for Sinytra Connector on or off, wins over the config key. |
-| `legacyconnector.fabric1192` | string | `unset` | loader | true or false: translation of Fabric 1.19.2 mods for Sinytra Connector on or off, wins over the config key. |
+| `legacyconnector.fabric1182` | string | `unset` | loader | true or false: translation of Fabric 1.18.2 mods for Sinytra Connector on or off (on unless said otherwise), wins over the config key. |
+| `legacyconnector.fabric1192` | string | `unset` | loader | true or false: translation of Fabric 1.19.2 mods for Sinytra Connector on or off (on unless said otherwise), wins over the config key. |
 | `legacyconnector.fabric1201` | string | `unset` | loader | true or false: translation of Fabric 1.20.1 mods for Sinytra Connector on or off (on unless said otherwise), wins over the config key. |
 | `legacyconnector.forge1201` | string | `unset` | loader | true or false: 1.20.1 hosting on or off, wins over the config key. |
 | `legacyconnector.forge1201.softlink` | string | `true` | loader | false: references to missing 1.21.1 symbols fail at link time instead of becoming stand-ins (wins over the config key). |
@@ -222,7 +225,7 @@ How they behave:
 | `legacyconnector.openNewerWorld` | flag | `false` | runtime | true: a world saved by a newer Legacy Connector, or whose save number cannot be read, is opened after a backup without a question; a dedicated server refuses it otherwise (wiki Save-Format). |
 | `legacyconnector.renderLock` | flag | `unset` | both | true: legacy renderers take the capture lock (the loader sets it when a jar has a render library with static state). |
 
-### Tool (38)
+### Tool (39)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
@@ -252,6 +255,7 @@ How they behave:
 | `legacyconnector.check.vanillaJar` | path | `unset` | loader | Vanilla jar of the offline check. |
 | `legacyconnector.check.verify` | string | `unset` | loader | false: the offline check skips the bytecode verification. |
 | `legacyconnector.check.verify.fail` | string | `unset` | loader | true: a non-zero exit code when the bytecode verification finds anything (CI). |
+| `legacyconnector.gameJar` | path | `unset` | loader | A jar of the game's classes for the offline tools, instead of the installed one. |
 | `legacyconnector.machineAuditBatch` | int | `16` | runtime | Machine audit: machines placed, fed and run side by side at once. |
 | `legacyconnector.machineAuditMods` | string | `unset` | runtime | Machine audit: comma list of mod ids to audit (environment MACHINE_AUDIT_MODS); unset audits every mod. |
 | `legacyconnector.machineAuditOnly` | string | `unset` | runtime | Machine audit: comma list of machine item ids to rerun (environment MACHINE_AUDIT_ONLY); unset runs every machine. |
@@ -307,4 +311,5 @@ The runtime ledgers of [Diagnostics](Diagnostics.md) are on by default and cost 
 | `diag.census` | `true` | stub and miss census, events never posted, dropped packets |
 | `diag.worldgen` | `true` | world generation audit per generator class and dimension |
 | `diag.render` | `true` | render audit (renderers that draw nothing or with a missing texture, models without quads, shader problems) |
+| `diag.gaps` | `true` | gameplay gaps: marks in translated mods that note their first run, `logs/legacyconnector-gameplay.txt`, `/legacyconnector gaps` |
 

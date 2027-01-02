@@ -12,6 +12,16 @@ public class GuiContainerCreative extends legacyconnector.v1_7_10.net.minecraft.
         super(player == null ? null : legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.mcc$get$inventoryContainer(player));
     }
 
+    /** 1.7.10's name for the class of {@code inventorySlots} and of the open container while the creative inventory shows (it is nested here). */
+    public static class ContainerCreative extends legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.ContainerCreative {
+        public ContainerCreative(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
+            super(player);
+        }
+
+        protected ContainerCreative() {
+        }
+    }
+
     public int func_147056_g() {
         return selectedTabIndex;
     }

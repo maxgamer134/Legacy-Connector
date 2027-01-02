@@ -68,6 +68,20 @@ class FabricApiRows1201Test {
     }
 
     @Test
+    void theShaderIdRewriteAnswersAStringAgain() {
+        ClassNode n = cls();
+        MethodNode m = method(n, Opcodes.ACC_STATIC, "run", "()V");
+        m.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
+        m.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
+        m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/fabricmc/fabric/impl/client/rendering/FabricShaderProgram", "rewriteAsId",
+                "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;", false));
+        m.instructions.add(new InsnNode(Opcodes.POP));
+        m.instructions.add(new InsnNode(Opcodes.RETURN));
+        migrate(n);
+        assertTrue(calls(m, HELPERS + "FabricRemoved", "rewriteAsId"));
+    }
+
+    @Test
     void everyLambdaRowGivesTheNewShape() {
         everyLambdaRowGivesTheNewShape(OWN, CHAIN);
         everyLambdaRowGivesTheNewShape(OWN_1192, CHAIN_1192);

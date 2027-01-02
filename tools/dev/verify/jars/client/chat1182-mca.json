@@ -1,0 +1,6 @@
+{"suite": "chat1182-mca",
+ "jars": [
+  {"line": ["1.18.2", "minecraft-comes-alive-7"], "file": "minecraft-comes-alive-7.4.11+1.18.2-universal.jar", "project": "1W98a849", "version": "K7Eeh4xE", "size": 11459446, "sha1": "905508d56098625b69e275ec8ce3092cf07b1048", "sha512": "f8f812538aff6f5ca84cca91767ca78a3c8db5440b076324c64000e0851b754847ca103c26b1daee2f9016a4948e7b8992fcc9ae5225356e89ce6c3823a54f99", "url": "https://cdn.modrinth.com/data/1W98a849/versions/K7Eeh4xE/minecraft-comes-alive-7.4.11%2B1.18.2-universal.jar"},
+  {"line": ["1.18.2", "architectury-4"], "file": "architectury-4.12.94-forge.jar", "project": "lhGA9TYQ", "version": "3ChyUkZQ", "size": 552356, "sha1": "a6705e4ae7acb91870cdb63bc86dadf3dd97ec08", "sha512": "c6e57cb00b5a05fec9ac621a2da49ae755586e48b3ad4d20538b247f843c3accf52adf8f9cf4b66b330c8170c8b1d1b31f949157952da86c12289263ae71d099", "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/3ChyUkZQ/architectury-4.12.94-forge.jar"}
+ ],
+ "missing": []}

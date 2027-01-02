@@ -27,14 +27,28 @@ public final class CuriosSlots1201 {
     public static void install() {
         GeneratedPack.addContributor((type, out) -> {
             // asked when the data is read: the messages are processed by then, at the end of loading
-            if (type == PackType.SERVER_DATA && NativeMods.isLoaded("curios")) contribute(out, messages(), Forge1201Runtime.modIds()::contains);
+            if (type == PackType.SERVER_DATA && NativeMods.isLoaded("curios")) {
+                Map<String, Integer> before = org.kylebeep.legacyconnector.v1_14_4.curios.CurioImc1144.slots();
+                contribute(out, messages(), Forge1201Runtime.modIds()::contains, before);
+            }
         });
     }
 
     static void contribute(Map<String, Supplier<byte[]>> out, Map<String, ? extends Collection<String>> slotToMods, Predicate<String> translated) {
+        contribute(out, slotToMods, translated, Map.of());
+    }
+
+    /** {@code before}: the slots (with their sizes) 1.14 and 1.15 mods asked for, which Curios 9 did not read: their slot types are written here too. */
+    static void contribute(Map<String, Supplier<byte[]>> out, Map<String, ? extends Collection<String>> slotToMods, Predicate<String> translated,
+            Map<String, Integer> before) {
         Set<String> slots = new TreeSet<>();
         slotToMods.forEach((slot, mods) -> {
             if (mods.stream().anyMatch(translated)) slots.add(slot);
+        });
+        before.forEach((slot, size) -> {
+            slots.add(slot);
+            byte[] type = ("{\"size\":" + size + "}").getBytes(StandardCharsets.UTF_8);
+            out.put("data/legacyconnector/curios/slots/" + slot + ".json", () -> type);
         });
         if (slots.isEmpty()) return;
         JsonArray entities = new JsonArray();

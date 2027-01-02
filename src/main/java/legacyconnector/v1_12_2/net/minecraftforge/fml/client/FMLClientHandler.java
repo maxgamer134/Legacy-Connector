@@ -139,6 +139,12 @@ public class FMLClientHandler implements legacyconnector.v1_12_2.net.minecraftfo
         refreshResources(legacyconnector.v1_12_2.net.minecraftforge.client.resource.ReloadRequirements.include(inclusion));
     }
 
+    /** {@link #refreshResources(java.util.function.Predicate)} on the client thread; done once the returned task has run. */
+    public com.google.common.util.concurrent.ListenableFuture<Object> scheduleResourcesRefresh(
+            java.util.function.Predicate<legacyconnector.v1_12_2.net.minecraftforge.client.resource.IResourceType> predicate) {
+        return legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().addScheduledTask(() -> refreshResources(predicate));
+    }
+
     /** The listeners are asked with this predicate when Forge's selective reload is on in its configuration; the reload itself is a whole one. */
     public void refreshResources(java.util.function.Predicate<legacyconnector.v1_12_2.net.minecraftforge.client.resource.IResourceType> predicate) {
         var state = legacyconnector.v1_12_2.net.minecraftforge.client.resource.SelectiveReloadStateHandler.INSTANCE;
@@ -338,5 +344,10 @@ public class FMLClientHandler implements legacyconnector.v1_12_2.net.minecraftfo
             legacyconnector.v1_12_2.net.minecraft.world.storage.WorldSummary comparator) {
         if (comparator == null) return;
         getClient().launchIntegratedServer(comparator.getFileName(), comparator.getDisplayName(), null);
+    }
+
+    /** Whether FML is showing a loading error in place of the game: a mod that fails is left out here and reported, so the game never is. */
+    public boolean hasError() {
+        return false;
     }
 }

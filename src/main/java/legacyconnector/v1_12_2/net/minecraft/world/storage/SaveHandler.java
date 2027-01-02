@@ -3,7 +3,7 @@ package legacyconnector.v1_12_2.net.minecraft.world.storage;
 import java.io.File;
 
 /**
- * The save folder of a world. The modern server owns level.dat and the session lock, so saving world info does nothing here;
+ * The save folder of a world. The modern server owns the running world's level.dat and session lock; a handler a mod made for another folder reads and writes that folder's level.dat;
  * mods use the handler for their own files under the world folder ({@code getWorldDirectory}, {@code data/<name>.dat}).
  */
 public class SaveHandler implements ISaveHandler, IPlayerFileData {
@@ -45,7 +45,9 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
 
     @Override
     public WorldInfo loadWorldInfo() {
-        return level != null ? WorldInfo.mcc$of(level) : null;
+        if (level != null) return WorldInfo.mcc$of(level);
+        var data = org.kylebeep.legacyconnector.core.LevelDataFiles.read(worldDirectory);
+        return data == null ? null : WorldInfo.mcc$ofHostSave(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data));
     }
 
     @Override
@@ -54,10 +56,13 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
 
     @Override
     public void saveWorldInfoWithPlayer(WorldInfo info, legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound player) {
+        // a level's own handler writes nothing: the game saves that world
+        if (level == null && info != null) org.kylebeep.legacyconnector.core.LevelDataFiles.write(worldDirectory, info.cloneNBTCompound(player).mcc$modern());
     }
 
     @Override
     public void saveWorldInfo(WorldInfo info) {
+        saveWorldInfoWithPlayer(info, null);
     }
 
     @Override

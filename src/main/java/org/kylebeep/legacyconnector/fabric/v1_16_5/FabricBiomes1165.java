@@ -14,9 +14,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.kylebeep.legacyconnector.v1_17_1.world.structure.ConfiguredStructureFeature1171;
 import org.kylebeep.legacyconnector.v1_17_1.world.structure.Structures1171;
+import org.kylebeep.legacyconnector.v1_16_5.migrate.ConfiguredSurfaceBuilder1165;
+import org.kylebeep.legacyconnector.v1_18_2.world.BiomeCategory1182;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,6 +67,74 @@ public final class FabricBiomes1165 {
             left(key, e);
             return false;
         }
+    }
+
+    /*
+     * The same calls with the object itself (Fabric API 1.16.5 and 1.18.2, "built in"): 1.21.1 names features and carvers by key only, so the key is
+     * the one the mod registered the object under in code.
+     */
+    public static void addBuiltInFeature(BiomeModificationContext.GenerationSettingsContext context, GenerationStep.Decoration step, PlacedFeature feature) {
+        ResourceKey<?> key = keyOf(Registries.PLACED_FEATURE, feature);
+        if (key != null) addFeature(context, step, key);
+    }
+
+    public static void addBuiltInFeature(BiomeModificationContext.GenerationSettingsContext context, GenerationStep.Decoration step,
+            ConfiguredFeature<?, ?> feature) {
+        ResourceKey<?> key = keyOf(Registries.CONFIGURED_FEATURE, feature);
+        if (key != null) addFeature(context, step, key);
+    }
+
+    public static boolean removeBuiltInFeature(BiomeModificationContext.GenerationSettingsContext context, GenerationStep.Decoration step,
+            PlacedFeature feature) {
+        ResourceKey<?> key = keyOf(Registries.PLACED_FEATURE, feature);
+        return key != null && removeFeature(context, step, key);
+    }
+
+    public static boolean removeBuiltInFeature(BiomeModificationContext.GenerationSettingsContext context, GenerationStep.Decoration step,
+            ConfiguredFeature<?, ?> feature) {
+        ResourceKey<?> key = keyOf(Registries.CONFIGURED_FEATURE, feature);
+        return key != null && removeFeature(context, step, key);
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void addBuiltInCarver(BiomeModificationContext.GenerationSettingsContext context, GenerationStep.Carving step,
+            ConfiguredWorldCarver<?> carver) {
+        ResourceKey<?> key = keyOf(Registries.CONFIGURED_CARVER, carver);
+        if (key != null) context.addCarver(step, (ResourceKey<ConfiguredWorldCarver<?>>) key);
+    }
+
+    @SuppressWarnings("unchecked")
+    public static boolean removeBuiltInCarver(BiomeModificationContext.GenerationSettingsContext context, GenerationStep.Carving step,
+            ConfiguredWorldCarver<?> carver) {
+        ResourceKey<?> key = keyOf(Registries.CONFIGURED_CARVER, carver);
+        return key != null && context.removeCarver(step, (ResourceKey<ConfiguredWorldCarver<?>>) key);
+    }
+
+    private static <T> ResourceKey<T> keyOf(ResourceKey<net.minecraft.core.Registry<T>> registry, Object value) {
+        ResourceLocation id = WorldgenData1192.idOf(registry, value);
+        if (id != null) return ResourceKey.create(registry, id);
+        once("unregistered_" + registry.location().getPath(), "A biome modification passes an object no mod registered in code; it is left out ("
+                + registry.location().getPath() + ")");
+        return null;
+    }
+
+    /** 1.16's surface builder of a biome: since 1.18 the surface is a rule of the dimension's noise settings, which one biome cannot swap. */
+    public static void setBuiltInSurfaceBuilder(BiomeModificationContext.GenerationSettingsContext context, ConfiguredSurfaceBuilder1165 builder) {
+        once("surface_builder", "A biome modification sets a biome's surface builder; 1.21.1 has none, the surface stays");
+    }
+
+    /** 1.18 and older: a biome's category; 1.19 removed it (tags name the groups), so a new one has nowhere to go. */
+    public static void setCategory(BiomeModificationContext context, BiomeCategory1182 category) {
+        once("biome_category", "A biome modification sets a biome's category; 1.21.1 biomes have none");
+    }
+
+    /** 1.18 and older: whether a player's first spawn may be in the biome; 1.21.1 picks the spawn by climate. */
+    public static void setPlayerSpawnFriendly(BiomeModificationContext.SpawnSettingsContext context, boolean friendly) {
+        once("player_spawn_friendly", "A biome modification sets whether players may first spawn in a biome; 1.21.1 has no such setting");
+    }
+
+    private static void once(String what, String message) {
+        if (UNKNOWN.add(ResourceLocation.fromNamespaceAndPath("legacyconnector", what))) LOG.warn(message);
     }
 
     /** The biome whose modifiers run on this thread ({@link #add}): since 1.16 a structure lists its biomes, and the context does not name its biome. */

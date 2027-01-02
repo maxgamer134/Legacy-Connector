@@ -35,6 +35,8 @@ public final class SheetCutter {
 
     private final Set<String> sheets = new TreeSet<>();
     private final Set<String> singles = new TreeSet<>();
+    /** What stands before the number of sheets whose names the code puts together ({@code "/gui/items" + n + ".png"}). */
+    private final Set<String> numbered = new TreeSet<>();
     /** Whether the jar has animated tiles (a TextureFX subclass, or tiles written with OpenGL): they draw into tiles that are blank in the sheet, which are then cut too. */
     private boolean animated;
 
@@ -46,6 +48,7 @@ public final class SheetCutter {
             for (MethodNode method : node.methods) {
                 if (method.instructions == null) continue;
                 boolean getter = method.name.equals("getTextureFile");
+                numberedNames(method);
                 String[] recent = new String[6];
                 java.util.List<String> arrayLiterals = new java.util.ArrayList<>();
                 int seen = 0;
@@ -99,6 +102,37 @@ public final class SheetCutter {
             }
         }
         for (String v : VANILLA) sheets.remove(normalize(v));
+    }
+
+    /**
+     * Sheet names put together around a number have no literal ending in .png: {@code "/terrain" + n + ".png"} in the method itself, or the prefix handed to the
+     * runtime's {@code EditedMembers} by what the loader generates from a jar mod's edits.
+     */
+    private void numberedNames(MethodNode method) {
+        String prefix = null, appended = null;
+        for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            if (insn instanceof LdcInsnNode ldc && ldc.cst instanceof String s) {
+                if (appended != null && s.equals(".png")) numbered.add(normalize(appended));
+                if (s.indexOf('/') >= 0) prefix = s;
+                appended = null;
+            } else if (insn instanceof MethodInsnNode call) {
+                if (call.owner.endsWith("/bridge/EditedMembers") && call.name.startsWith("sheet")) {
+                    if (prefix != null) numbered.add(normalize(prefix));
+                } else if (call.owner.equals("java/lang/StringBuilder") && call.name.equals("append") && call.desc.startsWith("(I)")) {
+                    appended = prefix;
+                }
+            }
+        }
+    }
+
+    private boolean numberedSheet(String key) {
+        if (!key.endsWith(".png")) return false;
+        for (String prefix : numbered) {
+            // a number of its own: the sheet without one is named by a literal, or is the game's
+            // (a prefix may be a whole file name: an edited member may hand over the full path)
+            if (key.startsWith(prefix) && key.length() - 4 > prefix.length() && key.substring(prefix.length(), key.length() - 4).matches("[0-9]+")) return true;
+        }
+        return false;
     }
 
     /**
@@ -161,7 +195,7 @@ public final class SheetCutter {
     }
 
     public boolean found() {
-        return !sheets.isEmpty() || !singles.isEmpty();
+        return !sheets.isEmpty() || !singles.isEmpty() || !numbered.isEmpty();
     }
 
     public Set<String> sheets() {
@@ -173,14 +207,16 @@ public final class SheetCutter {
         Map<String, byte[]> out = new LinkedHashMap<>();
         for (var e : other.entrySet()) {
             String key = normalize(e.getKey());
-            boolean sheet = sheets.contains(key) || relativeSheet(key);
+            boolean sheet = sheets.contains(key) || relativeSheet(key), numberedOne = numberedSheet(key);
             boolean single = singles.contains(key);
-            if (!sheet && !single && !conventionalName(key)) continue;
+            if (!sheet && !single && !numberedOne && !conventionalName(key)) continue;
             try {
                 BufferedImage image = ImageIO.read(new ByteArrayInputStream(e.getValue()));
                 if (image == null) continue;
                 // a sheet whose path the code builds at run time (BuildCraft: DefaultProps + "blocks.png"): by its conventional name and 256x256 size
                 if (!sheet && !single && conventionalName(key) && image.getWidth() == 256 && image.getHeight() == 256) sheet = true;
+                // numbered files are also animation frames and the like: a sheet of 16 by 16 tiles is square and no smaller than the game's
+                if (!sheet && numberedOne && image.getWidth() >= 256 && image.getHeight() == image.getWidth()) sheet = true;
                 if (single) {
                     out.put("assets/legacy147/textures/blocks/override/" + slug(key) + ".png", e.getValue());
                 }

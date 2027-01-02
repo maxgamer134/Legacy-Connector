@@ -1875,6 +1875,7 @@ public final class Mc1201Migration {
         Type[] newParams = newSam.getArgumentTypes();
         String[] conv = row.length > 4 ? row[4].split(",") : new String[0];
         String[] sources = row.length > 5 ? row[5].split(",") : null;
+        if (sources == null && oldParams.length == 0) sources = new String[0];   // the old method took nothing: whatever the new one gets is left alone
         if (sources == null && oldParams.length != newParams.length) return false;
         if (sources != null && sources.length != oldParams.length) return false;
         Type[] captured = Type.getArgumentTypes(d.desc);
@@ -1935,10 +1936,7 @@ public final class Mc1201Migration {
                     }
                 }
                 int at = captured.length + i;
-                if (!src.equals("-") && at < implArgs.length && (implArgs[at].getSort() == Type.OBJECT || implArgs[at].getSort() == Type.ARRAY)
-                        && !implArgs[at].equals(onStack) && !implArgs[at].getInternalName().equals("java/lang/Object")) {
-                    a.visitTypeInsn(Opcodes.CHECKCAST, implArgs[at].getInternalName());
-                }
+                if (at < implArgs.length) adaptArgument(a, onStack, implArgs[at], !src.equals("-"));
             }
         }
         for (int i = 0; sources == null && i < newParams.length; i++) {
@@ -1957,10 +1955,7 @@ public final class Mc1201Migration {
                 onStack = oldParams[i];
             }
             int at = captured.length + i;
-            if (at < implArgs.length && (implArgs[at].getSort() == Type.OBJECT || implArgs[at].getSort() == Type.ARRAY) && !implArgs[at].equals(onStack)
-                    && !implArgs[at].getInternalName().equals("java/lang/Object")) {
-                a.visitTypeInsn(Opcodes.CHECKCAST, implArgs[at].getInternalName());
-            }
+            if (at < implArgs.length) adaptArgument(a, onStack, implArgs[at], true);
         }
         a.visitMethodInsn(op, impl.getOwner(), impl.getName(), impl.getDesc(), impl.isInterface());
         String rc = sources != null ? (conv.length > 0 ? conv[0] : "-") : conv.length > newParams.length ? conv[newParams.length] : "-";
@@ -1982,6 +1977,15 @@ public final class Mc1201Migration {
     }
 
     /**
+     * The value on the stack as the implementation's parameter takes it, as the metafactory made it: boxed, unboxed or widened when either side is a
+     * primitive ({@code function::apply} of a factory with an {@code int} parameter passes an {@code Integer}), otherwise cast when {@code cast} asks.
+     */
+    private static void adaptArgument(MethodNode m, Type from, Type to, boolean cast) {
+        if (from.getSort() < Type.ARRAY || to.getSort() < Type.ARRAY) adaptResult(m, from, to);
+        else if (cast && !to.equals(from) && !to.getInternalName().equals("java/lang/Object")) m.visitTypeInsn(Opcodes.CHECKCAST, to.getInternalName());
+    }
+
+    /**
      * The conversions of a method reference's result that the metafactory did itself (an {@code int} method for a {@code float} interface, boxing,
      * unboxing, a dropped result): the generated adapter returns the value itself, and without them the verifier rejects the whole class.
      */
@@ -1993,7 +1997,11 @@ public final class Mc1201Migration {
         }
         boolean fromObject = from.getSort() >= Type.ARRAY;
         boolean toObject = to.getSort() >= Type.ARRAY;
-        if (fromObject && toObject) return;
+        if (fromObject && toObject) {
+            // a generic implementation answers Object (factory::apply); the metafactory cast it to the interface's type
+            if (!to.getDescriptor().equals("Ljava/lang/Object;")) m.visitTypeInsn(Opcodes.CHECKCAST, to.getInternalName());
+            return;
+        }
         var g = new org.objectweb.asm.commons.GeneratorAdapter(Opcodes.ASM9, m, m.access, m.name, m.desc) { };
         if (fromObject) g.unbox(to);
         else if (toObject) g.valueOf(from);

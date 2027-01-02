@@ -1,5 +1,6 @@
 # Types of Fabric API 0.92 (1.20.1) that Forgified Fabric API for 1.21.1 no longer has, and the layer's stand-in of the same shape. Renamed before the 1.20.1
 # pipeline reads the mod, which puts java/lang/Object where a type is gone. The rows of forward/fabric-1.20.1/mc-classes.tsv come after the pipeline.
+net/fabricmc/fabric/api/client/model/ModelAppender	org/kylebeep/legacyconnector/fabric/v1_20_1/LegacyModelAppender
 net/fabricmc/fabric/api/client/model/ModelResourceProvider	org/kylebeep/legacyconnector/fabric/v1_20_1/LegacyModelResourceProvider
 net/fabricmc/fabric/api/client/model/ModelVariantProvider	org/kylebeep/legacyconnector/fabric/v1_20_1/LegacyModelVariantProvider
 net/fabricmc/fabric/api/client/model/ModelProviderContext	org/kylebeep/legacyconnector/fabric/v1_20_1/LegacyModelProviderContext
@@ -9,3 +10,10 @@ net/fabricmc/fabric/api/client/screenhandler/v1/ScreenRegistry$Factory	net/minec
 # Mod Menu until 1.16.5 had another package; the two interfaces a mod uses are the same. Mod Menu itself is the 1.21.1 build.
 io/github/prospector/modmenu/api/ModMenuApi	com/terraformersmc/modmenu/api/ModMenuApi
 io/github/prospector/modmenu/api/ConfigScreenFactory	com/terraformersmc/modmenu/api/ConfigScreenFactory
+# --- Fabric API 1.16.5 types gone since 1.17/1.18: the dynamic tool of fabric-tool-attribute-api
+net/fabricmc/fabric/api/tool/attribute/v1/DynamicAttributeTool	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyDynamicAttributeTool
+# --- container v0 of fabric-containers-v0, gone since 1.17
+net/fabricmc/fabric/api/container/ContainerProviderRegistry	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyContainerProviderRegistry
+net/fabricmc/fabric/api/container/ContainerFactory	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyContainerFactory
+net/fabricmc/fabric/api/client/screen/ScreenProviderRegistry	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyScreenProviderRegistry
+net/fabricmc/fabric/api/client/screen/ContainerScreenFactory	org/kylebeep/legacyconnector/fabric/v1_16_5/LegacyContainerScreenFactory

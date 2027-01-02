@@ -1,0 +1,27 @@
+# A client joined to a DEDICATED server with NeoForge 1.20.4 mods that have payloads of their own: both sides register them (play, and configuration or both
+# phases), and the client joins, is in the world, and joins again. A failed expect does not end the run.
+#   cobaltconfig   a payload of both phases and a configuration task
+#   collective     a payload of both phases
+#   balm           play payloads with reply handlers
+#   SEARCH_EXTRA=<test jars> MINECRAFT_EULA=true tools/dev/verify-client.sh join-server-1204
+mods: 1.20.4 cobaltconfig-1.20.4-1.0.1.jar
+mods: 1.20.4 balm-neoforge-1.20.4-9.0.9.jar
+mods: 1.20.4 collective-1.20.4-7.64.jar
+world: minecraft:flat
+server:
+failures: all
+expect ^LOADED true true true$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();return 'LOADED '+L.isLoaded('cobaltconfig')+' '+L.isLoaded('balm')+' '+L.isLoaded('collective');})()
+connect
+wait 100
+expect within 60 ^IN true$ :: 'IN '+(mc.getSingleplayerServer()==null&&mc.player!=null&&mc.getConnection()!=null)
+serverexpect within 30 ^PLAYERS 1$ :: 'PLAYERS '+server.getPlayerList().getPlayerCount()
+cmd /gamemode creative @s
+cmd /give @s minecraft:stone 3
+serverexpect within 30 ^STONE 3$ :: (function(){var i=server.getPlayerList().getPlayers().get(0).getInventory(),n=0;for(var j=0;j<i.getContainerSize();j++){var s=i.getItem(j);if((''+s.getItem())=='minecraft:stone')n+=s.getCount();}return 'STONE '+n;})()
+shot joined
+connect
+wait 100
+expect within 60 ^IN true$ :: 'IN '+(mc.getSingleplayerServer()==null&&mc.player!=null&&mc.getConnection()!=null)
+serverexpect within 30 ^PLAYERS 1$ :: 'PLAYERS '+server.getPlayerList().getPlayerCount()
+logabsent could not be registered|NoSuchMethodError|AbstractMethodError|NoClassDefFoundError|SoftLinkException|Network Protocol Error|Cannot send clientbound|Internal Exception
+serverlogabsent could not be registered|NoSuchMethodError|AbstractMethodError|NoClassDefFoundError|SoftLinkException|Internal Exception|Exception ticking world

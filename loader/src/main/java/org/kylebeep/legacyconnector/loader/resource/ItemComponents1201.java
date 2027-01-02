@@ -379,11 +379,30 @@ final class ItemComponents1201 {
         }
         JsonObject modifier = new JsonObject();
         modifier.addProperty("type", attribute);
-        modifier.addProperty("id", BASE_MODIFIER_IDS.getOrDefault(uuid.toString(), "legacy:" + uuid));
+        modifier.addProperty("id", modifierId(uuid));
         modifier.add("amount", new JsonPrimitive(amount.value()));
         modifier.addProperty("operation", MODIFIER_OPERATIONS[(int) (long) operation]);
         if (slot != null) modifier.addProperty("slot", slot);
         return modifier;
+    }
+
+    /** The 1.21.1 modifier id of a modifier 1.20.x knew by its uuid. */
+    static String modifierId(java.util.UUID uuid) {
+        return BASE_MODIFIER_IDS.getOrDefault(uuid.toString(), "legacy:" + uuid);
+    }
+
+    /** A uuid as JSON data wrote it: four ints, or text; null when it is neither. */
+    static java.util.UUID jsonUuid(com.google.gson.JsonElement e) {
+        try {
+            if (e instanceof com.google.gson.JsonArray ints && ints.size() == 4) {
+                long[] p = new long[4];
+                for (int i = 0; i < 4; i++) p[i] = ints.get(i).getAsInt() & 0xffffffffL;
+                return new java.util.UUID(p[0] << 32 | p[1], p[2] << 32 | p[3]);
+            }
+            return e instanceof JsonPrimitive text ? java.util.UUID.fromString(text.getAsString()) : null;
+        } catch (IllegalArgumentException | UnsupportedOperationException ex) {
+            return null;
+        }
     }
 
     private static String attributeId(String name) {

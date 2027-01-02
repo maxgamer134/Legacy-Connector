@@ -26,9 +26,15 @@ public final class LegacyJar {
     public LegacyVersion sourceVersion;
     /**
      * A release between two versions the layer hosts that has a stage of its own in front of 1.20.1 ("1.19.3", "1.19.4"; {@code transform.ForwardStage});
-     * {@link #sourceVersion} is {@link LegacyVersion#V1_19_2} for it, whose data and runtime handling it shares. Null otherwise.
+     * {@link #sourceVersion} is {@link LegacyVersion#V1_19_2} for it, whose data and runtime handling it shares. A release of 1.20.2 to 1.20.6
+     * ({@link Mc120xJars}) has no {@link #sourceVersion}: its data and runtime handling are 1.20.1's. Null otherwise.
      */
     public String release;
+
+    /** The Minecraft release the jar was made for, as its version folder names it. */
+    public String madeFor() {
+        return Mc120xJars.isRelease(release) ? release : (sourceVersion != null ? sourceVersion : version).id();
+    }
     /** The release next to {@link #version} whose obfuscation the jar uses ("1.4.5", "1.5.1"; {@code transform.NeighbourNames}), or null. */
     public String neighbour;
     /** Declared minimum source release for versions sharing one shim generation (e.g. 1.18.0/1.18.1/1.18.2). */

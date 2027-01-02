@@ -1,0 +1,105 @@
+# Techguns 1.12.2, the guns and items drawn: in the inventory, on the ground, in third person and in the first person of a left-handed look down.
+# judge: looks-inventory: every icon its own gun, ammunition or armour picture (no missing-texture squares, no empty slot among the 18 given);
+# judge: looks-ground: the same things lying as 3D guns or flat icons; looks-third-<gun>: the player aiming the gun with it in the hand.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/techguns1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function/function$ :: typeof R.client+'/'+typeof T.give
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -12 148 -12 12 148 14 minecraft:stone
+cmd /fill -12 149 -12 12 162 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 4
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+cmd /give @s techguns:ak47
+cmd /give @s techguns:m4
+cmd /give @s techguns:pistol
+cmd /give @s techguns:combatshotgun
+cmd /give @s techguns:rocketlauncher
+cmd /give @s techguns:grenadelauncher
+cmd /give @s techguns:lasergun
+cmd /give @s techguns:minigun
+cmd /give @s techguns:flamethrower
+cmd /give @s techguns:boltaction
+cmd /give @s techguns:as50
+cmd /give @s techguns:fraggrenade
+cmd /give @s techguns:stielgranate
+cmd /give @s techguns:chainsaw
+cmd /give @s techguns:miningdrill
+cmd /give @s techguns:sonicshotgun
+cmd /give @s techguns:teslagun
+cmd /give @s techguns:gaussrifle
+expect ^SLOTS 18 :: R.onServer(function(p){var n=0,bad=[];for(var i=0;i<36;i++){var t=p.getInventory().getItem(i);if(!t.isEmpty()&&R.id(t).indexOf('techguns:')===0)n++;}return 'SLOTS '+n;})
+inv
+wait 20
+shot looks-inventory
+close
+cmd /item replace entity @s weapon.mainhand with techguns:ak47
+slot 0
+js R.camera('THIRD_PERSON_FRONT')
+wait 15
+shot looks-third-ak47
+js R.camera('THIRD_PERSON_BACK')
+wait 10
+shot looks-back-ak47
+js R.camera('FIRST_PERSON')
+cmd /item replace entity @s weapon.mainhand with techguns:rocketlauncher
+slot 0
+js R.camera('THIRD_PERSON_FRONT')
+wait 15
+shot looks-third-rocketlauncher
+js R.camera('THIRD_PERSON_BACK')
+wait 10
+shot looks-back-rocketlauncher
+js R.camera('FIRST_PERSON')
+cmd /item replace entity @s weapon.mainhand with techguns:lasergun
+slot 0
+js R.camera('THIRD_PERSON_FRONT')
+wait 15
+shot looks-third-lasergun
+js R.camera('THIRD_PERSON_BACK')
+wait 10
+shot looks-back-lasergun
+js R.camera('FIRST_PERSON')
+cmd /item replace entity @s weapon.mainhand with techguns:minigun
+slot 0
+js R.camera('THIRD_PERSON_FRONT')
+wait 15
+shot looks-third-minigun
+js R.camera('THIRD_PERSON_BACK')
+wait 10
+shot looks-back-minigun
+js R.camera('FIRST_PERSON')
+cmd /clear @s
+cmd /kill @e[type=minecraft:item]
+cmd /summon minecraft:item -2.5 149 2.5 {Item:{id:"techguns:ak47",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item -1.5 149 2.5 {Item:{id:"techguns:m4",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item -0.5 149 2.5 {Item:{id:"techguns:pistol",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item 0.5 149 2.5 {Item:{id:"techguns:combatshotgun",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item 1.5 149 2.5 {Item:{id:"techguns:rocketlauncher",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item 2.5 149 2.5 {Item:{id:"techguns:grenadelauncher",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item -2.5 149 3.5 {Item:{id:"techguns:lasergun",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item -1.5 149 3.5 {Item:{id:"techguns:minigun",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item -0.5 149 3.5 {Item:{id:"techguns:flamethrower",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item 0.5 149 3.5 {Item:{id:"techguns:boltaction",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item 1.5 149 3.5 {Item:{id:"techguns:as50",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item 2.5 149 3.5 {Item:{id:"techguns:fraggrenade",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item -2.5 149 4.5 {Item:{id:"techguns:stielgranate",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item -1.5 149 4.5 {Item:{id:"techguns:chainsaw",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item -0.5 149 4.5 {Item:{id:"techguns:miningdrill",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item 0.5 149 4.5 {Item:{id:"techguns:sonicshotgun",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item 1.5 149 4.5 {Item:{id:"techguns:teslagun",count:1},PickupDelay:32767s,Age:-32768s}
+cmd /summon minecraft:item 2.5 149 4.5 {Item:{id:"techguns:gaussrifle",count:1},PickupDelay:32767s,Age:-32768s}
+wait 40
+cmd /tp @s 0.5 151 -0.5 0 45
+wait 20
+expect ^ITEMS 18$ :: R.onServer(function(p){return 'ITEMS '+T.mobs(p,function(e){return T.kind(e)==='minecraft:item';}).length;})
+shot looks-ground
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

@@ -308,6 +308,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
             return chunk;
         }
         copyInto(chunk, generated.mcc$blocks(), generated.mcc$meta(), generated.mcc$arrayHeight(), additive);
+        org.kylebeep.legacyconnector.core.DoorHalves.pairAll(chunk);
         org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.intoChunk(chunk, generated);
         if (chunk instanceof net.minecraft.world.level.chunk.ProtoChunk proto) org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.intoChunk(proto, generated);
         if (!additive && getBiomeSource() instanceof LegacyBiomeSource source) {

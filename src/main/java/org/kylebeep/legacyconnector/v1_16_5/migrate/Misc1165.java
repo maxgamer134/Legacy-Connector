@@ -520,6 +520,19 @@ public final class Misc1165 {
         return bucket.getItem() instanceof net.minecraft.world.item.BucketItem b ? b.content : net.minecraft.world.level.material.Fluids.EMPTY;
     }
 
+    /**
+     * {@code IWaterLoggable.super.takeLiquid}: the old interface's own default (1.16), done here. Asking the block again ({@link #takeLiquid}) reaches the
+     * override that made the super call, through its {@code pickupBlock} bridge, without end.
+     */
+    public static net.minecraft.world.level.material.Fluid takeLiquidDefault(net.minecraft.world.level.block.BucketPickup pickup,
+            net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockState state) {
+        if (!state.getOptionalValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED).orElse(false)) {
+            return net.minecraft.world.level.material.Fluids.EMPTY;
+        }
+        level.setBlock(pos, state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, false), 3);
+        return net.minecraft.world.level.material.Fluids.WATER;
+    }
+
     /** Result of a legacy {@code takeLiquid} override as 1.17's {@code pickupBlock}: the fluid's bucket (empty for none). */
     public static ItemStack bucketOf(net.minecraft.world.level.material.Fluid fluid) {
         if (fluid == null || fluid == net.minecraft.world.level.material.Fluids.EMPTY) return ItemStack.EMPTY;

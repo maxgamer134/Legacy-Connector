@@ -35,6 +35,12 @@ public final class ArmorBridge1122 {
         bus.addListener((PlayerTickEvent.Post e) -> tick(e.getEntity()));
         bus.addListener((LivingIncomingDamageEvent e) -> {
             var entity = e.getEntity();
+            int old = oldPoints(entity);
+            if (old > 0 && !e.getSource().is(DamageTypeTags.BYPASSES_ARMOR)) {
+                var source = e.getSource();
+                e.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> oldArmor(entity, source, container, old));
+                return;
+            }
             for (var slot : SLOTS) {
                 if (legacy(entity, slot) instanceof ISpecialArmor) {
                     var source = e.getSource();
@@ -50,6 +56,30 @@ public final class ArmorBridge1122 {
     private static Item legacy(LivingEntity entity, EquipmentSlot slot) {
         var stack = entity.getItemBySlot(slot);
         return !stack.isEmpty() && stack.getItem() instanceof Legacy1122Item i ? i.legacy() : null;
+    }
+
+    /**
+     * The armour points of the worn plain pieces of 1.8 mods, which keep 1.8's rule as 1.7.10's do ({@code combat.legacyArmor}); 0 with none, or beside a
+     * special piece, whose own absorption then stands.
+     */
+    private static int oldPoints(LivingEntity entity) {
+        if (!org.kylebeep.legacyconnector.core.LegacyConfig.legacyArmor()) return 0;
+        int points = 0;
+        for (var slot : SLOTS) {
+            Item item = legacy(entity, slot);
+            if (item instanceof ISpecialArmor) return 0;
+            if (item instanceof ItemArmor armor && org.kylebeep.legacyconnector.v1_12_2.adapter.OldCombat189.of189(item)) points += armor.damageReduceAmount;
+        }
+        return points;
+    }
+
+    /** What the armour step takes: the other armour by the game's formula, then 4% of the rest for each point of the old pieces. */
+    private static float oldArmor(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, DamageContainer container, int old) {
+        float before = container.getNewDamage();
+        float others = Math.max(0, entity.getArmorValue() - old);
+        float toughness = (float) entity.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS);
+        float left = net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(entity, before, source, others, toughness);
+        return before - org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyArmor1710.afterPoints(left, old);
     }
 
     /**

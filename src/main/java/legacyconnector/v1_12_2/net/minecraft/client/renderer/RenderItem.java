@@ -336,6 +336,12 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
         itemModelMesher.register(itm, subType, new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation(identifier, "inventory"));
     }
 
+    /** {@link #registerItem} for a block's item; a block without one has nothing to show. */
+    public void registerBlock(legacyconnector.v1_12_2.net.minecraft.block.Block blk, int subType, String identifier) {
+        var item = legacyconnector.v1_12_2.net.minecraft.item.Item.getItemFromBlock(blk);
+        if (item != null) registerItem(item, subType, identifier);
+    }
+
     /** Draws a stack with the given model under a display transform, at the current matrix. */
     public void renderItemModel(ItemStack stack, IBakedModel bakedmodel, ItemCameraTransforms.TransformType transform, boolean leftHanded) {
         if (stack == null || stack.isEmpty() || bakedmodel == null) return;

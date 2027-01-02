@@ -74,4 +74,26 @@ public class RegisterGuiOverlaysEvent extends Event implements IModBusEvent {
         ResourceLocation id = named(name, overlay);
         delegate.registerAboveAll(id, layer(id, overlay));
     }
+
+    /* NeoForge 20.4 took the overlay's whole id where Forge 1.20.1 took its path. */
+
+    public void registerBelowAll(ResourceLocation id, IGuiOverlay overlay) {
+        legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.GuiOverlayManager.mcc$registered(id, overlay);
+        delegate.registerBelowAll(id, layer(id, overlay));
+    }
+
+    public void registerBelow(ResourceLocation other, ResourceLocation id, IGuiOverlay overlay) {
+        legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.GuiOverlayManager.mcc$registered(id, overlay);
+        delegate.registerBelow(layerOf(other), id, layer(id, overlay));
+    }
+
+    public void registerAbove(ResourceLocation other, ResourceLocation id, IGuiOverlay overlay) {
+        legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.GuiOverlayManager.mcc$registered(id, overlay);
+        delegate.registerAbove(layerOf(other), id, layer(id, overlay));
+    }
+
+    public void registerAboveAll(ResourceLocation id, IGuiOverlay overlay) {
+        legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.GuiOverlayManager.mcc$registered(id, overlay);
+        delegate.registerAboveAll(id, layer(id, overlay));
+    }
 }

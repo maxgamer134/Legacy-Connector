@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -58,6 +59,30 @@ public abstract class LegacyPropertyMatcher1201 {
         List<LegacyPropertyMatcher1201> out = new ArrayList<>(predicate.properties().size());
         for (StatePropertiesPredicate.PropertyMatcher m : predicate.properties()) out.add(of(m));
         return out;
+    }
+
+    /**
+     * 1.20.1's {@code StatePropertiesPredicate.Builder.matchers}, a list a mod adds its own matchers to (a range it builds itself): a view of 1.21.1's
+     * builder, which takes additions at its end.
+     */
+    public static List<Object> builderMatchers(StatePropertiesPredicate.Builder builder) {
+        return new AbstractList<Object>() {
+            @Override
+            public Object get(int index) {
+                return of(builder.matchers.build().get(index));
+            }
+
+            @Override
+            public int size() {
+                return builder.matchers.build().size();
+            }
+
+            @Override
+            public boolean add(Object matcher) {
+                builder.matchers.add(matcher instanceof LegacyPropertyMatcher1201 legacy ? legacy.toModern() : (StatePropertiesPredicate.PropertyMatcher) matcher);
+                return true;
+            }
+        };
     }
 
     /** {@code new StatePropertiesPredicate(list)} with 1.20.1 matchers (1.21.1 ones in the list pass as they are). */

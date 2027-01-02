@@ -421,6 +421,7 @@ public final class RecipeBridge {
                     dropRecorded(spec, "an ingredient cannot be expressed (missing item or empty ore name)" + culprit(spec));
                     continue;
                 }
+                if (!org.kylebeep.legacyconnector.core.recipe.CraftingSize.fits(json)) continue; // it never matched in the old game either
                 String ns = switch (spec) {
                     case Shaped s -> s.owner;
                     case Shapeless s -> s.owner;

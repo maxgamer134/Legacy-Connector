@@ -1,0 +1,33 @@
+# KyleBeep/Legacy-Connector#103 (koonfam, 2026-12-27): with PortalMod 1.3.2 (1.16.5) beside Legends 8.6.2 (1.7.10), space does nothing after the first ascent in an
+# Iron Man suit. The code does not show why, so this is the ascent of legends1710-thrusters with both mods, and it prints the states the flight asks for.
+mods: 1.7.10 1Legends-1.7.10-8.6.2
+mods: 1.16.5 portalmod-1.3.2-forge-1.16.5
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 20
+cmd /gamemode survival @s
+expect ^WORN true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var M=Java.type('com.tihyo.superheroes.characters.ironman.Mark3'),S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),E=Java.type('net.minecraft.world.entity.EquipmentSlot'),p=server.getPlayerList().getPlayers().get(0);p.setItemSlot(E.HEAD,new S(M.ironManHelmet).mcc$modern());p.setItemSlot(E.CHEST,new S(M.ironManChest).mcc$modern());p.setItemSlot(E.LEGS,new S(M.ironManLegs).mcc$modern());p.setItemSlot(E.FEET,new S(M.ironManBoots).mcc$modern());return 'WORN '+!p.getItemBySlot(E.CHEST).isEmpty();}})).get()
+wait 100
+expect within 60 ^FLIGHT true grounded false energy [1-9]\d+ :: (function(){var P=Java.type('com.tihyo.legends.management.PlayerHelper'),I=Java.type('com.tihyo.superheroes.management.ironman.IronMan'),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player);return 'FLIGHT '+P.hasFlight(v)+' grounded '+P.isGrounded(v)+' energy '+I.getEnergy(v,v.getCurrentArmor(2));})()
+forcekey 57 on
+jump 30
+expect ^FIRST true :: (function(){var y=mc.player.getY()+60;return 'FIRST '+(y>8)+' height '+y;})()
+forcekey 57 off
+wait 60
+expect ^HOVER true :: (function(){var y=mc.player.getY()+60,o=mc.player.getDeltaMovement().y;Java.type('java.lang.System').setProperty('lc.hover',''+y);return 'HOVER '+(y>6)+' height '+y+' motion '+o;})()
+# from the first tick with space held: before the tick, right after the mods' LivingUpdate (what Legends added, and what its flight asks), and after the move
+js (function(){var S=Java.type('java.lang.System'),L=new (Java.type('java.util.ArrayList'))(),B=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS,P=Java.type('net.neoforged.bus.api.EventPriority'),K=Java.type('legacyconnector.v1_7_10.org.lwjgl.input.Keyboard'),H=Java.type('com.tihyo.legends.management.LegendsHelper'),Q=Java.type('com.tihyo.legends.management.PlayerHelper'),T=Java.type('com.tihyo.legends.abilities.StatHelper'),W=Java.type('com.tihyo.legends.abilities.Stat'),R=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity');S.getProperties().put('lc.trace',L);function rec(tag,p){if(!p.level().isClientSide||p.getId()!=mc.player.getId()||L.size()>=30||(L.size()==0&&!K.isKeyDown(57)))return;var v=R.wrap(p),m=p.getDeltaMovement(),t=tag+' '+p.tickCount+' y '+(p.getY()+60).toFixed(4)+' vy '+m.y.toFixed(4)+' space '+K.isKeyDown(57);if(tag=='living')t+=' legacy '+Number(E.mcc$get$motionY(v)).toFixed(4)+' flight '+Q.hasFlight(v)+' grounded '+Q.isGrounded(v)+' cantMove '+Q.cantMove(v)+' swinging '+T.isAbilityActive(v,W.swinging)+' gliding '+Q.isGliding(v)+' isFlying '+v.capabilities.isFlying+' menu '+!H.isNotInMenu();if(tag=='after')t+=' vcol '+p.verticalCollision+' ground '+p.onGround();L.add(t)}B.addListener(P.LOWEST,false,Java.type('net.neoforged.neoforge.event.tick.EntityTickEvent$Pre').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){rec('before',e.getEntity());}}));Java.type('org.kylebeep.legacyconnector.core.PlayerLivingUpdate').add(new (Java.type('java.util.function.Predicate'))({test:function(p){rec('living',p);return false;}}));B.addListener(P.LOWEST,false,Java.type('net.neoforged.neoforge.event.tick.EntityTickEvent$Post').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){rec('after',e.getEntity());}}));return 'recording';})()
+forcekey 57 on
+jump 20
+expect ^SECOND true :: (function(){var P=Java.type('com.tihyo.legends.management.PlayerHelper'),H=Java.type('com.tihyo.legends.management.LegendsHelper'),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),K=Java.type('legacyconnector.v1_7_10.org.lwjgl.input.Keyboard'),y=mc.player.getY()+60,h=Number(Java.type('java.lang.System').getProperty('lc.hover'));return 'SECOND '+(y>h+5)+' height '+y+' from '+h+' motion '+mc.player.getDeltaMovement().y+' ground '+mc.player.onGround()+' space '+K.isKeyDown(57)+' menu '+!H.isNotInMenu()+' flight '+P.hasFlight(v)+' grounded '+P.isGrounded(v)+' gliding '+P.isGliding(v)+' cantMove '+P.cantMove(v)+' slow '+Java.type('com.tihyo.legends.effects.LegendsEffects').hasSlowness(v)+' flying '+mc.player.getAbilities().flying+' flung '+mc.player.isFlinging();})()
+expect ^TRACE :: 'TRACE '+Java.type('java.lang.System').getProperties().get('lc.trace')
+forcekey 57 off
+wait 5
+# a motion given by hand: if the player rises by this, the move is not what holds it
+expect ^PUSH :: (function(){var V=Java.type('net.minecraft.world.phys.Vec3');Java.type('java.lang.System').setProperty('lc.push',''+mc.player.getY());mc.player.setDeltaMovement(new V(0,0.5,0));return 'PUSH from '+(mc.player.getY()+60);})()
+wait 3
+expect ^PUSHED :: 'PUSHED '+(mc.player.getY()-Number(Java.type('java.lang.System').getProperty('lc.push')))+' motion '+mc.player.getDeltaMovement().y+' server '+(server.getPlayerList().getPlayers().get(0).getY()+60)+' client '+(mc.player.getY()+60)

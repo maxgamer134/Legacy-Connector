@@ -82,8 +82,12 @@ class MovedMixinTargets1201Test {
                 assertFalse(methods.isEmpty(), owner + "." + name);
                 continue;
             }
-            assertEquals(1, methods.size(), owner + "." + name + (desc == null ? "" : desc) + " methods");
-            MethodNode m = methods.get(0);
+            // a row of the name alone beside rows of its overloads (RecipeManager.fromJson): those rows name every method the new owner has of the name
+            List<String> overloads = rows.stream().filter(r -> desc == null && r != row && r[1].equals(row[1]) && r[3].equals(owner) && r[2].startsWith(name + "(")
+                    && (r.length <= 5 || r[5].equals(name))).map(r -> r[2].substring(name.length())).sorted().toList();
+            if (overloads.size() > 1) assertEquals(overloads, methods.stream().map(x -> x.desc).sorted().toList(), owner + "." + name + " overloads");
+            else assertEquals(1, methods.size(), owner + "." + name + (desc == null ? "" : desc) + " methods");
+            for (MethodNode m : methods) {
             if (type.equals("=")) {
                 // the body moved unchanged: every call or field access on the old class is on this and follows to the new owner (Mixin1201.moveAtOwners)
                 for (AbstractInsnNode insn : m.instructions) {
@@ -108,7 +112,8 @@ class MovedMixinTargets1201Test {
                     Type stored = frames[i].getStack(frames[i].getStackSize() - 1).getType();
                     if (stored != null && stored.getDescriptor().equals(one)) stores++;
                 }
-                assertEquals(1, stores, owner + "." + name + " stores of " + one);
+                assertEquals(1, stores, owner + "." + name + m.desc + " stores of " + one);
+            }
             }
         }
     }

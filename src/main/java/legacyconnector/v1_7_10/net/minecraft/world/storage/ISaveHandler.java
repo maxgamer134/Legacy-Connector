@@ -18,6 +18,16 @@ public interface ISaveHandler {
     default void saveWorldInfo(WorldInfo info) {
     }
 
+    /** Saves the level data with the single player's own; a handler that keeps no player saves the level data. */
+    default void saveWorldInfoWithPlayer(WorldInfo info, legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound player) {
+        saveWorldInfo(info);
+    }
+
+    /** The chunk loader of a dimension's folder (the game's own handler: Anvil region files, which mods read to find that folder); none otherwise. */
+    default legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.IChunkLoader getChunkLoader(legacyconnector.v1_7_10.net.minecraft.world.WorldProvider provider) {
+        return null;
+    }
+
     File getMapFileFromName(String name);
 
     String getWorldDirectoryName();

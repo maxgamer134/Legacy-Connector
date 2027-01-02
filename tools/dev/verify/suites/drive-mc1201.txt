@@ -1,0 +1,16 @@
+# The automatic driver (docs/wiki/Diagnostics.md, "The driver") over 1.20.1, first half: machines and storage.
+# It uses everything they register and writes the log lines "DRIVE ..." (tools/dev/drive_report.py ranks them over several runs).
+# Jars pinned from other suites and scenes (jars/drive-mc1201.json), never committed.
+# property: legacyconnector.drive=true
+# expect-log: DRIVE DONE
+# reject-log: DRIVE FAILED: the
+1.20.1 thermal_foundation
+1.20.1 thermal_expansion
+1.20.1 thermal_dynamics
+1.20.1 thermal_cultivation
+1.20.1 redstone_arsenal
+1.20.1 ensorcellation
+1.20.1 cofh_core-1.20.1
+1.20.1 Mekanism-1.20.1-10
+1.20.1 ImmersiveEngineering-1.20.1-10.2.0
+1.20.1 ironfurnaces-1.20.1-4.1.6

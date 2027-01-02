@@ -40,12 +40,20 @@ class VanillaEnchantment1122Test {
         Vanilla1122.loadEffectsAndEnchantments();
         var names = new java.util.HashSet<String>();
         for (var e : legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.REGISTRY) {
-            if (!(e instanceof VanillaEnchantment1122)) continue;
+            // the game's own 30 by name, of whatever class: other tests in this JVM leave mods' enchantments here, some in "minecraft" without a name
+            var id = e.getRegistryName();
+            if (!"minecraft".equals(id.getNamespace()) || !VanillaEnchantment1122.SPECS.containsKey(id.getPath())) continue;
             names.add(e.getName());
             assertTrue(org.kylebeep.legacyconnector.core.VanillaLangKeys.modern(e.getName()) != null, e.getName());
         }
         assertEquals(30, names.size());
         assertTrue(names.contains("enchantment.damage.all"));
+        var silk = legacyconnector.v1_12_2.net.minecraft.init.Enchantments.SILK_TOUCH;
+        assertTrue(silk instanceof legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentUntouching);
+        assertTrue(legacyconnector.v1_12_2.net.minecraft.init.Enchantments.VANISHING_CURSE instanceof legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentVanishingCurse);
+        assertFalse(silk.isCompatibleWith(legacyconnector.v1_12_2.net.minecraft.init.Enchantments.FORTUNE));
+        assertFalse(silk.isCompatibleWith(legacyconnector.v1_12_2.net.minecraft.init.Enchantments.LOOTING));
+        assertTrue(silk.isCompatibleWith(legacyconnector.v1_12_2.net.minecraft.init.Enchantments.EFFICIENCY));
         assertTrue(legacyconnector.v1_12_2.net.minecraft.potion.Potion.REGISTRY.getKeys().size() >= 27);
     }
 

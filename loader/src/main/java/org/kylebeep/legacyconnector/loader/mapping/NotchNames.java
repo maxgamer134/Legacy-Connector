@@ -145,6 +145,25 @@ public final class NotchNames {
         return up;
     }
 
+    private Map<String, String> bySimple;
+
+    /**
+     * The packaged name of the game class with this simple name ({@code net/minecraft/client/gui/GuiScreen} for {@code GuiScreen}), null when no class has it or
+     * more than one does.
+     */
+    public synchronized String packagedBySimpleName(String simple) {
+        if (bySimple == null) {
+            Map<String, String> found = new HashMap<>();
+            for (String name : byMcp.keySet()) {
+                if (!name.startsWith("net/minecraft/") || name.startsWith("net/minecraft/src/") || name.indexOf('$') >= 0) continue;
+                found.merge(name.substring(name.lastIndexOf('/') + 1), name, (a, b) -> "");
+            }
+            bySimple = found;
+        }
+        String name = bySimple.get(simple);
+        return name == null || name.isEmpty() ? null : name;
+    }
+
     public boolean isEmpty() {
         return classes.isEmpty();
     }

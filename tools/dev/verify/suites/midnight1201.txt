@@ -1,0 +1,5 @@
+# The Midnight 1.20.1 (#853): its sound list, built by its library's data generation type, ends the class initializers of sounds and blocks when the
+# library's array generator is emptied. It carries its library (Cryptic Registry) and GeckoLib; SmartBrainLib's NeoForge 1.21.1 build.
+1.20.1 midnight-1.20.1-0.6.7.jar
+1.20.1 lucent-1.20.1-1.5.5.jar
+lib SmartBrainLib-neoforge-1.21.1-1.16.11.jar

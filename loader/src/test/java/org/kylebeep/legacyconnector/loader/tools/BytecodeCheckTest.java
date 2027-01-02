@@ -142,6 +142,27 @@ class BytecodeCheckTest implements Opcodes {
         return cw.toByteArray();
     }
 
+    private static byte[] withMethod(String name, String sup, int access) {
+        ClassWriter cw = new ClassWriter(0);
+        cw.visit(V17, ACC_PUBLIC, name, null, sup, null);
+        MethodVisitor mv = cw.visitMethod(access, "render", "()V", null, null);
+        mv.visitCode();
+        mv.visitInsn(RETURN);
+        mv.visitMaxs(0, 1);
+        mv.visitEnd();
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+
+    @Test
+    void overridingAFinalMethodIsReported() {
+        // through a class in between: the final method is the grandparent's (1.21.1's AbstractWidget.render below a stand-in)
+        BytecodeCheck c = check(withMethod("t/Widget", "java/lang/Object", ACC_PUBLIC | ACC_FINAL), kind("t/StandIn", "t/Widget", null, ACC_PUBLIC),
+                withMethod("t/Own", "t/StandIn", ACC_PUBLIC));
+        assertEquals(1, c.findingCount, c.groups.toString());
+        assertEquals("overrides final method t.Widget.render()V", c.groups.values().iterator().next().describe());
+    }
+
     @Test
     void classImplementingAClassIsReported() {
         // 1.20.1 BlockSource was an interface, 1.21.1's is a record: the mod class dies with IncompatibleClassChangeError while linking

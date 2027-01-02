@@ -39,9 +39,9 @@ class CapsGatherTest {
         }
     }
 
-    /** Answers every capability with the same object. */
+    /** Answers every capability with the same object (an energy store: for energy, an object of another type is passed over). */
     static final class Answering implements ICapabilityProvider {
-        final Object value = new Object();
+        final Object value = new net.neoforged.neoforge.energy.EnergyStorage(1);
 
         @Override
         @SuppressWarnings("unchecked")

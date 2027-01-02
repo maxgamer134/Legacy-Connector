@@ -8,6 +8,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
 
 /**
  * 1.19.2's {@code LootContext.Builder} (stage C renames the class to this one for 1.19.2 jars only): 1.20 split it into {@link LootParams.Builder}
@@ -16,7 +17,9 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
  * the builder vanilla passes ({@link Loot1192#wrap}).
  */
 public class LegacyLootContextBuilder1192 {
-    private final LootParams.Builder params;
+    private final LootParams.Builder builder;
+    /** The builder's own map under 1.19.2's name: a mod's mixin shadows it and puts a parameter in. */
+    private final java.util.Map<LootContextParam<?>, Object> params;
     @Nullable
     private RandomSource random;
     private long seed;
@@ -32,7 +35,8 @@ public class LegacyLootContextBuilder1192 {
     }
 
     LegacyLootContextBuilder1192(LootParams.Builder params) {
-        this.params = params;
+        this.builder = params;
+        this.params = ObfuscationReflectionHelper.getPrivateValue(LootParams.Builder.class, params, "params");
     }
 
     /**
@@ -62,18 +66,18 @@ public class LegacyLootContextBuilder1192 {
             net.minecraft.world.level.storage.loot.parameters.LootContextParams.ENCHANTMENT_ACTIVE);
 
     private <T> void copy(LootContext context, LootContextParam<T> param) {
-        params.withOptionalParameter(param, context.getParamOrNull(param));
+        builder.withOptionalParameter(param, context.getParamOrNull(param));
     }
 
     /** The 1.21.1 builder holding the parameters. */
     public LootParams.Builder params() {
         passLuck();
-        return params;
+        return builder;
     }
 
     private void passLuck() {
         if (luck != passedLuck) {
-            params.withLuck(luck);
+            builder.withLuck(luck);
             passedLuck = luck;
         }
     }
@@ -98,56 +102,63 @@ public class LegacyLootContextBuilder1192 {
     public LegacyLootContextBuilder1192 withLuck(float luck) {
         this.luck = luck;
         this.passedLuck = luck;
-        params.withLuck(luck);
+        builder.withLuck(luck);
         return this;
     }
 
     public <T> LegacyLootContextBuilder1192 withParameter(LootContextParam<T> param, T value) {
-        params.withParameter(param, value);
+        builder.withParameter(param, value);
         return this;
     }
 
+    /**
+     * Minecraft 1.13.2's {@code withPosition(pos)} (1.14: the {@code POSITION} parameter): the context's origin is the middle of that block.
+     */
+    public LegacyLootContextBuilder1192 func_204313_a(net.minecraft.core.BlockPos pos) {
+        return withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(pos));
+    }
+
     public <T> LegacyLootContextBuilder1192 withOptionalParameter(LootContextParam<T> param, @Nullable T value) {
-        params.withOptionalParameter(param, value);
+        builder.withOptionalParameter(param, value);
         return this;
     }
 
     public LegacyLootContextBuilder1192 withDynamicDrop(ResourceLocation id, LegacyDynamicDrop1192 drop) {
         // the context of the roll itself is not handed on in 1.21.1: one of the same parameters stands in for it
-        params.withDynamicDrop(id, LegacyDynamicDrop1192.host(drop,
+        builder.withDynamicDrop(id, LegacyDynamicDrop1192.host(drop,
                 () -> create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.EMPTY)));
         return this;
     }
 
     public ServerLevel getLevel() {
-        return params.getLevel();
+        return builder.getLevel();
     }
 
     public <T> T getParameter(LootContextParam<T> param) {
         // 1.18.2 and 1.19.2 threw this type and text for a missing one, 1.21.1 throws NoSuchElementException
-        T value = params.getOptionalParameter(param);
+        T value = builder.getOptionalParameter(param);
         if (value == null) throw new IllegalArgumentException("No parameter " + param);
         return value;
     }
 
     @Nullable
     public <T> T getOptionalParameter(LootContextParam<T> param) {
-        return params.getOptionalParameter(param);
+        return builder.getOptionalParameter(param);
     }
 
     /** The random a context made now uses: the one set, else one from the seed, else the level's (1.19.2's fallback). */
     RandomSource random() {
         if (random != null) return random;
-        return seed != 0L ? RandomSource.create(seed) : params.getLevel().getRandom();
+        return seed != 0L ? RandomSource.create(seed) : builder.getLevel().getRandom();
     }
 
     /** {@code builder.create(paramSet)}: the parameters checked against the set, then a 1.21.1 context with this builder's random. */
     public LootContext create(LootContextParamSet set) {
         passLuck();
         LootParams.Builder outer = CREATING.get();
-        CREATING.set(params);
+        CREATING.set(builder);
         try {
-            return new LootContext.Builder(params.create(set)).withOptionalRandomSource(random()).create(java.util.Optional.empty());
+            return new LootContext.Builder(builder.create(set)).withOptionalRandomSource(random()).create(java.util.Optional.empty());
         } finally {
             if (outer == null) CREATING.remove();
             else CREATING.set(outer);

@@ -55,6 +55,9 @@ configurations {
     mcpconfig1192
     mcpconfig1193
     mcpconfig1194
+    mcpconfig1202
+    mcpconfig1203
+    mcpconfig1204
     mcpconfig1182
     mcpconfig1181
     mcpconfig1171
@@ -172,6 +175,10 @@ dependencies {
     // Forge 1.19.3 and 1.19.4 mods (forward stages in front of 1.20.1, docs/wiki/In-Between-Versions.md)
     mcpconfig1193 pinned('mcpconfig1193')
     mcpconfig1194 pinned('mcpconfig1194')
+    // Forge 1.20.2 to 1.20.4 mods: SRG-named like 1.20.1's, their own ids on top of its table (1.20.5 and later run on Mojang names)
+    mcpconfig1202 pinned('mcpconfig1202')
+    mcpconfig1203 pinned('mcpconfig1203')
+    mcpconfig1204 pinned('mcpconfig1204')
     // Forge 1.18.2 mods (forward stage B, docs/wiki/Legacy-1.18.2.md): the 1.18.2 table goes under the 1.19.2 and 1.20.1 ones, built the same way
     mcpconfig1182 pinned('mcpconfig1182')
     // Forge 1.18 and 1.18.1 mods (forward stage B0, docs/wiki/Legacy-1.18.2.md): the ids 1.18.2 dropped keep their 1.18.1 names
@@ -607,7 +614,8 @@ def srgMojangTables = { String ver, String shortVer, org.gradle.api.artifacts.Co
     }
     // the ids MCPConfig handed to another member in 1.20.1: they keep this version's name (SrgMojangTable.loadChain, SrgIdentityChanges)
     // 1.16.5's func_/field_ ids never occur in a later table (1.17 renumbered every id as m_/f_), so none can have been handed to another member: an empty list
-    if (ver == '1.16.5' || ver == '1.16.1' || ver == '1.15.2' || ver == '1.14.4') {
+    if (ver == '1.16.5' || ver == '1.16.1' || ver == '1.15.2' || ver == '1.14.4' || ver.startsWith('1.20.')) {
+        // (1.20.2 to 1.20.4: the release's own table lies on top of 1.20.1's, so there is no id to protect)
         def emptyList = outDir.map { it.file("legacyconnector/mappings/${ver}/srg-identity-changes.tsv") }
         def none = tasks.register("genSrgIdentityChanges${shortVer}") {
             outputs.file(emptyList)
@@ -666,6 +674,33 @@ tasks.named('jar') {
     from(srgMojangDir1193) { include 'legacyconnector/mappings/1.19.3/srg-mojang.tsv', 'legacyconnector/mappings/1.19.3/srg-identity-changes.tsv' }
 }
 sourceSets.main.runtimeClasspath += files(srgMojangDir1193).builtBy(gen1193, 'genSrgIdentityChanges1193')
+// 1.20.2 (Forge 48): the release's SRG ids, built and packed like 1.19.2
+def gen1202 = srgMojangTables('1.20.2', '1202', configurations.mcpconfig1202,
+        'https://piston-data.mojang.com/v1/objects/5c292ff7d3161977041116698e295083fd5ec8f5/client.txt', '5c292ff7d3161977041116698e295083fd5ec8f5')
+def srgMojangDir1202 = layout.buildDirectory.dir('generated/srg-mojang-1202')
+tasks.named('jar') {
+    dependsOn gen1202, 'genSrgIdentityChanges1202'
+    from(srgMojangDir1202) { include 'legacyconnector/mappings/1.20.2/srg-mojang.tsv', 'legacyconnector/mappings/1.20.2/srg-identity-changes.tsv' }
+}
+sourceSets.main.runtimeClasspath += files(srgMojangDir1202).builtBy(gen1202, 'genSrgIdentityChanges1202')
+// 1.20.3 (Forge 49): the release's SRG ids, built and packed like 1.19.2
+def gen1203 = srgMojangTables('1.20.3', '1203', configurations.mcpconfig1203,
+        'https://piston-data.mojang.com/v1/objects/be76ecc174ea25580bdc9bf335481a5192d9f3b7/client.txt', 'be76ecc174ea25580bdc9bf335481a5192d9f3b7')
+def srgMojangDir1203 = layout.buildDirectory.dir('generated/srg-mojang-1203')
+tasks.named('jar') {
+    dependsOn gen1203, 'genSrgIdentityChanges1203'
+    from(srgMojangDir1203) { include 'legacyconnector/mappings/1.20.3/srg-mojang.tsv', 'legacyconnector/mappings/1.20.3/srg-identity-changes.tsv' }
+}
+sourceSets.main.runtimeClasspath += files(srgMojangDir1203).builtBy(gen1203, 'genSrgIdentityChanges1203')
+// 1.20.4 (Forge 49): the release's SRG ids, built and packed like 1.19.2
+def gen1204 = srgMojangTables('1.20.4', '1204', configurations.mcpconfig1204,
+        'https://piston-data.mojang.com/v1/objects/be76ecc174ea25580bdc9bf335481a5192d9f3b7/client.txt', 'be76ecc174ea25580bdc9bf335481a5192d9f3b7')
+def srgMojangDir1204 = layout.buildDirectory.dir('generated/srg-mojang-1204')
+tasks.named('jar') {
+    dependsOn gen1204, 'genSrgIdentityChanges1204'
+    from(srgMojangDir1204) { include 'legacyconnector/mappings/1.20.4/srg-mojang.tsv', 'legacyconnector/mappings/1.20.4/srg-identity-changes.tsv' }
+}
+sourceSets.main.runtimeClasspath += files(srgMojangDir1204).builtBy(gen1204, 'genSrgIdentityChanges1204')
 // 1.18.2 (forward stage B; Forge 40): built and packed like 1.19.2. Its identity changes are checked against 1.19.2 as well as 1.20.1.
 def gen1182 = srgMojangTables('1.18.2', '1182', configurations.mcpconfig1182,
         'https://piston-data.mojang.com/v1/objects/a661c6a55a0600bd391bdbbd6827654c05b2109c/client.txt', 'a661c6a55a0600bd391bdbbd6827654c05b2109c', ['1192'])
@@ -1357,6 +1392,9 @@ test {
     useJUnitPlatform()
     // test classes run in 2 JVMs (each class stays in one; capped by --max-workers): a one-file gate's tests took 61 s instead of 119 s. -PtestForks=N
     maxParallelForks = (project.findProperty('testForks') ?: '2').toString() as int
+    // Gradle gives 512 MB: the name tables and hierarchies of every supported version stay in memory for the whole run, and two whole runs of
+    // 2027-01-02 ended in "Java heap space" without a failed test
+    maxHeapSize = '1536m'
     dependsOn genBetaMappings, recordSrgMojangProvenance1201, auditIntermediaryBridge1201To1211, auditSrgObfuscatedBridge1201, auditSrgIntermediaryBridge1201To1211, gen1192, 'genSrgIdentityChanges1192', gen1193, 'genSrgIdentityChanges1193', gen1194, 'genSrgIdentityChanges1194', gen1182, 'genSrgIdentityChanges1182', gen1181, 'genSrgIdentityChanges1181', gen1171, 'genSrgIdentityChanges1171', gen1165, 'genSrgIdentityChanges1165', gen1161, 'genSrgIdentityChanges1161', gen1152, 'genSrgIdentityChanges1152', gen1144, 'genSrgIdentityChanges1144', gen1132
     classpath += files(betaMappingsDir, srgMojangDir, srgMojangDir1192, srgMojangDir1193, srgMojangDir1194, srgMojangDir1182, srgMojangDir1181, srgMojangDir1171, srgMojangDir1165, srgMojangDir1161, srgMojangDir1152, srgMojangDir1144, srgMojangDir1132)
     // -PtestTables (tools/dev/gate.sh): the name tables of 1.0 to 1.6.3 on the test classpath only. -Pmappings125 also packs them into the loader jar.

@@ -187,3 +187,5 @@ net/minecraftforge/client/loading/ForgeLoadingOverlay	net/neoforged/neoforge/cli
 net/minecraftforge/registries/GameData$BlockCallbacks	net/neoforged/neoforge/registries/NeoForgeRegistryCallbacks$BlockCallbacks
 net/minecraftforge/registries/GameData$ItemCallbacks	net/neoforged/neoforge/registries/NeoForgeRegistryCallbacks$ItemCallbacks
 net/minecraftforge/registries/GameData$PointOfInterestTypeCallbacks	net/neoforged/neoforge/registries/NeoForgeRegistryCallbacks$PoiTypeCallbacks
+# the same class and fields (flatLighter, smoothLighter) under NeoForge's name; mods reach them with accessor mixins
+net/minecraftforge/client/model/lighting/ForgeModelBlockRenderer	net/neoforged/neoforge/client/model/lighting/LightPipelineAwareModelBlockRenderer

@@ -58,6 +58,18 @@ class OldExplosionsTest {
     }
 
     @Test
+    void beforeTheCombatUpdate() {
+        assertTrue(OldExplosions.beforeCombatUpdate("1.7.10"));
+        assertTrue(OldExplosions.beforeCombatUpdate("b1.7.3"));
+        assertTrue(OldExplosions.beforeCombatUpdate("1.8.9"));
+        assertFalse(OldExplosions.beforeCombatUpdate("1.9.4"));
+        assertFalse(OldExplosions.beforeCombatUpdate("1.12.2"));
+        assertFalse(OldExplosions.beforeCombatUpdate(""));
+        assertEquals(65.0F, OldExplosions.beforeSeven(57.0F));
+        assertEquals(1.0F, OldExplosions.beforeSeven(1.0F));
+    }
+
+    @Test
     void roundedDown() {
         assertEquals(17.0F, OldExplosions.whole(17.96F));
         assertEquals(1.0F, OldExplosions.whole(1.0F));

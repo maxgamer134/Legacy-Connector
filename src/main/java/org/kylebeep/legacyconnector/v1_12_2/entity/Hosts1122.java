@@ -156,8 +156,8 @@ public final class Hosts1122 {
         EntityType<?> type = builder.build(id.toString());
         String name = entry.getName() == null ? path : entry.getName();
         // FML prefixed the translation key with the mod id: "entity.<modid>.<name>.name". Mods building their entries with
-        // EntityEntryBuilder name them "<modid>.<name>" themselves (Scape and Run: Parasites' "srparasites.ada_longarms"), and 1.12
-        // used that name as it is: prefixing it again gave "entity.srparasites.srparasites.ada_longarms.name", which no lang file has
+        // EntityEntryBuilder name them "<modid>.<name>" themselves ("examplemod.longarms"), and 1.12
+        // used that name as it is: prefixing it again gave "entity.examplemod.examplemod.longarms.name", which no lang file has
         // A name that already carries a namespace ("mymod:fooBar", whose lang has entity.mymod:fooBar.name) is used as it is too.
         boolean own = name.startsWith(ns + ".") || name.indexOf(':') > 0;
         String key = own ? "entity." + name + ".name" : "entity." + ns + "." + name + ".name";

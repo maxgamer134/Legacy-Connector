@@ -43,6 +43,8 @@ public final class ReadChunk extends ServerChunkCache {
         source.level = level;
         source.holder = Allocated.of(Holder.class);
         source.holder.source = source;
+        // the game's holder always has it: asked when a block entity is set and the players around are to be told
+        Allocated.set(source.holder, ChunkHolder.class, "tickingChunkFuture", java.util.concurrent.CompletableFuture.completedFuture(ChunkHolder.UNLOADED_LEVEL_CHUNK));
         source.lights = Allocated.of(Lights.class);
         source.lights.asked = new ArrayList<>();
         source.lights.level = level;

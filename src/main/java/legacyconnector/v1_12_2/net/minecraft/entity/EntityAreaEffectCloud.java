@@ -280,7 +280,7 @@ public class EntityAreaEffectCloud extends Entity {
     /**
      * 1.12 mixed the cloud's colour from its potion's and its own effects (those that show particles) whenever they changed, unless a
      * colour was set. The modern cloud mixes it itself, but from the converted effects, and drops to the default water blue when
-     * none converted (Scape and Run Parasites' Call of the Hive clouds, whose effect hides its particles: blue swirls instead of the
+     * none converted (clouds of a potion that hides its particles: blue swirls instead of the
      * 1.12 colour, #110).
      */
     private void mcc$refreshColor() {

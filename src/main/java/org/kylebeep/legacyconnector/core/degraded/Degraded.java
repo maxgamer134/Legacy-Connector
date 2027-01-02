@@ -44,7 +44,7 @@ public final class Degraded {
 
     /** The ledgers of the runtime diagnostics: each can be switched off with {@code diag.<name>} in {@code legacyconnector.properties}. */
     public enum Ledger {
-        SWALLOWED("swallowed"), CENSUS("census"), WORLDGEN("worldgen"), RENDER("render");
+        SWALLOWED("swallowed"), CENSUS("census"), WORLDGEN("worldgen"), RENDER("render"), GAPS("gaps");
 
         public final String configName;
 
@@ -89,7 +89,10 @@ public final class Degraded {
         RENDER_EMPTY("renderer drew nothing (no vertices) on its first frames", Ledger.RENDER, 3),
         RENDER_TEXTURE("renderer drew with a missing texture or an all-zero colour", Ledger.RENDER, 3),
         MODEL_EMPTY("baked model with no quads or a missing texture", Ledger.RENDER, 3),
-        SHADER("legacy shader program problem (compile, link, uniform, sampler)", Ledger.RENDER, 3);
+        SHADER("legacy shader program problem (compile, link, uniform, sampler)", Ledger.RENDER, 3),
+        // gameplay gaps: mod code the game should have reached (GapEvents writes logs/legacyconnector-gameplay.txt)
+        GAP_SURE("gameplay gap: mod code the game should have run and did not", Ledger.GAPS, 3),
+        GAP_SUSPECT("suspected gameplay gap", Ledger.GAPS, 0);
 
         public final String label;
         /** The ledger this category belongs to, or null for the older, always-on categories. */

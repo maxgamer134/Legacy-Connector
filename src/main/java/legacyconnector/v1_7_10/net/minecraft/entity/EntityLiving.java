@@ -274,6 +274,8 @@ public abstract class EntityLiving extends EntityLivingBase {
         senses.clearSensingCache();
         targetTasks.onUpdateTasks();
         tasks.onUpdateTasks();
+        // a mod's own navigator walks its own path there; the game's is ticked by the host
+        if (navigator != null && navigator.getClass() != PathNavigate.class) navigator.onUpdateNavigation();
         updateAITick();
         mcc$ownAi = false;
         if (moveHelper != null && moveHelper.getClass() != EntityMoveHelper.class) moveHelper.onUpdateMoveHelper();

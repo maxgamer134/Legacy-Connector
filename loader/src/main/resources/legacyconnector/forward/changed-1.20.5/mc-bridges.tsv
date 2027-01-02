@@ -1,0 +1,5 @@
+# Methods 1.20.2 to 1.20.4 mods override that 1.20.5 gave another shape (format: forward/1.20.1/mc-bridges.tsv).
+# where a rider sits: a Vector3f until 1.20.5
+net/minecraft/world/entity/Entity	getPassengerAttachmentPoint	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/EntityDimensions;F)Lorg/joml/Vector3f;	getPassengerAttachmentPoint	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/EntityDimensions;F)Lnet/minecraft/world/phys/Vec3;	-	RemovedAfter1204.toVec3	-
+net/minecraft/server/packs/repository/Pack$ResourcesSupplier	openPrimary	(Ljava/lang/String;)Lnet/minecraft/server/packs/PackResources;	openPrimary	(Lnet/minecraft/server/packs/PackLocationInfo;)Lnet/minecraft/server/packs/PackResources;	Later120Packs.id@0	-	-
+net/minecraft/server/packs/repository/Pack$ResourcesSupplier	openFull	(Ljava/lang/String;Lnet/minecraft/server/packs/repository/Pack$Metadata;)Lnet/minecraft/server/packs/PackResources;	openFull	(Lnet/minecraft/server/packs/PackLocationInfo;Lnet/minecraft/server/packs/repository/Pack$Metadata;)Lnet/minecraft/server/packs/PackResources;	Later120Packs.id@0,1	-	-

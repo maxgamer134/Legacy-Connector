@@ -10,7 +10,9 @@ import org.objectweb.asm.tree.MethodNode;
  * {@code @SubscribeEvent} method became public, and so did its class. Its {@code register(Class)} then took the public static methods
  * ({@code getMethods()}), so a package-private handler ran: Tinkers' Construct's {@code static void commonSetup} sets up its material registry
  * there, and without it no tool has materials. The layer registers subscriber statics the way Forge's bus read them (public methods), so the
- * translated class gets the same access change Forge made at load. Private handlers stay as they were (Forge logged them and left them out).
+ * translated class gets the same access change Forge made at load. Private handlers of a Forge jar stay as they were (Forge logged them and left them out).
+ * NeoForge's bus takes every declared static handler, private ones too, so a NeoForge jar (1.20.2 to 1.20.6) gets those made public as well: without it
+ * a mod that registers its container screens in a {@code private static} handler of its client subscriber opens no screen.
  */
 final class SubscriberAccess1201 {
     private SubscriberAccess1201() {}
@@ -18,10 +20,11 @@ final class SubscriberAccess1201 {
     private static final String SUBSCRIBE = "Lnet/neoforged/bus/api/SubscribeEvent;";
 
     /** @return the number of methods made public */
-    static int apply(ClassNode node) {
+    static int apply(ClassNode node, boolean neoForge) {
         int changed = 0;
         for (MethodNode m : node.methods) {
-            if (!subscribes(m) || (m.access & Opcodes.ACC_PRIVATE) != 0) continue;
+            if (!subscribes(m)) continue;
+            if ((m.access & Opcodes.ACC_PRIVATE) != 0 && !(neoForge && (m.access & Opcodes.ACC_STATIC) != 0)) continue;
             if ((m.access & Opcodes.ACC_PUBLIC) == 0) {
                 m.access = toPublic(m.access);
                 changed++;

@@ -125,6 +125,9 @@ final class ServerLoad {
                 for (var entity : level.getAllEntities()) {
                     entities++;
                     String type = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+                    // thousands of falling blocks say little without what falls
+                    if (entity instanceof net.minecraft.world.entity.item.FallingBlockEntity falling)
+                        type += " of " + BuiltInRegistries.BLOCK.getKey(falling.getBlockState().getBlock());
                     types.merge(type, 1, Integer::sum);
                     if (!level.isPositionEntityTicking(entity.blockPosition())) still.merge(type, 1, Integer::sum);
                 }

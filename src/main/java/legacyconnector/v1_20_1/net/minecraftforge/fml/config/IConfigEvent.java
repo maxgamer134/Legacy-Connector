@@ -25,6 +25,12 @@ public interface IConfigEvent {
     /** The NeoForge event that is posted. */
     ModConfigEvent event();
 
+    /** NeoForge 20.2 to 20.6: posts the event to the bus of the mod that owns the config. */
+    default void post() {
+        net.neoforged.fml.ModList.get().getModContainerById(getConfig().getModId())
+                .ifPresent(container -> org.kylebeep.legacyconnector.v1_20_1.migrate.FacadeCompat.dispatchConfigEvent(container, this));
+    }
+
     static IConfigEvent loading(Object config) {
         return new Of(new ModConfigEvent.Loading(LegacyModConfig.modConfigOf(config)));
     }

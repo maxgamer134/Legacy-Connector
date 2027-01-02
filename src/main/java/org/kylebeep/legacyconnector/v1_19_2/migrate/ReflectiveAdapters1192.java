@@ -24,6 +24,9 @@ public final class ReflectiveAdapters1192 {
             if (owner == ChunkGenerator.class && "getPlacementsForStructure".equals(name) && params.length == 2 && params[0] == Holder.class
                     && params[1] == RandomState.class)
                 return ReflectiveAdapters1192.class.getMethod("getPlacementsForStructure", ChunkGenerator.class, Holder.class, RandomState.class);
+            // 1.18.2's private RegistryAccess.blankWriteable(): libraries make their own copy of the built-in registries with it
+            if (owner == net.minecraft.core.RegistryAccess.class && "blankWriteable".equals(name) && params.length == 0)
+                return org.kylebeep.legacyconnector.v1_18_2.world.WritableAccess1182.View.class.getMethod("builtinCopy");
         } catch (NoSuchMethodException e) {
             throw new IllegalStateException(e);
         }

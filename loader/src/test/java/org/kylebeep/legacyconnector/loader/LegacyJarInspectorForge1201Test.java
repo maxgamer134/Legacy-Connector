@@ -275,7 +275,9 @@ class LegacyJarInspectorForge1201Test {
         LegacyJar hosted = LegacyJarInspector.inspect(twoBuilds(dir, toml("[47,)", "forge", "[47,)", "[1.20.1]"), neo, modClass("multi/Entry", "Lnet/minecraftforge/fml/common/Mod;", "net/minecraftforge/common/MinecraftForge")));
         assertNotNull(hosted);
         assertEquals(LegacyVersion.V1_20_1, hosted.version);
-        assertNull(LegacyJarInspector.inspect(twoBuilds(dir, toml("[47,)", "forge", "[47,)", "[1.20.1]"), neo, modClass("multi/Entry", "Lnet/neoforged/fml/common/Mod;", "net/neoforged/neoforge/common/NeoForge"))));
+        // with a NeoForge entry class the code is the 1.20.6 NeoForge mod the file names
+        LegacyJar neoForge = LegacyJarInspector.inspect(twoBuilds(dir, toml("[47,)", "forge", "[47,)", "[1.20.1]"), neo, modClass("multi/Entry", "Lnet/neoforged/fml/common/Mod;", "net/neoforged/neoforge/common/NeoForge")));
+        assertEquals("1.20.6", neoForge.release);
     }
 
     // --- a Forge jar that packs the NeoForge metadata template unfilled (Neruina 2.1.2 for 1.18.2) ---
@@ -360,8 +362,8 @@ class LegacyJarInspectorForge1201Test {
     }
 
     @Test
-    void neoForge20ModsTomlWithAnyMinecraftVersionIsNotTaken(@TempDir Path dir) throws Exception {
-        assertEquals(null, inspectToml(dir, toml("[2,)", "neoforge", "[20.4,)", "*")));
+    void neoForge20ModsTomlWithAnyMinecraftVersionGoesByItsNeoForgeBound(@TempDir Path dir) throws Exception {
+        assertEquals("1.20.4", inspectToml(dir, toml("[2,)", "neoforge", "[20.4,)", "*")).release);
     }
 
     @Test
@@ -392,5 +394,48 @@ class LegacyJarInspectorForge1201Test {
         assertTrue(LegacyJarInspector.namesNoVersion("${minecraft_version_range}"));
         assertEquals(false, LegacyJarInspector.namesNoVersion("[1.20.1,1.21)"));
         assertEquals(false, LegacyJarInspector.namesNoVersion("1.20.1"));
+    }
+
+    @Test
+    void readsNeoForgesFormOfARequiredDependency(@TempDir Path tempDir) throws Exception {
+        Path jarPath = tempDir.resolve("typed.jar");
+        String modsToml = """
+                modLoader="javafml"
+                loaderVersion="[2,)"
+                license="MIT"
+
+                [[mods]]
+                modId="typed"
+                version="1.0"
+
+                [[dependencies.typed]]
+                modId="minecraft"
+                type="required"
+                versionRange="[1.20.4,1.21)"
+
+                [[dependencies.typed]]
+                modId="library"
+                type="required"
+                ordering="AFTER"
+
+                [[dependencies.typed]]
+                modId="extra"
+                type="optional"
+                """;
+        try (ZipOutputStream output = new ZipOutputStream(Files.newOutputStream(jarPath))) {
+            output.putNextEntry(new ZipEntry("META-INF/mods.toml"));
+            output.write(modsToml.getBytes(StandardCharsets.UTF_8));
+            output.closeEntry();
+        }
+
+        LegacyJar inspected;
+        try (ZipFile zip = new ZipFile(jarPath.toFile())) {
+            inspected = LegacyJarInspector.inspectForge1201(zip, jarPath);
+        }
+
+        assertNotNull(inspected);
+        List<LegacyModDecl.Dependency> deps = inspected.mods.get(0).parsedDependencies();
+        assertTrue(deps.contains(new LegacyModDecl.Dependency("library", true, "AFTER", null)), deps.toString());
+        assertTrue(deps.stream().anyMatch(d -> d.equals(new LegacyModDecl.Dependency("extra", false, "NONE", null))), deps.toString());
     }
 }
