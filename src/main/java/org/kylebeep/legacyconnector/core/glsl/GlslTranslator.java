@@ -276,6 +276,51 @@ public final class GlslTranslator {
         return out.toString();
     }
 
+    /** The game's names for the vertex attributes that stand for GL's own ({@code gl_Vertex} and the like). */
+    private static final Set<String> ATTRIBUTES = Set.of("Position", "Color", "Normal", "UV0", "UV2");
+
+    /**
+     * Names of {@link #ATTRIBUTES} that are not free for the mod's own variables ({@code uniform vec4 Position;} beside {@code gl_Vertex}): all but those
+     * the vertex stage declares as attributes, which are the same thing. One answer for both stages, which share the names of varyings and uniforms.
+     */
+    private static Set<String> ownAttributeNames(String vertexSource) {
+        Set<String> names = new LinkedHashSet<>(ATTRIBUTES);
+        if (vertexSource == null) return names;
+        boolean attribute = false;
+        int depth = 0; // an "in" within brackets is a function's parameter
+        for (Tok t : lex(vertexSource)) {
+            if (t.text.equals("(") || t.text.equals("{")) depth++;
+            else if (t.text.equals(")") || t.text.equals("}")) depth--;
+            else if (t.text.equals(";")) attribute = false;
+            else if (depth == 0 && t.type == T.IDENT && (t.text.equals("attribute") || t.text.equals("in"))) attribute = true;
+            else if (attribute && t.type == T.IDENT) names.remove(t.text);
+        }
+        return names;
+    }
+
+    /** The source with its own variables of these names renamed ({@link #RENAMED}); members of structs keep theirs, nothing stands in their way. */
+    private static String renameOwn(String source, Set<String> names) {
+        StringBuilder out = new StringBuilder();
+        boolean struct = false, member = false;
+        int depth = 0;
+        for (Tok t : lex(source)) {
+            String text = t.text;
+            if (t.type == T.IDENT) {
+                if (text.equals("struct")) struct = true;
+                if (names.contains(text) && !member && depth == 0) out.append(RENAMED);
+            } else if (t.type == T.PP) {
+                for (String n : names) text = text.replaceAll("(?<![.\\w])" + n + "\\b", RENAMED + n);
+            } else if (struct) {
+                if (text.equals("{")) depth++;
+                else if (text.equals("}") && --depth == 0) struct = false;
+                else if (text.equals(";") && depth == 0) struct = false;
+            }
+            if (t.type != T.WS && t.type != T.COMMENT) member = text.equals(".");
+            out.append(text);
+        }
+        return out.toString();
+    }
+
     private static Info rewrite(Stage stage, String source) {
         Info in = new Info(stage);
         List<Tok> toks = lex(prepare(source));
@@ -687,6 +732,11 @@ public final class GlslTranslator {
         boolean noVs = vertexSource == null || vertexSource.isBlank();
         boolean noFs = fragmentSource == null || fragmentSource.isBlank();
         if (noVs && noFs) throw new GlslException("no shader source");
+        if (!stageMode) {
+            Set<String> names = ownAttributeNames(noVs ? null : vertexSource);
+            if (!noVs) vertexSource = renameOwn(vertexSource, names);
+            if (!noFs) fragmentSource = renameOwn(fragmentSource, names);
+        }
         Info vs = noVs ? null : rewrite(Stage.VERTEX, vertexSource);
         Info fs = noFs ? null : rewrite(Stage.FRAGMENT, fragmentSource);
         if (vs != null && !vs.hasMain) throw new GlslException("vertex shader without main()");

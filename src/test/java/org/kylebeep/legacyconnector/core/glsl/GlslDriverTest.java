@@ -33,6 +33,25 @@ class GlslDriverTest {
         assertTrue(!macro.contains("lc_r_"), macro);
     }
 
+    /** GL's own attributes had names no mod could take; the game's are ordinary words. */
+    @Test
+    void aModsOwnNamesStayApartFromTheGamesAttributes() {
+        GlslTranslator.Linked l = GlslTranslator.link("#version 120\nuniform vec4 Position;\nvarying vec3 Normal; // Normal\nstruct Lamp { vec3 Color; };\nuniform Lamp lamp;\n"
+                + "#define SHIFT (Position + vec4(lamp.Color, 0.0))\n"
+                + "void main() { Normal = gl_Normal; gl_FrontColor = gl_Color; gl_Position = gl_ModelViewProjectionMatrix * (gl_Vertex + SHIFT + Position); }",
+                "#version 120\nvarying vec3 Normal;\nuniform vec4 Position;\nuniform vec4 Color;\nvoid main() { gl_FragColor = vec4(Normal, 1.0) * gl_Color * Color + Position; }");
+        for (String line : List.of("uniform vec4 lc_r_Position;", "in vec3 Position;", "out vec3 lc_r_Normal; // Normal", "in vec3 Normal;", "in vec4 Color;", "struct Lamp { vec3 Color; };",
+                "#define SHIFT (lc_r_Position + vec4(lamp.Color, 0.0))", "lc_r_Normal = Normal;", "((vec4(Position, 1.0)) + SHIFT + lc_r_Position)")) assertTrue(l.vertex().contains(line), line + " in\n" + l.vertex());
+        for (String line : List.of("in vec3 lc_r_Normal;", "uniform vec4 lc_r_Position;", "vec4(lc_r_Normal, 1.0) * lc_FrontColor * lc_r_Color + lc_r_Position")) assertTrue(l.fragment().contains(line), line + " in\n" + l.fragment());
+        assertEquals(List.of("Position", "lamp", "Color"), l.uniforms().stream().map(GlslTranslator.UniformDecl::name).toList()); // the mod asks for its own names
+        // attributes the mod declares under these names are the game's
+        String own = GlslTranslator.link("attribute vec3 Position;\nattribute vec2 UV0;\nvec3 moved(in vec3 Normal) { return Normal; }\nvarying vec2 uv;\n"
+                + "void main() { uv = UV0; gl_Position = vec4(moved(Position), 1.0); }", "varying vec2 uv;\nvoid main() { gl_FragColor = vec4(uv, 0.0, 1.0); }").vertex();
+        assertTrue(own.contains("in vec3 Position;") && own.contains("in vec2 UV0;") && own.contains("moved(Position)") && own.contains("uv = UV0;"), own);
+        // a stage the game compiles by itself is asked for its uniforms by the game, under the names of the program's file
+        assertTrue(GlslTranslator.stage(GlslTranslator.Stage.FRAGMENT, "uniform vec4 Color;\nvoid main() { gl_FragColor = Color; }").contains("uniform vec4 Color;"));
+    }
+
     /** What a lenient compiler lets through and one that keeps to the rules refuses. */
     @Test
     void whatOnlyLaterVersionsAllowIsAskedForOrGone() {
