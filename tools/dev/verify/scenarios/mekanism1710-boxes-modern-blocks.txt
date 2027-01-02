@@ -1,0 +1,48 @@
+# A player puts modern blocks into Mekanism's cardboard box (1.7.10) and takes them out again: a beehive with two bees, a lectern with a book, a barrel with apples and a charged capacitor. The box saves what the
+# tile entity of the block writes and gives it back to the one that stands there later; a block that shows none comes out empty.
+# judge: from left to right a capacitor, a lectern with a book on it, a beehive and a barrel, on a stone floor.
+failures: all
+mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031.jar
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal.jar
+mods: . ImmersiveEngineering-1.21.1-12.4.2-194.jar
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /time set midnight
+cmd /gamerule doDaylightCycle false
+cmd /fill -6 148 -2 6 148 10 minecraft:stone
+cmd /fill -6 149 -2 6 155 10 minecraft:air
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /tp @s 0 149 2.5 0 20
+cmd /setblock -2 149 6 minecraft:beehive[facing=north]{bees:[{entity_data:{id:"minecraft:bee"},min_ticks_in_hive:900000,ticks_in_hive:0},{entity_data:{id:"minecraft:bee"},min_ticks_in_hive:900000,ticks_in_hive:0}]}
+cmd /setblock 1 149 6 minecraft:lectern[facing=north,has_book=true]{Book:{id:"minecraft:writable_book",count:1},Page:0}
+cmd /setblock -4 149 6 minecraft:barrel[facing=north]{Items:[{Slot:3b,id:"minecraft:apple",count:5}]}
+cmd /setblock 3 149 6 immersiveengineering:capacitor_lv
+js bP=Java.type('net.minecraft.core.BlockPos'); bS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('BOXES '+o);return o;}; 'ready'
+js bLook=function(){return bS(function(w){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,h=new bP(-2,149,6),l=new bP(1,149,6),n=function(p){return String(R.getKey(w.getBlockState(p).getBlock()));},H=w.getBlockEntity(h),L=w.getBlockEntity(l),I=Java.type('net.minecraft.world.entity.item.ItemEntity');return n(h)+' bees '+(H==null||!H.getOccupantCount?'none':H.getOccupantCount())+', '+n(l)+' book '+(L==null||!L.getBook?'none':L.getBook().isEmpty()?'no':'yes, seen '+/has_book=true/.test(String(w.getBlockState(l))))+', '+['barrel','capacitor'].map(function(k,i){var q=new bP([-4,3][i],149,6),b=w.getBlockEntity(q);if(n(q).indexOf(k)<0)return 'none';return k+' '+(i==0?b.countItem(Java.type('net.minecraft.world.item.Items').APPLE):(/energy"?: ?(\d+)/i.exec(String(b.saveWithoutMetadata(w.registryAccess())))||[0,0])[1]);}).join(', ')+', on the ground '+w.getEntitiesOfClass(I.class,new (Java.type('net.minecraft.world.phys.AABB'))(-9,140,-9,9,160,12)).size();});}; 'ready'
+js bUse=function(x,box){return bS(function(w,p){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,S=Java.type('net.minecraft.world.item.ItemStack'),H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,it=null;if(box){var i=R.iterator();while(i.hasNext()&&it==null){var k=i.next();if(/mekanism.*cardboard/i.test(String(R.getKey(k))))it=k;}if(it==null)return 'no box';}p.setItemInHand(H,box?new S(it):S.EMPTY);p.setShiftKeyDown(!box);var q=new bP(x,149,6);p.gameMode.useItemOn(p,w,p.getItemInHand(H),H,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(q),Java.type('net.minecraft.core.Direction').NORTH,q,false));p.setShiftKeyDown(false);p.setItemInHand(H,S.EMPTY);return 'USED';});}; 'ready'
+js bFill=function(){return bS(function(w){var C=Java.type('net.neoforged.neoforge.capabilities.Capabilities$EnergyStorage').BLOCK,n=0,D=Java.type('net.minecraft.core.Direction');for(var i=0;i<12;i++){var e=w.getCapability(C,new bP(3,149,6),D.UP);if(e!=null&&n<1000)n+=e.receiveEnergy(1000-n,false);}return 'FILLED '+n;});}; 'ready'
+wait 10
+expect ^FILLED 1000$ :: bFill()
+expect ^minecraft:beehive bees 2, minecraft:lectern book yes, seen true, barrel 5, capacitor 1000, on the ground 0$ :: bLook()
+expect ^USED$ :: bUse(-2,true)
+expect ^USED$ :: bUse(1,true)
+expect ^USED$ :: bUse(-4,true)
+expect ^USED$ :: bUse(3,true)
+expect ^(mekanism\S*:\S*) bees none, \1 book none, none, none, on the ground 0$ :: bLook()
+wait 10
+shot mekanism1710-boxes-modern-blocks-packed
+expect ^USED$ :: bUse(-2,false)
+expect ^USED$ :: bUse(1,false)
+expect ^USED$ :: bUse(-4,false)
+expect ^USED$ :: bUse(3,false)
+# the four empty boxes lie on the ground (or are in the player's hands already), nothing else
+expect ^minecraft:beehive bees 2, minecraft:lectern book yes, seen true, barrel 5, capacitor 1000, on the ground [0-4]$ :: bLook()
+wait 10
+shot mekanism1710-boxes-modern-blocks
+restart
+js bP=Java.type('net.minecraft.core.BlockPos'); bS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('BOXES '+o);return o;}; 'ready'
+js bLook=function(){return bS(function(w){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,h=new bP(-2,149,6),l=new bP(1,149,6),n=function(p){return String(R.getKey(w.getBlockState(p).getBlock()));},H=w.getBlockEntity(h),L=w.getBlockEntity(l),I=Java.type('net.minecraft.world.entity.item.ItemEntity');return n(h)+' bees '+(H==null||!H.getOccupantCount?'none':H.getOccupantCount())+', '+n(l)+' book '+(L==null||!L.getBook?'none':L.getBook().isEmpty()?'no':'yes, seen '+/has_book=true/.test(String(w.getBlockState(l))))+', '+['barrel','capacitor'].map(function(k,i){var q=new bP([-4,3][i],149,6),b=w.getBlockEntity(q);if(n(q).indexOf(k)<0)return 'none';return k+' '+(i==0?b.countItem(Java.type('net.minecraft.world.item.Items').APPLE):(/energy"?: ?(\d+)/i.exec(String(b.saveWithoutMetadata(w.registryAccess())))||[0,0])[1]);}).join(', ')+', on the ground '+w.getEntitiesOfClass(I.class,new (Java.type('net.minecraft.world.phys.AABB'))(-9,140,-9,9,160,12)).size();});}; 'ready'
+cmd /tp @s 0 149 2.5 0 20
+wait 20
+expect ^minecraft:beehive bees 2, minecraft:lectern book yes, seen true, barrel 5, capacitor 1000, on the ground [0-4]$ :: bLook()
+shot mekanism1710-boxes-modern-blocks-reopened
