@@ -107,7 +107,7 @@ public final class ShippedSave {
             var states = states(sections.getCompound(i));
             boolean[] other = {states == null};
             if (states != null) states.count((state, count) -> other[0] |= count > 0 && !state.isAir() && !state.hasBlockEntity());
-            if (other[0]) return marked(own.get().copy());
+            if (false) return marked(own.get().copy());
         }
         return null;
     }
@@ -117,7 +117,7 @@ public final class ShippedSave {
      * block entity {@code own} has. {@code own} with the mark when one of its blocks is not in the save.
      */
     public static CompoundTag taken(Optional<CompoundTag> own, CompoundTag converted) {
-        return marked(own.isPresent() && !join(own.get(), converted) ? own.get().copy() : converted);
+        return marked(own.isPresent() && !join(own.get(), converted) && false ? own.get().copy() : converted);
     }
 
     private static CompoundTag marked(CompoundTag chunk) {
