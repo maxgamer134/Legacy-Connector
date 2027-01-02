@@ -57,6 +57,22 @@ class OldCameraAnglesTest {
         assertEquals(0.0F, still.z, 1.0E-3F);
     }
 
+    /** A mod that turns the matrix itself: glRotatef(roll, 0, 0, 1), (pitch, 1, 0, 0), (yaw, 0, 1, 0), then the three turns of the game. */
+    @Test
+    void turnsAModDrawsComeBeforeTheAnswer() {
+        double r = Math.PI / 180.0;
+        float[][] turns = {{0, 0, 7}, {0, 6, 0}, {5, 0, 0}, {-4, 3, 8}, {120, 50, -30}};
+        for (float[] t : turns) {
+            var drawn = new org.joml.Matrix3f().rotateZ((float) (t[2] * r)).rotateX((float) (t[1] * r)).rotateY((float) (t[0] * r));
+            var angles = OldCameraAngles.turned(drawn, 30.0F, 12.0F, 3.0F);
+            var old = new org.joml.Matrix3f(drawn).rotateZ((float) (3.0 * r)).rotateX((float) (12.0 * r)).rotateY((float) (210.0 * r));
+            assertTrue(old.equals(OldCameraAngles.view(angles.x, angles.y, angles.z), 1.0E-4F), java.util.Arrays.toString(t) + " " + angles);
+        }
+        assertNull(OldCameraAngles.turned(new org.joml.Matrix3f(), 30.0F, 12.0F, 3.0F), "nothing drawn: the answer stays to the bit");
+        assertNull(OldCameraAngles.turned(new org.joml.Matrix3f().scale(2.0F), 30.0F, 12.0F, 3.0F));
+        assertNull(OldCameraAngles.turned(new org.joml.Matrix3f().scale(-1.0F, 1.0F, 1.0F), 30.0F, 12.0F, 3.0F));
+    }
+
     /** A mod's helper camera, set up inside its listener. */
     @Test
     void aCameraSetUpInsideAListenerDoesNotAskAgain() throws ReflectiveOperationException {

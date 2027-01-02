@@ -8,6 +8,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix3f;
+import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 
 /**
@@ -60,6 +61,26 @@ public final class OldCameraAngles {
         });
     }
 
+    /**
+     * {@code orientCamera} posted the event between the pull back and its own three turns, on the matrix of the world: a mod that turned it there with GL
+     * calls turned the view round the player, before the answer of the event did. Today's camera knows angles only, so both turns are written as one answer. A
+     * matrix that is no turn (moved, stretched) leaves the view as it is.
+     */
+    public static void turned(ViewportEvent.ComputeCameraAngles event, Matrix4fc drawn) {
+        Vector3f angles = turned(new Matrix3f(drawn), event.getYaw(), event.getPitch(), event.getRoll());
+        if (angles == null) return;
+        event.setYaw(angles.x);
+        event.setPitch(angles.y);
+        event.setRoll(angles.z);
+    }
+
+    static Vector3f turned(Matrix3f drawn, float yaw, float pitch, float roll) {
+        Matrix3f same = new Matrix3f();
+        if (!drawn.isFinite() || drawn.equals(same, 1.0E-6F)) return null;
+        if (!new Matrix3f(drawn).transpose().mul(drawn).equals(same, 1.0E-3F) || drawn.determinant() < 0.0F) return null;
+        return angles(new Matrix3f(drawn).mul(view(yaw, pitch, roll)));
+    }
+
     /** The turn of the world for a view: roll, pitch, and the yaw half a turn on, in the order of the old calls. */
     static Matrix3f view(float yaw, float pitch, float roll) {
         return new Matrix3f().rotateZ(radians(roll)).rotateX(radians(pitch)).rotateY(radians(yaw + 180.0F));
@@ -70,7 +91,11 @@ public final class OldCameraAngles {
      * the mod changed nothing, else off it by the change. Yaw, pitch and roll of that view.
      */
     static Vector3f inBed(Matrix3f bed, Matrix3f asked, Matrix3f answered) {
-        Matrix3f m = new Matrix3f(bed).mul(new Matrix3f(asked).transpose()).mul(answered); // m<column><row>
+        return angles(new Matrix3f(bed).mul(new Matrix3f(asked).transpose()).mul(answered));
+    }
+
+    /** Yaw, pitch and roll whose {@link #view} is this turn. */
+    private static Vector3f angles(Matrix3f m) { // m<column><row>
         float pitch = (float) Math.toDegrees(Math.asin(Math.max(-1.0F, Math.min(1.0F, m.m12()))));
         return new Vector3f(Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-m.m02(), m.m22())) - 180.0F), pitch,
                 (float) Math.toDegrees(Math.atan2(-m.m10(), m.m11())));
