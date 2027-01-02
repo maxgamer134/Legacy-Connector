@@ -50,7 +50,7 @@ public final class TickDispatch {
         // gameplay gaps: a running server's handlers should tick; a client handler may rightly wait for a world or a screen
         org.kylebeep.legacyconnector.core.degraded.Gaps.addSampler(() -> {
             for (Entry e : entries) {
-                if (e.side == Side.SERVER) org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.TICK_HANDLER, owner(e.handler), owner(e.handler).getSimpleName());
+                if (e.side == Side.SERVER) org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.TICK_HANDLER, owner(e.handler), org.kylebeep.legacyconnector.core.degraded.Gaps.label(owner(e.handler)));
             }
         });
     }

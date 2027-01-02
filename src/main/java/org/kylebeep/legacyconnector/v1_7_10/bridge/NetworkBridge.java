@@ -175,7 +175,7 @@ public final class NetworkBridge {
                 }
                 return;
             }
-            org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.PACKET, handler.getClass(), type.getSimpleName());
+            org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.PACKET, handler.getClass(), org.kylebeep.legacyconnector.core.degraded.Gaps.label(type));
             try {
                 var ctor = type.getDeclaredConstructor();
                 ctor.setAccessible(true);
@@ -209,7 +209,7 @@ public final class NetworkBridge {
                 }
                 return;
             }
-            org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.PACKET, handler.getClass(), type.getSimpleName());
+            org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.PACKET, handler.getClass(), org.kylebeep.legacyconnector.core.degraded.Gaps.label(type));
             try {
                 var ctor = type.getDeclaredConstructor();
                 ctor.setAccessible(true);
@@ -258,7 +258,7 @@ public final class NetworkBridge {
             Class<? extends IMessage> type = types.get(payload.discriminator());
             if (handler == null && type != null) handler = serverByType.get(type);
             if (handler == null || type == null) return;
-            org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.PACKET, handler.getClass(), type.getSimpleName());
+            org.kylebeep.legacyconnector.core.degraded.Gaps.trigger(org.kylebeep.legacyconnector.core.degraded.Gaps.Trigger.PACKET, handler.getClass(), org.kylebeep.legacyconnector.core.degraded.Gaps.label(type));
             try {
                 var ctor = type.getDeclaredConstructor();
                 ctor.setAccessible(true);

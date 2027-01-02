@@ -7,7 +7,12 @@ public interface GapSubject {
 
     /** The class whose methods the game should reach when something is done to {@code modern}. */
     static Class<?> classOf(Object modern) {
-        Object own = modern instanceof GapSubject s ? s.gapSubject() : null;
-        return own != null ? own.getClass() : modern.getClass();
+        try {
+            Object own = modern instanceof GapSubject s ? s.gapSubject() : null;
+            return own != null ? own.getClass() : modern.getClass();
+        } catch (Throwable e) {
+            Gaps.failed(e);
+            return modern.getClass();
+        }
     }
 }

@@ -661,8 +661,12 @@ public final class ReflectiveEventBus {
             Method m = l.method;
             // a generic handler takes only events of its type: standing in the list does not say that one came
             if (m == null || l.generic != null) continue;
-            org.kylebeep.legacyconnector.core.degraded.Gaps.offered(m.getDeclaringClass().getName().replace('.', '/') + "#" + m.getName()
-                    + java.lang.invoke.MethodType.methodType(m.getReturnType(), m.getParameterTypes()).toMethodDescriptorString());
+            try {
+                org.kylebeep.legacyconnector.core.degraded.Gaps.offered(m.getDeclaringClass().getName().replace('.', '/') + "#" + m.getName()
+                        + java.lang.invoke.MethodType.methodType(m.getReturnType(), m.getParameterTypes()).toMethodDescriptorString());
+            } catch (Throwable e) {
+                // the recorder must not stop an event: this listener counts as not offered
+            }
         }
     }
 

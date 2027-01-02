@@ -33,7 +33,7 @@ public final class Reach {
         boolean on;
         try {
             on = LedgerSwitches.enabled(Degraded.Ledger.GAPS);
-        } catch (RuntimeException | LinkageError e) {
+        } catch (Throwable e) {
             on = false;
         }
         if (!on) return new ConstantCallSite(NOTHING);

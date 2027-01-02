@@ -115,6 +115,9 @@ unit test in `TranslationAuditTest` (small synthetic classes). Keep lookups O(1)
 
 ## Gameplay gaps (code the game should have reached)
 
+The recorder only watches: every way into it from the game (`Gaps.trigger`, its event listeners, the samplers) catches whatever it throws, and
+it reads a class from its bytes, never by reflection.
+
 In the in-place lanes (1.13.2 to 1.20.6, Forge and Fabric) the loader marks the places of a mod the game should reach (`transform/GapHooks1201`):
 overrides of game methods, methods of old versions that override nothing now and that nothing of the mod calls ("stale"), `@SubscribeEvent` and
 `addListener` listeners, injectors of mixins into game classes, and callbacks (lambdas of game or Fabric interfaces). Each mark is one `invokedynamic`
@@ -137,7 +140,7 @@ to nothing).
 On the shim lanes (1.2.5 to 1.12.2 and Beta) the marked places are fewer (`transform/GapMarksShim`): a mod's overrides of the shim methods that some
 occasion above judges (`onBlockActivated`, `breakBlock`, `onUpdate`, `attackEntityFrom`, `canInteractWith`, `drawScreen`, ...; Beta's names too) and
 its `@SubscribeEvent` / `@ForgeSubscribe` listeners and its lifecycle and IMC handlers (`@Mod.EventHandler` and the older
-annotations; the events FML gives every mod count as posted, so a handler of theirs that never ran is a suspect). Packet handlers
+annotations; only those of a `@Mod` class and of both sides; the events FML gives every mod count as posted, so a handler of theirs that never ran is a suspect). Packet handlers
 (`onMessage`, `onPacketData`) are judged when a message for them arrived, commands when one is typed; a packet nobody sent is `not tried`. The tick handlers of 1.2.5 to
 1.6.4 are judged while a server runs; key handlers are only counted as tried or not. The class files are too old for the linked call, so the mark is `Reach.h(flag)`: one array
 read per call once set. Measured once (2027-01-02): a warm mark costs nothing measurable, 50,000 different
