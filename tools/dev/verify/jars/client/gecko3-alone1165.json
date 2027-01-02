@@ -1,0 +1,6 @@
+{"suite": "gecko3-alone1165",
+ "jars": [
+  {"line": ["1.16.5", "mutantmore-1.16.5-1.0.2"], "file": "mutantmore-1.16.5-1.0.2.jar", "project": "EYcZHALB", "version": "FELX2HPY", "size": 819836, "sha1": "734b1f2862cd8a53b7fcb7866e3055c2d0b1527a", "sha512": "7c491a7deac6305c3d162ef2a148ded2f07e51b4e0c61b35fcc576ba6209dfb9b0917884432dc91b6422fe8f3ae0088569b01117010399e52f70eeb75fc5bf8e", "url": "https://cdn.modrinth.com/data/EYcZHALB/versions/FELX2HPY/mutantmore-1.16.5-1.0.2.jar"},
+  {"line": ["1.16.5", "geckolib-forge-1.16.5-3.0.106"], "file": "geckolib-forge-1.16.5-3.0.106.jar", "project": "8BmcQJ2H", "version": "UQGoJDhn", "size": 3559283, "sha1": "14940646d175f8704d8e06d96258b12fd645e67d", "sha512": "d940e453a54f776131025c686ce874d2a20499d934b090d338ecc4f2b749c6218faff6479d260d2c8ba2d4be6128f493acedf7261727806fc237712064d99591", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/UQGoJDhn/geckolib-forge-1.16.5-3.0.106.jar"}
+ ],
+ "missing": []}
