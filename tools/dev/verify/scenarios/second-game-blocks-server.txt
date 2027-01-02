@@ -1,0 +1,12 @@
+# A real second game: the dedicated server has Iron Chests 1.7.10, a mod with blocks; the player's game has Legacy Connector and not the mod. NeoForge compares the
+# blocks and items before the player enters, and refuses this game with the names of what it lacks. The layer leaves that as it is.
+# judge: the game's own screen says that the connection was refused and names blocks or items of ironchest.
+mods: 1.7.10 IronChest-6.2.0
+server-only: IronChest-6.2.0
+world: minecraft:flat
+server: 25760
+failures: all
+js (function(){mc.execute(function(){var S=Java.type('net.minecraft.client.multiplayer.resolver.ServerAddress'),D=Java.type('net.minecraft.client.multiplayer.ServerData'),T=Java.type('net.minecraft.client.multiplayer.ServerData$Type'),a='127.0.0.1:25760',N=Java.type('net.minecraft.client.gui.screens.TitleScreen');if(mc.level!=null)mc.level.disconnect();mc.disconnect(new N());Java.type('net.minecraft.client.gui.screens.ConnectScreen').startConnecting(new N(),mc,S.parseString(a),new D('s',a,T.OTHER),false,null);});return 'asked';})()
+expect within 60 ^refused: .*ironchest: :: (function(){var s=mc.screen;if(s==null)return 'no screen, in a world '+(mc.level!=null);if(s.getClass().getSimpleName()!='DisconnectedScreen')return 'screen '+s.getClass().getSimpleName();return 'refused: '+s.children().stream().map(function(w){try{return w.getMessage().getString();}catch(e){return '';}}).toList().toString().substring(0,300);})()
+serverexpect ^players 0$ :: 'players '+server.getPlayerList().getPlayerCount()
+shot refused

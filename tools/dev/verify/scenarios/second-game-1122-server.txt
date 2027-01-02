@@ -1,0 +1,65 @@
+# A real second game: the dedicated server has AppleSkin for Minecraft 1.12.2, the player's game has Legacy Connector and no AppleSkin. The mod adds no blocks or items,
+# it only tells each player their hunger when it changes. The player joins, walks, leaves and joins again, and once more after the server was stopped and started.
+# judge: the player stands in a flat world, no screen is open.
+mods: 1.12.2 AppleSkin-mc1.12-1.0.14
+server-only: AppleSkin-mc1.12-1.0.14
+world: minecraft:flat
+server:
+failures: all
+connect
+wait 60
+cmd /gamerule doMobSpawning false
+cmd /gamemode survival @s
+expect within 30 ^in the world true, has the mod false$ :: 'in the world '+(mc.getSingleplayerServer()==null&&mc.level!=null&&mc.getConnection()!=null)+', has the mod '+Java.type('net.neoforged.fml.ModList').get().isLoaded('appleskin')
+serverexpect ^players 1, has the mod true$ :: 'players '+server.getPlayerList().getPlayerCount()+', has the mod '+Java.type('net.neoforged.fml.ModList').get().isLoaded('appleskin')
+serverexpect ^hunger changed Dev$ :: (function(){var p=server.getPlayerList().getPlayerByName('Dev');for(var i=0;i<1;i++){var f=p.getFoodData();f.setSaturation(f.getSaturationLevel()>3?1:5);f.setExhaustion(f.getExhaustionLevel()>1?0:2);}return 'hunger changed '+p.getName().getString();})()
+wait 20
+serverexpect ^hunger changed Dev$ :: (function(){var p=server.getPlayerList().getPlayerByName('Dev');for(var i=0;i<1;i++){var f=p.getFoodData();f.setSaturation(f.getSaturationLevel()>3?1:5);f.setExhaustion(f.getExhaustionLevel()>1?0:2);}return 'hunger changed '+p.getName().getString();})()
+wait 20
+cmd /tp @s 0.5 -60 0.5 0 10
+wait 20
+walk forward 30
+wait 20
+expect ^walked true$ :: 'walked '+(mc.player.getZ()>2)
+serverexpect ^walked there too true$ :: 'walked there too '+(server.getPlayerList().getPlayerByName('Dev').getZ()>2)
+serverexpect ^hunger changed Dev$ :: (function(){var p=server.getPlayerList().getPlayerByName('Dev');for(var i=0;i<1;i++){var f=p.getFoodData();f.setSaturation(f.getSaturationLevel()>3?1:5);f.setExhaustion(f.getExhaustionLevel()>1?0:2);}return 'hunger changed '+p.getName().getString();})()
+wait 60
+expect ^still in the world true$ :: 'still in the world '+(mc.getSingleplayerServer()==null&&mc.level!=null&&mc.getConnection()!=null&&mc.player.isAlive())
+shot first
+# leaves and joins again
+connect
+wait 60
+expect within 30 ^in the world true, has the mod false$ :: 'in the world '+(mc.getSingleplayerServer()==null&&mc.level!=null&&mc.getConnection()!=null)+', has the mod '+Java.type('net.neoforged.fml.ModList').get().isLoaded('appleskin')
+serverexpect ^players 1, has the mod true$ :: 'players '+server.getPlayerList().getPlayerCount()+', has the mod '+Java.type('net.neoforged.fml.ModList').get().isLoaded('appleskin')
+serverexpect ^hunger changed Dev$ :: (function(){var p=server.getPlayerList().getPlayerByName('Dev');for(var i=0;i<1;i++){var f=p.getFoodData();f.setSaturation(f.getSaturationLevel()>3?1:5);f.setExhaustion(f.getExhaustionLevel()>1?0:2);}return 'hunger changed '+p.getName().getString();})()
+wait 20
+serverexpect ^hunger changed Dev$ :: (function(){var p=server.getPlayerList().getPlayerByName('Dev');for(var i=0;i<1;i++){var f=p.getFoodData();f.setSaturation(f.getSaturationLevel()>3?1:5);f.setExhaustion(f.getExhaustionLevel()>1?0:2);}return 'hunger changed '+p.getName().getString();})()
+wait 20
+cmd /tp @s 0.5 -60 0.5 0 10
+wait 20
+walk forward 30
+wait 20
+expect ^walked true$ :: 'walked '+(mc.player.getZ()>2)
+serverexpect ^walked there too true$ :: 'walked there too '+(server.getPlayerList().getPlayerByName('Dev').getZ()>2)
+serverexpect ^hunger changed Dev$ :: (function(){var p=server.getPlayerList().getPlayerByName('Dev');for(var i=0;i<1;i++){var f=p.getFoodData();f.setSaturation(f.getSaturationLevel()>3?1:5);f.setExhaustion(f.getExhaustionLevel()>1?0:2);}return 'hunger changed '+p.getName().getString();})()
+wait 60
+expect ^still in the world true$ :: 'still in the world '+(mc.getSingleplayerServer()==null&&mc.level!=null&&mc.getConnection()!=null&&mc.player.isAlive())
+shot again
+serverrestart
+wait 60
+expect within 30 ^in the world true, has the mod false$ :: 'in the world '+(mc.getSingleplayerServer()==null&&mc.level!=null&&mc.getConnection()!=null)+', has the mod '+Java.type('net.neoforged.fml.ModList').get().isLoaded('appleskin')
+serverexpect ^players 1, has the mod true$ :: 'players '+server.getPlayerList().getPlayerCount()+', has the mod '+Java.type('net.neoforged.fml.ModList').get().isLoaded('appleskin')
+serverexpect ^hunger changed Dev$ :: (function(){var p=server.getPlayerList().getPlayerByName('Dev');for(var i=0;i<1;i++){var f=p.getFoodData();f.setSaturation(f.getSaturationLevel()>3?1:5);f.setExhaustion(f.getExhaustionLevel()>1?0:2);}return 'hunger changed '+p.getName().getString();})()
+wait 20
+serverexpect ^hunger changed Dev$ :: (function(){var p=server.getPlayerList().getPlayerByName('Dev');for(var i=0;i<1;i++){var f=p.getFoodData();f.setSaturation(f.getSaturationLevel()>3?1:5);f.setExhaustion(f.getExhaustionLevel()>1?0:2);}return 'hunger changed '+p.getName().getString();})()
+wait 20
+cmd /tp @s 0.5 -60 0.5 0 10
+wait 20
+walk forward 30
+wait 20
+expect ^walked true$ :: 'walked '+(mc.player.getZ()>2)
+serverexpect ^walked there too true$ :: 'walked there too '+(server.getPlayerList().getPlayerByName('Dev').getZ()>2)
+serverexpect ^hunger changed Dev$ :: (function(){var p=server.getPlayerList().getPlayerByName('Dev');for(var i=0;i<1;i++){var f=p.getFoodData();f.setSaturation(f.getSaturationLevel()>3?1:5);f.setExhaustion(f.getExhaustionLevel()>1?0:2);}return 'hunger changed '+p.getName().getString();})()
+wait 60
+expect ^still in the world true$ :: 'still in the world '+(mc.getSingleplayerServer()==null&&mc.level!=null&&mc.getConnection()!=null&&mc.player.isAlive())
+shot restarted
