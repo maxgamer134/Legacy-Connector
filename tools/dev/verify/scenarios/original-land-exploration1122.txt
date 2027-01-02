@@ -1,0 +1,18 @@
+# #788 Exploration Expansion 0.2.0 (1.12.2): the land of four of its dimensions against the land the ORIGINAL 1.12.2 Forge server made of the same seed (spec
+# forge1122explore), block for block: ground, caves, ravines and sea.
+# The fifth, 7, cannot be asked: there the original populates chunk after chunk inside one another until its server dies of a full stack. The save is the original's, its region files are taken out before it is opened.
+#   SEARCH_EXTRA=<test jars> JAVA8_HOME=<Java 8> MINECRAFT_EULA=true tools/dev/verify-client.sh original-land-exploration1122
+mods: 1.12.2 Exploration Expansion
+world: minecraft:flat
+original: forge1122explore
+failures: all
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/original-land.js").normalize().toAbsolutePath())); "loaded"
+js LAND.prepare("original-forge1122explore")
+open original-forge1122explore
+wait 200
+expect within 600 ^LAND 3 missing=0 :: LAND.look(3)
+expect within 600 ^LAND 4 missing=0 :: LAND.look(4)
+expect within 600 ^LAND 5 missing=0 :: LAND.look(5)
+expect within 600 ^LAND 6 missing=0 :: LAND.look(6)
+logabsent Exception generating new chunk

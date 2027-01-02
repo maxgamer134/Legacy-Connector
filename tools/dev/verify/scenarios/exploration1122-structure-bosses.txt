@@ -1,0 +1,107 @@
+# #788 Exploration Expansion 0.2.0 (1.12.2): the boss blocks a STRUCTURE set, not a player. The mod has three rooms with a block that brings its boss (Mutant Husk, Frosted
+# Alien Skeleton, Mutant Flower), built by its cave code from a template; onBlockAdded asks for a tick, the tick takes the block and brings the boss.
+# 1. Each room is built while the game's ticks stand still, so the block can be seen; the world is closed and opened again with the blocks still in it; then each
+#    block must bring its boss. 2. The same rooms in a running game. 3. In the land of each boss the mod's own cave marker is set and the mod picks the rooms itself.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh exploration1122-structure-bosses
+mods: 1.12.2 Exploration Expansion
+world: minecraft:normal
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/exploration1122-boss-blocks.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /gamerule doMobLoot false
+cmd /difficulty normal
+cmd /time set day
+cmd /gamemode creative @s
+cmd /effect give @s minecraft:resistance infinite 255 true
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /tp @s 48 200 -40 0 20
+wait 60
+# 1. built with the ticks standing still
+cmd /tick freeze
+wait 5
+js EE.build("giantdesertcave3-3part1", "sandzombiespawner", 0, 180, 0)
+expect ^blocks sandzombiespawner=1 bosses none$ :: EE.room(0, 180, 0)
+js EE.build("gianticecave3-3part1-2", "gianticecreeperspawner", 160, 180, 0)
+expect ^blocks gianticecreeperspawner=1 bosses none$ :: EE.room(160, 180, 0)
+js EE.build("giantjunglecavep1-3-3", "overgrownmutant", 320, 180, 0)
+expect ^blocks overgrownmutant=1 bosses none$ :: EE.room(320, 180, 0)
+js server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(server.overworld(),EE.place[0]+0.5,EE.place[1]-0.5,EE.place[2]-2.5,0,20);}); "beside the block"
+wait 40
+shot structure-boss-block-before
+reload
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/exploration1122-boss-blocks.js").normalize().toAbsolutePath())); "loaded"
+# all three act at once, so they are counted before any is taken away
+cmd /tp @s 176 200 -40 0 20
+expect within 30 ^blocks none bosses mutanthusk=1$ :: EE.room(0, 180, 0)
+js EE.visit()
+wait 40
+shot structure-boss-reopened-mutanthusk
+expect within 30 ^blocks none bosses bigiceskeleton=1$ :: EE.room(160, 180, 0)
+js EE.visit()
+wait 40
+shot structure-boss-reopened-bigiceskeleton
+expect within 30 ^blocks none bosses mutantflower=1$ :: EE.room(320, 180, 0)
+js EE.visit()
+wait 40
+shot structure-boss-reopened-mutantflower
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 5
+# 2. built in a running game
+cmd /tp @s 16 200 360 0 20
+wait 20
+js EE.build("giantdesertcave3-3part1", "sandzombiespawner", 0, 180, 400)
+expect within 20 ^blocks none bosses mutanthusk=1$ :: EE.room(0, 180, 400)
+js EE.visit()
+wait 40
+shot structure-boss-new-mutanthusk
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 5
+cmd /tp @s 176 200 360 0 20
+wait 20
+js EE.build("gianticecave3-3part1-2", "gianticecreeperspawner", 160, 180, 400)
+expect within 20 ^blocks none bosses bigiceskeleton=1$ :: EE.room(160, 180, 400)
+js EE.visit()
+wait 40
+shot structure-boss-new-bigiceskeleton
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 5
+cmd /tp @s 336 200 360 0 20
+wait 20
+js EE.build("giantjunglecavep1-3-3", "overgrownmutant", 320, 180, 400)
+expect within 20 ^blocks none bosses mutantflower=1$ :: EE.room(320, 180, 400)
+js EE.visit()
+wait 40
+shot structure-boss-new-mutantflower
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 5
+# 3. the mod chooses and builds the rooms itself; of the markers it starts from none may stay in the rock, beside a mineshaft either
+js EE.next()
+expect within 900 ^done .*bosses (?=.*mutanthusk=) :: EE.rooms("minecraft:desert", "mutanthusk", 12)
+expect ^chunks \d+ .* blocks none markers none :: EE.result()
+js EE.visit()
+wait 60
+shot structure-boss-own-room-mutanthusk
+js EE.next()
+expect within 900 ^done .*bosses (?=.*bigiceskeleton=) :: EE.rooms("minecraft:snowy_plains", "bigiceskeleton", 12)
+expect ^chunks \d+ .* blocks none markers none :: EE.result()
+js EE.visit()
+wait 60
+shot structure-boss-own-room-bigiceskeleton
+js EE.next()
+expect within 900 ^done .*bosses (?=.*mutantflower=) :: EE.rooms("minecraft:jungle", "mutantflower", 12)
+expect ^chunks \d+ .* blocks none markers none :: EE.result()
+js EE.visit()
+wait 60
+shot structure-boss-own-room-mutantflower
+logabsent Exception ticking world
+logabsent NoSuchMethodError
+logabsent AbstractMethodError

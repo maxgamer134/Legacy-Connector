@@ -1,0 +1,13 @@
+# Trial: the cave rooms a 1.12.2 mod's blocks build while land is made: each must stand whole, over chunk borders and below 0.
+mods: 1.12.2 Exploration Expansion
+world: minecraft:normal
+failures: all
+js AREA=function(d,x,z){var l=server.getLevel(Java.type("net.minecraft.world.level.Level")[d]),T=Java.type("net.minecraft.server.level.TicketType").FORCED,C=Java.type("net.minecraft.world.level.ChunkPos"),c=new C(x,z);server.executeBlocking(function(){l.getChunkSource().addRegionTicket(T,c,12,c);});return "held";};READY=function(d,x,z){var l=server.getLevel(Java.type("net.minecraft.world.level.Level")[d]),n=0;server.executeBlocking(function(){for(var i=-10;i<=10;i++)for(var j=-10;j<=10;j++)if(l.getChunkSource().getChunkNow(x+i,z+j)!=null)n++;});return "ready "+n+" of 441";};LOOK=function(d){var o="";var l=server.getLevel(Java.type("net.minecraft.world.level.Level")[d]);server.executeBlocking(function(){try{o=""+Java.type("legacyconnector.v1_12_2.net.minecraft.world.gen.structure.template.Template").mcc$trial(l);}catch(e){o="error "+e;}});return o;};"ok"
+cmd /gamemode spectator @s
+cmd /gamerule doMobSpawning false
+js AREA("OVERWORLD",100,100)
+expect within 900 ^ready 441 :: READY("OVERWORLD",100,100)
+wait 200
+expect ^buildings=[1-9]\d* generating=\d+ pieces=[1-9]\d* gone=0 :: LOOK("OVERWORLD")
+logabsent Exception generating new chunk
+logabsent ArrayIndexOutOfBounds

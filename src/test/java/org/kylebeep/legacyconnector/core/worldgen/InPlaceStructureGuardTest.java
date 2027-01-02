@@ -166,6 +166,37 @@ class InPlaceStructureGuardTest {
         assertTrue(GONE.isEmpty());
     }
 
+    /** A block that marks a place, starts what belongs there and takes itself away (or turns into another) did so beside a mineshaft too: it never stayed. */
+    @Test
+    void aMarkerInTheRockOfAStructureGoesAgain() {
+        BlockPos gone = new BlockPos(3, 9, 3), turned = new BlockPos(4, 9, 3), told = new BlockPos(5, 9, 3), wall = new BlockPos(0, 9, 3);
+        InPlaceStructureGuard.run(region, this, () -> {
+            assertTrue(place(3, 9, 3, Blocks.GOLD_BLOCK.defaultBlockState()));
+            place(3, 9, 3, Blocks.AIR.defaultBlockState());
+            assertTrue(place(4, 9, 3, Blocks.GOLD_BLOCK.defaultBlockState()));
+            assertTrue(place(4, 9, 3, Blocks.MOSSY_COBBLESTONE.defaultBlockState()), "the rock may turn into another block, in two steps too");
+            assertTrue(place(5, 9, 3, InPlaceStructureGuardTest.told.defaultBlockState()));
+            place(5, 9, 3, Blocks.AIR.defaultBlockState());
+            assertEquals(false, place(0, 9, 3, Blocks.AIR.defaultBlockState()), "the structure's own block");
+        });
+        assertTrue(region.getBlockState(gone).is(Blocks.GRAVEL), () -> "" + region.getBlockState(gone));
+        assertTrue(region.getBlockState(turned).is(Blocks.MOSSY_COBBLESTONE));
+        assertTrue(region.getBlockState(told).is(Blocks.GRAVEL));
+        assertEquals(1, GONE.size(), "a block with a tile entity hears that it goes, once");
+        assertTrue(region.getBlockState(wall).is(Blocks.COBBLESTONE));
+    }
+
+    /** What the call built on open ground it may also take down again. */
+    @Test
+    void aBlockOnOpenGroundMayBeTakenAwayAgain() {
+        InPlaceStructureGuard.run(region, this, () -> {
+            for (int y = 10; y < 16; y++) assertTrue(place(3, y, 3, Blocks.STONE.defaultBlockState()));
+            for (int y = 10; y < 15; y++) assertTrue(place(3, y, 3, Blocks.AIR.defaultBlockState()));
+        });
+        assertTrue(region.getBlockState(new BlockPos(3, 12, 3)).isAir());
+        assertTrue(region.getBlockState(new BlockPos(3, 15, 3)).is(Blocks.STONE));
+    }
+
     @Test
     void aPathIsNotAndTheBuildIsUndoneAndTold() {
         var made = new ArrayList<BlockEntity>();
