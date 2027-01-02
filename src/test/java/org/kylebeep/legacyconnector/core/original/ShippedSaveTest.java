@@ -133,6 +133,28 @@ class ShippedSaveTest {
     }
 
     @Test
+    void aChunkThatWasTakenOverStaysAsItIsWhenItIsDugOut() throws IOException {
+        var save = new ShippedSave(DUNGEON, world);
+        ChunkPos pos = new ChunkPos(-32, 0);
+        put(oldChunk(true));
+        CompoundTag mark = ShippedSave.marked(saved("minecraft:stone")).getCompound("neoforge:attachments");
+        CompoundTag dugOut = saved("minecraft:air");
+        assertNotNull(save.instead(pos, Optional.of(dugOut)), "without the mark: the dimension made it empty");
+        dugOut.put("neoforge:attachments", mark);
+        assertNull(save.instead(pos, Optional.of(dugOut)));
+    }
+
+    @Test
+    void theMarkStandsBesideWhatTheChunkHas() {
+        CompoundTag chunk = saved("minecraft:stone"), other = new CompoundTag();
+        other.putInt("somemod:level", 3);
+        chunk.put("neoforge:attachments", other);
+        CompoundTag after = ShippedSave.marked(chunk).getCompound("neoforge:attachments");
+        assertEquals(3, after.getInt("somemod:level"));
+        assertEquals(2, after.size());
+    }
+
+    @Test
     void aDimensionWithoutOneKeepsWhatItHas() throws IOException {
         put(oldChunk(false));
         assertNull(new ShippedSave(DUNGEON, world).instead(new ChunkPos(-32, 0), Optional.empty()));
